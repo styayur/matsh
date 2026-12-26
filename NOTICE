@@ -1,0 +1,97 @@
+NOTICE
+VisualCalculus (matsh) — attribution, provenance and third-party notices
+=======================================================================
+
+1. Source work and provenance
+-----------------------------
+VisualCalculus is a visualization-first interactive derivative of the open
+textbook "Calculus with Julia" by John Verzani.
+
+  Upstream repository : https://github.com/jverzani/CalculusWithJuliaNotes.jl
+  Source subdirectory : quarto/
+  Baseline commit     : 9916ae48a3ea873d47d9c50b9bad3439af3de409 (2026-08-17)
+  Quarto book version : 0.27
+  Original author     : John Verzani (jverzani <jverzani@gmail.com>)
+  Copyright (original): Copyright (c) 2022 jverzani and contributors
+
+Chapter titles, definitions, theorems, worked reasoning and exercise topics on
+this site are derived from that source work and retain its authorship.
+
+2. Chinese translation
+----------------------
+The Simplified-Chinese content reuses the author's completed unofficial
+Chinese translation of the same book:
+
+  "《Julia 微积分：面向科学计算的高等数学》（非官方中文译本）"
+  Translator / maintainer of the translation: styayur
+
+This derivative is itself unofficial and is not endorsed by the original author.
+
+3. License of the source material (MIT) — retained in full
+-----------------------------------------------------------
+The source work and its translation are licensed under the MIT License.
+Redistributing them here is permitted provided the following notice is kept
+with all copies or substantial portions:
+
+  MIT License
+
+  Copyright (c) 2022 jverzani <jverzani@gmail.com> and contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The newly authored site code, interactive visualizations and explanatory prose
+are licensed under the MIT License in the LICENSE file (Copyright (c) 2026
+styayur and contributors). Both are permissive; no non-permissive upstream
+material is redistributed.
+
+4. What is intentionally NOT redistributed
+------------------------------------------
+- Raster figures and screen/embed plot assets from the original Quarto build are
+  NOT copied into this project. Each visualizable concept is instead computed
+  live in the browser from real mathematical models (no decorative curves), so
+  no third-party image files of uncertain per-image provenance are published.
+- The original site's analytics identifier and any Google-specific metadata are
+  not carried over.
+- Any external iframe/embeds from the original build are not reproduced.
+
+5. Third-party runtime and build dependencies
+---------------------------------------------
+Runtime (shipped, self-hosted — no third-party CDN is loaded at run time):
+  - Astro          v5.x   MIT   https://astro.build
+  - KaTeX          v0.16  MIT   https://katex.org   (formulas rendered at build
+                                    time; KaTeX CSS + fonts are bundled locally)
+  - three.js       v0.178 MIT   https://threejs.org  (3D surfaces; lazy-loaded,
+                                    code-split into its own chunk)
+Build / dev only (not shipped to the site):
+  - TypeScript     MIT
+  - Vitest         MIT
+  - Playwright     Apache-2.0
+  - @astrojs/check MIT
+
+All of the above are permissive-licensed. Their individual license texts ship
+inside node_modules and are not redistributed in this repository.
+
+6. Reproducible Julia reference environment
+-------------------------------------------
+Julia snippets shown on the site are faithful to the original book's idioms
+(Calculus.jl, SymPy.jl, ForwardDiff.jl, Plots.jl, DifferentialEquations.jl).
+They are illustrative and are NOT executed in the browser; the browser computes
+the same mathematics directly in TypeScript. A reference Julia environment for
+regenerating numeric ground-truth values lives in public/julia/ (see its README
+and scripts/gen_refs.jl).

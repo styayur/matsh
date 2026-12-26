@@ -1,0 +1,45 @@
+---
+import Base from '@/layouts/Base.astro';
+import { PARTS, CHAPTER_COUNT } from '@/data/chapters';
+import { EXPERIMENTS } from '@/data/experiments';
+import { pick, isLang, base } from '@/i18n';
+import type { Lang } from '@/lib/types';
+
+export function getStaticPaths() {
+  return ['zh-CN', 'en', 'bilingual'].map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+if (!isLang(lang)) return Astro.rewrite('/404');
+const bl = lang === 'bilingual';
+const expByChapter: Record<string, string> = {};
+for (const e of EXPERIMENTS) if (!expByChapter[e.chapterId]) expByChapter[e.chapterId] = e.id;
+---
+
+<Base lang={lang} rest="chapters" active="chapters" title={(bl ? '章节映射 · Chapters' : pick({ en: 'Chapters', zh: '章节' }, lang)) + ' — VisualCalculus'}>
+  <h1 class="vc-h1">{bl ? '全书章节映射 · Full chapter map' : pick({ en: 'Full chapter map', zh: '全书章节映射' }, lang)}</h1>
+  <p class="vc-lead">{pick({ en: `Every chapter of “Calculus with Julia” (English) and its Simplified-Chinese translation, by stable ID. ${CHAPTER_COUNT} chapters.`, zh: `《Julia 微积分》英文原版每一章及其中文译稿，均以稳定 ID 映射，共 ${CHAPTER_COUNT} 章。` }, lang)}</p>
+  {PARTS.map((p) => (
+    <section class="vc-part">
+      <div class="vc-part__title">
+        {bl ? p.title.zh + ' · ' + p.title.en : pick(p.title, lang)}
+        {p.scope === 'outside' && <span class="vc-part__scope">{pick({ en: 'original · outside current build', zh: '原书章节 · 未纳入当前构建' }, lang)}</span>}
+      </div>
+      <ul class="vc-chlist">
+        {p.chapters.map((c) => {
+          const eid = expByChapter[c.id];
+          return (
+            <li>
+              <span class="vc-chlist__no">{c.order}</span>
+              <span class="vc-chlist__en">
+                {bl ? `${c.title.zh} — ${c.title.en}` : pick(c.title, lang)}
+                {eid
+                  ? <a class="vc-chlist__viz" style="margin-left:10px" href={base() + lang + '/experiments/' + eid}>{pick({ en: 'visual', zh: '可视化' }, lang)}</a>
+                  : <code style="margin-left:10px;font-family:var(--mono);font-size:11px;color:var(--muted)">{c.file}</code>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,181 @@
+---
+import '@/styles/global.css';
+import 'katex/dist/katex.min.css';
+import { localePath, t, LANGS } from '@/i18n';
+import type { Lang } from '@/lib/types';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** path fragment after the language segment, e.g. "experiments/foo" */
+  rest?: string;
+  active?: 'home' | 'experiments' | 'chapters' | 'search';
+}
+const { lang, title, description = '', rest = '', active = '' } = Astro.props;
+const site = 'https://styayur.github.io/matsh';
+
+// locale URLs for the same content
+const localeUrls: Record<Lang, string> = {
+  'zh-CN': localePath('zh-CN', rest),
+  en: localePath('en', rest),
+  bilingual: localePath('bilingual', rest),
+};
+---
+
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'zh-CN'} data-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={new URL('favicon.svg', Astro.site)} />
+    <link rel="canonical" href={site + '/' + rest} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>(function(){try{var m=location.pathname.match(/\/(zh-CN|en|bilingual)(?:\/|\.|$)/);if(m){localStorage.setItem('visualcalculus.lang',m[1]);}}catch(e){}})();</script>
+  </head>
+  <body>
+    <header class="vc-top">
+      <a class="vc-brand" href={localePath(lang)}>
+        <span class="vc-brand__mark">Visual<span style="color:var(--accent)">Calculus</span></span>
+        <span class="vc-brand__sub">matsh</span>
+      </a>
+      <div class="vc-top__spacer"></div>
+      <nav class="vc-top__links" aria-label="Primary">
+        <a class="vc-navlink" href={localePath(lang, 'experiments')} aria-current={active === 'experiments' ? 'page' : undefined}>{t('experiments', lang)}</a>
+        <a class="vc-navlink" href={localePath(lang, 'chapters')} aria-current={active === 'chapters' ? 'page' : undefined}>{t('chapters', lang)}</a>
+        <button class="vc-iconbtn" type="button" id="vc-search-btn" aria-label={t('search', lang)}>{t('search', lang)}</button>
+        <button class="vc-iconbtn" type="button" id="vc-info-btn" aria-label={t('info', lang)}>i</button>
+        <a class="vc-iconbtn" href="https://github.com/styayur/matsh" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
+        <div class="vc-lang" role="group" aria-label={t('langLabel', lang)}>
+          {LANGS.map((L) => (
+            <a href={localeUrls[L]} aria-pressed={L === lang} style="text-decoration:none">{L === 'bilingual' ? '中英' : L === 'en' ? 'EN' : '中'}</a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <div class="vc-shell">
+      <aside class="vc-toc"><slot name="aside" /></aside>
+      <main class="vc-main"><slot /></main>
+    </div>
+
+    <!-- search modal -->
+    <div class="vc-modal" id="vc-search" role="dialog" aria-modal="true" aria-label={t('search', lang)}>
+      <div class="vc-modal__bg" data-close></div>
+      <div class="vc-modal__box">
+        <button class="vc-iconbtn vc-modal__close" data-close type="button">✕</button>
+        <h2>{t('search', lang)}</h2>
+        <input class="vc-search__input" id="vc-search-input" type="search" placeholder={lang === 'en' ? 'Search experiments and chapters…' : '搜索实验与章节…'} />
+        <div class="vc-search__results" id="vc-search-results"></div>
+      </div>
+    </div>
+
+    <!-- info modal -->
+    <div class="vc-modal" id="vc-info" role="dialog" aria-modal="true" aria-label={t('info', lang)}>
+      <div class="vc-modal__bg" data-close></div>
+      <div class="vc-modal__box">
+        <button class="vc-iconbtn vc-modal__close" data-close type="button">✕</button>
+        <h2>VisualCalculus · matsh</h2>
+        <p class="vc-p">
+          {lang === 'en' ? '' : '以数学可视化为核心的交互式微积分教材。'}
+          A visualization-first interactive calculus textbook.
+        </p>
+        <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px">
+          <dt style="color:var(--muted)">Project</dt><dd>matsh · VisualCalculus v0.1.0</dd>
+          <dt style="color:var(--muted)">Author</dt><dd>John Verzani (Calculus with Julia)</dd>
+          <dt style="color:var(--muted)">Translator</dt><dd>styayur · 非官方中文译本</dd>
+          <dt style="color:var(--muted)">License</dt><dd>MIT · <a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl">upstream</a></dd>
+          <dt style="color:var(--muted)">Repo</dt><dd><a href="https://github.com/styayur/matsh">styayur/matsh</a></dd>
+        </dl>
+        <p class="vc-p" style="font-size:13px;color:var(--muted)">
+          图形由本站实时计算生成；出于第三方图片授权未逐项核实，站点不复制原书位图插图，改以交互可视化替代。
+          Figures are computed live; upstream raster illustrations are intentionally not bundled pending per-asset license verification.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      import { initVisualizations } from '@/visualizations/mount';
+      import { LANGS, base } from '@/i18n';
+
+      // reading position preservation (per content path, language-agnostic)
+      function cleanPath() {
+        const b = base();
+        let r = location.pathname;
+        if (r.startsWith(b)) r = r.slice(b.length);
+        const seg = r.split('/');
+        if (LANGS.includes(seg[0] as any)) seg[0] = '*';
+        return seg.join('/');
+      }
+      try {
+        const sp = sessionStorage.getItem('vc:scroll:' + cleanPath());
+        if (sp) requestAnimationFrame(() => window.scrollTo({ top: parseInt(sp, 10) }));
+      } catch {}
+      addEventListener('pagehide', () => {
+        try { sessionStorage.setItem('vc:scroll:' + cleanPath(), String(Math.round(scrollY))); } catch {}
+      });
+
+      initVisualizations();
+
+      // modal helpers
+      function openModal(id: string) {
+        document.querySelectorAll('.vc-modal').forEach((m) => (m as HTMLElement).classList.remove('is-open'));
+        const el = document.getElementById(id);
+        if (el) { el.classList.add('is-open'); (el.querySelector('input,button') as HTMLElement)?.focus(); }
+      }
+      function closeModals() { document.querySelectorAll('.vc-modal').forEach((m) => m.classList.remove('is-open')); }
+      const sBtn = document.getElementById('vc-search-btn'); sBtn && (sBtn.onclick = () => openModal('vc-search'));
+      const iBtn = document.getElementById('vc-info-btn'); iBtn && (iBtn.onclick = () => openModal('vc-info'));
+      document.querySelectorAll('[data-close]').forEach((x) => (x as HTMLElement).addEventListener('click', closeModals));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openModal('vc-search'); } });
+
+      // full-text search over a build-time index
+      const input = document.getElementById('vc-search-input') as HTMLInputElement | null;
+      const results = document.getElementById('vc-search-results');
+      let INDEX: any[] | null = null;
+      async function loadIndex() {
+        if (INDEX) return;
+        try { INDEX = await (await fetch(base() + 'search-index.json')).json(); } catch { INDEX = []; }
+      }
+      function hl(text: string, q: string) {
+        if (!q) return text.replace(/[&<>]/g, '');
+        const safe = text.replace(/[&<>]/g, '');
+        const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+        return safe.replace(re, '<mark>$1</mark>');
+      }
+      async function runSearch() {
+        await loadIndex();
+        if (!results) return;
+        const q = (input?.value || '').trim().toLowerCase();
+        if (!q) { results.innerHTML = ''; return; }
+        const hits = (INDEX || []).filter((r) => (r.en + ' ' + r.zh + ' ' + (r.tags || '')).toLowerCase().includes(q)).slice(0, 24);
+        results.innerHTML = hits.length ? hits.map((r) => {
+          const href = base() + (document.documentElement.dataset.lang || 'zh-CN') + '/' + r.href;
+          return `<a class="vc-search__item" href="${href}"><div style="font-weight:600">${hl(r.zh || r.en, q)}</div><div style="color:var(--muted);font-size:13px">${hl(r.en, q)} · ${hl(r.kind, q)}</div></a>`;
+        }).join('') : `<div class="vc-search__empty">${q ? 'no match / 无结果' : ''}</div>`;
+      }
+      input && input.addEventListener('input', runSearch);
+
+      // julia copy + download
+      document.querySelectorAll<HTMLElement>('.vc-code').forEach((block) => {
+        const code = block.dataset.code || '';
+        const btn = block.querySelector('.vc-code__copy');
+        btn && (btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(code); btn.textContent = '已复制 / Copied'; setTimeout(() => (btn.textContent = '复制 / Copy'), 1600); } catch {}
+        }));
+        const a = document.createElement('a');
+        a.className = 'vc-btn vc-btn--ghost';
+        a.textContent = '下载 .jl';
+        a.style.cssText = 'position:absolute;top:8px;right:96px';
+        a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('# From Calculus with Julia (MIT) — VisualCalculus\n' + code);
+        a.download = block.dataset.filename || 'snippet.jl';
+        block.appendChild(a);
+      });
+    </script>
+  </body>
+</html>

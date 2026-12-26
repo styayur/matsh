@@ -1,0 +1,25 @@
+---
+// Renders a localized block. In bilingual mode it stacks the Chinese and
+// English versions as aligned semantic blocks (not two separate pages).
+import { renderRich } from '@/lib/tex';
+import type { Lang, Loc } from '@/lib/types';
+
+interface Props {
+  loc?: Loc;
+  lang: Lang;
+  html?: string; // already-rendered (KaTeX) markup, language-neutral
+}
+const { loc, lang, html } = Astro.props;
+---
+{
+  html ? (
+    <div class="vc-prose" set:html={renderRich(html)} />
+  ) : !loc ? null : lang === 'bilingual' ? (
+    <span class="vc-bilingual">
+      <div class="vc-block vc-block--zh" set:html={renderRich(loc.zh)} />
+      <div class="vc-block vc-block--en" set:html={renderRich(loc.en)} />
+    </span>
+  ) : (
+    <span set:html={renderRich(lang === 'zh-CN' ? loc.zh : loc.en)} />
+  )
+}

@@ -1,0 +1,11 @@
+---
+// Julia code with copy + download. Marks the block explicitly as the original
+// textbook's computation, not a browser result.
+interface Props { code: string; lang?: string; filename?: string; }
+const { code, lang = 'Julia', filename = 'snippet.jl' } = Astro.props;
+---
+<div class="vc-code" data-code={code} data-filename={filename}>
+  <div class="vc-code__badge">{lang} · 原版计算代码 (original)</div>
+  <pre><code>{code}</code></pre>
+  <button class="vc-btn vc-code__copy" type="button">复制 / Copy</button>
+</div>

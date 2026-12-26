@@ -1,0 +1,84 @@
+---
+// Canonical visualization-first experiment page body:
+// graphic → parameters → live results → formulas/definitions → concise concept
+// → expandable rigorous derivation & original text → Julia → exercise & citation.
+import Rich from './Rich.astro';
+import CodeBlock from './CodeBlock.astro';
+import { CHAPTER_INDEX } from '@/data/chapters';
+import { renderTex } from '@/lib/tex';
+import { pick, t, isBilingual } from '@/i18n';
+import type { Experiment, Lang } from '@/lib/types';
+
+interface Props { exp: Experiment; lang: Lang; }
+const { exp, lang } = Astro.props;
+const ch = CHAPTER_INDEX[exp.chapterId];
+const bl = isBilingual(lang);
+---
+<article class="vc-exp" data-lang={lang}>
+  <div class="vc-exp__meta">
+    {ch && <span>{bl ? `${ch.partTitle.zh} · ${ch.partTitle.en}` : pick(ch.partTitle, lang)} — {bl ? `${ch.title.zh} / ${ch.title.en}` : pick(ch.title, lang)}</span>}
+    <span class:list={['vc-chip', exp.part === 'P2' && 'vc-chip--p2']}>{exp.part}</span>
+  </div>
+
+  <h1 class="vc-h1">{bl ? `${exp.title.zh} · ${exp.title.en}` : pick(exp.title, lang)}</h1>
+  <p class="vc-lead"><Rich loc={exp.summary} lang={lang} /></p>
+
+  <!-- 1–3. interactive graphic + parameters + live results (mounted by JS) -->
+  <div class="vc-featured">
+    <noscript><p class="vc-noscript">{t('noScript', lang)}</p></noscript>
+    <div class="vc-plot" data-exp={exp.id}></div>
+  </div>
+
+  <!-- 4. formula / definition -->
+  {exp.formula && (
+    <div class="vc-formula" set:html={renderTex(exp.formula, true)}></div>
+  )}
+
+  <!-- 5. concise concept explanation -->
+  <section class="vc-prose">
+    <h2 class="vc-h2">{t('concept', lang)}</h2>
+    <p class="vc-p"><Rich loc={exp.concept} lang={lang} /></p>
+  </section>
+
+  <!-- 6. expandable rigorous derivation & original content -->
+  {exp.derivation && (
+    <details class="vc-details">
+      <summary>{t('showDerivation', lang)}</summary>
+      <div class="vc-details__body vc-prose">
+        <p class="vc-p"><Rich loc={exp.derivation} lang={lang} /></p>
+      </div>
+    </details>
+  )}
+
+  <!-- 7. Julia -->
+  {exp.julia && <CodeBlock code={exp.julia} filename={`${exp.id}.jl`} />}
+
+  <!-- 8. exercise + citation + verification -->
+  {exp.exercise && (
+    <section class="vc-callout">
+      <div class="vc-callout__k">{t('exercise', lang)}</div>
+      <Rich loc={exp.exercise.prompt} lang={lang} />
+      {exp.exercise.answer && (
+        <details class="vc-details" style="margin-top:10px">
+          <summary>答案 / Answer</summary>
+          <div class="vc-details__body"><Rich loc={exp.exercise.answer} lang={lang} /></div>
+        </details>
+      )}
+    </section>
+  )}
+
+  {exp.checks?.length ? (
+    <div class="vc-callout vc-callout--def">
+      <div class="vc-callout__k">{t('mathVerified', lang)}</div>
+      {exp.checks.map((c) => (
+        <p class="vc-p" style="margin:4px 0"><Rich loc={c} lang={lang} /></p>
+      ))}
+    </div>
+  ) : null}
+
+  <p class="vc-exp__meta" style="margin-top:22px">
+    <span>{t('source', lang)}:</span>
+    <code style="font-family:var(--mono);font-size:12.5px">{exp.source.file}{exp.source.section ? ` → ${exp.source.section}` : ''}</code>
+    <span>· {t('sourceNote', lang)}</span>
+  </p>
+</article>

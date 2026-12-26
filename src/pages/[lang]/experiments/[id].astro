@@ -1,0 +1,48 @@
+---
+import Base from '@/layouts/Base.astro';
+import Experiment from '@/components/Experiment.astro';
+import { EXPERIMENTS, experimentById } from '@/data/experiments';
+import { CHAPTER_INDEX } from '@/data/chapters';
+import { pick, base, isLang } from '@/i18n';
+import type { Lang } from '@/lib/types';
+
+export function getStaticPaths() {
+  const paths: { params: { lang: string; id: string } }[] = [];
+  for (const lang of ['zh-CN', 'en', 'bilingual'])
+    for (const e of EXPERIMENTS) paths.push({ params: { lang, id: e.id } });
+  return paths;
+}
+const lang = Astro.params.lang as Lang;
+const id = Astro.params.id as string;
+const exp = experimentById(id);
+if (!isLang(lang) || !exp) return Astro.rewrite('/404');
+
+// sibling experiments in the same chapter, else the same part
+const inChapter = EXPERIMENTS.filter((e) => e.chapterId === exp.chapterId);
+const siblings = (inChapter.length > 1 ? inChapter : EXPERIMENTS.filter((e) => e.part === exp.part));
+const idx = siblings.findIndex((e) => e.id === id);
+const prev = siblings[idx - 1];
+const next = siblings[idx + 1];
+const bl = lang === 'bilingual';
+const ch = CHAPTER_INDEX[exp.chapterId];
+const title = (bl ? exp.title.zh + ' · ' + exp.title.en : pick(exp.title, lang)) + ' — VisualCalculus';
+---
+
+<Base lang={lang} rest={`experiments/${id}`} title={title} description={pick(exp.summary, lang) || exp.summary.en}>
+  <Experiment exp={exp} lang={lang} />
+
+  <div style="display:flex;justify-content:space-between;gap:16px;margin-top:40px;flex-wrap:wrap">
+    {prev && <a class="vc-btn" href={base() + lang + '/experiments/' + prev.id}>← {bl ? prev.title.zh : pick(prev.title, lang)}</a>}
+    <span style="flex:1"></span>
+    {next && <a class="vc-btn" href={base() + lang + '/experiments/' + next.id}>{bl ? next.title.zh : pick(next.title, lang)} →</a>}
+  </div>
+
+  <Fragment slot="aside">
+    <h4>{ch ? (bl ? ch.partTitle.zh : pick(ch.partTitle, lang)) : 'Experiments'}</h4>
+    <ul class="vc-toc__list">
+      {siblings.map((e) => (
+        <li><a href={base() + lang + '/experiments/' + e.id} aria-current={e.id === id ? 'true' : undefined}>{bl ? e.title.zh : pick(e.title, lang)}</a></li>
+      ))}
+    </ul>
+  </Fragment>
+</Base>

@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import { EXPERIMENTS } from '@/data/experiments';
+import { pick, isLang, base } from '@/i18n';
+import type { Lang } from '@/lib/types';
+
+export function getStaticPaths() {
+  return ['zh-CN', 'en', 'bilingual'].map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+if (!isLang(lang)) return Astro.rewrite('/404');
+const bl = lang === 'bilingual';
+const byPart = ['P0', 'P1', 'P2'].map((p) => ({ part: p, items: EXPERIMENTS.filter((e) => e.part === p) })).filter((g) => g.items.length);
+---
+
+<Base lang={lang} rest="experiments" active="experiments" title={(bl ? '可视化实验 · Experiments' : pick({ en: 'Experiments', zh: '可视化实验' }, lang)) + ' — VisualCalculus'}>
+  <h1 class="vc-h1">{bl ? '可视化实验 · Experiments' : pick({ en: 'Interactive experiments', zh: '可视化实验' }, lang)}</h1>
+  <p class="vc-lead">{bl ? `共 ${EXPERIMENTS.length} 个可操作、经过数学验证的实验。` : pick({ en: `${EXPERIMENTS.length} hands-on, mathematically verified experiments.`, zh: `共 ${EXPERIMENTS.length} 个可操作、经过数学验证的实验。` }, lang)}</p>
+  {byPart.map((g) => (
+    <section>
+      <h2 class="vc-h2">{g.part === 'P0' ? pick({ en: 'Foundations & single-variable', zh: '基础与单变量微积分' }, lang) : g.part === 'P1' ? pick({ en: 'Series & advanced', zh: '级数与进阶内容' }, lang) : pick({ en: 'Multivariable & space', zh: '多元与空间数学' }, lang)}</h2>
+      <div class="vc-grid">
+        {g.items.map((e) => (
+          <a class="vc-card" href={base() + lang + '/experiments/' + e.id}>
+            <div class="vc-card__part">{pick({ en: e.chapterId.split('/')[0], zh: e.chapterId.split('/')[0] }, 'en')}</div>
+            <div class="vc-card__t">{bl ? e.title.zh + ' · ' + e.title.en : pick(e.title, lang)}</div>
+            <div class="vc-card__s">{bl ? e.summary.zh : pick(e.summary, lang)}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
