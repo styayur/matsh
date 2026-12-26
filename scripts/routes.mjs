@@ -57,7 +57,7 @@ async function verify(name, engine) {
       report.pages.push({name,path,final:real.href,status:response.status(),title,ms:Math.round(performance.now()-start)});
       assert.deepEqual(failures,[]);
     };
-    for (const path of [base.pathname.slice(0,-1)+'?ref=anonymous#main','?ref=anonymous#main']) await visit(path,langs[0],'home');
+    for (const path of [base.pathname.slice(0,-1)+'?ref=anonymous#main','?ref=direct#main']) await visit(path,langs[0],'home');
     for (const lang of langs) {
       await visit(lang+'/',lang,'home');
       await visit(lang+'/chapters/',lang,'chapters');

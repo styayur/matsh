@@ -5,14 +5,16 @@ test('both entry points serve a static Chinese home and keep the project base', 
   page.on('response', r => { if (r.status() >= 400) failures.push(r.url()); });
   page.on('pageerror', err => failures.push(err.message));
   for (const href of [baseURL!.slice(0, -1), baseURL!]) {
-    const r = await page.goto(href + '?ref=book#main');
+    const query = href.endsWith('/') ? '?ref=direct#main' : '?ref=book#main';
+    const r = await page.goto(href + query);
     expect(r?.ok()).toBeTruthy();
     await expect(page.locator('meta[http-equiv="refresh" i]')).toHaveCount(0);
     await expect(page.locator('main h1')).toHaveText('可视化微积分');
     await expect(page.locator('[data-exp] svg').first()).toBeVisible();
     const url = new URL(page.url());
     expect(url.pathname.replace(/\/$/, '')).toBe('/matsh');
-    expect(url.search + url.hash).toBe('?ref=book#main');
+    expect(url.search + url.hash).toBe(query);
+    expect(r?.request().redirectedFrom() !== null).toBe(!href.endsWith('/'));
     expect(url.origin).toBe(new URL(baseURL!).origin);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://styayur.github.io/matsh/zh-CN/');
   }
