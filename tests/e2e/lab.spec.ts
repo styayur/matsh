@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('lab shares a graph, exposes the chain and distinguishes a corner from a difference',async({page})=>{
-  await page.goto('en/lab/');
+  await page.goto('en/lab/?src=book#graph');
+  await expect(page).toHaveURL(/\/en\/lab\/\?src=book#graph$/);
   await expect(page.locator('#live')).toContainText('1.235266');
   await page.locator('#example').selectOption('0');
   await expect(page.locator('#live')).toContainText('Not differentiable');

@@ -49,6 +49,7 @@ export function mountLab(){
   const graph=el('graph'), expr=input('expression'), x=input('at'), zoom=input('zoom'), example=input('example');
   const initial=new URLSearchParams(location.search);
   for(const field of [expr,x,zoom,input('step')]) if(initial.has(field.id)) field.value=initial.get(field.id)!;
+  let initializing=true;
   function render(){
     graph.replaceChildren();
     for(const id of ['warning','trace','live','compare','uncertainty','reason']) say(id,'');
@@ -93,7 +94,7 @@ export function mountLab(){
     if(curve.exhausted) say('warning',tr('已达采样上限。局部放大后再观察。','Sampling budget reached. Zoom in to inspect.'));
     const url=new URL(location.href);
     for(const field of [expr,x,zoom,input('step')]) url.searchParams.set(field.id,field.value);
-    try{history.replaceState(history.state,'',url);dispatchEvent(new Event('vc:state'));}catch{}
+    if (!initializing) try{history.replaceState(history.state,'',url);dispatchEvent(new Event('vc:state'));}catch{}
     document.dispatchEvent(new CustomEvent('vc:object',{detail:{compiled,a,h,steps}}));
   }
   for(const field of [x,zoom,input('step')]) field.oninput=render;
@@ -101,5 +102,5 @@ export function mountLab(){
   example.onchange=()=>{if(example.value!==''){expr.value=examples[+example.value][0];x.value=example.value==='5'?'1':example.value==='7'?'0.25':'0';zoom.value='0';render();}};
   el('reset').onclick=()=>{expr.value='sin(x^2)';example.value='';x.value='0.7';zoom.value='0';input('step').value='4';render();};
   el('level').oninput=numbers; el('method').onchange=numbers;
-  numbers();render();
+  numbers();render();initializing=false;
 }

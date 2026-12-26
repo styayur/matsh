@@ -77,7 +77,9 @@ async function verify(name, engine) {
   } finally {await browser.close();}
 }
 try {
-  for (const [name,engine] of engines) await verify(name,engine);
+  const subset = process.argv[4];
+  if (subset) assert(engines.some(([n])=>n===subset), 'Unknown browser');
+  for (const [name,engine] of engines) if (!subset || name===subset) await verify(name,engine);
 } catch (e) {
   report.errors.push(String(e));
   throw e;
