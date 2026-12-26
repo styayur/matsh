@@ -70,3 +70,20 @@ test('readers without JavaScript see home, formulas and chapters', async ({ brow
   await expect(page.locator('li[id]')).toHaveCount(78);
   await page.close();
 });
+
+test('tablet navigation and long bilingual chapter and source names fit the viewport', async ({ page }) => {
+  for (const route of ['en/lab/','bilingual/chapters/','en/experiments/surface-paraboloid-saddle/']) {
+    await page.goto(route);
+    if (route.includes('surface-')) await page.locator('[data-exp] canvas, [data-exp] tbody').first().waitFor();
+    if (route.includes('lab/')) {
+      await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => {d.open=true;}));
+      await expect(page.locator('#rows tr')).toHaveCount(5);
+    }
+    for (const width of [320,390,768]) {
+      await page.setViewportSize({width,height:830});
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth),route+' at '+width).toBeLessThanOrEqual(width+2);
+      expect(await page.locator('.vc-lang').evaluate(e=>e.getBoundingClientRect().right)).toBeLessThanOrEqual(width+2);
+    }
+  }
+});
