@@ -57,7 +57,7 @@ async function verify(name, engine) {
       const url = new URL(path,base);
       const start = performance.now();
       const response = await page.goto(url.href);
-      if(name==='firefox') await waitForQuietNetwork();
+      if(name==='firefox' || name==='chrome') await waitForQuietNetwork();
       const real = new URL(page.url());
       assert.equal(real.origin,base.origin);
       assert.equal(real.pathname.replace(/\/$/,''),url.pathname.replace(/\/$/, ''));
