@@ -144,6 +144,14 @@ put("lab.curvature", "analytic", 1 / 1.05, 1e-12)
 put("lab.rational", "analytic", (1//10 + 2//10), 1e-12)
 put("lab.product", "analytic", cos(0.5) + 2 * 0.5, 1e-12)
 
+# Analytic rates in the displayed units at each model's initial x.
+put("model.motion", "analytic", 2 + 1*1, 1e-12)
+put("model.rod", "analytic", 1000 * 1 / (200e9 * 10e-6) * 1000, 1e-12)
+put("model.pipe", "analytic", -2 * (π*1e-4) / (π*0.02^3) * 0.01, 1e-12)
+put("model.cool", "analytic", -0.1 * 10 * exp(-0.1), 1e-12)
+put("model.field", "analytic", 2 * 1, 1e-12)
+put("model.area", "analytic", 4 - 2 * 1, 1e-12)
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

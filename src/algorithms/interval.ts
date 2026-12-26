@@ -53,12 +53,25 @@ export function enclose(g:Graph, x:Interval):Range {
       case 'tan':
         if (Number.isFinite(b-a)) split ||= Math.floor(a/Math.PI+0.5)!==Math.floor(b/Math.PI+0.5);
         supported=false;break;
+      case 'mod':{
+        supported=false;
+        if(c<=0 && d>=0) split=true;
+        else {
+          // Truncation of the quotient changes at non-zero integers.
+          const [lo,hi]=hull(a/c,b/c,a/d,b/d);
+          split ||= Math.trunc(lo)!==Math.trunc(hi);
+        }
+        break;
+      }
+      case 'atan2':
+        supported=false;
+        split ||= c<=0 && a<=0 && b>=0;
+        break;
       case 'floor':case 'ceil':case 'round':case 'sign':{
         const f=Math[n.name];h=[f(a),f(b)];split ||= h[0]!==h[1];break;
       }
       default:
         if (['sqrt','ln','log','log2','log10'].includes(n.name) && a<=0 && b>=0) split=true;
-        if (n.name==='mod' && c<=0 && d>=0) split=true;
         supported=false;
     }
     out.push(h);

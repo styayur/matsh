@@ -201,3 +201,10 @@ it('compares symbolic arithmetic and circle curvature with Julia',()=>{
   const f=formulaDerivative(compile('sin(x)+x^2').graph)!;
   expect(compile(f.formula).fn(.5)).toBeCloseTo(num('lab.product'),12);
 });
+
+import { models } from '@/algorithms/models';
+it.each(models)('checks the units and initial derivative of $id against Julia',model=>{
+  const key='model.'+model.id;
+  const {d}=trace(compile(model.source).graph,model.at).at(-1)!;
+  expect(Math.abs(d-num(key))).toBeLessThan(ref(key).atol);
+});

@@ -1,4 +1,5 @@
 ---
+import Synthesis from '@/components/Synthesis.astro';
 import Abstraction from '@/components/Abstraction.astro';
 import Base from '@/layouts/Base.astro';
 import { LANGS, pick } from '@/i18n';
@@ -10,7 +11,7 @@ const t=(zh:string,en:string)=>pick({zh,en},lang);
 <Base lang={lang} rest="lab" title={t('函数实验室','Function lab')+' · VisualCalculus'}>
   <article class="lab">
     <h1 class="vc-h1">{t('沿着曲线走一走','Follow a curve')}</h1>
-    <p>{t('移动点，看看切线的方向。再试试把它移到一个尖角上。','Move the point and watch the tangent turn. Then try moving it to a corner.')}</p>
+    <p>{t('点选曲线或移动 x，观察切线的方向。再试试尖角。','Tap the graph or move x to watch the tangent turn. Then try a corner.')}</p>
     <noscript>{t('例子：|x| 在零点连续，但左、右斜率分别为 −1 和 1，故不可导。交互需启用脚本。','Example: |x| is continuous at zero. Its slopes −1 and 1 disagree, so there is no derivative. Interactions require JavaScript.')}</noscript>
     <label class="formula">f(x) = <input id="expression" aria-label="f(x)" value="sin(x^2)" maxlength="1024" spellcheck="false" /></label>
     <p role="alert" id="warning"></p>
@@ -21,6 +22,7 @@ const t=(zh:string,en:string)=>pick({zh,en},lang);
       <button class="vc-btn vc-btn--ghost" id="reset">{t('重置','Reset')}</button>
     </div>
     <p id="live" aria-live="polite"></p>
+    <p id="application"></p>
     <label>{t('挑战一个猜想','Test a conjecture')}
       <select id="example">
         <option value="">—</option>
@@ -53,8 +55,8 @@ const t=(zh:string,en:string)=>pick({zh,en},lang);
         <ol id="estimates"></ol>
       </div>
     </details>
+    <Synthesis lang={lang} />
     <Abstraction lang={lang} />
-    <div id="lab-extensions"></div>
   </article>
 </Base>
 <script>

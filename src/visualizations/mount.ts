@@ -42,10 +42,8 @@ async function mountOne(node: HTMLElement, lang: Lang) {
       mountField(node, viz, lang);
       break;
     case 'surface3d': {
-      const { mountSurface3D } = await import('./surface3d');
-      mountSurface3D(node, viz, lang).catch(() => {
-        node.textContent = 'WebGL unavailable';
-      });
+      const { mountSurface3D, showSection } = await import('./surface3d');
+      await mountSurface3D(node, viz, lang).catch(() => showSection(node,viz,lang));
       break;
     }
   }

@@ -242,10 +242,44 @@ mark { background: #ffe9a8; color: inherit; }
 .lab #live { font-size:1.22rem; font-variant-numeric:tabular-nums; color:var(--accent); }
 .lab #warning { color:var(--output); }
 .lab li { margin:.45rem 0; }
-@media (max-width:760px) {
+@media (max-width:960px) {
  .vc-top { display:block; position:static; }
  .vc-top__links { justify-content:flex-start; flex-wrap:wrap; gap:2px; }
  .vc-iconbtn, .vc-navlink { padding:6px; }
  .vc-lang a { padding:5px 8px; }
- .lab select { width:100%; }
+}
+@media (max-width:760px) { .lab select { width:100%; } }
+
+.lab #graph { cursor:crosshair; }
+.lab #application { color:var(--accent); }
+.lab #application:empty { display:none; }
+.lab .samples { width:100%; table-layout:fixed; font-variant-numeric:tabular-nums; }
+.lab .samples th, .lab .samples td { text-align:center; padding:4px; }
+.lab .samples [aria-current] { background:var(--accent); color:white; }
+.lab .samples tr:has([aria-current]) { background:var(--accent-soft); }
+.lab .samples caption { text-align:left; margin-bottom:1rem; }
+.lab .vc-btn { min-height:36px; }
+.lab .vc-btn:disabled { opacity:.65; cursor:default; }
+.lab input[type=range] { min-height:26px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media (max-width:460px) {
+  .lab .samples { font-size:14px; }
+  .lab .samples .vc-btn { padding:4px; min-width:48px; }
+  .lab .vc-btn { min-height:40px; }
+}
+
+/* Keep navigation, source paths, translations and plots within the reading column. */
+.vc-top__links { min-width:0; flex-wrap:wrap; }
+.vc-chlist, .vc-bilingual .vc-pair { grid-template-columns:minmax(0,1fr); }
+.vc-chlist li, .vc-exp__meta code, .vc-plot > * { min-width:0; overflow-wrap:anywhere; }
+.vc-plot__chart canvas { display:block; height:auto !important; }
+.vc-plot__controls { flex-wrap:wrap; }
+.vc-readout__row { flex-wrap:wrap; row-gap:2px; }
+.vc-plot__panel, .vc-plot__sliders, .vc-plot__readout { grid-template-columns:minmax(0,1fr); }
+.vc-prose .katex-display { overflow-x:auto; overflow-y:hidden; padding-block:4px; }
+@media (max-width:600px) {
+  .vc-chlist__en code { display:block; margin-inline-start:0 !important; }
+  .vc-exp__meta { row-gap:4px; }
+  .vc-chlist li { padding-inline:0; }
+  .vc-covtag { white-space:normal; }
 }

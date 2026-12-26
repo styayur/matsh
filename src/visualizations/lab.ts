@@ -1,9 +1,9 @@
 import { mountAbstract } from './abstraction';
-import { compile } from '@/math/expr';
+import { workbench } from '@/algorithms/workbench';
+import { mountSynthesis } from './synthesis';
 import { examples } from '@/algorithms/examples';
-import { sample } from '@/algorithms/adaptive';
 import { trace,difference } from '@/algorithms/forward';
-import { enclose } from '@/algorithms/interval';
+import { enclose,next } from '@/algorithms/interval';
 import { integrate,chebyshev,brent,richardson,rk45,brackets } from '@/algorithms/numerical';
 import { pick } from '@/i18n';
 import type { Lang } from '@/lib/types';
@@ -48,6 +48,8 @@ export function numbers(){
 
 export function mountLab(){
   mountAbstract(tr);
+  mountSynthesis(tr,fmt);
+  const bench=workbench();
   const graph=el('graph'), expr=input('expression'), x=input('at'), zoom=input('zoom'), example=input('example');
   const initial=new URLSearchParams(location.search);
   for(const field of [expr,x,zoom,input('step')]) if(initial.has(field.id)) field.value=initial.get(field.id)!;
@@ -57,12 +59,12 @@ export function mountLab(){
     el('algebra').replaceChildren();
     for(const id of ['warning','trace','live','compare','uncertainty','reason']) say(id,'');
     let compiled;
-    try{compiled=compile(expr.value);}catch(e){say('warning',String(e));return;}
+    try{compiled=bench.parse(expr.value);}catch(e){document.dispatchEvent(new Event('vc:invalid'));say('warning',String(e));return;}
     const a=+x.value, scale=80*2**+zoom.value, h=10**-Number(input('step').value);
     const steps=trace(compiled.graph,a), {value,d,d2}=steps.at(-1)!;
     const center=Number.isFinite(value)?value:0;
     const px=(u:number)=>340+scale*(u-a), py=(v:number)=>170-scale*(v-center);
-    const curve=sample(compiled,a-340/scale,a+340/scale,scale,4096,center);
+    const curve=bench.plot(compiled,a,scale,center);
     function line(x1:number,y1:number,x2:number,y2:number,stroke:string,width=1){
       if([x1,y1,x2,y2].every(v=>Number.isFinite(v)&&Math.abs(v)<1e8))
         graph.append(svgEl('line',{x1,y1,x2,y2,stroke,'stroke-width':width}));
@@ -79,18 +81,25 @@ export function mountLab(){
       }
       graph.append(svgEl('circle',{cx:340,cy:170,r:5,fill:'#97381e'}));
     }
+    const dx=2**-Number(zoom.value);
+    const caption=svgEl('text',{x:18,y:317,fill:'#365e55','font-size':20});
+    caption.textContent='Δx = '+dx;
+    graph.append(caption);
+    line(18,330,98,330,'#365e55',2);
+    line(18,325,18,335,'#365e55',2);
+    line(98,325,98,335,'#365e55',2);
     const fd=difference(compiled.fn,a,h);
     say('live','x = '+a+' · f(x) ≈ '+fmt(value)+' · '+(Number.isFinite(d)?tr('切线斜率 ≈ ','Slope ≈ ')+fmt(d):
       !Number.isFinite(value)?tr('函数未定义或溢出','Undefined or overflow'):expr.value==='abs(x)'&&a===0?tr('不可导','Not differentiable'):tr('不能确认导数','Derivative unresolved')));
     const selected=examples.find(e=>e[0]===expr.value);
     if(selected) say('reason',tr(selected[3],selected[4]));
-    say('compare','h = '+fmt(h)+tr(' · 中心差分 ≈ ',' · Central difference ≈ ')+fmt(fd)+' · f″ ≈ '+fmt(d2));
+    say('compare','h = '+fmt(h)+tr(' · 中心差分 ≈ ',' · Central difference ≈ ')+fmt(fd)+tr(' · 与自动微分相差 ',' · AD difference ')+fmt(Math.abs(fd-d))+' · f″ ≈ '+fmt(d2));
     for(const [i,t] of steps.entries()){
       const n=compiled.graph.nodes[i], item=document.createElement('li');
       item.textContent='#'+(i+1)+' '+t.rule+(n.op==='call'?'('+n.args.map(k=>'#'+(k+1)).join(', ')+')':'')+' ≈ '+fmt(t.value)+' · d/dx ≈ '+fmt(t.d);
       el('trace').append(item);
     }
-    const range=enclose(compiled.graph,[a-h,a+h]);
+    const range=enclose(compiled.graph,[next(a-h,false),next(a+h)]);
     say('uncertainty',(range.supported&&!range.split&&range.bounds.every(Number.isFinite)?
       tr('二进制输入下，区间函数值包含于 ','For binary inputs the range lies in ')+'['+range.bounds.join(', ')+']':tr('无可靠区间界','No certified interval bound'))+
       tr(' · 留白区间 ',' · Gaps ')+curve.gaps);

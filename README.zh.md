@@ -1,19 +1,13 @@
 # VisualCalculus（可视化微积分）
 
-**一册以可视化优先的交互式微积分教科书。**
-在线地址：[https://styayur.github.io/matsh](https://styayur.github.io/matsh)
+[在线学习](https://styayur.github.io/matsh/) · [函数实验室](https://styayur.github.io/matsh/zh-CN/lab/) · [自学路径](https://styayur.github.io/matsh/zh-CN/learn/)
 
-VisualCalculus（仓库名 `matsh`）源自开放教材 John Verzani 所著
-*Calculus with Julia* 及其已完成的简体中文译本。它**不是**镜像站或模板：每一个可可视化的概念都以一张真正的、可交互的图形开篇——可拖动的点、参数滑块、动画构造——在浏览器里实时计算真正的数学，随后逐层展开为公式、定义、简明讲解、严格推导、原版 Julia 代码、习题与出处。
+从一条切线开始，移动观察点，对照函数值、自动微分、差分与有条件的推导。三个阅读模式覆盖 78 章地图、37 个原有实验、8 个原创学习单元、16 道诊断题和 6 个工程模型。章节映射源自 John Verzani 的 Calculus with Julia 和简中译本。学习建议默认关闭，启用后记录保存在本机，可查看、导出和清除。
 
-## 有何不同
-- **交互先行，推导按需展开。** 每个概念都是可操作的实验，由经过单元测试的数值内核（`src/math/calculus.ts`）驱动，再展开到教材的推导与正文。
-- **同一份内容的三种阅读模式。** 中文 · English · 双语，在**语义块**级别对齐——而非两个 iframe 或左右对照页面。切换语言时会保留章节、阅读位置以及每个实验的全部参数。
-- **统一、可复用的可视化系统。** 2D 曲线、多函数比较、可拖动点、割线→切线、向量/箭头、积分区域填充、实时结果面板、播放/暂停/重置动画，以及带轨道控制的 3D 曲面。全部为真实数学——曲线在间断点与渐近线处断开，绝无装饰性曲线。
-- **可核验的数学。** 导数与解析值一致、积分按预期速率收敛、牛顿法复现原书自身的根、泰勒系数等于 1/k!，且每个实验都列出其满足的数值 `checks`，并同时给出精确值与近似值、绝对误差与相对误差。机器可读的数学审计矩阵（`docs/math-audit.json`）覆盖全部 37 个实验；纯 Base 的 Julia 参考环境（`public/julia/`）在 CI（GitHub Actions 交叉验证门禁）中独立复算同样的基准值，确保浏览器端数学不会悄然偏离 Julia。
+[算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **0.5.0 — Abstraction**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **0.6.0 — Synthesis**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 关于教材的诚实说明：本站是一张交互式的**章节地图**，配以原创、以可视化驱动的讲解，并非原书全文的重新排版。78 章均以真实来源标注映射，未逐张核验的上游插图有意**不予发布**（见 `docs/chapter-coverage.json`）。
 
