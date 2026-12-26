@@ -4,6 +4,7 @@ import { PARTS, CHAPTER_COUNT } from '@/data/chapters';
 import { EXPERIMENTS } from '@/data/experiments';
 import { pick, isLang, base } from '@/i18n';
 import type { Lang } from '@/lib/types';
+import covRaw from '../../../docs/chapter-coverage.json';
 
 export function getStaticPaths() {
   return ['zh-CN', 'en', 'bilingual'].map((lang) => ({ params: { lang } }));
@@ -13,11 +14,29 @@ if (!isLang(lang)) return Astro.rewrite('/404');
 const bl = lang === 'bilingual';
 const expByChapter: Record<string, string> = {};
 for (const e of EXPERIMENTS) if (!expByChapter[e.chapterId]) expByChapter[e.chapterId] = e.id;
+
+const cov = covRaw as unknown as {
+  _meta: {
+    totalChapters: number; activeChapters: number; outsideChapters: number;
+    withExperiment: number; zhTranslated: number; enPresent: number; bodyPublished: number;
+  };
+  chapters: Array<{ id: string; coverageStatus: string }>;
+};
+const statusById: Record<string, string> = {};
+for (const c of cov.chapters) statusById[c.id] = c.coverageStatus;
 ---
 
 <Base lang={lang} rest="chapters" active="chapters" title={(bl ? '章节映射 · Chapters' : pick({ en: 'Chapters', zh: '章节' }, lang)) + ' — VisualCalculus'}>
   <h1 class="vc-h1">{bl ? '全书章节映射 · Full chapter map' : pick({ en: 'Full chapter map', zh: '全书章节映射' }, lang)}</h1>
   <p class="vc-lead">{pick({ en: `Every chapter of “Calculus with Julia” (English) and its Simplified-Chinese translation, by stable ID. ${CHAPTER_COUNT} chapters.`, zh: `《Julia 微积分》英文原版每一章及其中文译稿，均以稳定 ID 映射，共 ${CHAPTER_COUNT} 章。` }, lang)}</p>
+
+  <div class="vc-covbar">
+    {pick({
+      en: `This is a faithful chapter <b>map</b>, not an import of the full book text. Source exists for ${cov._meta.enPresent}/${cov._meta.totalChapters} chapters (English) and a substantial translation for ${cov._meta.zhTranslated}; ${cov._meta.withExperiment} chapters have a live interactive experiment here. The Quarto body — which executes code cells and generated figures we deliberately exclude — is not reproduced.`,
+      zh: `这是忠实的章节<b>映射</b>，并非整书正文导入。英文原版 ${cov._meta.enPresent}/${cov._meta.totalChapters} 章有源件，其中 ${cov._meta.zhTranslated} 章有实质性中文译稿；本站 ${cov._meta.withExperiment} 章配有可交互的可视化实验。Quarto 正文会执行代码单元并生成我们有意排除的图像，因此不予复现。`,
+    }, lang)}
+  </div>
+
   {PARTS.map((p) => (
     <section class="vc-part">
       <div class="vc-part__title">
@@ -27,6 +46,8 @@ for (const e of EXPERIMENTS) if (!expByChapter[e.chapterId]) expByChapter[e.chap
       <ul class="vc-chlist">
         {p.chapters.map((c) => {
           const eid = expByChapter[c.id];
+          const st = statusById[c.id] || '';
+          const enOnly = st.startsWith('source-en-only');
           return (
             <li>
               <span class="vc-chlist__no">{c.order}</span>
@@ -35,6 +56,7 @@ for (const e of EXPERIMENTS) if (!expByChapter[e.chapterId]) expByChapter[e.chap
                 {eid
                   ? <a class="vc-chlist__viz" style="margin-left:10px" href={base() + lang + '/experiments/' + eid}>{pick({ en: 'visual', zh: '可视化' }, lang)}</a>
                   : <code style="margin-left:10px;font-family:var(--mono);font-size:11px;color:var(--muted)">{c.file}</code>}
+                {enOnly && <span class="vc-covtag">{pick({ en: 'translation thin', zh: '译稿较少' }, lang)}</span>}
               </span>
             </li>
           );
@@ -42,4 +64,42 @@ for (const e of EXPERIMENTS) if (!expByChapter[e.chapterId]) expByChapter[e.chap
       </ul>
     </section>
   ))}
+
+  <p class="vc-prov">{pick({
+    en: 'Provenance — upstream: “Calculus with Julia” by John Verzani, MIT license, baseline commit 9916ae48; Simplified-Chinese community translation (MIT, non-official). Third-party figures and generated assets are excluded as unverified. See docs/chapter-coverage.json for the full machine-readable audit.',
+    zh: '来源说明——原版：John Verzani《Calculus with Julia》，MIT 许可，基线提交 9916ae48；简体中文社区译稿（MIT，非官方）。第三方图像与生成资产因未核实而排除。完整机器可读审计见 docs/chapter-coverage.json。',
+  }, lang)}</p>
 </Base>
+
+<style is:global>
+  .vc-covbar {
+    margin: 14px 0 4px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent, #2f6f5f);
+    background: var(--panel-soft, rgba(47, 111, 95, 0.05));
+    color: var(--ink-soft, #3d4a45);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 68ch;
+  }
+  .vc-covbar b { color: var(--accent, #2f6f5f); font-weight: 600; }
+  .vc-covtag {
+    margin-left: 8px;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line, #d8e0dc);
+    color: var(--muted, #7c8781);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .vc-prov {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line, #d8e0dc);
+    color: var(--muted, #7c8781);
+    font-size: 12.5px;
+    line-height: 1.6;
+    max-width: 78ch;
+  }
+</style>

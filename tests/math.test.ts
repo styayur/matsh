@@ -7,6 +7,7 @@ import {
   trapezoid,
   simpson,
   arcLength,
+  arcLengthParametric,
   taylorCoeffs,
   taylorEval,
   gradient,
@@ -70,10 +71,54 @@ describe('newton', () => {
     near(root!, Math.SQRT2, 1e-10);
   });
 
-  it("book example f(x)=x^5-x-1 converges to the real fixed point", () => {
-    const { root } = newton((x) => x ** 5 - x - 1, (x) => 4 * x ** 4 - 1, 0.85, 40);
-    expect(root).toBeDefined();
+  it("book example f(x)=x^5-x-1 with the CORRECT derivative 5x^4-1", () => {
+    const f = (x: number) => x ** 5 - x - 1;
+    const fp = (x: number) => 5 * x ** 4 - 1; // power rule — book/JSXGraph had the 4x^4-1 erratum
+    const { root, xs, converged } = newton(f, fp, 0.85, 40);
+    expect(converged).toBe(true);
     near(root!, 1.1673039782614187, 1e-9);
+    near(f(root!), 0, 1e-9);
+
+    // verify EVERY iterate satisfies the analytic Newton map, not just the root
+    for (let i = 0; i + 1 < xs.length; i++) {
+      const expected = xs[i] - f(xs[i]) / fp(xs[i]);
+      near(xs[i + 1], expected, 1e-12);
+    }
+    // the wrong derivative 4x^4-1 produces a DIFFERENT trajectory: the fixed point
+    // survives but the path does not, which is why the figure's numbers were wrong.
+    const fpWrong = (x: number) => 4 * x ** 4 - 1;
+    const { xs: xsWrong } = newton(f, fpWrong, 0.85, 40);
+    expect(Math.abs(xsWrong[1] - xs[1])).toBeGreaterThan(1e-6);
+  });
+
+  it('zero derivative at the iterate is detected, not mistaken for convergence', () => {
+    // f=x^2-1 at x0=0: f'(0)=0 → the method must stall (single iterate), report not-converged.
+    const { xs, converged, root } = newton((x) => x * x - 1, (x) => 2 * x, 0, 20);
+    expect(xs.length).toBe(1);
+    expect(converged).toBe(false);
+    expect(root).toBeDefined();
+    near(root!, 0, 1e-12); // stalled at the saddle, nowhere near ±1
+  });
+
+  it('detects the classic divergent 2-cycle (x^3-2x+2, x0=0)', () => {
+    const f = (x: number) => x ** 3 - 2 * x + 2;
+    const fp = (x: number) => 3 * x * x - 2;
+    const { xs, converged } = newton(f, fp, 0, 30);
+    expect(converged).toBe(false);
+    // orbit oscillates 0 → 1 → 0 → 1 ...
+    near(xs[1], 1, 1e-12);
+    near(xs[2], 0, 1e-12);
+  });
+
+  it('initial-value sensitivity: nearby roots need nearby guesses', () => {
+    // f=x^3-x has roots -1,0,1; x0=0 has f'(0)=-1 so Newton returns 0 exactly.
+    const f = (x: number) => x ** 3 - x;
+    const fp = (x: number) => 3 * x * x - 1;
+    const a = newton(f, fp, 0.0, 30);
+    near(a.root!, 0, 1e-10);
+    const b = newton(f, fp, 0.9, 30);
+    near(b.root!, 1, 1e-8);
+    expect(Math.abs(a.root! - b.root!)).toBeGreaterThan(0.5);
   });
 });
 
@@ -117,6 +162,17 @@ describe('arc length', () => {
   });
   it('quarter circle y=sqrt(1-x^2) on [0,1] has length pi/2', () => {
     near(arcLength((x) => Math.sqrt(1 - x * x), 0, 1, 8000), Math.PI / 2, 1e-2);
+  });
+  it('parametric quarter circle hits pi/2 tightly (no endpoint slope blow-up)', () => {
+    near(arcLengthParametric(Math.cos, Math.sin, 0, Math.PI / 2, 1000), Math.PI / 2, 1e-9);
+  });
+  it('parametric beats truncated y=f(x) on the full semicircle', () => {
+    const twoPi = 2 * Math.PI;
+    const param = arcLengthParametric((t) => 2 + 2 * Math.cos(t), (t) => 2 * Math.sin(t), 0, Math.PI, 1000);
+    const g = (x: number) => { const d = 4 - (x - 2) ** 2; return d > 0 ? Math.sqrt(d) : NaN; };
+    const trunc = arcLength(g, 2 - 1.9999, 2 + 1.9999, 20000);
+    near(param, twoPi, 1e-6);
+    expect(Math.abs(trunc - twoPi)).toBeGreaterThan(Math.abs(param - twoPi));
   });
 });
 

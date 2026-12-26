@@ -225,7 +225,8 @@ export default [
         { label: '图中矩形数 n', value: String(n) },
         { label: 'Simpson 外层积分', value: fmt(num) },
         { label: '精确值 a²b/2 + ab²/2', value: fmt(exact) },
-        { label: '误差 / error', value: fmt(Math.abs(num - exact)) },
+        { label: '绝对误差 / abs err', value: fmt(Math.abs(num - exact)) },
+        { label: '相对误差 / rel err', value: exact !== 0 ? fmt(Math.abs(num - exact) / Math.abs(exact)) : '—' },
       ];
     },
     checks: [
@@ -238,6 +239,10 @@ export default [
         zh: 'g(x) = xb + b²/2 关于 x 是线性的，因此在 [0, a] 上 Simpson 法（以及图中所示的中点矩形）都给出精确值，误差为 0。',
       },
     ],
+    exercise: {
+      prompt: { en: 'Set a = b = 1. What is ∫₀¹∫₀¹(x+y)dy dx, and why does the error read 0 even at n = 4?', zh: '设 a = b = 1。∫₀¹∫₀¹(x+y)dy dx 等于多少？为何即使 n = 4 误差也显示为 0？' },
+      answer: { en: 'It is 1/2 + 1/2 = 1. The inner integral makes g linear in x, and any rule exact on lines (midpoint/Simpson/trapezoid) integrates it exactly regardless of n.', zh: '结果为 1/2 + 1/2 = 1。内层积分后 g 关于 x 是线性的，而任何对直线精确的公式（中点/Simpson/梯形）都与 n 无关地给出精确值。' },
+    },
   },
 
   {
@@ -361,8 +366,10 @@ export default [
         { label: '欧拉法 y(3)', value: fmt(yE) },
         { label: 'Heun 法 y(3)', value: fmt(yH) },
         { label: '精确值 e³', value: fmt(exact) },
-        { label: '欧拉误差', value: fmt(Math.abs(yE - exact)) },
-        { label: 'Heun 误差', value: fmt(Math.abs(yH - exact)) },
+        { label: '欧拉绝对误差', value: fmt(Math.abs(yE - exact)) },
+        { label: '欧拉相对误差', value: fmt(Math.abs(yE - exact) / exact) },
+        { label: 'Heun 绝对误差', value: fmt(Math.abs(yH - exact)) },
+        { label: 'Heun 相对误差', value: fmt(Math.abs(yH - exact) / exact) },
       ];
     },
     checks: [
@@ -379,5 +386,9 @@ export default [
         zh: '图中欧拉折线与 euler() 的结果完全一致：它在 x = 3 处的值等于该辅助函数轨迹的最后一个 y 值。',
       },
     ],
+    exercise: {
+      prompt: { en: 'Raise n from 10 to 80. Read the two relative errors and check that quadrupling n cuts Euler\'s error about 8× (order 1) but Heun\'s about 64× (order 2).', zh: '把 n 从 10 增至 80。读出两条相对误差，验证 n 扩大 8 倍时，欧拉法误差约降 8 倍（一阶），而 Heun 法约降 64 倍（二阶）。' },
+      answer: { en: 'Euler error ∝ h ∝ 1/n so ×8 n → ÷8 error; Heun error ∝ h² so ×8 n → ÷64. The readout confirms this scaling.', zh: '欧拉误差 ∝ h ∝ 1/n，故 n×8 使误差 ÷8；Heun 误差 ∝ h²，故 n×8 使误差 ÷64。实时读数可验证这一缩放。' },
+    },
   },
 ] as Experiment[];

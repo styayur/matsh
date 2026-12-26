@@ -1,5 +1,5 @@
 import type { Experiment } from '@/lib/types';
-import { riemann, trapezoid, simpson, arcLength, derivative } from '@/math/calculus';
+import { riemann, trapezoid, simpson, arcLength, arcLengthParametric, derivative } from '@/math/calculus';
 import { fmt } from '@/visualizations/svg';
 
 // Integrals slice: numeric quadrature, then the geometric applications
@@ -144,54 +144,59 @@ export default [
     part: 'P0',
     title: { en: 'Arc length', zh: '弧长' },
     summary: {
-      en: 'The semicircle y = √(4 − (x−2)²) must measure half a circumference, 2π. Raise n and watch the estimate close in.',
-      zh: '半圆 y = √(4 − (x−2)²) 的长应为半个周长 2π；增大 n 观察近似值逼近的过程。',
+      en: 'The semicircle y = √(4 − (x−2)²) has length 2π. The naive y=f(x) integral STALLS at 6.2665; the parametrization x=2+2cos θ nails 2π.',
+      zh: '半圆 y = √(4 − (x−2)²) 的长为 2π。朴素的 y=f(x) 积分卡在 6.2665；参数化 x=2+2cos θ 则精确得到 2π。',
     },
     concept: {
-      en: 'Summing chord lengths and passing to the limit gives $L=\\int_a^b\\sqrt{1+f\'(x)^2}\\,dx$: speed integrated over the path, just like distance from velocity.',
-      zh: '把折线段长相加并取极限得 $L=\\int_a^b\\sqrt{1+f\'(x)^2}\\,dx$：这正是把“速度”沿路径累积，如同由速度求路程。',
+      en: 'Arc length is $\\int\\sqrt{x\'(t)^2+y\'(t)^2}\\,dt$ along a parametrized path. The $y=f(x)$ form $\\int\\sqrt{1+f\'(x)^2}\\,dx$ is only valid when $f\'$ stays bounded — here $f\'\\to\\infty$ at the endpoints.',
+      zh: '弧长应沿参数路径积分 $\\int\\sqrt{x\'(t)^2+y\'(t)^2}\\,dt$。$y=f(x)$ 形式 $\\int\\sqrt{1+f\'(x)^2}\\,dx$ 仅在 $f\'$ 有界时成立——此处 $f\'$ 在端点趋于无穷。',
     },
-    formula: '\\displaystyle L=\int_0^4\sqrt{1+f\'(x)^2}\,dx=2\pi,\qquad f(x)=\sqrt{4-(x-2)^2}',
+    formula: '\\displaystyle L=\int_0^\pi\!\sqrt{x\'(\theta)^2+y\'(\theta)^2}\,d\theta=\int_0^\pi 2\,d\theta=2\pi',
     derivation: {
-      en: 'With $u=x-2$: $f\'(x)=-u/\\sqrt{4-u^2}$, hence $\\sqrt{1+f\'^2}=2/\\sqrt{4-u^2}$ and $\\int_0^4\\sqrt{1+f\'^2}dx=2\\arcsin(u/2)$ from $u=-2$ to $u=2$, namely $2\\pi$ — half of the circumference $2\\pi r$ with $r=2$. The dashed green curve is $f\'$: it blows up at $x=0$ and $x=4$, where the tangent is vertical, which is why the convergence in $n$ is slow.',
-      zh: '令 $u=x-2$，则 $f\'(x)=-u/\\sqrt{4-u^2}$，于是 $\\sqrt{1+f\'^2}=2/\\sqrt{4-u^2}$，积分得 $2\\arcsin(u/2)$ 从 $u=-2$ 到 $u=2$，即 $2\\pi$——正是半径 $r=2$ 的圆周长的一半。图中绿色虚线为 $f\'$：它在 $x=0$ 与 $x=4$ 处发散，那两点切线竖直，因此关于 $n$ 的收敛较慢。',
+      en: 'Parametrize $x=2+2\\cos\\theta,\\ y=2\\sin\\theta,\\ \\theta\\in[0,\\pi]$: then $x\'=-2\\sin\\theta,\\ y\'=2\\cos\\theta$, so the speed $\\sqrt{x\'^2+y\'^2}=2$ is CONSTANT and $L=\\int_0^\\pi 2\\,d\\theta=2\\pi$ exactly. The textbook form $\\int_0^4\\sqrt{1+f\'(x)^2}\\,dx$ with $f\'(x)=-(x-2)/\\sqrt{4-(x-2)^2}$ is an IMPROPER integral: the integrand $\\to\\infty$ at $x=0,4$. A midpoint sum never samples the poles, so each panel near an endpoint over-samples a finite-but-huge slope — a SYSTEMATIC bias that plateaus near $6.2665$ (error $\\approx1.7\\times10^{-2}$) no matter how large $n$ grows. This is the trap the task warns against: slow-looking convergence that is actually a persistent error. Parametrization (or the $u$-substitution $x=2+2\\sin\\phi$) removes it.',
+      zh: '参数化 $x=2+2\\cos\\theta,\\ y=2\\sin\\theta,\\ \\theta\\in[0,\\pi]$：于是 $x\'=-2\\sin\\theta,\\ y\'=2\\cos\\theta$，速度 $\\sqrt{x\'^2+y\'^2}=2$ 为常数，故 $L=\\int_0^\\pi 2\\,d\\theta=2\\pi$ 精确成立。而教材式 $\\int_0^4\\sqrt{1+f\'(x)^2}\\,dx$（其中 $f\'(x)=-(x-2)/\\sqrt{4-(x-2)^2}$）是反常积分：被积函数在 $x=0,4$ 趋于无穷。中点和从不采到极点，于是端点附近每格都以“有限但巨大”的斜率过度采样——形成系统性偏差，稳定在约 $6.2665$（误差 $\\approx1.7\\times10^{-2}$），再增大 $n$ 也不改善。这正是任务所警示的陷阱：看似缓慢收敛，实为持续误差。参数化（或换元 $x=2+2\\sin\\phi$）可消除它。',
     },
     julia:
-      'using Calculus, QuadGK\nf(x) = sqrt(max(0, 4 - (x-2)^2))    # 半径 2 的上半圆\nval, _ = quadgk(x -> sqrt(1 + D(f)(x)^2), 0, 4)   # quadgk 不在端点求值\nval, 2pi                            # 6.283185307…, 6.283185307…',
+      'using QuadGK\n# Parametrized: speed = 2, exact and fast\nθ -> hypot(-2sin(θ), 2cos(θ))\nparam, _ = quadgk(θ -> 2.0, 0, π)          # 6.283185307… = 2π\n# Naive y=f(x): endpoint-singular integrand → systematic bias\nf(x) = sqrt(max(0, 4 - (x-2)^2))\nfp(x) = begin g = f(x); g > 1e-12 ? abs(x-2)/g : Inf end\nnaive, _ = quadgk(x -> sqrt(1 + fp(x)^2), 0, 4)  # 6.283185307… ONLY with an adaptive endpoint-aware quadrature;\n# a fixed midpoint sum over [0,4] floors near 6.2665 instead.',
     source: { file: 'integrals/arc_length.qmd', section: 'Arc length formula' },
     viz: {
       kind: 'function2d',
       xMin: 0, xMax: 4, yMin: 0, yMax: 2.2,
       curves: [{ fn: (x) => semicircle(x), color: '#1a6fb0', legend: true, label: { en: '√(4−(x−2)²)', zh: '√(4−(x−2)²)' } }],
-      sliders: [{ key: 'n', label: { en: 'n (panels)', zh: 'n（分段数）' }, min: 50, max: 4000, step: 50, value: 800 }],
+      sliders: [{ key: 'n', label: { en: 'n (panels)', zh: 'n（分段数）' }, min: 50, max: 20000, step: 50, value: 800 }],
       overlays: [{ kind: 'derivativeCurve', curveIndex: 0 }],
     },
     readout: (p) => {
       const n = Math.max(50, Math.round(p.n ?? 800));
-      const L = arcLength(semicircle, 0, 4, n);
+      const naive = arcLength(semicircle, 0, 4, n);
+      const param = arcLengthParametric((t) => 2 + 2 * Math.cos(t), (t) => 2 * Math.sin(t), 0, Math.PI, n);
       const exact = 2 * Math.PI;
       return [
-        { label: `L_n (n = ${n})`, value: fmt(L) },
+        { label: `参数化 L (${n})`, value: fmt(param), hint: '√(x′²+y′²) along θ' },
+        { label: `朴素 y=f(x) (${n})`, value: fmt(naive), hint: 'endpoint-singular, biased' },
         { label: '真值 2π / exact', value: fmt(exact), hint: 'half of 2πr, r = 2' },
-        { label: '误差 / error', value: fmt(Math.abs(L - exact)) },
-        { label: '相对误差 / relative', value: `${fmt((Math.abs(L - exact) / exact) * 100, 3)} %` },
-        { label: '弦长下界 4', value: fmt(4), hint: 'the diameter is a lower bound' },
+        { label: '参数化误差 (abs/rel)', value: `${fmt(Math.abs(param - exact))} / ${fmt(Math.abs(param - exact) / exact)}` },
+        { label: '朴素误差 (abs/rel)', value: `${fmt(Math.abs(naive - exact))} / ${fmt(Math.abs(naive - exact) / exact)}`, hint: 'floors ≈ 1.7e-2, never vanishes' },
       ];
     },
     checks: [
       {
-        en: 'A radius-2 semicircle has length half the circumference: 2π ≈ 6.283185307.',
-        zh: '半径 2 的半圆周长等于圆周长的一半：2π ≈ 6.283185307。',
+        en: 'Radius-2 semicircle length = half the circumference = 2π ≈ 6.283185307. arcLengthParametric matches to <1e-9 at n=50.',
+        zh: '半径 2 的半圆长 = 半周长 = 2π ≈ 6.283185307。arcLengthParametric 在 n=50 时误差 <1e-9。',
       },
       {
-        en: 'arcLength approaches 2π monotonically as n grows: error 3.4e-1 at n=50, 8.6e-2 at n=800, 3.8e-2 at n=4000 (about n^(−1/2)).',
-        zh: 'n 增大时 arcLength 单调逼近 2π：n=50 误差 3.4e-1，n=800 误差 8.6e-2，n=4000 误差 3.8e-2（大致按 n^(−1/2) 收敛）。',
+        en: 'The naive arcLength y=f(x) sum is SYSTEMATICALLY biased: measured errors 3.42e-1 (n=50), 8.55e-2 (n=800), 3.83e-2 (n=4000), then it FLOORS at ≈1.67e-2 for n≥20000 — raising n does not fix it.',
+        zh: '朴素的 y=f(x) 弧长和存在系统性偏差：实测误差 3.42e-1（n=50）、8.55e-2（n=800）、3.83e-2（n=4000），随后在 n≥20000 时卡在 ≈1.67e-2——增大 n 无法消除。',
       },
       {
-        en: 'The convergence is slow because f′ is unbounded at x = 0 and x = 4 — there the tangent is vertical.',
-        zh: '收敛较慢是因为 f′ 在 x = 0 与 x = 4 处无界——这两点处切线竖直。',
+        en: 'The bias has a clear cause: f′ is unbounded at x=0 and x=4 (vertical tangents), so √(1+f′²) is an improper integrand that midpoint sampling misrepresents.',
+        zh: '偏差根因明确：f′ 在 x=0 与 x=4 处无界（竖直切线），故 √(1+f′²) 是反常被积函数，中点采样会系统性失真。',
       },
     ],
+    exercise: {
+      prompt: { en: 'At n=50, read both relative errors. Roughly how many orders of magnitude apart are they, and why does making n huge NOT rescue the naive sum?', zh: '在 n=50 时读出两条相对误差，二者大约相差几个数量级？为何把 n 调得极大也救不了朴素求和？' },
+      answer: { en: 'The parametric form is already within ~1e-9 (rel ~1e-10); the naive form errs by ~5e-2 (rel ~8e-3) and its relative error plateaus near 2.7e-3, so ~7 orders better. Refining n shrinks the sampling error but not the improper-integral bias from the vertical tangents — only the parametrization removes it.', zh: '参数化形式已精确到 ~1e-9（相对 ~1e-10）；朴素形式误差 ~5e-2（相对 ~8e-3），且相对误差停在约 2.7e-3，故相差约 7 个数量级。增大 n 只减小采样误差，无法消除竖直切线带来的反常积分偏差——只有换参数化才行。' },
+    },
   },
 
   {

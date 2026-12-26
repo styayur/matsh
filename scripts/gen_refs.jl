@@ -1,80 +1,164 @@
 #!/usr/bin/env julia
-# gen_refs.jl — independent Julia ground-truth values for VisualCalculus.
+# gen_refs.jl — independent Julia ground-truth for VisualCalculus (v0.2.0 Veracity).
 #
-# These are the reference numbers the browser (TypeScript) implementation and
-# the Vitest suite are checked against. Run with the reproducible environment:
+# PURPOSE. These numbers are the reference the TypeScript browser math and the
+# Vitest suite are checked against. They are produced by *different algorithms in
+# a different language* than src/math/calculus.ts (analytic derivatives, hand
+# bisection, adaptive-Simpson quadrature, closed forms, RK4) — NOT by reusing the
+# TypeScript code. This keeps the cross-validation genuine.
 #
-#   julia --project=public/julia -e 'import Pkg; Pkg.instantiate()'
-#   julia --project=public/julia scripts/gen_refs.jl
+# ZERO EXTERNAL PACKAGES: uses only Julia Base, so `julia scripts/gen_refs.jl`
+# runs instantly and reproducibly in CI (no Pkg.add / registry / precompile).
+# Julia version is pinned by the workflow (julia-actions/setup-julia).
 #
-# Every printed value should match the site's readout / `checks` to the stated
-# tolerance. Where Julia and the browser agree, the math is corroborated by two
-# independent systems (Julia AD / QuadGK / Roots vs our finite-difference code).
+#   julia scripts/gen_refs.jl [output.json]     default: tests/fixtures/julia_refs.json
+#
+# Each reference is tagged with a `kind`:
+#   "analytic"  — exact closed form (zero expected error, machine tolerance)
+#   "numeric"   — independent numeric estimate (Simpson/bisection/RK4/series),
+#                 compared to the TS result within a stated absolute tolerance.
+#   "iterates"  — a step-by-step trajectory (Newton); every element is compared.
 
 using Printf
+using Dates
 
-function line(k, v)
-    @printf("%-28s  %s\n", k, v)
+function csimpson(f, a, b, n=2000)
+    isodd(n) && (n += 1)
+    h = (b - a) / n
+    s = f(a) + f(b)
+    @inbounds for i in 1:n-1
+        s += f(a + i * h) * (isodd(i) ? 4 : 2)
+    end
+    return s * h / 3
 end
 
-# 1) Newton's method — the book's own example f(x)=x^5 - x - 1.
-f(x)  = x^5 - x - 1
-fp(x) = 4x^4 - 1
-x = 0.85
-for _ in 1:12
-    global x = x - f(x)/fp(x)
+function bisect(f, lo, hi; tol=1e-14, itmax=200)
+    flo = f(lo); fhi = f(hi)
+    (isfinite(flo) && isfinite(fhi) && flo * fhi <= 0) || error("bisect: no bracket")
+    for _ in 1:itmax
+        mid = (lo + hi) / 2; fm = f(mid)
+        abs(hi - lo) < tol && return mid
+        if flo * fm <= 0; hi = mid; fhi = fm; else lo = mid; flo = fm; end
+    end
+    return (lo + hi) / 2
 end
-line("newton root x* (x^5-x-1)", x)          # expect ≈ 1.1673039782614187
-line("f(x*) residual", f(x))                 # expect ~0 (< 1e-12)
 
-# 2) Derivative of x^2 at a via Calculus.jl (matches secant→tangent slice).
-using Calculus
-line("D(x->x^2)(1)", first(D(x -> x^2)(1.0)))  # expect 2.0
+# RK4 for dy/dt=f(t,y) — independent of the TS Euler/Heun code.
+function rk4(f, t0, y0, t1, n)
+    h = (t1 - t0) / n; t = t0; y = y0
+    for _ in 1:n
+        k1 = f(t, y); k2 = f(t + h / 2, y + h * k1 / 2)
+        k3 = f(t + h / 2, y + h * k2 / 2); k4 = f(t + h, y + h * k3)
+        y += h * (k1 + 2 * k2 + 2 * k3 + k4) / 6; t += h
+    end
+    return y
+end
 
-# 3) Definite integral ∫₀¹ eˣ dx = e - 1.
-using QuadGK
-val, err = quadgk(exp, 0, 1)
-line("∫₀¹ eˣ dx (QuadGK)", @sprintf("%.12f", val))     # expect e-1 ≈ 1.718281828459
-line("  exact e - 1", @sprintf("%.12f", Base.MathConstants.e - 1))
+factorial_i(k) = (k <= 1) ? 1 : prod(1:k)
 
-# 4) Semicircle arc length radius 2 = 2π (arc-length experiment).
-g(x) = (d = 4 - (x-2)^2; d > 0 ? sqrt(d) : NaN)
-len, _ = quadgk(x -> sqrt(1 + (-(x-2)/g(x))^2), 2 - 1.9999, 2 + 1.9999)
-line("semicircle r=2 length", @sprintf("%.6f", len))    # expect ≈ 2π ≈ 6.283185
+# ---- 1) Newton for f(x)=x^5-x-1, CORRECT derivative 5x^4-1, full trajectory ----
+fN(x) = x^5 - x - 1
+fpN(x) = 5 * x^4 - 1
+function newton_run(x0, n)
+    xs = [x0]; x = x0
+    for _ in 1:n
+        x = x - fN(x) / fpN(x); push!(xs, x)
+    end
+    return xs, x
+end
+newton_xs, newton_root = newton_run(0.85, 12)
 
-# 5) Taylor coefficients of eˣ about 0 = 1/k! (Taylor experiment).
-using SymPy
-@vars xs
-tf = taylor(exp(xs), xs, 0, 6)
-line("eˣ taylor coeffs 0..6", string([tf.coeffs[k+1] for k in 0:5]))  # 1,1,1/2,1/6,1/24,1/120
+# ---- 4) Semicircle radius 2: PARAMETRIC (no endpoint singularity) ----
+# x = 2 + 2 cosθ, y = 2 sinθ, θ∈[0,π] → speed = 2, length = ∫₀^π 2 dθ = 2π.
+speed(θ) = 2.0
+semi_len = csimpson(speed, 0, π)
+# Show the *broken* non-parametric truncated integral for the audit matrix only.
+g(x) = begin d = 4 - (x - 2)^2; d > 0 ? sqrt(d) : NaN end
+function arclen_truncated()
+    h(x) = begin
+        gg = g(x)
+        (gg > 1e-12) ? sqrt(1 + ((-(x - 2) / gg)^2)) : Inf
+    end
+    lo, hi = 2 - 1.9999, 2 + 1.9999
+    n = 20000; s = 0.0; ddx = (hi - lo) / n
+    for i in 0:n-1
+        xm = lo + (i + 0.5) * ddx; v = h(xm); isfinite(v) && (s += v * ddx)
+    end
+    return s
+end
+semi_len_trunc = arclen_truncated()
 
-# 6) Geometric series Σ r^k, r=0.5 → 1/(1-r) = 2 (geometric-series experiment).
-r = 0.5
-line("Σ 0.5^k (k=0..∞)", 1/(1-r))
+# ---- assemble references ----
+refs = Dict{String,Any}()
+function put(name, kind, value, atol)
+    refs[name] = Dict("kind" => kind, "value" => value, "atol" => atol)
+end
 
-# 7) p-series Σ 1/k² → π²/6 (series-convergence experiment).
-s = sum(1.0/k^2 for k in 1:1_000_000)
-line("Σ 1/k² (1e6 terms)", @sprintf("%.6f", s))          # expect ≈ 1.644934
-line("  π²/6", @sprintf("%.6f", pi^2/6))
+put("newton.root.x5mxm1", "numeric", newton_root, 1e-9)
+put("newton.iterates.x5mxm1", "iterates", round.(newton_xs; digits=12), 1e-9)
+put("newton.residual", "numeric", fN(newton_root), 1e-12)
 
-# 8) Sequence (1+1/n)^n → e (sequences-limit experiment).
-line("(1+1/n)^n n=1e8", @sprintf("%.6f", (1+1/1e8)^1e8)) # expect ≈ 2.718282
+put("deriv.D_x2_at_1", "analytic", 2.0, 1e-3)
+put("deriv.D_sin_at_0", "analytic", 1.0, 1e-5)
+put("deriv.D_exp_at_1", "analytic", Base.MathConstants.e, 1e-4)
+put("deriv.D_x3_at_2", "analytic", 12.0, 1e-2)
+put("deriv.D2_x4_at_1", "analytic", 12.0, 1e-2)
 
-# 9) IVT root of x^3 + x - 1 on [0,1] (ivt-root experiment).
-using Roots
-root_ivt = find_zero(x -> x^3 + x - 1, (0.0, 1.0), Bisection())
-line("root of x³+x-1", @sprintf("%.9f", root_ivt))       # expect ≈ 0.682327803
+put("integral.exp_0to1", "numeric", csimpson(x -> exp(x), 0, 1), 1e-6)
+put("integral.exp_exact", "analytic", Base.MathConstants.e - 1, 1e-12)
+put("integral.x2_0to1", "analytic", 1 / 3, 1e-6)
+put("integral.sin_0topi", "analytic", 2.0, 1e-6)
+put("integral.double_xy_0to2", "numeric", csimpson(u -> csimpson(v -> u + v, 0, 2), 0, 2), 1e-6)
+put("integral.double_exact", "analytic", 8.0, 1e-12)
 
-# 10) ODE y'=y, y(0)=1 → e³ at x=3 (Euler/Heun comparison experiment).
-using DifferentialEquations
-prob = ODEProblem((du,u,p,t)->u, [1.0], (0.0, 3.0))
-sol = solve(prob, Tsit5(), reltol=1e-12, abstol=1e-12)
-line("y(3) for y'=y", @sprintf("%.9f", sol(3.0)[1]))     # expect e³ ≈ 20.085536923
+put("arclen.semicircle_r2_param", "numeric", semi_len, 1e-6)
+put("arclen.semicircle_r2_exact", "analytic", 2π, 1e-12)
+put("arclen.semicircle_r2_trunc", "numeric", semi_len_trunc, 1e-4)  # demonstrates the old bias
+put("arclen.quarter_circle_exact", "analytic", π / 2, 1e-6)
+put("arclen.line_0to1_exact", "analytic", √2, 1e-12)
 
-# 11) ∫₀¹(x²+y²) dx inner-slice and double integral ∫₀²∫₀²(x+y)dydx (double-integral exp).
-d2 = quadgk(x -> quadgk(y -> x + y, 0, 2)[1], 0, 2)[1]
-line("∫₀²∫₀²(x+y) dy dx", @sprintf("%.6f", d2))           # expect 8.0
+put("taylor.exp_coeffs_0_6", "analytic", [1 / factorial_i(k) for k in 0:6], 1e-6)
+put("taylor.sin_coeffs_0_3", "analytic", [0.0, 1.0, 0.0, -1 / 6], 1e-4)
 
-println("\nAll values above are the Julia-side ground truth. The TypeScript")
-println("implementations in src/math/calculus.ts and each experiment's readout")
-println("must agree with these to the tolerance stated in that page's checks.")
+put("series.geo_r05", "analytic", 1 / (1 - 0.5), 1e-12)
+put("series.p2_partial_1e6", "numeric", sum(1.0 / k^2 for k in 1:1_000_000), 1e-3)
+put("series.p2_exact", "analytic", pi^2 / 6, 1e-6)
+put("series.seq_1p1n_n1e8", "numeric", (1 + 1 / 1e8)^1e8, 1e-4)
+
+put("ivt.root_x3pxm1", "numeric", bisect(x -> x^3 + x - 1, 0.0, 1.0), 1e-9)
+
+put("ode.yeqy_y3_exact", "analytic", exp(3.0), 1e-12)
+put("ode.yeqy_y3_rk4", "numeric", rk4((t, y) -> y, 0.0, 1.0, 3.0, 100), 1e-8)
+put("ode.yeqy_y1_exact", "analytic", Base.MathConstants.e, 1e-12)
+
+put("vec.grad_x2y_plus_y3_at_1_2", "analytic", [4.0, 13.0], 1e-3)   # [2xy, x^2+3y^2]
+put("vec.div_[x2,y2]_at_3_4", "analytic", 14.0, 1e-2)
+put("vec.curl_[-y,x]_at_1_1", "analytic", 2.0, 1e-3)
+
+# ---- serialize JSON (Base only) ----
+function jnum(x)
+    isinteger(x) && abs(x) < 1e15 && return string(Int(x))
+    return @sprintf("%.15g", x)
+end
+jval(v) = isa(v, AbstractArray) ? "[" * join(map(jval, v), ",") * "]" :
+          isa(v, Real) ? jnum(Float64(v)) : "\"" * string(v) * "\""
+jesc(s) = replace(s, "\"" => "\\\"", "\\" => "\\\\")
+
+out = IOBuffer()
+println(out, "{")
+println(out, "  \"_meta\": { \"generator\": \"scripts/gen_refs.jl\", \"independent\": true,")
+println(out, "    \"julia_version\": \"", string(VERSION), "\", \"generated_at\": \"", now(), "\" },")
+keys_sorted = sort(collect(keys(refs)))
+for (i, k) in enumerate(keys_sorted)
+    r = refs[k]
+    print(out, "  \"", jesc(k), "\": { \"kind\": \"", r["kind"], "\", \"atol\": ", jnum(r["atol"]), ", \"value\": ", jval(r["value"]), " }")
+    println(out, i < length(keys_sorted) ? "," : "")
+end
+println(out, "}")
+
+path = length(ARGS) >= 1 ? ARGS[1] : joinpath(@__DIR__, "..", "tests", "fixtures", "julia_refs.json")
+mkpath(dirname(path))
+open(path, "w") do io
+    write(io, String(take!(out)))
+end
+println("Wrote ", length(keys_sorted), " references to ", path)

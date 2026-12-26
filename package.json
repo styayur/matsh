@@ -1,6 +1,6 @@
 {
   "name": "matsh-visualcalculus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "description": "VisualCalculus — a visualization-first interactive calculus textbook built from the Simplified-Chinese localization of Calculus with Julia.",
@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "julia:refs": "julia --project=public/julia scripts/gen_refs.jl",
+    "gen:refs": "julia --startup=no scripts/gen_refs.jl",
+    "assert:refs": "node scripts/assert_refs_match.mjs",
+    "gen:coverage": "node scripts/gen_coverage.mjs",
     "validate:content": "node scripts/validate_content.mjs"
   },
   "dependencies": {

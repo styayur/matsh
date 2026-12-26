@@ -49,9 +49,6 @@ for (const f of files) {
     if (!srcFile.endsWith('.qmd')) problems.push(`${id}: source.file not .qmd → '${srcFile}'`);
     if (hasUpstream && !existsSync(path.join(UPSTREAM_EN, srcFile)))
       problems.push(`${id}: source file missing on disk → ${srcFile}`);
-    if (!srcFile.endsWith('.qmd')) problems.push(`${id}: source.file not .qmd → '${srcFile}'`);
-    if (hasUpstream && !existsSync(path.join(UPSTREAM_EN, srcFile)))
-      problems.push(`${id}: source file missing on disk → ${srcFile}`);
     const partRe = new RegExp(`id:\\s*['"]${id}['"][\\s\\S]{0,400}?part:\\s*['"]P[0-2]['"]`);
     if (!partRe.test(text)) problems.push(`${id}: missing/invalid part`);
   }
