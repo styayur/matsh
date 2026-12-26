@@ -27,12 +27,21 @@ derivation, the original Julia code, exercises and citations.
 - **Math you can check.** Derivatives match analytic values, integrals converge
   at the expected rate, Newton's method reproduces the book's own root, Taylor
   coefficients equal 1/k!, and every experiment lists the numeric `checks` it
-  satisfies. A Julia reference environment (`public/julia/`) lets anyone
-  regenerate the same ground-truth values independently.
+  satisfies and shows exact-vs-approximate results with absolute and relative
+  error. A machine-readable math-audit matrix (`docs/math-audit.json`) covers all
+  37 experiments, and a pure-Base Julia reference environment (`public/julia/`)
+  regenerates the same ground-truth values independently in CI (GitHub Actions
+  cross-validation gate) so the browser math can never silently drift from Julia.
 
 ## Status
-Version **0.1.0 — Genesis**. Licensed MIT; see [LICENSE](LICENSE) and
-[NOTICE](NOTICE) for upstream attribution and third-party notices.
+Version **0.2.0 — Veracity**: a systematic pass on mathematical truthfulness,
+textbook completeness and teaching quality. Licensed MIT; see [LICENSE](LICENSE)
+and [NOTICE](NOTICE) for upstream attribution and third-party notices.
+
+Honesty about the book: this site is an interactive **chapter map** with original
+visualization-driven explanations, not a full re-typesetting of the source text.
+The 78 chapters are mapped with their real provenance, and unverified upstream
+figures are intentionally **not** published (see `docs/chapter-coverage.json`).
 
 ## Stack
 Astro 5 (static, islands) · TypeScript (strict) · KaTeX (build-time, self-hosted
@@ -55,8 +64,8 @@ src/
   pages/         [lang]/home, experiments, chapters; search-index endpoint; 404
   styles/        global.css (Pearlite-inspired light design tokens)
 public/julia/    reproducible Julia reference environment
-scripts/         gen_chapters.mjs · validate_content.mjs · gen_refs.jl
-tests/           math.test.ts · content.test.ts · e2e/ (Playwright)
+scripts/         gen_chapters.mjs · gen_coverage.mjs · validate_content.mjs · gen_refs.jl · assert_refs_match.mjs
+tests/           math.test.ts · content.test.ts · audit.test.ts · coverage.test.ts · refs.test.ts · expr.test.ts · teaching.test.ts · e2e/ (Playwright)
 docs/            build, math-verification, i18n, content-model, limitations
 ```
 

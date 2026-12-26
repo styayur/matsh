@@ -10,11 +10,12 @@ VisualCalculus（仓库名 `matsh`）源自开放教材 John Verzani 所著
 - **交互先行，推导按需展开。** 每个概念都是可操作的实验，由经过单元测试的数值内核（`src/math/calculus.ts`）驱动，再展开到教材的推导与正文。
 - **同一份内容的三种阅读模式。** 中文 · English · 双语，在**语义块**级别对齐——而非两个 iframe 或左右对照页面。切换语言时会保留章节、阅读位置以及每个实验的全部参数。
 - **统一、可复用的可视化系统。** 2D 曲线、多函数比较、可拖动点、割线→切线、向量/箭头、积分区域填充、实时结果面板、播放/暂停/重置动画，以及带轨道控制的 3D 曲面。全部为真实数学——曲线在间断点与渐近线处断开，绝无装饰性曲线。
-- **可核验的数学。** 导数与解析值一致、积分按预期速率收敛、牛顿法复现原书自身的根、泰勒系数等于 1/k!，且每个实验都列出其满足的数值 `checks`。Julia 参考环境（`public/julia/`）可供任何人独立复算同样的基准值。
+- **可核验的数学。** 导数与解析值一致、积分按预期速率收敛、牛顿法复现原书自身的根、泰勒系数等于 1/k!，且每个实验都列出其满足的数值 `checks`，并同时给出精确值与近似值、绝对误差与相对误差。机器可读的数学审计矩阵（`docs/math-audit.json`）覆盖全部 37 个实验；纯 Base 的 Julia 参考环境（`public/julia/`）在 CI（GitHub Actions 交叉验证门禁）中独立复算同样的基准值，确保浏览器端数学不会悄然偏离 Julia。
 
 ## 状态
-版本 **0.1.0 — Genesis（创世纪）**。MIT 许可；上游署名与第三方声明见
-[LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+版本 **0.2.0 — Veracity（求真务实）**：一次围绕数学真实性、教材完整性与教学质量的系统性打磨。MIT 许可；上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+
+关于教材的诚实说明：本站是一张交互式的**章节地图**，配以原创、以可视化驱动的讲解，并非原书全文的重新排版。78 章均以真实来源标注映射，未逐张核验的上游插图有意**不予发布**（见 `docs/chapter-coverage.json`）。
 
 ## 技术栈
 Astro 5（静态、islands）· TypeScript（严格模式）· KaTeX（构建期渲染、字体自托管）·
@@ -36,8 +37,8 @@ src/
   pages/           [lang]/首页、实验、章节；search-index 端点；404
   styles/          global.css（Pearlite 风格的浅色设计令牌）
 public/julia/      可复现的 Julia 参考环境
-scripts/           gen_chapters.mjs · validate_content.mjs · gen_refs.jl
-tests/             math.test.ts · content.test.ts · e2e/（Playwright）
+scripts/           gen_chapters.mjs · gen_coverage.mjs · validate_content.mjs · gen_refs.jl · assert_refs_match.mjs
+tests/             math.test.ts · content.test.ts · audit.test.ts · coverage.test.ts · refs.test.ts · expr.test.ts · teaching.test.ts · e2e/（Playwright）
 docs/              构建、数学核验、多语言、内容模型、已知限制
 ```
 
