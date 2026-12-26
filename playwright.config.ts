@@ -19,7 +19,10 @@ export default defineConfig({
     video: 'off',
   },
   webServer: {
-    command: 'npm run preview',
+    // Pin the preview server to the same IPv4 loopback the baseURL probes.
+    // `astro preview` binds `localhost`, which Node >=17 resolves to ::1 first on
+    // Linux runners, so a 127.0.0.1 readiness check would hang and time out.
+    command: 'npm run preview -- --host 127.0.0.1',
     url: HOST + BASE + '/zh-CN',
     reuseExistingServer: !process.env.CI,
     timeout: 180000,
