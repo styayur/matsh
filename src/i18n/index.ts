@@ -3,8 +3,8 @@ import type { Lang, Loc } from '@/lib/types';
 export const LANGS: Lang[] = ['zh-CN', 'en', 'bilingual'];
 export const DEFAULT_LANG: Lang = 'zh-CN';
 export const STORAGE_KEY = 'visualcalculus.lang';
-export const VERSION = 'v0.4.0';
-export const CODENAME = 'Cognition';
+export const VERSION = 'v0.5.0';
+export const CODENAME = 'Abstraction';
 
 export function isLang(v: string | undefined | null): v is Lang {
   return v === 'zh-CN' || v === 'en' || v === 'bilingual';

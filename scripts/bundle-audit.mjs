@@ -19,6 +19,12 @@ assert(!/http-equiv=["']?refresh/i.test(home) && home.includes('可视化微积�
 const assets = readdirSync('dist/_astro');
 const js = assets.filter(f => f.endsWith('.js') && home.includes('/_astro/'+f));
 assert(js.length);
+// Count transitive static imports too. Avoid dynamic chunks (e.g. Three).
+for (const name of js) {
+  for (const match of read('dist/_astro/'+name).matchAll(/(?:from\s*|import\s*)["']\.\/([^"']+\.js)["']/g)) {
+    if (!js.includes(match[1])) js.push(match[1]);
+  }
+}
 const bytes = js.reduce((n,f) => n + gzipSync(readFileSync('dist/_astro/'+f)).length, 0);
 const report = {
   version: packages[''].version,

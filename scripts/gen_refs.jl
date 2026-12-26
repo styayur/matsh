@@ -140,6 +140,10 @@ put("lab.chain_d2", "analytic", 2*cos(0.7^2)-4*0.7^2*sin(0.7^2), 1e-12)
 put("lab.integral_sqrt", "analytic", 2/3, 1e-9)
 put("lab.sqrt2", "analytic", sqrt(big(2)), 1e-10)
 
+put("lab.curvature", "analytic", 1 / 1.05, 1e-12)
+put("lab.rational", "analytic", (1//10 + 2//10), 1e-12)
+put("lab.product", "analytic", cos(0.5) + 2 * 0.5, 1e-12)
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

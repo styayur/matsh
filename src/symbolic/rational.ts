@@ -1,0 +1,79 @@
+import { compile } from '@/math/expr';
+import type { Graph, Evidence } from '@/math/ir';
+
+export type Rational = readonly [bigint,bigint];
+export function rational(a:bigint,b=1n):Rational {
+  if(!b || a.toString().length>512 || b.toString().length>512) throw new RangeError('undefined or size limit');
+  if(b<0n) return rational(-a,-b);
+  let x=a<0n?-a:a,y=b;
+  while(y) [x,y]=[y,x%y];
+  return [a/x,b/x];
+}
+function decimal(text:string) {
+  const match=/^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(text);
+  if(!match || (!match[1] && !match[2])) throw new Error('nonrational');
+  const exponent=Number(match[3]??0)-(match[2]?.length??0);
+  if(Math.abs(exponent)>128) throw new RangeError('precision budget');
+  const digits=BigInt(match[1]+(match[2]??''));
+  return exponent<0 ? rational(digits,10n**BigInt(-exponent)):rational(digits*10n**BigInt(exponent));
+}
+const add=([a,b]:Rational,[c,d]:Rational)=>rational(a*d+b*c,b*d);
+const times=([a,b]:Rational,[c,d]:Rational)=>rational(a*c,b*d);
+const zero=rational(0n),one=rational(1n);
+type P=Rational[];
+type Fraction={n:P;d:P;excluded:P[]};
+const isZero=(p:P)=>p.every(([x])=>!x);
+const neg=(p:P)=>p.map(([a,b])=>rational(-a,b));
+const sum=(p:P,q:P)=>Array.from({length:Math.max(p.length,q.length)},(_,i)=>add(p[i]??zero,q[i]??zero));
+function mul(p:P,q:P) {
+  if(p.length+q.length>34) throw new RangeError('degree limit');
+  const a:P=Array(p.length+q.length-1).fill(zero);
+  p.forEach((x,i)=>q.forEach((y,j)=>{a[i+j]=add(a[i+j],times(x,y));}));
+  return a;
+}
+export function normalize(g:Graph):Fraction {
+  if(g.nodes.length>80) throw new RangeError('symbolic budget');
+  const list:Fraction[]=[];
+  for(const t of g.nodes) {
+    if(t.op!=='call'){list.push({n:t.op==='x'?[zero,one]:[decimal(t.literal)],d:[one],excluded:[]});continue;}
+    const a=list[t.args[0]],b=list[t.args[1]];
+    const excluded=[...a.excluded,...(b?.excluded??[])];
+    let n:P,d:P;
+    switch(t.name) {
+      case 'neg':n=neg(a.n); d=a.d;break;
+      case '+':case '-':
+        n=sum(mul(a.n,b.d),mul(t.name==='+'?b.n:neg(b.n),a.d));d=mul(a.d,b.d);break;
+      case '*':n=mul(a.n,b.n);d=mul(a.d,b.d);break;
+      case '/':n=mul(a.n,b.d);d=mul(a.d,b.n);excluded.push(b.n);break;
+      case '^':case 'pow':{
+        const arg=g.nodes[t.args[1]];
+        if(arg.op!=='number' || !/^\d+$/.test(arg.literal) || Number(arg.literal)>12) throw new RangeError('only small nonnegative powers');
+        if(Number(arg.literal)===0) excluded.push(a.n);
+        n=[one];d=[one];
+        for(let i=0;i<Number(arg.literal);i++){n=mul(n,a.n);d=mul(d,a.d);}
+        break;
+      }
+      default: throw new RangeError('outside rational expressions');
+    }
+    if(isZero(d)||excluded.some(isZero)) throw new RangeError('empty domain');
+    list.push({n,d,excluded});
+  }
+  return list.at(-1)!;
+}
+const at=(p:P,x:Rational)=>p.reduceRight((v,c)=>add(times(v,x),c),zero);
+export function exact(g:Graph,x:string):string {
+  const f=normalize(g),q=x.startsWith('-')?times(rational(-1n),decimal(x.slice(1))):decimal(x);
+  if(f.excluded.some(p=>!at(p,q)[0])) throw new RangeError('excluded');
+  const [a,b]=at(f.n,q),[c,d]=at(f.d,q);
+  const [n,m]=rational(a*d,b*c);
+  return m===1n?String(n):n+'/'+m;
+}
+// All exclusions are carried through a rewrite even if the result has a
+// removable singularity. Cross multiplication proves equality on the common domain.
+export function equivalence(a:string,b:string):Evidence {
+  try{
+    const x=normalize(compile(a).graph),y=normalize(compile(b).graph);
+    if(!isZero(sum(mul(x.n,y.d),neg(mul(y.n,x.d))))) return 'unknown';
+    return [...x.excluded,...y.excluded].some(p=>p.length>1)?'conditional':'exact';
+  }catch{return 'unknown';}
+}
