@@ -29,7 +29,23 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox-desktop',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Headless Firefox blocks WebGL as a "major performance caveat", so on a
+        // GPU-less CI runner the 3D island would only ever hit its fallback. Force
+        // software (ANGLE/SwiftShader) WebGL so the real render path is exercised.
+        launchOptions: {
+          firefoxUserPrefs: {
+            'webgl.force-enabled': true,
+            'webgl.disable-fail-if-major-performance-caveat': true,
+            'layers.acceleration.force-enabled': true,
+            'gfx.webrender.all': true,
+          },
+        },
+      },
+    },
     { name: 'webkit-desktop', use: { ...devices['Desktop Safari'] } },
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
   ],
