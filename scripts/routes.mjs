@@ -21,6 +21,32 @@ async function verify(name, engine) {
     const rev = await (await page.request.get(new URL('revision.json',base).href)).json();
     if (sha) assert.equal(rev.sha,sha,'Unexpected deployment');
     report.revision = rev;
+    // Firefox may omit Playwright's networkidle event after an initial 301.
+    // Track every request through completion, including the redirect itself.
+    const pending = new Set();
+    let changed = performance.now();
+    page.on('request', request => {pending.add(request);changed=performance.now();});
+    function settled(request) {
+      pending.delete(request);
+      changed=performance.now();
+    }
+    page.on('requestfinished',settled);
+    page.on('requestfailed',settled);
+    async function waitForQuietNetwork() {
+      const start=performance.now();
+      await page.waitForLoadState('load');
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      const loaded=performance.now();
+      while (pending.size || performance.now()-Math.max(changed,loaded)<500) {
+        if (performance.now()-start>30000) {
+          throw new Error('Network remained active: '+[...pending].map(req=>req.url()).join(', '));
+        }
+        await new Promise(resolve=>setTimeout(resolve,40));
+      }
+      assert.equal(await page.evaluate(()=>document.readyState),'complete');
+      assert.equal(pending.size,0);
+      assert.deepEqual(failures,[]);
+    }
     const failures = report.errors;
     page.on('response', r => {
       if ((r.status() >= 400 && !r.url().includes('/vc-missing-page/')) || !r.url().startsWith(base.href.slice(0,-1))) failures.push([r.status(),r.url()]);
@@ -31,7 +57,7 @@ async function verify(name, engine) {
       const url = new URL(path,base);
       const start = performance.now();
       const response = await page.goto(url.href);
-      if(name==='firefox') await page.waitForLoadState('networkidle');
+      if(name==='firefox') await waitForQuietNetwork();
       const real = new URL(page.url());
       assert.equal(real.origin,base.origin);
       assert.equal(real.pathname.replace(/\/$/,''),url.pathname.replace(/\/$/, ''));
@@ -91,19 +117,19 @@ async function verify(name, engine) {
     const initial=page.url();
     await page.locator('.vc-lang a').nth(1).click();
     await page.waitForURL(/\/en\/experiments\/riemann-sums/);
-    await page.waitForLoadState('networkidle');
+    await waitForQuietNetwork();
     const translated=new URL(page.url());
     assert.equal(translated.hash,'#main');
     assert.deepEqual(translated.searchParams.getAll('ref'),['read','book']);
     assert.equal(JSON.parse(translated.searchParams.get('p')).n,22);
     await page.goBack();
-    await page.waitForLoadState('networkidle');
+    await waitForQuietNetwork();
     assert.equal(page.url(),initial);
     await page.goForward();
-    await page.waitForLoadState('networkidle');
+    await waitForQuietNetwork();
     assert.equal(page.url(),translated.href);
     await page.reload();
-    await page.waitForLoadState('networkidle');
+    await waitForQuietNetwork();
     assert.equal(await slider.inputValue(),'22');
     report.interactions.push({name,initial,translated:translated.href,historyAndReload:true});
     await visit('vc-missing-page/',null,'missing');
