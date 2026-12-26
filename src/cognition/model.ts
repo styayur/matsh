@@ -45,5 +45,5 @@ export function recommend(profile:Profile,target:string,now:number){
   const id=due??need??target;
   const r=profile[id], p=r?.p??prior;
   const item= r?.attempts ? r.attempts%2 : Number(gain(p,.5,.12)>gain(p,.5,.06));
-  return {id, item, path,reason:due?'review':id!==target?'prerequisite':need?'practice':'ready'};
+  return {id, item, path,reason:due?'review':id!==target?'prerequisite':need?'practice':'ready'} as const;
 }
