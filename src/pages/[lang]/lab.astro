@@ -1,0 +1,61 @@
+---
+import Base from '@/layouts/Base.astro';
+import { LANGS, pick } from '@/i18n';
+import { examples } from '@/algorithms/examples';
+export function getStaticPaths(){ return LANGS.map(lang=>({params:{lang},props:{lang}})); }
+const {lang}=Astro.props;
+const t=(zh:string,en:string)=>pick({zh,en},lang);
+---
+<Base lang={lang} rest="lab" title={t('函数实验室','Function lab')+' · VisualCalculus'}>
+  <article class="lab">
+    <h1 class="vc-h1">{t('沿着曲线走一走','Follow a curve')}</h1>
+    <p>{t('移动点，看看切线的方向。再试试把它移到一个尖角上。','Move the point and watch the tangent turn. Then try moving it to a corner.')}</p>
+    <noscript>{t('例子：|x| 在零点连续，但左、右斜率分别为 −1 和 1，故不可导。交互需启用脚本。','Example: |x| is continuous at zero. Its slopes −1 and 1 disagree, so there is no derivative. Interactions require JavaScript.')}</noscript>
+    <label class="formula">f(x) = <input id="expression" aria-label="f(x)" value="sin(x^2)" maxlength="1024" spellcheck="false" /></label>
+    <p role="alert" id="warning"></p>
+    <svg id="graph" viewBox="0 0 680 340" role="img" aria-label={t('函数与切线','Curve and tangent')}></svg>
+    <div class="lab-row">
+      <label>x <input id="at" type="range" min="-4" max="4" step="0.01" value="0.7" /></label>
+      <label>{t('放大','Zoom')} <input id="zoom" type="range" min="0" max="8" value="0" /></label>
+      <button class="vc-btn vc-btn--ghost" id="reset">{t('重置','Reset')}</button>
+    </div>
+    <p id="live" aria-live="polite"></p>
+    <label>{t('挑战一个猜想','Test a conjecture')}
+      <select id="example">
+        <option value="">—</option>
+        {examples.map((e,i)=><option value={i}>{t(e[1],e[2])}</option>)}
+      </select>
+    </label>
+    <p id="reason"></p>
+    <details class="vc-details">
+      <summary>{t('斜率从哪里来？','Where does the slope come from?')}</summary>
+      <div class="vc-details__body">
+        <label>h = 10⁻ᵏ · k <input type="range" min="1" max="17" value="4" id="step" /></label>
+        <p id="compare"></p><ol id="trace"></ol>
+        <p id="uncertainty"></p>
+        <p>{t('每一步将外层导数乘以内层导数。差分使用左右相距 2h 的点，步长太小时相减会丢掉有效数字。有限采样可能漏掉窄峰或快速振荡。','Multiply each outer derivative by the inner one. Subtraction in a centered difference can lose precision as h shrinks. Finite sampling can miss peaks and rapid oscillations.')}</p>
+      </div>
+    </details>
+    <details class="vc-details">
+      <summary>{t('数值实验 · 误差如何变化？','Numerical experiments · How does error change?')}</summary>
+      <div class="vc-details__body">
+        <label>{t('独立算例','Separate example')} <select id="method">
+          <option>Gauss–Kronrod · ∫₀¹ √x dx</option>
+          <option>Chebyshev · 1/(1+25x²)</option>
+          <option>Richardson · sin′(1)</option>
+          <option>Brent · x² − 2</option>
+          <option>Dormand–Prince · y′=y</option>
+          <option>{t('包围 · x³ − x','Brackets · x³ − x')}</option>
+        </select></label>
+        <label>{t('细化','Refine')} <input id="level" type="range" min="1" max="8" value="3"/></label>
+        <p id="conditions"></p>
+        <ol id="estimates"></ol>
+      </div>
+    </details>
+    <div id="lab-extensions"></div>
+  </article>
+</Base>
+<script>
+  import { mountLab } from '@/visualizations/lab';
+  mountLab();
+</script>

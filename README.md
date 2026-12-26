@@ -34,7 +34,7 @@ derivation, the original Julia code, exercises and citations.
   cross-validation gate) so the browser math can never silently drift from Julia.
 
 ## Status
-Source version **0.2.1 — Assurance**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+Source version **0.3.0 — Intuition**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 Honesty about the book: this site is an interactive **chapter map** with original
