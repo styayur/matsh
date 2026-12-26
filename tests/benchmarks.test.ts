@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { record } from '../lab/record.mjs';
 import { compile } from '@/math/expr';
 import { enclose } from '@/algorithms/interval';
 import { trace,difference } from '@/algorithms/forward';
@@ -34,7 +34,7 @@ it('reproduces old and new sampling, numerical experiments and failure modes',()
     brackets:()=>brackets(t=>t**3-t,-1.4,1.4,17),
     cancellation:()=>compile('(1e16+x)-1e16').fn(1)
   };
-  const report:Record<string,unknown>={node:process.version,platform:process.platform,loops:20};
+  const report:Record<string,unknown>={loops:20};
   for(const [name,run] of Object.entries(trials)){
     const result=run();
     const start=performance.now();
@@ -42,8 +42,5 @@ it('reproduces old and new sampling, numerical experiments and failure modes',()
     report[name]={result,meanMs:(performance.now()-start)/20};
   }
   expect(trials.adaptive()).toMatchObject([2,expect.any(Number),expect.any(Number),false]);
-  if(process.env.VC_BENCH==='1'){
-    mkdirSync('benchmarks',{recursive:true});
-    writeFileSync('benchmarks/intuition.json',JSON.stringify(report,null,2)+'\n');
-  }
+  record('intuition',report);
 });
