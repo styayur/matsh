@@ -1,0 +1,25 @@
+---
+import {pick} from '@/i18n';
+import type {Lang} from '@/lib/types';
+const {lang}=Astro.props as {lang:Lang};
+const t=(zh:string,en:string)=>pick({zh,en},lang);
+---
+<details class="vc-details" id="derive">
+  <summary>{t('能约掉这个因子吗？','Can we cancel this factor?')}</summary>
+  <div class="vc-details__body">
+    <p>{t('输入 (x/x)+0，比较不同变形。即使结果为 1，仍要排除 x=0。','Enter (x/x)+0 and compare rewrites. Even when the result is 1, x=0 stays excluded.')}</p>
+    <label><input type="checkbox" id="familiar"/>{t('我熟悉分配律和合并同类项','I know distribution and combining like terms')}</label>
+    <label>{t('与另一个式子比较','Compare a second expression')} <input id="alternative" maxlength="256" value="1"/></label>
+    <div id="algebra"></div>
+  </div>
+</details>
+<details class="vc-details" id="geometry">
+  <summary>{t('沿等高线移动，高度会变吗？','Does height change along a level curve?')}</summary>
+  <div class="vc-details__body">
+    <p>{t('独立曲面 f=x²+y²。蓝色流线沿着等高线，棕色梯度垂直于切线，指向上坡。','Separate surface f=x²+y². The blue streamline follows the contour. The brown uphill gradient is normal to its tangent.')}</p>
+    <svg id="levelset" viewBox="0 0 400 400" role="img" style="max-width:420px;margin:auto" aria-label={t('圆与法线','Circle and normal')}></svg>
+    <label>r <input id="radius" type="range" min="0.25" max="1.6" value="1" step="0.05"/></label>
+    <p id="curvature"></p>
+    <p>{t('沿半径 r 的圆，f 恒为 r²。半径越小，曲率 1/r 越大。','Along the circle, f stays at r². Curvature 1/r grows as the radius shrinks.')}</p>
+  </div>
+</details>

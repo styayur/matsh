@@ -1,3 +1,4 @@
+import { mountAbstract } from './abstraction';
 import { compile } from '@/math/expr';
 import { examples } from '@/algorithms/examples';
 import { sample } from '@/algorithms/adaptive';
@@ -46,12 +47,14 @@ export function numbers(){
 }
 
 export function mountLab(){
+  mountAbstract(tr);
   const graph=el('graph'), expr=input('expression'), x=input('at'), zoom=input('zoom'), example=input('example');
   const initial=new URLSearchParams(location.search);
   for(const field of [expr,x,zoom,input('step')]) if(initial.has(field.id)) field.value=initial.get(field.id)!;
   let initializing=true;
   function render(){
     graph.replaceChildren();
+    el('algebra').replaceChildren();
     for(const id of ['warning','trace','live','compare','uncertainty','reason']) say(id,'');
     let compiled;
     try{compiled=compile(expr.value);}catch(e){say('warning',String(e));return;}

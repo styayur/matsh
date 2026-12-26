@@ -191,3 +191,13 @@ it('compares lab algorithms against independently generated Julia values',()=>{
   }
   expect(rk45((_,y)=>y,1,1,1e-9).value).toBeCloseTo(num('ode.yeqy_y1_exact'),8);
 });
+
+import {exact} from '@/symbolic/rational';
+import {derivative as formulaDerivative} from '@/symbolic/derive';
+it('compares symbolic arithmetic and circle curvature with Julia',()=>{
+  const [a,b]=exact(compile('0.1+0.2').graph,'0').split('/').map(Number);
+  expect(a/b).toBeCloseTo(num('lab.rational'),12);
+  expect(1/1.05).toBeCloseTo(num('lab.curvature'),12);
+  const f=formulaDerivative(compile('sin(x)+x^2').graph)!;
+  expect(compile(f.formula).fn(.5)).toBeCloseTo(num('lab.product'),12);
+});
