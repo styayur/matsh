@@ -1,0 +1,44 @@
+---
+import { models } from '@/algorithms/models';
+import { pick,localePath } from '@/i18n';
+import type { Lang } from '@/lib/types';
+const {lang}=Astro.props as {lang:Lang};
+const t=(zh:string,en:string)=>pick({zh,en},lang);
+---
+<details id="nearby" class="vc-details">
+  <summary>{t('在附近取几个点','Take nearby samples')}</summary>
+  <div class="vc-details__body">
+    <table class="samples">
+      <caption>{t('选择 x，曲线将以它为中心。横线表示无法计算或确认。','Choose x to centre the graph. A dash indicates an unavailable result.')}</caption>
+      <thead><tr><th scope="col">x</th><th scope="col">f(x) ≈</th><th scope="col">f′(x) ≈</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="precision"></p>
+    <button class="vc-btn" id="object-file" disabled>{t('保存这个数学对象 · JSON','Save this object · JSON')}</button>
+  </div>
+</details>
+<details class="vc-details" id="challenge">
+  <summary>{t('读图练习 · 切线朝哪个方向？','Read the graph · Which way does the tangent go?')}</summary>
+  <div class="vc-details__body">
+    <p id="prompt"></p>
+    <div class="lab-row">
+      {[[t('向下','Down'),-1],[t('水平','Level'),0],[t('向上','Up'),1],[t('无法确认','Unresolved'),2]].map(([label,key])=>
+        <button class="vc-btn" data-sign={key}>{label}</button>)}
+    </div>
+    <p id="feedback" role="status"></p>
+    <a id="study-rate" href={localePath(lang,'learn')+'?goal=slope'}>{t('再看一次变化率的解释','Review rates of change')} →</a>
+  </div>
+</details>
+<details class="vc-details" id="engineering">
+  <summary>{t('把斜率放进真实问题','What does a slope measure?')}</summary>
+  <div class="vc-details__body">
+    <label>{t('换一个模型','Try a model')}
+      <select id="model">
+        <option value="">{t('自定义函数','Custom function')}</option>
+        {models.map(m=><option value={m.id}>{t(m.title[0],m.title[1])}</option>)}
+      </select>
+    </label>
+    <p id="assumptions"></p>
+    <p>{t('这些参数用于课堂推演。只在给定范围内解释物理量，图形还显示公式在范围外的延伸。','Parameters are illustrative. Interpret physical quantities only within the stated range. The plot also shows the mathematical extension.')}</p>
+  </div>
+</details>

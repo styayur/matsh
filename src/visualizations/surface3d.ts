@@ -7,6 +7,10 @@ import { fmt } from './svg';
 
 export async function mountSurface3D(root: HTMLElement, spec: Surface3DSpec, lang: Lang): Promise<void> {
   root.classList.add('vc-plot', 'vc-plot--3d');
+  // Probe the same canvas passed to Three. Avoid fetching its bundle on CPU-only devices.
+  const canvas=document.createElement('canvas');
+  const context=canvas.getContext('webgl2',{antialias:true});
+  if(!context) return showSection(root,spec,lang);
   const hint = document.createElement('div');
   hint.className = 'vc-plot__loading';
   hint.textContent = pick({ en: 'Loading 3D…', zh: '正在加载三维场景…' }, lang);
@@ -30,7 +34,7 @@ export async function mountSurface3D(root: HTMLElement, spec: Surface3DSpec, lan
   const cy = (spec.yMin + spec.yMax) / 2;
   camera.position.set(cx + 3.2, cy - 3.4, 3.0);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas,context,antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(w, h);
   const holder = document.createElement('div');
@@ -179,4 +183,43 @@ export async function mountSurface3D(root: HTMLElement, spec: Surface3DSpec, lan
     camera.updateProjectionMatrix();
   };
   window.addEventListener('resize', onResize);
+}
+
+export function showSection(root:HTMLElement,spec:Surface3DSpec,lang:Lang) {
+  root.replaceChildren();
+  const params=Object.fromEntries((spec.sliders??[]).map(s=>[s.key,s.value]));
+  const label=document.createElement('label');
+  label.textContent=pick({zh:'WebGL unavailable · 移动 y，观察曲面截线的高度 ',en:'WebGL unavailable · Move y to sample a cross-section '},lang);
+  const y=document.createElement('input');
+  y.type='range';
+  y.min=String(spec.yMin);
+  y.max=String(spec.yMax);
+  y.step=String((spec.yMax-spec.yMin)/100);
+  y.value=String((spec.yMin+spec.yMax)/2);
+  label.append(y);
+  const table=document.createElement('table');
+  table.style.width='100%';
+  const caption=table.createCaption();
+  const header=table.createTHead().insertRow();
+  for(const title of ['x','z = f(x,y)']){
+    const cell=document.createElement('th');
+    cell.textContent=title;
+    header.append(cell);
+  }
+  const body=table.createTBody();
+  body.style.textAlign='center';
+  function render(){
+    caption.textContent='y ≈ '+fmt(+y.value)+' · '+Object.entries(params).map(([key,value])=>key+' = '+fmt(value)).join(', ');
+    body.replaceChildren();
+    for(let i=0;i<=6;i++){
+      const x=spec.xMin+(spec.xMax-spec.xMin)*i/6;
+      const z=spec.z(x,+y.value,params);
+      const row=body.insertRow();
+      row.insertCell().textContent=fmt(x);
+      row.insertCell().textContent=Number.isFinite(z)?fmt(z):'—';
+    }
+  }
+  y.oninput=render;
+  root.append(label,table);
+  render();
 }

@@ -1,40 +1,13 @@
 # VisualCalculus
 
-**A visualization-first interactive calculus textbook.**
-Live language: [https://styayur.github.io/matsh](https://styayur.github.io/matsh)
+[Explore](https://styayur.github.io/matsh/en/) · [Function lab](https://styayur.github.io/matsh/en/lab/) · [Guided study](https://styayur.github.io/matsh/en/learn/)
 
-VisualCalculus (`matsh`) is derived from the open textbook
-*Calculus with Julia* by John Verzani and its completed Simplified-Chinese
-translation. It is **not** a mirror or a template: every visualizable concept
-leads with a real, interactive graphic — draggable points, parameter sliders,
-animated constructions — that computes genuine mathematics in the browser, and
-then unfolds into formulas, definitions, a concise explanation, the rigorous
-derivation, the original Julia code, exercises and citations.
+Move a point and compare nearby samples, derivatives, error estimates and symbolic steps. Three reading modes cover a map of 78 chapters from John Verzani’s Calculus with Julia and its Chinese translation, 37 classic experiments, 8 original lessons, 16 questions and 6 applied models. Learning suggestions are optional. Records stay in the browser and can be viewed, exported and cleared.
 
-## What makes it different
-- **Interactive first, proof on demand.** Each concept is an experiment you can
-  operate, backed by a tested numerical core (`src/math/calculus.ts`), then
-  expandable to the textbook's derivation and prose.
-- **Three reading modes from one source.** 中文 · English · bilingual, aligned at
-  the *semantic block* level — not two iframes or side-by-side pages. The
-  language switch preserves the chapter, reading position and every experiment
-  parameter.
-- **A unified, reusable visualization system.** 2D curves, multiple-function
-  comparison, draggable points, secant→tangent, vectors/arrows, integral-region
-  fill, live result panels, play/pause/reset animation, and 3D surfaces with
-  orbit controls. All models are real math — curves break across discontinuities
-  and asymptotes; there are no decorative curves.
-- **Math you can check.** Derivatives match analytic values, integrals converge
-  at the expected rate, Newton's method reproduces the book's own root, Taylor
-  coefficients equal 1/k!, and every experiment lists the numeric `checks` it
-  satisfies and shows exact-vs-approximate results with absolute and relative
-  error. A machine-readable math-audit matrix (`docs/math-audit.json`) covers all
-  37 experiments, and a pure-Base Julia reference environment (`public/julia/`)
-  regenerates the same ground-truth values independently in CI (GitHub Actions
-  cross-validation gate) so the browser math can never silently drift from Julia.
+[Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
 ## Status
-Source version **0.5.0 — Abstraction**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+Source version **0.6.0 — Synthesis**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 Honesty about the book: this site is an interactive **chapter map** with original

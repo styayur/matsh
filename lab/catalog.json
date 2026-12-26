@@ -310,5 +310,77 @@
     "runtime": "ES2022，浏览器本地计算",
     "license": "原创 TypeScript · MIT，仅参考数学原理",
     "evidence": "benchmarks/abstraction.json"
+  },
+  {
+    "id": "worker",
+    "stage": "ADOPTED",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers",
+    "principle": "按需在独立线程计算邻域表格，序号排除过期结果",
+    "limit": "不支持模块线程或超过 2.5 秒时回到主线程，五个采样点不追求吞吐量",
+    "teaching": "同步图、表、导数，失败仍可读",
+    "decision": "三种内核实测，禁用线程时也复验",
+    "runtime": "ES module Worker，失败后 CPU",
+    "license": "原创 TypeScript · MIT",
+    "evidence": "benchmarks/backends.json"
+  },
+  {
+    "id": "plot-cache",
+    "stage": "ADOPTED",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "principle": "按访问序淘汰，缓存 8 个编译结果和 3 个视图，改变步长可复用曲线",
+    "limit": "仅限当前页，函数、中心或尺度变化时要重新取样",
+    "teaching": "拖动差分步长不重复细分",
+    "decision": "32 次相同步长序列的校验和一致，实测省去重复取样",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/synthesis.json"
+  },
+  {
+    "id": "exact-fallback",
+    "stage": "ADOPTED",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt",
+    "principle": "图像使用二进制近似，开表后按字面量进行有理数复算",
+    "limit": "受限次数与系数长度，超越函数不做任意精度承诺",
+    "teaching": "消去后对照真实小数输入的代数值",
+    "decision": "在 10¹⁶ 附近复现 0 与 1 的差别",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/synthesis.json"
+  },
+  {
+    "id": "wasm",
+    "stage": "EXPERIMENTAL",
+    "source": "https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Using_the_JavaScript_API",
+    "principle": "自编 f64 平方模块，逐个输入并存回 f32",
+    "limit": "跨边界调用和初始化有固定开销，不能代表批量内核",
+    "teaching": "检查多种后端舍入后的一致性",
+    "decision": "单点循环未显示稳定收益，暂留基准",
+    "runtime": "WebAssembly，4096 个输入",
+    "license": "自编二进制与 JavaScript · MIT",
+    "evidence": "benchmarks/backends.json"
+  },
+  {
+    "id": "webgpu",
+    "stage": "EXPERIMENTAL",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter",
+    "principle": "WGSL 并行计算 4096 个 f32 平方并回读",
+    "limit": "部分浏览器无适配器，不能将 f32 当作实数证明",
+    "teaching": "展示平行求值与精度选择",
+    "decision": "首批启动加回读的成本偏高。保留离线实验",
+    "runtime": "WebGPU 可选，64 线程一组",
+    "license": "原创 WGSL 与 JavaScript · MIT",
+    "evidence": "benchmarks/backends.json"
+  },
+  {
+    "id": "gpu-required",
+    "stage": "REJECTED",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext",
+    "principle": "对照试验，比较依赖 GPU 与保留 SVG、表格两种路径",
+    "limit": "无 GPU 环境不能运行强制图形后端",
+    "teaching": "让缺少图形能力的设备仍可学习曲面截面",
+    "decision": "三种默认无头浏览器都未取得 WebGPU 适配器，拒绝强制 GPU 方案",
+    "runtime": "检测 WebGL2、Canvas、SVG 与 WebGPU",
+    "license": "原创 JavaScript · MIT",
+    "evidence": "benchmarks/backends.json"
   }
 ]

@@ -51,8 +51,9 @@ export function mountAbstract(t:T){
       if(plan.exhausted)add(t('已达 20 个候选上限。','Stopped at 20 candidates.'));
     }catch{add(t('超过搜索预算，未判定。','Unresolved within budget.'));}
   }
-  document.addEventListener('vc:object',event=>{last=(event as CustomEvent).detail;algebra();});
+  document.addEventListener('vc:object',event=>{last=(event as CustomEvent).detail;if((document.getElementById('derive') as HTMLDetailsElement).open)algebra();});
   document.getElementById('expression')!.addEventListener('input',()=>{last=undefined;});
+  document.getElementById('derive')!.ontoggle=algebra;
   familiar.onchange=algebra;other.oninput=algebra;
   function draw(){
     const r=Number(radius.value);
