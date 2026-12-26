@@ -37,7 +37,12 @@ for (const key of keys) {
     failures++;
     continue;
   }
-  const atol = Math.max(c.atol, r.atol);
+  if (c.atol !== r.atol) {
+    console.error('Unreviewed tolerance change for ' + key);
+    failures++;
+    continue;
+  }
+  const atol = c.atol;
   if (Array.isArray(c.value)) {
     if (!Array.isArray(r.value) || c.value.length !== r.value.length) {
       console.error(`ARRAY SHAPE changed for ${key}`);

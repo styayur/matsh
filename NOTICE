@@ -73,27 +73,23 @@ material is redistributed.
 5. Third-party runtime and build dependencies
 ---------------------------------------------
 Runtime (shipped, self-hosted — no third-party CDN is loaded at run time):
-  - Astro          v5.x   MIT   https://astro.build
-  - KaTeX          v0.16  MIT   https://katex.org   (formulas rendered at build
+  - Astro          v7.x   MIT   https://astro.build
+  - KaTeX          v0.19  MIT   https://katex.org   (formulas rendered at build
                                     time; KaTeX CSS + fonts are bundled locally)
   - three.js       v0.178 MIT   https://threejs.org  (3D surfaces; lazy-loaded,
                                     code-split into its own chunk)
 Build / dev only (not shipped to the site):
-  - TypeScript     MIT
+  - TypeScript     Apache-2.0
   - Vitest         MIT
   - Playwright     Apache-2.0
   - @astrojs/check MIT
 
-All of the above are permissive-licensed. Their individual license texts ship
-inside node_modules and are not redistributed in this repository.
+The build copies the notices for distributed assets to licenses.txt. Build-only
+dependencies are audited from package-lock.json and do not ship as npm packages.
 
 Redistributed build assets:
-  - Because formulas render at build time into the static site, the KaTeX font
-    files referenced by katex.min.css (~60 .woff2/.woff/.ttf) ARE copied into the
-    published bundle under /_astro/. KaTeX as a whole is MIT; the bundled glyphs
-    are individually licensed under the SIL Open Font License 1.1 (and a small
-    subset under MIT) as recorded in the upstream KaTeX `fonts/` directory. These
-    per-font license texts accompany the KaTeX package.
+  - KaTeX styles and math fonts are self-hosted. See the upstream license in
+    node_modules/katex/LICENSE and https://github.com/KaTeX/katex-fonts.
   - The site's own typography uses system-installed fonts only (Iowan Old Style,
     Palatino, Georgia, Songti SC, Times New Roman and similar); no third-party
     webfont is bundled beyond the KaTeX math fonts above.

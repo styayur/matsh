@@ -1,38 +1,9 @@
-# Build, preview and deploy
+# 构建与部署
 
-## Base path
-The site is a **GitHub Pages project site** served under `/matsh`. This is set in
-three places and they must agree:
-- `astro.config.mjs` → `site: 'https://styayur.github.io/matsh/'`, `base: '/matsh/'`
-- `src/i18n/index.ts` → `base()` returns `'/matsh/'`
-- `src/layouts/Base.astro` → canonical/og URLs and the language-detect script
+使用 Node 24、npm ci。npm run check、npm run validate:content、npm test、npm audit、npm run build、npm run test:e2e 依次检查源码和产物。预览使用只监听回环地址的静态服务器复现 Pages 目录规则，以 /matsh/ 为基址，根页和 zh-CN 共用静态 Home 组件。语言链接保留查询串和锚点。章节固定入口采用 chapters/#章节ID。根目录缺少尾斜杠时由 Pages 补齐。无需 JavaScript 跳转。
 
-Every asset, link and the search index are emitted relative to this base, so the
-same `dist/` works on `github.io` and under any sub-path.
+CI 同时运行 Julia 1.10 独立生成、CodeQL 和完整浏览器测试。主分支只在全部成功后通过可复用工作流发布已测的 dist，拒绝过期 SHA。revision.json 写入 GitHub Actions 的 SHA、构建体积和许可证计数。licenses.txt 包含项目与随站点分发的依赖声明。npm audit 统计受影响包，与 Dependabot 的告警数量不能直接相减。
 
-## Commands
-```sh
-npm run dev       # astro dev — hot reload, http://localhost:4321/matsh/
-npm run build     # static build → dist/
-npm run preview   # serve dist/ exactly as Pages will (respects /matsh base)
-```
+本地可运行 npm run preview -- --host 127.0.0.1 --port 4370，另一个终端运行 npm run test:routes。线上使用 node scripts/routes.mjs https://styayur.github.io/matsh/ <提交SHA>，将基于本地对应构建的索引核对线上页面并写出 routes.json。Chromium 逐页访问三语所有实验，其余三种配置抽查三语各一项，四个配置都检查所有章节锚点、首页、404 和无脚本入口。浏览器上下文无登录信息。
 
-## CI (pull requests and pushes to main)
-`.github/workflows/ci.yml` runs, in order:
-`npm ci` → `npm run check` → `npm run validate:content` → `npm run test` →
-`npm run build` → install Chromium → Playwright (desktop + mobile Chromium).
-A red gate blocks the pipeline.
-
-## Deploy to Pages
-`.github/workflows/deploy.yml` runs on `main`: it re-verifies
-(check / validate / test), builds, uploads `dist/`, and publishes via
-`actions/deploy-pages`. Pages source must be set to **GitHub Actions**.
-
-## Notes
-- All dependencies are bundled by Astro/Vite at build time. Nothing loads a
-  third-party CDN at run time; KaTeX fonts and CSS are self-hosted.
-- `three.js` is `await import`-ed only inside the 3D mount, so it is code-split
-  into its own chunk and shipped solely for experiments that request a surface.
-- Regenerate the chapter map with `node scripts/gen_chapters.mjs` (needs the
-  local Quarto tree — see `content-model.md`). CI does not run it; it reads the
-  committed `src/data/chapters.ts`.
+参考 [Astro 迁移指南](https://docs.astro.build/en/guides/upgrade-to/v7/)、[GitHub Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。详见 [门禁表](releases/gates.md)。

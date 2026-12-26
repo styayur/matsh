@@ -1,7 +1,7 @@
 ---
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
-import { localePath, t, LANGS, VERSION, CODENAME } from '@/i18n';
+import { base, localePath, t, LANGS, VERSION, CODENAME } from '@/i18n';
 import type { Lang } from '@/lib/types';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
   active?: 'home' | 'experiments' | 'chapters' | 'search';
 }
 const { lang, title, description = '', rest = '', active = '' } = Astro.props;
-const site = 'https://styayur.github.io/matsh';
+const canonical = new URL(localePath(lang, rest), Astro.site);
 
 // locale URLs for the same content
 const localeUrls: Record<Lang, string> = {
@@ -31,8 +31,8 @@ const localeUrls: Record<Lang, string> = {
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={new URL('favicon.svg', Astro.site)} />
-    <link rel="canonical" href={site + '/' + rest} />
+    <link rel="icon" type="image/svg+xml" href={base() + 'favicon.svg'} />
+    {title.startsWith('404') ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -53,7 +53,7 @@ const localeUrls: Record<Lang, string> = {
         <a class="vc-iconbtn" href="https://github.com/styayur/matsh" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
         <div class="vc-lang" role="group" aria-label={t('langLabel', lang)}>
           {LANGS.map((L) => (
-            <a href={localeUrls[L]} aria-pressed={L === lang} style="text-decoration:none">{L === 'bilingual' ? '中英' : L === 'en' ? 'EN' : '中'}</a>
+            <a href={localeUrls[L]} aria-current={L === lang ? 'page' : undefined} style="text-decoration:none">{L === 'bilingual' ? '中英' : L === 'en' ? 'EN' : '中'}</a>
           ))}
         </div>
       </nav>
@@ -61,7 +61,7 @@ const localeUrls: Record<Lang, string> = {
 
     <div class="vc-shell">
       <aside class="vc-toc"><slot name="aside" /></aside>
-      <main class="vc-main"><slot /></main>
+      <main class="vc-main" id="main"><slot /></main>
     </div>
 
     <!-- search modal -->
@@ -114,21 +114,47 @@ const localeUrls: Record<Lang, string> = {
       }
       try {
         const sp = sessionStorage.getItem('vc:scroll:' + cleanPath());
-        if (sp) requestAnimationFrame(() => window.scrollTo({ top: parseInt(sp, 10) }));
+        if (sp && !location.hash) requestAnimationFrame(() => window.scrollTo({ top: parseInt(sp, 10) }));
       } catch {}
       addEventListener('pagehide', () => {
         try { sessionStorage.setItem('vc:scroll:' + cleanPath(), String(Math.round(scrollY))); } catch {}
       });
 
+      // Keep native link behaviour, including "open in new tab".
+      function updateLanguageLinks() {
+        document.querySelectorAll<HTMLAnchorElement>('.vc-lang a').forEach(a => {
+          a.search = location.search;
+          a.hash = location.hash;
+        });
+      }
+      updateLanguageLinks();
+      for (const event of ['hashchange', 'popstate', 'pageshow', 'vc:state']) {
+        addEventListener(event, updateLanguageLinks);
+      }
       initVisualizations();
 
       // modal helpers
+      let opener: HTMLElement | null = null;
       function openModal(id: string) {
+        if (!document.querySelector('.vc-modal.is-open')) opener = document.activeElement as HTMLElement;
         document.querySelectorAll('.vc-modal').forEach((m) => (m as HTMLElement).classList.remove('is-open'));
         const el = document.getElementById(id);
-        if (el) { el.classList.add('is-open'); (el.querySelector('input,button') as HTMLElement)?.focus(); }
+        if (el) { el.classList.add('is-open'); (el.querySelector('input') || el.querySelector('button'))?.focus(); }
       }
-      function closeModals() { document.querySelectorAll('.vc-modal').forEach((m) => m.classList.remove('is-open')); }
+      function closeModals() {
+        document.querySelectorAll('.vc-modal').forEach(m => m.classList.remove('is-open'));
+        opener?.focus();
+        opener = null;
+      }
+      addEventListener('keydown', e => {
+        if (e.key !== 'Tab') return;
+        const items = document.querySelectorAll<HTMLElement>('.vc-modal.is-open :is(input,button,a[href])');
+        const start = items[0], end = items[items.length - 1];
+        if (start && document.activeElement === (e.shiftKey ? start : end)) {
+          e.preventDefault();
+          (e.shiftKey ? end : start).focus();
+        }
+      });
       const sBtn = document.getElementById('vc-search-btn'); sBtn && (sBtn.onclick = () => openModal('vc-search'));
       const iBtn = document.getElementById('vc-info-btn'); iBtn && (iBtn.onclick = () => openModal('vc-info'));
       document.querySelectorAll('[data-close]').forEach((x) => (x as HTMLElement).addEventListener('click', closeModals));
@@ -159,6 +185,9 @@ const localeUrls: Record<Lang, string> = {
           return `<a class="vc-search__item" href="${href}"><div style="font-weight:600">${hl(r.zh || r.en, q)}</div><div style="color:var(--muted);font-size:13px">${hl(r.en, q)} · ${hl(r.kind, q)}</div></a>`;
         }).join('') : `<div class="vc-search__empty">${q ? 'no match / 无结果' : ''}</div>`;
       }
+      input?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') results?.querySelector('a')?.click();
+      });
       input && input.addEventListener('input', runSearch);
 
       // julia copy + download

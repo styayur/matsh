@@ -6,10 +6,7 @@ export default defineConfig({
   output: 'static',
   site: 'https://styayur.github.io/matsh/',
   base: '/matsh/',
-  trailingSlash: 'never',
-  redirects: {
-    '/': '/zh-CN',
-  },
+  trailingSlash: 'ignore',
   build: {
     inlineStylesheets: 'auto',
   },

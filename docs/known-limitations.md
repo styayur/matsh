@@ -44,16 +44,4 @@ Stated honestly so nothing here is mistaken for "done" beyond what it is.
   chapter map marked `original · outside current build`.
 
 ## Browser test matrix
-- Real Playwright **interaction** tests (not screenshots) run against the
-  production build served under the `/matsh` sub-path: 52 assertions across
-  **Chromium desktop, Firefox desktop, WebKit desktop, and mobile Chromium** —
-  routing, three-language switching, full-book chapter map, search overlay,
-  keyboard a11y, no horizontal overflow at 390px, slider→live-readout, parameter
-  persistence across reload, lazy 3D surface mount, Julia copy + `.jl` download,
-  and KaTeX rendering. All 52 pass locally (2026-12).
-- CI runs Chromium (desktop + mobile) headless for speed; Firefox/WebKit run
-  locally where their browsers are provisioned. Clipboard *read-back* is asserted
-  only on Chromium (the async clipboard API is not exposed the same way in
-  headless Firefox/WebKit); the copy wiring and `.jl` download are verified on all
-  engines. Any engine not provisioned in a given run is reported NOT_VERIFIED,
-  never claimed.
+See [build and deploy](build-and-deploy.md) and [release gates](releases/gates.md) for the current procedure and evidence requirements.

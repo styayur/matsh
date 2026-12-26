@@ -169,7 +169,7 @@ class Parser {
     }
     if (p.t === 'id') {
       const name = p.v;
-      const isFn = name in FUNCS1 || name in FUNCS2;
+      const isFn = Object.hasOwn(FUNCS1, name) || Object.hasOwn(FUNCS2, name);
       const after = this.peek();
       if (isFn && after && after.t === 'lp') {
         this.next(); // consume '('
@@ -180,11 +180,11 @@ class Parser {
         }
         const close = this.next();
         if (!close || close.t !== 'rp') throw new ExprError('unbalanced function call "("', this.src.length);
-        if (name in FUNCS1) { const f = FUNCS1[name]; if (args.length !== 1) throw new ExprError(`${name}() takes 1 argument`, this.src.length); return (x) => f(args[0](x)); }
+        if (Object.hasOwn(FUNCS1, name)) { const f = FUNCS1[name]; if (args.length !== 1) throw new ExprError(`${name}() takes 1 argument`, this.src.length); return (x) => f(args[0](x)); }
         const f2 = FUNCS2[name]; if (args.length !== 2) throw new ExprError(`${name}() takes 2 arguments`, this.src.length); return (x) => f2(args[0](x), args[1](x));
       }
       if (name === 'x') return (x) => x;
-      if (name in CONSTANTS) { const v = CONSTANTS[name]; return () => v; }
+      if (Object.hasOwn(CONSTANTS, name)) { const v = CONSTANTS[name]; return () => v; }
       if (isFn) throw new ExprError(`${name} needs (...) arguments`, this.src.length);
       throw new ExprError(`unknown name "${name}"`, this.src.length);
     }
@@ -196,7 +196,9 @@ class Parser {
 export function compile(src: string): CompiledExpr {
   const trimmed = src.trim();
   if (!trimmed) throw new ExprError('empty expression', 0);
+  if (trimmed.length > 1024) throw new ExprError('expression too long');
   const toks = tokenize(trimmed);
+  if (toks.length > 256) throw new ExprError('too many tokens');
   if (!toks.length) throw new ExprError('empty expression', 0);
   const fn = new Parser(toks, trimmed).parseTop();
   return { fn, source: trimmed };

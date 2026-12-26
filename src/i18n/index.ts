@@ -3,8 +3,8 @@ import type { Lang, Loc } from '@/lib/types';
 export const LANGS: Lang[] = ['zh-CN', 'en', 'bilingual'];
 export const DEFAULT_LANG: Lang = 'zh-CN';
 export const STORAGE_KEY = 'visualcalculus.lang';
-export const VERSION = 'v0.2.0';
-export const CODENAME = 'Veracity';
+export const VERSION = 'v0.2.1';
+export const CODENAME = 'Assurance';
 
 export function isLang(v: string | undefined | null): v is Lang {
   return v === 'zh-CN' || v === 'en' || v === 'bilingual';
@@ -19,7 +19,7 @@ export function base(): string {
 /** Build a URL for a given language and a path fragment (no leading slash). */
 export function localePath(lang: Lang, fragment = ''): string {
   const clean = fragment.replace(/^\/+/, '');
-  return base() + lang + (clean ? '/' + clean : '') + '';
+  return base() + lang + (clean ? '/' + clean : '') + '/';
 }
 
 /** Resolve the language for a pathname under the base path. */

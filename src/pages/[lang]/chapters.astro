@@ -32,8 +32,8 @@ for (const c of cov.chapters) statusById[c.id] = c.coverageStatus;
 
   <div class="vc-covbar">
     {pick({
-      en: `This is a faithful chapter <b>map</b>, not an import of the full book text. Source exists for ${cov._meta.enPresent}/${cov._meta.totalChapters} chapters (English) and a substantial translation for ${cov._meta.zhTranslated}; ${cov._meta.withExperiment} chapters have a live interactive experiment here. The Quarto body — which executes code cells and generated figures we deliberately exclude — is not reproduced.`,
-      zh: `这是忠实的章节<b>映射</b>，并非整书正文导入。英文原版 ${cov._meta.enPresent}/${cov._meta.totalChapters} 章有源件，其中 ${cov._meta.zhTranslated} 章有实质性中文译稿；本站 ${cov._meta.withExperiment} 章配有可交互的可视化实验。Quarto 正文会执行代码单元并生成我们有意排除的图像，因此不予复现。`,
+      en: `This is a faithful chapter map, not an import of the full book text. Source exists for ${cov._meta.enPresent}/${cov._meta.totalChapters} chapters (English) and a substantial translation for ${cov._meta.zhTranslated}; ${cov._meta.withExperiment} chapters have a live interactive experiment here. The Quarto body — which executes code cells and generated figures we deliberately exclude — is not reproduced.`,
+      zh: `这是忠实的章节映射，并非整书正文导入。英文原版 ${cov._meta.enPresent}/${cov._meta.totalChapters} 章有源件，其中 ${cov._meta.zhTranslated} 章有实质性中文译稿；本站 ${cov._meta.withExperiment} 章配有可交互的可视化实验。Quarto 正文会执行代码单元并生成我们有意排除的图像，因此不予复现。`,
     }, lang)}
   </div>
 
@@ -49,8 +49,8 @@ for (const c of cov.chapters) statusById[c.id] = c.coverageStatus;
           const st = statusById[c.id] || '';
           const enOnly = st.startsWith('source-en-only');
           return (
-            <li>
-              <span class="vc-chlist__no">{c.order}</span>
+            <li id={c.id}>
+              <span class="vc-chlist__no"><a href={'#' + c.id}>{c.order}</a></span>
               <span class="vc-chlist__en">
                 {bl ? `${c.title.zh} — ${c.title.en}` : pick(c.title, lang)}
                 {eid
