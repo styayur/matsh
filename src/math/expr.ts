@@ -45,6 +45,9 @@ const FUNCS2: Record<string, (a: number, b: number) => number> = {
   min: Math.min, max: Math.max,
 };
 
+const unaryFunctions = new Map(Object.entries(FUNCS1));
+const binaryFunctions = new Map(Object.entries(FUNCS2));
+
 type Tok =
   | { t: 'num'; v: number; raw: string }
   | { t: 'id'; v: string }
@@ -105,7 +108,10 @@ export function evaluateNode(node: Term, x: number, values: number[]) {
     case '/': return a / b;
     case 'pow': case '^': return a===0 && b===0 ? NaN : Math.pow(a,b);
     case 'atan2': return a===0 && b===0 ? NaN : Math.atan2(a,b);
-    default: return j === undefined ? FUNCS1[node.name](a) : FUNCS2[node.name](a,b);
+    default: {
+      if(j===undefined) return unaryFunctions.get(node.name)?.(a) ?? NaN;
+      return binaryFunctions.get(node.name)?.(a,b) ?? NaN;
+    }
   }
 }
 export function valuesAt(graph: Graph, x: number) {

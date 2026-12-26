@@ -1,11 +1,10 @@
 import { it,expect } from 'vitest';
-import { existsSync } from 'node:fs';
 import { models,applicable,matchModel } from '@/algorithms/models';
 import { memo,workbench,neighbors } from '@/algorithms/workbench';
 import { difference,trace } from '@/algorithms/forward';
 import { compile } from '@/math/expr';
 import { exact } from '@/symbolic/rational';
-import { record } from '../lab/record.mjs';
+import { record,evidenceOnDisk } from '../lab/record.mjs';
 import catalog from '../lab/catalog.json';
 
 it('keeps a bounded cache, refreshing a hit and evicting the least recently used',()=>{
@@ -77,7 +76,7 @@ it('links every research decision to a checked-in evidence file',()=>{
   for(const row of catalog) {
     expect(row.evidence).toMatch(/^(benchmarks|docs)\/[\w./-]+$/);
     expect(row.evidence).not.toContain('..');
-    expect(existsSync(row.evidence),row.id).toBe(true);
+    expect(evidenceOnDisk(row.evidence),row.id).toBe(true);
   }
 });
 
@@ -86,4 +85,12 @@ it('flags remainder jumps and the negative-axis angle branch even for small ampl
   expect(enclose(compile('mod(x,0.01)').graph,[0.0099,0.0101]).split).toBe(true);
   expect(enclose(compile('mod(x,0.01)').graph,[0.002,0.004]).split).toBe(false);
   expect(enclose(compile('atan2(x,-1)').graph,[-.05,.05]).split).toBe(true);
+});
+
+import { evaluateNode } from '@/math/expr';
+it('rejects unknown unary and binary operations even on a malformed graph',()=>{
+  for(const name of ['constructor','toString','unknown']) {
+    expect(evaluateNode({op:'call',name,args:[0]},0,[2])).toBeNaN();
+    expect(evaluateNode({op:'call',name,args:[0,1]},0,[2,3])).toBeNaN();
+  }
 });

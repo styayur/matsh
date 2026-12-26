@@ -35,7 +35,7 @@ export function calculator(show:(rows:ReturnType<typeof neighbors>,engine:string
         worker.onmessageerror=fallback;
       }
       timeout=window.setTimeout(fallback,2500);
-      worker.postMessage({query,sequence});
+      worker.postMessage({source:query.graph.source,at:query.at,stride:query.stride,sequence});
     } catch { fallback(); }
   }
   window.addEventListener('pagehide',()=>{cancel();worker?.terminate();worker=undefined;});

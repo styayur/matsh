@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {readFileSync} from 'node:fs';
+import {readObject} from '../../lab/record.mjs';
 
 test('one object drives table, graph, model, practice and export',async({page})=>{
   await page.goto('en/lab/?ref=book#graph');
@@ -18,7 +18,7 @@ test('one object drives table, graph, model, practice and export',async({page})=
   await expect(page.locator('#feedback')).toContainText('Correct');
   const download=page.waitForEvent('download');
   await page.locator('#object-file').click();
-  const file=JSON.parse(readFileSync(await (await download).path(),'utf8'));
+  const file=readObject(await (await download).path());
   expect(file).toMatchObject({schema:'visualcalculus/1',at:1.5,model:'pipe',graph:{source:'1/x^2'}});
   expect(JSON.stringify(file)).not.toMatch(/profile|book|progress/);
   await page.reload();
