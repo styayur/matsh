@@ -87,6 +87,17 @@ Build / dev only (not shipped to the site):
 All of the above are permissive-licensed. Their individual license texts ship
 inside node_modules and are not redistributed in this repository.
 
+Redistributed build assets:
+  - Because formulas render at build time into the static site, the KaTeX font
+    files referenced by katex.min.css (~60 .woff2/.woff/.ttf) ARE copied into the
+    published bundle under /_astro/. KaTeX as a whole is MIT; the bundled glyphs
+    are individually licensed under the SIL Open Font License 1.1 (and a small
+    subset under MIT) as recorded in the upstream KaTeX `fonts/` directory. These
+    per-font license texts accompany the KaTeX package.
+  - The site's own typography uses system-installed fonts only (Iowan Old Style,
+    Palatino, Georgia, Songti SC, Times New Roman and similar); no third-party
+    webfont is bundled beyond the KaTeX math fonts above.
+
 6. Reproducible Julia reference environment
 -------------------------------------------
 Julia snippets shown on the site are faithful to the original book's idioms

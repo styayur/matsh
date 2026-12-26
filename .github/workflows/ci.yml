@@ -10,6 +10,31 @@ permissions:
   contents: read
 
 jobs:
+  julia-cross-validation:
+    # Independent ground truth: regenerate every reference from Julia (Base only,
+    # no registry), prove it matches the committed fixture on numeric values, then
+    # run the TS↔Julia comparison suite. Blocks the release (gate G04).
+    name: Julia cross-validation (G04)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10'
+      - name: Regenerate references from Julia
+        run: |
+          julia --startup=no scripts/gen_refs.jl /tmp/julia_refs_new.json
+          julia --version
+      - name: Check regenerated values match committed fixture
+        run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: TS ↔ Julia comparison suite
+        run: npx vitest run tests/refs.test.ts
+
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -27,7 +52,7 @@ jobs:
         run: npm run test
       - name: Build static site
         run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Browser acceptance (Chromium, desktop + mobile)
-        run: npx playwright test --project=chromium-desktop --project=mobile-chromium
+      - name: Install Playwright browsers (full matrix)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Browser acceptance (Chromium + Firefox + WebKit + mobile-Chromium, gate G10)
+        run: npx playwright test

@@ -18,6 +18,10 @@ const bl = isBilingual(lang);
   <div class="vc-exp__meta">
     {ch && <span>{bl ? `${ch.partTitle.zh} · ${ch.partTitle.en}` : pick(ch.partTitle, lang)} — {bl ? `${ch.title.zh} / ${ch.title.en}` : pick(ch.title, lang)}</span>}
     <span class:list={['vc-chip', exp.part === 'P2' && 'vc-chip--p2']}>{exp.part}</span>
+    <button class="vc-fav" type="button" data-fav={exp.id} aria-pressed="false">
+      <span class="vc-fav__star" aria-hidden="true">☆</span>
+      <span class="vc-fav__label">{pick({ en: 'Save', zh: '收藏' }, lang)}</span>
+    </button>
   </div>
 
   <h1 class="vc-h1">{bl ? `${exp.title.zh} · ${exp.title.en}` : pick(exp.title, lang)}</h1>
@@ -82,3 +86,43 @@ const bl = isBilingual(lang);
     <span>· {t('sourceNote', lang)}</span>
   </p>
 </article>
+
+<script>
+  import { loadFavorites, toggleFavorite } from '@/lib/favorites';
+  const lang = (document.querySelector('.vc-exp')?.getAttribute('data-lang') || 'zh-CN') as string;
+  const bi = lang === 'bilingual';
+  const txt = (en: string, zh: string) => (bi ? `${zh} · ${en}` : lang === 'en' ? en : zh);
+  const set = (btn: HTMLButtonElement, on: boolean) => {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.classList.toggle('is-on', on);
+    const star = btn.querySelector('.vc-fav__star');
+    const label = btn.querySelector('.vc-fav__label');
+    if (star) star.textContent = on ? '★' : '☆';
+    if (label) label.textContent = on ? txt('Saved', '已收藏') : txt('Save', '收藏');
+  };
+  document.querySelectorAll<HTMLButtonElement>('.vc-fav').forEach((btn) => {
+    const id = btn.getAttribute('data-fav') || '';
+    set(btn, loadFavorites().includes(id));
+    btn.addEventListener('click', () => set(btn, toggleFavorite(id)));
+  });
+</script>
+
+<style>
+  .vc-fav {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 11px;
+    cursor: pointer;
+  }
+  .vc-fav:hover { color: var(--accent); border-color: var(--accent); }
+  .vc-fav.is-on { color: var(--accent); border-color: var(--accent); }
+  .vc-fav__star { font-size: 14px; line-height: 1; }
+</style>

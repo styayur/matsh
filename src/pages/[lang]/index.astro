@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro';
 import Rich from '@/components/Rich.astro';
 import { EXPERIMENTS } from '@/data/experiments';
 import { PARTS, CHAPTER_COUNT } from '@/data/chapters';
-import { pick, t, isLang, base } from '@/i18n';
+import { pick, t, isLang, base, VERSION, CODENAME } from '@/i18n';
 import type { Lang } from '@/lib/types';
 
 export function getStaticPaths() {
@@ -72,6 +72,6 @@ const representative = EXPERIMENTS.slice(0, 12);
   <footer class="vc-foot">
     <span>© 2022–26 John Verzani · MIT</span>
     <span>{pick({ en: 'Unofficial zh-CN localization by styayur', zh: '非官方中文译本 · styayur' }, lang)}</span>
-    <span>v0.1.0 — Genesis</span>
+    <span>{VERSION} — {CODENAME}</span>
   </footer>
 </Base>

@@ -176,6 +176,29 @@ export function arcLength(f: (x: number) => number, a: number, b: number, n = 20
   return s;
 }
 
+/** Arc length of a parametric curve (fx(t), fy(t)) on t∈[a,b]. This is the
+ *  singularity-free way to measure the length of curves like circles, whose
+ *  y=f(x) form has an infinite slope at the endpoints. Uses Simpson on the
+ *  speed √(x′²+y′²) with central-difference tangents. */
+export function arcLengthParametric(
+  fx: (t: number) => number,
+  fy: (t: number) => number,
+  a: number,
+  b: number,
+  n = 2000
+): number {
+  if (n % 2 !== 0) n += 1;
+  const h = (b - a) / n;
+  const speed = (t: number): number => {
+    const dx = derivative(fx, t, { order: 1, h: 1e-6 });
+    const dy = derivative(fy, t, { order: 1, h: 1e-6 });
+    return isNum(dx) && isNum(dy) ? Math.hypot(dx, dy) : 0;
+  };
+  let s = speed(a) + speed(b);
+  for (let i = 1; i < n; i++) s += speed(a + i * h) * (i % 2 === 0 ? 2 : 4);
+  return (s * h) / 3;
+}
+
 /** Taylor coefficients a_k = f^(k)(x0)/k! up to `order`. */
 export function taylorCoeffs(f: (x: number) => number, x0: number, order: number): number[] {
   const out: number[] = [];

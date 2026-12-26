@@ -16,12 +16,22 @@ const byPart = ['P0', 'P1', 'P2'].map((p) => ({ part: p, items: EXPERIMENTS.filt
 <Base lang={lang} rest="experiments" active="experiments" title={(bl ? '可视化实验 · Experiments' : pick({ en: 'Experiments', zh: '可视化实验' }, lang)) + ' — VisualCalculus'}>
   <h1 class="vc-h1">{bl ? '可视化实验 · Experiments' : pick({ en: 'Interactive experiments', zh: '可视化实验' }, lang)}</h1>
   <p class="vc-lead">{bl ? `共 ${EXPERIMENTS.length} 个可操作、经过数学验证的实验。` : pick({ en: `${EXPERIMENTS.length} hands-on, mathematically verified experiments.`, zh: `共 ${EXPERIMENTS.length} 个可操作、经过数学验证的实验。` }, lang)}</p>
+
+  <div class="vc-filterbar">
+    <button class="vc-filter" type="button" data-fav-filter aria-pressed="false">
+      <span class="vc-filter__star" aria-hidden="true">★</span>
+      <span>{bl ? '只看收藏 · Favorites' : pick({ en: 'Favorites', zh: '只看收藏' }, lang)}</span>
+      <span class="vc-filter__count" data-fav-count>0</span>
+    </button>
+  </div>
+
   {byPart.map((g) => (
     <section>
       <h2 class="vc-h2">{g.part === 'P0' ? pick({ en: 'Foundations & single-variable', zh: '基础与单变量微积分' }, lang) : g.part === 'P1' ? pick({ en: 'Series & advanced', zh: '级数与进阶内容' }, lang) : pick({ en: 'Multivariable & space', zh: '多元与空间数学' }, lang)}</h2>
       <div class="vc-grid">
         {g.items.map((e) => (
-          <a class="vc-card" href={base() + lang + '/experiments/' + e.id}>
+          <a class="vc-card" data-fav-id={e.id} href={base() + lang + '/experiments/' + e.id}>
+            <span class="vc-card__fav" aria-hidden="true">☆</span>
             <div class="vc-card__part">{pick({ en: e.chapterId.split('/')[0], zh: e.chapterId.split('/')[0] }, 'en')}</div>
             <div class="vc-card__t">{bl ? e.title.zh + ' · ' + e.title.en : pick(e.title, lang)}</div>
             <div class="vc-card__s">{bl ? e.summary.zh : pick(e.summary, lang)}</div>
@@ -30,4 +40,57 @@ const byPart = ['P0', 'P1', 'P2'].map((p) => ({ part: p, items: EXPERIMENTS.filt
       </div>
     </section>
   ))}
+  <p class="vc-favempty" data-fav-empty hidden>{bl ? '还没有收藏的实验。进入任一实验并点击「收藏」。' : pick({ en: 'No favorites yet. Open an experiment and tap Save.', zh: '还没有收藏的实验。进入任一实验并点击「收藏」。' }, lang)}</p>
+
+  <script>
+    import { loadFavorites } from '@/lib/favorites';
+    const favs = new Set(loadFavorites());
+    document.querySelectorAll<HTMLElement>('[data-fav-id]').forEach((card) => {
+      if (favs.has(card.getAttribute('data-fav-id') || '')) {
+        card.classList.add('is-fav');
+        const star = card.querySelector('.vc-card__fav');
+        if (star) star.textContent = '★';
+      }
+    });
+    const count = document.querySelector('[data-fav-count]');
+    if (count) count.textContent = String(favs.size);
+    const btn = document.querySelector<HTMLButtonElement>('[data-fav-filter]');
+    const empty = document.querySelector('[data-fav-empty]');
+    btn?.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>('[data-fav-id]').forEach((card) => {
+        const match = !on || favs.has(card.getAttribute('data-fav-id') || '');
+        card.style.display = match ? '' : 'none';
+        if (match) shown++;
+      });
+      document.querySelectorAll<HTMLElement>('.vc-grid').forEach((grid) => {
+        const any = [...grid.querySelectorAll('[data-fav-id]')].some((c) => (c as HTMLElement).style.display !== 'none');
+        const sec = grid.closest('section');
+        if (sec) sec.style.display = any ? '' : 'none';
+      });
+      if (empty) (empty as HTMLElement).hidden = shown > 0;
+    });
+  </script>
+
+  <style>
+    .vc-filterbar { margin: 14px 0 4px; }
+    .vc-filter {
+      display: inline-flex; align-items: center; gap: 7px;
+      font: inherit; font-size: 13.5px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 14px; cursor: pointer;
+    }
+    .vc-filter[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
+    .vc-filter__star { font-size: 14px; }
+    .vc-filter__count {
+      min-width: 18px; text-align: center; font-size: 12px;
+      color: var(--muted); background: var(--bg); border-radius: 999px; padding: 1px 7px;
+    }
+    .vc-card { position: relative; }
+    .vc-card__fav { position: absolute; top: 10px; right: 12px; font-size: 14px; color: var(--line); }
+    .vc-card.is-fav .vc-card__fav { color: var(--accent); }
+    .vc-favempty { color: var(--muted); font-size: 14px; padding: 18px 2px; }
+  </style>
 </Base>

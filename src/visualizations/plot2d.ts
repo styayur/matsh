@@ -15,6 +15,7 @@ import {
   taylorCoeffs,
   newton,
 } from '@/math/calculus';
+import { compile, ExprError } from '@/math/expr';
 import { pick } from '@/i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -70,6 +71,8 @@ export class Plot2D {
   private slidersWrap!: HTMLElement;
   private animId = 0;
   private playing = false;
+  private userExpr: ((x: number) => number) | null = null;
+  private userExprStr = '';
   private w = 0;
   private h = 0;
   private readonly pad = { l: 46, r: 14, t: 12, b: 30 };
@@ -94,16 +97,25 @@ export class Plot2D {
 
   private persist() {
     try {
-      localStorage.setItem(this.storageKey(), JSON.stringify(this.params));
+      localStorage.setItem(this.storageKey(), JSON.stringify({ p: this.params, e: this.userExprStr }));
     } catch {
       /* ignore */
     }
+    this.syncURL();
   }
 
   private restore() {
     try {
       const raw = localStorage.getItem(this.storageKey());
-      if (raw) Object.assign(this.params, JSON.parse(raw));
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && 'p' in parsed) {
+        Object.assign(this.params, parsed.p as ParamState);
+        this.userExprStr = typeof parsed.e === 'string' ? parsed.e : '';
+      } else {
+        // legacy shape: the whole payload was the params map
+        Object.assign(this.params, parsed as ParamState);
+      }
     } catch {
       /* ignore */
     }
@@ -117,6 +129,7 @@ export class Plot2D {
 
   private build() {
     this.restore();
+    this.fromURL();
     this.root.classList.add('vc-plot');
     this.root.innerHTML = '';
     this.size();
@@ -143,6 +156,7 @@ export class Plot2D {
       this.buildSliders();
     }
     this.buildControls(panel);
+    this.buildExprInput(panel);
     el('div', { class: 'vc-plot__sect' }, panel).textContent = pick(
       { en: 'Results', zh: '实时计算' },
       this.lang
@@ -193,29 +207,186 @@ export class Plot2D {
 
   private buildControls(panel: HTMLElement) {
     const animate = this.spec.animate;
-    if (!animate) return;
+    const hasParams = (this.spec.sliders ?? []).length > 0;
+    if (!animate && !hasParams) return;
     const bar = el('div', { class: 'vc-plot__controls' }, panel);
-    const play = el('button', { class: 'vc-btn', type: 'button' }, bar);
-    play.textContent = pick({ en: 'Play', zh: '播放' }, this.lang);
-    const reset = el('button', { class: 'vc-btn vc-btn--ghost', type: 'button' }, bar);
-    reset.textContent = pick({ en: 'Reset', zh: '重置' }, this.lang);
-    play.addEventListener('click', () => (this.playing ? this.stop() : this.start()));
-    reset.addEventListener('click', () => {
-      this.stop();
-      for (const s of this.spec.sliders ?? []) this.params[s.key] = s.value;
-      const inps = this.slidersWrap?.querySelectorAll('input[type=range]');
-      (this.spec.sliders ?? []).forEach((s, i) => {
-        const target = inps?.[i] as HTMLInputElement | undefined;
-        if (target) target.value = String(s.value);
-      });
-      this.persist();
-      this.render();
-      this.buildSlidersRefresh();
-    });
-    this.playBtn = play;
+    let play: HTMLButtonElement | undefined;
+    if (animate) {
+      play = el('button', { class: 'vc-btn', type: 'button' }, bar);
+      play.textContent = pick({ en: 'Play', zh: '播放' }, this.lang);
+      play.addEventListener('click', () => (this.playing ? this.stop() : this.start()));
+      this.playBtn = play;
+    }
+    if (hasParams) {
+      const reset = el('button', { class: 'vc-btn vc-btn--ghost', type: 'button' }, bar);
+      reset.textContent = pick({ en: 'Reset', zh: '重置' }, this.lang);
+      reset.addEventListener('click', () => this.reset());
+      const link = el('button', { class: 'vc-btn vc-btn--ghost', type: 'button' }, bar);
+      link.textContent = pick({ en: 'Copy link', zh: '复制链接' }, this.lang);
+      link.addEventListener('click', () => this.copyLink(link));
+      const exp = el('button', { class: 'vc-btn vc-btn--ghost', type: 'button' }, bar);
+      exp.textContent = pick({ en: 'Export', zh: '导出' }, this.lang);
+      exp.addEventListener('click', () => this.exportState(exp));
+    }
+  }
+
+  // Encode the live slider values into the URL so a link reproduces the exact
+  // state (no backend). Applied after localStorage restore so a shared link wins.
+  private fromURL() {
+    try {
+      const raw = new URLSearchParams(location.search).get('p');
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') {
+        for (const s of this.spec.sliders ?? []) {
+          const v = (obj as Record<string, unknown>)[s.key];
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            this.params[s.key] = Math.max(s.min, Math.min(s.max, v));
+          }
+        }
+      }
+    } catch {
+      /* ignore malformed query */
+    }
+  }
+
+  private syncURL() {
+    try {
+      const obj: Record<string, number> = {};
+      for (const s of this.spec.sliders ?? []) obj[s.key] = this.params[s.key];
+      const q = new URLSearchParams(location.search);
+      q.set('p', JSON.stringify(obj));
+      history.replaceState(null, '', `${location.pathname}?${q.toString()}`);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private flash(btn: HTMLButtonElement, label: string) {
+    const prev = btn.textContent;
+    btn.textContent = label;
+    setTimeout(() => { btn.textContent = prev ?? label; }, 1200);
+  }
+
+  private copyLink(btn: HTMLButtonElement) {
+    this.syncURL();
+    const url = location.href;
+    const done = () => this.flash(btn, pick({ en: 'Copied ✓', zh: '已复制 ✓' }, this.lang));
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => window.prompt('URL', url));
+    } else {
+      window.prompt('URL', url);
+    }
+  }
+
+  private exportState(btn: HTMLButtonElement) {
+    const rows = window.__vcReadout?.[this.root.dataset.exp ?? '']?.(this.params, this.lang) ?? [];
+    const payload = {
+      experiment: this.root.dataset.exp,
+      lang: this.lang,
+      params: { ...this.params },
+      readout: rows.map((r) => ({ label: r.label, value: r.value })),
+      exported: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: `${this.root.dataset.exp ?? 'vc'}-state.json` }, this.root);
+    a.click();
+    URL.revokeObjectURL(a.href);
+    a.remove();
+    this.flash(btn, pick({ en: 'Saved ✓', zh: '已导出 ✓' }, this.lang));
+  }
+
+  // Restore every slider to its declared default and drop persisted state so the
+  // experiment returns to a known baseline (gate G06: resettable state).
+  private reset() {
+    this.stop();
+    try {
+      localStorage.removeItem(this.storageKey());
+    } catch {
+      /* ignore */
+    }
+    for (const s of this.spec.sliders ?? []) this.params[s.key] = s.value;
+    this.userExpr = null;
+    this.userExprStr = '';
+    if (this.exprInput) this.exprInput.value = '';
+    this.showExprErr('');
+    this.buildSlidersRefresh();
+    this.syncURL();
+    this.render();
   }
 
   private playBtn?: HTMLButtonElement;
+  private exprInput?: HTMLInputElement;
+  private exprErr?: HTMLElement;
+
+  private buildExprInput(panel: HTMLElement) {
+    el('div', { class: 'vc-plot__sect' }, panel).textContent = pick(
+      { en: 'Your function', zh: '自定义函数' },
+      this.lang
+    );
+    const row = el('div', { class: 'vc-plot__expr' }, panel);
+    const input = el(
+      'input',
+      {
+        type: 'text',
+        class: 'vc-plot__expr-input',
+        placeholder: pick({ en: 'e.g. sin(x)/x · x^2 - 3x + 1', zh: '例如 sin(x)/x · x^2 − 3x + 1' }, this.lang),
+        value: this.userExprStr,
+        spellcheck: 'false',
+        'aria-label': 'f(x)',
+      },
+      row
+    ) as HTMLInputElement;
+    const plot = el('button', { class: 'vc-btn', type: 'button' }, row);
+    plot.textContent = pick({ en: 'Plot', zh: '绘制' }, this.lang);
+    const clr = el('button', { class: 'vc-btn vc-btn--ghost', type: 'button' }, row);
+    clr.textContent = pick({ en: 'Clear', zh: '清除' }, this.lang);
+    this.exprErr = el('div', { class: 'vc-plot__expr-err' }, panel);
+    this.exprInput = input;
+
+    const apply = () => {
+      const s = input.value.trim();
+      this.userExprStr = s;
+      if (!s) {
+        this.userExpr = null;
+        this.showExprErr('');
+      } else {
+        try {
+          this.userExpr = compile(s).fn;
+          this.showExprErr('');
+        } catch (e) {
+          this.userExpr = null;
+          this.showExprErr(e instanceof ExprError ? e.message : String(e));
+        }
+      }
+      this.persist();
+      this.render();
+    };
+    plot.addEventListener('click', apply);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') apply();
+    });
+    clr.addEventListener('click', () => {
+      input.value = '';
+      this.userExprStr = '';
+      this.userExpr = null;
+      this.showExprErr('');
+      this.persist();
+      this.render();
+    });
+
+    if (this.userExprStr) {
+      try {
+        this.userExpr = compile(this.userExprStr).fn;
+      } catch {
+        this.userExpr = null;
+      }
+    }
+  }
+
+  private showExprErr(msg: string) {
+    if (this.exprErr) this.exprErr.textContent = msg;
+  }
 
   private buildSlidersRefresh() {
     if (!this.slidersWrap) return;
@@ -272,6 +443,7 @@ export class Plot2D {
     this.labelLayer.innerHTML = '';
     this.drawAxes();
     this.drawCurves();
+    this.drawUserCurve();
     this.drawOverlays();
     this.drawPoints();
     this.updateReadout();
@@ -330,6 +502,21 @@ export class Plot2D {
           pick(c.label, this.lang);
       }
     });
+  }
+
+  private drawUserCurve() {
+    if (!this.userExpr) return;
+    const xs = this.xs();
+    const ys = this.ys();
+    const color = '#8a5cd6';
+    const paths = curvePaths(this.userExpr, this.spec.xMin, this.spec.xMax, xs, ys, { samples: 500 });
+    for (const d of paths)
+      svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 1.8 }, this.plotLayer);
+    const label = svgEl('g', {}, this.labelLayer);
+    const ly = 16 + (this.spec.curves.filter((c) => c.legend).length + 1) * 15;
+    svgEl('rect', { x: this.w - this.pad.r - 130, y: ly - 8, width: 10, height: 3, fill: color }, label);
+    svgEl('text', { x: this.w - this.pad.r - 116, y: ly - 3, class: 'vc-legend' }, label).textContent =
+      `f(x)=${this.userExprStr}`.slice(0, 22);
   }
 
   private pointParam(key: string, fallback: number): number {
