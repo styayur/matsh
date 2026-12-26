@@ -37,15 +37,35 @@ test('parameter state persists across reload via localStorage', async ({ page })
   await expect(root.locator('.vc-plot__slider-val').nth(1)).toHaveText('3');
 });
 
-test('3D surface lazy-mounts a WebGL canvas (three chunk loads on demand)', async ({ page }) => {
+test('3D surface renders a WebGL canvas where GL exists, else degrades gracefully', async ({ page }) => {
   const errs: string[] = [];
   page.on('pageerror', (e) => { if (!/WebGL|GL Driver|Context/i.test(e.message)) errs.push(e.message); });
   await page.goto('zh-CN/experiments/surface-paraboloid-saddle');
-  const canvas = page.locator('[data-exp="surface-paraboloid-saddle"] canvas');
-  await expect(canvas).toBeVisible({ timeout: 15000 });
-  const size = await canvas.evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height }));
-  expect(size.w).toBeGreaterThan(0);
-  expect(size.h).toBeGreaterThan(0);
+  const root = page.locator('[data-exp="surface-paraboloid-saddle"]');
+
+  // Environment capability probe: can this browser create any WebGL context at all?
+  // (headless Firefox on a GPU-less CI runner reports none; Chromium/WebKit do).
+  const hasGL = await page.evaluate(() => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  });
+
+  if (hasGL) {
+    // Strict: the real three.js canvas must mount with non-zero dimensions.
+    const canvas = root.locator('canvas');
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    const size = await canvas.evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height }));
+    expect(size.w).toBeGreaterThan(0);
+    expect(size.h).toBeGreaterThan(0);
+  } else {
+    // No GL in this environment: the island must still initialize and show its
+    // documented graceful fallback rather than a broken/blank region.
+    await expect(root).toContainText(/WebGL unavailable/i, { timeout: 15000 });
+  }
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
