@@ -46,7 +46,9 @@ jobs:
         with:
           output: results
       - name: Block unresolved security findings
-        run: jq -e -s '[.[].runs[].results[]] | length == 0' results/*.sarif
+        run: |
+          jq -c '.runs[] | .results[] | {ruleId,kind,level,place:.locations[0].physicalLocation,message:.message.text}' results/*.sarif
+          jq -e -s '[.[].runs[].results[]] | length == 0' results/*.sarif
 
   verify:
     runs-on: ubuntu-latest
