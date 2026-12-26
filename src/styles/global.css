@@ -23,6 +23,10 @@
 
 * { box-sizing: border-box; }
 
+html { scroll-padding-top: 9rem; }
+.vc-chlist li:target { background: var(--accent-soft); }
+.vc-toc:empty { display:none; }
+.vc-toc:empty + main { max-width: 1000px; margin: auto; }
 html, body { margin: 0; padding: 0; }
 
 body {
@@ -80,11 +84,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .vc-navlink[aria-current="page"] { color: var(--accent); font-weight: 600; }
 
 .vc-lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.vc-lang button {
+.vc-lang a {
   border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
   padding: 5px 12px; cursor: pointer;
 }
-.vc-lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.vc-lang a[aria-current="page"] { background: var(--accent); color: #fff; }
 
 /* ---------- layout shell ---------- */
 .vc-shell { display: flex; align-items: flex-start; gap: clamp(20px, 4vw, 48px); max-width: 1280px; margin: 0 auto; padding: 26px clamp(16px, 4vw, 40px) 90px; }

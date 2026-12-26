@@ -104,17 +104,25 @@ export class Plot2D {
     this.syncURL();
   }
 
+  private applyParams(obj: unknown) {
+    if (!obj || typeof obj !== 'object') return;
+    for (const s of this.spec.sliders ?? []) {
+      const v = (obj as Record<string,unknown>)[s.key];
+      if (typeof v === 'number' && Number.isFinite(v)) this.params[s.key] = Math.max(s.min, Math.min(s.max, v));
+    }
+  }
+
   private restore() {
     try {
       const raw = localStorage.getItem(this.storageKey());
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && 'p' in parsed) {
-        Object.assign(this.params, parsed.p as ParamState);
+        this.applyParams(parsed.p);
         this.userExprStr = typeof parsed.e === 'string' ? parsed.e : '';
       } else {
         // legacy shape: the whole payload was the params map
-        Object.assign(this.params, parsed as ParamState);
+        this.applyParams(parsed);
       }
     } catch {
       /* ignore */
@@ -165,8 +173,10 @@ export class Plot2D {
 
     this.render();
     window.addEventListener('resize', this.onResize);
-    this.root.addEventListener('pointerdown', (e) => this.onPointerDown(e as PointerEvent));
+    this.root.addEventListener('pointerdown', this.pointerDown);
   }
+
+  private pointerDown = (e: PointerEvent) => this.onPointerDown(e);
 
   private onResize = () => {
     if (!this.root.isConnected) return;
@@ -178,7 +188,7 @@ export class Plot2D {
     window.removeEventListener('resize', this.onResize);
     this.stop();
     this.root.innerHTML = '';
-    this.root.removeEventListener('pointerdown', () => {});
+    this.root.removeEventListener('pointerdown', this.pointerDown);
   }
 
   private buildSliders() {
@@ -236,15 +246,7 @@ export class Plot2D {
     try {
       const raw = new URLSearchParams(location.search).get('p');
       if (!raw) return;
-      const obj = JSON.parse(raw);
-      if (obj && typeof obj === 'object') {
-        for (const s of this.spec.sliders ?? []) {
-          const v = (obj as Record<string, unknown>)[s.key];
-          if (typeof v === 'number' && Number.isFinite(v)) {
-            this.params[s.key] = Math.max(s.min, Math.min(s.max, v));
-          }
-        }
-      }
+      this.applyParams(JSON.parse(raw));
     } catch {
       /* ignore malformed query */
     }
@@ -256,7 +258,8 @@ export class Plot2D {
       for (const s of this.spec.sliders ?? []) obj[s.key] = this.params[s.key];
       const q = new URLSearchParams(location.search);
       q.set('p', JSON.stringify(obj));
-      history.replaceState(null, '', `${location.pathname}?${q.toString()}`);
+      history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash);
+      dispatchEvent(new Event('vc:state'));
     } catch {
       /* ignore */
     }

@@ -12,7 +12,7 @@
 //
 // Run: node scripts/gen_coverage.mjs [output.json]
 //      default output: docs/chapter-coverage.json
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,14 +51,20 @@ for (const f of (existsSync(expDir) ? readdirSync(expDir).sort() : [])) {
 
 /** strip front matter + count lines + detect real CJK prose (not just headings) */
 function inspect(absPath) {
-  if (!existsSync(absPath) || !statSync(absPath).isFile()) return null;
-  const txt = readFileSync(absPath, 'utf8');
+  let data;
+  try {
+    data = readFileSync(absPath);
+  } catch (error) {
+    if (['ENOENT','EISDIR','ENOTDIR'].includes(error.code)) return null;
+    throw error;
+  }
+  const txt = data.toString('utf8');
   const lines = txt.split(/\r?\n/).length;
   const body = txt.replace(/^---[\s\S]*?---/, '');
   const cjkRuns = (body.match(/[一-鿿]{2,}/g) || []).length;
   const juliaCells = (body.match(/```\{julia\}/g) || []).length;
   const figures = (body.match(/#fig-/g) || []).length;
-  return { lines, cjkRuns, juliaCells, figures, bytes: statSync(absPath).size };
+  return { lines, cjkRuns, juliaCells, figures, bytes: data.byteLength };
 }
 
 function statusFor(ch, en, zh) {

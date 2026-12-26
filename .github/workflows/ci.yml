@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -11,48 +10,89 @@ permissions:
 
 jobs:
   julia-cross-validation:
-    # Independent ground truth: regenerate every reference from Julia (Base only,
-    # no registry), prove it matches the committed fixture on numeric values, then
-    # run the TS↔Julia comparison suite. Blocks the release (gate G04).
     name: Julia cross-validation (G04)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: '1.10'
-      - name: Regenerate references from Julia
-        run: |
-          julia --startup=no scripts/gen_refs.jl /tmp/julia_refs_new.json
-          julia --version
-      - name: Check regenerated values match committed fixture
-        run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
-      - name: TS ↔ Julia comparison suite
-        run: npx vitest run tests/refs.test.ts
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.10'
+      - run: julia --startup=no scripts/gen_refs.jl /tmp/julia_refs_new.json
+      - run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
+      - run: npx vitest run tests/refs.test.ts
+
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          output: results
+      - name: Block unresolved security findings
+        run: |
+          jq -c '.runs[] | .results[] | {ruleId,kind,level,place:.locations[0].physicalLocation,message:.message.text}' results/*.sarif
+          jq -e -s '[.[].runs[].results[]] | length == 0' results/*.sarif
 
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
           cache: npm
       - run: npm ci
-      - name: Type check
-        run: npm run check
-      - name: Content integrity
-        run: npm run validate:content
-      - name: Math unit tests
-        run: npm run test
-      - name: Build static site
-        run: npm run build
-      - name: Install Playwright browsers (full matrix)
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: Browser acceptance (Chromium + Firefox + WebKit + mobile-Chromium, gate G10)
-        run: npx playwright test
+      - run: npm audit --audit-level=low
+      - run: npm run check
+      - run: npm run validate:content
+      - run: npm run test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Chromium, Firefox, WebKit and mobile (G10)
+        run: npx playwright test --workers=3
+      - name: Anonymous route survey
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4370 &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4370/matsh/revision.json
+          npm run test:routes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: verification
+          path: |
+            routes.json
+            dist/revision.json
+            test-results/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  publish:
+    needs: [verify, security, julia-cross-validation]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

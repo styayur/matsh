@@ -1,9 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// VisualCalculus is a static site served under the GitHub Pages sub-path
-// "/matsh". `astro preview` reproduces exactly that base, so these tests hit the
-// real production build — not a dev-server approximation.
-const HOST = 'http://127.0.0.1:4321';
+// Serve only built files with Pages-style directory redirects.
+const HOST = 'http://127.0.0.1:4368';
 const BASE = '/matsh';
 
 export default defineConfig({
@@ -19,12 +17,9 @@ export default defineConfig({
     video: 'off',
   },
   webServer: {
-    // Pin the preview server to the same IPv4 loopback the baseURL probes.
-    // `astro preview` binds `localhost`, which Node >=17 resolves to ::1 first on
-    // Linux runners, so a 127.0.0.1 readiness check would hang and time out.
-    command: 'npm run preview -- --host 127.0.0.1',
+    command: 'npm run preview -- --host 127.0.0.1 --port 4368',
     url: HOST + BASE + '/zh-CN',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180000,
   },
   projects: [

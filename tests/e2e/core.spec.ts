@@ -31,10 +31,10 @@ test('home (zh-CN) renders hero + a live experiment, no console errors, no overf
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('language switcher changes URL + data-lang, direct locale URLs work', async ({ page }) => {
+test('language switcher changes URL + data-lang, direct locale URLs work', async ({ page, baseURL }) => {
   await page.goto('zh-CN');
   await page.locator('.vc-lang a', { hasText: 'EN' }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(new URL('en/', baseURL).href);
   await expect(page.locator('html')).toHaveAttribute('data-lang', 'en');
   // direct URL access to a specific language+route
   await page.goto('bilingual/experiments/secant-to-tangent');

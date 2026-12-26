@@ -34,8 +34,7 @@ derivation, the original Julia code, exercises and citations.
   cross-validation gate) so the browser math can never silently drift from Julia.
 
 ## Status
-Version **0.2.0 — Veracity**: a systematic pass on mathematical truthfulness,
-textbook completeness and teaching quality. Licensed MIT; see [LICENSE](LICENSE)
+Source version **0.2.1 — Assurance**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 Honesty about the book: this site is an interactive **chapter map** with original
@@ -44,7 +43,7 @@ The 78 chapters are mapped with their real provenance, and unverified upstream
 figures are intentionally **not** published (see `docs/chapter-coverage.json`).
 
 ## Stack
-Astro 5 (static, islands) · TypeScript (strict) · KaTeX (build-time, self-hosted
+Astro 7 (static, islands) · TypeScript (strict) · KaTeX (build-time, self-hosted
 fonts) · three.js (3D, lazy-loaded & code-split) · a hand-rolled SVG plotting
 engine · Vitest · Playwright · GitHub Actions + GitHub Pages.
 No frontend framework, no backend, no database, no accounts, no paid APIs, no

@@ -13,12 +13,12 @@ VisualCalculus（仓库名 `matsh`）源自开放教材 John Verzani 所著
 - **可核验的数学。** 导数与解析值一致、积分按预期速率收敛、牛顿法复现原书自身的根、泰勒系数等于 1/k!，且每个实验都列出其满足的数值 `checks`，并同时给出精确值与近似值、绝对误差与相对误差。机器可读的数学审计矩阵（`docs/math-audit.json`）覆盖全部 37 个实验；纯 Base 的 Julia 参考环境（`public/julia/`）在 CI（GitHub Actions 交叉验证门禁）中独立复算同样的基准值，确保浏览器端数学不会悄然偏离 Julia。
 
 ## 状态
-版本 **0.2.0 — Veracity（求真务实）**：一次围绕数学真实性、教材完整性与教学质量的系统性打磨。MIT 许可；上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **0.2.1 — Assurance**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 关于教材的诚实说明：本站是一张交互式的**章节地图**，配以原创、以可视化驱动的讲解，并非原书全文的重新排版。78 章均以真实来源标注映射，未逐张核验的上游插图有意**不予发布**（见 `docs/chapter-coverage.json`）。
 
 ## 技术栈
-Astro 5（静态、islands）· TypeScript（严格模式）· KaTeX（构建期渲染、字体自托管）·
+Astro 7（静态、islands）· TypeScript（严格模式）· KaTeX（构建期渲染、字体自托管）·
 three.js（3D，懒加载并代码分割）· 自研 SVG 绘图引擎 · Vitest · Playwright ·
 GitHub Actions + GitHub Pages。
 无前端框架、无后端、无数据库、无账号、无付费 API、无运行时 CDN——静态构建本身即是产品。
