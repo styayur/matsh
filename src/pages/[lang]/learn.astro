@@ -1,0 +1,69 @@
+---
+import Base from '@/layouts/Base.astro';
+import { LANGS, pick, localePath } from '@/i18n';
+import { knowledge } from '@/cognition/graph';
+import { examples } from '@/algorithms/examples';
+export function getStaticPaths(){ return LANGS.map(lang=>({params:{lang},props:{lang}})); }
+const {lang}=Astro.props;
+const t=(zh:string,en:string)=>pick({zh,en},lang);
+const {units,chapters,experiments}=knowledge();
+---
+<Base lang={lang} rest="learn" title={t('学习路径','Learning path')+' · VisualCalculus'}>
+  <article class="lab">
+    <h1 class="vc-h1">{t('从哪里开始？','Where should I start?')}</h1>
+    <p>{t('选一个想弄懂的问题。先自己预测，再打开提示。','Choose a goal. Make a prediction before opening the hints.')}</p>
+    <label>{t('学习目标','Goal')} <select id="goal">
+      {Object.entries(units).map(([id,u])=><option value={id}>{pick(u.title,lang)}</option>)}
+    </select></label>
+    <p id="why" aria-live="polite"></p>
+    <p id="path"></p>
+    <div class="lab-row"><button class="vc-btn" id="follow">{t('按建议学习','Follow suggestion')}</button>
+    <button class="vc-btn vc-btn--ghost" id="direct">{t('直接看目标','Open goal')}</button></div>
+    <noscript><style is:inline>.quiz,#profile,#follow,#direct,#goal{display:none}</style>{t('下方可直接阅读所有单元。','All lessons are available below.')}</noscript>
+    {Object.entries(units).map(([id,u])=>(
+      <section data-lesson={id} id={id}>
+        <h2 class="vc-h2">{pick(u.title,lang)}</h2>
+        <p>{pick(u.intro,lang)}</p>
+        <details class="vc-details"><summary>{t('几何解释','Geometry')}</summary><p>{pick(u.picture,lang)}</p></details>
+        <details class="vc-details"><summary>{t('代数与数值','Algebra and numbers')}</summary><p>{u.formula}</p><p>{u.numbers}</p></details>
+        <p>{pick(u.theorem,lang)}</p>
+        <div class="quiz">
+          <p class="question"></p>
+          <div class="lab-row">
+            <button class="vc-btn" data-answer="yes">{t('是','Yes')}</button>
+            <button class="vc-btn vc-btn--ghost" data-answer="no">{t('否','No')}</button>
+            <button class="vc-btn vc-btn--ghost" data-hint>{t('下一条提示','Next hint')}</button>
+          </div>
+          <p class="hint" aria-live="polite"></p>
+          <p class="feedback" aria-live="polite"></p>
+        </div>
+        <a class="counter" href={id==='evolution' ? localePath(lang,'experiments/mv-ode-euler-heun') : id==='field' ? localePath(lang,'experiments/mv-directional-derivative') : localePath(lang,'lab')+'?expression='+encodeURIComponent(examples[u.example][0])+'&at='+(u.example===5?'1':'0')}>{t('去实验室检验','Check in the lab')} →</a>
+        <details class="vc-details">
+          <summary>{t('关联概念与出处','Connections and sources')}</summary>
+          <p>{pick(u.equivalent,lang)} · {pick(u.confusion,lang)} · {pick(u.application,lang)}</p>
+          <ul>{experiments.filter(e=>e.concept===id).map(e=><li><a href={localePath(lang,'experiments/'+e.id)}>{pick(e.title,lang)}</a> · {e.method}</li>)}</ul>
+          {chapters.filter(c=>c.concept===id).map(c=><p><a href={localePath(lang,'chapters')+'#'+c.id}>{pick(c.title,lang)}</a> · {c.file}</p>)}
+        </details>
+      </section>
+    ))}
+    <details class="vc-details" id="profile">
+      <summary>{t('本机学习记录','On-device history')}</summary>
+      <p>{t('默认关闭。启用后仅在本机记录答题次数、正确次数、复习时间与模型状态。模型是练习建议，尚未通过学习效果验证。','Off by default. Enabling saves counts, due dates and model state only on this device. Recommendations are unvalidated learning aids.')}</p>
+      <label><input id="adaptive" type="checkbox"/>{t('启用自适应建议','Enable adaptive suggestions')}</label>
+      <p id="storage" role="status"></p><ul id="records"></ul>
+      <button id="download" class="vc-btn vc-btn--ghost">{t('导出 JSON','Export JSON')}</button>
+      <button id="erase" class="vc-btn vc-btn--ghost">{t('清除学习记录','Clear learning history')}</button>
+      <p>{t('首次掌握先验 0.25，猜对率 0.5，失误率 0.06 或 0.12，练习转移率 0.13。答错 10 分钟后复习，答对按 1、2、4 天递增，最长 30 天。关闭后停止读写练习，已存记录可另行清除。','Prior 0.25, guess 0.5, slip 0.06 or 0.12, learning transition 0.13. Review errors in 10 minutes. Success intervals double from one day up to 30 days. Disabling stops tracking and preserves existing history until cleared.')}</p>
+    </details>
+  </article>
+</Base>
+<script>
+  import { mountLearning } from '@/cognition/client';
+  mountLearning();
+</script>
+<style is:global>
+  [data-lesson][hidden] { display:none; }
+  [data-lesson] { margin:2rem 0; }
+  .quiz { border-left:3px solid var(--accent); padding-left:18px; }
+  .feedback { color:var(--accent); font-weight:600; }
+</style>

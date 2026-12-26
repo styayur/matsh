@@ -63,6 +63,9 @@ async function verify(name, engine) {
       await visit(lang+'/lab/?expression=abs(x)&at=0',lang,'lab');
       await page.locator('#graph path').first().waitFor();
       assert.match(await page.locator('#live').innerText(),/不可导|Not differentiable/);
+      await visit(lang+'/learn/',lang,'learn');
+      await page.locator('[data-lesson]:visible .question').waitFor();
+      assert.equal(await page.locator('[data-lesson]:visible').count(),1);
       await visit(lang+'/chapters/',lang,'chapters');
       await visit(lang+'/experiments/',lang,'index');
       for (const row of name==='chromium' ? experiments : experiments.slice(0,1)) {
