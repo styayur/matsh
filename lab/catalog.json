@@ -1,0 +1,122 @@
+[
+  {
+    "id": "adaptive",
+    "stage": "ADOPTED",
+    "source": "https://www.chebfun.org/docs/guide/guide04.html",
+    "principle": "像素中点偏离和区间分割触发二分，与原等距采样比较",
+    "limit": "最深 12 层，默认 4096 次求值，可能混叠",
+    "teaching": "极点两侧分支、窄峰、局部缩放",
+    "decision": "保守留白，用户曲线与实验室共用",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "interval",
+    "stage": "ADOPTED",
+    "source": "https://standards.ieee.org/ieee/400/6074/",
+    "principle": "对已存 binary64 端点的四则运算向外取相邻数",
+    "limit": "超越函数无平台 ulp 保证，不为通用表达式声称完整认证",
+    "teaching": "区分包围与点估计",
+    "decision": "有限子集可给界，不宣称通过标准认证",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "forward",
+    "stage": "ADOPTED",
+    "source": "https://arxiv.org/abs/1502.05767",
+    "principle": "前向二阶链式法则和计算图",
+    "limit": "拐角、域外、未覆盖算子保留未知，消去误差仍可能发生",
+    "teaching": "对比有限差分与逐层求导",
+    "decision": "一元小图可直接解释",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "kronrod",
+    "stage": "ADOPTED",
+    "source": "https://www.boost.org/doc/libs/1_86_0/libs/math/doc/html/math_toolkit/gauss_kronrod.html",
+    "principle": "嵌套 7/15 点求积，按误差差值最大面板二分",
+    "limit": "局部差非严格误差界，可能漏峰",
+    "teaching": "端点奇性与求值次数",
+    "decision": "以全局估计处理平方根端点",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "chebyshev",
+    "stage": "ADOPTED",
+    "source": "https://www.chebfun.org/docs/guide/guide04.html",
+    "principle": "余弦节点插值与 Clenshaw 递推",
+    "limit": "仅区间内，至多 128 节点，间断处振荡",
+    "teaching": "Runge 函数的逐阶偏差",
+    "decision": "小规模直接变换易复查",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "richardson",
+    "stage": "ADOPTED",
+    "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.differentiate.derivative.html",
+    "principle": "组合两种步长消去中心差分的二阶误差",
+    "limit": "需光滑与可分辨步长",
+    "teaching": "观察舍入放大",
+    "decision": "与解析值直接对照",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "brent",
+    "stage": "ADOPTED",
+    "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html",
+    "principle": "逆二次插值、割线与二分保护",
+    "limit": "需连续和变号，拒绝非有限残差",
+    "teaching": "根区间与容差",
+    "decision": "保留残差和失败预算",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "dopri",
+    "stage": "ADOPTED",
+    "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.RK45.html",
+    "principle": "嵌入 5(4) 阶局部步长控制",
+    "limit": "前向标量非刚性初值问题，估计非全局界",
+    "teaching": "比较 y′=y 与指数",
+    "decision": "实验范围内与 Julia 解析值核对",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "brackets",
+    "stage": "EXPERIMENTAL",
+    "source": "https://docs.scipy.org/doc/scipy/reference/optimize.html",
+    "principle": "变号和相邻斜率符号变化筛查",
+    "limit": "偶重根或无采样拐点可能遗漏",
+    "teaching": "变号不等价于存在根",
+    "decision": "保留为候选区间",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  },
+  {
+    "id": "counterexample",
+    "stage": "ADOPTED",
+    "source": "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "principle": "规则筛选加固定反例与数值见证",
+    "limit": "不能由有限见证推出普遍成立",
+    "teaching": "六类误解提供原理解释",
+    "decision": "见 tests/intuition.test.ts 和互动图形",
+    "runtime": "ES2022，浏览器本地计算",
+    "license": "原创 TypeScript · MIT，仅参考数学原理",
+    "evidence": "benchmarks/intuition.json"
+  }
+]

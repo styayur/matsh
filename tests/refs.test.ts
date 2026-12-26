@@ -179,3 +179,15 @@ describe('Julia cross-validation — vector calculus', () => {
     expect(Math.abs(curl2d((x, y) => [-y, x], 1, 1) - num('vec.curl_[-y,x]_at_1_1'))).toBeLessThan(ref('vec.curl_[-y,x]_at_1_1').atol);
   });
 });
+
+import { trace } from '@/algorithms/forward';
+import { compile } from '@/math/expr';
+import { brent, integrate, rk45 } from '@/algorithms/numerical';
+it('compares lab algorithms against independently generated Julia values',()=>{
+  const t=trace(compile('sin(x^2)').graph,0.7).at(-1)!;
+  for(const [key,v] of Object.entries({'lab.chain_d':t.d, 'lab.chain_d2':t.d2,
+    'lab.integral_sqrt':integrate(Math.sqrt,0,1,1e-10).value, 'lab.sqrt2':brent(x=>x*x-2,1,2).value})){
+    expect(Math.abs(v-num(key))).toBeLessThan(ref(key).atol);
+  }
+  expect(rk45((_,y)=>y,1,1,1e-9).value).toBeCloseTo(num('ode.yeqy_y1_exact'),8);
+});

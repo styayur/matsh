@@ -135,6 +135,11 @@ put("vec.grad_x2y_plus_y3_at_1_2", "analytic", [4.0, 13.0], 1e-3)   # [2xy, x^2+
 put("vec.div_[x2,y2]_at_3_4", "analytic", 14.0, 1e-2)
 put("vec.curl_[-y,x]_at_1_1", "analytic", 2.0, 1e-3)
 
+put("lab.chain_d", "analytic", 1.4*cos(0.7^2), 1e-12)
+put("lab.chain_d2", "analytic", 2*cos(0.7^2)-4*0.7^2*sin(0.7^2), 1e-12)
+put("lab.integral_sqrt", "analytic", 2/3, 1e-9)
+put("lab.sqrt2", "analytic", sqrt(big(2)), 1e-10)
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

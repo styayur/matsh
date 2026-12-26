@@ -60,6 +60,9 @@ async function verify(name, engine) {
     for (const path of [base.pathname.slice(0,-1)+'?ref=anonymous#main','?ref=direct#main']) await visit(path,langs[0],'home');
     for (const lang of langs) {
       await visit(lang+'/',lang,'home');
+      await visit(lang+'/lab/?expression=abs(x)&at=0',lang,'lab');
+      await page.locator('#graph path').first().waitFor();
+      assert.match(await page.locator('#live').innerText(),/不可导|Not differentiable/);
       await visit(lang+'/chapters/',lang,'chapters');
       await visit(lang+'/experiments/',lang,'index');
       for (const row of name==='chromium' ? experiments : experiments.slice(0,1)) {
@@ -74,7 +77,9 @@ async function verify(name, engine) {
   } finally {await browser.close();}
 }
 try {
-  for (const [name,engine] of engines) await verify(name,engine);
+  const subset = process.argv[4];
+  if (subset) assert(engines.some(([n])=>n===subset), 'Unknown browser');
+  for (const [name,engine] of engines) if (!subset || name===subset) await verify(name,engine);
 } catch (e) {
   report.errors.push(String(e));
   throw e;

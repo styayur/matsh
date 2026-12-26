@@ -121,3 +121,10 @@ export function fmt(v: number, sig = 6): string {
   if (abs >= 1e6 || abs < 1e-4) return v.toExponential(Math.max(2, sig - 3));
   return v.toFixed(Math.max(0, sig - Math.ceil(Math.log10(abs)) - 1));
 }
+
+export function svgEl(tag: string, attrs: Record<string, string | number> = {}, parent?: Element): SVGElement {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  if (parent) parent.appendChild(e);
+  return e;
+}

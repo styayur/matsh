@@ -7,6 +7,8 @@
 // outside the grammar throws an ExprError. Domain issues surface as NaN/Infinity
 // at evaluation time (the plot engine already clips non-finite samples).
 
+import { validateGraph, type Graph, type Term } from './ir';
+
 export class ExprError extends Error {
   constructor(message: string, public readonly at?: number) {
     super(message);
@@ -15,6 +17,7 @@ export class ExprError extends Error {
 }
 
 export interface CompiledExpr {
+  graph: Graph;
   fn: (x: number) => number;
   source: string;
 }
@@ -43,7 +46,7 @@ const FUNCS2: Record<string, (a: number, b: number) => number> = {
 };
 
 type Tok =
-  | { t: 'num'; v: number }
+  | { t: 'num'; v: number; raw: string }
   | { t: 'id'; v: string }
   | { t: 'op'; v: string }
   | { t: 'lp' } | { t: 'rp' } | { t: 'comma' };
@@ -66,7 +69,7 @@ function tokenize(src: string): Tok[] {
       const text = src.slice(i, j);
       const v = Number(text);
       if (Number.isNaN(v)) throw new ExprError(`bad number "${text}"`, i);
-      toks.push({ t: 'num', v });
+      toks.push({ t: 'num', v, raw: text });
       i = j;
       continue;
     }
@@ -87,13 +90,50 @@ function tokenize(src: string): Tok[] {
   return toks;
 }
 
-type EvalFn = (x: number) => number;
+export function evaluateNode(node: Term, x: number, values: number[]) {
+  if (node.op === 'x') return x;
+  if (node.op === 'number') return CONSTANTS[node.literal] ?? Number(node.literal);
+  const [i, j] = node.args;
+  const a = values[i], b = values[j];
+  // A parent operation cannot fill a hole in the domain of its child.
+  if (Number.isNaN(a) || (j !== undefined && Number.isNaN(b))) return NaN;
+  switch (node.name) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case 'neg': return -a;
+    case '*': return a * b;
+    case '/': return a / b;
+    case 'pow': case '^': return a===0 && b===0 ? NaN : Math.pow(a,b);
+    case 'atan2': return a===0 && b===0 ? NaN : Math.atan2(a,b);
+    default: return j === undefined ? FUNCS1[node.name](a) : FUNCS2[node.name](a,b);
+  }
+}
+export function valuesAt(graph: Graph, x: number) {
+  const values: number[] = [];
+  for (const node of graph.nodes) {
+    const v = evaluateNode(node,x,values);
+    values.push(Number.isFinite(v) ? v : NaN);
+  }
+  return values;
+}
+type NodeId = number;
 
 class Parser {
   private pos = 0;
+  readonly nodes: Term[] = [];
+  readonly domain: Graph['domain'] = [];
+  private call(name: string, ...args: number[]) {
+    if (name === '/' || name === 'mod') this.domain.push({test:'nonzero', at:args[1]});
+    if (name === 'sqrt') this.domain.push({test:'nonnegative',at:args[0]});
+    if (['log','ln','log2','log10'].includes(name)) this.domain.push({test:'positive',at:args[0]});
+    if (['asin','acos'].includes(name)) this.domain.push({test:'unit',at:args[0]});
+    if (name === '^' || name === 'pow') this.domain.push({test:'real-power',at:args[0],other:args[1]});
+    if (['tan','atan2'].includes(name)) this.domain.push({test:'defined',at:this.nodes.length});
+    return this.nodes.push({op:'call',name,args}) - 1;
+  }
   constructor(private toks: Tok[], private src: string) {}
 
-  parseTop(): EvalFn {
+  parseTop(): NodeId {
     const fn = this.additive();
     if (this.pos !== this.toks.length) {
       const p = this.toks[this.pos];
@@ -106,61 +146,58 @@ class Parser {
   private peek(): Tok | undefined { return this.toks[this.pos]; }
   private next(): Tok | undefined { return this.toks[this.pos++]; }
 
-  private additive(): EvalFn {
+  private additive(): NodeId {
     let left = this.multiplicative();
     for (;;) {
       const p = this.peek();
       if (p?.t === 'op' && (p.v === '+' || p.v === '-')) {
         this.next();
         const r = this.multiplicative();
-        const l = left;
-        left = p.v === '+' ? (x) => l(x) + r(x) : (x) => l(x) - r(x);
+        left = this.call(p.v, left, r);
       } else break;
     }
     return left;
   }
 
-  private multiplicative(): EvalFn {
+  private multiplicative(): NodeId {
     let left = this.unary();
     for (;;) {
       const p = this.peek();
       if (p?.t === 'op' && (p.v === '*' || p.v === '/')) {
         this.next();
         const r = this.unary();
-        const l = left;
-        left = p.v === '*' ? (x) => l(x) * r(x) : (x) => l(x) / r(x);
+        left = this.call(p.v, left, r);
       } else if (p && (p.t === 'num' || p.t === 'id' || p.t === 'lp')) {
         // implicit multiplication: 2x, 3sin(x), x(x+1), (x+1)(x-1)
         const r = this.unary();
-        const l = left;
-        left = (x) => l(x) * r(x);
+        left = this.call('*', left, r);
       } else break;
     }
     return left;
   }
 
-  private unary(): EvalFn {
+  private unary(): NodeId {
     const p = this.peek();
-    if (p?.t === 'op' && p.v === '-') { this.next(); const r = this.unary(); return (x) => -r(x); }
+    if (p?.t === 'op' && p.v === '-') { this.next(); const r = this.unary(); return this.call('neg', r); }
     if (p?.t === 'op' && p.v === '+') { this.next(); return this.unary(); }
     return this.power();
   }
 
-  private power(): EvalFn {
+  private power(): NodeId {
     const base = this.atom();
     const p = this.peek();
     if (p?.t === 'op' && p.v === '^') {
       this.next();
       const exp = this.unary(); // right-assoc, allows 2^-3
-      return (x) => Math.pow(base(x), exp(x));
+      return this.call('^',base,exp);
     }
     return base;
   }
 
-  private atom(): EvalFn {
+  private atom(): NodeId {
     const p = this.next();
     if (!p) throw new ExprError('unexpected end of input', this.src.length);
-    if (p.t === 'num') { const v = p.v; return () => v; }
+    if (p.t === 'num') return this.nodes.push({op:'number', literal:p.raw}) - 1;
     if (p.t === 'lp') {
       const inner = this.additive();
       const close = this.next();
@@ -173,18 +210,18 @@ class Parser {
       const after = this.peek();
       if (isFn && after && after.t === 'lp') {
         this.next(); // consume '('
-        const args: EvalFn[] = [];
+        const args: NodeId[] = [];
         if (this.peek()?.t !== 'rp') {
           args.push(this.additive());
           while (this.peek()?.t === 'comma') { this.next(); args.push(this.additive()); }
         }
         const close = this.next();
         if (!close || close.t !== 'rp') throw new ExprError('unbalanced function call "("', this.src.length);
-        if (Object.hasOwn(FUNCS1, name)) { const f = FUNCS1[name]; if (args.length !== 1) throw new ExprError(`${name}() takes 1 argument`, this.src.length); return (x) => f(args[0](x)); }
-        const f2 = FUNCS2[name]; if (args.length !== 2) throw new ExprError(`${name}() takes 2 arguments`, this.src.length); return (x) => f2(args[0](x), args[1](x));
+        if (Object.hasOwn(FUNCS1, name)) { if (args.length !== 1) throw new ExprError(`${name}() takes 1 argument`, this.src.length); return this.call(name,...args); }
+        if (args.length !== 2) throw new ExprError(`${name}() takes 2 arguments`, this.src.length); return this.call(name,...args);
       }
-      if (name === 'x') return (x) => x;
-      if (Object.hasOwn(CONSTANTS, name)) { const v = CONSTANTS[name]; return () => v; }
+      if (name === 'x') return this.nodes.push({op:'x'}) - 1;
+      if (Object.hasOwn(CONSTANTS, name)) return this.nodes.push({op:'number',literal:name}) - 1;
       if (isFn) throw new ExprError(`${name} needs (...) arguments`, this.src.length);
       throw new ExprError(`unknown name "${name}"`, this.src.length);
     }
@@ -200,6 +237,17 @@ export function compile(src: string): CompiledExpr {
   const toks = tokenize(trimmed);
   if (toks.length > 256) throw new ExprError('too many tokens');
   if (!toks.length) throw new ExprError('empty expression', 0);
-  const fn = new Parser(toks, trimmed).parseTop();
-  return { fn, source: trimmed };
+  const parser = new Parser(toks, trimmed);
+  parser.parseTop();
+  const graph = validateGraph({nodes:parser.nodes,domain:parser.domain,source:trimmed});
+  const fn = (x: number) => {
+    const values: number[] = [];
+    for (const node of graph.nodes) {
+      const value = evaluateNode(node, x, values);
+      if (!Number.isFinite(value)) return value;
+      values.push(value);
+    }
+    return values.at(-1)!;
+  };
+  return { fn, source: trimmed, graph };
 }

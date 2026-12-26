@@ -18,7 +18,7 @@ import {
 import { compile, ExprError } from '@/math/expr';
 import { pick } from '@/i18n';
 
-const NS = 'http://www.w3.org/2000/svg';
+import { sample } from '@/algorithms/adaptive';
 const PALETTE = ['#1a6fb0', '#b5451b', '#2e7d4f', '#8a5cd6', '#b08b1a'];
 const accentDot = PALETTE[1];
 
@@ -43,12 +43,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
-function svgEl(tag: string, attrs: Record<string, string | number> = {}, parent?: Element): SVGElement {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (parent) parent.appendChild(e);
-  return e;
-}
+import {svgEl} from './svg';
 
 interface ParamState {
   [key: string]: number;
@@ -71,7 +66,7 @@ export class Plot2D {
   private slidersWrap!: HTMLElement;
   private animId = 0;
   private playing = false;
-  private userExpr: ((x: number) => number) | null = null;
+  private userExpr: ReturnType<typeof compile> | null = null;
   private userExprStr = '';
   private w = 0;
   private h = 0;
@@ -355,7 +350,7 @@ export class Plot2D {
         this.showExprErr('');
       } else {
         try {
-          this.userExpr = compile(s).fn;
+          this.userExpr = compile(s);
           this.showExprErr('');
         } catch (e) {
           this.userExpr = null;
@@ -380,7 +375,7 @@ export class Plot2D {
 
     if (this.userExprStr) {
       try {
-        this.userExpr = compile(this.userExprStr).fn;
+        this.userExpr = compile(this.userExprStr);
       } catch {
         this.userExpr = null;
       }
@@ -512,7 +507,9 @@ export class Plot2D {
     const xs = this.xs();
     const ys = this.ys();
     const color = '#8a5cd6';
-    const paths = curvePaths(this.userExpr, this.spec.xMin, this.spec.xMax, xs, ys, { samples: 500 });
+    const scale = Math.abs(ys(1)-ys(0));
+    const paths = sample(this.userExpr,this.spec.xMin,this.spec.xMax,scale,4096,(this.spec.yMin+this.spec.yMax)/2)
+      .paths.map(p=>p.map(([u,v],i)=>(i?'L':'M')+xs(u).toFixed(2)+' '+ys(v).toFixed(2)).join(' '));
     for (const d of paths)
       svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 1.8 }, this.plotLayer);
     const label = svgEl('g', {}, this.labelLayer);
