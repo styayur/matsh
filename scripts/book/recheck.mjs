@@ -1,4 +1,4 @@
-import {readFileSync as read,writeFileSync as write,mkdtempSync,mkdirSync,readdirSync,copyFileSync,statSync} from 'node:fs';
+import {readFileSync as read,writeFileSync as write,mkdtempSync,mkdirSync,readdirSync,copyFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -14,12 +14,15 @@ execFileSync(process.execPath,[resolve('scripts/book/import.mjs'),resolve(source
 const hash=data=>createHash('sha256').update(data).digest('hex');
 function manifest(base,dirs){
  const result={};
- function visit(name){
+ function visit(name,isFolder){
    const path=join(base,name);
-   if(statSync(path).isDirectory())for(const f of readdirSync(path).sort())visit(name+'/'+f);
-   else result[name]=hash(read(path));
+   if(!isFolder){result[name]=hash(read(path));return}
+   for(const entry of readdirSync(path,{withFileTypes:true})){
+     assert(entry.isDirectory()||entry.isFile());
+     visit(name+'/'+entry.name,entry.isDirectory());
+   }
  }
- dirs.forEach(visit);
+ for(const name of dirs)visit(name,!name.endsWith('.json'));
  return result;
 }
 const dirs=['books/julia','public/cwj',...['changes','images','links','outputs','source'].map(x=>'docs/corpus/'+x+'.json')];
