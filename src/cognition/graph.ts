@@ -11,7 +11,7 @@ export function concept(chapter:string){
     integral_vector_calculus:'field',appendix:'function'
   } as Record<string,string>)[chapter.split('/')[0]];
 }
-export function topological(target:string,graph=units){
+export function topological(target:string,graph:Record<string,{needs:string[]}>=units){
   const seen=new Set<string>(),active=new Set<string>(),path:string[]=[];
   function visit(k:string){
     if(seen.has(k)) return;
