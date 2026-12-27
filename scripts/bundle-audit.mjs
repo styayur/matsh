@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import {versions} from './universalia/version.mjs';
 
 const read = file => readFileSync(file,'utf8');
 const {packages} = JSON.parse(read('package-lock.json'));
@@ -27,11 +28,13 @@ for (const name of js) {
 }
 const bytes = js.reduce((n,f) => n + gzipSync(readFileSync('dist/_astro/'+f)).length, 0);
 const report = {
-  version: packages[''].version,
+  ...versions(),
   sha: process.env.GITHUB_SHA || process.env.VC_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
   licenses: counts, homeScriptGzip: bytes, homeHTML: statSync('dist/index.html').size
 };
 assert(bytes < 100 * 1024, 'Home script transfer budget exceeded');
+assert.equal(report.packageVersion,packages[''].version);
+assert.equal(report.packageVersion,JSON.parse(read('package.json')).version);
 writeFileSync('dist/revision.json', JSON.stringify(report, null, 2));
 const texts = ['LICENSE','NOTICE','node_modules/astro/LICENSE','node_modules/katex/LICENSE','node_modules/three/LICENSE'];
 writeFileSync('dist/licenses.txt', texts.map(f => f + '\n' + read(f)).join('\n\n'));
