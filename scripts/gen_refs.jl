@@ -164,6 +164,14 @@ for (theme, f, tol) in [
     put("chapter." * theme, "iterates", [Float64(f(i)) for i in 1:64], tol)
 end
 
+put("practice.bar", "iterates", [i/20 for i in 0:10], 1e-12)
+put("practice.water", "iterates", [10/(big(pi)*i^2) for i in 1:10], 1e-12)
+put("practice.heat", "iterates", [20+60*exp(-BigFloat(i)/10) for i in 0:40], 1e-11)
+put("practice.spring", "iterates", [30*(1-2*sin(BigFloat(i))^2) for i in 0:12], 1e-11)
+put("practice.rc", "iterates", [5-5*exp(-BigFloat(i)) for i in 0:8], 1e-12)
+put("practice.draft", "iterates", [5*i//41 for i in 0:50], 1e-12)
+put("practice.numerics", "iterates", [1//(6*i*i) for i in 1:64], 1e-12)
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

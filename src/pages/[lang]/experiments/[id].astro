@@ -1,5 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
+import {concept} from '@/cognition/graph';
+import {problems} from '@/cognition/practice';
 import Experiment from '@/components/Experiment.astro';
 import { EXPERIMENTS, experimentById } from '@/data/experiments';
 import { CHAPTER_INDEX } from '@/data/chapters';
@@ -30,6 +32,7 @@ const title = (bl ? exp.title.zh + ' · ' + exp.title.en : pick(exp.title, lang)
 
 <Base lang={lang} rest={`experiments/${id}`} title={title} description={pick(exp.summary, lang) || exp.summary.en}>
   <Experiment exp={exp} lang={lang} />
+  <p><a href={base()+lang+'/practice/#'+(problems.find(p=>p.concept===concept(exp.chapterId))?.id??'original')}>{lang==='en'?'Practice this concept':'练习这个概念'} →</a></p>
 
   <div style="display:flex;justify-content:space-between;gap:16px;margin-top:40px;flex-wrap:wrap">
     {prev && <a class="vc-btn" href={base() + lang + '/experiments/' + prev.id}>← {bl ? prev.title.zh : pick(prev.title, lang)}</a>}

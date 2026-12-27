@@ -37,7 +37,7 @@ const legend={
   <a data-lab href={localePath(lang,'lab')}>{en?'Open the function in the lab':'带入函数实验室'} ↗</a>
   <a data-share href={pageURL(lang,slug)+'#investigate'}>{en?'Link to this state':'当前状态链接'}</a>
   <a href={localePath(lang,'experiments/'+lesson.graphic)}>{en?'Related graph':'相关图像'} →</a>
-  <a href={localePath(lang,'learn')+'?goal='+(lesson.topic==='range'?'function':lesson.topic==='ode'?'evolution':lesson.topic)}>{en?'Practice':'练习'}</a>
+  <a href={localePath(lang,'practice')+'#'+({range:'grid',limit:'hole',slope:'velocity',area:'volume',series:'tail',field:'steepest',ode:'growth'}[lesson.topic])}>{en?'Practice':'练习'}</a>
  </nav>
  {lesson.topic==='field'&&<p><a href={localePath(lang,'experiments/surface-paraboloid-saddle')}>{en?'Compare with a saddle surface':'对照三维鞍面'}</a></p>}
  <noscript>{en?'Enable JavaScript for computation.':'启用脚本可动态计算。'}</noscript>

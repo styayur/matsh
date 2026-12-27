@@ -60,6 +60,7 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
   {bi&&<a href="#original">阅读英文原文 ↓</a>}
   <article class="book-body" lang={en?'en':'zh-CN'} set:html={renderBody(page,edition(lang))}/>
   {bi&&<><h2 id="original">English · {page.en.title}</h2><article class="book-body" lang="en" set:html={renderBody(page,'en','en-')}/></>}
+  <p><a href={localePath(lang,'practice')+'#original'}>{en?'Browse textbook exercises':'回顾教材习题'} →</a></p>
   <footer class="credit">{en?'Julia results are snapshots from the Chinese edition, matched to source cells. External illustrations open at the source. Matsh notes mark editorial changes.':'Julia 结果为与源码匹配的中译本构建快照。外部插图链接到出处。Matsh 编者注标明补充与勘误。'}</footer>
   <nav class="paging">
    {prev&&<a rel="prev" href={pageURL(lang,prev.slug)}>← {pageTitle(lang,prev)}</a>}
