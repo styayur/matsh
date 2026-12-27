@@ -4,6 +4,8 @@ import {compile} from '@/math/expr';
 import {topics} from './topics';
 import {guards} from '@/symbolic/derive';
 import replay from './replay.json';
+import translations from '../universalia/translations.json';
+import {mathIR,type MathIR} from '../universalia/ir';
 import source from '../../docs/corpus/source.json';
 
 type Edition='zh'|'en';
@@ -14,8 +16,11 @@ export interface Output {
  status:'snapshot'|'verified'|'dynamic'|'error'; source:string; value?:string|number;
 }
 export interface Unit {
+ ir?:MathIR;
  id:string; kind:string; parent?:string; digest?:string;
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
+  grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
+  converted?:string; references?:number[];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
 }
@@ -55,7 +60,7 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
  if(Object.hasOwn(replay.scalars,src)){
   const value=replay.scalars[src as keyof typeof replay.scalars];
   outputs.push({id:id+'-ref',type:'number',status:'verified',source:ref,value});
-  return {...base,capabilities:['browser','verified','local-julia'],reason:'Julia Base',expression:src};
+  return {...base,grade:'translated',capabilities:['browser','verified','local-julia'],reason:'Julia Base',expression:src};
  }
  const curve=curves.get(body);
  if(curve){
@@ -63,11 +68,16 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
   const [a,b]=replay.curves[key];
   if(a===null||b===null)throw Error('Curve domain');
   outputs.push({id:id+'-ref',type:'figure',status:'verified',source:ref,value:key});
-  return {...base,capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
+  return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
+ }
+ const entry=translations[digest(src) as keyof typeof translations];
+ if(entry){
+  const [converted,references]=entry as [string,number[]];
+  return {...base,grade:'translated',converted,references,capabilities:['browser','verified'],reason:'restricted'};
  }
  const external=requires.length||/\b(plot|plotly|scatter|surface|SymPy|Pkg|download|include|savefig)/.test(body);
  const reading=!body||/#\|\s*eval:\s*false|\b(?:numericq|buttonq|yesnoq|radioq|multiplechoiceq|stringq|checkboxq)\s*\(/.test(src);
- return {...base,capabilities:[reading?'static':external?'external':'static'],
+ return {...base,grade:reading?'source':external?'unsupported':'source',capabilities:[reading?'static':external?'external':'static'],
   reason:reading?'source-only':external?'package-or-io':'unverified-context'};
 }
 
@@ -97,7 +107,11 @@ export function extract(html:string,slug:string){
   if(id){
    const kind=tag==='p'?'paragraph':tag==='img'?'image':id.split('-')[0];
    const unit:Unit={id,kind,parent:parent??(id!==section?section:undefined)};
-   if(kind==='math')unit.formula=id.startsWith('math-note-')?{level:'display'}:formula(content(n));
+   if(kind==='math'){
+    const tex=content(n);
+    unit.formula=id.startsWith('math-note-')?{level:'display'}:formula(tex);
+    if(!id.startsWith('math-note-'))unit.ir=mathIR(tex,slug+'#'+id);
+   }
    if(a.class==='code-cell'){
     const pre=n.childNodes.flatMap(c=>'tagName' in c&&c.tagName==='details'?c.childNodes:[c]).find(c=>props(c).class==='julia');
     if(!pre)throw Error(slug+' '+id);
@@ -108,6 +122,7 @@ export function extract(html:string,slug:string){
    units.push(unit);parent=id;
   }
   if(cell&&(tag==='img'||a.class==='output')){
+   if(cell.grade==='source'||cell.grade==='unsupported')cell.grade='snapshot';
    cell.outputs.push({id:tag==='img'?id!:parent+'-out-'+cell.outputs.length,type:tag==='img'?'figure':'text',source:a.src??'translation-build',status:'snapshot'});
   }
   for(const child of n.childNodes)visit(child,parent,cell);

@@ -18,6 +18,7 @@ export function initSearch(){
    lab:t('实验室','Lab')
  };
  let index:Promise<Item[]>|undefined,book:Promise<Segment[]>|undefined;
+ let structures:Promise<[string,string,string,string,string[]][]>|undefined;
  let current=0;
  async function load<T>(path:string):Promise<T>{
    const response=await fetch(path);
@@ -41,7 +42,14 @@ export function initSearch(){
    status.textContent=t('正在检索…','Searching…');
    let count=0;
    try{
-    if(kind==='text'||tex){
+    if(kind==='symbol'||kind==='structure'){
+     const rows=await (structures??=load<[string,string,string,string,string[]][]>(base()+'structures.json'));
+     if(n!==current)return;
+     for(const [slug,id,src,shape,free] of rows){
+      if(kind==='symbol'?!free.includes(input.value.trim()):!(' '+shape.toLowerCase()+' ').includes(' '+q+' '))continue;
+      if(++count<=40)link('read/'+slug+'/#'+id,src,slug+' · '+shape);
+     }
+    }else if(kind==='text'||tex){
      const sections=await (book??=load<Segment[]>(root+'book-index.json'));
      if(n!==current)return;
      for(const [slug,title,id,type,content] of sections){
@@ -66,6 +74,7 @@ export function initSearch(){
     }
     status.textContent=count+t(' 项结果',' results')+(count>40?t('，显示前 40 项',' · first 40'):'');
    }catch{
+    structures=undefined;
     if(tex||kind==='text')book=undefined;else index=undefined;
     if(n===current)status.textContent=t('索引加载失败，请重试。','Could not load the index. Please retry.');
    }

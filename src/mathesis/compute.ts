@@ -5,7 +5,7 @@ import {brent,integrate} from '@/algorithms/numerical';
 import {enclose} from '@/algorithms/interval';
 import {sample,type Point} from '@/algorithms/adaptive';
 
-export type Operation='value'|'simplify'|'derivative'|'primitive'|'root'|'integral'|'sum'|'limit'|'plot'|'check';
+export type Operation='value'|'simplify'|'derivative'|'primitive'|'root'|'integral'|'sum'|'limit'|'plot'|'check'|'kernel';
 export interface Query { op:Operation; src:string; x:number; a:number; b:number; target?:string }
 export interface Result {
  value:string; conditions:string[]; paths?:Point[][]; table?:Point[];
@@ -16,6 +16,7 @@ const finite=(n:number)=>{
  return n;
 };
 export function validate(q:Query){
+ if(q?.op==='kernel')return typeof q.src==='string'&&q.src.length<=16384&&typeof q.target==='string'&&q.target.length<=32;
  return !!q&&typeof q.src==='string'&&q.src.length<=256&&
  (q.target===undefined||typeof q.target==='string'&&q.target.length<=256)&&
  ['value','simplify','derivative','primitive','root','integral','sum','limit','plot','check'].includes(q.op)&&
@@ -35,6 +36,7 @@ export function compute(q:Query):Result {
  if(!validate(q))return failure('invalid');
  try{
   const {src,op,x,a,b}=q;
+  if(op==='kernel')return failure('unsupported'); // routed only inside the worker
   const expr=compile(src),g=expr.graph,fn=expr.fn;
   if(g.nodes.some(t=>t.op==='call'&&t.name==='tan')&&op==='value'){
    const values=valuesAt(g,x);

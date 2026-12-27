@@ -24,6 +24,7 @@ export function initCells(){
   const key=(kind:string,id:string)=>[kind,root.dataset.reader,en?'en':'zh',id.replace(/^en-/,'')].join(':');
   const reason=(pre:HTMLElement)=>({
    'Julia Base':t('Julia Base · 可在本机复算','Julia Base · local replay available'),
+   'restricted':t('受限转换 · 仅计算右式，形参记为 x，不改变 Julia 状态。参考点 x = 0.5, 1, 2。','Restricted translation of the value only. The argument is x. No Julia state changes. Reference samples at x = 0.5, 1, 2.'),
    'Matsh SVG':t('由 Julia 采样核对的 Matsh 重绘，原图依赖 Plots','Matsh reconstruction checked at Julia samples. The original needs Plots.'),
    'unverified-context':t('前置定义或运行环境未经验证，仅供阅读和编辑。','Context or environment unverified. Read and edit only.'),
    'package-or-io':t('依赖外部包或 I/O，网页不运行。','Package or I/O required. Execution unavailable.'),

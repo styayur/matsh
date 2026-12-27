@@ -22,8 +22,9 @@ export function annotate(html:string){
  .replace(/<img (?![^>]*\bid=)/g,()=>'<img id="figure-'+(++img)+'" ')
  .replace(/<pre class="julia" data-line="(\d+)"><code>([\s\S]*?)<\/code><\/pre>/g,(_,line,encoded)=>{
   const src=parseFragment(encoded).childNodes.map(n=>'value' in n?n.value:'').join('');
-  const {expression,domain,outputs,reason,requires}=classify(src,Number(line),'');
-  const data=expression?' data-expression="'+escape(expression)+'" '+(domain?'data-range="'+domain.join(',')+'"':'data-reference="'+outputs[0].value+'"'):'';
+  const {expression,domain,outputs,reason,requires,converted,references}=classify(src,Number(line),'');
+  const expr=expression??converted;
+  const data=expr?' data-expression="'+escape(expr)+'" '+(domain?'data-range="'+domain.join(',')+'"':'data-reference="'+(references?.join(', ')??outputs[0].value)+'"'):'';
   return '<pre class="julia" data-line="'+line+'" data-mode="'+reason+'" data-needs="'+escape(requires.join(', '))+'"'+data+'><code>'+highlight(src)+'</code></pre>';
  });
 }
