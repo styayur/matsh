@@ -65,7 +65,10 @@ try{
     if(manifest.lesson){
      const root=page.locator('#explore');
      await root.locator('summary').click();
-     await root.locator('svg path,svg circle').first().waitFor();
+     await root.locator('svg').waitFor();
+     // Horizontal or vertical segments have zero bounding-box area.
+     await root.locator('svg path,svg circle').first().waitFor({state:'attached'});
+     assert(await root.locator('svg').evaluate(s=>s.querySelector('path')?.getTotalLength()>0||!!s.querySelector('circle')));
      const slider=root.locator('input[type=range]');
      await slider.press('ArrowRight');
      await page.waitForFunction(()=>document.querySelector('#explore output').value==='4');

@@ -17,6 +17,9 @@ export function sourceHTML(page: BookPage, lang: 'zh'|'en') {
 export function renderBody(page: BookPage, lang: 'zh'|'en', prefix='') {
   let count = 0;
   let html = annotate(sourceHTML(page,lang));
+  // Two source badges became empty anchors when the artwork was replaced by attribution links.
+  html=html.replace(/<a href="(https:\/\/mybinder\.org\/v2\/[^"]+)"><\/a>/g,
+    '<a href="$1">'+(lang==='en'?'Open Binder':'打开 Binder')+' ↗</a> · ');
   if (prefix) html = html.replace(/( id="| href="#)/g, '$1'+prefix);
   html = html.replace(/<span id="([^"]+)" class="math (inline|display)">([\s\S]*?)<\/span>/g,
     (_, id:string, mode:string, encoded:string) => {
