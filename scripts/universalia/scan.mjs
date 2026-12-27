@@ -1,7 +1,9 @@
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {operators} from '../../src/universalia/ir.ts';
-const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{},setup:0};
+const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
+const localized=[];
 const index=[];
 const inc=(obj,k)=>obj[k]=(obj[k]??0)+1;
 const pages=JSON.parse(readFileSync('books/julia/index.json'));
@@ -20,12 +22,21 @@ for(const page of pages){
   }
   if(u.code){
    if(page.kind==='setup'){data.setup++;continue}
+   assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
-   assert.equal(aligned.get(u.id)?.digest,u.digest);
+   const partner=aligned.get(u.id);
+   assert(partner?.digest);
+   if(partner.digest!==u.digest)localized.push([page.slug,u.id,u.digest,partner.digest]);
+   if(u.code.expression||u.code.converted)assert.equal(partner.digest,u.digest);
   }
  }
 }
 assert.equal(data.complete+data.partial+data.unsupported,13602);
+// Lectio retains localized source text (including question explanations).
+// Pin the entire ordered set of differences, not just its size.
+data.localizedSourcePairs=localized.length;
+data.pairHash=createHash('sha256').update(JSON.stringify(localized)).digest('hex');
+assert.equal(data.pairHash,'69b924c9ee4513260f62859f659aa7e3985635c3f2335e37aed49838e4793a62');
 assert.equal(Object.values(data.cells).reduce((a,b)=>a+b,0),3006);
 writeFileSync('dist/structures.json',JSON.stringify(index));
 writeFileSync('dist/semantics.json',JSON.stringify(data,null,2)+'\n');

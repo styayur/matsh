@@ -6,6 +6,8 @@ import { units } from '@/cognition/units';
 import { problems } from '@/cognition/practice';
 import { cases } from '@/cognition/cases';
 import { studies } from '@/library/studies';
+import {fields,notes} from '../universalia/books';
+import diffy from '../../books/diffyqs/selection.json';
 
 export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
@@ -23,5 +25,7 @@ export function GET():Response{
  for(const p of PARTS)
    for(const c of p.chapters)
      rows.push({en:c.title.en,zh:c.title.zh,kind:'chapter',href:'chapters#'+c.id,tags:[p.id,p.title.en,c.file].join(' ')});
+ for(const field of fields)for(const lesson of field.lessons)rows.push({...lesson.title,kind:'study',href:lesson.route,tags:[field.title.zh,field.title.en,lesson.expression,lesson.reason.zh,lesson.reason.en,lesson.task.zh,lesson.task.en].join(' ')});
+ diffy.blocks.forEach((b,i)=>rows.push({...notes[i],kind:'book',href:'fields/ode/#'+b.anchor,tags:diffy.title+' '+b.tex}));
  return Response.json(rows);
 }

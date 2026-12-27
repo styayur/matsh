@@ -1,0 +1,41 @@
+---
+const {en}=Astro.props;
+---
+<div class="offline">
+ <button type="button" class="vc-btn" data-action="save">{en?'Save this chapter for offline use':'离线保存本章'}</button>
+ <button type="button" class="vc-btn" data-action="clear">{en?'Remove all offline copies':'清除全部离线副本'}</button>
+ <output role="status"></output>
+</div>
+<script>
+ import {base} from '../i18n';
+ for(const host of document.querySelectorAll<HTMLElement>('.offline')){
+  const label=host.querySelector('output')!,buttons=host.querySelectorAll('button');
+  const en=document.documentElement.lang==='en';
+  for(const btn of buttons)btn.onclick=async()=>{
+   const action=btn.dataset.action;
+   if(action==='clear'&&!confirm(en?'Remove all saved offline chapters?':'删除全部离线章节副本？'))return;
+   buttons.forEach(b=>b.disabled=true);label.textContent='…';
+   try{
+    const scope=base();
+    await navigator.serviceWorker.register(scope+'reader-sw.js',{scope});
+    const registration=await navigator.serviceWorker.ready;
+    const images=Array.from(document.images,img=>new URL(img.src).pathname).filter(p=>p.startsWith(scope+'cwj/')).map(p=>p.slice(scope.length));
+    const channel=new MessageChannel();
+    const saved=await new Promise<boolean>(resolve=>{
+     const timer=setTimeout(()=>resolve(false),60000);
+     channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data===true)};
+     registration.active!.postMessage({action,images},[channel.port2]);
+    });
+    channel.port1.close();
+    if(!saved)throw Error('offline');
+    label.textContent=action==='save'?(en?'Saved for offline reading':'已保存，可离线阅读'):(en?'Offline copies removed':'已清除离线副本');
+   }catch{label.textContent=en?'Unavailable. Check connection, updates and storage.':'操作失败，请检查网络、版本更新和本机存储。'}
+   finally{buttons.forEach(b=>b.disabled=false)}
+  };
+ }
+</script>
+<style>
+.offline{margin-block:1rem}
+.offline output{display:block;font-size:.9rem;color:var(--muted)}
+@media print{.offline{display:none}}
+</style>

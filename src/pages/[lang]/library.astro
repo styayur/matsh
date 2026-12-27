@@ -5,6 +5,8 @@ import {catalog,topics,volumes,references} from '@/library/library';
 import {topological} from '@/cognition/graph';
 import {studies} from '@/library/studies';
 import StudyPlot from '@/components/StudyPlot.astro';
+import {fields} from '../../universalia/books';
+import Kernel from '../../components/Kernel.astro';
 import katex from 'katex';
 export function getStaticPaths(){return LANGS.map(lang=>({params:{lang},props:{lang}}))}
 const {lang}=Astro.props;
@@ -22,6 +24,12 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
   <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
   <details><summary>{t('展开全部篇目','Browse all sections')} · {b.sections.length}</summary>
   <ol>{b.sections.map(c=><li><a href={localePath(lang)+c.route}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
+ <h2 class="vc-h2" id="fields">{t('六科模型与练习','Models and exercises')}</h2>
+ <p>{t('每科 21 个原创模型。先选一个问题，再比较真实变化与切线预测。收藏和练习进度随阅读档案保存在本机。','Each subject has 21 original models. Compare a measured change with its tangent estimate. Bookmarks and progress stay in local reading data.')}</p>
+ <ol>{fields.map(f=><li><a href={localePath(lang,'fields/'+f.id)}>{pick(f.title,lang)} →</a></li>)}</ol>
+ <p><a href={localePath(lang,'fields/ode')+'#ias:inteq'}>Notes on Diffy Qs · 6.12</a> · {t('四式选读','Four selected equations')} · Jiří Lebl · CC BY-SA 4.0</p>
+ <a href={base()+'volumes.json'}>{t('篇目与许可清单','Sections and licenses')} · JSON</a>
+ <Kernel en={lang==='en'}/>
  <h2 class="vc-h2">{t('跨学科实验专题','Experimental studies')}</h2>
  <p>{t('下列六节由 Matsh 独立编写，采用 MIT 许可。仅提供专题研读，不计为完整课程或教材。','Six independent lessons by Matsh under MIT. These experimental studies are excluded from book and full course counts.')}</p>
  <ol>{studies.map(s=><li><a href={'#'+s.id}>{pick(s.field,lang)} · {pick(s.title,lang)}</a></li>)}</ol>

@@ -1,0 +1,23 @@
+[
+ ["rounding","舍入放大","Roundoff amplification","1/x","差商分子有单位绝对扰动。除以步长 x 时小步长放大误差。","A unit perturbation in the numerator of a difference quotient is divided by step x.","步长减半，误差倍率？","Factor when step halves?","2"],
+ ["balance","步长选择","Balancing errors","x^2+2/x","把二阶截断误差与反比舍入项相加。最小值处两项的导数抵消。","Add quadratic truncation and inverse roundoff terms. Their derivatives cancel at the minimum.","最佳正步长？","Optimal positive step?","1"],
+ ["forward","前向差分","Forward difference","3+3*x+x^2","将 t³ 在 t=1 处前向差分，展开 (1+x)³ 再除以步长。","For t³ at 1 expand (1+x)³ and divide the increment by x.","误差中一次项的系数？","Coefficient of the linear error term?","3"],
+ ["backward","后向差分","Backward difference","3-3*x+x^2","由 1−(1−x)³ 构造后向差商。和前向差商平均会消去奇次误差。","Use 1−(1−x)³ for the backward quotient. Averaging with the forward one cancels odd error terms.","步长 1 时差商？","Quotient at step 1?","1"],
+ ["richardson","理查森外推","Richardson extrapolation","5-x^4/4","t⁵ 在 1 的中心差商 D(h)=5+10h²+h⁴。取 [4D(x/2)−D(x)]/3。","For t⁵ at 1 use D(h)=5+10h²+h⁴. Combine as [4D(x/2)−D(x)]/3.","步长减半后误差缩小为原来的几分之一？填分母。","Error reduction factor on halving the step?","16"],
+ ["newton","牛顿迭代","Newton step","(x+2/x)/2","为 √2 解 t²−2=0。从正数 x 作切线，取横轴交点。","Take the tangent intercept at positive x for t²−2=0.","从 2 出发一次迭代的结果？","One step from 2?","1.5"],
+ ["fixed","不动点迭代","Fixed point iteration","1+1/(1+x)","在 [1,2] 上映回自身。导数绝对值的上界控制距离的收缩。","The interval [1,2] maps into itself. Bound the derivative magnitude for contraction.","在 [1,2] 上导数绝对值的最大值？","Maximum derivative magnitude on [1,2]?","0.25"],
+ ["residual","残差与真误差","Residual and error","x/100","求解 0.01u=1。近似值距真解 x 时残差大小只有误差的百分之一。","Solve 0.01u=1. A solution error x produces a residual magnitude one hundredth as large.","残差 0.03 对应的误差？","Error for residual 0.03?","3"],
+ ["linear","线性插值","Linear interpolation","2*x+1","用 (0,1) 和 (3,7) 连线。区间内权重非负且和为 1。","Join (0,1) and (3,7). Interior weights are nonnegative and sum to 1.","x=1.5 时右节点权重？","Right weight at x=1.5?","0.5"],
+ ["lagrange","拉格朗日基","Lagrange basis","x*(3-x)/2","节点 0,1,3 中取中间基函数。另两点为根，在 1 处归一化。","Take the middle basis for nodes 0,1,3. Force zeros at the other nodes and normalize at 1.","x=3 时该基函数值？","Basis value at 3?","0"],
+ ["hermite","端点斜率约束","Hermite interpolation","3*(x/3)^2-2*(x/3)^3","三次曲线从 (0,0) 连到 (3,1)，两端切线水平。缩放到单位区间求系数。","Join (0,0) and (3,1) with horizontal end tangents. Rescale to the unit interval.","中点高度？","Midpoint height?","0.5"],
+ ["runge","等距节点风险","Runge function","1/(1+25*x^2)","原点附近变化快。高次等距插值可能在区间边缘振荡，图示被插函数的右侧。","Rapid changes near zero can cause endpoint oscillations in equispaced interpolation. Track the original on the right.","正半轴上函数降至一半时 x？","Positive half-height location?","0.2"],
+ ["trap","梯形法误差","Trapezoid error","x^3/6","在 [0,x] 对 t² 作一次梯形求积。梯形面积 x³/2 减精确积分 x³/3。","For t² on [0,x] subtract integral x³/3 from one trapezoid of area x³/2.","改用两个等宽梯形，误差缩小几倍？","Error reduction with two equal panels?","4"],
+ ["mid","中点法误差","Midpoint error","x^3/12","凸函数 t² 的中点矩形低估面积。精确值减 x³/4 即误差。","The midpoint rectangle underestimates convex t². Subtract x³/4 from the integral.","同区间梯形误差绝对值是它几倍？","Ratio of absolute trapezoid to midpoint error?","2"],
+ ["simpson","辛普森法误差","Simpson error","x^5/120","对 t⁴ 用端点和中点，权重 1,4,1。近似积分 5x⁵/24 减去 x⁵/5。","For t⁴ apply weights 1,4,1. Subtract x⁵/5 from the estimate 5x⁵/24.","单段误差对区间长度的幂次？","Power of panel length in this error?","5"],
+ ["euler","显式欧拉稳定性","Euler stability","1-2*x","对 y′=−2y 取步长 x。每步放大因子为 1−2x，绝对值大于一则增长。","For y′=−2y the step factor is 1−2x. Magnitudes above one amplify errors.","哪个步长让因子为零？","Which step annihilates the factor?","0.5"],
+ ["implicit","隐式欧拉稳定性","Implicit Euler","1/(1+2*x)","对 y′=−2y 在新时刻取斜率，移项后解出更新因子。","Use the new slope for y′=−2y and solve for the step factor.","步长趋向无穷时因子的极限？","Limit as the step grows without bound?","0"],
+ ["rk","四阶步进","Fourth-order step","1-x+x^2/2-x^3/6+x^4/24","对 y′=−y 使用经典 RK4，更新因子与指数函数的前五项一致。","For y′=−y the classical RK4 factor matches the first five exponential terms.","单步展开中首个遗漏的幂次？","First missing power in one step?","5"],
+ ["relax","松弛迭代","Relaxation","1-x","用权重 x 向目标移动。负误差因子表示越过目标，未必发散。","Move a fraction x toward the target. A negative error factor signals overshoot but need not diverge.","x=1.5 时两步后误差比？","Error ratio after two steps at x=1.5?","0.25"],
+ ["conditioning","消去误差","Cancellation ratio","(x+2)/x","两个正数 x+1 和 1 相减。相对输入扰动的最坏放大率为和除以差。","Subtract 1 from x+1. The worst first-order relative amplification is sum over difference.","x=0.1 时放大率？","Amplification at x=0.1?","21"],
+ ["mc","蒙特卡洛标准误","Monte Carlo uncertainty","1/(2*sqrt(100*x))","独立抛公平硬币 100x 次，取正面比例。图为样本量的连续延拓。","Use the heads fraction in 100x independent fair tosses. The curve extends the count continuously.","标准误降至 0.025 需要几次？","Tosses needed for standard error 0.025?","400"]
+]

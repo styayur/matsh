@@ -1,4 +1,5 @@
 ---
+import Offline from '../../../components/Offline.astro';
 import {topics} from '@/mathesis/topics';
 import ReadingExperiment from '@/components/ReadingExperiment.astro';
 import Base from '@/layouts/Base.astro';
@@ -82,6 +83,7 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
     <button id="ms-clear">{en?'Clear local data':'清除本机数据'}</button>
     <span id="ms-message" role="status"></span>
    </div>
+    <Offline en={en}/>
   </details>
   <footer class="credit">{en?'Julia results are snapshots from the Chinese edition, matched to source cells. External illustrations open at the source. Matsh notes mark editorial changes.':'Julia 结果为与源码匹配的中译本构建快照。外部插图链接到出处。Matsh 编者注标明补充与勘误。'}</footer>
   <nav class="paging">

@@ -1,0 +1,23 @@
+[
+ ["growth","连续增长","Continuous growth","exp(x/2)","单位初值，增长率等于当前数量的一半。将导数和原函数比较。","Start at 1. Growth per unit time equals half the current amount. Compare slope to height.","初始斜率？","Initial slope?","0.5"],
+ ["half","半衰期","Half-life","8*2^(-x)","每单位时间剩一半。把 2⁻ˣ 写成指数函数就能求连续衰减率。","Half remains after each time unit. Rewrite the power as an exponential to find the rate.","降至 1 需要多久？","Time to reach 1?","3"],
+ ["cool","牛顿冷却","Newton cooling","20+60*exp(-x)","温差每时刻按自身比例下降。先减去环境温度再分离变量。","Subtract ambient temperature before separating the equation for excess heat.","初温？","Initial temperature?","80"],
+ ["mix","盐水混合","Mixing tank","5*(1-exp(-x/2))","盐浓度变化率为 (5−浓度)/2，初始清水。检查长时间平衡。","Start with fresh water. Concentration changes at half the deficit from 5. Find equilibrium.","极限浓度？","Limiting concentration?","5"],
+ ["logistic","逻辑斯谛增长","Logistic growth","10/(1+9*exp(-x))","增长率 y(1−y/10) 同时受到数量和资源限制。把右侧看成抛物线。","Growth y(1−y/10) balances population against limited resources. Maximize the quadratic.","增长最快时的数量？","Population at fastest growth?","5"],
+ ["drag","线性阻力","Linear drag","10*(1-exp(-x))","从静止开始，速度满足 v′=10−v。速度越大，净加速度越小。","Start at rest with v′=10−v. Acceleration decreases as speed rises.","速度为 7 时加速度？","Acceleration at speed 7?","3"],
+ ["quadratic","平方阻力","Quadratic drag","tanh(x)","速度满足 v′=1−v²，初速为零。分离变量得到双曲正切。","Separate v′=1−v² with zero initial speed to obtain hyperbolic tangent.","正平衡速度？","Positive equilibrium speed?","1"],
+ ["empty","水箱排空","Draining tank","(2-x/2)^2","水深满足 h′=−√h，初值 4。排空后不能继续沿抛物线上升。","Depth obeys h′=−√h from 4. Stop the parabola when the tank empties.","排空时间？","Emptying time?","4"],
+ ["charge","电容充电","Capacitor charging","12*(1-exp(-2*x))","一阶电路中电压差按指数消失。指数系数为时间常数的倒数。","Voltage deficit decays exponentially in an RC circuit. The rate is inverse time constant.","时间常数？","Time constant?","0.5"],
+ ["forcing","常数变易","Variation of constants","x*exp(-x)","解 y′+y=e⁻ˣ，初值 0。乘 eˣ 后左边成为乘积导数。","For y′+y=exp(−x) starting at zero, multiply by exp(x) to get a product derivative.","峰值在何时？","Time of peak?","1"],
+ ["linear","积分因子","Integrating factor","x/2+1/x","在 x>0 上解 y′+y/x=1。乘 x 后积分，取 y(1)=1.5。","Solve y′+y/x=1 for x>0. Multiply by x and impose y(1)=1.5.","代入后 xy−x²/2 的常数值？","Constant xy−x²/2?","1"],
+ ["unique","解的非唯一性","Nonuniqueness","x^2/4","y′=√y 从零出发既能停留，也能沿抛物线离开。原点缺少局部 Lipschitz 条件。","From zero, y′=√y admits waiting and parabolic departure. Local Lipschitz continuity fails there.","若等到时刻 2 再离开，时刻 4 的值？","Wait until time 2. Value at 4?","1"],
+ ["blowup","有限时爆破","Finite-time blow-up","1/(3-x)","y′=y²，初值 1/3。取倒数后斜率恒为 −1，倒数归零时解发散。","For y′=y² starting at 1/3 the reciprocal has slope −1. Its zero marks blow-up.","正向最大存在区间的右端点？","Right endpoint of forward existence?","3"],
+ ["harmonic","简谐振动","Harmonic motion","2*cos(2*x)","位移满足 y″+4y=0，初速度为零。角频率是系数的平方根。","Displacement solves y″+4y=0 with zero initial velocity. Take the square root for angular frequency.","周期除以 π？","Period divided by π?","1"],
+ ["damped","欠阻尼振动","Underdamped motion","exp(-x)*cos(3*x)","特征根 −1±3i。实部控制包络，虚部控制振动。","The roots −1±3i set the envelope through their real part and oscillation through their imaginary part.","特征根的乘积？","Product of the roots?","10"],
+ ["critical","临界阻尼","Critical damping","(1+x)*exp(-x)","重根 −1 产生 e⁻ˣ 与 xe⁻ˣ 两个独立解。初值为 1。","Repeated root −1 yields exp(−x) and x exp(−x). Combine for initial displacement 1.","初速度？","Initial velocity?","0"],
+ ["resonance","共振","Resonance","x*sin(x)/2","y″+y=cos x，外力与固有频率一致。零初值解的振幅包络线性增长。","Driving y″+y=cos x at natural frequency produces a linear envelope from rest.","上包络的斜率？","Slope of the upper envelope?","0.5"],
+ ["orbit","平面旋转系统","Rotating system","sin(x)","u′=−v，v′=u，从 (1,0) 出发。图示 v，平方和的导数为零。","Start u′=−v, v′=u at (1,0). Track v and differentiate the squared radius.","轨道半径？","Orbit radius?","1"],
+ ["saddle","鞍点系统","Saddle dynamics","exp(-2*x)","u′=u，v′=−2v。从 (1,1) 出发，图示衰减的 v，另一个分量发散。","From (1,1) solve u′=u, v′=−2v. Track decaying v while u grows.","不变量 u²v 的值？","Invariant u²v?","1"],
+ ["fast","快慢模态","Separated timescales","exp(-x)+exp(-8*x)","两个独立衰减模态相加。长时间看慢模态，显式步长却常受快模态限制。","Add two decaying modes. The slow one persists, but the fast one limits explicit steps.","快模态前向欧拉稳定区的正步长上界？","Upper step boundary for Euler on the fast mode?","0.25"],
+ ["phase","相线稳定性","Phase line","x*(2-x)","横轴改为状态，纵轴是状态变化率。零点左右的符号决定运动方向。","Read state horizontally and rate vertically. Signs on each side of a zero determine motion.","正的渐近稳定平衡点？","Positive asymptotically stable equilibrium?","2"]
+]
