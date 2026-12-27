@@ -1,4 +1,5 @@
 ---
+import {topics} from '@/mathesis/topics';
 import ReadingExperiment from '@/components/ReadingExperiment.astro';
 import Base from '@/layouts/Base.astro';
 import { pageTitle, pageURL, edition, reading, pages } from '@/lib/book';
@@ -15,6 +16,7 @@ const {page,lang}=Astro.props;
 const en=lang==='en';
 const bi=lang==='bilingual';
 const data=page[edition(lang)];
+const topic=topics.find(t=>t.slug===page.slug);
 const pos=reading.findIndex(p=>p.slug===page.slug);
 const related=EXPERIMENTS.filter(e=>e.chapterId===page.id);
 const prev=reading[pos-1],next=pos>=0?reading[pos+1]:undefined;
@@ -39,6 +41,7 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
   </div>
   <h1 class="vc-h1">{pageTitle(lang,page)}</h1>
   <p class="credit">John Verzani · 0.27 {!en&&' · styayur 非官方中译'} · <a href={source}>{en?'Original':'原稿'} ↗</a> · <a href={base()+'licenses.txt'}>MIT</a></p>
+  {topic&&<a class="credit" href="#explore">{en?'Explore and practice':'探索与练习'} · {en?topic.en:topic.zh} ↓</a>}
   <BookSearch lang={lang}/>
   <details class="inside"><summary>{en?'Sections and bookmarks':'章内导航与书签'}</summary>
    <ol>{data.toc.map(([id,title])=><li><a href={'#'+id}>{title}</a></li>)}</ol>
@@ -51,6 +54,18 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
    <button type="button" id="print">{en?'Print':'打印'}</button>
    <span role="status" id="reading-status"></span>
   </div>
+  <details class="inside ms-tools">
+   <summary>{en?'ⓘ Calculations and local data':'ⓘ 计算方式与本机数据'}</summary>
+   <p>{en?'Select a dotted formula to evaluate it. Expand a code cell to edit a local draft. Matsh computes restricted expressions in a worker. Original Julia code stays on your device.':'点选带点线的公式可求值。展开代码可编辑本机草稿。Matsh 在独立线程计算受限表达式，原始 Julia 代码不会上传。'}</p>
+   <p><a href={base()+'documents/'+page.slug+'.json'}>{en?'Chapter manifest':'本章单元清单'}</a> · <a href="https://github.com/styayur/matsh/blob/main/scripts/mathesis/replay.jl">{en?'Reproduce with Julia 1.10':'用 Julia 1.10 复算'}</a></p>
+   <p>{en?'Includes reading positions, drafts, answers and exploration settings. Existing section bookmarks are separate.':'包含阅读位置、草稿、作答与探索参数。原有章节书签单独管理。'}</p>
+   <div class="ms-row">
+    <button id="ms-export">{en?'Export':'导出'}</button>
+    <label>{en?'Import':'导入'} <input id="ms-file" type="file" accept=".json" /></label>
+    <button id="ms-clear">{en?'Clear local data':'清除本机数据'}</button>
+    <span id="ms-message" role="status"></span>
+   </div>
+  </details>
   <ReadingExperiment lang={lang} slug={page.slug}/>
   {related.map(e=><details class="chapter-experiment" data-chapter-exp={e.id}>
    <summary>Matsh · {e.title[edition(lang)]}</summary>
@@ -70,5 +85,7 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
 </Base>
 <script>
  import { initReader } from '@/lib/reader';
+ import {initCells} from '@/mathesis/cells';
  initReader();
+ initCells();
 </script>

@@ -1,0 +1,170 @@
+import {run} from './runtime';
+import {draw,fmt} from './plot';
+import {load,save,stateTools} from './storage';
+import type {Operation,Result} from './compute';
+import {flow} from './flow';
+
+function element<K extends keyof HTMLElementTagNameMap>(tag:K,text=''){
+ const el=document.createElement(tag);el.textContent=text;return el;
+}
+export function initCells(){
+ const root=document.querySelector<HTMLElement>('[data-reader]')!;
+ stateTools();
+ for(const lesson of root.querySelectorAll<HTMLDetailsElement>('.ms-lesson')){
+  let mounted=false;
+  const open=()=>{if(location.hash==='#'+lesson.id)lesson.open=true};
+  lesson.ontoggle=async()=>{
+   if(lesson.open&&!mounted){mounted=true;(await import('./lesson')).mount(lesson)}
+  };
+  addEventListener('hashchange',open);open();
+ }
+ for(const article of root.querySelectorAll('article')){
+  const en=article.lang==='en';
+  const t=(zh:string,enText:string)=>en?enText:zh;
+  const key=(kind:string,id:string)=>[kind,root.dataset.reader,en?'en':'zh',id.replace(/^en-/,'')].join(':');
+  const reason=(pre:HTMLElement)=>({
+   'Julia Base':t('Julia Base · 可在本机复算','Julia Base · local replay available'),
+   'Matsh SVG':t('由 Julia 采样核对的 Matsh 重绘，原图依赖 Plots','Matsh reconstruction checked at Julia samples. The original needs Plots.'),
+   'unverified-context':t('前置定义或运行环境未经验证，仅供阅读和编辑。','Context or environment unverified. Read and edit only.'),
+   'package-or-io':t('依赖外部包或 I/O，网页不运行。','Package or I/O required. Execution unavailable.'),
+   'source-only':t('原书题目或未启用的代码，仅供阅读。','Source question or disabled code. Read only.')
+  }[pre.dataset.mode!]??'');
+  function editor(host:HTMLElement,id:string,pre?:HTMLElement,formula?:string){
+   const original=pre?.querySelector('code')!.textContent??'';
+   const expression=formula??pre?.dataset.expression;
+   const range=pre?.dataset.range?.split(',').map(Number);
+   const initial=expression??original;
+   const draft=key('draft',id);
+   const label=element('label',expression?t('Matsh 表达式 · 浏览器计算，非 Julia 运行时','Matsh expression · browser arithmetic, no Julia runtime'):t('Julia 草稿 · 仅保存在本机','Julia draft · local only'));
+   const input=element('textarea');input.rows=expression?2:5;input.maxLength=expression?256:8192;
+   input.spellcheck=false;input.value=load(draft)??initial;
+   const changed=element('small');
+   const bar=element('div');bar.className='ms-row';
+   const result=element('output');result.className='ms-result';result.setAttribute('aria-live','polite');
+   const graphic=element('div');
+   label.append(input);host.append(label,changed,bar,result,graphic);
+   const info=element('details'),summary=element('summary',t('ⓘ 运行条件与来源','ⓘ Method and source'));
+   const originalInfo=pre?reason(pre)+' '+pre.dataset.needs+' · L'+pre.dataset.line:'';
+   const help=t('实数、弧度、双精度。使用 x、pi、sin(x)、*、^。积分与求根限于已检查区间的连续函数，估计误差不保证上界。邻域数表不证明极限。','Real binary64, radians. Use x, pi, sin(x), *, ^. Integration and roots require continuity on the checked interval. Estimates are not bounds. Samples do not prove limits.');
+   info.append(summary,element('p',originalInfo+(expression?' '+help:'')));
+   if(pre?.dataset.reference)info.append(element('p','Julia 1.10.14 · '+pre.dataset.reference));
+   if(formula){
+    const related=Array.from(article.querySelectorAll<HTMLElement>('pre[data-range]')).find(p=>p.dataset.expression===formula);
+    if(related){
+     const a=element('a',t('查看对应图形与代码','See matching plot and code'));
+     const cell=related.closest<HTMLElement>('.code-cell')!;
+     a.href='#'+cell.id;a.onclick=()=>{cell.querySelector<HTMLDetailsElement>('.ms-cell')!.open=true};
+     host.append(a);
+    }
+   }
+   host.append(info);
+   const add=(s:string,act:()=>void)=>{const b=element('button',s);b.type='button';b.onclick=act;bar.append(b);return b};
+   const reset=add(t('重置','Reset'),()=>{input.value=initial;select.value=range?'plot':'value';x.value='1';a.value=String(range?.[0]??0);b.value=String(range?.[1]??1);edit();fields();input.focus()});
+   let cancel:(()=>void)|undefined;
+   function edit(){
+    cancel?.();graphic.replaceChildren();result.textContent='';
+    const dirty=input.value!==initial;
+    changed.textContent=dirty?t('已修改 · 原文保留在上方','Modified · original preserved above'):'';
+    save(draft,dirty?input.value:'');
+   }
+   input.oninput=edit;
+   if(input.value!==initial)edit();
+   const select=element('select');select.setAttribute('aria-label',t('运算','Operation'));
+   const num=(name:string,v:number)=>{
+    const box=element('label',name+' '),field=element('input');
+    field.type='number';field.step='any';field.value=String(v);box.append(field);bar.append(box);return field;
+   };
+   if(!expression){
+    add(t('导出草稿','Save draft'),()=>{
+     const a=element('a');a.download='matsh-draft.jl.txt';a.href=URL.createObjectURL(new Blob([input.value],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+    reset.onclick=()=>{input.value=initial;edit();input.focus()};
+    return;
+   }
+   for(const [op,zh,eng] of [
+    ['value','求值','Evaluate'],['derivative','求导','Derivative'],['primitive','原函数','Antiderivative'],['simplify','化简','Simplify'],
+    ['root','零点 · 1e−10','Root · 1e−10'],['integral','积分 · 1e−9','Integral · 1e−9'],['sum','整数求和','Finite sum'],['limit','极限邻域','Near a limit'],['plot','图像与数表','Plot & table']
+   ]){
+    const o=element('option',t(zh,eng));o.value=op;select.append(o);
+   }
+   bar.append(select);
+   const x=num('x',1),a=num('a',range?.[0]??0),b=num('b',range?.[1]??1);
+   function fields(){
+    x.parentElement!.hidden=!['value','limit'].includes(select.value);
+    a.parentElement!.hidden=b.parentElement!.hidden=!['plot','root','integral','sum'].includes(select.value);
+   }
+   select.value=range?'plot':'value';fields();
+   function output(r:Result){
+    cancel=undefined;stop.disabled=true;go.disabled=false;
+    if(r.status!=='ok'){
+     result.textContent={
+      unsupported:t('暂不支持该变换、区间或采样密度。','Unsupported transformation, interval or sampling density.'),
+      invalid:t('检查语法、定义域、区间或计算预算。','Check syntax, domain, bounds or budget.'),
+      timeout:t('计算超时','Time limit exceeded'),cancelled:t('已停止','Stopped')
+     }[r.status];return;
+    }
+    result.textContent=r.value+(r.conditions.length?'\n'+t('条件 ','Conditions ')+r.conditions.join(', '):'');
+    if(r.paths){
+     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     svg.setAttribute('role','img');svg.setAttribute('aria-label',r.value);
+     const graph=flow<any>({paths:r.paths,index:0,rows:r.table??[]},{
+      point:{deps:['rows','index'],derive:(rows,i)=>rows[i]},
+      scene:{deps:['paths','point'],derive:(lines,p)=>({lines,dots:p?[p]:[]})}
+     });
+     draw(svg,graph.get('scene'));graphic.append(svg);
+     if(r.table?.length){
+      const slider=element('input'),read=element('span');
+      slider.type='range';slider.min='0';slider.max=String(r.table.length-1);slider.value='0';slider.setAttribute('aria-label',t('选取样本','Inspect sample'));
+      slider.oninput=()=>{
+       graph.set({index:slider.valueAsNumber});
+       draw(svg,graph.get('scene'));read.textContent=' ( '+graph.get('point').map(fmt).join(', ')+' )';
+      };
+      slider.dispatchEvent(new Event('input'));graphic.append(slider,read);
+     }
+    }
+    if(r.table){
+     const table=element('table'),row=table.insertRow();
+     for(const name of ['x','f(x)'])row.append(element('th',name));
+     for(const point of r.table){const row=table.insertRow();for(const v of point)row.insertCell().textContent=fmt(v)}
+     graphic.append(table);
+    }
+   }
+   const go=add(t('运行','Run'),()=>{
+    graphic.replaceChildren();result.textContent=t('计算中…','Computing…');go.disabled=true;stop.disabled=false;
+    cancel=run({op:select.value as Operation,src:input.value,x:x.valueAsNumber,a:a.valueAsNumber,b:b.valueAsNumber},output);
+   });
+   const stop=add(t('停止','Stop'),()=>cancel?.());stop.disabled=true;
+   bar.append(reset);
+   bar.oninput=()=>{cancel?.();fields();graphic.replaceChildren();result.textContent=''};
+   if(range&&input.value===initial)go.click();
+  }
+  for(const pre of article.querySelectorAll<HTMLElement>('pre.julia')){
+   const cell=pre.closest<HTMLElement>('.code-cell')!;
+   const details=element('details');details.className='ms-cell';
+   const label=pre.dataset.range?t('探索图像 · Matsh','Explore graph · Matsh'):pre.dataset.expression?t('运行表达式 · Matsh','Run expression · Matsh'):t('ⓘ 源码与草稿','ⓘ Source & draft');
+   details.append(element('summary',label));
+   details.ontoggle=()=>{if(details.open&&details.childElementCount===1)editor(details,cell.id,pre)};
+   cell.append(details);
+  }
+  for(const h of article.querySelectorAll<HTMLElement>('h6[id*="question-"],h5[id*="question-"],h4[id*="question-"],h3[id*="question-"],h2[id*="question-"]')){
+   const details=element('details'),id=key('note',h.id);details.className='ms-cell';
+   details.append(element('summary',t('本机作答 · 自查','Local answer · self-review')));
+   details.ontoggle=()=>{
+    if(!details.open||details.childElementCount>1)return;
+    const input=element('textarea');input.maxLength=8192;input.rows=4;input.value=load(id)??'';
+    input.setAttribute('aria-label',t('我的思路','My reasoning'));input.oninput=()=>save(id,input.value);details.append(input);
+   };
+   h.after(details);
+  }
+  article.addEventListener('click',event=>{
+   if(!(event.target instanceof Element))return;
+   const link=event.target.closest<HTMLAnchorElement>('a.formula[data-expression]');
+   if(!link)return;
+   const existing=document.getElementById('work-'+link.id);
+   if(existing){existing.remove();return}
+   const box=element('div');box.className='ms-cell';box.id='work-'+link.id;
+   (link.closest('p,li,table')??link).after(box);
+   editor(box,link.id,undefined,link.dataset.expression);
+  });
+ }
+}

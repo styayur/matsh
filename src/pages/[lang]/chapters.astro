@@ -1,4 +1,5 @@
 ---
+import {topics} from '@/mathesis/topics';
 import Base from '@/layouts/Base.astro';
 import BookSearch from '@/components/BookSearch.astro';
 import { PARTS } from '@/data/chapters';
@@ -20,6 +21,9 @@ const parts=PARTS;
   <p><a href={pageURL(lang,'index')}>{en?'Read the preface':'从序言开始阅读'} →</a></p>
   <p><a href={localePath(lang,'library')+'#concepts'}>{en?'Explore related topics in the library':'从概念索引探索跨学科专题'} →</a></p>
   <BookSearch lang={lang}/>
+  <details class="inside"><summary>{en?'Explore and practice in the text':'随文探索与练习'} · {topics.length}</summary>
+    <ol>{topics.map(p=><li><a href={pageURL(lang,p.slug)+'#explore'}>{bl?p.zh+' · '+p.en:en?p.en:p.zh}</a></li>)}</ol>
+  </details>
   {parts.map(p=>{
     const intro=reading.find(d=>d.file===p.id+'.qmd');
     return <details open class="vc-part">

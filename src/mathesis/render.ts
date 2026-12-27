@@ -1,0 +1,29 @@
+import {createHighlighter} from 'shiki';
+import {parseFragment} from 'parse5';
+import {classify} from './document';
+const highlighter=await createHighlighter({langs:['julia'],themes:['github-light']});
+const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const colors=new Map([['#D73A49','kw'],['#005CC5','num'],['#6F42C1','fn'],['#6A737D','note'],['#032F62','str']]);
+const cache=new Map<string,string>();
+function highlight(src:string){
+ const prior=cache.get(src);
+ if(prior)return prior;
+ const lines=highlighter.codeToTokens(src,{lang:'julia',theme:'github-light'}).tokens;
+ const result=lines.map(line=>line.map(t=>{
+  const k=colors.get(t.color??'');
+  return k?'<span class="jl-'+k+'">'+escape(t.content)+'</span>':escape(t.content);
+ }).join('')).join('\n');
+ cache.set(src,result);
+ return result;
+}
+export function annotate(html:string){
+ let p=0,img=0;
+ return html.replace(/<p(?=[ >])(?![^>]*\bid=)/g,()=>'<p id="para-'+(++p)+'"')
+ .replace(/<img (?![^>]*\bid=)/g,()=>'<img id="figure-'+(++img)+'" ')
+ .replace(/<pre class="julia" data-line="(\d+)"><code>([\s\S]*?)<\/code><\/pre>/g,(_,line,encoded)=>{
+  const src=parseFragment(encoded).childNodes.map(n=>'value' in n?n.value:'').join('');
+  const {expression,domain,outputs,reason,requires}=classify(src,Number(line),'');
+  const data=expression?' data-expression="'+escape(expression)+'" '+(domain?'data-range="'+domain.join(',')+'"':'data-reference="'+outputs[0].value+'"'):'';
+  return '<pre class="julia" data-line="'+line+'" data-mode="'+reason+'" data-needs="'+escape(requires.join(', '))+'"'+data+'><code>'+highlight(src)+'</code></pre>';
+ });
+}

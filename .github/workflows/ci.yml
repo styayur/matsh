@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   julia-cross-validation:
     name: Julia cross-validation (G04)
@@ -26,7 +30,8 @@ jobs:
           version: '1.10'
       - run: julia --startup=no scripts/gen_refs.jl /tmp/julia_refs_new.json
       - run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
-      - run: npx vitest run tests/refs.test.ts
+      - run: node scripts/mathesis/check-references.mjs
+      - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts
 
   security:
     runs-on: ubuntu-latest
@@ -67,7 +72,7 @@ jobs:
       - run: npm run check
       - run: npm run validate:content
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
-      - run: npm run test
+      - run: npm run test -- --exclude tests/refs.test.ts --exclude tests/mathesis.test.ts
       - run: npm run build
       - name: Install browsers and system dependencies
         run: |
