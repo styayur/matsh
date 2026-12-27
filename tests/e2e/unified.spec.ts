@@ -5,6 +5,8 @@ test('one search reaches the book, formulas, a model and a study with the keyboa
  await page.goto('zh-CN/');
  await page.keyboard.press('Tab');
  await expect(page.locator('.skip-content')).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('main')).toBeFocused();
  const search=page.locator('#vc-search-input');
  const kind=page.locator('#vc-search-scope');
  const first=page.locator('#vc-search-results a').first();

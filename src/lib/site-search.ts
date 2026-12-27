@@ -27,7 +27,7 @@ export function initSearch(){
  function link(path:string,title:string,desc:string){
    const a=document.createElement('a');
    const line=document.createElement('strong'),info=document.createElement('span');
-   a.className='vc-search__item';a.href=root+path;
+   a.className='vc-search__item';a.href=root+path;a.tabIndex=0;
    line.textContent=title;info.textContent=desc;
    a.append(line,info);list.append(a);
  }
