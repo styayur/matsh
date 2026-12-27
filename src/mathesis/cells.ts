@@ -24,6 +24,7 @@ export function initCells(){
   const key=(kind:string,id:string)=>[kind,root.dataset.reader,en?'en':'zh',id.replace(/^en-/,'')].join(':');
   const reason=(pre:HTMLElement)=>({
    'Julia Base':t('Julia Base · 可在本机复算','Julia Base · local replay available'),
+   'fragment':t('只转换一个独立函数的右式，形参记为 x。忽略同单元的其他语句，原单元未执行。参考点 x = 0.5, 1, 2。','One isolated function body with parameter x. Other statements are omitted. The cell is not executed. Reference points x = 0.5, 1, 2.'),
    'restricted':t('受限转换 · 仅计算右式，形参记为 x，不改变 Julia 状态。参考点 x = 0.5, 1, 2。','Restricted translation of the value only. The argument is x. No Julia state changes. Reference samples at x = 0.5, 1, 2.'),
    'Matsh SVG':t('由 Julia 采样核对的 Matsh 重绘，原图依赖 Plots','Matsh reconstruction checked at Julia samples. The original needs Plots.'),
    'unverified-context':t('前置定义或运行环境未经验证，仅供阅读和编辑。','Context or environment unverified. Read and edit only.'),
@@ -84,14 +85,15 @@ export function initCells(){
    }
    for(const [op,zh,eng] of [
     ['value','求值','Evaluate'],['derivative','求导','Derivative'],['primitive','原函数','Antiderivative'],['simplify','化简','Simplify'],
-    ['root','零点 · 1e−10','Root · 1e−10'],['integral','积分 · 1e−9','Integral · 1e−9'],['sum','整数求和','Finite sum'],['limit','极限邻域','Near a limit'],['plot','图像与数表','Plot & table']
+    ['root','零点 · 1e−10','Root · 1e−10'],['integral','积分 · 1e−9','Integral · 1e−9'],['sum','整数求和','Finite sum'],['limit','极限邻域','Near a limit'],['plot','图像与数表','Plot & table'],
+    ['rationalLimit','有理式有限极限 · 精确','Finite rational limit · exact'],['taylor','有理式四阶展开 · 精确','Rational Taylor series · order 4']
    ]){
     const o=element('option',t(zh,eng));o.value=op;select.append(o);
    }
    bar.append(select);
    const x=num('x',1),a=num('a',range?.[0]??0),b=num('b',range?.[1]??1);
    function fields(){
-    x.parentElement!.hidden=!['value','limit'].includes(select.value);
+    x.parentElement!.hidden=!['value','limit','taylor','rationalLimit'].includes(select.value);
     a.parentElement!.hidden=b.parentElement!.hidden=!['plot','root','integral','sum'].includes(select.value);
    }
    select.value=range?'plot':'value';fields();
@@ -146,9 +148,31 @@ export function initCells(){
    details.classList.add('ms-cell');
    const summary=details.querySelector('summary')!;
    if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   else if(pre.dataset.mode==='fragment')summary.textContent=t('Julia 源码 · 仅探索局部函数','Julia source · isolated function only');
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.
    const line=pre.querySelector('code')!.textContent.trim();
+   if(pre.dataset.selfCheck){
+    const [kind,raw,parameter]=pre.dataset.selfCheck.split(',');
+    const limit=Number(parameter),answer=Number(raw);
+    const question=element('form');question.className='ms-row';
+    const label=element('label',kind==='boolean'?t('判断（是 1，否 0）','Yes 1, no 0'):
+     kind==='choice'?t('按源码顺序填写选项号','Choice in source order')+' (1–'+limit+')':
+     t('数值 · 绝对容差 ','Number · absolute tolerance ')+parameter);
+    const field=element('input'),submit=element('button',t('对照原书答案','Compare with source key')),feedback=element('output');
+    field.type='number';field.step=kind==='number'?'any':'1';field.required=true;
+    if(kind!=='number'){field.min=kind==='boolean'?'0':'1';field.max=kind==='boolean'?'1':parameter}
+    feedback.setAttribute('aria-live','polite');
+    field.oninput=()=>feedback.textContent='';
+    question.onsubmit=e=>{
+     e.preventDefault();
+     const match=Math.abs(field.valueAsNumber-answer)<=(kind==='number'?limit:0);
+     feedback.textContent=match?t('与源码答案一致。','Matches the source key.'):t('与源码答案不符。','Does not match the source key.');
+    };
+    label.append(field);question.append(label,submit,feedback);
+    question.append(element('small',t('仅比对教材中明确给出的值，未运行 Julia。','Checks the listed key only. No Julia execution.')));
+    details.after(question);
+   }
    if(cell.querySelector(':scope > pre.output') && !line.includes('\n') && line.length<=64){
      const preview=element('code',line);
      preview.className='ms-preview';

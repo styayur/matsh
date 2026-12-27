@@ -7,7 +7,7 @@ function scalar(e, variable, x, level=0)
     level < 18 || error("depth")
     if e isa Int || e isa Float64
         abs(big(e))<=2^52 && isfinite(e) || error("constant")
-        return string(e),e
+        return (e<0 ? "("*string(e)*")" : string(e)),e
     elseif e isa Symbol
         e===variable && return "x",x
         e===:pi || e===:π || e===:ℯ || error("name")
@@ -25,7 +25,7 @@ function scalar(e, variable, x, level=0)
     s,v=first(args)
     for (t,w) in args[2:end]
         if fn=="^"
-            w isa Int && 0<=w<=16 && !(v==0 && w==0) || error("power")
+            abs(w)<=16 && !(v==0 && w<=0) && (w isa Int && w>=0 || v isa Float64 && v>0) || error("power")
         end
         if v isa Int && w isa Int && fn!="/"
             abs(binary[fn](big(v),w))<=2^52 || error("integer overflow")
@@ -36,9 +36,7 @@ function scalar(e, variable, x, level=0)
     end
     return s,v
 end
-function convertcell(src)
-    occursin(r"#\|\s*eval:\s*false",src) && error("disabled")
-    e=Meta.parse(src)
+function convertcell(e)
     var=nothing
     if e isa Expr && e.head===:(=)
         lhs,e=e.args
@@ -57,11 +55,79 @@ function convertcell(src)
     length(s)<=240 && all(v->isfinite(v[2]),values) || error("budget")
     return s*"\t"*join([Float64(v[2]) for v in values],",")
 end
+# Only a top-level one-argument function whose body is independent of
+# preceding statements can be shown separately from a mixed cell.
+function selectrow(src)
+    occursin(r"#\|\s*eval:\s*false",src) && error("disabled")
+    ast=Meta.parseall(src)
+    stmts=filter(x->!(x isa LineNumberNode),ast.args)
+    if length(stmts)==1
+        return "whole\t"*convertcell(only(stmts))
+    end
+    any(x->x isa Expr && x.head in (:error,:incomplete),stmts) && error("syntax")
+    for expr in stmts
+        if expr isa Expr && expr.head===:(=) && expr.args[1] isa Expr && expr.args[1].head===:call
+            try
+                row=convertcell(expr)
+                occursin(r"\bx\b",split(row,"\t")[1]) && return "fragment\t"*row
+            catch ex
+                ex isa InterruptException && rethrow()
+            end
+        end
+    end
+    error("no independent definition")
+end
+# Resolve literal answer keys in the current cell only. These checks are
+# displayed separately from translated mathematical expressions.
+function answerkey(src)
+    occursin(r"#\|\s*eval:\s*false",src) && error("disabled")
+    occursin(r"(radioq|buttonq|yesnoq|numericq)\(",src) || error("not a quiz")
+    stmts=filter(x->!(x isa LineNumberNode),Meta.parseall(src).args)
+    call=last(stmts)
+    call isa Expr && call.head===:call || error("not a call")
+    names=Dict{Symbol,Any}()
+    for s in stmts[1:end-1]
+        s isa Expr && s.head===:(=) && s.args[1] isa Symbol || error("dynamic")
+        k,v=s.args
+        haskey(names,k) && error("redefinition")
+        names[k]=v
+    end
+    resolve(s)=s isa Symbol ? names[s] : s
+    params=filter(x->!(x isa Expr && x.head in (:parameters,:kw)),call.args[2:end])
+    op=call.args[1]
+    if op in (:radioq,:buttonq) && length(params)==2
+        choices=resolve(params[1]);ans=resolve(params[2])
+        choices isa Expr && choices.head===:vect && ans isa Int || error("choice")
+        n=length(choices.args)
+        2<=n<=20 && 1<=ans<=n || error("range")
+        for v in choices.args
+            v isa String || v isa Number || (v isa Expr && v.head===:macrocall && v.args[1] in (Symbol("@raw_str"),Symbol("@L_str"),Symbol("@q_str")) && v.args[end] isa String) || error("choice expression")
+        end
+        return "choice\t$ans\t$n"
+    elseif op===:yesnoq && length(params)==1
+        a=resolve(only(params))
+        a===true || a===false || a in ("yes","no") || error("boolean")
+        return "boolean\t"*(a===true || a=="yes" ? "1" : "0")*"\t0"
+    elseif op===:numericq && 1<=length(params)<=2
+        any(x->x isa Expr && x.head in (:parameters,:kw),call.args) && error("custom keys")
+        _,value=scalar(resolve(params[1]),nothing,0.0)
+        tol=length(params)==2 ? scalar(resolve(params[2]),nothing,0.0)[2] : 1e-8*max(1,abs(value))
+        isfinite(value) && isfinite(tol) && tol>=0 || error("range")
+        return "number\t"*string(Float64(value))*"\t"*string(Float64(tol))
+    end
+    error("unsupported key")
+end
 open(ARGS[2],"w") do dest
     for (i,line) in enumerate(eachline(ARGS[1]))
         src=String(base64decode(line))
         try
-            row=convertcell(src)
+            key=answerkey(src)
+            println(dest,i,"\tkey\t",key)
+        catch ex
+            ex isa InterruptException && rethrow()
+        end
+        try
+            row=selectrow(src)
             println(dest,i,"\t",row)
         catch ex
             ex isa InterruptException && rethrow()

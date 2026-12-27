@@ -7,6 +7,7 @@ const allowedPage=/^(?:en|zh-CN|bilingual)\/(?:read|fields)\/[a-z0-9-]+\/$/;
 const allowedImage=/^cwj\/[a-f0-9]{64}\.(?:png|gif)$/;
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{
+ if(event.origin!==self.location.origin||!event.isTrusted)return;
  const port=event.ports[0],source=event.source;
  if(!port||!source||!source.url.startsWith(root))return;
  const path=new URL(source.url).pathname.slice(new URL(root).pathname.length);

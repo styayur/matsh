@@ -29,6 +29,11 @@ test('library search, linked lesson, local mastery, restart and keyboard',async(
 test('bounded worker and subscription-free offline chapter',async({page,context,browserName})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('en/fields/ode/');
+ await page.locator('[data-figure] summary').click();
+ const curve=page.locator('[data-figure] output');
+ await expect(curve).toContainText('b = -0.3');
+ await page.locator('[data-figure] input').press('End');
+ await expect(curve).toContainText('b = 1');
  await expect(page.locator('.selection math')).toHaveCount(4);
  const lab=page.locator('.kernel');
  await lab.locator('summary').click();
@@ -50,4 +55,14 @@ test('bounded worker and subscription-free offline chapter',async({page,context,
   }finally{await context.setOffline(false)}
  }
  expect(errors).toEqual([]);
+});
+test('distinguishes source keys and translated arithmetic',async({page})=>{
+ await page.goto('en/read/basics-calculator/');
+ const quiz=page.locator('#cell-52 form.ms-row');
+ await quiz.locator('input').fill('3.142857142857143');
+ await quiz.locator('button').click();
+ await expect(quiz.locator('output')).toHaveText('Matches the source key.');
+ await quiz.locator('input').fill('3.14');
+ await quiz.locator('button').click();
+ await expect(quiz.locator('output')).toContainText('Does not match');
 });

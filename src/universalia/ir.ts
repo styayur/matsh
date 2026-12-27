@@ -123,7 +123,8 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
   if(cur()==='_'){take();a=node('Subscript',[a,argument()])}
   while(cur()==="'"){take();a=node('Prime',[a])}
   if(cur()==='('&&a.op==='Blackboard'&&a.value==='E')a=node('Expectation',[atom()]);
-  if(cur()==='('&&(a.op==='Prime'||a.op==='Subscript'||a.op==='Symbol'&&(context[a.value!]?context[a.value!].role==='function':/^[fgFghHGPQpqrsyuvwxzVALSTKdiIbBRCDMWN]|^\\(?:theta|sigma|phi)$/.test(a.value!)))){
+  if(cur()==='('&&a.op==='Symbol'&&!context[a.value!]&&a.value==='x'&&!['t','0','1'].includes(tokens[i+1]))throw Error('variable or call');
+  if(cur()==='('&&(a.op==='Prime'||a.op==='Subscript'||a.op==='Symbol'&&(context[a.value!]?context[a.value!].role==='function':/^[fgFhHGPQpqrsyuvwxzVALSTKdiIRCDMWN]$|^\\(?:theta|sigma|phi)$/.test(a.value!)))){
    const input=atom();
    a=node('Apply',[a,...(input.op==='Tuple'?input.args:[input])]);
   }
@@ -131,6 +132,7 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
    take();
    if((a.op==='Symbol'||a.op==='Subscript')&&cur()==='{'&&tokens[i+1]==='(')throw Error('derivative or exponent');
    a=node('Power',[a,argument()]);
+   if(cur()==='('&&a.args[1].op==='Negate')throw Error('inverse or reciprocal');
   }
   if(cur()==='!'){take();a=node('Factorial',[a])}
   return a;
@@ -163,6 +165,9 @@ export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
  const accepted:Tree[]=[];
  try{
   if(source.length>2048)throw Error('budget');
+  if((source.match(/\\left\b/g)?.length??0)!==(source.match(/\\right\b/g)?.length??0))throw Error('unmatched delimiter');
+  if(/\bx\s*\(\s*\d+\s*[+\-*/]/.test(source))throw Error('ambiguous juxtaposition');
+  if(/\b[fgFhH]\s*\^\s*\{\s*-1\s*\}/.test(source))throw Error('inverse or reciprocal');
   if(/(^|[^\\a-zA-Z])[a-zA-Z]{3}/.test(source.replace(/\\(?:begin|end|operatorname)\{[A-Za-z*]+\}/g,' ')))throw Error('word or product');
   if(/(^|[^\\a-zA-Z])d[a-zA-Z]/.test(source)&&!source.includes('\\int')&&!source.includes('\\iint')){
    const d=/^\s*d([a-zA-Z])\s*\/\s*d([a-zA-Z])\s*$/.exec(source);
@@ -186,4 +191,25 @@ export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
 }
 export function operators(tree:Tree):string[]{
  return [tree.op,...tree.args.flatMap(operators)];
+}
+// Lower only elementary scalar subtrees to the existing restricted grammar.
+// No implicit variable renaming and no unknown function execution.
+export function scalarSource(ir:MathIR):string|undefined{
+ if(ir.status!=='complete'||!ir.tree||Object.keys(ir.context).length)return;
+ const infix=new Map(Object.entries({Power:'^',Multiply:'*',Dot:'*',Divide:'/',Add:'+',Subtract:'-'}));
+ function emit(n:Tree):string{
+  if(n.op==='Number')return n.value!;
+  if(n.op==='Constant'&&n.value==='\\pi')return 'pi';
+  if(n.op==='Symbol'&&n.value==='x')return 'x';
+  if(n.op==='Negate')return '(-'+emit(n.args[0])+')';
+  if(n.op==='Sqrt'||n.op==='Abs')return n.op.toLowerCase()+'('+emit(n.args[0])+')';
+  if(infix.has(n.op))return '('+emit(n.args[0])+infix.get(n.op)+emit(n.args[1])+')';
+  if(n.op==='Apply'&&n.args.length===2&&n.args[0].op==='Function'&&!n.args[0].args.length){
+   const fn=n.args[0].value!.slice(1);
+   if(/^(sin|cos|tan|ln|exp|sinh|cosh|tanh)$/.test(fn))return fn+'('+emit(n.args[1])+')';
+  }
+  throw Error('outside scalar subset');
+ }
+ try{const s=emit(ir.tree);if(s.length<=240)return s}catch{return}
+ return;
 }

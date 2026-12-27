@@ -5,6 +5,8 @@ import {operators} from '../../src/universalia/ir.ts';
 const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
 const localized=[];
 const index=[];
+data.isolatedFunctions=0;
+data.answerChecks={};
 const inc=(obj,k)=>obj[k]=(obj[k]??0)+1;
 const pages=JSON.parse(readFileSync('books/julia/index.json'));
 assert.equal(readdirSync('dist/documents').filter(f=>f.endsWith('.json')).length,pages.length);
@@ -24,8 +26,11 @@ for(const page of pages){
    if(page.kind==='setup'){data.setup++;continue}
    assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
+   if(u.code.fragment)data.isolatedFunctions++;
+   if(u.code.answerKey)inc(data.answerChecks,u.code.answerKey[0]);
    const partner=aligned.get(u.id);
    assert(partner?.digest);
+   assert.deepEqual(u.code.answerKey,partner.code.answerKey,page.slug+' '+u.id);
    if(partner.digest!==u.digest)localized.push([page.slug,u.id,u.digest,partner.digest]);
    if(u.code.expression||u.code.converted)assert.equal(partner.digest,u.digest);
   }

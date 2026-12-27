@@ -27,7 +27,7 @@ export function initField(){
   let mounted=false;
   function mount(){
    if(!block.open)return;
-   if(!mounted&&block.id!==blocks[0].id)save(last,id);
+   if(block.id!==blocks[0].id||location.hash==='#'+block.id)save(last,id);
    if(mounted)return;
    mounted=true;
    const sample=prepare(block.dataset.src!);

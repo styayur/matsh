@@ -2,6 +2,13 @@ import {it,expect} from 'vitest';
 import {fields,volumes} from '../src/universalia/books';
 import {prepare,grade} from '../src/universalia/study';
 import {compile} from '../src/math/expr';
+import {figure} from '../src/universalia/geometry';
+it('keeps all six subject figures finite for each parameter',()=>{
+ for(const {id} of fields)for(let i=1;i<=20;i++){
+  const {scene}=figure(id,i);
+  expect(Object.values(scene).flat(3).filter(x=>typeof x==='number').every(Number.isFinite)).toBe(true);
+ }
+});
 import {validateState} from '../src/mathesis/storage';
 it('keeps all reading routes stable and distinct',()=>{
  const routes=volumes.flatMap(v=>v.chapters.map(c=>c.route));

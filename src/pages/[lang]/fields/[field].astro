@@ -5,6 +5,7 @@ import {fields,notes} from '../../../universalia/books';
 import diffy from '../../../../books/diffyqs/selection.json';
 import Kernel from '../../../components/Kernel.astro';
 import Offline from '../../../components/Offline.astro';
+import FieldFigure from '../../../components/FieldFigure.astro';
 import katex from 'katex';
 export function getStaticPaths(){
  return LANGS.flatMap(lang=>fields.map(field=>({params:{lang,field:field.id},props:{lang,field}})));
@@ -33,6 +34,7 @@ const walkthrough:Record<string,string[]>={
   <p>{t('先看模型，再移动横坐标。实线连接样本，虚线为切线，空心点是切线预测。两者的差有多大？','Read the model and move the sample. Compare the solid chord with the dashed tangent. How far is its hollow prediction from the curve?')}</p>
   <nav><a href={root+'read/'+field.foundation+'/'}>{t('先修章节','Prerequisite text')} ↗</a>　<a href="#work">{t('计算台','Workbench')}</a>　<a href="#continue" id="continue" hidden></a></nav>
   <details class="example"><summary>{t('书面解答示范','Worked example')}</summary><p>{walkthrough[field.id][+en]}</p></details>
+  <FieldFigure id={field.id} en={en}/>
   {field.id==='ode'&&<section class="selection"><h2 class="vc-h2">{diffy.title} · {diffy.version}</h2>
    <p>{t('选读四式。Matsh 去掉排版标记和句末标点，新增双语导读。本节采用','Four selected equations. Matsh removed layout macros and end punctuation and added bilingual notes. This section uses')} <a href={diffy.licenseUrl}>{diffy.license}</a> · © <a href={diffy.url}>{diffy.author}</a></p>
    {diffy.blocks.map((b,i)=><div id={b.anchor}>

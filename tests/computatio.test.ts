@@ -2,7 +2,15 @@ import {expect,it} from 'vitest';
 import {svd,elimination,qr,eigen2} from '../src/universalia/linear';
 import {contour,distribution,mapping,ode,exponential,interpolate,calculate,sampleStats,simulate} from '../src/universalia/kernel';
 import ref from './fixtures/universalia.json';
-import {multiply} from '../src/mathesis/compute';
+import {multiply,compute} from '../src/mathesis/compute';
+it('distinguishes a finite limit at a hole from expansion at a point of the original domain',()=>{
+ const calc=(src:string,op:'rationalLimit'|'taylor',x:number)=>compute({src,x,op,a:0,b:1});
+ expect(calc('(x^2-1)/(x-1)','rationalLimit',1).value).toBe('lim (x → 1) = 2');
+ expect(calc('1/x','rationalLimit',0).status).toBe('unsupported');
+ expect(calc('x/x','taylor',0).status).toBe('unsupported');
+ expect(calc('1/(1-x)','taylor',0).value).toContain('(1)·t^4');
+ expect(calc('1/x','taylor',2).value).toContain('(1/32)·t^4');
+});
 it('compares rectangular factors and determinants with LAPACK, including wide matrices',()=>{
  for(const {a,s,det} of ref.svd){
   const {U,S,Vt}=svd(a);

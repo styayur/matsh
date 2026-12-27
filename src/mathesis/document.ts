@@ -5,7 +5,8 @@ import {topics} from './topics';
 import {guards} from '@/symbolic/derive';
 import replay from './replay.json';
 import translations from '../universalia/translations.json';
-import {mathIR,type MathIR} from '../universalia/ir';
+import keys from '../universalia/keys.json';
+import {mathIR,scalarSource,type MathIR} from '../universalia/ir';
 import source from '../../docs/corpus/source.json';
 
 type Edition='zh'|'en';
@@ -20,7 +21,8 @@ export interface Unit {
  id:string; kind:string; parent?:string; digest?:string;
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
   grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
-  converted?:string; references?:number[];
+  converted?:string; fragment?:string; references?:number[];
+  answerKey?:[string,number,number];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
 }
@@ -71,23 +73,29 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
   return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
  }
  const entry=translations[digest(src) as keyof typeof translations];
- if(entry){
-  const [converted,references]=entry as [string,number[]];
+ if(entry&&entry[2]==='whole'){
+  const [converted,references]=entry as [string,number[],string];
   return {...base,grade:'translated',converted,references,capabilities:['browser','verified'],reason:'restricted'};
  }
  const external=requires.length||/\b(plot|plotly|scatter|surface|SymPy|Pkg|download|include|savefig)/.test(body);
  const reading=!body||/#\|\s*eval:\s*false|\b(?:numericq|buttonq|yesnoq|radioq|multiplechoiceq|stringq|checkboxq)\s*\(/.test(src);
- return {...base,grade:reading?'source':external?'unsupported':'source',capabilities:[reading?'static':external?'external':'static'],
+ const fragment=entry?{fragment:entry[0] as string,references:entry[1] as number[]}:{};
+ const answerKey=keys[digest(src) as keyof typeof keys] as [string,number,number]|undefined;
+ return {...base,...fragment,answerKey,grade:reading?'source':external?'unsupported':'source',capabilities:[reading?'static':external?'external':'static'],
   reason:reading?'source-only':external?'package-or-io':'unverified-context'};
 }
 
 // Only complete expressions, without interpreting arbitrary TeX commands or groups.
 export function formula(tex:string):NonNullable<Unit['formula']>{
  const display={level:'display'} as const;
- const s=tex.trim().replace(/\\(sin|cos|exp|tan|ln)(?=\s*\()/g,'$1')
+ let s=tex.trim().replace(/\\(sin|cos|exp|tan|ln)(?=\s*\()/g,'$1')
   .replace(/\\pi\b/g,'π').replace(/\\cdot\b/g,'*').replace(/\^\{(\d+)\}/g,'^$1')
   .replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'($1/$2)');
- if(!/^[\dxπ().+*/^a-z\s-]{1,96}$/.test(s)||/\d\s+\d|[a-wyz]|\*\*|\/\/|\.\./.test(s.replace(/(?:sin|cos|exp|tan|ln)\s*\(/g,'(')))return display;
+ if(!/^[\dxπ().+*/^a-z\s-]{1,96}$/.test(s)||/\d\s+\d|[a-wyz]|\*\*|\/\/|\.\./.test(s.replace(/(?:sin|cos|exp|tan|ln)\s*\(/g,'('))){
+  const lowered=scalarSource(mathIR(tex,''));
+  if(!lowered)return display;
+  s=lowered;
+ }
  try{
   const {graph,fn}=compile(s);
   const variable=graph.nodes.some(n=>n.op==='x');

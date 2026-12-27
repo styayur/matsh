@@ -61,6 +61,29 @@ export function normalize(g:Graph):Fraction {
   return list.at(-1)!;
 }
 const at=(p:P,x:Rational)=>p.reduceRight((v,c)=>add(times(v,x),c),zero);
+// Horner shift p(a+t) with rational coefficients. Limits allow punctures,
+// Taylor coefficients at the point require the original domain.
+export function expansion(g:Graph,x:string,limit=false){
+ const f=normalize(g),a=x.startsWith('-')?times(rational(-1n),decimal(x.slice(1))):decimal(x);
+ const shift=(p:P)=>p.reduceRight<P>((q,c)=>sum(mul(q,[a,one]),[c]),[]);
+ const n=shift(f.n),d=shift(f.d);
+ const show=([v,w]:Rational)=>w===1n?String(v):v+'/'+w;
+ const scale=([v,w]:Rational,[c,b]:Rational)=>rational(v*b,w*c);
+ if(limit){
+  const i=n.findIndex(([v])=>v!==0n),j=d.findIndex(([v])=>v!==0n);
+  if(i<0||i>j)return '0';
+  if(i<j)throw RangeError('pole');
+  return show(scale(n[i],d[j]));
+ }
+ if(f.excluded.some(p=>!at(p,a)[0]))throw RangeError('excluded');
+ const q:P=[];
+ for(let i=0;i<=4;i++){
+  let c=n[i]??zero;
+  for(let j=1;j<=i;j++)c=add(c,times(q[i-j],times(rational(-1n),d[j]??zero)));
+  q.push(scale(c,d[0]));
+ }
+ return q.map((v,i)=>'('+show(v)+')'+(i?'·t^'+i:'')).join(' + ')+' + O(t^5), t = x − ('+x+')';
+}
 export function exact(g:Graph,x:string):string {
   const f=normalize(g),q=x.startsWith('-')?times(rational(-1n),decimal(x.slice(1))):decimal(x);
   if(f.excluded.some(p=>!at(p,q)[0])) throw new RangeError('excluded');

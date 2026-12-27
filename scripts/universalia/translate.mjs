@@ -6,30 +6,47 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const rows=[];
-for(const p of JSON.parse(readFileSync('books/julia/index.json'))){
- const html=readFileSync('books/julia/en/'+p.slug+'.html','utf8');
+for(const lang of ['en','zh'])for(const p of JSON.parse(readFileSync('books/julia/index.json'))){
+ const html=readFileSync('books/julia/'+lang+'/'+p.slug+'.html','utf8');
  for(const m of html.matchAll(/<pre class="julia" [^>]*><code>([\s\S]*?)<\/code>/g)){
   const src=parseFragment(m[1]).childNodes.map(n=>n.value).join('');
   rows.push(src);
  }
 }
-assert.equal(rows.length,3014);
+assert.equal(rows.length,6028);
 const dir=mkdtempSync(join(tmpdir(),'matsh-'));
 const input=join(dir,'cells'),out=join(dir,'converted');
 writeFileSync(input,rows.map(s=>Buffer.from(s).toString('base64')).join('\n')+'\n');
 execFileSync('julia',['--startup=no','scripts/universalia/translate.jl',input,out],{timeout:120000});
-const records={};
+const records={},keys={};
 for(const line of readFileSync(out,'utf8').trim().split(/\r?\n/)){
- const [id,s,values]=line.split('\t');
+ const [id,mode,s,values,extra]=line.split('\t');
  const key=createHash('sha256').update(rows[Number(id)-1]).digest('hex');
- records[key]=[s,values.split(',').map(Number)];
+ if(mode==='key')keys[key]=[s,Number(values),Number(extra)];
+ else records[key]=[s,values.split(',').map(Number),mode];
 }
+const answers='src/universalia/keys.json';
+if(process.argv.includes('--write'))writeFileSync(answers,JSON.stringify(keys,null,1)+'\n');
+else {
+ const expected=JSON.parse(readFileSync(answers));
+ assert.deepEqual(Object.keys(expected),Object.keys(keys));
+ for(const [key,[kind,x,y]] of Object.entries(expected)){
+  const [type,a,b]=keys[key];
+  assert.equal(type,kind);
+  if(kind==='number'){
+   assert(Math.abs(a-x)<=1e-13*Math.max(1,Math.abs(x)));
+   assert(Math.abs(b-y)<=1e-13*Math.max(1,Math.abs(y)));
+  }else assert.deepEqual(expected[key],keys[key]);
+ }
+}
+console.log('Independent local answer keys',Object.keys(keys).length);
 const target='src/universalia/translations.json';
 if(process.argv.includes('--write'))writeFileSync(target,JSON.stringify(records,null,1)+'\n');
 else{
  const pinned=JSON.parse(readFileSync(target));
  assert.deepEqual(Object.keys(pinned),Object.keys(records));
- for(const [k,[s,values]] of Object.entries(pinned)){
+ for(const [k,[s,values,mode]] of Object.entries(pinned)){
+  assert.equal(mode,records[k][2]);
   assert.equal(s,records[k][0]);
   values.forEach((y,i)=>assert(Math.abs(y-records[k][1][i])<=1e-12*Math.max(1,Math.abs(y))));
  }

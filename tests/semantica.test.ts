@@ -1,11 +1,18 @@
 import {it,expect} from 'vitest';
-import {mathIR} from '../src/universalia/ir';
+import {mathIR,scalarSource} from '../src/universalia/ir';
+it('only lowers scalar operations and refuses ambiguous inverse notation',()=>{
+ const emit=(s:string)=>scalarSource(mathIR(s,'a'));
+ expect(compile(emit('\\frac{\\sqrt{x}}{x+1}')!).fn(4)).toBe(.4);
+ expect(emit('f(x)')).toBeUndefined();
+ expect(mathIR('f^{-1}(x)','a').status).not.toBe('complete');
+ expect(mathIR('x(1-x)','a').status).not.toBe('complete');
+});
 import {toMathML,fromMathML,toLatex} from '../src/universalia/convert';
 import translations from '../src/universalia/translations.json';
 import {compute} from '../src/mathesis/compute';
 import {compile} from '../src/math/expr';
 it('cross-checks every translated scalar against all Julia samples',()=>{
- for(const [src,refs] of Object.values(translations) as [string,number[]][]){
+ for(const [src,refs] of Object.values(translations) as [string,number[],string][]){
   [0.5,1,2].forEach((x,i)=>{
    expect(compute({op:'value',src,x,a:0,b:1}).status,src).toBe('ok');
    expect(Math.abs(compile(src).fn(x)-refs[i])).toBeLessThanOrEqual(1e-12*Math.max(1,Math.abs(refs[i])));
