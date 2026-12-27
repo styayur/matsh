@@ -1,0 +1,260 @@
+<h2 id="section-1">部分分式<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="6"><code>using CalculusWithJulia
+using SymPy</code></pre></div>
+<hr>
+<p>如果能找到 <span id="math-1" class="math inline">f</span> 的一个原函数，积分就会容易得多，因为此时定积分可以通过微积分基本定理来计算。</p>
+<p>然而，尽管求导是一个算法化的过程，积分却不是。有一些可以尝试的“技巧”，比如换元法和分部积分法。它们在某些情况下有效——但并非对所有情况都有效！</p>
+<p>然而，确实存在一些函数类，对它们已有相应的算法。例如，<code>SymPy</code> 的 <code>integrate</code> 函数很大程度上实现了一种算法，用来判定一个初等函数是否具有原函数。<a href="http://en.wikipedia.org/wiki/Elementary_function">初等</a>函数包括指数函数及其反函数（对数函数）、三角函数及其反函数，以及幂函数，包括 <span id="math-2" class="math inline">n</span> 次根式。并非每个初等函数的原函数都能由初等函数（有限次）组合而成。典型的例子是 <span id="math-3" class="math inline">e^{x^2}</span>，尽管它无处不在，却没有简单的原函数。</p>
+<p>有一些函数类，我们总能找到它们的（初等）原函数。多项式就是这样一类。更令人惊讶的是，它们之比——<em>有理函数</em>——也是如此。</p>
+<h2 id="section-2">部分分式分解<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>设 <span id="math-4" class="math inline">f(x) = p(x)/q(x)</span>，其中 <span id="math-5" class="math inline">p</span> 和 <span id="math-6" class="math inline">q</span> 是实系数多项式函数。进一步，我们默认假设 <span id="math-7" class="math inline">p</span> 和 <span id="math-8" class="math inline">q</span> 没有公因子。（如果它们有公因子，我们可以把它约掉，这一操作不会影响 <span id="math-9" class="math inline">f(x)</span> 的可积性。</p>
+<p>函数 <span id="math-10" class="math inline">q(x)</span> 在实数域上可以分解因式。代数基本定理告诉我们 <span id="math-11" class="math inline">q(x)=q_1(x)^{n_1} \cdots q_k(x)^{n_k}</span>，其中 <span id="math-12" class="math inline">q_i(x)</span> 是一次或二次多项式，而 <span id="math-13" class="math inline">n_k</span> 是正整数。</p>
+<div id="definition-1" class="definition"><strong class="caption">部分分式分解</strong>
+<p>存在唯一的多项式 <span id="math-14" class="math inline">a_{ij}</span>，其次数满足 <span id="math-15" class="math inline">a_{ij} &lt;</span> <span id="math-16" class="math inline">q_i</span> 的次数，使得</p>
+<p><span id="math-17" class="math display">
+\frac{p(x)}{q(x)} = a(x) + \sum_{i=1}^k \sum_{j=1}^{n_i} \frac{a_{ij}(x)}{q_i(x)^j}.
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>该方法归功于约翰·伯努利（John Bernoulli），他是多产的伯努利兄弟之一，兄弟几人在数学的多个领域留下了深刻印记。这位伯努利曾是欧拉的导师。</p>
+<p>这基本上说明每个因子 <span id="math-18" class="math inline">q_i(x)^{n_i}</span> 都贡献如下形式的一项：</p>
+<p><span id="math-19" class="math display">
+\frac{a_{i1}(x)}{q_i(x)^1} + \frac{a_{i2}(x)}{q_i(x)^2} + \cdots + \frac{a_{in_i}(x)}{q_i(x)^{n_i}},
+</span></p>
+<p>其中每个 <span id="math-20" class="math inline">a_{ij}(x)</span> 的次数都小于 <span id="math-21" class="math inline">q_i(x)</span> 的次数。</p>
+<p>这一分解的价值在于，各项 <span id="math-22" class="math inline">a_{ij}(x)/q_i(x)^j</span> 各自都有一个原函数，因此它们的和也有原函数。</p>
+<section id="注记" class="callout-note">
+<h2 id="section-3">注记<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>许多微积分教材会给出一些求部分分式分解的例子。我们把这项工作交给 <code>SymPy</code>，因为除了最简单的情形（其中一些在习题中）之外，手动计算可能会有些繁琐。</p>
+</section>
+<p>在 <code>SymPy</code> 中，<code>apart</code> 函数在已有因式分解的情况下会求出部分分式分解。例如，这里我们看到 <span id="math-23" class="math inline">n_i</span> 个项对应 <span id="math-24" class="math inline">q_i</span> 的每个幂次</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="70"><code>@syms a::real b::real c::real A::real B::real x::real</code></pre><pre class="output"><samp>(a, b, c, A, B, x)</samp></pre></div>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="74"><code>apart((x-2)*(x-3) / (x*(x-1)^2*(x^2 + 2)^3))</code></pre></div>
+<h3 id="section-4">证明概要<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>一个标准的证明使用数系中的两个事实：带余除法（除法算法），以及用和来表示最大公约数的表示法，并将它们推广到多项式。我们的概要展示了如何使用它们。</p>
+<p>取分母的一个因子，考虑有理函数 <span id="math-25" class="math inline">P(x)/(q(x)^k Q(x))</span> 的如下表示，其中三个多项式之间都没有公因子。</p>
+<p>由于 <span id="math-26" class="math inline">q(x)</span> 和 <span id="math-27" class="math inline">Q(x)</span> 没有公因子，<a href="http://tinyurl.com/kd6prns">贝祖</a>恒等式表明存在多项式 <span id="math-28" class="math inline">a(x)</span> 和 <span id="math-29" class="math inline">b(x)</span> 使得：</p>
+<p><span id="math-30" class="math display">
+a(x) Q(x) + b(x) q(x) = 1.
+</span></p>
+<p>然后除以 <span id="math-31" class="math inline">q(x)^kQ(x)</span> 就得到分解式</p>
+<p><span id="math-32" class="math display">
+\frac{1}{q(x)^k Q(x)} = \frac{a(x)}{q(x)^k} + \frac{b(x)}{q(x)^{k-1}Q(x)}.
+</span></p>
+<p>所以两边乘以 <span id="math-33" class="math inline">P(x)</span> 得到：</p>
+<p><span id="math-34" class="math display">
+\frac{P(x)}{q(x)^k Q(x)} = \frac{A(x)}{q(x)^k} + \frac{B(x)}{q(x)^{k-1}Q(x)}.
+</span></p>
+<p>这可能看起来复杂一些，但它所做的是剥离出一项（第一项），并留下一个更小一些的东西——在这里是小了 <span id="math-35" class="math inline">q(x)</span> 这一因子。这个过程可以重复进行，每次剥离一个因子的某次幂，直到没有剩余工作可做。</p>
+<p>剩下需要确立的是，我们可以取 <span id="math-36" class="math inline">A(x) = a(x)\cdot P(x)</span> 使其次数小于 <span id="math-37" class="math inline">q(x)</span> 的次数。</p>
+<p>在 <a href="http://www.m-hikari.com/imf/imf-2012/29-32-2012/cookIMF29-32-2012.pdf">Bradley</a> 与 Cook 的命题 3.8 中，我们可以看到如何做。回忆一下除法算法，例如，它表明存在 <span id="math-38" class="math inline">q_k</span> 和 <span id="math-39" class="math inline">r_k</span> 使得 <span id="math-40" class="math inline">A=q\cdot q_k + r_k</span> 成立，其中 <span id="math-41" class="math inline">r_k</span> 的次数小于 <span id="math-42" class="math inline">q</span>（一次或二次多项式）的次数。下面将反复应用这一点：</p>
+<p><span id="math-43" class="math display">
+\begin{align*}
+\frac{A}{q^k} &amp;= \frac{q\cdot q_k + r_k}{q^k}\\
+&amp;= \frac{r_k}{q^k} + \frac{q_k}{q^{k-1}}\\
+&amp;= \frac{r_k}{q^k} + \frac{q \cdot q_{k-1} + r_{k-1}}{q^{k-1}}\\
+&amp;= \frac{r_k}{q^k} + \frac{r_{k-1}}{q^{k-1}} + \frac{q_{k-1}}{q^{k-2}}\\
+&amp;= \frac{r_k}{q^k} + \frac{r_{k-1}}{q^{k-1}} + \frac{q\cdot q_{k-2} + r_{k-2}}{q^{k-2}}\\
+&amp;= \cdots\\
+&amp;= \frac{r_k}{q^k} + \frac{r_{k-1}}{q^{k-1}} + \cdots + q_1.
+\end{align*}
+</span></p>
+<p>因此，项 <span id="math-44" class="math inline">A(x)/q(x)^k</span> 可以表示为一个和，其中每一项的分子次数都小于 <span id="math-45" class="math inline">q(x)</span>，正如定理所陈述的那样。</p>
+<h2 id="section-5">对部分分式分解中的各项积分<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>我们通过例子讨论，为什么部分分式分解中每一种可能的项都有原函数。因此，有理函数<em>总是</em>具有可以算出来的原函数。</p>
+<h3 id="section-6">一次因子<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>对于 <span id="math-46" class="math inline">j=1</span>，如果 <span id="math-47" class="math inline">q_i</span> 是一次的，那么 <span id="math-48" class="math inline">a_{ij}/q_i^j</span> 必定形如一个常数除以一次项，或类似这样的形式：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="145"><code>p = a/(x-c)</code></pre></div>
+<p>它的原函数是对数函数：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="152"><code>integrate(p, x)</code></pre></div>
+<p>对于 <span id="math-49" class="math inline">j &gt; 1</span> 的情形，我们处理的是幂函数。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="159"><code>@syms j::positive
+integrate(a/(x-c)^j, x)</code></pre></div>
+<h3 id="section-7">二次因子<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>当 <span id="math-50" class="math inline">q_i</span> 是二次多项式时，它形如 <span id="math-51" class="math inline">ax^2 + bx + c</span>。此时 <span id="math-52" class="math inline">a_{ij}</span> 可以是常数或一次多项式。后者可以写成 <span id="math-53" class="math inline">Ax + B</span>。</p>
+<p>下面给出如下一般形式的积分：</p>
+<p><span id="math-54" class="math display">
+\frac{Ax +B }{(ax^2  + bx + c)^j},
+</span></p>
+<p>利用 <code>SymPy</code>，我们考虑以下形式的几种情形，它们是通过 <code>x</code> 的平移得到的</p>
+<p><span id="math-55" class="math display">
+\frac{Ax + B}{((ax)^2 \pm 1)^j}
+</span></p>
+<p>这可以通过找到 <span id="math-56" class="math inline">d</span> 使得 <span id="math-57" class="math inline">a(x-d)^2 + b(x-d) + c = dx^2 + e = e((\sqrt{d/e}x)^2 \pm 1)</span> 来完成。</p>
+<p>形如 <span id="math-58" class="math inline">Ax/((ax)^2 \pm 1)</span> 的积分可以通过 <span id="math-59" class="math inline">u</span> 换元法完成，其中 <span id="math-60" class="math inline">u=(ax)^2 \pm 1</span>。</p>
+<p>例如，</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="193"><code>integrate(A*x/((a*x)^2 + 1)^4, x)</code></pre></div>
+<p>形如 <span id="math-61" class="math inline">B/((ax)^2\pm 1)</span> 的积分可以通过三角换元和各种递推公式来完成。它们可能涉及较多计算，但都是可处理的。例如：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="200"><code>integrate(B/((a*x)^2 + 1)^4, x)</code></pre></div>
+<p>以及</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="207"><code>integrate(B/((a*x)^2 - 1)^4, x)</code></pre></div>
+<hr>
+<p>在 <a href="http://www-sop.inria.fr/cafe/Manuel.Bronstein/publications/issac98.pdf">Bronstein</a> 中可以找到这样的刻画——“这种方法可以追溯到牛顿、莱布尼茨和伯努利，实践中不应使用它，但它仍然是大多数微积分教材中的方法，并且常被讲授。它的主要缺点是需要在实数域或复数域上对积分表达式的分母进行因式分解。”我们还可以找到以下公式，它们将上述探索性的计算形式化（下面分别为 <span id="math-62" class="math inline">j&gt;1</span> 和 <span id="math-63" class="math inline">b^2 - 4c &lt; 0</span>）：</p>
+<p><span id="math-64" class="math display">
+\begin{align*}
+\int \frac{A}{(x-a)^j} &amp;= \frac{A}{1-j}\frac{1}{(x-a)^{j-1}}\\
+\int \frac{A}{x-a}     &amp;= A\log(x-a)\\
+\int \frac{Bx+C}{x^2 + bx + c}     &amp;= \frac{B}{2} \log(x^2 + bx + c)\\
+&amp;\quad + \frac{2C-bB}{\sqrt{4c-b^2}}\cdot \arctan\left(\frac{2x+b}{\sqrt{4c-b^2}}\right)\\
+\int \frac{Bx+C}{(x^2 + bx + c)^j} &amp;= \frac{B' x + C'}{(x^2 + bx + c)^{j-1}} + \int \frac{C''}{(x^2 + bx + c)^{j-1}}
+\end{align*}
+</span></p>
+<p>第一个返回一个有理函数；第二个产生一个对数项；第三个产生一个对数项和一个反正切项；而最后一个有显式可用的常数，提供了一种可以递归应用的化简；</p>
+<p>也就是说，对有理函数 <span id="math-65" class="math inline">f(x)/g(x)</span> 积分，会得到如下形式的输出，其中各函数均为多项式：</p>
+<p><span id="math-66" class="math display">
+\begin{align*}
+\int f(x)/g(x) &amp;= P(x) + \frac{C(x)}{D{x}} + \sum v_i \log(V_i(x))\\
+&amp;\quad + \sum w_j \arctan(W_j(x)).
+\end{align*}
+</span></p>
+<p>（Bronstein 还概述了现代方法，即利用埃尔米特化简将表达式写成 <span id="math-67" class="math inline">\int (f/g) dx = p/q + \int (g/h) dx</span> 的形式，其中 <span id="math-68" class="math inline">h</span> 是无平方因子的（“<code>j</code>”均为 <span id="math-69" class="math inline">1</span>）。后者在复数域上可以写成形如 <span id="math-70" class="math inline">\log(x-a)</span> 的对数项，其中的“<code>a</code>”是依据 Trager 和 Lazard 以及 Rioboo 的方法求得的，SymPy 文档中提到所使用的就是这种方法。）</p>
+<h4 id="section-8">例子<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p>求下列函数的一个原函数</p>
+<p><span id="math-71" class="math display">
+\frac{1}{x\cdot(x^2+1)^2}.
+</span></p>
+<p>我们有部分分式分解为：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="257"><code>q = (x * (x^2 + 1)^2)
+apart(1/q)</code></pre></div>
+<p>我们看到三项。第一项和第二项将用 <span id="math-72" class="math inline">u</span> 换元法来做，第三项用对数来做：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="265"><code>integrate(1/q, x)</code></pre></div>
+<hr>
+<p>求下列函数的一个原函数</p>
+<p><span id="math-73" class="math display">
+\frac{1}{x^2 - 2x-3}.
+</span></p>
+<p>我们再次直接让 <code>SymPy</code> 来完成这项工作。给出的部分分式分解为：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="282"><code>q =  (x^2 - 2x - 3)
+apart(1/q)</code></pre></div>
+<p>我们看到结果应当产生两个对数项：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="290"><code>integrate(1/q, x)</code></pre></div>
+<section id="注记-1" class="callout-note">
+<h2 id="section-9">注记<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p><code>SymPy</code> 会求出 <span id="math-74" class="math inline">\log(x)</span> 作为 <span id="math-75" class="math inline">1/x</span> 的原函数，但更一般地，<span id="math-76" class="math inline">\log(\lvert x\rvert)</span> 也是一个原函数。</p>
+</section>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>求出的答案可能会变得相当复杂。<a href="https://arxiv.org/pdf/1712.01752.pdf">Corless</a>、Moir、Maza 和 Xie 使用了下面这个例子，乍看之下它足够温和：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="306"><code>ex = (x^2 - 1) / (x^4 + 5x^2 + 7)</code></pre></div>
+<p>但这个积分最适合交给计算机代数系统来处理：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="313"><code>integrate(ex, x)</code></pre></div>
+<h2 id="section-10">习题<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p><span id="math-77" class="math inline">1/(x(x-1))</span> 的部分分式分解必定形如 <span id="math-78" class="math inline">A/x + B/(x-1)</span>。</p>
+<p><span id="math-79" class="math inline">A</span> 是什么？（用 <code>SymPy</code>，或者直接把和通分并解出 <span id="math-80" class="math inline">A</span> 和 <span id="math-81" class="math inline">B</span>。）</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="329"><code>#| hold: true
+#| echo: false
+val = -1
+numericq(val)</code></pre></details></div>
+<p><span id="math-82" class="math inline">B</span> 是什么？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="339"><code>#| hold: true
+#| echo: false
+val = 1
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>下面给出了一个有理式的部分分式分解：</p>
+<p><span id="math-83" class="math display">
+\frac{3x+5}{(1-2x)^2} = \frac{A}{1-2x} + \frac{B}{(1-2x)^2}.
+</span></p>
+<p>求 <span id="math-84" class="math inline">A</span>（注意符号）：</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="359"><code>#| hold: true
+#| echo: false
+numericq(-3/2)</code></pre></details></div>
+<p>求 <span id="math-85" class="math inline">B</span>：</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="368"><code>#| hold: true
+#| echo: false
+numericq(13/2)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>下面给出了一个有理式的一般部分分式分解：</p>
+<p><span id="math-86" class="math display">
+\frac{1}{(x+1)(x-1)^2} = \frac{A}{x+1} + \frac{B}{x-1} + \frac{C}{(x-1)^2}.
+</span></p>
+<p>求 <span id="math-87" class="math inline">A</span>：</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="387"><code>#| hold: true
+#| echo: false
+numericq(1/4)</code></pre></details></div>
+<p>求 <span id="math-88" class="math inline">B</span>：</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="396"><code>#| hold: true
+#| echo: false
+numericq(-1/4)</code></pre></details></div>
+<p>求 <span id="math-89" class="math inline">C</span>：</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="405"><code>#| hold: true
+#| echo: false
+numericq(1/2)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>精确计算下式：</p>
+<p><span id="math-90" class="math display">
+\int_0^1 \frac{(x-2)(x-3)}{(x-4)^2\cdot(x-5)} dx
+</span></p>
+<p><span id="math-91" class="math inline">-6\log(5) - 5\log(3) - 1/6 + 11\log(4)</span> 是答案吗？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="424"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>在部分分式分解的假设中，有一条是 <span id="math-92" class="math inline">p(x)</span> 和 <span id="math-93" class="math inline">q(x)</span> 没有公因子。假设事实并非如此，实际上我们有：</p>
+<p><span id="math-94" class="math display">
+\frac{p(x)}{q(x)} = \frac{(x-c)^m s(x)}{(x-c)^n t(x)}.
+</span></p>
+<p>这里 <span id="math-95" class="math inline">s</span> 和 <span id="math-96" class="math inline">t</span> 是多项式，使得 <span id="math-97" class="math inline">s(c)</span> 和 <span id="math-98" class="math inline">t(c)</span> 非零。</p>
+<p>如果 <span id="math-99" class="math inline">m &gt; n</span>，那么为什么我们可以约去 <span id="math-100" class="math inline">(x-c)^n</span> 而无需担心？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="446"><code>#| hold: true
+#| echo: false
+choices = [
+"`SymPy` 允许这样做。",
+L"值 $c$ 是一个可去奇点，因此积分将完全相同。",
+L"所得函数具有完全相同的定义域，并且对所有 $x$ 都等价。"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p>如果 <span id="math-101" class="math inline">m = n</span>，那么为什么我们可以约去 <span id="math-102" class="math inline">(x-c)^n</span> 而无需担心？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="461"><code>#| hold: true
+#| echo: false
+choices = [
+"`SymPy` 允许这样做。",
+L"值 $c$ 是一个可去奇点，因此积分将完全相同。",
+L"所得函数具有完全相同的定义域，并且对所有 $x$ 都等价。"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p>如果 <span id="math-103" class="math inline">m &lt; n</span>，那么为什么我们可以约去 <span id="math-104" class="math inline">(x-c)^m</span> 而无需担心？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="476"><code>#| hold: true
+#| echo: false
+choices = [
+"`SymPy` 允许这样做。",
+L"值 $c$ 是一个可去奇点，因此积分将完全相同。",
+L"所得函数具有完全相同的定义域，并且对所有 $x$ 都等价。"
+]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>如上所述，部分分式分解在实数域上将分母多项式分解为一次和二次因子。或者，也可以在复数域上进行因式分解，得到如下形式的项：</p>
+<p><span id="math-105" class="math display">
+\frac{a + ib}{x - (\alpha + i \beta)} + \frac{a - ib}{x - (\alpha - i \beta)}
+</span></p>
+<p>如何理解这些项在积分后给出实数结果，正是本问题的要点。</p>
+<p>把各项拆分到 <span id="math-106" class="math inline">a</span> 和 <span id="math-107" class="math inline">b</span> 上，我们有：</p>
+<p><span id="math-108" class="math display">
+\begin{align*}
+I &amp;= \frac{a}{x - (\alpha + i \beta)} + \frac{a}{x - (\alpha - i \beta)} \\
+II &amp;= i\frac{b}{x - (\alpha + i \beta)} - i\frac{b}{x - (\alpha - i \beta)}
+\end{align*}
+</span></p>
+<p>对 <span id="math-109" class="math inline">I</span> 积分会得到两个对数项，将它们合并给出：</p>
+<p><span id="math-110" class="math display">
+\int I dx = a\cdot \log((x-(\alpha+i\beta)) \cdot (x - (\alpha-i\beta)))
+</span></p>
+<p>这不涉及复数，因为：</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="522"><code>#| hold: true
+#| echo: false
+choices = ["这些复数互为共轭复数，所以对数项中的表达式将简化为 ``x - 2\\alpha x + \\alpha^2 + \\beta^2``",
+           "``\\beta`` 都是 ``0``，因为所涉及的多项式都是实系数的"]
+radioq(choices, 1)</code></pre></details></div>
+<p>项 <span id="math-111" class="math inline">II</span> 受益于这一计算（<a href="https://arxiv.org/pdf/1712.01752.pdf">Corless 等人</a> 将其归功于 Rioboo）</p>
+<p><span id="math-112" class="math display">
+\frac{d}{dx} i \log(\frac{X+iY}{X-iY}) = 2\frac{d}{dx}\arctan(\frac{X}{Y})
+</span></p>
+<p>将上述结论应用于 <span id="math-113" class="math inline">X=x - \alpha</span> 和 <span id="math-114" class="math inline">Y=-\beta</span>，可知 <span id="math-115" class="math inline">\int II dx</span> 将会是</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="540"><code>#| hold: true
+#| echo: false
+choices = ["``-2b\\arctan((x - \\alpha)/(\\beta))``",
+           "``2b\\sec^2(-(x-\\alpha)/(-\\beta))``"]
+radioq(choices, 1)</code></pre></details></div>

@@ -1,0 +1,456 @@
+<h2 id="section-1">洛必达法则<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy</code></pre></div>
+<hr>
+<p>再来考察形如 <span id="math-1" class="math inline">\lim_{x \rightarrow c}f(x)/g(x)</span> 的极限，代入后得到未定式 <span id="math-2" class="math inline">0/0</span>，代入点为 <span id="math-3" class="math inline">c</span>。典型的例子是欧拉考察过的极限：</p>
+<p><span id="math-4" class="math display">
+\lim_{x\rightarrow 0} \frac{\sin(x)}{x}.
+</span></p>
+<p>利用几何方法给出的界，已知这个极限为 <span id="math-5" class="math inline">1</span>。从线性化也能猜到极限为一，因为在 <span id="math-6" class="math inline">0</span> 附近有 <span id="math-7" class="math inline">\sin(x) \approx x</span>，更确切地说：</p>
+<p><span id="math-8" class="math display">
+\sin(x) = x - \sin(\xi)\frac{x^2}{2}, \quad 0 &lt; \xi &lt; x.
+</span></p>
+<p>由此得到：</p>
+<p><span id="math-9" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(x)}{x} = \lim_{x\rightarrow 0} \frac{x -\sin(\xi) \frac{x^2}{2}}{x} = \lim_{x\rightarrow 0} 1 - \sin(\xi) \cdot \frac{x}{2} = 1.
+</span></p>
+<p>这是因为已知 <span id="math-10" class="math inline">\sin(\xi) \frac{x}{2}</span> 的极限为 <span id="math-11" class="math inline">0</span>（当 <span id="math-12" class="math inline">|\xi| \leq |x|</span> 时）。</p>
+<p>顾及误差项似乎并未使问题变简单。但若在心里直接把 <span id="math-13" class="math inline">\sin(x)</span> 换成 <span id="math-14" class="math inline">x</span>（在 <span id="math-15" class="math inline">0</span> 附近两者几乎相同），就能看出所求极限应与 <span id="math-16" class="math inline">x/x</span> 相同，而后者显然为 <span id="math-17" class="math inline">1</span>。</p>
+<p>概括地说，若 <span id="math-18" class="math inline">f(x)</span> 与 <span id="math-19" class="math inline">g(x)</span> 的值都为 <span id="math-20" class="math inline">0</span>，取值点为 <span id="math-21" class="math inline">c</span>，那么求极限时<em>也许</em>只需求 <span id="math-22" class="math inline">(f(c) + f'(c) \cdot(x-c)) / (g(c) + g'(c) \cdot (x-c))</span>，结果就是 <span id="math-23" class="math inline">f'(c)/g'(c)</span>。</p>
+<p>若果真如此，岂不方便？只需分别对分子和分母在 <span id="math-24" class="math inline">c</span> 处求导，就能求出困难的极限，甚至不必用繁琐的商法则。</p>
+<p>事实上大致如此。这一结论可追溯到第一本微分学教科书的作者<a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule">洛必达（L'Hospital）</a>，不过最初发现它的很可能是伯努利兄弟中的一位。</p>
+<div id="definition-1" class="definition"><strong class="caption">洛必达法则</strong>
+<p>设 <span id="math-25" class="math inline">f</span> 和 <span id="math-26" class="math inline">g</span> 满足：</p>
+<ul>
+<li><p><span id="math-27" class="math inline">\lim_{x\rightarrow c+} f(c) =0</span> 且 <span id="math-28" class="math inline">\lim_{x\rightarrow c+} g(c) =0</span>；</p></li>
+<li><p><span id="math-29" class="math inline">f</span> 和 <span id="math-30" class="math inline">g</span> 在 <span id="math-31" class="math inline">(c,b)</span> 内可导；</p></li>
+<li><p><span id="math-32" class="math inline">g(x)</span> 存在且不为零，这对<em>每个</em> <span id="math-33" class="math inline">x</span>（属于 <span id="math-34" class="math inline">(c,b)</span>）都成立，</p></li>
+</ul>
+<p>则<strong>如果</strong>极限 <span id="math-35" class="math inline">\lim_{x\rightarrow c+}f'(x)/g'(x)=L</span> 存在，就有 <span id="math-36" class="math inline">\lim_{x \rightarrow c+}f(x)/g(x) = L</span>。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>也就是说，<em>如果</em> <span id="math-37" class="math inline">f(x)/g(x)</span> 的右极限呈 <span id="math-38" class="math inline">0/0</span> 型未定式，而 <span id="math-39" class="math inline">f'(x)/g'(x)</span> 的右极限已知（或许只需利用连续性），则 <span id="math-40" class="math inline">f(x)/g(x)</span> 的右极限存在，且等于 <span id="math-41" class="math inline">f'(x)/g'(x)</span> 的右极限。</p>
+<p>这一法则同样适用于<em>左极限</em>以及<em>双侧极限</em>，这里的极限点为 <span id="math-42" class="math inline">c</span>。后面还会看到其他推广。</p>
+<p>要对欧拉的例子 <span id="math-43" class="math inline">\sin(x)/x</span> 应用此法则，只需注意：</p>
+<p><span id="math-44" class="math display">
+L = 1 = \lim_{x \rightarrow 0}\frac{\cos(x)}{1},
+</span></p>
+<p>因而也有 <span id="math-45" class="math inline">\lim_{x \rightarrow 0} \sin(x)/x = 1</span>。</p>
+<p>这是因为 <span id="math-46" class="math inline">\cos(x)</span> 在 <span id="math-47" class="math inline">0</span> 处连续，所以极限就是 <span id="math-48" class="math inline">\cos(0)/1</span>。（更重要的是，<span id="math-49" class="math inline">\sin(x)</span> 在 <span id="math-50" class="math inline">0</span> 处的切线展开式为 <span id="math-51" class="math inline">\sin(0) + \cos(0)x</span>，其中的 <span id="math-52" class="math inline">\cos(0)</span> 正是得到这一答案的原因。不过无须直接考虑 <span id="math-53" class="math inline">\cos(0)</span>，只需考虑切线展开式 <span id="math-54" class="math inline">\sin(x) \approx x</span>，因为 <span id="math-55" class="math inline">\cos(0)</span> 正是其中的系数。）</p>
+<section id="注" class="callout-note">
+<h2 id="section-2">注<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>据 <a href="http://www.cybertester.com/data/gruntz.pdf">Gruntz</a> 转引 Speiss 的资料，洛必达是法国侯爵，曾于 <span id="math-56" class="math inline">1692</span> 年跟随约翰·伯努利学习莱布尼茨的微积分。两人订立契约，约定伯努利将数学发现交给洛必达，换取定期报酬。这一结果发现于 <span id="math-57" class="math inline">1694</span> 年，发表于洛必达 <span id="math-58" class="math inline">1696</span> 年出版的著作中。</p>
+</section>
+<h5 id="section-3">例<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h5>
+<ul>
+<li>考虑在 <span id="math-59" class="math inline">0</span> 处的极限 <span id="math-60" class="math inline">(a^x - 1)/x</span>。由于 <span id="math-61" class="math inline">f(x) =a^x-1</span> 满足 <span id="math-62" class="math inline">f(0) = 0</span>，该极限呈 <span id="math-63" class="math inline">0/0</span> 型未定式。<span id="math-64" class="math inline">f(x)</span> 的导数为 <span id="math-65" class="math inline">f'(x) = a^x \log(a)</span>，且有 <span id="math-66" class="math inline">f'(0) = \log(a)</span>。分母的导数也等于 <span id="math-67" class="math inline">1</span>（在 <span id="math-68" class="math inline">0</span> 处），因此有：</li>
+</ul>
+<p><span id="math-69" class="math display">
+\log(a) = \frac{\log(a)}{1} = \frac{f'(0)}{g'(0)} = \lim_{x \rightarrow 0}\frac{f'(x)}{g'(x)} = \lim_{x \rightarrow 0}\frac{f(x)}{g(x)}
+= \lim_{x \rightarrow 0}\frac{a^x - 1}{x}.
+</span></p>
+<section id="注-1" class="callout-note">
+<h2 id="section-4">注<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>为什么要“反过来”写？因为定理的结论（极限为 <span id="math-70" class="math inline">L</span>）只有在涉及导数的相应极限存在时才能由定理推出。下文不再这样写，这里只是为了强调应用定理时必须确认导数之比的极限存在。</p>
+</section>
+<ul>
+<li>考虑极限：</li>
+</ul>
+<p><span id="math-71" class="math display">
+\lim_{x \rightarrow 0} \frac{e^x - e^{-x}}{x}.
+</span></p>
+<p>它也呈 <span id="math-72" class="math inline">0/0</span> 型未定式。分子的导数为 <span id="math-73" class="math inline">e^x + e^{-x}</span>，其值为 <span id="math-74" class="math inline">2</span>（当 <span id="math-75" class="math inline">x=0</span> 时），故 <span id="math-76" class="math inline">f'(0)/g'(0)</span> 的比值为 <span id="math-77" class="math inline">2</span>。由连续性，导数之比的极限为 <span id="math-78" class="math inline">2</span>。再由洛必达法则，原极限为 <span id="math-79" class="math inline">2</span>。</p>
+<ul>
+<li>有时须两次应用洛必达法则。考虑极限：</li>
+</ul>
+<p><span id="math-80" class="math display">
+\lim_{x \rightarrow 0} \frac{1-\cos(x)}{x^2}
+</span></p>
+<p>由洛必达法则，<em>若</em>下列极限存在，则两极限相等：</p>
+<p><span id="math-81" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(x)}{2x}.
+</span></p>
+<p>即使没猜到答案，也能看出新问题<em>仍</em>呈 <span id="math-82" class="math inline">0/0</span> 型未定式。重复上述步骤，若下列极限存在，则新极限也存在且与之相等：</p>
+<p><span id="math-83" class="math display">
+\lim_{x \rightarrow 0} \frac{\cos(x)}{2} = 1/2.
+</span></p>
+<p>由于这个相关极限满足 <span id="math-84" class="math inline">L = 1/2</span>，由洛必达法则可知原极限也取此值。</p>
+<ul>
+<li>凭直觉求极限有时会遇到困难。例如求 <span id="math-85" class="math inline">(\sin(x)-x)/x^2</span> 的极限，其中 <span id="math-86" class="math inline">x</span> 趋于 <span id="math-87" class="math inline">0</span>。用 <span id="math-88" class="math inline">\sin(x) \approx x</span> 代替后，得到的似乎是 <span id="math-89" class="math inline">0/x^2</span>，仍为未定式。（这是因为差是比 <span id="math-90" class="math inline">x</span> 更高阶的无穷小。）由洛必达法则，若下列极限存在，则原极限也存在且与之相等：</li>
+</ul>
+<p><span id="math-91" class="math display">
+\lim_{x \rightarrow 0} \frac{\cos(x) - 1}{2x}.
+</span></p>
+<p>这个极限呈 <span id="math-92" class="math inline">0/0</span> 型未定式，故再试用洛必达法则，考察</p>
+<p><span id="math-93" class="math display">
+\lim_{x \rightarrow 0} \frac{-\sin(x)}{2} = 0
+</span></p>
+<p>由于这个极限存在，逐步回推可知原极限也等于 <span id="math-94" class="math inline">0</span>。</p>
+<ul>
+<li>本例取自维基百科，它“证明”了二阶导数的一个离散近似公式。</li>
+</ul>
+<p>证明：若 <span id="math-95" class="math inline">f''(x)</span> 在 <span id="math-96" class="math inline">c</span> 处存在，且在 <span id="math-97" class="math inline">c</span> 处连续，则</p>
+<p><span id="math-98" class="math display">
+f''(c) = \lim_{h \rightarrow 0} \frac{f(c + h) - 2f(c) + f(c-h)}{h^2}.
+</span></p>
+<p>对右端应用两次洛必达法则即可。第一次应用表明，若下列极限存在，右端极限便等于它：</p>
+<p><span id="math-99" class="math display">
+\lim_{h \rightarrow 0} \frac{f'(c+h) - 0 - f'(c-h)}{2h}.
+</span></p>
+<p>注意，这里对 <span id="math-100" class="math inline">h</span> 而非 <span id="math-101" class="math inline">c</span> 求导，因此链式法则会引入负号。由于仍呈 <span id="math-102" class="math inline">0/0</span> 型未定式，若下列极限存在，刚才的极限就等于它：</p>
+<p><span id="math-103" class="math display">
+\begin{align*}
+\lim_{h \rightarrow 0} \frac{f''(c+h) - 0 - (-f''(c-h))}{2}
+&amp;= \lim_{c \rightarrow 0}\frac{f''(c+h) + f''(c-h)}{2}\\
+&amp;= f''(c).
+\end{align*}
+</span></p>
+<p>最后一个等式成立，是因为已假设 <span id="math-104" class="math inline">f''(x)</span> 在 <span id="math-105" class="math inline">c</span> 处存在且连续，即 <span id="math-106" class="math inline">f''(c \pm h) \rightarrow f''(c)</span>。</p>
+<p>上式用于数值近似计算二阶导数。（中间的表达式是用中心有限差分近似导数的基础。）</p>
+<ul>
+<li>洛必达本人曾研究下列极限，其中 <span id="math-107" class="math inline">a &gt; 0</span>（见 <a href="http://mathoverflow.net/questions/51685/how-did-bernoulli-prove-lh%C3%B4pitals-rule">MathOverflow</a>）：</li>
+</ul>
+<p><span id="math-108" class="math display">
+\lim_{x \rightarrow a} \frac{\sqrt{2a^3\cdot x-x^4} - a\cdot(a^2\cdot x)^{1/3}}{ a - (a\cdot x^3)^{1/4}}.
+</span></p>
+<p>这些导数可以手算，但为避免小差错，下面用 <code>SymPy</code> 计算。分数次幂的指数务必用有理数表示，以免浮点舍入造成精度损失：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="207"><code>@syms a::positive x::positive
+f(x) = sqrt(2a^3*x - x^4) - a * (a^2*x)^(1//3)
+g(x) = a - (a*x^3)^(1//4)</code></pre><pre class="output"><samp>g (generic function with 1 method)</samp></pre></div>
+<p>可见在 <span id="math-109" class="math inline">x=a</span> 处得到 <span id="math-110" class="math inline">0/0</span> 型未定式：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="216"><code>f(a), g(a)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>导数的情形如何？</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="223"><code>fp, gp = diff(f(x),x), diff(g(x),x)
+fp(x=&gt;a), gp(x=&gt;a)</code></pre><pre class="output"><samp>(-4*a/3, -3/4)</samp></pre></div>
+<p>两导数之比不再是未定式，所以所求极限就是这个比值：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="231"><code>fp(x=&gt;a) / gp(x=&gt;a)</code></pre></div>
+<p>当然，也可直接使用 <code>limit</code>，它会应用洛必达法则：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="238"><code>limit(f(x)/g(x), x =&gt; a)</code></pre></div>
+<h2 id="section-5">洛必达法则的基本思想<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>洛必达法则的一种证明利用了柯西将中值定理<a href="http://en.wikipedia.org/wiki/Mean_value_theorem#Cauchy.27s_mean_value_theorem">推广</a>到两个函数的结果。设 <span id="math-111" class="math inline">f(x)</span> 和 <span id="math-112" class="math inline">g(x)</span> 在 <span id="math-113" class="math inline">[c,b]</span> 上连续，在 <span id="math-114" class="math inline">(c,b)</span> 内可导。在 <span id="math-115" class="math inline">(c,x)</span> 上，<span id="math-116" class="math inline">c &lt; x &lt; b</span>，存在 <span id="math-117" class="math inline">\xi</span> 使 <span id="math-118" class="math inline">f'(\xi) \cdot (g(x) - g(c)) = g'(\xi) \cdot (f(x) - f(c))</span>。在这里，<span id="math-119" class="math inline">f(c)</span> 和 <span id="math-120" class="math inline">g(c)</span> 都为零，故只要 <span id="math-121" class="math inline">g(x)</span> 不为零，就有 <span id="math-122" class="math inline">f(x)/g(x) = f'(\xi)/g'(\xi)</span>，其中存在某个 <span id="math-123" class="math inline">\xi</span> 满足 <span id="math-124" class="math inline">c &lt; \xi &lt;  x</span>。当 <span id="math-125" class="math inline">x \rightarrow c+</span> 时右端极限存在，这是因为已假设导数之比的极限存在。（将 <span id="math-126" class="math inline">\xi</span> 视为一个趋于 <span id="math-127" class="math inline">c</span> 的函数，利用复合函数的极限即可消去这一部分。）于是得到比值 <span id="math-128" class="math inline">f/g</span> 的右极限。</p>
+<div id="fig-lhospitals-picture-graph-animation"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="251"><code>#| echo: false
+#| cache: true
+using Roots
+gr()
+let
+## {{{lhopitals_picture}}}
+
+function lhopitals_picture_graph(n)
+
+    g = (x) -&gt; sqrt(1 + x) - 1 - x^2
+    f = (x) -&gt; x^2
+    ts = range(-1/2, stop=1/2, length=50)
+
+
+    a, b = 0, 1/2^n * 1/2
+    m = (f(b)-f(a)) /  (g(b)-g(a))
+
+    ## get bounds
+    tl = (x) -&gt; f(0) + m * (x - g(0))
+
+    lx = max(find_zero(x -&gt; tl(x) - (-0.05), (-1000, 1000)), -0.6)
+    rx = min(find_zero(x -&gt; tl(x) - (0.25),  (-1000, 1000)), 0.2)
+    xs = [lx, rx]
+    ys = map(tl, xs)
+
+    plt = plot(g, f, -1/2, 1/2, legend=false, size=fig_size, xlim=(-.6, .5), ylim=(-.1, .3))
+    plot!(plt, xs, ys, color=:orange)
+    scatter!(plt, [g(a),g(b)], [f(a),f(b)], markersize=5, color=:orange)
+    plt
+end
+
+caption = raw"""
+
+"""
+
+n = 6
+anim = @animate for i=1:n
+    lhopitals_picture_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 1" src="/matsh/cwj/934d0a5e7d511c854824edb5ceb56e3b5fb91aa31d6a6af7df9b931be00696d6.gif"></div>
+<p>下列极限的几何解释： <span id="math-129" class="math inline">L=\lim_{x \rightarrow 0} x^2 / (\sqrt{1 + x} - 1 - x^2)</span>. 在 <span id="math-130" class="math inline">0</span> 处，这个极限呈 <span id="math-131" class="math inline">0/0</span> 型未定式。固定 <span id="math-132" class="math inline">x</span> 时，相应的值可看作一条割线的斜率， 该割线所在的参数曲线由两个函数按如下方式绘出： <span id="math-133" class="math inline">(g, f)</span>。图中割线的极限位置即切线，其斜率为 <span id="math-134" class="math inline">0</span>， 对应于极限 <span id="math-135" class="math inline">L</span>。一般而言，洛必达法则 无非是关于切线斜率的一个命题。</p>
+<a class="permalink" href="#fig-lhospitals-picture-graph-animation" aria-label="链接到 fig-lhospitals-picture-graph-animation">§</a></div>
+<h2 id="section-6">直接推广到 <span id="math-136" class="math inline">\infty/\infty</span> 和 <span id="math-137" class="math inline">c=\infty</span> 的情形<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>洛必达法则可推广到其他未定式。特别地，对 <span id="math-138" class="math inline">\infty/\infty</span> 型和 <span id="math-139" class="math inline">0/0</span> 型未定式，只要作更细致的<a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule#General_proof">证明</a>，便可同时得到结论。</p>
+<p>极限中的 <span id="math-140" class="math inline">c</span> 也可以是无穷大。考虑 <span id="math-141" class="math inline">c=\infty</span> 的情形：</p>
+<p><span id="math-142" class="math display">
+\begin{align*}
+\lim_{x \rightarrow \infty} \frac{f(x)}{g(x)} &amp;=
+\lim_{x \rightarrow 0} \frac{f(1/x)}{g(1/x)}
+\end{align*}
+</span></p>
+<p>当 <span id="math-143" class="math inline">x \rightarrow 0</span> 时可用洛必达法则，求导得：</p>
+<p><span id="math-144" class="math display">
+\begin{align*}
+\lim_{x \rightarrow 0} \frac{[f(1/x)]'}{[g(1/x)]'}
+&amp;= \lim_{x \rightarrow 0} \frac{f'(1/x)\cdot(-1/x^2)}{g'(1/x)\cdot(-1/x^2)}\\
+&amp;= \lim_{x \rightarrow 0} \frac{f'(1/x)}{g'(1/x)}\\
+&amp;= \lim_{x \rightarrow \infty} \frac{f'(x)}{g'(x)},
+\end{align*}
+</span></p>
+<p><em>假设</em>后一个极限存在，洛必达法则保证下列等式成立：</p>
+<p><span id="math-145" class="math display">
+\lim_{x \rightarrow \infty} \frac{f(x)}{g(x)} =
+\lim_{x \rightarrow \infty} \frac{f'(x)}{g'(x)},
+</span></p>
+<h5 id="section-7">例<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h5>
+<p>例如，考虑</p>
+<p><span id="math-146" class="math display">
+\lim_{x \rightarrow \infty} \frac{x}{e^x}.
+</span></p>
+<p>它呈 <span id="math-147" class="math inline">\infty/\infty</span> 型。由于洛必达法则适用于 <span id="math-148" class="math inline">\infty</span> 处的极限，若下列极限存在，原极限也存在且与之相等：</p>
+<p><span id="math-149" class="math display">
+\lim_{x \rightarrow \infty} \frac{1}{e^x}.
+</span></p>
+<p>这个极限当然是 <span id="math-150" class="math inline">0</span>，因为它呈 <span id="math-151" class="math inline">1/\infty</span> 型。由此不难进一步证明，对任意整数 <span id="math-152" class="math inline">n&gt;0</span>，都有：</p>
+<p><span id="math-153" class="math display">
+\lim_{x \rightarrow \infty} \frac{x^n}{e^x} = 0.
+</span></p>
+<p>这说明指数函数比多项式函数增长得快。</p>
+<p>类似地，幂函数比对数函数增长得快。下列呈 <span id="math-154" class="math inline">\infty/\infty</span> 型未定式的极限说明了这一点：</p>
+<p><span id="math-155" class="math display">
+\lim_{x \rightarrow \infty} \frac{\log(x)}{x} =
+\lim_{x \rightarrow \infty} \frac{1/x}{1} = 0,
+</span></p>
+<p>由于第二个极限存在，第一个等号由洛必达法则得到。</p>
+<h2 id="section-8">其他未定式<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p><span id="math-156" class="math inline">0 \cdot \infty</span>、<span id="math-157" class="math inline">0^0</span>、<span id="math-158" class="math inline">\infty^\infty</span>、<span id="math-159" class="math inline">\infty - \infty</span> 型未定式可以改写为 <span id="math-160" class="math inline">0/0</span> 或 <span id="math-161" class="math inline">\infty/\infty</span> 型，然后应用洛必达法则。</p>
+<h5 id="example-1">例：改写 <span id="math-162" class="math inline">0 \cdot \infty</span><a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>求 <span id="math-163" class="math inline">x \log(x)</span> 在 <span id="math-164" class="math inline">x \rightarrow 0+</span> 时的极限。它呈 <span id="math-165" class="math inline">0\cdot \infty</span> 型，改写后即为：</p>
+<p><span id="math-166" class="math display">
+\lim_{x \rightarrow 0+}\frac{\log(x)}{1/x}.
+</span></p>
+<p>洛必达法则显然既适用于单侧极限也适用于双侧极限（前面的证明提纲用的是单侧极限）。因此若下列极限存在，原极限就等于它：</p>
+<p><span id="math-167" class="math display">
+\lim_{x \rightarrow 0+}\frac{1/x}{-1/x^2} = \lim_{x \rightarrow 0+} -x = 0.
+</span></p>
+<h5 id="example-2">例：改写 <span id="math-168" class="math inline">0^0</span><a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>求 <span id="math-169" class="math inline">x^x</span> 在 <span id="math-170" class="math inline">x \rightarrow 0+</span> 时的极限。表达式呈 <span id="math-171" class="math inline">0^0</span> 型，是未定式（尽管浮点运算将其值定义为 <span id="math-172" class="math inline">1</span>）。取对数可将它改写为：</p>
+<p><span id="math-173" class="math display">
+x^x = \exp(\log(x^x)) = \exp(x \log(x)) = \exp(\log(x)/(1/x)).
+</span></p>
+<p>刚才已知 <span id="math-174" class="math inline">\lim_{x \rightarrow 0+}\log(x)/(1/x) = 0</span>。利用复合函数的极限法则及 <span id="math-175" class="math inline">e^x</span> 的连续性，得到 <span id="math-176" class="math inline">\lim_{x \rightarrow 0+} x^x = e^0 = 1</span>。</p>
+<h5 id="example-3">例：改写 <span id="math-177" class="math inline">\infty - \infty</span><a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>极限 <span id="math-178" class="math inline">\lim_{x \rightarrow c} f(x) - g(x)</span> 呈 <span id="math-179" class="math inline">\infty - \infty</span> 型未定式，可将其化为 <span id="math-180" class="math inline">0/0</span> 型，变换如下：</p>
+<p><span id="math-181" class="math display">
+\begin{align*}
+f(x) - g(x) &amp;= f(x)g(x) \cdot (\frac{1}{g(x)} - \frac{1}{f(x)}) \\
+&amp;= \frac{\frac{1}{g(x)} - \frac{1}{f(x)}}{\frac{1}{f(x)g(x)}}.
+\end{align*}
+</span></p>
+<p>将这一变换用于</p>
+<p><span id="math-182" class="math display">
+L = \lim_{x \rightarrow 1} \big(\frac{x}{x-1} - \frac{1}{\log(x)}\big)
+</span></p>
+<p>得到 <span id="math-183" class="math inline">L</span> 等于下列极限：</p>
+<p><span id="math-184" class="math display">
+\lim_{x \rightarrow 1} \frac{\log(x) - \frac{x-1}{x}}{\frac{x-1}{x} \log(x)}
+=
+\lim_{x \rightarrow 1} \frac{x\log(x)-(x-1)}{(x-1)\log(x)}
+</span></p>
+<p>在 <code>SymPy</code> 中有：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="457"><code>𝑓 = x * log(x) - (x-1)
+𝑔 = (x-1) * log(x)
+𝑓(1), 𝑔(1)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>洛必达法则适用于 <span id="math-185" class="math inline">0/0</span> 型，故试算如下：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="466"><code>𝑓′ = diff(𝑓, x)
+𝑔′ = diff(𝑔, x)
+𝑓′(1), 𝑔′(1)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>又得到 <span id="math-186" class="math inline">0/0</span> 型未定式，因此再试用二阶导数：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="475"><code>𝑓′′ = diff(𝑓, x, x)
+𝑔′′ = diff(𝑔, x, x)
+𝑓′′(1), 𝑔′′(1)</code></pre><pre class="output"><samp>(1, 2)</samp></pre></div>
+<p>由此可见极限为 <span id="math-187" class="math inline">1/2</span>，也可直接求得：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="484"><code>limit(𝑓/𝑔, x=&gt;1)</code></pre></div>
+<h2 id="section-9">假设条件不可忽略<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<h5 id="example-4">例：必须确认极限存在<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>比较增长最快的项，<em>很容易</em>求出下列极限：</p>
+<p><span id="math-188" class="math display">
+1 = \lim_{x \rightarrow \infty} \frac{x - \sin(x)}{x}
+</span></p>
+<p>然而，导数之比的极限<em>并不</em>存在：</p>
+<p><span id="math-189" class="math display">
+\lim_{x \rightarrow \infty} \frac{1 - \cos(x)}{1},
+</span></p>
+<p>这是因为函数不断振荡。这说明导数之比的极限不存在时，不能应用洛必达法则。</p>
+<h5 id="example-5">例：假设条件的重要性<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>本例取自 Gruntz 的学位论文，用以说明计算机系统化简表达式时可能出现的问题。</p>
+<p>考虑：</p>
+<p><span id="math-190" class="math display">
+\lim_{x \rightarrow \infty} \frac{1/2\sin(2x) +x}{\exp(\sin(x))\cdot(\cos(x)\sin(x)+x)}.
+</span></p>
+<p>若应用洛必达法则并化简，得到：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="527"><code>u(x) = 1//2*sin(2x) + x
+v(x) = exp(sin(x))*(cos(x)*sin(x) + x)
+up, vp = diff(u(x),x), diff(v(x),x)
+limit(simplify(up/vp), x =&gt; oo)</code></pre></div>
+<p>然而这个答案不正确，原因颇为微妙。化简时约去了分子和分母的公因子 <span id="math-191" class="math inline">\cos(x)</span>。约分前，<code>vp</code> 有无穷多个零点（当 <span id="math-192" class="math inline">x</span> 趋于 <span id="math-193" class="math inline">\infty</span> 时），故不能应用洛必达法则（原文认为极限不存在，因为每隔 <span id="math-194" class="math inline">2\pi</span> 比值就无定义，所以函数不可能最终始终接近某个 <span id="math-195" class="math inline">L</span>）。</p>
+<p>这个比值因振荡而没有极限，<code>SymPy</code> 也证实了这一点：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="540"><code>limit(u(x)/v(x), x =&gt; oo)</code></pre></div>
+<h2 id="section-10">习题<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>函数 <span id="math-196" class="math inline">f(x) = \sin(5x)/x</span> 在 <span id="math-197" class="math inline">x=0</span> 处呈哪一型<em>未定式</em>？</p>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="553"><code>#| echo: false
+lh_choices = [
+"``0/0``",
+"``\\infty/\\infty``",
+"``0^0``",
+"``\\infty - \\infty``",
+"``0 \\cdot \\infty``"
+]
+nothing</code></pre></details></div>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="565"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>函数 <span id="math-198" class="math inline">f(x) = \sin(x)^{\sin(x)}</span> 在 <span id="math-199" class="math inline">x=0</span> 处呈哪一型<em>未定式</em>？</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="578"><code>#| hold: true
+#| echo: false
+answ =3
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>函数 <span id="math-200" class="math inline">f(x) = (x-2)/(x^2 - 4)</span> 在 <span id="math-201" class="math inline">x=2</span> 处呈哪一型<em>未定式</em>？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="591"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>函数 <span id="math-202" class="math inline">f(x) = (g(x+h) - g(x-h)) / (2h)</span>（<span id="math-203" class="math inline">g</span> 连续）在 <span id="math-204" class="math inline">h=0</span> 处呈哪一型<em>未定式</em>？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="604"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>函数 <span id="math-205" class="math inline">f(x) = x \log(x)</span> 在 <span id="math-206" class="math inline">x=0</span> 处呈哪一型<em>未定式</em>？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="617"><code>#| hold: true
+#| echo: false
+answ = 5
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>下列极限能否应用洛必达法则？</p>
+<p><span id="math-207" class="math display">
+\lim_{x \rightarrow \pi} \frac{\sin(\pi x)}{\pi x}.
+</span></p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="634"><code>#| hold: true
+#| echo: false
+choices = [
+"是的，它属于 ``0/0`` 型",
+"不是，它不是未定式"
+]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>用洛必达法则求极限</p>
+<p><span id="math-208" class="math display">
+L = \lim_{x \rightarrow 0} \frac{4x - \sin(x)}{x}.
+</span></p>
+<p><span id="math-209" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="658"><code>#| hold: true
+#| echo: false
+f(x) = (4x - sin(x))/x
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>用洛必达法则求极限</p>
+<p><span id="math-210" class="math display">
+L = \lim_{x \rightarrow 0} \frac{\sqrt{1+x} - 1}{x}.
+</span></p>
+<p><span id="math-211" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="679"><code>#| hold: true
+#| echo: false
+f(x) = (sqrt(1+x) - 1)/x
+L = limit(f(x), x =&gt; 0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>应用<em>一次</em>或多次洛必达法则求极限</p>
+<p><span id="math-212" class="math display">
+L = \lim_{x \rightarrow 0} \frac{x - \sin(x)}{x^3}.
+</span></p>
+<p><span id="math-213" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="700"><code>#| hold: true
+#| echo: false
+f(x) = (x - sin(x))/x^3
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>应用<em>一次</em>或多次洛必达法则求极限</p>
+<p><span id="math-214" class="math display">
+L = \lim_{x \rightarrow 0} \frac{1 - x^2/2 - \cos(x)}{x^3}.
+</span></p>
+<p><span id="math-215" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="721"><code>#| hold: true
+#| echo: false
+f(x) = (1 - x^2/2 - cos(x))/x^3
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>应用<em>一次</em>或多次洛必达法则求极限</p>
+<p><span id="math-216" class="math display">
+L = \lim_{x \rightarrow \infty} \frac{\log(\log(x))}{\log(x)}.
+</span></p>
+<p><span id="math-217" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="742"><code>#| hold: true
+#| echo: false
+f(x) = log(log(x))/log(x)
+L = limit(f(x), x=&gt; oo)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>先通分改写下式，再用洛必达法则求极限</p>
+<p><span id="math-218" class="math display">
+L = \lim_{x \rightarrow 0} \frac{1}{x} - \frac{1}{\sin(x)}.
+</span></p>
+<p><span id="math-219" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="763"><code>#| hold: true
+#| echo: false
+f(x) = 1/x - 1/sin(x)
+L = limit(f(x), x =&gt; 0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>用洛必达法则求极限</p>
+<p><span id="math-220" class="math display">
+L = \lim_{x \rightarrow \infty} \log(x)/x
+</span></p>
+<p><span id="math-221" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="784"><code>#| hold: true
+#| echo: false
+L = limit(log(x)/x, x=&gt;oo)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>用洛必达法则判断下列极限</p>
+<p><span id="math-222" class="math display">
+\lim_{x \rightarrow 0+} x^{\log(x)}
+</span></p>
+<p>是否存在。</p>
+<p>考虑 <span id="math-223" class="math inline">x^{\log(x)} = e^{\log(x)\log(x)}</span>。</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="807"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>用洛必达法则求下式的极限：</p>
+<p><span id="math-224" class="math display">
+\lim_{x \rightarrow 1} (2-x)^{\tan(\pi/2 \cdot x)}.
+</span></p>
+<p>（提示：将其写成 <span id="math-225" class="math inline">\exp^{\tan(\pi/2 \cdot x) \cdot \log(2-x)}</span> 的形式，再求所得指数的极限。）</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="826"><code>#| hold: true
+#| echo: false
+choices = [
+"``e^{2/\\pi}``",
+"``{2\\pi}``",
+"``1``",
+"``0``",
+"它不存在"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

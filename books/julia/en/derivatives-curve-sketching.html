@@ -1,0 +1,452 @@
+<h2 id="section-1">Curve sketching<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses the following add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy
+using Roots
+import Polynomials: variable, Polynomial, RationalFunction # avoid name clash</code></pre></div>
+<hr>
+<p>Drawing a sketch of a function can be enhanced by identifying as many of the following as possible before filling in a curve representing the function:</p>
+<ul>
+<li><p>asymptotic behaviour (as <span id="math-1" class="math inline">x \rightarrow \pm \infty</span>),</p></li>
+<li><p>periodic behaviour,</p></li>
+<li><p>vertical asymptotes,</p></li>
+<li><p>the <span id="math-2" class="math inline">y</span> intercept,</p></li>
+<li><p>any <span id="math-3" class="math inline">x</span> intercept(s),</p></li>
+<li><p>local peaks and valleys (relative extrema).</p></li>
+<li><p>concavity</p></li>
+</ul>
+<p><a href="#fig-animation-sketch-sin-plot">Figure 1</a> and <a href="#fig-animation-sketch-rational-function-plot">Figure 2</a> illustrate this approach for two different types of functions.</p>
+<div id="fig-animation-sketch-sin-plot"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="42"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ sketch_sin_plot }}}
+gr()
+
+function sketch_sin_plot_graph(i)
+    f(x) = 10*sin(pi/2*x)  # [0,4]
+    deltax = 1/10
+    deltay = 5/10
+
+    zs = find_zeros(f, 0-deltax, 4+deltax)
+    cps = find_zeros(D(f), 0-deltax, 4+deltax)
+    xs = range(0, stop=4*(i-2)/6, length=50)
+    if i == 1
+        ## plot zeros
+        title="Plot the zeros"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+    elseif i == 2
+        ## plot extrema
+        title="Plot the local extrema"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+        scatter!(p, cps, f.(cps))
+    else
+        ##  sketch graph
+        title="sketch the graph"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+        scatter!(p, cps, f.(cps))
+        plot!(p, xs, f.(xs))
+    end
+    p
+end
+
+
+caption = ""
+n = 8
+anim = @animate for i=1:n
+    sketch_sin_plot_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details></div>
+<p>After identifying asymptotic behaviors, a curve sketch involves identifying the <span id="math-4" class="math inline">y</span> intercept, if applicable; the <span id="math-5" class="math inline">x</span> intercepts, if possible; the local extrema; and changes in concavity. From there a sketch fills in between the points. In this example, the periodic function <span id="math-6" class="math inline">f(x) = 10\cdot\sin(\pi/2\cdot x)</span> is sketched over <span id="math-7" class="math inline">[0,4]</span>.</p>
+<a class="permalink" href="#fig-animation-sketch-sin-plot" aria-label="Link to fig-animation-sketch-sin-plot">§</a></div>
+<div id="fig-animation-sketch-rational-function-plot"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="95"><code>#| echo: false
+#| cache: true
+### {{{ sketch_sin_plot }}}
+let
+    gr()
+
+    function sketch_rational_plot_graph(i)
+        f(x) = 1/2 + (x-1)^2/((x-2)^2 * (x+1))
+
+        plt = plot(; xlim=(-4, 5), ylim=(-5, 5), xticks = -4:5, legend=false, framestyle=:origin)
+
+        title="Sketch a rational function"
+        # (1) asymptotic behaviour (as $x \rightarrow \pm \infty$),
+        i == 1 &amp;&amp; (title = L"A horizontal asymptote $y=1/2$")
+        if i &gt;= 1
+            hline!(plt, [1/2]; line=(:dash, :gray50))
+        end
+
+        # (2)  periodic behaviour,
+        i == 2 &amp;&amp; (title="No periodic behaviours")
+        if i &gt;= 2
+
+        end
+
+        # (3)  vertical asymptotes,
+        i == 3 &amp;&amp; (title = L"Vertical asyptotes at $x=-1$ and $x=2$")
+        if i &gt;= 3
+            vline!(plt, [-1, 2]; line=(:dash, :gray50))
+        end
+
+        # (4)  the $y$ intercept,
+        i == 4 &amp;&amp; (title = L"f(0) = 3/4")
+        if i &gt;= 4
+            scatter!(plt, [(0, f(0))]; marker=(5, :green))
+        end
+
+        # (5) any $x$ intercept(s)
+        i == 5 &amp;&amp; (title = L"Zero at $x=-2.1527576\cdots$")
+        if i &gt;= 5
+            z = -2.1527576
+            scatter!(plt, [(z, 0)]; marker=(5, :red))
+        end
+
+        # (6) local peaks and valleys (relative extrema).
+        i == 6 &amp;&amp; (title = L"Relative minimum at $(1, f(1))$")
+        if i &gt;= 6
+            scatter!(plt, [(1,f(1))]; marker = (5, :blue))
+        end
+
+        # (7) concavity
+        i == 7 &amp;&amp; (title = L"Concave up on $(-1, 2)$, $(2, 3)$"        )
+        if i == 7
+            xs = range(-0.4, 0.4, 100)
+            ys = 1 .+ sec.(xs.* pi)
+            plot!(xs .- 2.5, -1 .* ys; line=(3, 0.25, :blue), arrow=true, side=:right)
+            plot!(xs .+ 1.0, 1 .* ys;  line=(3, 0.25, :blue), arrow=true, side=:right)
+            plot!(xs .+ 3.5, 1 .* ys;  line=(3, 0.25, :blue), arrow=true, side=:right)
+
+        end
+
+        # connect the dots
+        if i &gt;= 8
+            title="Sketch"
+            plot!(plt, rangeclamp(f, 5); line = (1, :black))
+        end
+        title!(plt, title)
+        plt
+
+    end
+
+    caption = ""
+    n = 10
+    anim = @animate for i=1:n
+        sketch_rational_plot_graph(i)
+    end
+
+    imgfile = tempname() * ".gif"
+    gif(anim, imgfile, fps = 1)
+    plotly()
+
+    ImageFile(imgfile, caption)
+end</code></pre></details></div>
+<p>After identifying asymptotic behaviors, a curve sketch involves identifying the <span id="math-8" class="math inline">y</span> intercept, if applicable; the <span id="math-9" class="math inline">x</span> intercepts, if possible; the local extrema; and changes in concavity. From there a sketch fills in between the points. In this example, the rational function <span id="math-10" class="math inline">f(x) = 1/2 + (x-1)^2/((x-2)^2 \cdot (x+1))</span> is sketched.</p>
+<a class="permalink" href="#fig-animation-sketch-rational-function-plot" aria-label="Link to fig-animation-sketch-rational-function-plot">§</a></div>
+<p>Though this approach is most useful for hand-sketches, the underlying concepts are important for properly framing graphs made with the computer.</p>
+<p>We can easily make a graph of a function over a specified interval. What is not always so easy is to pick an interval that shows off the features of interest. In the section on <a href="../precalc-rational-functions/">rational</a> functions there was a discussion about how to draw graphs for rational functions so that horizontal and vertical asymptotes can be seen. These are properties of the "large." In this section, we build on this, but concentrate now on more local properties of a function.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Produce a graph of the function <span id="math-11" class="math inline">f(x) = x^4 -13x^3 + 56x^2-92x + 48</span>.</p>
+<p>We identify this as a fourth-degree polynomial with positive leading coefficient. Hence it will eventually look <span id="math-12" class="math inline">U</span>-shaped. If we graph over a too-wide interval, that is all we will see. Rather, we do some work to produce a graph that shows the zeros, peaks, and valleys of <span id="math-13" class="math inline">f(x)</span>. To do so, we need to know the extent of the zeros. We can try some theory, but instead we just guess and if that fails, will work harder:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="199"><code>f(x) = x^4 - 13x^3 + 56x^2 -92x + 48
+rts = find_zeros(f, -10, 10)</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ 0.9999999999999999
+ 2.000000000000005
+ 4.000000000000004
+ 6.000000000000003</samp></pre></div>
+<p>As we found <span id="math-14" class="math inline">4</span> roots, we know by the fundamental theorem of algebra we have them all. This means, our graph need not focus on values much larger than <span id="math-15" class="math inline">6</span> or much smaller than <span id="math-16" class="math inline">1</span>.</p>
+<p>To know where the peaks and valleys are, we look for the critical points:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="210"><code>cps = find_zeros(f', 1, 6)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.4257862014364733
+ 3.0704645527012464
+ 5.253749245862282</samp></pre></div>
+<p>Because we have the <span id="math-17" class="math inline">4</span> distinct zeros, we must have the peaks and valleys appear in an interleaving manner, so a search over <span id="math-18" class="math inline">[1,6]</span> finds all three critical points and without checking, they must correspond to relative extrema.</p>
+<p>Next we identify the <em>inflection points</em> which are among the zeros of the second derivative (when defined):</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="220"><code>ips = find_zeros(f'', 1, 6)</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 2.1413221086958276
+ 4.358677891304171</samp></pre></div>
+<p>If there is no sign change for either <span id="math-19" class="math inline">f'</span> or <span id="math-20" class="math inline">f''</span> over <span id="math-21" class="math inline">[a,b]</span> then the sketch of <span id="math-22" class="math inline">f</span> on this interval must be one of:</p>
+<ul>
+<li>increasing and concave up (if <span id="math-23" class="math inline">f' &gt; 0</span> and <span id="math-24" class="math inline">f'' &gt; 0</span>)</li>
+<li>increasing and concave down (if <span id="math-25" class="math inline">f' &gt; 0</span> and <span id="math-26" class="math inline">f'' &lt; 0</span>)</li>
+<li>decreasing and concave up (if <span id="math-27" class="math inline">f' &lt; 0</span> and <span id="math-28" class="math inline">f'' &gt; 0</span>)</li>
+<li>decreasing and concave down (if <span id="math-29" class="math inline">f' &lt; 0</span> and <span id="math-30" class="math inline">f'' &lt; 0</span>)</li>
+</ul>
+<p>This aids in sketching the graph between the critical points and inflection points.</p>
+<p>We finally check that if we were to just use <span id="math-31" class="math inline">[0,7]</span> as a domain to plot over that the function doesn't get too large to mask the oscillations. This could happen if the <span id="math-32" class="math inline">y</span> values at the end points are too much larger than the <span id="math-33" class="math inline">y</span> values at the peaks and valleys, as only so many pixels can be used within a graph. For this we have:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="239"><code>f.([0, cps..., 7])</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  48.0
+  -2.8788980209096167
+   6.035382559783841
+ -12.949453288874281
+  90.0</samp></pre></div>
+<p>The values at <span id="math-34" class="math inline">0</span> and at <span id="math-35" class="math inline">7</span> are a bit large, as compared to the relative extrema, and since we know the graph is eventually <span id="math-36" class="math inline">U</span>-shaped, this offers no insight. So we narrow the range a bit for the graph of <a href="#fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48">Figure 3</a>.</p>
+<div id="fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="246"><code>plot(f, 0.5, 6.5)</code></pre></div>
+<p>Plot of <span id="math-37" class="math inline">f(x) = x^4 - 13x^3 + 56x^2 -92x + 48</span> over <span id="math-38" class="math inline">[0.5, 6.5]</span></p>
+<a class="permalink" href="#fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48" aria-label="Link to fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48">§</a></div>
+<hr>
+<p>This sort of analysis can be automated. The plot "recipe" for polynomials from the <code>Polynomials</code> package does similar considerations to choose a viewing window:</p>
+<div id="fig-plot-polynomial-f-of-x-not-f"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="259"><code>𝐱 = variable(Polynomial)
+plot(f(𝐱))   # f(𝐱) of Polynomial type</code></pre></div>
+<p>Plot of polynomial <code>f(x)</code> produced by a plot recipe</p>
+<a class="permalink" href="#fig-plot-polynomial-f-of-x-not-f" aria-label="Link to fig-plot-polynomial-f-of-x-not-f">§</a></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Graph the rational function</p>
+<p><span id="math-39" class="math display">
+f(x) = \frac{(x-1)\cdot(x-3)^2}{x \cdot (x-2)}.
+</span></p>
+<p>Not much to do here if you are satisfied with a graph that only gives insight into the asymptotes of this rational function (<a href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one">Figure 5</a>).</p>
+<div id="fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="280"><code>f(x) = ( (x-1)*(x-3)^2 ) / (x * (x-2) )
+plot(f, -50, 50)</code></pre></div>
+<p>Plot of rational function over $[-50, 50] shows some features, but not all that are commonly of interest</p>
+<a class="permalink" href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one" aria-label="Link to fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one">§</a></div>
+<p>We can see the slant asymptote and hints of vertical asymptotes, but, we'd like to see more of the basic features of the graph.</p>
+<p>Previously, we have discussed rational functions and their asymptotes. This function has numerator of degree <span id="math-40" class="math inline">3</span> and denominator of degree <span id="math-41" class="math inline">2</span>, so will have a slant asymptote. As well, the zeros of the denominator, <span id="math-42" class="math inline">0</span> and <span id="math-43" class="math inline">2</span>, will lead to vertical asymptotes.</p>
+<p>To identify how wide a viewing window should be, for the rational function the asymptotic behaviour is determined after the concavity is done changing and we are past all relative extrema, so we should take an interval that includes all potential inflection points and critical points:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="298"><code>cps = find_zeros(f', -10, 10)
+poss_ips = find_zeros(f'', (-10, 10))
+extrema(union(cps, poss_ips))</code></pre><pre class="output"><samp>(-2.1527576020103956, 3.0)</samp></pre></div>
+<p>So a range over <span id="math-44" class="math inline">[-5,5]</span> should display the key features including the slant asymptote.</p>
+<p>Previously we used the <code>rangeclamp</code> function defined in <code>CalculusWithJulia</code> to avoid the distortion that vertical asymptotes can have:</p>
+<div id="fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia source</summary><pre class="julia" data-line="310"><code>#| echo: false
+plot(rangeclamp(f), -5, 5; legend=false)</code></pre></details></div>
+<p>Plot of rational function over identified domain <span id="math-45" class="math inline">[-5, 5]</span> and passing through <code>rangeclamp</code> to avoid spurious lines</p>
+<a class="permalink" href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window" aria-label="Link to fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window">§</a></div>
+<p>With the graph in <a href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window">Figure 6</a>, we can now clearly see in the graph the two zeros at <span id="math-46" class="math inline">x=1</span> and <span id="math-47" class="math inline">x=3</span>, the vertical asymptotes at <span id="math-48" class="math inline">x=0</span> and <span id="math-49" class="math inline">x=2</span>, and the slant asymptote.</p>
+<hr>
+<p>Again, this sort of analysis can be systematized. The rational function type in the <code>Polynomials</code> package takes a stab at that, but isn't quite so good at capturing the slant asymptote:</p>
+<div id="fig-plot-of-rational-function-using-plot-recipe"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="327"><code>x = variable(RationalFunction)
+plot(f(x))  # f(x) of RationalFunction type</code></pre></div>
+<p>Plot of rational function using a plot recipe</p>
+<a class="permalink" href="#fig-plot-of-rational-function-using-plot-recipe" aria-label="Link to fig-plot-of-rational-function-using-plot-recipe">§</a></div>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>Consider the function <span id="math-50" class="math inline">V(t) = 170 \sin(2\pi\cdot 60 \cdot t)</span>, a model for the alternating current waveform for an outlet in the United States. Create a graph.</p>
+<p>Blindly trying to graph this (<a href="#fig-plot-of-170-sin-2-pi-60-t-oscillates">Figure 8</a>), we will see immediate issues.</p>
+<div id="fig-plot-of-170-sin-2-pi-60-t-oscillates"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="344"><code>V(t) = 170 * sin(2*pi*60*t)
+plot(V, -2pi, 2pi)</code></pre></div>
+<p>Plot of current function, <span id="math-51" class="math inline">V(t)</span> showing it is highly oscillatory</p>
+<a class="permalink" href="#fig-plot-of-170-sin-2-pi-60-t-oscillates" aria-label="Link to fig-plot-of-170-sin-2-pi-60-t-oscillates">§</a></div>
+<p>Ahh, this periodic function is <em>too</em> rapidly oscillating to be plotted without care. We recognize this as being of the form <span id="math-52" class="math inline">V(t) = a\cdot\sin(c\cdot t)</span>, so where the sine function has a period of <span id="math-53" class="math inline">2\pi</span>, this will have a period of <span id="math-54" class="math inline">2\pi/c</span>, or <span id="math-55" class="math inline">1/60</span>. So instead of using <span id="math-56" class="math inline">(-2\pi, 2\pi)</span> as the interval to plot over, we need something much smaller:</p>
+<div id="fig-plot-of-170-sin-2-pi-60-t-two-periods"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="355"><code>plot(V, -1/60, 1/60)</code></pre></div>
+<p>Plot of two periods of highly oscillatory function, <span id="math-57" class="math inline">V(t)</span></p>
+<a class="permalink" href="#fig-plot-of-170-sin-2-pi-60-t-two-periods" aria-label="Link to fig-plot-of-170-sin-2-pi-60-t-two-periods">§</a></div>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Plot the function <span id="math-58" class="math inline">f(x) = \ln(x/100)/x</span>.</p>
+<p>We guess that this function has a <em>vertical</em> asymptote at <span id="math-59" class="math inline">x=0+</span> and a horizontal asymptote as <span id="math-60" class="math inline">x \rightarrow \infty</span>, we verify through:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="371"><code>@syms x
+ex = log(x/100)/x
+limit(ex, x=&gt;0, dir="+"), limit(ex, x=&gt;oo)</code></pre><pre class="output"><samp>(-oo, 0)</samp></pre></div>
+<p>The <span id="math-61" class="math inline">\ln(x/100)</span> part of <span id="math-62" class="math inline">f</span> goes <span id="math-63" class="math inline">-\infty</span> as <span id="math-64" class="math inline">x \rightarrow 0+</span>; yet <span id="math-65" class="math inline">f(x)</span> is eventually positive as <span id="math-66" class="math inline">x \rightarrow \infty</span>. So a graph should</p>
+<ul>
+<li><p>not show too much of the vertical asymptote</p></li>
+<li><p>capture the point where <span id="math-67" class="math inline">f(x)</span> must cross <span id="math-68" class="math inline">0</span></p></li>
+<li><p>capture the point where <span id="math-69" class="math inline">f(x)</span> has a relative maximum</p></li>
+<li><p>show enough past this maximum to indicate to the reader the eventual horizontal asymptote.</p></li>
+</ul>
+<p>For that, we need to get the <span id="math-70" class="math inline">x</span> intercepts and the critical points. The <span id="math-71" class="math inline">x/100</span> means this graph has some scaling to it, so we first look between <span id="math-72" class="math inline">0</span> and <span id="math-73" class="math inline">200</span>:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="392"><code>find_zeros(ex, 0, 200)  # domain is (0, oo)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 100.0</samp></pre></div>
+<p>Trying the same for the critical points comes up empty. We know there is one, but it is past <span id="math-74" class="math inline">200</span>. Scanning wider, we see:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="399"><code>find_zeros(diff(ex,x), 0, 500)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 271.8281828459045</samp></pre></div>
+<p>So maybe graphing over <span id="math-75" class="math inline">[50, 300]</span> will be a good start. A graph is shown in <a href="#fig-plot-log-x-over-100-over-x-take-1">Figure 10</a>.</p>
+<div id="fig-plot-log-x-over-100-over-x-take-1"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-19"><details><summary>Julia source</summary><pre class="julia" data-line="406"><code>#| echo: false
+plot(ex, 50, 300)</code></pre></details></div>
+<p>Plot of <span id="math-76" class="math inline">f(x) = \ln(x/100)/x</span> over <span id="math-77" class="math inline">[50, 200]</span></p>
+<a class="permalink" href="#fig-plot-log-x-over-100-over-x-take-1" aria-label="Link to fig-plot-log-x-over-100-over-x-take-1">§</a></div>
+<p>But it isn't! The function takes its time getting back towards <span id="math-78" class="math inline">0</span>. We know that there must be a change of concavity as <span id="math-79" class="math inline">x \rightarrow \infty</span>, as there is a horizontal asymptote. We look for the anticipated inflection point to ensure our graph includes that:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="417"><code>find_zeros(diff(ex, x, x), 1, 5000)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 448.1689070338064</samp></pre></div>
+<p>So a better plot is found by going well beyond that inflection point. In <a href="#fig-plot-log-x-over-100-over-x-take-1">Figure 10</a> we plot over <span id="math-80" class="math inline">[75, 1500]</span>.</p>
+<div id="fig-plot-log-x-over-100-over-x-take-2"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-21"><details><summary>Julia source</summary><pre class="julia" data-line="424"><code>#| echo: false
+plot(ex, 75, 1500)</code></pre></details></div>
+<p>Plot of <span id="math-81" class="math inline">f(x) = \ln(x/100)/x</span> over <span id="math-82" class="math inline">[75, 1500]</span></p>
+<a class="permalink" href="#fig-plot-log-x-over-100-over-x-take-2" aria-label="Link to fig-plot-log-x-over-100-over-x-take-2">§</a></div>
+<h2 id="section-2">Questions<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Consider the graph of a rational function in <a href="#fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1">Figure 12</a>.</p>
+<div id="fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-22"><details><summary>Julia source</summary><pre class="julia" data-line="441"><code>#| hold: true
+#| echo: false
+f(x) = (x-2)* (x-2.5)*(x-3) / ((x-1)*(x+1))
+p = plot(f, -20, -1-.3, legend=false, xlim=(-15, 15), color=:blue)
+plot!(p, f, -1 + .2, 1 - .02, color=:blue)
+plot!(p, f, 1 + .05, 20, color=:blue)</code></pre></details></div>
+<p>Graph of rational function</p>
+<a class="permalink" href="#fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1" aria-label="Link to fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1">§</a></div>
+<p>What kind of <em>asymptotes</em> does it appear to have?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = [
+L"Just a horizontal asymptote, $y=0$",
+L"Just vertical asymptotes at $x=-1$ and $x=1$",
+L"Vertical asymptotes at $x=-1$ and $x=1$ and a horizontal asymptote $y=1$",
+L"Vertical asymptotes at $x=-1$ and $x=1$ and a slant asymptote"
+]
+answer = 4
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Consider the function <span id="math-83" class="math inline">p(x) = x + 2x^2 + 3x^3 + 4x^4 + 5x^5 +6x^6</span>. Which interval shows more than a <span id="math-84" class="math inline">U</span>-shaped graph that dominates for large <span id="math-85" class="math inline">x</span> due to the leading term being <span id="math-86" class="math inline">6x^6</span>?</p>
+<p>(Find an interval that contains the zeros, critical points, and inflection points.)</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="478"><code>#| hold: true
+#| echo: false
+choices = ["``(-5,5)``, the default bounds of a calculator",
+"``(-3.5, 3.5)``, the bounds given by Cauchy for the real roots of ``p``",
+"``(-1, 1)``, as many special polynomials have their roots in this interval",
+"``(-1.1, .25)``, as this contains all the roots, the critical points, and inflection points and just a bit more"
+]
+radioq(choices, 4, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Let <span id="math-87" class="math inline">f(x) = x^3/(9-x^2)</span>.</p>
+<p>What points are <em>not</em> in the domain of <span id="math-88" class="math inline">f</span>?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="498"><code>#| echo: false
+qchoices = [
+    "The values of `find_zeros(f, -10, 10)`: `[-3, 0, 3]`",
+    "The values of `find_zeros(f', -10, 10)`: `[-5.19615, 0, 5.19615]`",
+    "The values of `find_zeros(f'', -10, 10)`: `[-3, 0, 3]`",
+    "The zeros of the numerator: `[0]`",
+    "The zeros of the denominator: `[-3, 3]`",
+    "The value of `f(0)`: `0`",
+    "None of these choices"
+]
+radioq(qchoices, 5, keep_order=true)</code></pre></details></div>
+<p>The <span id="math-89" class="math inline">x</span>-intercepts are:</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 4, keep_order=true)</code></pre></details></div>
+<p>The <span id="math-90" class="math inline">y</span>-intercept is:</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="524"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 6, keep_order=true)</code></pre></details></div>
+<p>There are <em>vertical asymptotes</em> at <span id="math-91" class="math inline">x=\dots</span>?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="533"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 5)</code></pre></details></div>
+<p>The <em>slant</em> asymptote has slope?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="542"><code>#| hold: true
+#| echo: false
+numericq(-1)</code></pre></details></div>
+<p>The function has critical points at</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="551"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 2, keep_order=true)</code></pre></details></div>
+<p>The function has relative extrema at</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="560"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 7, keep_order=true)</code></pre></details></div>
+<p>The function has inflection points at</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="569"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 7, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>A function <span id="math-92" class="math inline">f</span> has</p>
+<ul>
+<li><p>zeros of <span id="math-93" class="math inline">\{-0.7548\dots, 2.0\}</span>,</p></li>
+<li><p>critical points at <span id="math-94" class="math inline">\{-0.17539\dots, 1.0, 1.42539\dots\}</span>,</p></li>
+<li><p>inflection points at <span id="math-95" class="math inline">\{0.2712\dots,1.2287\}</span>.</p></li>
+</ul>
+<p>Does <a href="#fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2">Figure 13</a> show a possible graph of <span id="math-96" class="math inline">f</span>?</p>
+<div id="fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-33"><details><summary>Julia source</summary><pre class="julia" data-line="590"><code>#| hold: true
+#| echo: false
+f(x) = x^4 - 3x^3 + 2x^2 + x - 2
+plot(f, -1, 2.5, legend=false)</code></pre></details></div>
+<p>Plot of <span id="math-97" class="math inline">f(x)</span> over <span id="math-98" class="math inline">[-1, 1.25]</span></p>
+<a class="permalink" href="#fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2" aria-label="Link to fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2">§</a></div>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="600"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Two models for population growth are <em>exponential</em> growth: <span id="math-99" class="math inline">P(t) = P_0 a^t</span> and <a href="https://en.wikipedia.org/wiki/Logistic_function#In_ecology:_modeling_population_growth">logistic growth</a>: <span id="math-100" class="math inline">P(t) = K P_0 a^t / (K + P_0(a^t - 1))</span>. The exponential growth model has growth rate proportional to the current population. The logistic model has growth rate depending on the current population <em>and</em> the available resources (which can limit growth).</p>
+<p>Letting <span id="math-101" class="math inline">K=50</span>, <span id="math-102" class="math inline">P_0=5</span>, and <span id="math-103" class="math inline">a= e^{1/4}</span>, the plots in <a href="#fig-plot-exponential-and-logistic-growth-over-0-5">Figure 14</a> shows somewhat similar behaviour over <span id="math-104" class="math inline">[0,5]</span>.</p>
+<div id="fig-plot-exponential-and-logistic-growth-over-0-5"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="615"><code>K, P0, a = 50, 5, exp(1/4)
+exponential_growth(t) = P0 * a^t
+logistic_growth(t) = K * P0 * a^t / (K + P0*(a^t-1))
+
+plot(exponential_growth, 0, 5; label="exponential growth")
+plot!(logistic_growth; label="logistic growth")</code></pre></div>
+<p>Plot of exponential growth model and logisitc growth model over <span id="math-105" class="math inline">[0,5]</span></p>
+<a class="permalink" href="#fig-plot-exponential-and-logistic-growth-over-0-5" aria-label="Link to fig-plot-exponential-and-logistic-growth-over-0-5">§</a></div>
+<p>Does a plot over <span id="math-106" class="math inline">[0,50]</span> show qualitatively similar behaviour?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="630"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>Exponential growth has <span id="math-107" class="math inline">P''(t) = P_0 a^t \log(a)^2 &gt; 0</span>, so has no inflection point. By plotting over a sufficiently wide interval, can you answer: does the logistic growth model have an inflection point?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="639"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>If yes, find it numerically:</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="648"><code>#| hold: true
+#| echo: false
+val = find_zero(D(logistic_growth,2), (0, 20))
+numericq(val)</code></pre></details></div>
+<p>The available resources are quantified by <span id="math-108" class="math inline">K</span>. As <span id="math-109" class="math inline">K \rightarrow \infty</span> what is the limit of the logistic growth model:</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="658"><code>#| hold: true
+#| echo: false
+choices = [
+"The exponential growth model",
+"The limit does not exist",
+"The limit is ``P_0``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>The plotting algorithm for plotting functions starts with a small initial set of points over the specified interval (<span id="math-110" class="math inline">31</span>) and then refines those sub-intervals where the second derivative is determined to be large.</p>
+<p>Why are sub-intervals where the second derivative is large different than those where the second derivative is small?</p>
+<div class="code-cell" id="cell-40"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="678"><code>#| hold: true
+#| echo: false
+choices = [
+"The function will increase (or decrease) rapidly when the second derivative is large, so there needs to be more points to capture the shape",
+"The function will have more curvature when the second derivative is large, so there  needs to be more points to capture the shape",
+"The function will be much larger (in absolute value) when the second derivative is large, so there needs to be more points to capture the shape",
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Is there a nice algorithm to identify what domain a function should be plotted over to produce an informative graph? <a href="https://www.cs.uic.edu/~wilkinson/Publications/plotfunc.pdf">Wilkinson</a> has some suggestions. (Wilkinson is well known to the <code>R</code> community as the specifier of the grammar of graphics.) It is mentioned that "finding an informative domain for a given function depends on at least three features: periodicity, asymptotics, and monotonicity."</p>
+<p>Why would periodicity matter?</p>
+<div class="code-cell" id="cell-41"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="699"><code>#| hold: true
+#| echo: false
+choices = [
+"An informative graph only needs to show one or two periods, as others can be inferred.",
+"An informative graph need only show a part of the period, as the rest can be inferred.",
+L"An informative graph needs to show several periods, as that will allow proper computation for the $y$ axis range."]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>Why should asymptotics matter?</p>
+<div class="code-cell" id="cell-42"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="713"><code>#| hold: true
+#| echo: false
+choices = [
+L"A vertical asymptote can distort the $y$ range, so it is important to avoid too-large values",
+L"A horizontal asymptote must be plotted from $-\infty$ to $\infty$",
+"A slant asymptote must be plotted over a very wide domain so that it can be identified."
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>Monotonicity means increasing or decreasing. This is important for what reason?</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="728"><code>#| hold: true
+#| echo: false
+choices = [
+"For monotonic regions, a large slope or very concave function might require more care to plot",
+"For monotonic regions, a function is basically a straight line",
+"For monotonic regions, the function will have a vertical asymptote, so the region should not be plotted"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>

@@ -1,0 +1,454 @@
+<h2 id="section-1">函数变换<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节我们将使用以下附加包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+plotly();</code></pre></div>
+<hr>
+<p>把函数本身看作可以操作的对象——而不只是用于求值的黑箱——是微积分的一个重要抽象。接下来要介绍的主要运算：函数<em>的极限</em>、函数<em>的导数</em>和函数<em>的积分</em>都以函数为操作对象。由此引出了<a href="http://tinyurl.com/n5gp6mf">算子</a>的概念。在这里，我们讨论预备微积分中对函数的操作，这些操作已被证明是有用的抽象。</p>
+<h2 id="section-2">函数的代数运算<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>我们可以讨论函数的代数运算。例如，函数 <span id="math-1" class="math inline">f</span> 与 <span id="math-2" class="math inline">g</span> 的和将是一个函数，它在 <span id="math-3" class="math inline">x</span> 处的值就是 <span id="math-4" class="math inline">f(x) + g(x)</span>。更正式地，我们有：</p>
+<p><span id="math-5" class="math display">
+(f + g)(x) = f(x) + g(x),
+</span></p>
+<p>通过右侧的规则定义新函数 <span id="math-6" class="math inline">f+g</span> 对 <span id="math-7" class="math inline">x</span> 的作用，我们赋予了这个新函数意义。类似地，我们可以定义减法、乘法、加法以及乘方运算。</p>
+<p>在基础 <code>Julia</code> 中，这些数学概念并未对函数实例定义。例如，在计算 <span id="math-8" class="math inline">\sin^2(1)</span> 时的一个常见错误就是直接尝试那种语法：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="35"><code>#| error: true
+sin^2(1)</code></pre></div>
+<p>错误信息可能看起来晦涩难懂，但它源于乘方运算（<code>^</code>）并未针对 <code>sin</code> 定义。同样，开箱即用时，也没有为函数定义 <code>+</code>、<code>-</code>、<code>*</code> 或 <code>/</code> 运算。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<p>要定义这样的函数，我们会指定它对 <code>x</code> 的每个取值所执行的操作，大致如下：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="44"><code>fplusg(x) = f(x) + g(x)</code></pre><pre class="output"><samp>fplusg (generic function with 1 method)</samp></pre></div>
+<h3 id="section-3">函数的复合<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>正如所见，就像数字一样，对函数定义加法、减法、乘法和除法在数学上是有意义的。不过与数字不同的是，我们还可以对函数定义一种称为<strong>复合</strong>的新运算，它把一个函数的输出串联到另一个函数的输入。复合在生活中很常见，某个行为的结果会被输入到另一个过程中。例如，从零开始做馅饼，要先做饼皮，再把它与馅料组合。一个更好的抽象也许是我们在网上“冲浪”的方式：一次搜索的输出引导我们进行下一次搜索，而这次搜索的输出又构成一次复合。</p>
+<p>在数学上，单变量函数 <span id="math-9" class="math inline">f</span> 和 <span id="math-10" class="math inline">g</span> 的复合写作 <span id="math-11" class="math inline">f \circ g</span>，它由对 <span id="math-12" class="math inline">g</span> 定义域内某个值的作用定义为：</p>
+<p><span id="math-13" class="math display">
+(f \circ g)(x) = f(g(x)).
+</span></p>
+<p><span id="math-14" class="math inline">g</span> 的输出成为 <span id="math-15" class="math inline">f</span> 的输入。</p>
+<p>复合取决于次序。不能保证 <span id="math-16" class="math inline">f \circ g</span> 与 <span id="math-17" class="math inline">g \circ f</span> 相同。（先穿袜子再穿鞋与先穿鞋再穿袜子大不相同。）在数学上，通过函数 <span id="math-18" class="math inline">f(x) = x^2</span> 和 <span id="math-19" class="math inline">g(x) = \sin(x)</span> 我们可以非常清楚地看到这一点。从代数上看，我们有：</p>
+<p><span id="math-20" class="math display">
+(f \circ g)(x) = \sin(x)^2, \quad (g \circ f)(x) = \sin(x^2).
+</span></p>
+<p>尽管它们在<em>排版上</em>可能相似，但别被迷惑了，下面的图像表明，除了 <span id="math-21" class="math inline">x</span> 在 <span id="math-22" class="math inline">0</span> 附近之外，这两个函数甚至相差甚远（例如，一种复合的结果始终非负，而另一种则不然）：</p>
+<div id="fig-plot-sin-xsquared-sinsquared-x"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="74"><code>#| hold: true
+f(x) = x^2
+g(x) = sin(x)
+fg(x) = f(g(x))
+gf(x) = g(f(x))
+plot(fg, -2, 2, label="f∘g")
+plot!(gf, label="g∘f")</code></pre></div>
+<p><span id="math-23" class="math inline">f(x) = \sin^2(x)</span> 和 <span id="math-24" class="math inline">g(x) = \sin(x^2)</span> 的图像，两者都写成复合形式，说明复合的次序很重要</p>
+<a class="permalink" href="#fig-plot-sin-xsquared-sinsquared-x" aria-label="链接到 fig-plot-sin-xsquared-sinsquared-x">§</a></div>
+<p>从两个函数出发将它们复合，只需要扎实掌握函数求值规则即可。如果 <span id="math-25" class="math inline">f(x)</span> 由涉及 <span id="math-26" class="math inline">x</span> 的某个规则定义，那么 <span id="math-27" class="math inline">f(g(x))</span> 只是把规则中的每个 <span id="math-28" class="math inline">x</span> 替换为 <span id="math-29" class="math inline">g(x)</span>。</p>
+<section id="中缀运算符" class="callout-note">
+<h2 id="section-4">中缀运算符<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>两个函数的复合确实有一个中缀运算符 <code>∘</code>，输入方式为 <code>\circ[tab]</code>。这对应于数学上对该语法的用法，不过运算顺序使得在某个值上调用复合函数需要额外加一对括号：<code>(f∘g)(x)</code>，因为表达式 <code>f∘g(x)</code> 会在复合之前先计算 <code>g(x)</code>。</p>
+</section>
+<p>因此如果 <span id="math-30" class="math inline">f(x) = x^2 + 2x - 1</span> 且 <span id="math-31" class="math inline">g(x) = e^x - x</span>，那么 <span id="math-32" class="math inline">f \circ g</span> 将是（在任何化简之前）</p>
+<p><span id="math-33" class="math display">
+(f \circ g)(x) = (e^x - x)^2 + 2(e^x - x) - 1.
+</span></p>
+<p>把 <span id="math-34" class="math inline">f</span> 的参数想象成一个由 <span id="math-35" class="math inline">g(x)</span> 填入的“盒子”会很有帮助：</p>
+<p><span id="math-36" class="math display">
+\begin{align*}
+g(x)       &amp;=e^x - x\\
+f(\square) &amp;= (\square)^2 + 2(\square) - 1\\
+f(g(x))    &amp;= (g(x))^2   + 2(g(x)) - 1 = (e^x - x)^2 + 2(e^x - x) - 1.
+\end{align*}
+</span></p>
+<p>这里我们来看几个复合：</p>
+<ul>
+<li><p>函数 <span id="math-37" class="math inline">h(x) = \sqrt{1 - x^2}</span> 可以看作 <span id="math-38" class="math inline">f\circ g</span> 配合 <span id="math-39" class="math inline">f(x) = \sqrt{x}</span> 和 <span id="math-40" class="math inline">g(x) = 1-x^2</span>。</p></li>
+<li><p>函数 <span id="math-41" class="math inline">h(x) = \sin(x/3 + x^2)</span> 可以看作由 <span id="math-42" class="math inline">f\circ g</span> 配合 <span id="math-43" class="math inline">f(x) = \sin(x)</span> 和 <span id="math-44" class="math inline">g(x) = x/3 + x^2</span> 构成。</p></li>
+<li><p>函数 <span id="math-45" class="math inline">h(x) = e^{-1/2 \cdot x^2}</span> 可以看作由 <span id="math-46" class="math inline">f\circ g</span> 配合 <span id="math-47" class="math inline">f(x) = e^{-x}</span> 和 <span id="math-48" class="math inline">g(x) = (1/2) \cdot x^2</span> 构成。</p></li>
+</ul>
+<p>把函数分解为函数的复合并不是唯一的，上面也可以给出其他的复合方式。例如，最后一个函数也是 <span id="math-49" class="math inline">f(x) = e^{-x/2}</span> 与 <span id="math-50" class="math inline">g(x) = x^2</span> 的复合。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-5">注意<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>复合的真正价值在于把更复杂的事物拆解为一系列更简单的步骤。这既是好的数学，从更广的意义上说也是很好的实践。例如，当我们用计算机处理问题时，通常会使用一小套函数并把它们拼接起来（也就是将它们复合）来找到解决方案。</p>
+</section>
+<h3 id="section-6">图像的平移与缩放<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>在头脑中把函数归类到不同族中非常有用。<span id="math-51" class="math inline">f(x) = \cos(x)</span> 与 <span id="math-52" class="math inline">g(x) = 12\cos(2(x - \pi/4))</span> 之间的差别并不大——两者都是余弦函数，只是一个经过简单变换就得到另一个。因此，我们预期它有界的振荡行为，而振荡有多大、多快等细节则取决于函数的具体形式。同样，<span id="math-53" class="math inline">f(x) = 2^x</span> 和 <span id="math-54" class="math inline">g(x)=e^x</span> 这两个函数都表现为指数增长，差别只在于增长率。存在这样一些函数族：它们在定性上相似，但在定量上不同，由少数几种基本变换联系在一起。</p>
+<p>有一组函数的运算，并不会真正改变函数的类型。相反，它基本上只是移动和伸缩函数的图像。下面讨论 <a href="#tbl-four-main-transformations">表 1</a> 中列出的 <span id="math-55" class="math inline">f</span> 的四种主要变换。</p>
+<div id="tbl-four-main-transformations" class="striped hover"><strong class="caption">表 1</strong>
+<table>
+<caption>函数的四种主要变换。</caption>
+<colgroup>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>变换</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>竖直平移</em></td>
+<td>函数 <span id="math-56" class="math inline">h(x) = k + f(x)</span> 的图像与 <span id="math-57" class="math inline">f</span> 的图像<strong>向上</strong>平移 <span id="math-58" class="math inline">k</span> 个单位相同。</td>
+</tr>
+<tr>
+<td><em>水平平移</em></td>
+<td>函数 <span id="math-59" class="math inline">h(x) = f(x - k)</span> 的图像与 <span id="math-60" class="math inline">f</span> 的图像向<strong>右</strong>平移 <span id="math-61" class="math inline">k</span> 个单位相同。</td>
+</tr>
+<tr>
+<td><em>拉伸</em></td>
+<td>函数 <span id="math-62" class="math inline">h(x) = kf(x)</span> 的图像与 <span id="math-63" class="math inline">f</span> 的图像按因子 <span id="math-64" class="math inline">k</span> 在 <span id="math-65" class="math inline">y</span> 方向<strong>拉伸</strong>后相同。</td>
+</tr>
+<tr>
+<td><em>缩放</em></td>
+<td>函数 <span id="math-66" class="math inline">h(x) = f(kx)</span> 的图像与 <span id="math-67" class="math inline">f</span> 的图像按 <span id="math-68" class="math inline">1</span> 比 <span id="math-69" class="math inline">k</span> 的比例水平<strong>缩放</strong>后相同</td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-four-main-transformations" aria-label="链接到 tbl-four-main-transformations">§</a></div>
+<p>函数 <span id="math-70" class="math inline">h</span> 以可预测的方式由 <span id="math-71" class="math inline">f</span> 导出。要在 <code>Julia</code> 中实现这些变换，我们定义算子（把一个函数变换为另一个函数的函数）。由于这些算子返回函数，函数体是匿名函数。除了 <code>x -&gt; ...</code> 部分表示创建要返回的匿名函数之外，基本定义都很相似：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="156"><code>up(f, k)       = x -&gt; f(x) + k
+over(f, k)     = x -&gt; f(x - k)
+stretch(f, k)  = x -&gt; k * f(x)
+scale(f, k)    = x -&gt; f(k * x)</code></pre><pre class="output"><samp>scale (generic function with 1 method)</samp></pre></div>
+<p>举例来说，让我们如下定义一个帽形函数：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="166"><code>f(x) = max(0, 1 - abs(x))</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>在区间 <span id="math-72" class="math inline">[-2,2]</span> 上的图像见 <a href="#fig-plot-hat-function">图 2</a>:</p>
+<div id="fig-plot-hat-function"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="174"><code>plot(f, -2, 2; aspect_ratio=:equal)</code></pre></div>
+<p><span id="math-73" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 在 <span id="math-74" class="math inline">[-2,2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-hat-function" aria-label="链接到 fig-plot-hat-function">§</a></div>
+<p><span id="math-75" class="math inline">f</span> 的同一图像以及向上平移 <span id="math-76" class="math inline">2</span> 个单位后的图像将由以下代码给出：</p>
+<div id="fig-plot-hat-function-also-up-2"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="183"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(up(f, 2); label="up")</code></pre></div>
+<p><span id="math-77" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 以及向上平移 <span id="math-78" class="math inline">2</span> 个单位后的变换的图像</p>
+<a class="permalink" href="#fig-plot-hat-function-also-up-2" aria-label="链接到 fig-plot-hat-function-also-up-2">§</a></div>
+<p><span id="math-79" class="math inline">f</span> 以及平移 <span id="math-80" class="math inline">2</span> 个单位后的图像将由以下代码生成：</p>
+<div id="fig-plot-hat-function-shifted-over-2"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="194"><code>plot(f, -2, 4; aspect_ratio=:equal, label="f")
+plot!(over(f, 2); label="over")</code></pre></div>
+<p><span id="math-81" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 以及平移 <span id="math-82" class="math inline">2</span> 个单位后的变换的图像</p>
+<a class="permalink" href="#fig-plot-hat-function-shifted-over-2" aria-label="链接到 fig-plot-hat-function-shifted-over-2">§</a></div>
+<p><span id="math-83" class="math inline">f</span> 的图像以及将其伸缩 <span id="math-84" class="math inline">2</span> 倍后的图像将由以下代码生成：</p>
+<div id="fig-plot-hat-function-stretched-by-2"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="204"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(stretch(f, 2); label="stretch")</code></pre></div>
+<p><span id="math-85" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 的图像以及沿 #y# 方向伸缩 <span id="math-86" class="math inline">2</span> 倍的变换的图像</p>
+<a class="permalink" href="#fig-plot-hat-function-stretched-by-2" aria-label="链接到 fig-plot-hat-function-stretched-by-2">§</a></div>
+<p>最后，<span id="math-87" class="math inline">f</span> 的图像以及它按 <span id="math-88" class="math inline">2</span> 缩放后的图像将由以下代码生成：</p>
+<div id="fig-plot-hat-function-scaled-by-2"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="216"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(scale(f, 2); label="scale")</code></pre></div>
+<p><span id="math-89" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 的图像以及沿 <span id="math-90" class="math inline">x</span> 缩放 <span id="math-91" class="math inline">2</span> 个单位后的变换的图像</p>
+<a class="permalink" href="#fig-plot-hat-function-scaled-by-2" aria-label="链接到 fig-plot-hat-function-scaled-by-2">§</a></div>
+<p>按 <span id="math-92" class="math inline">2</span> 缩放会缩小非零定义域，按 <span id="math-93" class="math inline">1/2</span> 缩放则会扩大它。如果这不直观，本可以使用定义 <code>x-&gt; f(x/c)</code>，它的缩放行为正好相反。</p>
+<hr>
+<p>更有趣的是把这些运算复合起来会发生什么。在此之前，我们先注意复合的语法会是怎样：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="231"><code>#| eval: false
+up(over(f, 2), 1)</code></pre></div>
+<p><code>1</code> 是 <code>up</code> 的值，如果不仔细解析很容易被忽略。也许看下面这样的写法会更好：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="238"><code>#| eval: false
+f |&gt; over(2) |&gt; up(1)</code></pre></div>
+<p>意思是，取 <code>f</code>，向右平移 <code>2</code>，再向上平移 <code>1</code>。为了实现这一点，我们需要让 <code>over</code> 和 <code>up</code> 都接收一个函数并返回一个函数。我们利用多重分派定义另一组函数来区分它们各自的角色：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="245"><code>up(k)      = f -&gt; up(f, k)
+over(k)    = f -&gt; over(f, k)
+stretch(k) = Base.Fix2(stretch, k)
+scale(k)   = Base.Fix2(scale, k)</code></pre><pre class="output"><samp>scale (generic function with 2 methods)</samp></pre></div>
+<p>我们用两种方式做到了这一点，后两种使用 <code>Fix2</code> 固定第二个参数，只留下一个仅关于第一个参数的函数。</p>
+<p>现在，向右平移 <span id="math-94" class="math inline">2</span> 并向上平移 <span id="math-95" class="math inline">1</span> 可以通过以下方式实现</p>
+<div id="fig-plot-hat-over-up-composed-call"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="258"><code>plot(f, -2, 4; aspect_ratio=:equal, label="f")
+plot!(f |&gt; over(2) |&gt; up(1); label="向右并向上")</code></pre></div>
+<p>使用链式记法，<span id="math-96" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> 的图像以及向右移动 <span id="math-97" class="math inline">2</span> 并向上移动 <span id="math-98" class="math inline">1</span> 后的变换图像</p>
+<a class="permalink" href="#fig-plot-hat-over-up-composed-call" aria-label="链接到 fig-plot-hat-over-up-composed-call">§</a></div>
+<p>平移和缩放很容易混淆。这里我们画出先执行 <code>over</code>（参数 <span id="math-99" class="math inline">2</span>），然后执行 <code>scale</code>（参数 <span id="math-100" class="math inline">1/3</span>）的图像：</p>
+<div id="fig-plot-hat-over-scale-composed"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="269"><code>plot(f, -1, 9; aspect_ratio=:equal, label="f")
+plot!(f |&gt; over(2) |&gt; scale(1/3); label="平移与伸缩")</code></pre></div>
+<p><span id="math-101" class="math inline">f(x)</span> 的图像以及先平移 <span id="math-102" class="math inline">2</span>、再缩放 <span id="math-103" class="math inline">1/3</span> 后的变换图像</p>
+<a class="permalink" href="#fig-plot-hat-over-scale-composed" aria-label="链接到 fig-plot-hat-over-scale-composed">§</a></div>
+<p><a href="#fig-plot-hat-over-scale-composed">图 8</a> 展示了 <span id="math-104" class="math inline">f(x)</span> 先向右平移 <span id="math-105" class="math inline">2</span>，<em>然后</em> 缩放为 <span id="math-106" class="math inline">1/3</span>。它的中心移动到 <span id="math-107" class="math inline">6</span>，且不再从 <span id="math-108" class="math inline">6-1</span> 拉伸到 <span id="math-109" class="math inline">6+1</span>，而是从 <span id="math-110" class="math inline">6-3</span> 拉伸到 <span id="math-111" class="math inline">6+3</span>。用数学语言来说，我们有 <span id="math-112" class="math inline">h(x) = f((1/3)\cdot x - 2)</span></p>
+<p>将其与按相反次序执行相同运算的结果比较：</p>
+<div id="fig-plot-hat-scale-over-composed"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="283"><code>plot(f, -1, 5; aspect_ratio=:equal, label="f")
+plot!(f |&gt; scale(1/3) |&gt; over(2); label="伸缩与平移")</code></pre></div>
+<p><span id="math-113" class="math inline">f(x)</span> 的图像以及先缩放 <span id="math-114" class="math inline">1/3</span>、再平移 <span id="math-115" class="math inline">2</span> 后的变换图像</p>
+<a class="permalink" href="#fig-plot-hat-scale-over-composed" aria-label="链接到 fig-plot-hat-scale-over-composed">§</a></div>
+<p><a href="#fig-plot-hat-scale-over-composed">图 9</a> 展示了 <span id="math-116" class="math inline">f(x)</span> 的变换：先缩放，从 <span id="math-117" class="math inline">-3</span> 拉伸到 <span id="math-118" class="math inline">3</span>，然后向右平移 <span id="math-119" class="math inline">2</span>。所得函数是 <span id="math-120" class="math inline">f((1/3)\cdot (x-2))</span>。</p>
+<p>作为最后一个例子，接着上面的例子，数学上常见的一种变换是</p>
+<p><span id="math-121" class="math display">
+h(x) = \frac{1}{a}f(\frac{x - b}{a}).
+</span></p>
+<p>我们可以将其看作先按 <span id="math-122" class="math inline">1/a</span>“缩放”，再向右平移 <span id="math-123" class="math inline">b</span>，最后按 <span id="math-124" class="math inline">1/a</span>“拉伸”的复合，如 <a href="#fig-plot-hat-function-wavelet-transform">图 10</a>: 所示</p>
+<div id="fig-plot-hat-function-wavelet-transform"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="304"><code>#| hold: true
+a = 2; b = 5
+plot(f, -1, 8; aspect_ratio=:equal, label="f", xticks=-1:8)
+plot!(f |&gt; scale(1/a) |&gt; over(b) |&gt; stretch(1/a); label="h")</code></pre></div>
+<p>展示变换 <span id="math-125" class="math inline">\frac{1}{a}f(\frac{x - b}{a})</span> 的图像</p>
+<a class="permalink" href="#fig-plot-hat-function-wavelet-transform" aria-label="链接到 fig-plot-hat-function-wavelet-transform">§</a></div>
+<p>这种变换使三角形保持相同的面积，你能从图像上看出来吗？</p>
+<h5 id="example-1">示例：渔业中的生长模型<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>von Bertalanffy 生长<a href="https://en.wikipedia.org/wiki/Von_Bertalanffy_function">方程</a>为 <span id="math-126" class="math inline">L(t) =L_\infty \cdot (1 - e^{-k\cdot(t-t_0)})</span>。这一函数族可以看作指数函数 <span id="math-127" class="math inline">f(t)=e^t</span> 的变换。一部分是缩放和平移（即 <span id="math-128" class="math inline">e^{-k \cdot (t - t_0)}</span>），再加上一些平移和伸缩。各个参数具有可测量的重要物理意义：<span id="math-129" class="math inline">L_\infty</span> 是物种或生物体的环境容纳量，<span id="math-130" class="math inline">k</span> 是生长率。这些参数可以通过寻找与给定数据集“最接近”的曲线来从数据中估计。这组参数<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<div id="fig-von-Bertalanffy-plot"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="322"><code>L, k = 53.1120, 0.0335  # from https://doi.org/10.1093/icesjms/34.2.295
+t0 = 1968
+u = exp |&gt; scale(-k) |&gt; over(t0) |&gt; stretch(-1) |&gt; up(1) |&gt; stretch(L)
+plot(u, t0, t0+200; legend=false)</code></pre></div>
+<p>应用于峨螺种群的 von Bertalanffy 模型图像</p>
+<a class="permalink" href="#fig-von-Bertalanffy-plot" aria-label="链接到 fig-von-Bertalanffy-plot">§</a></div>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>纽约市白昼长度的模型必须考虑周期性的季节效应。一个简单的模型可以是正弦曲线。不过，还需要做许多修改：明显的修改包括周期需要约为 <span id="math-131" class="math inline">365</span> 天，围绕 <span id="math-132" class="math inline">12</span> 振荡，且振荡振幅不超过 <span id="math-133" class="math inline">12</span>。</p>
+<p>我们可以更精确。根据<a href="http://dateandtime.info/citysunrisesunset.php?id=5128581">dateandtime.info</a>，在 <span id="math-134" class="math inline">2015</span> 年，最长的一天将是 6 月 <span id="math-135" class="math inline">21</span> 日，届时将有 <span id="math-136" class="math inline">15</span> 小时 <span id="math-137" class="math inline">8</span> 分 <span id="math-138" class="math inline">55</span> 秒的日照；最短的一天将是 12 月 <span id="math-139" class="math inline">21</span> 日，届时将有 <span id="math-140" class="math inline">9</span> 小时 <span id="math-141" class="math inline">18</span> 分 <span id="math-142" class="math inline">23</span> 秒的日照。在 3 月 <span id="math-143" class="math inline">21</span> 日，将有 <span id="math-144" class="math inline">12</span> 小时 <span id="math-145" class="math inline">13</span> 分 <span id="math-146" class="math inline">42</span> 秒的日照。</p>
+<p>经过变换的正弦曲线模型为</p>
+<p><span id="math-147" class="math display">
+a + b\sin(d(x - c))
+</span></p>
+<p>其中 <span id="math-148" class="math inline">b</span> 与振幅有关，<span id="math-149" class="math inline">c</span> 是平移量，周期是 <span id="math-150" class="math inline">T=2\pi/d</span>。我们可以从上面的信息轻松找出其中一些：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="351"><code>a = 12 + 13/60 + 42/60/60
+b = ((15 + 8/60 + 55/60/60) - (9 + 18/60 + 23/60/60)) / 2
+d = 2pi/365</code></pre><pre class="output"><samp>0.01721420632103996</samp></pre></div>
+<p>如果我们令 1 月 <span id="math-151" class="math inline">1</span> 日对应 <span id="math-152" class="math inline">x=0</span>，那么春季的第一天，即 3 月 <span id="math-153" class="math inline">21</span> 日，就是第 <span id="math-154" class="math inline">80</span> 天（<code>Date(2015, 3, 21) - Date(2015, 1, 1) + Day(1)</code>）。这一天与正弦曲线的平移位置对齐。这个平移量是 <span id="math-155" class="math inline">80</span>：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="360"><code>c = 80</code></pre><pre class="output"><samp>80</samp></pre></div>
+<p>综合起来，我们的图像按 <span id="math-156" class="math inline">d</span>“缩放”，按 <span id="math-157" class="math inline">c</span>“向右平移”，按 <span id="math-158" class="math inline">b</span>“拉伸”，再按 <span id="math-159" class="math inline">a</span>“向上平移”。这里我们绘制略多于一年时间跨度的图像，以便看到最短的白昼出现在 12 月下旬（<span id="math-160" class="math inline">x \approx -10</span> 或 <span id="math-161" class="math inline">x \approx 355</span>）。</p>
+<div id="fig-plot-newyork-daylight-sinusoidal-model"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="367"><code>newyork = sin |&gt; scale(d) |&gt; over(c) |&gt; stretch(b) |&gt; up(a)
+plot(newyork, -20, 385)</code></pre></div>
+<p>纽约市白昼长度的正弦模型图像</p>
+<a class="permalink" href="#fig-plot-newyork-daylight-sinusoidal-model" aria-label="链接到 fig-plot-newyork-daylight-sinusoidal-model">§</a></div>
+<p>为了检验，如果我们将它与驱动<a href="http://dateandtime.info/citysunrisesunset.php?id=5128581">dateandtime.info</a>的模型对齐，会注意到它预测的日照时长“<span id="math-162" class="math inline">12</span> 小时 <span id="math-163" class="math inline">10</span> 分 <span id="math-164" class="math inline">38</span> 秒”对应的日期是 9 月 <span id="math-165" class="math inline">23</span> 日（<span id="math-166" class="math inline">2015</span>）。这是第 <span id="math-167" class="math inline">266</span> 天（<code>Date(2015, 9, 23) - Date(2015, 1, 1) + Day(1)</code>）。我们的模型预测与之的差为</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="378"><code>datetime = 12 + 10/60 + 38/60/60
+delta = (newyork(266) - datetime) * 60</code></pre><pre class="output"><samp>-7.486713746311189</samp></pre></div>
+<p>这偏差了相当大的一段——将近 <span id="math-168" class="math inline">8</span> 分钟。显然，基于地球绕太阳做圆周运动假设的三角函数模型不足以满足精确工作的要求，但它确实有助于理解为什么夏天的白昼比冬天长，以及白昼长度如何在春分和秋分时变化最快。</p>
+<h5 id="example-3">示例：直观地呈现数据<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p><code>Plots.jl</code> 包也使用变换在图形上显示不同的形状。下面这个例子展示了如何使用缩放来显示第三项信息，以补充通过位置展示的两项信息。</p>
+<p>假设我们有像 <a href="#tbl-palmer-penguins-data">表 2</a>: 这样的数据集<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a></p>
+<div id="tbl-palmer-penguins-data" class="striped hover"><strong class="caption">表 2</strong>
+<table>
+<caption>抽样企鹅属性数据集</caption>
+<thead>
+<tr>
+<th>鳍状肢长</th>
+<th>喙长</th>
+<th>体重</th>
+<th>性别</th>
+<th>物种</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>38.8</td>
+<td>18.3</td>
+<td>3701</td>
+<td>雄性</td>
+<td>阿德利企鹅</td>
+</tr>
+<tr>
+<td>48.8</td>
+<td>18.4</td>
+<td>3733</td>
+<td>雄性</td>
+<td>帽带企鹅</td>
+</tr>
+<tr>
+<td>47.5</td>
+<td>15.0</td>
+<td>5076</td>
+<td>雄性</td>
+<td>巴布亚企鹅</td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-palmer-penguins-data" aria-label="链接到 tbl-palmer-penguins-data">§</a></div>
+<p>我们可能希望在 <span id="math-169" class="math inline">x</span>-<span id="math-170" class="math inline">y</span> 坐标轴上绘制鳍肢长度与喙长的关系图，但同时还希望用更大的标记点来表示更大的体型。</p>
+<p>我们可以通过变换标记点来做到这一点：先按大小缩放，然后把它平移到 <code>x-y</code> 位置；接着绘图。<a href="#fig-plot-palmer-penguin-shapes">图 13</a> 对此做了说明。</p>
+<div id="fig-plot-palmer-penguin-shapes"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="408"><code>flipper  = [38.8, 48.8, 47.5]
+bill     = [18.3, 18.4, 15.0]
+bodymass = [3701, 4733, 5076]
+
+shape = Shape(:star5)
+p = plot(; legend=false)
+for (x, y, sz) in zip(flipper, bill, bodymass)
+    sz = (sz - 2000) ÷ 1000
+
+    new_shape = Plots.translate(Plots.scale(shape, sz, sz), x, y);
+
+    plot!(p, new_shape; fill=(:red, 0.25), stroke=(:black, 2))
+end
+p</code></pre></div>
+<p>企鹅数据图，用标记点的大小表示鳍肢长度</p>
+<a class="permalink" href="#fig-plot-palmer-penguin-shapes" aria-label="链接到 fig-plot-palmer-penguin-shapes">§</a></div>
+<p>虽然这个例子中的一些命令我们不熟悉，也不会进一步解释，但用于形状的 <code>translate</code> 和 <code>scale</code> 的用法，与这里描述函数变换的方式非常相似（不过这个 <code>translate</code> 函数结合了 <code>up</code> 和 <code>over</code>；而这个 <code>scale</code> 函数允许根据不同的方向取不同的值）。上面函数名加了限定符，因为它们不是由 <code>Plots.jl</code> 包导出的。还可以通过颜色、不同形状等编码数据集中的更多变量，从而绘制信息极其丰富的图形。</p>
+<h3 id="section-7">算子<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>在计算机科学中，<em>高阶函数</em>是指以函数作为输入、返回函数作为输出，或两者兼具的函数。我们更喜欢用不那么标准但听起来更具数学味的<em>算子</em>一词来描述像 <code>up</code> 和 <code>over</code> 这样的高阶函数。算子的使用符合模板 <code>action(f, args...)</code>。动作是我们正在做的事情，例如 <code>plot</code>、<code>over</code> 以及接下来会介绍的其他操作。这里的函数 <code>f</code> 只是我们对其执行动作的对象。例如，绘图会接收一个函数，并使用附加参数来选择要查看的定义域等，从而渲染出图像。</p>
+<p>创建返回函数的算子通常涉及使用匿名函数，而使用这些算子相对直接。在下一个例子中，我们将创建两个新算子，它们将成为微积分中两个基础算子的原型。</p>
+<h5 id="example-4">示例：两个算子<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>（背景资料见<a href="http://arxiv.org/abs/1403.5821">Krill</a>。）考虑对函数的两种操作。第一种取相邻点之间的<em>差</em>。我们称之为 <code>D</code>：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="445"><code>D(f::Function) = k -&gt; f(k) - f(k-1)</code></pre><pre class="output"><samp>D (generic function with 1 method)</samp></pre></div>
+<p>按这里的写法，<code>D</code> 接收一个函数 <code>f</code>，然后返回一个计算 <code>f</code> 在 <code>k</code> 和 <code>k-1</code> 处函数值之差的函数。</p>
+<p>为了看 <code>D</code> 如何工作，我们取一个典型的函数：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="453"><code>f(k) = 1 + k^2</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>于是我们有：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="459"><code>D(f)(3), f(3) - f(3-1)</code></pre><pre class="output"><samp>(5, 5)</samp></pre></div>
+<p>两者数值相同是设计使然。</p>
+<p>调用语法 <code>D(f)(3)</code> 有点别扭，要按两步来读：第一步求出 <code>D(f)</code>，第二步在 <code>3</code> 处调用这个函数。第一步的结果可以先存起来再调用，如下所示：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="467"><code>df = D(f)
+df(3)</code></pre><pre class="output"><samp>5</samp></pre></div>
+<p>现在我们想要一个函数，把值 <span id="math-171" class="math inline">S(f)(k) = f(1) + f(2) + \cdots + f(k-1) + f(k)</span> 累积<em>求和</em>，并作为 <span id="math-172" class="math inline">k</span> 的函数。要对 <span id="math-173" class="math inline">k</span> 项求和，用生成器和函数 <code>sum</code> 很容易做到：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="478"><code>S(f) = k -&gt; sum(f(i) for i in 1:k)</code></pre><pre class="output"><samp>S (generic function with 1 method)</samp></pre></div>
+<p>为了检查这是否按预期工作，比较这两个值：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="485"><code>S(f)(4), f(1) + f(2) + f(3) + f(4)</code></pre><pre class="output"><samp>(34, 34)</samp></pre></div>
+<p>所以一个函数做加法，另一个做减法。加法和减法在某种程度上互逆，因此应该能相互“抵消”。这两种运算也在以下意义上满足这一点：在相加之后再相减，函数保持不变：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="492"><code>k = 10    # some arbitrary value k &gt;= 1
+λ = D(S(f))
+λ(k), f(k)</code></pre><pre class="output"><samp>(101, 101)</samp></pre></div>
+<p><code>k</code> 的任何正整数值都会给出相同的答案（在不溢出的前提下）。这说明累积过程的差分就是最后累积的那一项值。</p>
+<p>在相减之后再相加，除了残留一项 <span id="math-174" class="math inline">f(0)</span> 之外，函数也保持不变。例如，<code>k=15</code>：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="504"><code>γ = S(D(f))
+γ(15),  f(15) - f(0)</code></pre><pre class="output"><samp>(225, 225)</samp></pre></div>
+<p>也就是说，差分的累积就是末端值之差。</p>
+<p>这两种运算是微积分两种主要运算——导数与积分——的离散版本。这种关系将被称为“微积分基本定理”。</p>
+<h2 id="section-8">问题<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>如果 <span id="math-175" class="math inline">f(x) = 1/x</span> 且 <span id="math-176" class="math inline">g(x) = x-2</span>，<span id="math-177" class="math inline">g(f(x))</span> 是什么？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="524"><code>#| hold: true
+#| echo: false
+choices=["``1/(x-2)``", "``1/x - 2``", "``x - 2``", "``-2``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>如果 <span id="math-178" class="math inline">f(x) = e^{-x}</span> 且 <span id="math-179" class="math inline">g(x) = x^2</span> 且 <span id="math-180" class="math inline">h(x) = x-3</span>，<span id="math-181" class="math inline">f \circ g \circ h</span> 是什么？</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="538"><code>#| hold: true
+#| echo: false
+choices=["``e^{-x^2 - 3}``", "``(e^x -3)^2``",
+         "``e^{-(x-3)^2}``", "``e^x+x^2+x-3``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>如果 <span id="math-182" class="math inline">h(x) = (f \circ g)(x) = \sin^2(x)</span>，以下哪项可能是 <span id="math-183" class="math inline">f</span> 和 <span id="math-184" class="math inline">g</span> 的取值：</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="553"><code>#| hold: true
+#| echo: false
+choices = [raw"``f(x)=x^2; \quad g(x) = \sin^2(x)``",
+	       raw"``f(x)=x^2; \quad g(x) = \sin(x)``",
+	       raw"``f(x)=\sin(x); \quad g(x) = x^2``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>哪个函数的图像与正弦曲线向右平移 4 个单位、再向上平移 6 个单位的图像相同？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="569"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``h(x) = 4 + \sin(6x)``",
+    raw"``h(x) = 6 + \sin(x + 4)``",
+    raw"``h(x) = 6 + \sin(x-4)``",
+    raw"``h(x) = 6\sin(x-4)``"]
+answer = 3
+radioq(choices, 3)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>设 <span id="math-185" class="math inline">h(x) = 4x^2</span> 和 <span id="math-186" class="math inline">f(x) = x^2</span>。以下哪项<strong>不</strong>正确：</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="587"><code>#| hold: true
+#| echo: false
+choices = [L"$h(x)$ 的图像是将 $f(x)$ 的图像拉伸为原来的 ``4`` 倍得到的",
+	   L"$h(x)$ 的图像是将 $f(x)$ 的图像缩放 ``2`` 倍得到的",
+	   L"$h(x)$ 的图像是将 $f(x)$ 的图像向上平移 ``4`` 个单位得到的"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>考虑函数</p>
+<p><span id="math-187" class="math display">
+g(x) = f(\frac{x - a}{b})
+</span></p>
+<p>这是</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="607"><code>#| echo: false
+choices = ["先 `over` 移动 `a`，再 `scale` 缩放 `1/b`",
+           "先 `scale` 缩放 `1/b`，再 `over` 移动 `a`"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>考虑函数</p>
+<p><span id="math-188" class="math display">
+g(x) = f(\frac{x}{b} - a)
+</span></p>
+<p>这是</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="623"><code>#| echo: false
+choices = ["先 `over` 移动 `a`，再 `scale` 缩放 `1/b`",
+           "先 `scale` 缩放 `1/b`，再 `over` 移动 `a`"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>变换 <span id="math-189" class="math inline">h(x) = (1/a) \cdot f((x-b)/a)</span> 可以按一个序列来理解：</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="639"><code>#| hold: true
+#| echo: false
+choices = [L"先按 $1/a$ 缩放，再平移 $b$，然后拉伸 $1/a$",
+           L"先平移 $a$，再缩放 $b$，然后缩放 $1/a$",
+	   L"先平移 $a$，再缩放 $a$，然后缩放 $b$" ]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>这是一条经过变换的正弦曲线的图像。</p>
+<div id="fig-transformed-sine-graph-question"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-41"><details><summary>Julia 源码</summary><pre class="julia" data-line="655"><code>#| hold: true
+#| echo: false
+f(x) = 2*sin(pi*x)
+p = plot(f, -2,2)</code></pre></details></div>
+<p>正弦函数经过变换后的图像</p>
+<a class="permalink" href="#fig-transformed-sine-graph-question" aria-label="链接到 fig-transformed-sine-graph-question">§</a></div>
+<p><a href="#fig-transformed-sine-graph-question">图 14</a> 中图像的周期是多少？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="667"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val)</code></pre></details></div>
+<p><a href="#fig-transformed-sine-graph-question">图 14</a> 中图像的振幅是多少？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="677"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val)</code></pre></details></div>
+<p><a href="#fig-transformed-sine-graph-question">图 14</a> 中绘制的函数是什么形式？</p>
+<div class="code-cell" id="cell-44"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="687"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``2 \sin(x)``",
+raw"``\sin(2x)``",
+raw"``\sin(\pi x)``",
+raw"``2 \sin(\pi x)``"
+]
+answer = 4
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>考虑这个表达式</p>
+<p><span id="math-190" class="math display">
+\begin{align*}
+\left(f(1) - f(0)\right) &amp;+ \left(f(2) - f(1)\right) + \cdots + \left(f(n) - f(n-1)\right) \\
+&amp;= -f(0) + f(1) - f(1) + f(2) - f(2) + \cdots + f(n-1) - f(n-1) + f(n) \\
+&amp;=f(n) - f(0).
+\end{align*}
+</span></p>
+<p>参考算子示例中 <code>D</code> 和 <code>S</code> 的定义，这个表达式支持哪种关系：</p>
+<div class="code-cell" id="cell-45"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="717"><code>#| hold: true
+#| echo: false
+choices = [
+q"D(S(f))(n) = f(n)",
+q"S(D(f))(n) = f(n) - f(0)"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>考虑这个表达式：</p>
+<p><span id="math-191" class="math display">
+\left(f(1) + f(2) + \cdots + f(n-1) + f(n)\right) - \left(f(1) + f(2) + \cdots + f(n-1)\right) = f(n).
+</span></p>
+<p>参考算子示例中 <code>D</code> 和 <code>S</code> 的定义，这个表达式支持哪种关系：</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="741"><code>#| hold: true
+#| echo: false
+choices = [
+q"D(S(f))(n) = f(n)",
+q"S(D(f))(n) = f(n) - f(0)"
+]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>定义这些运算<em>本是</em>可能的。例如，如果 <code>+</code> 从 <code>Base</code> 导入，那么命令 <code>f::Function + g::Function = x -&gt; f(x) + g(x)</code> 就会定义这样一个运算。然而，一般来说这种定义有些局限，因为数学和 Julia 中的函数远比我们为其定义了加法的单变量函数更加多样。此外，用户不应修改自己无法控制的类型的基础方法，因为这可能导致非常意外且不希望出现的行为。这被称为<em>类型剽窃</em>。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>来自 <a href="https://doi.org/10.1093/icesjms/34.2.295">Campbell 和 Phillips</a> 表明峨螺种群稳定但减速的增长。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p>它来自“Palmer Penguins”（帕尔默企鹅）数据集<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+</ol>
+</section>

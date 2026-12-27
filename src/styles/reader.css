@@ -1,0 +1,72 @@
+.reader { max-width: 49rem; margin: 0 auto; }
+.reader-head,.paging,.reading-controls:not([hidden]),.read-labs,.book-search form {
+ display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1rem;
+}
+.reader-head,.paging { justify-content:space-between; font-size:.92rem; }
+.reader-head,.credit,.reading-controls,.book-search,.inside,.read-labs {
+ color:var(--muted); font-size:.9rem; margin: .8rem 0;
+}
+.reader .vc-h1 { margin-top:1.25rem; font-size:clamp(1.85rem,4vw,2.75rem); overflow-wrap:anywhere }
+.reader button,.book-search button,.book-search input[type=search] {
+ font:inherit; color:var(--accent); background:var(--surface);
+ border:1px solid var(--line); border-radius:.32rem; padding:.36rem .7rem;
+}
+.reader button,.book-search button,summary { cursor:pointer }
+.reader button:hover,.book-search button:hover {background:var(--accent-soft)}
+.reader progress { flex:1; min-width:4rem; max-width:100%; accent-color:var(--accent);height:.5rem }
+.reader summary,.book-search summary { color:var(--accent); font-weight:550 }
+.book-search input[type=search] { flex:1; min-width:10rem; max-width:100% }
+.book-search form { margin:.8rem 0 }
+.book-search ol,.inside ol { max-height:22rem; overflow:auto; overflow-wrap:anywhere; padding-inline-start:1.5rem }
+.book-search li,.inside li { margin-bottom:.48rem }
+#bookmarks button { font-size:.8rem; margin-inline-start:1rem }
+.book-body {font-size:1.07rem; line-height:1.92; overflow-wrap:anywhere; margin:2rem auto 3.5rem; color:#20332f}
+.book-body:lang(en) {font:1.2rem/1.78 var(--serif)}
+.book-body h2,.book-body h3,.book-body h4,.book-body h5,.book-body h6 {
+ font:600 1.1rem/1.45 system-ui,sans-serif; margin:2.1rem 0 .74rem;
+}
+.book-body h2 {font-size:1.56rem}
+.book-body h3 {font-size:1.3rem}
+.book-body h6 {color:var(--accent); border-top:1px solid var(--line); padding-top:1rem}
+.book-body:first-of-type > h2:first-child {font-size:0;margin:0;height:0;overflow:hidden;visibility:hidden}
+.book-body hr,.paging,.reader footer {border:0;border-top:1px solid var(--line);padding-top:1rem}
+.book-body a:not(.formula) {text-decoration:underline;text-decoration-color:#a5bdb4;text-underline-offset:.17em}
+.book-body .permalink {padding-inline:.5rem;font:normal .9rem var(--serif);color:var(--muted)}
+.book-body :target {background: #fff0bc; scroll-margin-top:1rem}
+.book-body .formula {color:inherit;text-decoration:none;max-width:100%;overflow-wrap:normal}
+.book-body .formula:hover,.book-body .formula:focus {background:var(--accent-soft)}
+.book-body .formula.inline {display:inline-block;vertical-align:middle;line-height:1.35;overflow:auto;scrollbar-width:thin}
+.book-body .formula.display {display:block;overflow:auto;text-align:center;padding:.85rem 0}
+.book-body .katex {font-size:1.1em}
+.book-body .katex-mathml {position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal}
+.book-body :is(.theorem,.definition,.relationship,.callout-note,.callout-warning,.editorial,blockquote) {
+ margin:1.6rem 0; padding:.75rem 1.2rem; border-left:3px solid var(--accent);background:var(--accent-soft)
+}
+.book-body .editorial {border-color:#a35c28;background:#fbf3df;font:var(--font)}
+.book-body :is(.caption,summary) {font:600 .9rem/1.7 system-ui;color:var(--accent)}
+.book-body [id^=fig-] {margin-block:1.8rem}
+.book-body img {display:block; margin:1rem auto; max-width:100%;height:auto}
+.book-body table {display:block;overflow:auto;border-collapse:collapse}
+.book-body :is(td,th) {border-bottom:1px solid var(--line);padding:.5rem .85rem}
+.book-body code,.book-body pre {font-family:var(--mono);font-size:.92rem;line-height:1.65}
+.book-body :not(pre)>code {background:#e8eeeb;padding:.12em .28em;border-radius:.2em}
+.book-body pre {margin:.5rem 0; padding:.85rem 1rem;overflow:auto;background:#edf2ef;tab-size:4}
+.book-body pre.output {color:#69411f;background:#fff;margin-top:-.4rem;border-left:2px solid #ceac81}
+.book-body details {margin:.5rem 0}
+.book-body summary {font-weight:450}
+.paging a {max-width:48%;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .book-body {font-size:1rem}
+ .book-body:lang(en){font-size:1.1rem}
+ .book-body :is(ol,ul) {padding-inline-start:1.3em}
+ .reader .paging {display:grid}
+ .paging a {max-width:none}
+}
+@media print {
+ .vc-top,.vc-toc,.reader-head,.reading-controls,.inside,.book-search,.paging,.permalink,.read-labs,.book-body summary {display:none!important}
+ .vc-shell,.vc-main,.reader {display:block;max-width:none;padding:0}
+ body,.book-body,.book-body:lang(en){font-size:11pt;color:black;background:white}
+ .book-body pre {white-space:pre-wrap;overflow-wrap:anywhere}
+ .book-body :is(table,pre,img,.formula.display){break-inside:avoid;overflow:visible}
+ .book-body :is(h2,h3,h4,h5,h6) {break-after:avoid}
+}

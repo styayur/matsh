@@ -1,14 +1,15 @@
 {
   "name": "matsh-visualcalculus",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "private": true,
   "description": "VisualCalculus — a visualization-first interactive calculus textbook built from the Simplified-Chinese localization of Calculus with Julia.",
   "scripts": {
+    "import:book": "node scripts/book/import.mjs",
     "bench:backends": "node lab/backends.mjs",
     "bench:lab": "node scripts/bench.mjs",
     "dev": "astro dev",
-    "build": "astro build && node scripts/bundle-audit.mjs",
+    "build": "astro build && node scripts/bundle-audit.mjs && node scripts/book/verify.mjs",
     "test:routes": "node scripts/routes.mjs",
     "preview": "node scripts/preview.mjs",
     "check": "astro check",
@@ -28,9 +29,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "@types/three": "^0.178.0",
+    "parse5": "^8.1.1",
     "typescript": "^5.9.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=22.23.4"

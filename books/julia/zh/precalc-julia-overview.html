@@ -1,0 +1,366 @@
+<h2 id="section-1">Julia 命令概览<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<p><a href="http://www.julialang.org"><code>Julia</code></a> 编程语言非常适合在学习微积分概念时作为计算机辅助工具。以下概览介绍了 <a href="https://jverzani.github.io/CalculusWithJuliaNotes.jl/">Calculus with Julia</a> 笔记中微积分预备知识部分的特定语言内容。</p>
+<h2 id="section-2">安装 <code>Julia</code><a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Julia</code> 是一个<em>开源</em>项目，任何拥有受支持计算机的人都可以免费使用它。</p>
+<p>若要在本地安装，<a href="https://julialang.org/downloads/">下载页面</a> 提供了使用 <code>Juliaup</code> 工具管理安装的说明。页面上还有多个不同二进制文件的链接，可供手动安装。此外，下载页面还包含一个 docker 镜像的链接。<code>Julia</code> 也可以从源代码编译。</p>
+<p><code>Julia</code> 也可以通过网页运行。</p>
+<p><a href="https://mybinder.org/">https://mybinder.org/</a> 服务尤其允许免费访问，尽管在内存配额方面有限制，且闲置超时时间相对较短。</p>
+<ul>
+<li><p><a href="https://mybinder.org/v2/gh/jverzani/CalculusWithJuliaBinder.jl/main?labpath=blank-notebook.ipynb"></a><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/test_files/mediabag/badge_logo.svg">Binder ↗</a>（不含 SymPy 的镜像）</p></li>
+<li><p><a href="https://mybinder.org/v2/gh/jverzani/CalculusWithJuliaBinder.jl/sympy?labpath=blank-notebook.ipynb"></a><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/test_files/mediabag/badge_logo.svg">Binder ↗</a>（含 SymPy 的镜像，加载时间较长）</p></li>
+</ul>
+<p><a href="https://colab.research.google.com/">Google colab</a> 提供了一项免费服务，其计算能力比 <code>binder</code> 更强，尽管设置稍显繁琐。要将 <code>colab</code> 与这些笔记一起使用，你需要执行一条命令，下载 <code>Julia</code> 并安装 <code>CalculusWithJulia</code> 包和一个绘图包。（修改 <code>pkg"add ..."</code> 命令以添加其他所需的包；必要时更新 Julia 版本）：</p>
+<blockquote>
+<p>前往 Google Colab：</p>
+</blockquote>
+<p><a href="https://colab.research.google.com/">https://colab.research.google.com/</a></p>
+<blockquote>
+<p>点击 "Runtime"（运行时）菜单，然后点击 "Change Runtime Type"（更改运行时类型）</p>
+</blockquote>
+<blockquote>
+<p>选择 Julia 作为 "Runtime Type"（运行时类型），然后保存</p>
+</blockquote>
+<blockquote>
+<p>复制并粘贴，然后运行这组命令</p>
+</blockquote>
+<pre><code>using Pkg
+Pkg.add("Plots")
+Pkg.add("CalculusWithJulia")
+using CalculusWithJulia
+using Plots</code></pre>
+<p>这可能需要 2-3 分钟才能加载完成。<code>plotly()</code> 后端无法开箱即用。如果发出了该命令，请使用 <code>gr()</code> 恢复。</p>
+<h2 id="section-3">与 <code>Julia</code> 交互<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>在基本层面上，<code>Julia</code> 提供了一种交互式方式来读取命令或指令、执行这些命令，然后打印或返回这些命令的结果。在用户层面上，有许多不同的方式与读取和打印过程交互。例如：</p>
+<ul>
+<li>REPL。<code>Julia</code> 终端是与 <code>Julia</code> 交互的内置方式。<code>Julia</code> 终端有一个命令提示符，在此之后输入命令，然后按 <code>enter</code> 键发送给系统求值。终端可能看起来类似下面这样，其中计算了 <code>2+2</code>：</li>
+</ul>
+<hr>
+<pre class="verbatim"><code>$ julia
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" 获取帮助，"]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.11.6 (2025-07-09)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org/ release
+|__/                   |
+
+julia&gt; 2 + 2
+4</code></pre>
+<hr>
+<ul>
+<li>IDE（集成开发环境）。对于程序员来说，通常使用集成开发环境来管理较大的项目。<code>Julia</code> 有 <code>Juno</code> 和 <code>VSCode</code>。</li>
+<li>笔记本。 <a href="https://jupyter.org/">Project Jupyter</a> 提供了一种与 <code>Julia</code> 交互的笔记本界面，以及一种更具 <code>IDE</code> 风格的 <code>jupyterlab</code> 界面。Jupyter 笔记本包含单元格，命令在其中输入，紧随其后的是 <code>Julia</code> 返回并打印的输出。单元格的输出取决于计算该单元格时内核的状态，而不是单元格在笔记本中的顺序。单元格附带一个数字，显示执行顺序。<code>Juypter</code> 笔记本由 <code>binder</code> 使用，也可以通过 <code>IJulia</code> 包在本地使用。除了纯文本之外，这种笔记本还能显示许多不同类型的输出，例如图像、带标记的数学文本等。</li>
+<li><a href="https://github.com/fonsp/Pluto.jl">Pluto</a> 包提供了一种<em>响应式</em>笔记本界面。响应式意味着当一个“单元格”被修改并执行时，新值会级联传递到所有其他依赖它的单元格，从而依次更新它们。这对于探索（比如）参数空间非常有用。Pluto 笔记本可以导出为 HTML 文件，使其易于在线阅读，并且——凭借巧妙的设计——内嵌了 <code>.jl</code> 文件，如果下载该文件，可以通过 <code>Pluto</code> 运行。</li>
+</ul>
+<p><code>Pluto</code> 界面有一些需要解释的特有之处：</p>
+<ul>
+<li>单元格内只能包含一条命令。多命令单元格必须包含在 <code>begin</code> 块或 <code>let</code> 块中。</li>
+<li>默认情况下，单元格是<em>响应式</em>的。这意味着当一个单元格中的变量被更改时，对该变量的任何引用也会更新——就像电子表格一样。这对于同时更新多个计算非常棒。然而，这意味着变量名不能在同一页面内重复。从教学角度来看，重复使用变量名和函数名（例如 <code>x</code> 和 <code>f</code>）很方便，但这只有在它们位于 <code>let</code> 块或函数体内部时才可能实现。</li>
+<li>为了既不重复名称，又能跨单元格引用值，可以在页面内使用一些 Unicode 变体。这些变体在视觉上看起来很熟悉，但输入这些名称需要对 Unicode 输入有一定了解。主要的用法是<em>粗斜体</em>（例如 <code>\bix[tab]</code> 或 <code>\bif[tab]</code>）或<em>粗体</em>（例如 <code>\bfx[tab]</code> 或 <code>\bff[tab]</code>）。</li>
+<li>笔记本会快照其依赖的包，这对可重复性非常有好处，但可能导致悄悄使用旧版本的包。</li>
+</ul>
+<h2 id="section-4">扩展基础 <code>Julia</code><a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>基础 <code>Julia</code> 安装具有许多功能，但将许多其他功能留给了 <code>Julia</code> 的包生态系统。这些笔记使用包来提供绘图、符号数学、特殊函数访问、数值例程等功能。</p>
+<p>在 <code>Pluto</code> 内，使用附加包非常简单，因为 <code>Pluto</code> 会在通过 <code>using</code> 或 <code>import</code> 指令请求时下载并安装这些包。</p>
+<hr>
+<p>对于 <code>Julia</code> 的其他界面，则需要更多细节说明。</p>
+<p><code>Julia</code> 包管理器使得安装附加包非常容易。</p>
+<p>Julia 自带少数几个内置包，其中之一是 <code>Pkg</code>，它负责管理后续的包安装。要添加更多包，我们首先必须<em>加载</em> <code>Pkg</code> 包。这通过发出以下命令完成：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="130"><code>using Pkg</code></pre></div>
+<p><code>using</code> 命令加载指定的包，并使其所有<em>导出</em>的值可直接使用。还有 <code>import</code> 命令，它允许用户选择应从包中导入哪些值（如果有的话），其余情况下则通过点语法访问新功能。</p>
+<p>包在每次会话中只需加载一次。</p>
+<p>要使用 <code>Pkg</code> 来“添加”另一个包，我们会使用类似这样的命令：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="143"><code>#| eval: false
+Pkg.add("CalculusWithJulia")</code></pre></div>
+<p>该命令指示 <code>Julia</code> 在其<em>通用注册表</em>中查找 <code>CalculusWithJulia.jl</code> 包，下载并安装它。安装完成后，包只需要通过 <code>using</code> 或 <code>import</code> 命令引入即可发挥作用。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-5">注意<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>在终端环境中，有一个包模式，通过以 <code>]</code> 作为行首字符进入，并在空行按 <code>&lt;backspace&gt;</code> 退出。该模式允许使用更简单的语法直接访问 <code>Pkg</code>。上面的命令在这里就只是 <code>add CalculusWithJulia</code>。此外，当某个包未安装时，调用 <code>using SomePackage</code> 会提示用户是否希望将包安装到当前环境中。</p>
+</section>
+<p>包可以通过命令 <code>Pkg.update()</code> 更新，并通过 <code>Pkg.rm(pkgname)</code> 移除。</p>
+<p>默认情况下，包安装在一个公共目录中。有时希望将项目使用的包隔离开来。为此可以使用 <code>Pkg.activate</code> 命令。这一特性提供了一种维持可重复环境的方法，即使 <code>Julia</code> 或所使用的包被升级（可能引入不兼容），环境依然可重复。</p>
+<p>对于这些笔记，使用了以下及其他一些包：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="166"><code>#| eval: false
+Pkg.add("CalculusWithJulia") # for some convenience functions and a few packages (SpecialFunctions, ForwardDiff)
+Pkg.add("Plots")       # for basic plotting
+Pkg.add("SymPy")       # for symbolic math
+Pkg.add("Roots")       # for numerically solving  `f(x)=0` and `f(x)=g(x)`
+Pkg.add("QuadGk")      # for 1-dimensional numeric integration
+Pkg.add("HQuadrature") # for higher-dimensional integration</code></pre></div>
+<h2 id="section-6"><code>Julia</code> 命令<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>在 <code>Jupyter</code> 笔记本或 <code>Pluto</code> 笔记本中，命令输入到笔记本单元格中：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="182"><code>2 + 2   # use shift-enter to evaluate</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>通过使用 <code>shift-enter</code> 或单元格附近的运行按钮来执行命令。</p>
+<p>在 <code>Jupyter</code> 中，每个单元格允许多条命令。在 <code>Pluto</code> 中，使用 <code>begin</code> 或 <code>let</code> 块将多条命令收集到一个单元格中。命令之间可以用换行符或分号分隔。</p>
+<p>在任意给定的一行上，<code>#</code> <strong>之后</strong>的任何内容都是<em>注释</em>，不会被处理。</p>
+<p>最后一条执行命令的结果将显示在输出区域。用逗号分隔各个值可以显示多个值。当最后一个执行的命令返回绘图对象时，就会显示图形。</p>
+<p>在 <code>Jupyter</code> 中，笔记本的状态由已执行的单元格及其执行顺序决定。<code>Pluto</code> 笔记本的状态是所有单元格执行后的结果。单元格的顺序不影响这一点，且可以由用户重新排列。</p>
+<h2 id="section-7">数字、变量类型<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p><code>Julia</code> 拥有许多不同于大多数计算器所用的浮点类型的数字类型。这些类型包括</p>
+<ul>
+<li>浮点数：<code>0.5</code></li>
+<li>整数：<code>2</code></li>
+<li>有理数：<code>1//2</code></li>
+<li>复数 <code>2 + 0im</code></li>
+</ul>
+<p><code>Julia</code> 的解析器在读取值时会找到合适的类型。下面这些都创建数字 <span id="math-1" class="math inline">1</span>，依次先作为整数，然后作为有理数，再作为浮点数，又作为浮点数，最后作为复数：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="216"><code>1, 1//1, 1.0, 1e0, 1 + 0im</code></pre><pre class="output"><samp>(1, 1//1, 1.0, 1.0, 1 + 0im)</samp></pre></div>
+<p>只要可能，涉及特定数字类型的运算就会产生给定类型的输出。例如，下面两个除法都产生浮点数答案，尽管在数学上它们并不一定是：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="223"><code>2/1, 1/2</code></pre><pre class="output"><samp>(2.0, 0.5)</samp></pre></div>
+<p>负底数的某些幂（如 <code>(-3.0)^(1/3)</code>）没有定义。不过，<code>Julia</code> 提供了用于处理这类情况的特例函数 <code>cbrt</code>（以及 <code>sqrt</code>）。</p>
+<p>整数运算可能会静默溢出，乍一看会产生奇怪的结果：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="233"><code>2^64</code></pre><pre class="output"><samp>0</samp></pre></div>
+<p>（尽管输出是可预测的，但要明白其原因，需要理解硬件如何实现这些运算。）</p>
+<p>当不同类型的数字混合时，<code>Julia</code> 通常会在运算前将各值提升为一种共同的类型：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="243"><code>(2 + 1//2) + 0.5</code></pre><pre class="output"><samp>3.0</samp></pre></div>
+<p><code>Julia</code> 会先把 <code>2</code> 和 <code>1//2</code> 相加，在此之前将 <code>2</code> 提升为有理数。然后将结果 <code>5//2</code> 与 <code>0.5</code> 相加，在此之前将 <code>5//2</code> 提升为浮点数 <code>2.5</code>，再继续计算。</p>
+<p><code>Julia</code> 使用一种特殊类型来存储少数几个无理常数，例如 <code>pi</code>。这种特殊类型允许在不进行舍入的情况下处理这些常数，直到它们与其他浮点数混合。<code>e</code> 的无理数值版本未被导出；<code>CalculusWithJulia</code> 导出的是浮点值 <code>e=exp(1)</code>。</p>
+<p>有些函数要求显式地将这些值提升为浮点数。这可以通过调用 <code>float</code> 来完成。</p>
+<p>标准数学运算由 <code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>、<code>^</code> 实现。括号用于分组。</p>
+<h3 id="section-8">向量<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>向量是具有相似类型值的带索引集合。向量可以用方括号构造（拼接语法）：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="265"><code>[1, 1, 2, 3, 5, 8]</code></pre><pre class="output"><samp>6-element Vector{Int64}:
+ 1
+ 1
+ 2
+ 3
+ 5
+ 8</samp></pre></div>
+<p>各值会被提升为共同类型（如果不存在共同类型，则提升为 <code>Any</code>）。例如，这个向量将具有类型 <code>Float64</code>，因为其中有 <code>1/3</code> 的计算：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="272"><code>[1, 1//2, 1/3]</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.0
+ 0.5
+ 0.3333333333333333</samp></pre></div>
+<p>（某些函数将向量作为返回类型，因此需要对其有所熟悉。）</p>
+<p>其他常见的容器类型包括向量之变体（高维数组、偏移数组等）、元组（用于异构、不可变、带索引的值）、命名元组（为元组中的每个值添加名称）以及字典（用于键与值之间的关联关系）。</p>
+<p>常规等差数列可以通过以下任一方式定义：</p>
+<ul>
+<li>范围运算：<code>a:h:b</code> 或 <code>a:b</code>，它们生成一个从 <code>a</code> 开始、以 <code>h</code> 为间隔的数值生成器（在最后一种形式中 <code>h</code> 即 <code>1</code>），直到达到 <code>b</code>。</li>
+<li><code>range</code> 函数：<code>range(a, b, length=n)</code>，它生成由 <code>n</code> 个介于 <code>a</code> 和 <code>b</code> 之间的值组成的生成器；</li>
+</ul>
+<p>这些构造返回范围对象。范围对象<em>紧凑地</em>存储它所引用的值。要查看所有值，可以用 <code>collect</code> 函数将它们收集起来，不过在实践中很少需要这样做。</p>
+<p>随机数列由 <code>rand</code> 等函数生成：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="295"><code>rand(3)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.2155990793696293
+ 0.7773683986270992
+ 0.18197214013557395</samp></pre></div>
+<p>调用 <code>rand()</code> 返回一个随机数（在 <span id="math-2" class="math inline">[0,1)</span> 中。）</p>
+<h2 id="section-9">变量<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>值可以用 <code>=</code> 赋给变量名。还有一些变体</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="308"><code>u = 2
+a_really_long_name = 3
+a0, b0 = 1, 2    # multiple assignment
+a1 = a2 = 0      # chained assignment, sets a2 and a1 to 0</code></pre><pre class="output"><samp>0</samp></pre></div>
+<p>名称可以像上面那样简短，也可以更详细。变量名不能以数字开头，但可以包含数字。变量还可以包含 <a href="../appendix-unicode/">Unicode</a>，甚至可以是表情符号。</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="318"><code>α, β = π/3, π/4</code></pre><pre class="output"><samp>(1.0471975511965976, 0.7853981633974483)</samp></pre></div>
+<p>然后我们可以使用变量来引用这些值：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="325"><code>u + a_really_long_name + a0 - b0 + α</code></pre><pre class="output"><samp>5.047197551196597</samp></pre></div>
+<p>在 <code>Pluto</code> 内部，名称有一些特殊习惯：在全局作用域内，每个笔记本中只能使用一次；函数和变量可以自由重命名；结构可以重定义或重命名；……</p>
+<p>在 <code>Pluto</code> 之外，名称可以重新用于不同用途，甚至赋予不同类型的值（<code>Julia</code> 是一种动态语言），但（泛）函数名除外，它们有一些特殊规则，只能被重新定义成该函数的另一个方法。泛函数是 <code>Julia</code> 设计的核心。泛函数使用派发表进行分派，因此一旦某个名称被赋给泛函数，它就不能再作为变量名使用；反之亦然。</p>
+<h2 id="section-10">函数<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p><code>Julia</code> 中的函数是一等对象。在这些笔记中，我们经常将它们作为参数传递给其他函数。有许多内置函数，并且定义新函数很容易。</p>
+<p>我们通过向函数传递参数（用圆括号分组）来“调用”函数：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="344"><code>sqrt(10)
+sin(pi/3)
+log(5, 100)   # log base 5 of 100</code></pre><pre class="output"><samp>2.8613531161467867</samp></pre></div>
+<p>不加圆括号时，该名称（通常）指代一个泛函数名，输出会列出可用实现（方法）的数量。</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="353"><code>log</code></pre><pre class="output"><samp>log (generic function with 42 methods)</samp></pre></div>
+<h3 id="section-11">内置函数<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h3>
+<p><code>Julia</code> 拥有众多内置<a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/">数学</a>函数，我们在此回顾其中一些：</p>
+<h4 id="section-12">幂、对数与根式<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h4>
+<p>除了 <code>^</code>，还有用于幂运算的 <code>sqrt</code> 和 <code>cbrt</code>。此外还有用于指数和对数的基本函数：</p>
+<pre><code>sqrt, cbrt
+exp
+log          # base e
+log10, log2, # also log(b, x)</code></pre>
+<h4 id="section-13">三角函数<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h4>
+<p>实现了 <code>6</code> 标准三角函数；它们针对角度参数的对应实现；它们的反函数；以及双曲函数类似物。</p>
+<pre><code>sin, cos, tan, csc, sec, cot
+asin, acos, atan, acsc, asec, acot
+sinh, cosh, tanh, csch, sech, coth
+asinh, acosh, atanh, acsch, asech, acoth</code></pre>
+<p>如果更偏好角度制，以下函数已定义好，可直接处理角度参数：</p>
+<pre><code>sind, cosd, tand, cscd, secd, cotd</code></pre>
+<h4 id="section-14">有用的函数<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h4>
+<p>还定义了其他有用且熟悉的函数：</p>
+<ul>
+<li><code>abs</code>：绝对值</li>
+<li><code>sign</code>：是 <span id="math-3" class="math inline">\lvert x \rvert/x</span>，但在 <span id="math-4" class="math inline">x=0</span> 处除外，在那里它是 <span id="math-5" class="math inline">0</span>。</li>
+<li><code>floor</code>、<code>ceil</code>：小于它的最大整数或大于它的最小整数</li>
+<li><code>max(a,b)</code>、<code>min(a,b)</code>：<code>a</code> 或 <code>b</code> 中较大（或较小）者</li>
+<li><code>maximum(xs)</code>、<code>minimum(xs)</code>：<code>xs</code> 所指集合中的最大值或最小值</li>
+</ul>
+<hr>
+<p>在 Pluto 会话中，“Live docs”（实时文档）区域会显示当前对象的内联文档。</p>
+<p>对于 <code>Julia</code> 的其他用法，可以通过前导 <code>?</code> 访问对象的内置文档，例如 <code>?sign</code>。还有 <code>@doc</code> 宏，例如：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="418"><code>#| eval: false
+@doc sign</code></pre></div>
+<hr>
+<h3 id="section-15">用户自定义函数<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p>简单的数学函数可以使用标准数学记号定义：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="432"><code>f(x) = -16x^2 + 100x + 2</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>参数 <code>x</code> 被传入函数体中。</p>
+<p>其他值则从定义函数的环境中查找：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="442"><code>#| hold: true
+a = 1
+f(x) = 2*a + x
+f(3)   # 2 * 1 + 3
+a = 4
+f(3)  # now 2 * 4 + 3</code></pre><pre class="output"><samp>11</samp></pre></div>
+<p>用户自定义函数可以有 <span id="math-6" class="math inline">0</span>、<span id="math-7" class="math inline">1</span> 或更多个位置参数：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="454"><code>area(w, h) = w*h</code></pre><pre class="output"><samp>area (generic function with 1 method)</samp></pre></div>
+<p>Julia 为<em>泛</em>函数名创建不同的<em>方法</em>，因此参数规格不同的函数定义用于不同用途，即使名称相同。这被称为<em>多态</em>。其实际好处是用户只需记住少得多的一组函数名，因为系统会努力让同一个名称满足常见预期。（也就是说，无论如何定义，<code>+</code> 都应只用于表示对象的“相加”。）</p>
+<p>函数也可以用<em>关键字</em>参数定义，并可指定默认值：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="464"><code>#| hold: true
+f(x; m=1, b=0) = m*x + b     # note ";"
+f(1)                         # uses m=1, b=0   -&gt; 1 * 1 + 0
+f(1, m=10)                   # uses m=10, b=0  -&gt; 10 * 1 + 0
+f(1, m=10, b=5)              # uses m=10, b=5  -&gt; 10 * 1 + 5</code></pre><pre class="output"><samp>15</samp></pre></div>
+<p>关键字参数不参与分派。</p>
+<p>更长的函数可以使用 <code>function</code> 关键字定义，最后执行的命令会被返回：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="477"><code>function f(x)
+  y = x^2
+  z = y - 3
+  z
+end</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>没有名称的函数，即<em>匿名函数</em>，使用 <code>-&gt;</code> 语法创建，如下所示：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="488"><code>x -&gt; cos(x)^2 - cos(2x)</code></pre><pre class="output"><samp>#10 (generic function with 1 method)</samp></pre></div>
+<p>当要把一个函数传递给另一个函数，或编写一个<em>返回</em>函数的函数时，这些函数很有用。</p>
+<h2 id="section-16">条件语句<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h2>
+<p><code>Julia</code> 提供了传统的 <code>if-else-end</code> 语句，但对于最简单的情况，它更方便地提供了 <code>ternary</code> 运算符：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="501"><code>our_abs(x) = (x &lt; 0) ? -x : x</code></pre><pre class="output"><samp>our_abs (generic function with 1 method)</samp></pre></div>
+<h2 id="section-17">循环<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h2>
+<p>遍历集合可以使用传统的 <code>for</code> 循环。不过，还有仿照集合定义方式的列表推导式：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="511"><code>[x^2 for x in 1:10]</code></pre><pre class="output"><samp>10-element Vector{Int64}:
+   1
+   4
+   9
+  16
+  25
+  36
+  49
+  64
+  81
+ 100</samp></pre></div>
+<p>推导式可以通过 <code>if</code> 关键字进行筛选</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="518"><code>[x^2 for x in 1:10 if iseven(x)]</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   4
+  16
+  36
+  64
+ 100</samp></pre></div>
+<p>这比先创建集合再筛选效率更高，后者就像下面这样：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="525"><code>filter(iseven, [x^2 for x in 1:10])</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   4
+  16
+  36
+  64
+ 100</samp></pre></div>
+<h2 id="section-18">广播、映射<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h2>
+<p>可以通过映射或广播将函数应用于向量的每个元素。后者用一种简洁的记号实现。在函数的开括号 "(" 前加一个点 "." 来调用函数，会将该函数应用于参数中的每个单独的值：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="535"><code>xs = [1,2,3,4,5]
+sin.(xs)     # gives back [sin(1), sin(2), sin(3), sin(4), sin(5)]</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.9092974268256817
+  0.1411200080598672
+ -0.7568024953079282
+ -0.9589242746631385</samp></pre></div>
+<p>对于“中缀”运算符，点放在运算符前面，如下例所示，它指示对 <code>xs</code> 中的每个元素进行逐点相乘：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="543"><code>xs .* xs</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+  1
+  4
+  9
+ 16
+ 25</samp></pre></div>
+<p>或者，也可以使用更传统的 <code>map</code>：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="550"><code>map(sin, xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.9092974268256817
+  0.1411200080598672
+ -0.7568024953079282
+ -0.9589242746631385</samp></pre></div>
+<h2 id="section-19">绘图<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h2>
+<p>绘图<em>不是</em> <code>Julia</code> 内置的功能，而是通过附加包添加的。<code>Julia</code> 的 <code>Plots</code> 包是多个绘图包的一个接口。我们提到了 <code>plotly</code>（内置）用于网页图形，以及 <code>pyplot</code> 和 <code>gr</code>（也内置于 <code>Plots</code> 中）用于其他图形。</p>
+<p>在绘图之前，我们必须先加载 <code>Plots</code>（而在加载之前，它必须已被安装）：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="563"><code>using Plots
+plotly()  # optionally change the backend from the default</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<p>加载了 <code>Plots</code> 后，我们可以通过按名称将函数对象传给 <code>plot</code>，并指定要显示的 <code>x</code> 值范围来绘制函数图像，如下所示：</p>
+<div id="fig-plot-sin-0-to-2pi-illustration"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="571"><code>plot(sin, 0, 2pi)</code></pre></div>
+<p><span id="math-8" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-9" class="math inline">[0, 2\pi]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-sin-0-to-2pi-illustration" aria-label="链接到 fig-plot-sin-0-to-2pi-illustration">§</a></div>
+<div class="callout-note">
+<p>这条绘图命令采用了贯穿始终的<strong>基本</strong>模式：<code>verb(function_object, arguments...)</code>。本例中的动词是 <code>plot</code>，对象是 <code>sin</code>，参数 <code>0, 2pi</code> 用于指定绘图所覆盖的 <code>[a,b]</code> 区间。</p>
+</div>
+<p>要在 <code>[a,b]</code> 上绘制多个函数的图像，可以通过 <code>plot!</code> 函数实现，它会通过添加新图层来修改现有图形（<code>plot</code> 则创建新图形）：</p>
+<div id="fig-plot-example-sin-cos-zero"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="585"><code>plot(sin, 0, 2pi)
+plot!(cos)
+plot!(zero) # add the line y=0</code></pre></div>
+<p><span id="math-10" class="math inline">f(x) = \sin(x)</span>、<span id="math-11" class="math inline">g(x) = \cos(x)</span> 和 $h(x) = 0 over <span id="math-12" class="math inline">[0, 2\pi]</span> 的图像</p>
+<a class="permalink" href="#fig-plot-example-sin-cos-zero" aria-label="链接到 fig-plot-example-sin-cos-zero">§</a></div>
+<p>（也有办法一次性绘制函数或其他轨迹。）</p>
+<p>单个点用 <code>scatter</code> 或 <code>scatter!</code> 添加。既可以使用包含各坐标的两个向量 <code>xs</code> 和 <code>ys</code>，也可以使用元组向量，其中每个元组代表一个点。</p>
+<div id="fig-plot-of-sin-cos-scattered-points"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="599"><code>plot(sin, 0, 2pi, legend=false)
+plot!(cos, 0, 2pi)
+scatter!([(pi/4, sin(pi/4)), ( pi+pi/4, sin(pi + pi/4))])</code></pre></div>
+<p><span id="math-13" class="math inline">f(x) = \sin(x)</span> 和 <span id="math-14" class="math inline">g(x) = \cos(x)</span> 在 <span id="math-15" class="math inline">[0, 2\pi]</span> 上的图像，并通过 <code>scatter</code> 用标记点标出了交点</p>
+<a class="permalink" href="#fig-plot-of-sin-cos-scattered-points" aria-label="链接到 fig-plot-of-sin-cos-scattered-points">§</a></div>
+<p>（额外的参数 <code>legend=false</code> 抑制了自动图例的绘制。还有许多其他有用的关键字参数可用于调整图形轨迹的属性。例如，传入 <code>markersize=10</code> 给 <code>scatter!</code> 命令会把点画得比默认更大。）</p>
+<p>绘制<em>匿名</em>函数比先定义命名函数再将该名称作为参数传给 <code>plot</code> 的两步方法更直接一些：</p>
+<div id="fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="614"><code>plot( x -&gt; exp(-x/pi) * sin(x), 0, 2pi)</code></pre></div>
+<p>使用匿名函数绘制的 <span id="math-16" class="math inline">f(x) = e^{-x/\pi}\sin(x)</span> 在 <span id="math-17" class="math inline">[0, 2\pi]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx" aria-label="链接到 fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx">§</a></div>
+<p>上面使用的 <code>scatter!</code> 函数接受两个数值向量来描述要绘制的点，一个对应 <span id="math-18" class="math inline">x</span> 值，另一个对应匹配的 <span id="math-19" class="math inline">y</span> 值。<code>plot</code> 函数也能用这一接口绘图。例如，这里我们用推导式生成 <code>y</code> 值，这些值来自指定的 <code>x</code> 值：</p>
+<div id="fig-plot-sine-functions-using-xs-ys-approach"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="623"><code>#| hold: true
+xs = range(0, 2pi, length=251)
+ys = [sin(2x) + sin(3x) + sin(4x) for x in xs]
+plot(xs, ys)</code></pre></div>
+<p><span id="math-20" class="math inline">f(x) = \sin(2x) + \sin(3x) + \sin(4x)</span> 在 <span id="math-21" class="math inline">[0, 2\pi]</span> 上的图像，通过构造向量 <code>xs</code>、<code>ys</code> 绘制，它们分别保存所绘点的 <span id="math-22" class="math inline">x</span> 和 <span id="math-23" class="math inline">y</span> 坐标</p>
+<a class="permalink" href="#fig-plot-sine-functions-using-xs-ys-approach" aria-label="链接到 fig-plot-sine-functions-using-xs-ys-approach">§</a></div>
+<p>存在不同的绘图接口。虽然没有展示，但以下所有 <code>plot</code> 命令都会绘制 <code>f</code> 的图像，只是略有差异：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="634"><code>#| eval: false
+xs = range(a, b, length=251)
+ys = f.(xs)
+plot(f, a, b)                   # recipe for a function
+plot(xs, f)                     # alternate recipe
+plot(xs, ys)                    # plot coordinates as two vectors
+plot([(x,f(x)) for x in xs])    # plot a vector of points</code></pre></div>
+<p>选择取决于哪种方式更方便。</p>
+<h2 id="section-20">方程<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h2>
+<p><code>Julia</code> 与数学的记号在函数方面<em>相似</em>——但在方程方面不然。在数学中，方程可能长这样：</p>
+<p><span id="math-24" class="math display">
+x^2 + y^2 = 3
+</span></p>
+<p>在 <code>Julia</code> 中，等号<strong>只</strong>用于<em>赋值</em>和<em>修改</em>。<code>Julia</code> 中等号<em>左边</em>的一侧保留用于：a) 变量赋值；b) 函数定义（通过 <code>f(x) = ...</code>）；c) 向量或数组的索引修改；d) 结构中字段的修改。（向量通过数字索引，从而可以检索和修改容器中存储的值。这里提到的修改记号会是 <code>xs[2] = 3</code>，它将 <code>xs</code> 的第 2 个元素修改为值 <code>3</code>。</p>
+<h2 id="section-21">符号数学<a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h2>
+<p>符号数学可以通过附加包 <code>SymPy</code>（及其他包）获得。加载后，<code>SymPy</code> 中的符号变量用宏 <code>@syms</code> 创建：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="665"><code>using SymPy</code></pre></div>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="669"><code>@syms x a b c</code></pre><pre class="output"><samp>(x, a, b, c)</samp></pre></div>
+<p>（宏会在值被解释之前将它们重写为其他命令。宏以 <code>@</code> 符号为前缀。在这种用法中，“宏” <code>@syms</code> 将 <code>x a b c</code> 翻译成一条涉及 <code>SymPy</code> 的 <code>symbols</code> 函数的命令。）</p>
+<p>符号表达式——与数值表达式不同——不会立即求值，尽管它们可能会被化简：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="679"><code>p = a*x^2 + b*x + c</code></pre></div>
+<p>上面的命令说明 <code>*</code>、<code>^</code> 和 <code>+</code> 这些数学运算对符号对象同样适用。大多数数学函数也是如此。</p>
+<p>要代入一个值，我们可以使用 <code>Julia</code> 的 <code>pair</code> 记号（<code>variable=&gt;value</code>）：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="688"><code>p(x=&gt;2), p(x=&gt;2, a=&gt;3, b=&gt;4, c=&gt;1)</code></pre><pre class="output"><samp>(4*a + 2*b + c, 21)</samp></pre></div>
+<p>这是调用 <code>subs</code> 函数来处理 <code>SymPy</code> 的一种简便记号。</p>
+<p>单自由变量的 SymPy 表达式可以直接绘图。</p>
+<div id="fig-plot-64-16-xsquared-using-sympy-recipe"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="698"><code>plot(64 - (1/2)*32 * x^2, 0, 2)</code></pre></div>
+<p>使用绘图配方绘制的 <span id="math-25" class="math inline">f(x) = 64 - 16x^2</span> 在 <span id="math-26" class="math inline">[0, 2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-64-16-xsquared-using-sympy-recipe" aria-label="链接到 fig-plot-64-16-xsquared-using-sympy-recipe">§</a></div>
+<ul>
+<li>SymPy 有用于处理表达式的函数：<code>simplify</code>、<code>expand</code>、<code>together</code>、<code>factor</code>、<code>cancel</code>、<code>apart</code>、<span id="math-27" class="math inline">...</span></li>
+<li>SymPy 有用于基本数学运算的函数：<code>factor</code>、<code>roots</code>、<code>solve</code>、<code>solveset</code>、<span id="math-28" class="math inline">\dots</span></li>
+<li>SymPy 有用于微积分的函数：<code>limit</code>、<code>diff</code>、<code>integrate</code>、<span id="math-29" class="math inline">\dots</span></li>
+</ul>

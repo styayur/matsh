@@ -1,0 +1,202 @@
+<h2 id="section-1">“问题—算法—求解”接口<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+using MonteCarloMeasurements</code></pre></div>
+<hr>
+<p><a href="https://github.com/SciML">DifferentialEquations.jl</a> 是一套 <code>Julia</code> 软件包的入口。这套软件包用于在 <code>Julia</code> 及其他语言中数值求解微分方程。它们采用统一的接口，能灵活适应所涵盖的众多问题和算法。</p>
+<p>本节介绍一篇内容翔实的<a href="https://discourse.julialang.org/t/function-depending-on-the-global-variable-inside-module/64322/10">帖子</a>，作者是 Discourse 用户 <code>@genkuroki</code>。该文很好地展示了 <code>DifferentialEquations.jl</code> 所采用的“问题—算法—求解”模式的用途。下文根据需要略作改写，建议读者细读原文。</p>
+<h5 id="example-1">例：自由落体<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考察物体在均匀重力场中的运动。</p>
+<p>决定运动方程的参数为重力加速度 <code>g</code>、初始高度 <code>y0</code> 和初速度 <code>v0</code>。求解的时间区间为 <code>tspan</code>。</p>
+<p>这些参数构成一个问题。在 <code>Julia</code> 中，通常创建一个结构体来存放参数，做法如下：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="35"><code>struct Problem{G, Y0, V0, TS}
+    g::G
+    y0::Y0
+    v0::V0
+    tspan::TS
+end
+
+Problem(;g=9.80665, y0=0.0, v0=30.0, tspan=(0.0,8.0)) = Problem(g, y0, v0, tspan)</code></pre><pre class="output"><samp>Problem</samp></pre></div>
+<p>上述代码创建了类型 <code>Problem</code>，<em>同时</em>定义了一个带默认值的默认构造函数。（原文采用了一种更精巧的写法，将这两步合为一步。）</p>
+<p>上述类型有两个作用：一是将参数组织在一起，便于日后引用；二是可据此分派不同的方法来求解问题。<code>solve</code> 泛型函数在 <code>Julia</code> 生态系统中根据传入的问题类型进行分派（dispatch）。</p>
+<p>在上述代码中，只需调用 <code>Problem()</code> 即可创建适用于地球的问题；若考虑其他行星，可为 <code>g</code> 传入不同的值。</p>
+<p>求解微分方程有许多算法。下面构造两个类型，分别表示两种算法：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="56"><code>struct EulerMethod{T}
+  dt::T
+end
+EulerMethod(; dt=0.1) = EulerMethod(dt)
+
+struct ExactFormula{T}
+  dt::T
+end
+ExactFormula(; dt=0.1) = ExactFormula(dt)</code></pre><pre class="output"><samp>ExactFormula</samp></pre></div>
+<p>这里只定义了用于分派的类型和默认构造函数。分派决定用哪段代码求解问题。可以看到，两个构造函数都将默认时间步长设为 <code>0.1</code>。</p>
+<p>为解定义一个类型，便于编写不同的 <code>show</code> 方法或其他方法。可按如下方式创建该类型：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="74"><code>struct Solution{Y, V, T, P&lt;:Problem, A}
+    y::Y
+    v::V
+    t::T
+    prob::P
+    alg::A
+end</code></pre></div>
+<p>接下来可将不同算法实现为泛型函数 <code>solve</code> 的不同方法。依照原文，代码如下：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="87"><code>solve(prob::Problem) = solve(prob, default_algorithm(prob))
+default_algorithm(prob::Problem) = EulerMethod()
+
+function solve(prob::Problem, alg::ExactFormula)
+
+    (; g, y0, v0, tspan) = prob # property destructuring
+    dt = alg.dt                 # direct property access
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+
+    y(t) = y0 + v0*(t - t0) - g*(t - t0)^2/2
+    v(t) = v0 - g*(t - t0)
+
+    Solution(y.(ts), v.(ts), ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 2 methods)</samp></pre></div>
+<p>精确公式为：</p>
+<p><span id="math-1" class="math display">
+\begin{align*}
+y(t) &amp;= y_0 + v_0\cdot(t - t_0) - g\cdot(t - t_0)^2/2\\
+v(t) &amp;= v_0 - g\cdot(t - t_0),
+\end{align*}
+</span></p>
+<p>这就是前面讨论过的匀加速运动的经典物理公式。<code>ExactFormula</code> 代码利用广播（broadcasting）将这些函数作用于 <code>ts</code> 中的一系列值，再将输出封装成 <code>Solution</code> 对象，以便用统一的方式提取计算结果。</p>
+<p>欧拉法用 <code>for</code> 循环逐步推进。准备工作中用到的新命令 <code>fill(y0, n)</code> 需要稍作说明。它创建一个长度为 <code>n</code> 的存储向量，初始时所有元素均为 <code>y0</code>，随后将从第二个到最后一个元素逐一改写。也有许多其他做法，例如用 <code>Vector{typeof(y0)}(undef, n)</code> 创建未初始化的向量，再逐一填入所有元素。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="119"><code>function solve(prob::Problem, alg::EulerMethod)
+
+    (; g, y0, v0, tspan) = prob
+    dt = alg.dt
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+    n = length(ts)
+
+    ys = fill(y0, n)
+    vs = fill(v0, n)
+
+    for i in 1:n-1
+        vs[i+1] = vs[i] - g*dt      # F*h step of Euler
+        ys[i+1] = ys[i] + vs[i]*dt  # F*h step of Euler
+    end
+
+    Solution(ys, vs, ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 3 methods)</samp></pre></div>
+<p><a href="#fig-projectile-motion-on-the-earth-dt-default">图 1</a> 给出了各方法采用默认值时所得解的图像。</p>
+<div id="fig-projectile-motion-on-the-earth-dt-default"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="144"><code>earth = Problem()
+sol_euler = solve(earth)
+sol_exact = solve(earth, ExactFormula())
+
+plot(sol_euler.t, sol_euler.y;
+     label="欧拉法 (dt = $(sol_euler.alg.dt))", linestyle=:auto)
+plot!(sol_exact.t, sol_exact.y;
+      label="精确解", linestyle=:auto)
+
+title!("在地球上"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>精确解与近似解的图像，近似解采用默认时间步长</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-earth-dt-default" aria-label="链接到 fig-projectile-motion-on-the-earth-dt-default">§</a></div>
+<p>正如原文所示，由于时间步长 <code>dt = 0.1</code> 不够小，在 <a href="#fig-projectile-motion-on-the-earth-dt-default">图 1</a> 中很容易看出欧拉法的误差。</p>
+<p>下面将算法参数 <code>dt</code> 的默认值调小。由 <a href="#fig-projectile-motion-on-the-earth-dt-modified">图 2</a> 可见，用 <code>EulerMethod</code> 求得的近似解与精确解吻合得好多了。</p>
+<div id="fig-projectile-motion-on-the-earth-dt-modified"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="165"><code>earth₂ = Problem()
+sol_euler₂ = solve(earth₂, EulerMethod(dt = 0.01))
+sol_exact₂ = solve(earth₂, ExactFormula())
+
+plot(sol_euler₂.t, sol_euler₂.y;
+     label="欧拉法 (dt = $(sol_euler₂.alg.dt))", linestyle=:auto)
+plot!(sol_exact₂.t, sol_exact₂.y;
+      label="精确解", linestyle=:auto)
+
+title!("在地球上"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>地球上的抛体运动模型及其精确解。求近似解时调整了默认步长。</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-earth-dt-modified" aria-label="链接到 fig-projectile-motion-on-the-earth-dt-modified">§</a></div>
+<p>这段代码基本上是一个模板。值得注意的是，我们只改了一行，而且这一行中只需改动求解方法。</p>
+<p>若考虑月球上的运动，就需要调整重力加速度。该参数属于问题本身，而 <code>dt</code> 则属于求解算法。</p>
+<p>向 <code>Problem</code> 构造函数传入不同的值即可完成这种调整。同样，只需修改一行。</p>
+<div id="fig-projectile-motion-on-the-moon"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="190"><code>moon = Problem(g = 1.62, tspan = (0.0, 40.0))
+
+sol_eulerₘ = solve(moon)
+sol_exactₘ = solve(moon, ExactFormula(dt = sol_euler.alg.dt))
+
+plot(sol_eulerₘ.t, sol_eulerₘ.y;
+     label="欧拉法 (dt = $(sol_eulerₘ.alg.dt))", linestyle=:auto)
+plot!(sol_exactₘ.t, sol_exactₘ.y;
+      label="精确解", linestyle=:auto)
+
+title!("在月球上"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>月球上的抛体运动模型。只需对 <a href="#fig-projectile-motion-on-the-earth-dt-default">图 1</a> 中的地球运动模型略作修改。</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-moon" aria-label="链接到 fig-projectile-motion-on-the-moon">§</a></div>
+<p>上述代码除调整重力加速度外，还调整了时间区间。为便于比较，计算精确解时所用的 <code>dt</code> 值与 <code>euler</code> 公式中的相同。除此之外，除了标签不同，代码的写法完全相同。只改动必要的部分，其余均采用默认值。</p>
+<p>以上例子说明了统一接口的好处：只要稍微调整参数就能处理新问题，调用方式却保持不变。</p>
+<p>接下来，原文说明了<em>其他</em>作者<em>可以</em>如何扩展这段代码。<code>solve</code> 方法根据问题类型和算法类型进行分派。要为 <code>solve</code> 添加新方法，需定义新的算法类型，并在扩展 <code>solve</code> 时实现该类型对应的算法。</p>
+<p>例如，下面添加一种辛方法（symplectic method）。它使某个量保持不变，从而使近似解能够跟踪系统的长期演化而不发生漂移。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="217"><code>struct Symplectic2ndOrder{T}
+    dt::T
+end
+Symplectic2ndOrder(; dt=0.1) = Symplectic2ndOrder(dt)
+
+function solve(prob::Problem, alg::Symplectic2ndOrder)
+
+    g, y0, v0, tspan = prob.g, prob.y0, prob.v0, prob.tspan
+    dt = alg.dt
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+    n = length(ts)
+
+    ys = fill(y0, n)
+    vs = fill(v0, n)
+
+    for i in 1:n-1
+        vs[i+1] = vs[i] - g*dt
+        ys[i+1] = ys[i] + (vs[i] + vs[i+1])/2 * dt
+    end
+
+    Solution(ys, vs, ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 4 methods)</samp></pre></div>
+<p>即使前两种方法已封装在软件包中，其他用户也只需按惯例稍作修改，就能像上面那样扩展接口。</p>
+<p>使用这个新类型时，求解问题的方式完全相同：</p>
+<div id="fig-projectile-motion-symplectic-2-order"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="249"><code>earth₃ = Problem()
+sol_sympl₃ = solve(earth₃, Symplectic2ndOrder(dt = 2.0))
+sol_exact₃ = solve(earth₃, ExactFormula())
+
+plot(sol_sympl₃.t, sol_sympl₃.y;
+     label="二阶辛算法 (dt = $(sol_sympl₃.alg.dt))", linestyle=:auto)
+plot!(sol_exact₃.t, sol_exact₃.y;
+      label="精确解", linestyle=:auto)
+
+title!("在地球上"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>精确解与用 <span id="math-2" class="math inline">2</span> 阶辛方法求得的近似解的图像</p>
+<a class="permalink" href="#fig-projectile-motion-symplectic-2-order" aria-label="链接到 fig-projectile-motion-symplectic-2-order">§</a></div>
+<p>最后，原文作者展示了如何将该接口与 <code>Julia</code> 生态系统中的其他软件包结合使用。这个例子使用外部包 <code>MonteCarloMeasurements</code> 绘制初值受到扰动时系统的演化情况，见 <a href="#fig-illustration-with-monte-carlo-measurements">图 5</a>。</p>
+<div id="fig-illustration-with-monte-carlo-measurements"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="268"><code>using MonteCarloMeasurements # introduces ± operation
+
+earth₄ = Problem(y0 = 0.0 ± 0.0, v0 = 30.0 ± 1.0)
+sol_euler₄ = solve(earth₄)
+sol_sympl₄ = solve(earth₄, Symplectic2ndOrder(dt = 2.0))
+sol_exact₄ = solve(earth₄, ExactFormula())
+
+
+P = plot(sol_euler₄.t, sol_euler₄.y;
+         label="欧拉法 (dt = $(sol_euler₄.alg.dt))", linestyle=:auto)
+
+Q = plot(sol_sympl₄.t, sol_sympl₄.y;
+         label="二阶辛算法 (dt = $(sol_sympl₄.alg.dt))", linestyle=:auto)
+
+R = plot(sol_exact₄.t, sol_exact₄.y;
+         label="精确解", linestyle=:auto)
+
+title!.((P,Q,R), "在地球上"; xlabel="t", legend=:bottomleft, ylims=(-100, 60))
+
+plot(P, Q, R)</code></pre></div>
+<p>初值具有给定不确定性时微分方程的解的图像</p>
+<a class="permalink" href="#fig-illustration-with-monte-carlo-measurements" aria-label="链接到 fig-illustration-with-monte-carlo-measurements">§</a></div>
+<p>唯一的改动在于问题 <code>Problem(y0 = 0.0 ± 0.0, v0 = 30.0 ± 1.0)</code>，其中采用了能表示不确定性的另一种数值类型。其余步骤与之前相同。</p>
+<p>这个例子表明，“问题—算法—求解”模式既灵活，又能保持操作方式的一致性。</p>

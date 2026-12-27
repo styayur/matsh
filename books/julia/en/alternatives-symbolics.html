@@ -1,0 +1,407 @@
+<h2 id="section-1">Symbolics.jl<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p>There are a few options in <code>Julia</code> for symbolic math, for example, the <code>SymPy</code> package which wraps a Python library. This section describes a collection of native <code>Julia</code> packages providing many features of symbolic math.</p>
+<h2 id="section-2">About<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The <code>Symbolics</code> package bills itself as a "fast and modern Computer Algebra System (CAS) for a fast and modern programming language." This package relies on the <code>SymbolicUtils</code> package and is built upon by the <code>ModelingToolkit</code> package, which we don't describe here.</p>
+<p>We begin by loading the <code>Symbolics</code> package which when loaded re-exports the <code>SymbolicUtils</code> package.</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="16"><code>using Symbolics</code></pre></div>
+<h2 id="section-3">Symbolic variables<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>Symbolic math at its core involves symbolic variables, which essentially defer evaluation until requested. The creation of symbolic variables differs between the two packages discussed here.</p>
+<p><code>SymbolicUtils</code> creates variables which carry <code>Julia</code> type information (e.g. <code>Int</code>, <code>Float64</code>, ...). This type information carries through operations involving these variables. Symbolic variables can be created with the <code>@syms</code> macro. For example:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="29"><code>@syms x y::Int f(x::Real)::Real</code></pre><pre class="output"><samp>(x, y, f)</samp></pre></div>
+<p>This creates <code>x</code> a symbolic value with symbolic type <code>Number</code>, <code>y</code> a symbolic variable holding integer values, and <code>f</code> a symbolic function of a single real variable outputting a real variable.</p>
+<p>The non-exported <code>symtype</code> function reveals the underlying type:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="39"><code>import Symbolics.SymbolicUtils: symtype
+
+symtype(x), symtype(y)</code></pre><pre class="output"><samp>(Number, Int64)</samp></pre></div>
+<p>For <code>y</code>, the symbolic type being real does not imply the type of <code>y</code> is a subtype of <code>Real</code>:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="48"><code>isa(y, Real)</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>We see that the function <code>f</code> when called with <code>y</code> would return a value of (symbolic) type <code>Real</code>:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="55"><code>f(y) |&gt; symtype</code></pre><pre class="output"><samp>Real</samp></pre></div>
+<p>As the symbolic type of <code>x</code> is <code>Number</code> – which is not a subtype of <code>Real</code> – the following will error:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="62"><code>#| error: true
+f(x)</code></pre></div>
+<section id="note" class="callout-note">
+<h2 id="section-4">Note<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The <code>SymPy</code> package also has an <code>@syms</code> macro to create variables. Though their names agree, they do different things. Using both packages together would require qualifying many shared method names. For <code>SymbolicUtils</code>, the <code>@syms</code> macro uses <code>Julia</code> types to parameterize the variables. In <code>SymPy</code> it is possible to specify <em>assumptions</em> on the variables, but that is different and not useful for dispatch without some extra effort.</p>
+</section>
+<p>For <code>Symbolics</code>, symbolic variables are created using a wrapper around an underlying <code>SymbolicUtils</code> object. This wrapper, <code>Num</code>, is a subtype of <code>Real</code> (the underlying <code>SymbolicUtils</code> object may have symbolic type <code>Real</code>, but it won't be a subtype of <code>Real</code>.)</p>
+<p>Symbolic values are created with the <code>@variables</code> macro. For example:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="79"><code>@variables x y::Int z[1:3]::Int f(..)::Int</code></pre><pre class="output"><samp>4-element Vector{Any}:
+ x
+ y
+  z[1:3]
+  f⋆</samp></pre></div>
+<p>This creates</p>
+<ul>
+<li>a symbolic value <code>x</code> of <code>symtype</code> <code>Real</code></li>
+<li>a symbolic value <code>y</code> of <code>symtype</code> <code>Int</code></li>
+<li>a vector of symbolic values each of <code>symtype</code> <code>Int</code></li>
+<li>a symbolic function <code>f</code> returning an object of <code>symtype</code> <code>Int</code></li>
+</ul>
+<p>The symbolic type reflects that of the underlying object behind the <code>Num</code> wrapper:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="95"><code>typeof(x), symtype(x), typeof(Symbolics.value(x))</code></pre><pre class="output"><samp>(Num, Real, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal})</samp></pre></div>
+<p>(The <code>value</code> method unwraps the <code>Num</code> wrapper.)</p>
+<h2 id="section-5">Symbolic expressions<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>Symbolic expressions are built up from symbolic variables through natural <code>Julia</code> idioms. <code>SymbolicUtils</code> privileges a few key operations: <code>Add</code>, <code>Mul</code>, <code>Pow</code>, and <code>Div</code>. For example:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="108"><code>@syms x y
+typeof(x + y) # `Add`</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="113"><code>typeof(x * y) # `Mul`</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<p>Whereas, applying a function leaves a different type:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="120"><code>typeof(sin(x))</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<p>The <code>Term</code> wrapper just represents the effect of calling a function (in this case <code>sin</code>) on its arguments (in this case <code>x</code>).</p>
+<p>This happens in the background with symbolic variables in <code>Symbolics</code>:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="130"><code>@variables x
+typeof(sin(x)), typeof(Symbolics.value(sin(x)))</code></pre><pre class="output"><samp>(Num, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal})</samp></pre></div>
+<h3 id="section-6">Tree structure to expressions<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>The <code>TermInterface</code> package is used by <code>SymbolicUtils</code> to explore the tree structure of an expression. The main methods are (cf. <a href="https://symbolicutils.juliasymbolics.org/#expression_interface">SymbolicUtils.jl</a>):</p>
+<ul>
+<li><code>iscall(ex)</code>: <code>true</code> if <code>ex</code> is not a <em>leaf</em> node (like a symbol or numeric literal). The old name was <code>istree</code>.</li>
+<li><code>operation(ex)</code>: the function being called (if <code>iscall</code> returns <code>true</code>)</li>
+<li><code>arguments(ex)</code>: the arguments to the function being called</li>
+<li><code>symtype(ex)</code>: the inferred type of the expression</li>
+</ul>
+<p>In addition, the <code>issym</code> function, to determine if <code>x</code> is of type <code>Sym</code>, is useful to distinguish <em>leaf</em> nodes, as will be illustrated below.</p>
+<p>These methods can be used to "walk" the tree:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="153"><code>@syms x y
+ex = 1 + x^2 + y
+operation(ex) # the outer function is `+`</code></pre><pre class="output"><samp>+ (generic function with 304 methods)</samp></pre></div>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="159"><code>arguments(ex) # `+` is n-ary, in this case with 3 arguments</code></pre><pre class="output"><samp>3-element ReadOnlyArrays.ReadOnlyVector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.SmallVec{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ 1
+ x^2
+ y</samp></pre></div>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="163"><code>ex1 = arguments(ex)[2] # terms have been reordered
+operation(ex1)  # operation for `x^2` is `^`</code></pre><pre class="output"><samp>^ (generic function with 106 methods)</samp></pre></div>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="168"><code>a, b = arguments(ex1)</code></pre><pre class="output"><samp>2-element ReadOnlyArrays.ReadOnlyVector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.SmallVec{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ x
+ 2</samp></pre></div>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="172"><code>iscall(ex1), iscall(a)</code></pre><pre class="output"><samp>(true, false)</samp></pre></div>
+<p>Here <code>a</code> is not a call, as it has no operation or arguments, it is just a variable (the <code>x</code> variable).</p>
+<p>The value of <code>symtype</code> is the <em>inferred</em> type of an expression, which may not match the actual type. For example,</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="182"><code>@variables x::Int
+symtype(x), symtype(sin(x)), symtype(x/x), symtype(x / x^2)</code></pre><pre class="output"><samp>(Int64, Real, Int64, Real)</samp></pre></div>
+<p>The last one, is not likely to be an integer, but that is the inferred type in this case.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>As an example, we write a function to find the free symbols in a symbolic expression comprised of <code>SymbolicUtils</code> variables. (The <code>Symbolics.get_variables</code> also does this task.) To find the symbols involves walking the expression tree until a leaf node is found and then adding that to our collection if it matches <code>issym</code>.</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="196"><code>import Symbolics.SymbolicUtils: issym
+free_symbols(ex) = (s=Set(); free_symbols!(s, ex); s)
+function free_symbols!(s, ex)
+    if iscall(ex)
+        for a ∈ arguments(ex)
+            free_symbols!(s, a)
+        end
+    else
+        issym(ex) &amp;&amp; push!(s, ex) # push new symbol onto set
+    end
+end</code></pre><pre class="output"><samp>free_symbols! (generic function with 1 method)</samp></pre></div>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="210"><code>@syms x y z
+ex = sin(x + 1)*cos(z)
+free_symbols(ex)</code></pre><pre class="output"><samp>Set{Any} with 2 elements:
+  x
+  z</samp></pre></div>
+<h2 id="section-7">Expression manipulation<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<h3 id="section-8">Substitute<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>The <code>substitute</code> command is used to replace values with other values. For example:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="225"><code>@variables x y z
+ex = 1 + x + x^2/2 + x^3/6
+substitute(ex, x=&gt;1)</code></pre><pre class="output"><samp>8//3</samp></pre></div>
+<p>This defines a symbolic expression, then substitutes the value <code>1</code> in for <code>x</code>. The <code>Pair</code> notation is useful for a <em>single</em> substitution. When there is more than one substitution, a dictionary is used:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="234"><code>w = x^3 + y^3 - 2z^3
+substitute(w, Dict(x=&gt;2, y=&gt;3))</code></pre><pre class="output"><samp>35 - 2(z^3)</samp></pre></div>
+<h3 id="section-9">Simplify<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h3>
+<p>Algebraic operations with symbolic values can involve an exponentially increasing number of terms. As such, some simplification rules are applied after an operation to reduce the complexity of the computed value.</p>
+<p>For example, <code>0+x</code> should simplify to <code>x</code>, as well <code>1*x</code>, <code>x^0</code>, or <code>x^1</code> should each simplify, to some natural answer.</p>
+<p><code>SymbolicUtils</code> also <a href="https://symbolicutils.juliasymbolics.org/#simplification">simplifies</a> several other expressions, including:</p>
+<ul>
+<li><code>-x</code> becomes <code>(-1)*x</code></li>
+<li><code>x * x</code> becomes <code>x^2</code> (and <code>x^n</code> if more terms). Meaning this expression is represented as a power, not a product</li>
+<li><code>x + x</code> becomes <code>2*x</code> (and <code>n*x</code> if more terms). Similarly, this is represented as a product, not a sum.</li>
+<li><code>p/q * x</code> becomes <code>(p*x)/q)</code>, similarly <code>p/q * x/y</code> becomes <code>(p*x)/(q*y)</code>. (Division wraps multiplication.)</li>
+</ul>
+<p>In <code>SymbolicUtils</code>, this <em>rewriting</em> is accomplished by means of <em>rewrite rules</em>. The package makes it easy to apply user-written rewrite rules.</p>
+<h3 id="section-10">Rewriting<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p>Many algebraic simplifications are done by the <code>simplify</code> command. For example, the basic trigonometric identities are applied:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="268"><code>@variables x
+ex = sin(x)^2 + cos(x)^2
+ex, simplify(ex)</code></pre><pre class="output"><samp>(cos(x)^2 + sin(x)^2, 1)</samp></pre></div>
+<p>The <code>simplify</code> function applies a series of rewriting rule until the expression stabilizes. The rewrite rules can be user generated, if desired. For example, the Pythagorean identity of trigonometry, just used, can be implemented with this rule:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="277"><code>r = @acrule(sin(~x)^2 + cos(~x)^2 =&gt; one(~x))
+ex |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>The rewrite rule, <code>r</code>, is defined by the <code>@acrule</code> macro. The <code>a</code> is for associative, the <code>c</code> for commutative, assumptions made by the macro. (The <code>c</code> means <code>cos(x)^2 + sin(x)^2</code> will also simplify.) Rewrite rules are called on the underlying <code>SymbolicUtils</code> expression, so we first unwrap, then after re-wrap.</p>
+<p>The above expression for <code>r</code> is fairly easy to appreciate. The value <code>~x</code> matches the same variable or expression. So the above rule will also simplify more complicated expressions:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="288"><code>@variables y z
+ex1 = substitute(ex, x =&gt; sin(x + y + z))
+ex1 |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>Rewrite rules when applied return the rewritten expression, if there is a match, or <code>nothing</code>.</p>
+<p>Rules involving two values are also easily created. This one, again, comes from the set of simplifications defined for trigonometry and exponential simplifications:</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="300"><code>r = @rule(exp(~x)^(~y) =&gt; exp(~x * ~y))  # (e^x)^y -&gt; e^(x*y)
+ex = exp(-x+z)^y
+ex, ex |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>(exp(-x + z)^y, exp((-x + z)*y))</samp></pre></div>
+<p>This rule is not commutative or associative, as <code>x^y</code> is not the same as <code>y^x</code> and <code>(x^y)^z</code> is not <code>x^(y^z)</code> in general.</p>
+<p>The application of rules can be filtered through qualifying predicates. This artificial example uses <code>iseven</code> which returns <code>true</code> for even numbers. Here we subtract <code>1</code> when a number is not even, and otherwise leave the number alone. We do this with two rules:</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="312"><code>reven = @rule ~x::iseven =&gt; ~x
+rodd = @rule ~x::(!iseven) =&gt; ~x - 1
+r = SymbolicUtils.Chain([rodd, reven])
+r(2), r(3)</code></pre><pre class="output"><samp>(2, 2)</samp></pre></div>
+<p>The <code>Chain</code> function conveniently allows the sequential application of rewrite rules.</p>
+<p>The notation <code>~x</code> is called a "slot variable" in the <a href="https://symbolicutils.juliasymbolics.org/rewrite/">documentation</a> for <code>SymbolicUtils</code>. It matches a single expression. To match more than one expression, a "segment variable", denoted with two <code>~</code>s is used.</p>
+<h3 id="section-11">Creating functions<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h3>
+<p>By utilizing the tree-like nature of a symbolic expression, a <code>Julia</code> expression can be built from a symbolic expression easily enough. The <code>Symbolics.toexpr</code> function does this:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="331"><code>ex = exp(-x + z)^y
+Symbolics.toexpr(ex)</code></pre><pre class="output"><samp>:((^)((exp)((+)((*)(-1, x), z)), y))</samp></pre></div>
+<p>This output shows an internal representation of the steps for computing the value <code>ex</code> given different inputs. (The number <code>(-1)</code> multiplies <code>x</code>, this is added to <code>z</code> and the result passed to <code>exp</code>. That values is then used as the base for <code>^</code> with exponent <code>y</code>.)</p>
+<p>Such <code>Julia</code> expressions are one step away from building <code>Julia</code> functions for evaluating symbolic expressions fast (though with some technical details about "world age" to be reckoned with). The <code>build_function</code> function with the argument <code>expression=Val(false)</code> will compile a <code>Julia</code> function:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="342"><code>h = build_function(ex, x, y, z; expression=Val(false))
+h(1, 2, 3)</code></pre><pre class="output"><samp>54.59815003314424</samp></pre></div>
+<p>The above is <em>similar</em> to substitution:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="350"><code>substitute(ex, Dict(x=&gt;1, y=&gt;2, z=&gt;3))</code></pre><pre class="output"><samp>exp(2)^2</samp></pre></div>
+<p>However, <code>build_function</code> will be <strong>significantly</strong> more performant, which when many function calls are used – such as with plotting – is a big advantage.</p>
+<section id="note-1" class="callout-note">
+<h2 id="section-12">Note<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>The documentation colorfully says "<code>build_function</code> is kind of like if <code>lambdify</code> (from <code>SymPy</code>) ate its spinach."</p>
+</section>
+<p>The above, through passing <span id="math-1" class="math inline">3</span> variables after the expression, creates a function of <span id="math-2" class="math inline">3</span> variables. Functions of a vector of inputs can also be created, just by expressing the variables in that manner:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="366"><code>h1 = build_function(ex, [x, y, z]; expression=Val(false))
+h1([1, 2, 3])  # not h1(1,2,3)</code></pre><pre class="output"><samp>54.59815003314424</samp></pre></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>As an example, here we use the <code>Roots</code> package to find a zero of a function defined symbolically:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="377"><code>import Roots
+@variables x
+ex = x^5 - x - 1
+λ = build_function(ex, x; expression=Val(false))
+Roots.find_zero(λ, (1, 2))</code></pre><pre class="output"><samp>1.1673039782614187</samp></pre></div>
+<h2 id="section-13">Plotting<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<p>Using <code>Plots</code>, the plotting of symbolic expressions is similar to the plotting of a function, as there is a plot recipe that converts the expression into a function via <code>build_function</code>.</p>
+<p>For example,</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="394"><code>using Plots
+@variables x
+plot(x^x^x, 0, 2)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia plot" src="/matsh/cwj/a7c4b237d548a5a3e0908b750e85fbe32719ef0f522aea70f9697106e7fc3fc3.png"></div>
+<p>A parametric plot is easily defined:</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="403"><code>plot(sin(x), cos(x), 0, pi/4)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia plot" src="/matsh/cwj/2911e996f5378903cd689df6736ac97f534e5b21c4894f4dac60387a4f115a0b.png"></div>
+<p>Expressions to be plotted can represent multivariate functions.</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="410"><code>@variables x y
+ex = 3*(1-x)^2*exp(-x^2 - (y+1)^2) - 10(x/5-x^3-y^5)*exp(-x^2-y^2) - 1/3*exp(-(x+1)^2-y^2)
+xs = ys = range(-5, 5, length=100)
+surface(xs, ys, ex)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia plot" src="/matsh/cwj/8564881980a7ccdca153a6ca0c2f291b7675f2986aedbcf5792950ed0f68d4f4.png"></div>
+<p>The ordering of the variables is determined by <code>Symbolics.get_variables</code>:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="420"><code>Symbolics.get_variables(ex)</code></pre><pre class="output"><samp>OrderedCollections.OrderedSet{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}} with 2 elements:
+  x
+  y</samp></pre></div>
+<h2 id="section-14">Polynomial manipulations<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<p>There are some facilities for manipulating polynomial expressions in <code>Symbolics</code>. A polynomial, mathematically, is an expression involving one or more symbols with coefficients from a collection that has, at a minimum, addition and multiplication defined. The basic building blocks of polynomials are <em>monomials</em>, which are comprised of products of powers of the symbols. Mathematically, monomials are often allowed to have a multiplying coefficient and may be just a coefficient (if each symbol is taken to the power <span id="math-3" class="math inline">0</span>), but here we consider just expressions of the type <span id="math-4" class="math inline">x_1^{a_1} \cdot x_2^{a_2} \cdots \cdot x_k^{a_k}</span> with the <span id="math-5" class="math inline">a_i &gt; 0</span> as monomials.</p>
+<p>With this understanding, then an expression can be broken up into monomials with a possible coefficient (possibly just <span id="math-6" class="math inline">1</span>) <em>and</em> terms which are not monomials (such as a constant or a more complicated function of the symbols). This is what is returned by the <code>polynomial_coeffs</code> function.</p>
+<p>For example</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="436"><code>@variables a b c x
+d, r = polynomial_coeffs(a*x^2 + b*x + c, (x,))</code></pre><pre class="output"><samp>(Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}(x^2 =&gt; a, 1 =&gt; c, x =&gt; b), 0)</samp></pre></div>
+<p>The first term output is a dictionary with keys which are the monomials and with values which are the coefficients. The second term, the residual, is all the remaining parts of the expression, in this case just <span id="math-7" class="math inline">0</span>.</p>
+<p>The expression can then be reconstructed through</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="447"><code>r + sum(v*k for (k,v) ∈ d)</code></pre><pre class="output"><samp>c + b*x + a*(x^2)</samp></pre></div>
+<p>The above has <code>a,b,c</code> as parameters and <code>x</code> as the symbol. This separation is designated by passing the desired polynomial symbols to <code>polynomial_coeff</code> as an iterable. (Above as a <span id="math-8" class="math inline">1</span>-element tuple.)</p>
+<p>More complicated polynomials can be similarly decomposed:</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="459"><code>@variables a b c x y z
+ex = a*x^2*y*z + b*x*y^2*z + c*x*y*z^2
+d, r = polynomial_coeffs(ex, (x, y, z))</code></pre><pre class="output"><samp>(Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}(x*y*(z^2) =&gt; c, (x^2)*y*z =&gt; a, x*(y^2)*z =&gt; b), 0)</samp></pre></div>
+<p>The (sparse) decomposition of the polynomial is returned through <code>d</code>. The same pattern as above can be used to reconstruct the expression. To extract the coefficient for a monomial term, indexing can be used. Of note, is an expression like <code>x^2*y*z</code> could <em>possibly</em> not equal the algebraically equal <code>x*y*z*x</code>, as they are only equal after some simplification, but the keys are in a canonical form, so this is not a concern:</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="468"><code>d[x*y*z*x], d[z*y*x^2]</code></pre><pre class="output"><samp>(a, a)</samp></pre></div>
+<p>The residual term will capture any non-polynomial terms:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="475"><code>ex = sin(x) - x + x^3/6
+d, r = polynomial_coeffs(ex, (x,))
+r</code></pre><pre class="output"><samp>sin(x)</samp></pre></div>
+<p>To find the degree of a monomial expression, the <code>degree</code> function is available, though not exported. Here it is applied to each monomial in <code>d</code>:</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="484"><code>import Symbolics: degree
+[degree(k) for (k,v) ∈ d]</code></pre><pre class="output"><samp>2-element Vector{Int64}:
+ 3
+ 1</samp></pre></div>
+<p>The <code>degree</code> function will also identify the degree of more complicated terms:</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="492"><code>degree(1 + x + x^2)</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>Mathematically the degree of the <span id="math-9" class="math inline">0</span> polynomial may be <span id="math-10" class="math inline">-1</span> or undefined, but here it is <span id="math-11" class="math inline">0</span>:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="499"><code>degree(0), degree(1), degree(x), degree(x^a)</code></pre><pre class="output"><samp>(0, 0, 1, a)</samp></pre></div>
+<p>The coefficients are returned as <em>values</em> of a dictionary, and dictionaries are unsorted.</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="506"><code>@variables x a0 as[1:10]
+p = a0 + sum(as[i]*x^i for i ∈ eachindex(collect(as)))
+d, r = polynomial_coeffs(p, (x,))
+d</code></pre><pre class="output"><samp>Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}} with 11 entries:
+  x^9  =&gt; as[9]
+  x^4  =&gt; as[4]
+  x^8  =&gt; as[8]
+  x^7  =&gt; as[7]
+  x^10 =&gt; as[10]
+  x^2  =&gt; as[2]
+  x^3  =&gt; as[3]
+  1    =&gt; a0
+  x    =&gt; as[1]
+  x^5  =&gt; as[5]
+  x^6  =&gt; as[6]</samp></pre></div>
+<p>To have a natural map between polynomials of a single symbol in the standard basis and a vector, we could use a pattern like this to sort the values:</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="516"><code>vcat(r, [d[k] for k ∈ sort(collect(keys(d)), by=degree)])</code></pre><pre class="output"><samp>12-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ 0
+ a0
+ as[1]
+ as[2]
+ as[3]
+ as[4]
+ as[5]
+ as[6]
+ as[7]
+ as[8]
+ as[9]
+ as[10]</samp></pre></div>
+<p>As an example usage, we write a function that can determine if an expression is a polynomial expression over some specified variables.</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="523"><code>function is_poly(expr, vars)
+    all(Symbolics.SymbolicUtils.issym ∘ Symbolics.value, vars) || error("vars must be an iterable of symbols")
+    p,r = polynomial_coeffs(expr, vars)
+    length(intersect(Symbolics.get_variables(r), vars)) == 0
+end
+
+is_poly(p, (x,))</code></pre></div>
+<hr>
+<p>Rational expressions can be decomposed into a numerator and denominator using the following idiom, which assumes the outer operation is division (a binary operation):</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="540"><code>@variables x
+ex = (1 + x + x^2) / (1 + x + x^2 + x^3)
+function nd(ex)
+    ex1 = Symbolics.value(ex)
+    (operation(ex1) == /) || return (ex, one(ex))
+    Num.(arguments(ex1))
+end
+nd(ex)</code></pre><pre class="output"><samp>2-element Vector{Num}:
+       1 + x + x^2
+ 1 + x + x^2 + x^3</samp></pre></div>
+<p>With this, the study of asymptotic behaviour of a univariate rational expression would involve an investigation like the following:</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="554"><code>m,n = degree.(nd(ex))
+m &gt; n ? "limit is infinite" : m &lt; n ? "limit is 0" : "limit is a constant"</code></pre></div>
+<h2 id="section-15">Vectors and matrices<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h2>
+<p>Symbolic vectors and matrices can be created with a specified size:</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="565"><code>@variables v[1:3] M[1:2, 1:3] N[1:3, 1:3]</code></pre><pre class="output"><samp>3-element Vector{Symbolics.Arr{Num}}:
+ v[1:3]
+ M[1:2,1:3]
+ N[1:3,1:3]</samp></pre></div>
+<p>Computations, like finding the determinant below, are lazy unless the values are <code>collect</code>ed:</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="572"><code>using LinearAlgebra
+det(N)</code></pre><pre class="output"><samp>det(N)</samp></pre></div>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="577"><code>det(collect(N))</code></pre><pre class="output"><samp>N[1, 1]*(N[2, 2]*N[3, 3] - N[2, 3]*N[3, 2]) - N[1, 2]*(N[2, 1]*N[3, 3] - N[2, 3]*N[3, 1]) + N[1, 3]*(N[2, 1]*N[3, 2] - N[2, 2]*N[3, 1])</samp></pre></div>
+<p>Similarly, with <code>norm</code>, which returns a generator unless collected:</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="584"><code>norm(collect(v))</code></pre><pre class="output"><samp>sqrt(abs2(v[1]) + abs2(v[2]) + abs2(v[3]))</samp></pre></div>
+<p>Matrix multiplication is also deferred, but the size compatibility of the matrices and vectors is considered immediately:</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="591"><code>M*N, N*N, M*v</code></pre><pre class="output"><samp>(M*N, N^2, M*v)</samp></pre></div>
+<p>This errors, as the matrix dimensions are not compatible for multiplication:</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="598"><code>#| error: true
+N*M</code></pre></div>
+<p>Similarly, linear solutions can be symbolically specified:</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="606"><code>@variables R[1:2, 1:2] b[1:2]
+R \ b</code></pre><pre class="output"><samp>(R \ b)[1:2]</samp></pre></div>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="611"><code>collect(R \ b)</code></pre><pre class="output"><samp>2-element Vector{Num}:
+ (R \ b)[1]
+ (R \ b)[2]</samp></pre></div>
+<h2 id="section-16">Algebraically solving equations<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h2>
+<p>The <code>~</code> operator creates a symbolic equation. For example</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="621"><code>@variables x y
+x^5 - x ~ 1</code></pre><pre class="output"><samp>-x + x^5 ~ 1</samp></pre></div>
+<p>or</p>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="629"><code>eqs = [5x + 2y, 6x + 3y] .~ [1, 2]</code></pre><pre class="output"><samp>2-element Vector{Equation}:
+ 5x + 2y ~ 1
+ 6x + 3y ~ 2</samp></pre></div>
+<p>The <code>Symbolics.symbolic_linear_solve</code> function can solve <em>linear</em> equations. For example,</p>
+<div class="code-cell" id="cell-60"><pre class="julia" data-line="636"><code>Symbolics.symbolic_linear_solve(eqs, [x, y])</code></pre><pre class="output"><samp>2-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ (-1//3)
+ (4//3)</samp></pre></div>
+<p>The coefficients can be symbolic. Two examples could be:</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="643"><code>@variables m b x y
+eq = y ~ m*x + b
+Symbolics.symbolic_linear_solve(eq, x)</code></pre><pre class="output"><samp>(-b + y) / m</samp></pre></div>
+<div class="code-cell" id="cell-62"><pre class="julia" data-line="649"><code>@variables a11 a12 a22 x y b1 b2
+R,X,b = [a11 a12; 0 a22], [x; y], [b1, b2]
+eqs = R*X .~ b</code></pre><pre class="output"><samp>2-element Vector{Equation}:
+ a11*x + a12*y ~ b1
+ a22*y ~ b2</samp></pre></div>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="655"><code>Symbolics.symbolic_linear_solve(eqs, [x,y])</code></pre><pre class="output"><samp>2-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ (-b1 + (a12*b2) / a22) / (-a11)
+ b2 / a22</samp></pre></div>
+<h2 id="section-17">Limits<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h2>
+<p>Many symbolic limits involving exponentials and logarithms can be computed in Symbolics, as of recent versions. The underlying package is <code>SymbolicLimits</code>. This package is in development. Below we use the unwrapped version of the variable. We express limits as <span id="math-12" class="math inline">x</span> goes to infinity, which can be achieved by rewriting:</p>
+<div class="code-cell" id="cell-64"><pre class="julia" data-line="667"><code>@variables x
+𝑥 = x.val  # unwrapped
+F(x) = exp(x+exp(-x))-exp(x)
+limit(F(𝑥), 𝑥, Inf)</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<p>Or</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="676"><code>F(x) = log(log(x*exp(x*exp(x))+1))-exp(exp(log(log(x))+1/x))
+limit(F(𝑥), 𝑥, Inf)</code></pre><pre class="output"><samp>0</samp></pre></div>
+<h2 id="section-18">Derivatives<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h2>
+<p><code>Symbolics</code> provides the <code>derivative</code> function to compute the derivative of a function with respect to a variable:</p>
+<div class="code-cell" id="cell-66"><pre class="julia" data-line="688"><code>@variables a b c x
+y = a*x^2 + b*x + c
+yp = Symbolics.derivative(y, x)</code></pre><pre class="output"><samp>b + 2a*x</samp></pre></div>
+<p>Or to find a critical point:</p>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="697"><code>Symbolics.symbolic_linear_solve(yp ~ 0, x) # linear equation to solve</code></pre><pre class="output"><samp>b / (-2a)</samp></pre></div>
+<p>The derivative computation can also be broken up into an expression indicating the derivative and then a function to apply the derivative rules:</p>
+<div class="code-cell" id="cell-68"><pre class="julia" data-line="704"><code>D = Differential(x)
+D(y)</code></pre><pre class="output"><samp>Differential(x, 1)(c + b*x + a*(x^2))</samp></pre></div>
+<p>and then</p>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="712"><code>expand_derivatives(D(y))</code></pre><pre class="output"><samp>b + 2a*x</samp></pre></div>
+<p>Using <code>Differential</code>, differential equations can be specified. An example was given in <a href="../odes-differential-equations/">ODEs</a>, using <code>ModelingToolkit</code>.</p>
+<p>Higher order derivatives can be done through composition:</p>
+<div class="code-cell" id="cell-70"><pre class="julia" data-line="723"><code>D(D(y)) |&gt; expand_derivatives</code></pre><pre class="output"><samp>2a</samp></pre></div>
+<p>Differentials can also be multiplied to create operators for taking higher-order derivatives:</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="730"><code>@variables x y
+ex = (x - y^2)/(x^2 + y^2)
+Dx, Dy = Differential(x), Differential(y)
+Dxx, Dxy, Dyy = Dx*Dx, Dx*Dy, Dy*Dy
+[Dxx(ex) Dxy(ex); Dxy(ex) Dyy(ex)] .|&gt; expand_derivatives</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ (-2x) / ((x^2 + y^2)^2) + (-2x - 2(x - (y^2))) / ((x^2 + y^2)^2) + (8(x^2)*(x - (y^2))) / ((x^2 + y^2)^3)  …                                            (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)
+                 (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)     (4(y^2)) / ((x^2 + y^2)^2) + (-2(x - (y^2)) + 4(y^2)) / ((x^2 + y^2)^2) + (8(y^2)*(x - (y^2))) / ((x^2 + y^2)^3) + -2 / (x^2 + y^2)</samp></pre></div>
+<p>In addition to <code>Symbolics.derivative</code> there are also the helper functions, such as <code>hessian</code> which performs the above</p>
+<div class="code-cell" id="cell-72"><pre class="julia" data-line="741"><code>Symbolics.hessian(ex, [x,y])</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ (-2x) / ((x^2 + y^2)^2) + (-2x - 2(x - (y^2))) / ((x^2 + y^2)^2) + (8(x^2)*(x - (y^2))) / ((x^2 + y^2)^3)  …                                            (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)
+                 (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)     (4(y^2)) / ((x^2 + y^2)^2) + (-2(x - (y^2)) + 4(y^2)) / ((x^2 + y^2)^2) + (8(y^2)*(x - (y^2))) / ((x^2 + y^2)^3) + -2 / (x^2 + y^2)</samp></pre></div>
+<p>The <code>gradient</code> function is also defined</p>
+<div class="code-cell" id="cell-73"><pre class="julia" data-line="748"><code>@variables x y z
+ex = x^2 - 2x*y + z*y
+Symbolics.gradient(ex, [x, y, z])</code></pre><pre class="output"><samp>3-element Vector{Num}:
+ 2x - 2y
+ -2x + z
+       y</samp></pre></div>
+<p>The <code>jacobian</code> function takes an array of expressions:</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="757"><code>@variables x y
+eqs = [ x^2 - y^2, 2x*y]
+Symbolics.jacobian(eqs, [x,y])</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ 2x  -2y
+ 2y   2x</samp></pre></div>
+<h2 id="section-19">Integration<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h2>
+<p>The <code>SymbolicIntegration</code> package provides two means to integration <em>univariate</em> functions using either the Risch algorithm or a rules-based approach.</p>
+<div class="code-cell" id="cell-75"><pre class="julia" data-line="767"><code>using SymbolicIntegration, Symbolics</code></pre></div>
+<p>The main entry point is the function <code>integrate</code>.</p>
+<p>This is a substitution test:</p>
+<div class="code-cell" id="cell-76"><pre class="julia" data-line="775"><code>@variables x a b
+integrate(x*exp(-x^2), x)</code></pre><pre class="output"><samp>(ℯ^(-(x^2))) / -2</samp></pre></div>
+<p>This is an integration by parts example:</p>
+<div class="code-cell" id="cell-77"><pre class="julia" data-line="782"><code>integrate(x * sin(x), x)</code></pre><pre class="output"><samp>sin(x) - cos(x)*x</samp></pre></div>
+<p>As is this. We</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="788"><code>integrate(a * log(b*x), x)</code></pre><pre class="output"><samp>a*(-x + log(b*x)*x)</samp></pre></div>
+<p>The integration of rational functions (ratios of polynomials) can be done algorithmically, provided the underlying factorizations can be identified.</p>
+<div class="code-cell" id="cell-79"><pre class="julia" data-line="796"><code>integrate((x-1)/((x-2)^3*(x-4)), x)</code></pre><pre class="output"><samp>-(3//8)*log(2 - x) + (3//8)*log(4 - x) + (-(5//4) + (3//4)*x) / (4 - 4x + x^2)</samp></pre></div>
+<h4 id="section-20">Method selection<a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h4>
+<p>A third argument to <code>integrate</code> can specify the method, as in <code>integrate(expr, var, method)</code>.</p>
+<p>This function does not get solved by the Risch method:</p>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="806"><code>ex = cos(5x)*sin(x)
+integrate(ex, x, RischMethod())</code></pre><pre class="output"><samp>(1//6)*(sin((3//1)*x)^2) - (1//4)*(sin((2//1)*x)^2)</samp></pre></div>
+<p>However, it can be done with the rules-based method:</p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="813"><code>integrate(ex, x, RuleBasedMethod())</code></pre><pre class="output"><samp>-(1//12)*cos(6x) + (1//8)*cos(-4x)</samp></pre></div>
+<p>The example of integrating <code>(x-1)/((x-2)^3*(x-4))</code>, done above, is one where the <code>RischMethod</code> works, but not the <code>RuleBasedMethod</code>.</p>
+<p>Each method has different keyword arguments. For <code>RuleBasedMethod</code> the <code>verbose=true</code> argument will show which rules were applied. In this case, there is a single one:</p>
+<div class="code-cell" id="cell-82"><pre class="julia" data-line="823"><code>integrate(ex, x, RuleBasedMethod(verbose=true))</code></pre><pre class="output"><samp>┌-------Applied rule 4_7_4_3 on ∫(cos(5x)*sin(x), x)
+| ∫ sin(a + b * x) * cos(c + d * x) dx =&gt; if 
+|       !(contains_var(a, b, c, d, x)) &amp;&amp;
+|       b ^ 2 - d ^ 2 !== 0
+| -(cos((a - c) + (b - d) * x)) / (2 * (b - d)) - cos(a + c + (b + d) * x) / (2 * (b + d))
+└-------with result: -(1//12)*cos(6x) + (1//8)*cos(-4x)
+</samp></pre><pre class="output"><samp>-(1//12)*cos(6x) + (1//8)*cos(-4x)</samp></pre></div>
+<p>This example, shows two rules are applied:</p>
+<div class="code-cell" id="cell-83"><pre class="julia" data-line="829"><code>integrate(a * log(b*x), x, RuleBasedMethod(verbose=true))</code></pre><pre class="output"><samp>┌-------Applied rule 0_1_12 on ∫(a*log(b*x), x)
+| ∫ a*f(x) dx =&gt; a*∫ f(x) dx
+└-------with result: a*∫(log(b*x), x)
+┌-------Applied rule 3_1_1_1 on ∫(log(b*x), x)
+| ∫ log(c * x ^ n) dx =&gt; if 
+|       !(contains_var(c, n, x))
+| x * log(c * x ^ n) - n * x
+└-------with result: -x + log(b*x)*x
+</samp></pre><pre class="output"><samp>a*(-x + log(b*x)*x)</samp></pre></div>
+<p>To read the rules, there are different predicate functions involved. The commonly used <code>contains_var</code> predicate checks through pattern matching if the last variable is contained in any of the rest of the specified variables. In the pattern <code>c * x ^ n</code> the match is <code>c</code> is <code>b</code> and <code>n</code> is <code>1</code>. Neither depends on <code>x</code>, so this rule is applied to integrate <code>log(b*x)</code>.</p>
+<p>The <code>contains_var(c, n, x)</code> call above checks if the constant <code>b</code> (matching <code>c</code> in the pattern) depends on <code>x</code> and if <code>1</code> depends on <code>x</code> (matching the power <code>n</code>, using a default for the variable, in the pattern). The rules comes from <a href="https://rulebasedintegration.org/"><code>Rubi</code></a> which has some 7000 rules, many of which are implemented in <code>SymbolicIntegration</code>.</p>

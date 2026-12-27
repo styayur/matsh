@@ -1,0 +1,67 @@
+---
+import Base from '@/layouts/Base.astro';
+import { pageTitle, pageURL, edition, reading, pages } from '@/lib/book';
+import { renderBody } from '@/lib/book-render';
+import { EXPERIMENTS } from '@/data/experiments';
+import { LANGS, localePath, base } from '@/i18n';
+import BookSearch from '@/components/BookSearch.astro';
+import '@/styles/reader.css';
+
+export function getStaticPaths(){
+ return LANGS.flatMap(lang=>pages.map(page=>({params:{lang,slug:page.slug},props:{page,lang}})));
+}
+const {page,lang}=Astro.props;
+const en=lang==='en';
+const bi=lang==='bilingual';
+const data=page[edition(lang)];
+const pos=reading.findIndex(p=>p.slug===page.slug);
+const related=EXPERIMENTS.filter(e=>e.chapterId===page.id);
+const prev=reading[pos-1],next=pos>=0?reading[pos+1]:undefined;
+const source='https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/'+page.file;
+const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='bibliography'||p.file==='misc/getting_started_with_julia.qmd');
+---
+<Base lang={lang} rest={'read/'+page.slug} active="chapters" title={pageTitle(lang,page)+' · Calculus with Julia'}>
+ <div slot="aside">
+  <a href={localePath(lang,'chapters')}>← {en?'Contents':'教材目录'}</a>
+  <h4>Calculus with Julia</h4>
+  <ul class="vc-toc__list">
+   {chapters.map(p=><li><a href={pageURL(lang,p.slug)} aria-current={p===page?'true':undefined}>{p.file.startsWith('misc/')?(en?'Appendices':'附录'):p[edition(lang)].title}</a></li>)}
+  </ul>
+  <h4>{en?'On this page':'本章小节'}</h4>
+  <ul class="vc-toc__list">{data.toc.map(([id,title])=><li><a href={'#'+id}>{title}</a></li>)}</ul>
+ </div>
+ <div class="reader" data-reader={page.slug}>
+  <div class="reader-head">
+   <a href={localePath(lang,'chapters')}>Calculus with Julia</a>
+   <span>{pos>=0?(pos+1)+' / '+reading.length:'Julia'}</span>
+   <a href={pageURL(en?'zh-CN':'en',page.slug)}>{en?'中文译本':'English'}</a>
+  </div>
+  <h1 class="vc-h1">{pageTitle(lang,page)}</h1>
+  <p class="credit">John Verzani · 0.27 {!en&&' · styayur 非官方中译'} · <a href={source}>{en?'Original':'原稿'} ↗</a> · <a href={base()+'licenses.txt'}>MIT</a></p>
+  <BookSearch lang={lang}/>
+  <details class="inside"><summary>{en?'Sections and bookmarks':'章内导航与书签'}</summary>
+   <ol>{data.toc.map(([id,title])=><li><a href={'#'+id}>{title}</a></li>)}</ol>
+   <ul id="bookmarks"></ul>
+  </details>
+  <div class="reading-controls" hidden>
+   <progress max="100" value="0" aria-label={en?'Reading progress':'阅读进度'}></progress>
+   <a id="resume" hidden>{en?'Resume':'继续上次阅读'}</a>
+   <button type="button" id="bookmark">{en?'Bookmark section':'收藏本节'}</button>
+   <button type="button" id="print">{en?'Print':'打印'}</button>
+   <span role="status" id="reading-status"></span>
+  </div>
+  {related.length>0&&<nav class="read-labs">{en?'Try an experiment':'配套实验'} {related.map(e=><a href={localePath(lang,'experiments/'+e.id)}>{e.title[edition(lang)]} ↗</a>)}</nav>}
+  {bi&&<a href="#original">阅读英文原文 ↓</a>}
+  <article class="book-body" lang={en?'en':'zh-CN'} set:html={renderBody(page,edition(lang))}/>
+  {bi&&<><h2 id="original">English · {page.en.title}</h2><article class="book-body" lang="en" set:html={renderBody(page,'en','en-')}/></>}
+  <footer class="credit">{en?'Julia results are snapshots from the Chinese edition, matched to source cells. External illustrations open at the source. Matsh notes mark editorial changes.':'Julia 结果为与源码匹配的中译本构建快照。外部插图链接到出处。Matsh 编者注标明补充与勘误。'}</footer>
+  <nav class="paging">
+   {prev&&<a rel="prev" href={pageURL(lang,prev.slug)}>← {pageTitle(lang,prev)}</a>}
+   {next&&<a rel="next" href={pageURL(lang,next.slug)}>{pageTitle(lang,next)} →</a>}
+  </nav>
+ </div>
+</Base>
+<script>
+ import { initReader } from '@/lib/reader';
+ initReader();
+</script>

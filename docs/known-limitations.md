@@ -3,13 +3,7 @@
 Stated honestly so nothing here is mistaken for "done" beyond what it is.
 
 ## Deliberately excluded upstream material
-- **Raster figures / embeds.** The original Quarto build ships ~84 plot images and
-  some external embeds whose per-image provenance was not individually verified.
-  Rather than redistribute unverified binaries, every visualizable concept is
-  **recomputed live** from the real mathematical model. This also removes any
-  runtime CDN/iframe dependency. The trade-off: a figure that existed only as a
-  static image in the book (with no simple analytic model) is represented by an
-  equivalent computed graphic or is not reproduced.
+- The 84 independent image paths have individual source links. Selected generated Julia figures and text results are static snapshots. Interactive external scripts are excluded.
 - **Site analytics & Google metadata** from the original `_quarto.yml` are not
   carried over.
 
@@ -36,12 +30,5 @@ Stated honestly so nothing here is mistaken for "done" beyond what it is.
   description/sliders rather than blocking the page.
 
 ## Chapter coverage
-- All 78 chapters of the original map are listed (with zh titles) and cross-linked
-  where an experiment exists, but **not every chapter yet has a dedicated
-  interactive experiment** — the ≥24 (target 30+) P0/P1/P2 set is the Genesis
-  scope. Remaining chapters stay as citations until expanded.
-- Vector-calculus parts the current Quarto build comments out are shown in the
-  chapter map marked `original · outside current build`.
 
-## Browser test matrix
-See [build and deploy](build-and-deploy.md) and [release gates](releases/gates.md) for the current procedure and evidence requirements.
+The 73 official Quarto entries are included in both languages. The old map also retains 13 vector calculus entries outside the upstream build. Only 32 of its 78 destinations have an experiment. See [Corpus](releases/corpus/README.md) for exclusions and counting rules.

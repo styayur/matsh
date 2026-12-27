@@ -1,0 +1,874 @@
+<h2 id="section-1">Optimization<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using Roots
+using SymPy</code></pre></div>
+<hr>
+<p>A basic application of calculus is to answer questions which relate to the largest or smallest a function can be given some constraints.</p>
+<p>For example,</p>
+<blockquote>
+<p>Of all rectangles with perimeter <span id="math-1" class="math inline">20</span>, which has of the largest area?</p>
+</blockquote>
+<p>The main tool is the extreme value theorem of Bolzano and Fermat's theorem about critical points, which combined say:</p>
+<div id="relationship-1" class="relationship"><strong class="caption">Bolazano plus Fermat</strong>
+<p>If the function <span id="math-2" class="math inline">f(x)</span> is continuous on <span id="math-3" class="math inline">[a,b]</span> then the extrema exist and must occur at either an end point or a critical point.</p>
+</div>
+<p>Though not all of our problems lend themselves to a description of a continuous function on a closed interval, if they do, we have an algorithmic prescription to find the absolute extrema of a function:</p>
+<ol>
+<li>Find the critical points. For this we can use a root-finding algorithm like <code>find_zero</code> or <code>find_zeros</code>.</li>
+<li>Evaluate the function values at the critical points and at the end points.</li>
+<li>Identify the largest and smallest values.</li>
+</ol>
+<p>With the computer we can take some shortcuts, as we will be able to graph our function to see where the extreme values will be, and in particular if they occur at end points or critical points.</p>
+<h2 id="section-2">Fixed perimeter and area<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The simplest way to investigate the maximum or minimum value of a function over a closed interval is to just graph it and look.</p>
+<p>We began with the question of which rectangles of perimeter <span id="math-4" class="math inline">20</span> have the largest area? <a href="#fig-fixed-perimeter-different-shapes-give-different-areas">Figure 1</a> shows a few different rectangles with this perimeter and their respective areas.</p>
+<div id="fig-fixed-perimeter-different-shapes-give-different-areas"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="61"><code>#| hold: true
+#| echo: false
+#| cache: true
+#| fig-alt: Some possible rectangles that satisfy the constraint on the perimeter and their area.
+
+gr()
+function perimeter_area_graphic_graph(n)
+    h = 1 + 2n
+    w = 10-h
+    plt = plot(Shape([0,0,w,w,0], [0,h,h,0,0]), legend=false,
+               fill=(:gray, 0.1),
+               size=fig_size,
+               xlim=(0,10), ylim=(0,10))
+    scatter!(plt, [w], [h], color=:orange, markersize=5)
+    annotate!(plt, [(w/2, h/2, L"Area$=\; %$(round(w*h,digits=1))$")])
+    plt
+end
+
+caption = ""
+n = 5
+anim = @animate for i=1:n
+    perimeter_area_graphic_graph(i-1)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="Figure 1" src="/matsh/cwj/30e1e8fc0e37dd957f94bd7b02d52340b7905b7a73a9e56fe4a13ba9d4034c60.gif"></div>
+<p>Some possible rectangles that satisfy the constraint on the perimeter and their area.</p>
+<a class="permalink" href="#fig-fixed-perimeter-different-shapes-give-different-areas" aria-label="Link to fig-fixed-perimeter-different-shapes-give-different-areas">§</a></div>
+<p>The basic mathematical approach is to find a function of a single variable to maximize or minimize. In this case we have two variables describing a rectangle: a base <span id="math-5" class="math inline">b</span> and height <span id="math-6" class="math inline">h</span>. Our formulas are the area of a rectangle:</p>
+<p><span id="math-7" class="math display">
+A = bh,
+</span></p>
+<p>and the formula for the perimeter of a rectangle:</p>
+<p><span id="math-8" class="math display">
+P = 2b + 2h = 20.
+</span></p>
+<p>From this last one, we see that <span id="math-9" class="math inline">b</span> can be no bigger than <span id="math-10" class="math inline">10</span> and no smaller than <span id="math-11" class="math inline">0</span> from the restriction put in place through the perimeter. Solving for <span id="math-12" class="math inline">h</span> in terms of <span id="math-13" class="math inline">b</span> then yields this restatement of the problem:</p>
+<p>Maximize <span id="math-14" class="math inline">A(b) = b \cdot (10 - b)</span> over the interval <span id="math-15" class="math inline">[0,10]</span>.</p>
+<p>This is exactly the form needed to apply our theorem about the existence of extrema (a continuous function on a closed interval). Rather than solve analytically by taking a derivative, in <a href="#fig-plot-Area-over-0-10">Figure 2</a> we simply graph to find the value.</p>
+<div id="fig-plot-Area-over-0-10"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="118"><code>Area(b) = b * (10 - b)
+plot(Area, 0, 10)</code></pre></div>
+<p>Plot of <code>Area</code> over possible values for <code>b</code>; <span id="math-16" class="math inline">[0,10]</span></p>
+<a class="permalink" href="#fig-plot-Area-over-0-10" aria-label="Link to fig-plot-Area-over-0-10">§</a></div>
+<p>You should see the maximum occurs at <span id="math-17" class="math inline">b=5</span> by symmetry, so <span id="math-18" class="math inline">h=5</span> as well, and the maximum area is then <span id="math-19" class="math inline">25</span>. This gives the satisfying answer that among all rectangles of fixed perimeter, that with the largest area is a square. As well, this indicates a common result: there is often some underlying symmetry in the answer.</p>
+<h3 id="section-3">Exploiting polymorphism<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>Before moving on, let's see a slightly different way to do this problem with <code>Julia</code>, where we trade off some algebra for a bit of abstraction. This technique was discussed in the section on <a href="../precalc-functions/">functions</a>.</p>
+<p>Let's first write area as a function of both base and height:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="138"><code>A(b, h) = b * h</code></pre><pre class="output"><samp>A (generic function with 1 method)</samp></pre></div>
+<p>From the constraint given by the perimeter being a fixed value we can solve for <code>h</code> in terms of <code>b</code>. We write this as a function:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="145"><code>h(b) = (20 - 2b) / 2</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p>To get <code>A(b)</code> we simply need to substitute <code>h(b)</code> into our formula for the area, <code>A</code>. However, instead of doing the substitution ourselves using algebra we let <code>Julia</code> do it through composition of functions:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="152"><code>A(b) = A(b, h(b))</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>Now we can solve graphically as before, or numerically, such as here where we search for zeros of the derivative:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="159"><code>find_zeros(A', 0, 10)   # find_zeros in `Roots`,</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 5.0</samp></pre></div>
+<section id="note" class="callout-note">
+<h2 id="section-4">Note<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Look at the last definition of <code>A</code>. The function <code>A</code> appears on both sides, though on the left side with one argument and on the right with two. These are two "methods" of a <em>generic</em> function, <code>A</code>. <code>Julia</code> allows multiple definitions (methods) for the same function name (a generic function) as long as the arguments (their number and type) can disambiguate which to use. In this instance, when one argument is passed in then the last definition is used (<code>A(b, h(b))</code>), whereas if two are passed in, then the method that multiplies both arguments is used. The advantage of multiple dispatch is illustrated: the same concept - area - has one function name, though there may be different ways to compute the area, so there is more than one implementation.</p>
+</section>
+<section id="alternatively-..." class="callout-note">
+<h2 id="section-5">Alternatively ...<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>If using composition for substitution is too complicated, the step of creating <code>A(b,h)</code> can be skipped by just using <code>h(b)</code> when defining <code>A</code>: <code>A(b) = b * h(b)</code>.</p>
+</section>
+<h4 id="example-1">Example: Norman windows<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h4>
+<p>Here is a similar, though more complicated, example where the analytic approach can be a bit more tedious, but the graphical one mostly satisfying, though we do use a numerical algorithm to find an exact final answer.</p>
+<p>Let a "<a href="https://en.wikipedia.org/wiki/Norman_architecture">Norman</a>" window consist of a rectangular window of top length <span id="math-20" class="math inline">x</span> and side length <span id="math-21" class="math inline">y</span> and a half circle on top. The goal is to maximize the area for a fixed value of the perimeter. Again, assume this perimeter is <span id="math-22" class="math inline">20</span> units.</p>
+<p>This figure shows two such windows, one with base length given by <span id="math-23" class="math inline">x=3,</span> the other with base length given by <span id="math-24" class="math inline">x=4</span>. The one with base length <span id="math-25" class="math inline">4</span> seems to have much bigger area, what value of <span id="math-26" class="math inline">x</span> will lead to the largest area?</p>
+<div id="fig-norman-window-figure"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-8"><details><summary>Julia source</summary><pre class="julia" data-line="189"><code>#| hold: true
+#| echo: false
+ts = range(0, stop=pi, length=50)
+x1,y1 = 4, 4.85840
+x2,y2 = 3, 6.1438
+delta = 4
+p = plot(delta .+ x1*[0, 1,1,0], y1*[0,0,1,1];
+         linetype=:polygon, fillcolor=:blue, legend=false,
+         aspect_ratio=:equal)
+plot!(p, x2*[0, 1,1,0], y2*[0,0,1,1];
+      linetype=:polygon, fillcolor=:blue)
+
+plot!(p, delta .+ x1/2 .+ x1/2*cos.(ts), y1.+x1/2*sin.(ts), linetype=:polygon, fillcolor=:red)
+plot!(p, x2/2 .+ x2/2*cos.(ts), y2 .+ x2/2*sin.(ts),         linetype=:polygon, fillcolor=:red)
+p</code></pre></details></div>
+<p>Figure of two possible Norman windows each with the same, fixed perimeter</p>
+<a class="permalink" href="#fig-norman-window-figure" aria-label="Link to fig-norman-window-figure">§</a></div>
+<p>For this problem, we have two equations.</p>
+<p>The area is the area of the rectangle plus the area of the half circle (<span id="math-27" class="math inline">\pi r^2/2</span> with <span id="math-28" class="math inline">r=x/2</span>).</p>
+<p><span id="math-29" class="math display">
+A = xy + \pi(x/2)^2/2
+</span></p>
+<p>In <code>Julia</code> this is</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="223"><code>A(x, y) = x*y + pi*(x/2)^2 / 2</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>The perimeter consists of <span id="math-30" class="math inline">3</span> sides of the rectangle and the perimeter of half a circle (<span id="math-31" class="math inline">\pi r</span>, with <span id="math-32" class="math inline">r=x/2</span>):</p>
+<p><span id="math-33" class="math display">
+P = 2y + x + \pi(x/2) = 20
+</span></p>
+<p>We solve for <span id="math-34" class="math inline">y</span> in the first with <span id="math-35" class="math inline">y = (20 - x - \pi(x/2))/2</span> so that in <code>Julia</code> we have:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="237"><code>y(x) = (20 - x - pi * x/2) / 2</code></pre><pre class="output"><samp>y (generic function with 1 method)</samp></pre></div>
+<p>And then we substitute in <code>y(x)</code> for <code>y</code> in the area formula through:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="244"><code>A(x) = A(x, y(x))</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>Of course both <span id="math-36" class="math inline">x</span> and <span id="math-37" class="math inline">y</span> are non-negative. The latter forces <span id="math-38" class="math inline">x</span> to be no more than <span id="math-39" class="math inline">x=20/(1+\pi/2)</span>.</p>
+<p>This leaves us the calculus problem of finding an absolute maximum of a continuous function over the closed interval <span id="math-40" class="math inline">[0, 20/(1+\pi/2)]</span>. Our theorem tells us this maximum must occur, we now proceed to find it.</p>
+<p>We begin by simply graphing <code>A</code> in <a href="#fig-plot-area-over-0-20-over-1-plus-pi-over-2">Figure 4</a> and estimating the values of the maximum and where it occurs.</p>
+<div id="fig-plot-area-over-0-20-over-1-plus-pi-over-2"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia source</summary><pre class="julia" data-line="257"><code>#| echo: false
+plot(A, 0, 20/(1+pi/2))</code></pre></details></div>
+<p>Plot of area function <code>A</code> over the range of possible values for <code>x</code>, <span id="math-41" class="math inline">[0, 20/(1 + \pi/2)]</span></p>
+<a class="permalink" href="#fig-plot-area-over-0-20-over-1-plus-pi-over-2" aria-label="Link to fig-plot-area-over-0-20-over-1-plus-pi-over-2">§</a></div>
+<p>The naked eye sees that maximum value is somewhere around <span id="math-42" class="math inline">27</span> and occurs at <span id="math-43" class="math inline">x\approx 5.6</span>. Clearly from the graph, we know the maximum value happens at the critical point and there is only one such critical point.</p>
+<p>As reading the maximum from the graph is more difficult than reading a <span id="math-44" class="math inline">0</span> of a function, In <a href="#fig-plot-of-derivative-of-A-over-5-point-5-to-5-point-7">Figure 5</a> we plot the derivative using our approximate derivative, confirming that the critical point is around <span id="math-45" class="math inline">5.6</span>.</p>
+<div id="fig-plot-of-derivative-of-A-over-5-point-5-to-5-point-7"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-13"><details><summary>Julia source</summary><pre class="julia" data-line="271"><code>#| echo: false
+plot(A', 5.5, 5.7)</code></pre></details></div>
+<p>Plot of <code>A'</code> over <span id="math-46" class="math inline">[5.5, 5.7]</span></p>
+<a class="permalink" href="#fig-plot-of-derivative-of-A-over-5-point-5-to-5-point-7" aria-label="Link to fig-plot-of-derivative-of-A-over-5-point-5-to-5-point-7">§</a></div>
+<h4 id="section-6">Using <code>find_zero</code> to locate critical points.<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h4>
+<p>Rather than zoom in graphically, we now use a root-finding algorithm, to find a more precise value of the zero of <span id="math-47" class="math inline">A'</span>. <span id="math-48" class="math inline">A</span> is differentiable so the maximum will occur at a critical point that is a zero of the derivative. The only thing to keep track of is that solving <span id="math-49" class="math inline">f'(x) = 0</span> means we use the derivative and not the original function.</p>
+<p>In a few sections we will see how to use <code>find_zero</code> to find a zero <em>near</em> an initial guess, but for now we will use <code>find_zero</code> to find a zero <em>between</em> two values which form a bracketing interval.</p>
+<p>From the graph, it is clear that <span id="math-50" class="math inline">[0, 20/(1+\pi/2)]</span> will provide a bracket for the derivative, as there is only one relative maximum:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="293"><code>x′ = find_zero(A', (0, 20/(1+pi/2)))</code></pre><pre class="output"><samp>5.600991535115574</samp></pre></div>
+<p>This value is the lone critical point, and in this case gives the position of the value that will maximize the function. The value and maximum area are then given by:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="300"><code>(x′, A(x′))</code></pre><pre class="output"><samp>(5.600991535115574, 28.004957675577867)</samp></pre></div>
+<p>(Compare this answer to the previous, is the square the figure of greatest area for a fixed perimeter, or just the figure amongst all rectangles? See <a href="https://en.wikipedia.org/wiki/Isoperimetric_inequality">Isoperimetric inequality</a> for an answer.)</p>
+<h3 id="section-7">Using <code>argmax</code> to identify where a function is maximized<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>This value that maximizes a function is sometimes referred to as the <em>argmax</em>, or argument which maximizes the function. In <code>Julia</code> the <code>argmax(f, domain)</code> function is defined to "Return a value <span id="math-51" class="math inline">x</span> in the domain of <span id="math-52" class="math inline">f</span> for which <span id="math-53" class="math inline">f(x)</span> is maximized. If there are multiple maximal values for <span id="math-54" class="math inline">f(x)</span> then the first one will be found." The domain is some iterable collection. In the mathematical world this would be an interval <span id="math-55" class="math inline">[a,b]</span>, but on the computer it is an approximation, such as is returned by <code>range</code> below. Without having to take a derivative, as above, but sacrificing some accuracy, the task of identifying <code>x</code> for where <code>A</code> is maximum, could be done with</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="313"><code>argmax(A, range(0, 20/(1+pi/2), length=10000))</code></pre><pre class="output"><samp>5.6011593738142205</samp></pre></div>
+<h4 id="section-8">A symbolic approach<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h4>
+<p>We could also do the above problem symbolically with the aid of <code>SymPy</code>. Here are the steps:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="323"><code>@syms w₀::real h₀::real
+
+A₀    = w₀ * h₀ + pi * (w₀/2)^2 / 2
+Perim = 2*h₀ + w₀ + pi * w₀/2
+h₁    = first(solve(Perim - 20, h₀))
+A₁    = A₀(h₀ =&gt; h₁)
+w₁    = first(solve(diff(A₁,w₀) ~ 0, w₀))</code></pre></div>
+<p>We know that <code>w₀</code> is the maximum in this example from our previous work. We shall see soon, that just knowing that the second derivative is negative at <code>w₀</code> would suffice to know this. Here we check that condition:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="336"><code>diff(A₁, w₀, w₀)(w₀ =&gt; w₁)</code></pre></div>
+<p>As an aside, compare the steps involved above for a symbolic solution to those of previous work for a numeric solution:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="343"><code>#| hold: true
+A(w, h) = w * h + pi*(w/2)^2 / 2
+h(w)    = (20 - w - pi * w/2) / 2
+A(w)    =  A(w, h(w))
+find_zero(A', (0, 20/(1+pi/2)))  # 40 / (pi + 4)</code></pre><pre class="output"><samp>5.600991535115574</samp></pre></div>
+<p>They are similar, except we solved for <code>h0</code> symbolically, rather than by hand, when we solved for <code>h(w)</code>.</p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<div class="code-cell" id="cell-20"><details><summary>Julia source</summary><pre class="julia" data-line="357"><code>#| hold: true
+#| echo: false
+caption = """
+The figure shows a trapezoid inscribed in a circle. By adjusting the point ``P_3 = (x,y)`` on the upper-half circle, the area of the trapezoid changes. What value of ``x`` will produce the maximum area for a given ``r`` (from ``P_4``, which can also be adjusted)? By playing around with different values of ``P_3`` and ``P_4`` the answer can be guessed.
+"""
+
+#JSXGraph(:derivatives, "optimization-trapezoid.js", caption)
+nothing</code></pre></details></div>
+<div id="fig-trapezoid-inscribed-in-half-circle"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-21"><details><summary>Julia source</summary><pre class="julia" data-line="369"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    function trapezoid(r)
+        plot(; empty_style..., aspect_ratio=:equal)
+        plot!([(-1.1, 0), (1.1, 0)]; arrow=true, side=:right, line=(1, :gray))
+        plot!([(0, -0.1), (0, 1.1)]; arrow=true, side=:right, line=(1, :gray))
+        plot!(x -&gt; sqrt(1 - x^2), -1, 1; line=(2, :black))
+        L, R, X, Y = (-1,0), (1,0), (r, sqrt(1-r^2)), (-r, sqrt(1-r^2))
+        plot!([L, R, X, Y, L], line=(3, :red))
+        scatter!([X], marker=(3,))
+        annotate!([
+            (X..., text(L"(x,y)", :bottom, :left)),
+            (0, 0, text(L"(0,0)", :top, :left)),
+            (-1, 0, text(L"-r", :top)),
+            ( 1, 0, text(L"r", :top))
+        ])
+    end
+    plt = trapezoid(0.75)
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 6" src="/matsh/cwj/c42b068ba27b702afc6cb305c6674924b8703667ea0eb4cc40bdeb4aa707cd52.png"></div>
+<p>A trapezoid inscribed in a upper-half circle with key point <span id="math-56" class="math inline">(x,y)</span> laying in quadrant <span id="math-57" class="math inline">I</span></p>
+<a class="permalink" href="#fig-trapezoid-inscribed-in-half-circle" aria-label="Link to fig-trapezoid-inscribed-in-half-circle">§</a></div>
+<p>A trapezoid is <em>inscribed</em> in the upper-half circle of radius <span id="math-58" class="math inline">r</span>. The trapezoid is found be connecting the points <span id="math-59" class="math inline">(x,y)</span> (in the first quadrant) with <span id="math-60" class="math inline">(r, 0)</span>, <span id="math-61" class="math inline">(-r,0)</span>, and <span id="math-62" class="math inline">(-x, y)</span>. Find the maximum area. (<a href="#fig-trapezoid-inscribed-in-half-circle">Figure 6</a> shows <span id="math-63" class="math inline">x=0.75</span> and <span id="math-64" class="math inline">r=1</span>.)</p>
+<p>Here the constraint is simply <span id="math-65" class="math inline">r^2 = x^2 + y^2</span> with <span id="math-66" class="math inline">x</span> and <span id="math-67" class="math inline">y</span> being non-negative. The area is then found through the average of the two lengths times the height. Using <code>height</code> for <code>y</code>, we have:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="405"><code>@syms x::positive r::positive
+height = sqrt(r^2 - x^2)
+a = (2x + 2r)/2 * height
+possible_sols = solve(diff(a, x) ~ 0, x) # possibly many solutions
+x0 = first(possible_sols)  # only solution is also found from first or [1] indexing</code></pre></div>
+<p>The other values of interest can be found through substitution. For example:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="417"><code>height(x =&gt; x0)</code></pre></div>
+<h2 id="section-9">Trigonometry problems<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>Many maximization and minimization problems involve triangles, which in turn use trigonometry in their description. Here is an example, the "ladder corner problem." (There are many other <a href="http://www.mathematische-basteleien.de/ladder.htm">ladder</a> problems.)</p>
+<p>A ladder is to be moved through a two-dimensional hallway which has a bend and gets narrower after the bend. The hallway is <span id="math-68" class="math inline">8</span> feet wide then <span id="math-69" class="math inline">5</span> feet wide. What is the longest such ladder that can be navigated around the corner?</p>
+<p><a href="#fig-ladder-length-l1-l2">Figure 7</a> shows a ladder of length <span id="math-70" class="math inline">l_1 + l_2</span> that got stuck - it was too long.</p>
+<div id="fig-ladder-length-l1-l2"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-24"><details><summary>Julia source</summary><pre class="julia" data-line="433"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    p = plot([0, 0, 15], [15, 0, 0],
+			 xticks = [0,5, 15],
+			 yticks = [0,8, 12],
+			 line=(:blue, 2),
+             legend=false)
+    plot!(p, [5, 5, 15], [15, 8, 8]; line=(:blue,2))
+    plot!(p, [0,14.53402874075368], [12.1954981558864, 0], linewidth=3)
+    plot!(p, [0,5], [8,8], color=:orange)
+    plot!(p, [5,5], [0,8], color=:orange)
+    annotate!(p, [(13, 1/2, L"\theta"),
+                  (2.5, 11, L"l_2"),
+                  (10, 5, L"l_1"),
+                  (2.5, 7.0, L"l_2 \cos(\theta)"),
+				  (5.1, 4, text(L"l_1 \sin(\theta)", :top,rotation=90))])
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 7" src="/matsh/cwj/087c62d893376c30724f464c1228d53904c161c023e8b7f7a8db0747040f6571.png"></div>
+<div class="code-cell" id="cell-25"><details><summary>Julia source</summary><pre class="julia" data-line="455"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>Figure illustrating top view of a ladder of some length being moved around a corner in two dimensions. The ladder in the figure would be too big, as it is stuck in this position.</p>
+<a class="permalink" href="#fig-ladder-length-l1-l2" aria-label="Link to fig-ladder-length-l1-l2">§</a></div>
+<p>We approach this problem in reverse. It is easy to see when a ladder is too long. It gets stuck at some angle <span id="math-71" class="math inline">\theta</span>. So for each <span id="math-72" class="math inline">\theta</span> we find that ladder length that is just too long. Then we find the minimum length of all these ladders that are too long. If a ladder is this length or more it will get stuck for some angle. However, if it is less than this length it will not get stuck. So to maximize a ladder length, we minimize a different function. Neat.</p>
+<p>Now, to find the length <span id="math-73" class="math inline">l = l_1 + l_2</span> as a function of <span id="math-74" class="math inline">\theta</span>.</p>
+<p>We need to brush off our trigonometry, in particular right triangle trigonometry. We see from the figure that <span id="math-75" class="math inline">l_1</span> is the hypotenuse of a right triangle with opposite side <span id="math-76" class="math inline">8</span> and <span id="math-77" class="math inline">l_2</span> is the hypotenuse of a right triangle with adjacent side <span id="math-78" class="math inline">5</span>. So, <span id="math-79" class="math inline">8/l_1 = \sin\theta</span> and <span id="math-80" class="math inline">5/l_2 = \cos\theta</span>.</p>
+<p>That is, we have</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="477"><code>l(l1, l2) = l1 + l2
+l1(t) = 8/sin(t)
+l2(t) = 5/cos(t)
+
+l(t) = l(l1(t), l2(t))		# or simply l(t) = 8/sin(t) + 5/cos(t)</code></pre><pre class="output"><samp>l (generic function with 2 methods)</samp></pre></div>
+<p>Our goal is to minimize this function for all angles between <span id="math-81" class="math inline">0</span> and <span id="math-82" class="math inline">90</span> degrees, or <span id="math-83" class="math inline">0</span> and <span id="math-84" class="math inline">\pi/2</span> radians.</p>
+<p>This is not a continuous function on a closed interval - it is undefined at the endpoints. That being said, a quick plot will convince us that the minimum occurs at a critical point and there is only one critical point in <span id="math-85" class="math inline">(0, \pi/2)</span>.</p>
+<div id="fig-plot-l-over-0-pi-over-2"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia source</summary><pre class="julia" data-line="491"><code>#| echo: false
+plot(rangeclamp(l, 40), 0, pi/2; legend=false)</code></pre></details></div>
+<p>Plot of <code>l</code>, the maximum length ladder stuck at angle <span id="math-86" class="math inline">\theta</span>, over <span id="math-87" class="math inline">(0, \pi/2)</span></p>
+<a class="permalink" href="#fig-plot-l-over-0-pi-over-2" aria-label="Link to fig-plot-l-over-0-pi-over-2">§</a></div>
+<p><a href="#fig-plot-l-over-0-pi-over-2">Figure 8</a> shows the minimum occurs between <span id="math-88" class="math inline">0.50</span> and <span id="math-89" class="math inline">1.00</span> radians, a bracket for the derivative. Here we find <span id="math-90" class="math inline">x</span> and the minimum value:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="502"><code>#| hold: true
+x = find_zero(l', (0.5, 1.0))
+x, l(x)</code></pre><pre class="output"><samp>(0.8634136052517809, 18.219533699708656)</samp></pre></div>
+<p>That is, any ladder less than this length can get around the hallway.</p>
+<h2 id="section-10">Rate times time problems<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>Ethan Hunt, a top secret spy, has a mission to chase a bad guy. Here is what we know:</p>
+<ul>
+<li>Ethan likes to run. He can run at <span id="math-91" class="math inline">10</span> miles per hour.</li>
+<li>He can drive a car---usually some concept car by BMW---at <span id="math-92" class="math inline">30</span> miles per hour, but only on the road.</li>
+</ul>
+<p>For his mission, he needs to go <span id="math-93" class="math inline">10</span> miles west and <span id="math-94" class="math inline">5</span> miles north. He can do this by:</p>
+<ul>
+<li>just driving <span id="math-95" class="math inline">10</span> miles west then <span id="math-96" class="math inline">5</span> miles north, or</li>
+<li>just running the diagonal distance, or</li>
+<li>driving <span id="math-97" class="math inline">0 &lt; x &lt; 10</span> miles west, then running on the diagonal</li>
+</ul>
+<p>A quick analysis says:</p>
+<ul>
+<li>It would take <span id="math-98" class="math inline">(10+5)/30</span> hours to just drive</li>
+<li>It would take <span id="math-99" class="math inline">\sqrt{10^2 + 5^2}/10</span> hours to just run</li>
+</ul>
+<p>Now, if he drives <span id="math-100" class="math inline">x</span> miles west (<span id="math-101" class="math inline">0 &lt; x &lt; 10</span>) he would run an amount given by the hypotenuse of a triangle with lengths <span id="math-102" class="math inline">5</span> and <span id="math-103" class="math inline">10-x</span>. His time driving would be <span id="math-104" class="math inline">x/30</span> and his time running would be <span id="math-105" class="math inline">\sqrt{5^2+(10-x)^2}/10</span> for a total of:</p>
+<p><span id="math-106" class="math display">
+T(x) = x/30 + \sqrt{5^2 + (10-x)^2}/10, \quad 0 &lt; x &lt; 10
+</span></p>
+<p>With the endpoints given by <span id="math-107" class="math inline">T(0) = \sqrt{10^2 + 5^2}/10</span> and <span id="math-108" class="math inline">T(10) = (10 + 5)/30</span>.</p>
+<p><a href="#fig-ethan-hunts-time-over-0-10">Figure 9</a> shows a plot of <span id="math-109" class="math inline">T(x)</span> over the interval <span id="math-110" class="math inline">(0,10)</span>.</p>
+<div id="fig-ethan-hunts-time-over-0-10"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-29"><details><summary>Julia source</summary><pre class="julia" data-line="550"><code>#| echo: false
+T(x) = x/30 + sqrt(5^2 + (10-x)^2)/10
+plot(T, 0, 10)</code></pre></details></div>
+<p>Plot of <span id="math-111" class="math inline">T</span> over <span id="math-112" class="math inline">[0,10]</span>.</p>
+<a class="permalink" href="#fig-ethan-hunts-time-over-0-10" aria-label="Link to fig-ethan-hunts-time-over-0-10">§</a></div>
+<p>The lone minimum happens way out near 8.</p>
+<p>We now use <code>find_zero</code> to refine our guess at the critical point using <span id="math-113" class="math inline">[0, 10]</span>, as there is only one obvious solution:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="565"><code>α = find_zero(T', (0, 10))</code></pre><pre class="output"><samp>8.232233047033631</samp></pre></div>
+<p>Okay, got it. Around <span id="math-114" class="math inline">8.23</span>. So is our minimum time.</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="572"><code>T(α)</code></pre><pre class="output"><samp>0.804737854124365</samp></pre></div>
+<p>We know this is a relative minimum, but not that it is the global minimum over the closed time interlal. For that we must also check the endpoints:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="579"><code>sqrt(10^2 + 5^2)/10, T(α), (10+5)/30</code></pre><pre class="output"><samp>(1.118033988749895, 0.804737854124365, 0.5)</samp></pre></div>
+<p>Ahh, we see that <span id="math-115" class="math inline">T(x)</span> is not continuous on <span id="math-116" class="math inline">[0, 10]</span>, as it jumps at <span id="math-117" class="math inline">x=10</span> down to an even smaller amount of <span id="math-118" class="math inline">1/2</span>. It may not look as impressive as a miles-long sprint, but Mr. Hunt is advised by Benji to drive the whole way.</p>
+<h3 id="section-11">Rate times time---the origin story<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h3>
+<div id="fig-lhospital-image-43"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-33"><details><summary>Julia source</summary><pre class="julia" data-line="589"><code>#| hold: true
+#| echo: false
+### {{{lhopital_43}}}
+
+imgfile = "figures/fcarc-may2016-fig43-250.gif"
+caption = L"""
+
+Image number $43$ from l'Hospital's calculus book (the first). A
+traveler leaving location $C$ to go to location $F$ must cross two
+regions separated by the straight line $AEB$. We suppose that in the
+region on the side of $C$, they cover distance $a$ in time $c$, and
+that on the other, on the side of $F$, distance $b$ in the same time
+$c$. We ask through which point $E$ on the line $AEB$ they should pass,
+so as to take the least possible time to get from $C$ to $F$? (From
+[AMS.org](http://www.ams.org/samplings/feature-column/fc-2016-05).)
+
+
+"""
+#ImageFile(:derivatives, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/derivatives/figures/fcarc-may2016-fig43-250.png">See illustration at source ↗</a></p>
+<p>Image number <span id="math-119" class="math inline">43</span> from l'Hospital's calculus book (the first). A traveler leaving location <span id="math-120" class="math inline">C</span> to go to location <span id="math-121" class="math inline">F</span> must cross two regions separated by the straight line <span id="math-122" class="math inline">AEB</span>. We suppose that in the region on the side of <span id="math-123" class="math inline">C</span>, he covers distance <span id="math-124" class="math inline">a</span> in time <span id="math-125" class="math inline">c</span>, and that on the other, on the side of <span id="math-126" class="math inline">F</span>, distance <span id="math-127" class="math inline">b</span> in the same time <span id="math-128" class="math inline">c</span>. We ask through which point <span id="math-129" class="math inline">E</span> on the line <span id="math-130" class="math inline">AEB</span> he should pass, so as to take the least possible time to get from <span id="math-131" class="math inline">C</span> to <span id="math-132" class="math inline">F</span>? (From <a href="http://www.ams.org/samplings/feature-column/fc-2016-05">AMS.org</a>.)</p>
+<a class="permalink" href="#fig-lhospital-image-43" aria-label="Link to fig-lhospital-image-43">§</a></div>
+<p>The last example is a modern day illustration of a problem of calculus dating back to l'Hospital. His parameterization is a bit different. Let's change his by taking two points <span id="math-133" class="math inline">(0, a)</span> and <span id="math-134" class="math inline">(L,-b)</span>, with <span id="math-135" class="math inline">a,b,L</span> positive values. Above the <span id="math-136" class="math inline">x</span> axis travel happens at rate <span id="math-137" class="math inline">r_0</span>, and below, travel happens at rate <span id="math-138" class="math inline">r_1</span>, again, both positive. What value <span id="math-139" class="math inline">x</span> in <span id="math-140" class="math inline">[0,L]</span> will minimize the total travel time?</p>
+<p>We approach this symbolically with <code>SymPy</code>:</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="630"><code>@syms x::positive a::positive b::positive L::positive r0::positive r1::positive
+
+d0 = sqrt(x^2 + a^2)
+d1 = sqrt((L-x)^2 + b^2)
+
+t = d0/r0 + d1/r1   # time = distance/rate
+dt = diff(t, x)     # look for critical points</code></pre></div>
+<p>The answer will occur at a critical point or an endpoint, either <span id="math-141" class="math inline">x=0</span> or <span id="math-142" class="math inline">x=L</span>.</p>
+<p>The structure of <code>dt</code> is too complicated for simply calling <code>solve</code> to find the critical points. Instead we help <code>SymPy</code> out a bit. We are solving an equation of the form <span id="math-143" class="math inline">a/b + c/d = 0</span>. These solutions will also be solutions of <span id="math-144" class="math inline">(a/b)^2 - (c/d)^2=0</span> or even <span id="math-145" class="math inline">a^2d^2 - c^2b^2 = 0</span>. This follows as solutions to <span id="math-146" class="math inline">u+v=0</span>, also solve <span id="math-147" class="math inline">(u+v)\cdot(u-v)=0</span>, or <span id="math-148" class="math inline">u^2 - v^2=0</span>. Setting <span id="math-149" class="math inline">u=a/b</span> and <span id="math-150" class="math inline">v=c/d</span> completes the comparison.</p>
+<p>We can get these terms---<span id="math-151" class="math inline">a</span>, <span id="math-152" class="math inline">b</span>, <span id="math-153" class="math inline">c</span>, and <span id="math-154" class="math inline">d</span>---as follows:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="649"><code>t1, t2 = dt.args # the `args` property returns the arguments to the outer function (+ in this case)</code></pre><pre class="output"><samp>(x/(r0*sqrt(a^2 + x^2)), (-L + x)/(r1*sqrt(b^2 + (L - x)^2)))</samp></pre></div>
+<p>The equivalent of <span id="math-155" class="math inline">a^2d^2 - c^2 b^2</span> is found using the generic functions <code>numerator</code> and <code>denominator</code> to access the numerator and denominator of the fractions:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="656"><code>ex = numerator(t1^2)*denominator(t2^2) - denominator(t1^2)*numerator(t2^2)</code></pre></div>
+<p>This is a polynomial in the <code>x</code> variable of degree <span id="math-156" class="math inline">4</span>, as seen here where the <code>sympy.Poly</code> function is used to identify the symbols of the polynomial from the parameters:</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="663"><code>p = sympy.Poly(ex, x) # a0 + a1⋅x + a2⋅x^2 + a3⋅x^3 + a4⋅x^4
+p.coeffs()</code></pre></div>
+<p>Fourth degree polynomials can be solved. The critical points of the original equation will be among the <span id="math-157" class="math inline">4</span> solutions given. However, the result is complicated. The <a href="http://www.ams.org/samplings/feature-column/fc-2016-05">article</a>---from which the figure came---states that "In today's textbooks the problem, usually involving a river, involves walking along one bank and then swimming across; this corresponds to setting <span id="math-158" class="math inline">g=0</span> in l'Hospital's example, and leads to a quadratic equation." Let's see that case, which we can get in our notation by taking <span id="math-159" class="math inline">b=0</span>:</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="671"><code>q = ex(b=&gt;0)
+factor(q)</code></pre></div>
+<p>We see two terms: one with <span id="math-160" class="math inline">x=L</span> and another quadratic. For the simple case <span id="math-161" class="math inline">r_0=r_1</span>, a straight line is the best solution, and this corresponds to <span id="math-162" class="math inline">x=L</span>, which is clear from the formula above, as we only have one solution to the following:</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="679"><code>solve(q(r1=&gt;r0) ~ 0, x)</code></pre></div>
+<p>Well, not so fast. We need to check the other endpoint, <span id="math-163" class="math inline">x=0</span>:</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="686"><code>ta = t(b=&gt;0, r1=&gt;r0)
+ta(x=&gt;0), ta(x=&gt;L)</code></pre><pre class="output"><samp>(L/r0 + a/r0, sqrt(L^2 + a^2)/r0)</samp></pre></div>
+<p>The value at <span id="math-164" class="math inline">x=L</span> is smaller, as <span id="math-165" class="math inline">L^2 + a^2 \leq (L+a)^2</span>. (Well, that was a bit pedantic. The travel rates being identical means the fastest path will also be the shortest path and that is clearly <span id="math-166" class="math inline">x=L</span> and not <span id="math-167" class="math inline">x=0</span>.)</p>
+<p>Now, if, say, travel above the line is half as slow as travel along, then <span id="math-168" class="math inline">2r_0 = r_1</span>, and the critical points will be:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="697"><code>out = solve(q(r1 =&gt; 2r0) ~ 0, x)</code></pre></div>
+<p>It is hard to tell which would minimize time without more work. To check a case (<span id="math-169" class="math inline">a=1, L=2, r_0=1</span>) we might have</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="704"><code>x_straight = subs(t, r1 =&gt;2r0, b=&gt;0, x=&gt;out[1], a=&gt;1, L=&gt;2, r0 =&gt; 1)  # for x=L</code></pre></div>
+<p>Compared to the smaller (<span id="math-170" class="math inline">x=\sqrt{3}a/3</span>):</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="711"><code>x_angle = subs(t, r1 =&gt;2r0, b=&gt;0, x=&gt;out[2], a=&gt;1, L=&gt;2, r0 =&gt; 1)</code></pre></div>
+<p>What about <span id="math-171" class="math inline">x=0</span>?</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="718"><code>x_bent = subs(t, r1 =&gt;2r0, b=&gt;0, x=&gt;0, a=&gt;1, L=&gt;2, r0 =&gt; 1)</code></pre></div>
+<p>The value of <span id="math-172" class="math inline">x=\sqrt{3}a/3</span> minimizes time:</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="725"><code>min(x_straight, x_angle, x_bent)</code></pre></div>
+<p>The traveler in this case is advised to head to the <span id="math-173" class="math inline">x</span> axis at <span id="math-174" class="math inline">x=\sqrt{3}a/3</span> and then travel along the <span id="math-175" class="math inline">x</span> axis.</p>
+<p>Will this approach always be true? Consider different parameters, say we switch the values of <span id="math-176" class="math inline">a</span> and <span id="math-177" class="math inline">L</span> so <span id="math-178" class="math inline">a &gt; L</span>:</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="735"><code>pts = [0, out...]
+m,i = findmin([subs(t, r1 =&gt;2r0, b=&gt;0, x=&gt;u, a=&gt;2, L=&gt;1, r0 =&gt; 1) for u in pts]) # min, index
+m, pts[i]</code></pre><pre class="output"><samp>(sqrt(5), L)</samp></pre></div>
+<p>Here traveling directly to the point <span id="math-179" class="math inline">(L,0)</span> is fastest. Though travel is slower, the route is more direct and there is no time saved by taking the longer route with faster travel for part of it.</p>
+<h2 id="section-12">Unbounded domains<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>Maximize the function <span id="math-180" class="math inline">xe^{-x^2}</span> over the interval <span id="math-181" class="math inline">[0, \infty)</span>.</p>
+<p>Here the extreme value theorem doesn't technically apply, as we don't have a closed interval. However, <strong>if</strong> we can eliminate the endpoints as candidates, then we should be able to convince ourselves the maximum must occur at a critical point of <span id="math-182" class="math inline">f(x)</span>. (If not, then convince yourself for all sufficiently large <span id="math-183" class="math inline">M</span> the maximum over <span id="math-184" class="math inline">[0,M]</span> occurs at a critical point, not an endpoint. Then let <span id="math-185" class="math inline">M</span> go to infinity.</p>
+<p>In general, for an optimization problem of a continuous function on the interval <span id="math-186" class="math inline">(a,b)</span> if the right limit at <span id="math-187" class="math inline">a</span> and left limit at <span id="math-188" class="math inline">b</span> can be ruled out as candidates, the optimal value must occur at a critical point.)</p>
+<p>So to approach this problem we first graph it over a wide interval in <a href="#fig-plot-of-x-exp-minus-x-squared-over-wide-interval">Figure 11</a>.</p>
+<div id="fig-plot-of-x-exp-minus-x-squared-over-wide-interval"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-47"><details><summary>Julia source</summary><pre class="julia" data-line="758"><code>#| echo: false
+f(x) = x * exp(-x^2)
+plot(f, 0, 100)</code></pre></details></div>
+<p>Plot of <span id="math-189" class="math inline">f(x) = x \cdot e^{-x^2}</span> over <span id="math-190" class="math inline">[0, 100]</span>, a wide interval</p>
+<a class="permalink" href="#fig-plot-of-x-exp-minus-x-squared-over-wide-interval" aria-label="Link to fig-plot-of-x-exp-minus-x-squared-over-wide-interval">§</a></div>
+<p>Clearly the action is nearer to <span id="math-191" class="math inline">1</span> than <span id="math-192" class="math inline">100</span>. We try graphing the derivative near that area:</p>
+<div id="fig-plot-of-x-exp-minus-x-squared-over-interval-of-interest"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-48"><details><summary>Julia source</summary><pre class="julia" data-line="770"><code>#| echo: false
+plot(f', 0, 5)</code></pre></details></div>
+<p>Plot of the <em>derivative</em> of <span id="math-193" class="math inline">f(x) = x \cdot e^{-x^2}</span> over <span id="math-194" class="math inline">[0, 5]</span>, an interval where the values of interest lie</p>
+<a class="permalink" href="#fig-plot-of-x-exp-minus-x-squared-over-interval-of-interest" aria-label="Link to fig-plot-of-x-exp-minus-x-squared-over-interval-of-interest">§</a></div>
+<p><a href="#fig-plot-of-x-exp-minus-x-squared-over-interval-of-interest">Figure 12</a> shows the value of interest near <span id="math-195" class="math inline">0.7</span> for a critical point. We use <code>find_zero</code> with <span id="math-196" class="math inline">[0,1]</span> as a bracket</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="781"><code>c = find_zero(f', (0, 1))</code></pre><pre class="output"><samp>0.7071067811865476</samp></pre></div>
+<p>The maximum is then at</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="788"><code>f(c)</code></pre><pre class="output"><samp>0.42888194248035333</samp></pre></div>
+<h5 id="example-3">Example: Minimize the surface area of a can<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>For a more applied problem of this type (infinite domain), consider a can of some soft drink that is to contain <span id="math-197" class="math inline">355</span>ml which is <span id="math-198" class="math inline">355</span> cubic centimeters. We use metric units, as the relationship between volume (cubic centimeters) and fluid amount (ml) is clear. A can to hold this amount is produced in the shape of cylinder with radius <span id="math-199" class="math inline">r</span> and height <span id="math-200" class="math inline">h</span>. The materials involved give the surface area, which would be:</p>
+<p><span id="math-201" class="math display">
+SA = h \cdot 2\pi r + 2 \cdot \pi r^2.
+</span></p>
+<p>The volume satisfies:</p>
+<p><span id="math-202" class="math display">
+V = 355 = h \cdot \pi r^2.
+</span></p>
+<p>Find the values of <span id="math-203" class="math inline">r</span> and <span id="math-204" class="math inline">h</span> which minimize the surface area.</p>
+<p>First the surface area in both variables is given by</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="815"><code>SA(h, r) = h * 2pi * r + 2pi * r^2</code></pre><pre class="output"><samp>SA (generic function with 1 method)</samp></pre></div>
+<p>Solving from the constraint on the volume for <code>h</code> in terms of <code>r</code> yields:</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="822"><code>canheight(r) = 355 / (pi * r^2)</code></pre><pre class="output"><samp>canheight (generic function with 1 method)</samp></pre></div>
+<p>Composing gives a function of <code>r</code> alone:</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="829"><code>SA(r) = SA(canheight(r), r)</code></pre><pre class="output"><samp>SA (generic function with 2 methods)</samp></pre></div>
+<p>This is minimized subject to the constraint that <span id="math-205" class="math inline">r \geq 0</span>. A quick glance shows that as <span id="math-206" class="math inline">r</span> gets close to <span id="math-207" class="math inline">0</span>, the can must get infinitely tall to contain that fixed volume, and would have infinite surface area as the <span id="math-208" class="math inline">1/r^2</span> in the first term implies. On the other hand, as <span id="math-209" class="math inline">r</span> goes to infinity, the height must go to <span id="math-210" class="math inline">0</span> to make a really flat can. Again, we would have infinite surface area, as the <span id="math-211" class="math inline">r^2</span> term at the end indicates. With this observation, we can rule out the endpoints as possible minima, so any minima must occur at a critical point.</p>
+<p>We start by making the graph in <a href="#fig-plot-of-surface-area-of-can-over-2-10">Figure 13</a> using an educated guess that the answer is somewhere near a real life answer, or around <span id="math-212" class="math inline">3</span>-<span id="math-213" class="math inline">5</span> cms in radius.</p>
+<div id="fig-plot-of-surface-area-of-can-over-2-10"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-54"><details><summary>Julia source</summary><pre class="julia" data-line="839"><code>#| echo: false
+plot(SA, 2, 10)</code></pre></details></div>
+<p>Plot of surface area of a can over <span id="math-214" class="math inline">[2, 10]</span></p>
+<a class="permalink" href="#fig-plot-of-surface-area-of-can-over-2-10" aria-label="Link to fig-plot-of-surface-area-of-can-over-2-10">§</a></div>
+<p>The minimum looks to be around <span id="math-215" class="math inline">4</span>cm and is clearly between <span id="math-216" class="math inline">2</span>cm and <span id="math-217" class="math inline">6</span>cm. We can use <code>find_zero</code> to zero in on the value of the critical point:</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="850"><code>r = find_zero(SA', (2, 6))</code></pre><pre class="output"><samp>3.8372152480156734</samp></pre></div>
+<p>Okay, <span id="math-218" class="math inline">3.837...</span> is our answer for <span id="math-219" class="math inline">r</span>. Use this to get <span id="math-220" class="math inline">h</span>:</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="857"><code>canheight(r)</code></pre><pre class="output"><samp>7.674430496031345</samp></pre></div>
+<p>This produces a can which is about square in profile. This is not how most cans look though. Perhaps our model is too simple, or the cans are optimized for some other purpose than minimizing materials.</p>
+<h2 id="section-13">Questions<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>A geometric figure has area given in terms of two measurements by <span id="math-221" class="math inline">A=\pi a b</span> and perimeter <span id="math-222" class="math inline">P = \pi (a + b)</span>. If the perimeter is fixed to be 20 units long, what is the maximal area the figure can be?</p>
+<div class="code-cell" id="cell-57"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="873"><code>#| hold: true
+#| echo: false
+A(a,b) = pi*a*b
+P = 20
+b1(a) = 20/pi - a
+A(a) = A(a, b1(a))
+x = find_zero(A', (0, 10))
+val = A(x)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>A geometric figure has area given in terms of two measurements by <span id="math-223" class="math inline">A=\pi a b</span> and perimeter <span id="math-224" class="math inline">P=\pi \cdot \sqrt{a^2 + b^2}/2</span>. If the perimeter is 20 units long, what is the maximal area?</p>
+<div class="code-cell" id="cell-58"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="891"><code>#| hold: true
+#| echo: false
+A(a,b) = pi*a*b
+P = 20
+b1(a) = sqrt((P*2/pi)^2 - a^2)
+A(a) = A(a, b1(a))
+x = find_zero(A', (0, 10))
+val = A(x)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>A rancher with <span id="math-225" class="math inline">10</span> meters of fence wishes to make a pen adjacent to an existing fence. The pen will be a rectangle with one edge using the existing fence. Say that has length <span id="math-226" class="math inline">x</span>, then <span id="math-227" class="math inline">10 = 2y + x</span>, with <span id="math-228" class="math inline">y</span> the other dimension of the pen. What is the maximum area that can be made?</p>
+<div id="fig-plot-of-stupid-rancher-figure-for-fencing"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-59"><details><summary>Julia source</summary><pre class="julia" data-line="909"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    p = plot(; legend=false, aspect_ratio=:equal, axis=nothing, border=:none)
+
+    plot!([0,10, 10, 0, 0], [0,0,10,10,0]; linewidth=3)
+    plot!(p, [10,14,14,10], [2, 2, 8,8]; linewidth = 1)
+
+    annotate!(p, [(14-0.1, 5, text(L"x", :right)), (12,2, text(L"y",:bottom))])
+    plotly()
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 14" src="/matsh/cwj/d5979bb05c1f00b6d5bd543f8f918deb825d458d5e8916a4a0721ed8dffb97b2.png"></div>
+<p>Plot of rancher's adjacent pen</p>
+<a class="permalink" href="#fig-plot-of-stupid-rancher-figure-for-fencing" aria-label="Link to fig-plot-of-stupid-rancher-figure-for-fencing">§</a></div>
+<div class="code-cell" id="cell-60"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="929"><code>#| hold: true
+#| echo: false
+Ar(y) = (10-2y)*y;
+val = Ar(find_zero(Ar',  5))
+numericq(val, 1e-3)</code></pre></details></div>
+<p>Is there "symmetry" in the answer between <span id="math-229" class="math inline">x</span> and <span id="math-230" class="math inline">y</span>?</p>
+<div class="code-cell" id="cell-61"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="940"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>What is you were to do two pens like this back to back, then the answer would involve a rectangle. Is there symmetry in the answer now?</p>
+<div class="code-cell" id="cell-62"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="949"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>A rectangle of sides <span id="math-231" class="math inline">w</span> and <span id="math-232" class="math inline">h</span> has fixed area <span id="math-233" class="math inline">20</span>. What is the <em>smallest</em> perimeter it can have?</p>
+<div class="code-cell" id="cell-63"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="961"><code>#| hold: true
+#| echo: false
+Prim(x,y) = 2x + 2y
+Prim(x) = Prim(x, 20/x)
+xstar = find_zero(Prim', 5)
+val = Prim(xstar)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>A rectangle of sides <span id="math-234" class="math inline">w</span> and <span id="math-235" class="math inline">h</span> has fixed area <span id="math-236" class="math inline">20</span>. What is the <em>largest</em> perimeter it can have?</p>
+<div class="code-cell" id="cell-64"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="977"><code>#| hold: true
+#| echo: false
+choices = [
+"It can be infinite",
+"It is also 20",
+"``17.888``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>A cardboard box is to be designed with a square base and an open top holding a fixed volume <span id="math-237" class="math inline">V</span>. What dimensions yield the minimal surface area?</p>
+<p>If this problem were approached symbolically, we might see the following code. First:</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="998"><code>#| eval: false
+@syms V::positive x::positive z::positive
+SA = 1 * x * x + 4 * x * z</code></pre></div>
+<p>What does this express?</p>
+<div class="code-cell" id="cell-66"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1007"><code>#| hold: true
+#| echo: false
+radioq((
+"The box has a square base with open top, so `x*x` is the amount of material in the base; the 4 sides each have `x*z` area.",
+"The volume is a fixed amount, so is `x*x*z`, with sides suitably labeled",
+"The surface area of a box is `6x*x`, so this is wrong."
+), 1)</code></pre></details></div>
+<p>What does this command express?</p>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="1020"><code>#| eval: false
+SA = subs(SA, z =&gt; V / x^2)</code></pre></div>
+<div class="code-cell" id="cell-68"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1025"><code>#| hold: true
+#| echo: false
+radioq((
+"This command replaces `z` with an expression in `x` using the constraint of  fixed volume `V`",
+"This command replaces `z`, reparameterizing in `V` instead.",
+"This command is merely algebraic simplification"
+), 1)</code></pre></details></div>
+<p>What does this command find?</p>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="1038"><code>#| eval: false
+solve(diff(SA, x) ~ 0, x)</code></pre></div>
+<div class="code-cell" id="cell-70"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1043"><code>#| hold: true
+#| echo: false
+radioq((
+"This solves ``SA'=0``, that is it find critical points of a continuously differentiable function",
+"This solves for ``V`` the fixed, but unknown volume",
+"This checks the values of `SA` at the end points of the domain"
+), 1)</code></pre></details></div>
+<p>What do these commands do?</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="1056"><code>#| eval: false
+cps = solve(diff(SA, x) ~ 0, x)
+xx = filter(isreal, cps)[1]
+diff(SA, x, x)(xx) &gt; 0</code></pre></div>
+<div class="code-cell" id="cell-72"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1063"><code>#| hold: true
+#| echo: false
+radioq((
+"This applies the second derivative test to the lone *real* critical point showing there is a local minimum at that point.",
+"This applies the first derivative test to the lone *real* critical point showing there is a local minimum at that point.",
+"This finds the `4`th derivative of `SA`"
+), 1)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>A rain gutter is constructed from a 30" wide sheet of tin by bending it into thirds. If the sides are bent 90 degrees, then the cross-sectional area would be <span id="math-238" class="math inline">100 = 10^2</span>. This is not the largest possible amount. For example, if the sides are bent by 45 degrees, the cross sectional area is:</p>
+<div class="code-cell" id="cell-73"><details><summary>Julia source</summary><pre class="julia" data-line="1079"><code>#| hold: true
+#| echo: false
+2 * (1/2 * 10*cos(pi/4) * 10 * sin(pi/4)) + 10*sin(pi/4) * 10</code></pre></details></div>
+<p>Find a value in degrees that gives the maximum. (The first task is to write the area in terms of <span id="math-239" class="math inline">\theta</span>.)</p>
+<div class="code-cell" id="cell-74"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1088"><code>#| hold: true
+#| echo: false
+function Ar(t)
+	 opp = 10 * sin(t)
+	 adj = 10 * cos(t)
+	 2 * opp * adj/2 + opp * 10
+end
+t = find_zero(Ar', pi/4);	## Has issues with order=8 algorithm, tol &gt; 1e-14 is needed
+val = t * 180/pi;
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-8">Question Non-Norman windows<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Suppose our new "Norman" window has half circular tops at the top and bottom. If the perimeter is fixed at <span id="math-240" class="math inline">20</span> and the dimensions of the rectangle are <span id="math-241" class="math inline">x</span> for the width and <span id="math-242" class="math inline">y</span> for the height.</p>
+<p>What is the value of <span id="math-243" class="math inline">y</span> that maximizes the area?</p>
+<div class="code-cell" id="cell-75"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1110"><code>#| hold: true
+#| echo: false
+P = 20
+A(x,y) = x*y + pi * (x/2)^2
+y(x) = (P - pi*x)/2 # P = 2y + 2pi*x/2
+A(x) = A(x,y(x))
+x0 = find_zero(D(A), (0, 10))
+val = y(x0)
+numericq(val) # 0</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>A movie screen projects on a wall 20 feet high beginning 10 feet above the floor. <a href="#fig-plot-movie-screen-projector">Figure 15</a> shows <span id="math-244" class="math inline">\theta</span> for <span id="math-245" class="math inline">x=30</span>:</p>
+<div id="fig-plot-movie-screen-projector"><strong class="caption">Figure 15</strong>
+<div class="code-cell" id="cell-76"><details><summary>Julia source</summary><pre class="julia" data-line="1128"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    p = plot([0, 30,30], [0,0,10], xlim=(0, 32), color=:blue, legend=false)
+    plot!(p, [30, 30], [10, 30], color=:blue, linewidth=4)
+    plot!(p, [0, 30,30,0], [0,10,30,0], color=:orange)
+    annotate!(p, [(x,y,l) for (x,y,l) in zip([15, 5, 31, 31], [1.5, 3.5, 5, 20], [L"x=30", L"\theta", L"10", L"20"])])
+
+    plotly()
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 15" src="/matsh/cwj/9a776d9ccc5fe39b3009a2d9d0742626770fec7b3237ab44924f6c35b9affa89.png"></div>
+<p>Plot of a <span id="math-246" class="math inline">20</span>-foot movie screen from <span id="math-247" class="math inline">30</span> feet away and the angle subtended</p>
+<a class="permalink" href="#fig-plot-movie-screen-projector" aria-label="Link to fig-plot-movie-screen-projector">§</a></div>
+<p>What value of the largest angle <span id="math-248" class="math inline">\theta</span> in degrees that <span id="math-249" class="math inline">x</span> gives? (Thanks https://www.math.ucdavis.edu/~kouba).)</p>
+<div class="code-cell" id="cell-77"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1149"><code>#| hold: true
+#| echo: false
+theta(x) = atan(30/x) - atan(10/x)
+val = find_zero(D(theta), 20); ## careful where one starts
+val = theta(val) * 180/pi
+numericq(val, 1e-1)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>A maximum likelihood estimator is a value derived by maximizing a function. For example, if</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="1164"><code>Likhood(t) = t^3 * exp(-3t) * exp(-2t) * exp(-4t) ## 0 &lt;= t &lt;= 10</code></pre><pre class="output"><samp>Likhood (generic function with 1 method)</samp></pre></div>
+<p>Then <code>Likhood(t)</code> is continuous and has single peak, so the maximum occurs at the lone critical point. It turns out that this problem is bit sensitive to an initial condition, so we bracket</p>
+<div class="code-cell" id="cell-79"><pre class="julia" data-line="1171"><code>find_zero(Likhood',  (0.1, 0.5))</code></pre><pre class="output"><samp>0.3333333333333333</samp></pre></div>
+<p>Now if <span id="math-250" class="math inline">Likhood(t) = \exp(-3t) \cdot \exp(-2t) \cdot \exp(-4t), \quad 0 \leq t \leq 10</span>, by graphing, explain why the same approach won't work:</p>
+<div class="code-cell" id="cell-80"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1178"><code>#| hold: true
+#| echo: false
+choices=["It does work and the answer is x = 2.27...",
+	 L" $Likhood(t)$ is not continuous on $0$ to $10$",
+         L" $Likhood(t)$ takes its maximum at a boundary point - not a critical point"];
+answer = 3;
+radioq(choices, answer)</code></pre></details></div>
+<h5 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h5>
+<p>Let <span id="math-251" class="math inline">x_1</span>, <span id="math-252" class="math inline">x_2</span>, <span id="math-253" class="math inline">\dots, x_n</span> be a set of unspecified numbers in a data set. Form the expression <span id="math-254" class="math inline">s(x) = (x-x_1)^2 + \cdots + (x-x_n)^2</span>. What is the smallest this can be (in <span id="math-255" class="math inline">x</span>)?</p>
+<p>We approach this using <code>SymPy</code> and <span id="math-256" class="math inline">n=10</span></p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="1197"><code>#| hold: true
+#| eval: false
+@syms x xs[1:10]
+s(x) = sum((x-xi)^2 for xi in xs)
+cps = solve(diff(s(x), x), x)</code></pre></div>
+<p>Run the above code. Based on the critical points found, what do you guess will be the minimum value in terms of the values <span id="math-257" class="math inline">x_1</span>, <span id="math-258" class="math inline">x_2, \dots</span>?</p>
+<div class="code-cell" id="cell-82"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1208"><code>#| hold: true
+#| echo: false
+choices=[
+"The mean, or average, of the values",
+"The median, or middle number, of the values",
+L"The square roots of the values squared, $(x_1^2 + \cdots + x_n^2)^2$"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>Find <span id="math-259" class="math inline">x</span> to minimize the function <span id="math-260" class="math inline">f(x) = 2x + 3/x</span> over <span id="math-261" class="math inline">(0, \infty)</span>.</p>
+<div class="code-cell" id="cell-83"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1226"><code>#| hold: true
+#| echo: false
+f(x) = 2x + 3/x;
+val = find_zero(f', 1);
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>Of all rectangles of area 4, find the one with smallest perimeter. What is the perimeter?</p>
+<div class="code-cell" id="cell-84"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1240"><code>#| hold: true
+#| echo: false
+# 4 = xy
+Prim(x) = 2x + 2*(4/x);
+val = find_zero(D(Prim), 1);
+numericq(Prim(val), 1e-3)		## a square!</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>A running track is in the shape of two straightaways and two half circles. The total distance (perimeter) is 400 meters. Suppose <span id="math-262" class="math inline">w</span> is the width (twice the radius of the circles) and <span id="math-263" class="math inline">h</span> is the height. What dimensions minimize the sum <span id="math-264" class="math inline">w + h</span>?</p>
+<p>You have <span id="math-265" class="math inline">P(w, h) = 2\pi \cdot (w/2) + 2\cdot(h-w)</span>.</p>
+<div class="code-cell" id="cell-85"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1258"><code>#| hold: true
+#| echo: false
+Ar(w,h) = w + h
+h(w) = (400 - 2pi*w/2 + 2w) / 2
+Ar(w) = Ar(w, h(w)) ## linear
+val = Ar(0)
+numericq(val)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>A cell phone manufacturer wishes to make a rectangular phone with total surface area of 12,000 <span id="math-266" class="math inline">mm^2</span> and maximal screen area. The screen is surrounded by bezels with sizes of 8<span id="math-267" class="math inline">mm</span> on the long sides and 32<span id="math-268" class="math inline">mm</span> on the short sides. (So, for example, the screen width is shorter by <span id="math-269" class="math inline">2\cdot 8</span> mm than the phone width.)</p>
+<p>What are the dimensions (width and height) that allow the maximum screen area?</p>
+<p>The width is:</p>
+<div class="code-cell" id="cell-86"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1280"><code>#| hold: true
+#| echo: false
+#A = w*h = 12000
+w(h) = 12_000 / h
+S(w, h) = (w- 2*8) * (h - 2*32)
+S(h) = S(w(h), h)
+hstar = find_zero(D(S), 200)
+wstar = w(hstar)
+numericq(wstar)</code></pre></details></div>
+<p>The height is?</p>
+<div class="code-cell" id="cell-87"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1295"><code>#| hold: true
+#| echo: false
+w(h) = 12_000 / h
+S(w, h) = (w- 2*8) * (h - 2*32)
+S(h) = S(w(h), h)
+hstar = find_zero(D(S), 200)
+numericq(hstar)</code></pre></details></div>
+<h6 id="question-16">Question<a class="permalink" href="#question-16" aria-label="Link to question-16">§</a></h6>
+<p>Find the value <span id="math-270" class="math inline">x &gt; 0</span> which minimizes the distance from the graph of <span id="math-271" class="math inline">f(x) = \ln(x) - x</span> to the origin <span id="math-272" class="math inline">(0,0)</span>.</p>
+<div id="fig-minimize-distance-from-logx-minus-x"><strong class="caption">Figure 16</strong>
+<div class="code-cell" id="cell-88"><details><summary>Julia source</summary><pre class="julia" data-line="1311"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    f(x) = log(x) - x
+    p = plot(f, 0.2, 2, ylim=(-2,0.25), legend=false, linewidth=3)
+    plot!(p, [0,0], [-2, 0.25], color=:blue)
+    plot!(p, [0,2],[0,0], color=:blue)
+    xs = [0,1/2]; ys = [0, f(1/2)]
+    O, P = (0,0), (1/2, f(1/2))
+    scatter!(p, [O, P], color=:orange)
+    plot!(p, [O, P], color=:orange, linewidth=3)
+    annotate!(p, [(.28, f(0.5)/2, text(L"d = 1.29\cdots", :left))])
+    plotly()
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 16" src="/matsh/cwj/f9aea3763336949a35e2188969e41b65235a8533d1fca54a59c924bd6c99378a.png"></div>
+<p>Plot of <span id="math-273" class="math inline">f(x) = \ln(x) - x</span> and the distance, <span id="math-274" class="math inline">d</span>, of the point <span id="math-275" class="math inline">(1/2, f(1/2)</span> to the origin <span id="math-276" class="math inline">(0,0)</span></p>
+<a class="permalink" href="#fig-minimize-distance-from-logx-minus-x" aria-label="Link to fig-minimize-distance-from-logx-minus-x">§</a></div>
+<div class="code-cell" id="cell-89"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1333"><code>#| hold: true
+#| echo: false
+d2(x) = sqrt((0-x)^2 + (0 - f(x))^2)
+xstar = find_zero(D(d2), 1)
+val = d2(xstar)
+numericq(val)</code></pre></details></div>
+<h6 id="question-17">Question<a class="permalink" href="#question-17" aria-label="Link to question-17">§</a></h6>
+<div class="code-cell" id="cell-90"><details><summary>Julia source</summary><pre class="julia" data-line="1345"><code>#| hold: true
+#| echo: false
+### {{{lhopital_40}}}
+imgfile ="figures/fcarc-may2016-fig40-300.gif"
+caption = L"""
+
+Image number $40$ from l'Hospital's calculus book (the first calculus book). Among all the cones that can be inscribed in a sphere, determine which one has the largest lateral area. (From http://www.ams.org/samplings/feature-column/fc-2016-05)
+
+"""
+#ImageFile(:derivatives, imgfile, caption)
+nothing</code></pre></details></div>
+<div id="fig-lhospital-image-40-optimization"><strong class="caption">Figure 17</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/derivatives/figures/fcarc-may2016-fig40-300.png">See illustration at source ↗</a></p>
+<p>Image number <span id="math-277" class="math inline">40</span> from l'Hospital's calculus book (the first calculus book). Among all the cones that can be inscribed in a sphere, determine which one has the largest lateral area. (From <a href="http://www.ams.org/samplings/feature-column/fc-2016-05">AMS</a>).</p>
+<a class="permalink" href="#fig-lhospital-image-40-optimization" aria-label="Link to fig-lhospital-image-40-optimization">§</a></div>
+<p><a href="#fig-lhospital-image-40-optimization">Figure 17</a> poses a problem about cones in spheres, which can be reduced to a two-dimensional problem. Take a sphere of radius <span id="math-278" class="math inline">r=1</span>, and imagine a secant line of length <span id="math-279" class="math inline">l</span> connecting <span id="math-280" class="math inline">(-r, 0)</span> to another point <span id="math-281" class="math inline">(x,y)</span> with <span id="math-282" class="math inline">y&gt;0</span>. Rotating that line around the <span id="math-283" class="math inline">x</span> axis produces a cone and its lateral surface is given by <span id="math-284" class="math inline">SA=\pi \cdot y \cdot l</span>. Write <span id="math-285" class="math inline">SA</span> as a function of <span id="math-286" class="math inline">x</span> and solve.</p>
+<p>The largest lateral surface area is:</p>
+<div class="code-cell" id="cell-91"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1372"><code>#| hold: true
+#| echo: false
+r = 1
+SA(r,l) = pi * r * l
+y(x) = sqrt(1 - x^2)
+l(x) = sqrt((x-(-1))^2 +  y(x)^2)
+SA(x) = SA(y(x), l(x))
+cp = find_zero(SA', (-1/2, 1/2))
+val = SA(cp)
+numericq(val)</code></pre></details></div>
+<p>The surface area of a sphere of radius <span id="math-287" class="math inline">1</span> is <span id="math-288" class="math inline">4\pi r^2 = 4 \pi</span>. This is how many times greater than that of the largest cone?</p>
+<div class="code-cell" id="cell-92"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1388"><code>#| hold: true
+#| echo: false
+choices = ["exactly four times",
+L"exactly $\pi$ times",
+L"about $2.6$ times as big",
+"about the same"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-18">Question<a class="permalink" href="#question-18" aria-label="Link to question-18">§</a></h6>
+<p>In the examples the functions <code>argmax(f, itr)</code> and <code>findmin(collection)</code> were used. These have mathematical analogs. What is <code>argmax(f,itr)</code> in terms of math notation, where <span id="math-289" class="math inline">vs</span> is the iterable collection of values:</p>
+<div class="code-cell" id="cell-93"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1405"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``\{v    \mid v \text{ in } vs,   f(v) = \max(f(vs))\}``",
+    raw"``\{f(v) \mid v \text{ in } vs,   f(v) = \max(f(vs))\}``",
+    raw"``\{i    \mid v_i \text{ in } vs, f(v_i) = \max(f(vs))\}``"
+           ]
+radioq(choices, 1)</code></pre></details></div>
+<p>The functions are related: <code>findmax</code> returns the maximum value and an index in the collection for which the value will be largest; <code>argmax</code> returns an element of the set for which the function is largest, so <code>argmax(identify, itr)</code> should correspond to the index found by <code>findmax</code> (through <code>itr[findmax(itr)[2]</code>)</p>
+<h6 id="question-19">Question<a class="permalink" href="#question-19" aria-label="Link to question-19">§</a></h6>
+<p>Let <span id="math-290" class="math inline">f(x) = (a/x)^x</span> for <span id="math-291" class="math inline">a,x &gt; 0</span>. When is this maximized? The following might be helpful</p>
+<div class="code-cell" id="cell-94"><pre class="julia" data-line="1425"><code>#| hold: true
+@syms x::positive a::positive
+diff((a/x)^x, x)</code></pre></div>
+<p>This can be <code>solve</code>d to discover the answer.</p>
+<div class="code-cell" id="cell-95"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1434"><code>#| hold: true
+#| echo: false
+choices = [
+"``e``",
+"``a/e``",
+"``e/a``",
+"``a \\cdot e``"
+]
+answer=2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-20">Question<a class="permalink" href="#question-20" aria-label="Link to question-20">§</a></h6>
+<p>The ladder problem has a trigonometry-free solution. We show one attributed to <a href="http://www.mathematische-basteleien.de/ladder.htm">Asma</a>.</p>
+<div id="fig-ladder-problem-look-ma-no-trigonometry"><strong class="caption">Figure 18</strong>
+<div class="code-cell" id="cell-96"><details><summary>Julia source</summary><pre class="julia" data-line="1453"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    plt = plot(; axis=nothing, border=:none, legend=false, aspect_ratio=:equal)
+    a,b = 1, 2
+    p = 1/2
+    x = a/p
+    O, P, Q = (0,0), (b*(1+p), 0), (0, a+x)
+    plot!(plt, [Q,O,P]; line=(1, :blue))
+    plot!(plt, [Q,P]; line=(3, :green))
+    plot!(plt, [b,b,0,0],[0,a,a,0])
+    annotate!(plt, [
+	    (b/2,0,     text(L"b",:top)),
+	    (0,a/2,     text(L"a",:right)),
+	    (0,a+x/2,   text(L"x",:right)),
+	    (b+b*p/2,0, text(L"b\cdot p",:top)),
+        ((b + b*p)/2, (a+x)/2, text(L"c", :bottom, :left))
+    ])
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 18" src="/matsh/cwj/363bd0ded0ef4cc9ee1ed7e5cd3971324d5fd6584f00ca165c2fc57551d06d49.png"></div>
+<p>Figure to solve a ladder problem with Pythagorean's theorem</p>
+<a class="permalink" href="#fig-ladder-problem-look-ma-no-trigonometry" aria-label="Link to fig-ladder-problem-look-ma-no-trigonometry">§</a></div>
+<p>Introducing a variable <span id="math-292" class="math inline">p</span>, we get, following <a href="#fig-ladder-problem-look-ma-no-trigonometry">Figure 18</a>, the ladder of length <span id="math-293" class="math inline">c</span> touching the wall at <span id="math-294" class="math inline">b+bp</span> and <span id="math-295" class="math inline">a + x</span>.</p>
+<p>Using similar triangles, we have:</p>
+<div class="code-cell" id="cell-97"><pre class="julia" data-line="1487"><code>#| hold: true
+@syms a::positive b::positive p::positive x::positive
+solve(x/b ~ (x+a)/(b + b*p), x)</code></pre></div>
+<p>With <span id="math-296" class="math inline">x = a/p</span> we get by Pythagorean's theorem that</p>
+<p><span id="math-297" class="math display">
+\begin{align*}
+c^2 &amp;= (a + a/p)^2 + (b + bp)^2 \\
+    &amp;= a^2(1 + \frac{1}{p})^2 + b^2(1+p)^2.
+\end{align*}
+</span></p>
+<p>The ladder problem minimizes <span id="math-298" class="math inline">c</span> or equivalently <span id="math-299" class="math inline">c^2</span>.</p>
+<p>Why is the following set of commands useful in this task:</p>
+<div class="code-cell" id="cell-98"><pre class="julia" data-line="1510"><code>#| eval: false
+c2 = a^2*(1 + 1/p)^2 + b^2*(1+p)^2
+c2p = diff(c2, p)
+eq = numerator(together(c2p))
+solve(eq ~ 0, p)</code></pre></div>
+<div class="code-cell" id="cell-99"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1518"><code>#| hold: true
+#| echo: false
+choices = ["It finds the critical points",
+	"It finds the minimal value of `c`",
+	"It finds the minimal value of `p`"]
+radioq(choices, 1)</code></pre></details></div>
+<p>The polynomial <code>eq</code> is what degree in <code>p</code>?</p>
+<div class="code-cell" id="cell-100"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1530"><code>#| hold: true
+#| echo: false
+numericq(4)</code></pre></details></div>
+<p>The only positive real solution for <span id="math-300" class="math inline">p</span> from <span id="math-301" class="math inline">eq</span> is</p>
+<div class="code-cell" id="cell-101"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1539"><code>#| hold: true
+#| echo: false
+choices = [
+raw" ``(a/b)^{2/3}``",
+raw" ``1``",
+raw" ``\sqrt{3}/2 \cdot (a/b)^{2/3}``"
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-21">Question<a class="permalink" href="#question-21" aria-label="Link to question-21">§</a></h6>
+<p>In <a href="https://www.maa.org/sites/default/files/hall03010308158.pdf">Hall</a> we can find a dozen optimization problems related to the following figure of the parabola <span id="math-302" class="math inline">y=x^2</span> a point <span id="math-303" class="math inline">P=(a,a^2)</span>, <span id="math-304" class="math inline">a &gt; 0</span>, and its normal line. We will do two here, the full set will be looked at later.</p>
+<div class="code-cell" id="cell-102"><details><summary>Julia source</summary><pre class="julia" data-line="1556"><code>#| hold: true
+#| echo: false
+p = plot(; legend=false, aspect_ratio=:equal, axis=nothing, border=:none)
+	b = 2.
+	plot!(p, x -&gt; x^2, -b, b)
+	plot!(p, [-b,b], [0,0])
+	plot!(p, [0,0], [0, b^2])
+	a = 1
+	scatter!(p, [a],[a^2])
+	m = 2a
+	plot!(p, x -&gt; a^2 + m*(x-a), 1/2, b)
+	mₚ = -1/m
+	plot!(p, x -&gt; a^2 + mₚ*(x-a))
+	scatter!(p, [-3/2], [(3/2)^2])
+	annotate!(p, [(1+1/4, 1+1/8, "P"), (-3/2-1/4, (-3/2)^2-1/4, "Q")])
+p</code></pre></details></div>
+<p>What do these commands do?</p>
+<div class="code-cell" id="cell-103"><pre class="julia" data-line="1578"><code>#| hold: true
+@syms x::real, a::real
+mₚ = - 1 / diff(x^2, x)(a)
+solve(x^2 - (a^2 + mₚ*(x-a)) ~ 0, x)</code></pre></div>
+<div class="code-cell" id="cell-104"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1585"><code>#| hold: true
+#| echo: false
+radioq((
+"It finds the ``x`` value of the intersection points of the normal line and the parabola",
+"It finds the tangent line",
+"It finds the point ``P``"
+), 1)</code></pre></details></div>
+<p>Numerically, find the value of <span id="math-305" class="math inline">a</span> that minimizes the <span id="math-306" class="math inline">y</span> coordinate of <span id="math-307" class="math inline">Q</span>.</p>
+<div class="code-cell" id="cell-105"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1598"><code>#| hold: true
+#| echo: false
+y(a) = (-a - 1/(2a))^2
+a = find_zero(y', 1)
+numericq(a)</code></pre></details></div>
+<p>Numerically find the value of <span id="math-308" class="math inline">a</span> that minimizes the length of the line segment <span id="math-309" class="math inline">PQ</span>.</p>
+<div class="code-cell" id="cell-106"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1609"><code>#| hold: true
+#| echo: false
+let
+    x(a) = -a - 1/(2a)
+    d(a) = (a-x(a))^2 + (a^2 - x(a)^2)^2
+    a = find_zero(d', 1)
+    numericq(a)
+end</code></pre></details></div>

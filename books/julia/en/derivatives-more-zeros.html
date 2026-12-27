@@ -1,0 +1,521 @@
+<h2 id="section-1">Other zero-finding algorithms<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="8"><code>using CalculusWithJulia
+using Plots
+plotly()
+using Roots
+using SymPy</code></pre></div>
+<hr>
+<p>There are <em>numerous</em> zero-finding methods in addition to the secant method and Newton's method. This section shows a few different directions. It then discusses the topic of when to terminate an algorithm.</p>
+<p>This section is entirely optional, none of the algorithms discussed below are utilized in the sequel.</p>
+<h2 id="section-2">Other methods<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>We discuss variations of both Newton's method and the bisection method.</p>
+<h3 id="section-3">Estimating the derivative<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p><a href="https://www.math.nthu.edu.tw/~amen/2008/070227-1.pdf">Sidi</a> starts with Newton's method with its update step</p>
+<p><span id="math-1" class="math display">
+x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)}
+</span></p>
+<p>and notes that the secant method just uses the slope of the secant line between <span id="math-2" class="math inline">x_i</span> and <span id="math-3" class="math inline">x_{i-1}</span> to estimate <span id="math-4" class="math inline">f'(x_i)</span>. The secant line is the <em>linear</em> polynomial interpolating the two points <span id="math-5" class="math inline">(x_i, f(x_i))</span> and <span id="math-6" class="math inline">(x_{i-1}, f(x_{i-1}))</span> and the slope the derivative of this polynomial. Sidi generalizes this to approximate the function <span id="math-7" class="math inline">f'(x_i)</span> by using more points from the algorithm to interpolate a polynomial at <span id="math-8" class="math inline">x_i, x_{i-1}, \dots, x_{i-k}</span> and then using the derivative of this polynomial to estimate the derivative of <span id="math-9" class="math inline">f</span> at <span id="math-10" class="math inline">x_i</span>.</p>
+<p>Let's consider a case with three points or <span id="math-11" class="math inline">k=2</span>. Here we use formula (10) of Sidi computing the derivative of the interpolating polynomial at <span id="math-12" class="math inline">x_n</span> specialized for <span id="math-13" class="math inline">k=2</span>.</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="40"><code>function pprime_n2(xn_2, xn_1, xn, yn_2, yn_1, yn)
+    m = (yn - yn_1) / (xn - xn_1)
+    m_1 = (yn_1 - yn_2) / (xn_1 - xn_2)
+    m + (m - m_1)/(xn - xn_2) * (xn - xn_1)
+end</code></pre><pre class="output"><samp>pprime_n2 (generic function with 1 method)</samp></pre></div>
+<p>Typically, we would start with two initial points and apply the secant method to produce a third, but for this example we will use an initial three points.</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="50"><code>f(x) = cos(x) - x/2
+xs = [0, pi/2, pi/4]
+ys = f.(xs)                   # y₀, y₁, y₂
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy)  # y₃</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+  1.0
+ -0.7853981633974482
+  0.31440769948782343
+ -0.043893642219757556</samp></pre></div>
+<p>This method generalizes the secant method with a convergence rate of <span id="math-14" class="math inline">1.83928\cdots</span>. For this problem we see it takes 5 iterations to converge to machine tolerance:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="62"><code>xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₄ = 0.0004182051168989398
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₅ = -3.6161489780361933e-7
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₆ = 3.609335053056384e-13
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₇ = 0.0
+
+xx</code></pre><pre class="output"><samp>1.0298665293222589</samp></pre></div>
+<h3 id="section-4">Estimating the inverse function<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h3>
+<p>Suppose <span id="math-15" class="math inline">f^{-1}</span> exists in a neighborhood of <span id="math-16" class="math inline">\alpha</span> and we have generated steps in our algorithm <span id="math-17" class="math inline">x_0, x_1, \dots, x_n</span>. We can find <span id="math-18" class="math inline">\alpha</span> from <span id="math-19" class="math inline">f^{-1}(0)</span>. Typically though, we wouldn't have the inverse function, but we can use facts about functions such as linearization, which <em>near</em> <span id="math-20" class="math inline">0</span> has:</p>
+<p><span id="math-21" class="math display">
+f^{-1}(y) \approx f^{-1}(0) + (f^{-1})'(0)\cdot(y) = \alpha + (f^{-1})'(0)\cdot y
+</span></p>
+<p>Solving for <span id="math-22" class="math inline">\alpha</span> gives for <span id="math-23" class="math inline">(x_i, f(x_i))</span></p>
+<p><span id="math-24" class="math display">
+\alpha \approx f^{-1}(f(x_i)) - f^{-1}(0) f(x_i).
+</span></p>
+<p>Replacing <span id="math-25" class="math inline">f^{-1}(0) \approx (f^{-1})'(y_i) = (f^{-1})'(f(x_i)) = 1/f'(x_i)</span> we get:</p>
+<p><span id="math-26" class="math display">
+\alpha \approx x_i - \frac{f(x_i)}{f'(x_i)}.
+</span></p>
+<p>Which is basically Newton's method.</p>
+<p>The above uses one point, <span id="math-27" class="math inline">(x_i, f(x_i))</span> and the fact that <span id="math-28" class="math inline">f</span> is differentiable. What if two (or more) points were used, would that give some insight?</p>
+<p>Here is some code that interpolates a <em>polynomial</em> for <span id="math-29" class="math inline">f^{-1}(y)</span> through <span id="math-30" class="math inline">k</span> points and then solves for it's value at <span id="math-31" class="math inline">0</span>, which is <span id="math-32" class="math inline">a_0</span>.</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="109"><code>@syms x[1:5] y[1:5] a[0:5]
+a₀ = first(a)
+function I(k)
+    eqs = Tuple(sum(a[j] * y[i]^(j-1) for j in 1:k) ~ x[i] for i in 1:k)
+    sols = solve(eqs, Tuple(a[1:k]))
+    sols[a₀]           # intercept
+end</code></pre><pre class="output"><samp>I (generic function with 1 method)</samp></pre></div>
+<p>We use <span id="math-33" class="math inline">k=2</span> and see what comes:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="122"><code>I(2)</code></pre></div>
+<p>We can see this is a rewriting of the secant method through:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="128"><code>x1, x2 = x[1:2]; y1, y2 = y[1:2]
+m = (y2 - y1) / (x2 - x1)
+secant_method = x2 - (1/m) * y2
+simplify(I(2) - secant_method)</code></pre></div>
+<p>An inverse quadratic step (<span id="math-34" class="math inline">k=2</span>) is utilized by Brent's method, as possible, to yield a rapidly convergent bracketing algorithm implemented as a default zero finder in many software languages. <code>Julia</code>'s <code>Roots</code> package implements the method in <code>Roots.Brent()</code>.</p>
+<p>To see an example of inverse quadratic, we first make a function to compute the next <span id="math-35" class="math inline">x</span> value, given three previous <span id="math-36" class="math inline">x</span> and <span id="math-37" class="math inline">f(x)</span> values.</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="138"><code>u = lambdify(I(3), (x[1:3]..., y[1:3]...))</code></pre><pre class="output"><samp>Callable function with variables (:x₁, :x₂, :x₃, :y₁, :y₂, :y₃)</samp></pre></div>
+<p>Let's try initial values <span id="math-38" class="math inline">(x_0, x_1, x_2) = (0, \pi/2, \pi/4)</span>:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="144"><code>f(x) = cos(x) - x/2
+xs = [0, pi/2, pi/4]
+ys = f.(xs)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+  1.0
+ -0.7853981633974482
+  0.31440769948782343</samp></pre></div>
+<p>Now we do a step. The new values is "pushed" to the vector of values.</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="152"><code>xx = u(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx)
+push!(ys, yy)
+xx, yy</code></pre><pre class="output"><samp>(1.0695976825969624, -0.054321738106927975)</samp></pre></div>
+<p>We know do a few more steps, the value of <code>yy</code> is shown as a comment.</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="162"><code>xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 0.0011053827937966831
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = -2.113895167021873e-6
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 1.1904810470753091e-11
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 0.0
+
+xx</code></pre><pre class="output"><samp>1.0298665293222589</samp></pre></div>
+<p>The convergence happens quite quickly with this well-behaved problem.</p>
+<p>An inverse cubic interpolation is utilized by <a href="https://dl.acm.org/doi/10.1145/210089.210111">Alefeld, Potra, and Shi</a> which gives an asymptotically even more rapidly convergent algorithm than Brent's (implemented in <code>Roots.AlefeldPotraShi()</code> and also <code>Roots.A42()</code>). This is used as a finishing step in many cases by the default hybrid <code>Order0()</code> method of <code>find_zero</code>.</p>
+<h3 id="section-5">Steffensen's method<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>Another alternative to the secant method is Steffensen's method.</p>
+<p>The secant method has super-linear convergence, but not quadratic convergence. It uses these points to evaluate the values <span id="math-39" class="math inline">(x_i, f(x_i)</span> and <span id="math-40" class="math inline">(x_{i-1}, f(x_{i-1}))</span>. When <span id="math-41" class="math inline">x_i</span> converges to <span id="math-42" class="math inline">\alpha</span>, <span id="math-43" class="math inline">x_i - x_{i-1}</span> will converge to <span id="math-44" class="math inline">0</span>. The secant lines used are eventually "converging" to tangent lines.</p>
+<p>Steffensen's method takes a different pair of points to use for a secant line, these being <span id="math-45" class="math inline">(x_n,f(x_n))</span> and <span id="math-46" class="math inline">(x_n + f(x_n), f(x_n + f(x_n)))</span>. When <span id="math-47" class="math inline">x_i \rightarrow \alpha</span> it follows for a continuous <span id="math-48" class="math inline">f(x)</span> that <span id="math-49" class="math inline">f(x_i) \rightarrow 0</span>, so the secant lines used by Steffensen's method will also be close to the tangent line.</p>
+<p><a href="https://fractal.math.unr.edu/~ejolson/701-12/code/hw2sol/hw2sol.pdf">This note</a> shows that with <span id="math-50" class="math inline">\eta_i</span> and <span id="math-51" class="math inline">\xi_i</span> being values that <em>converge</em> to <span id="math-52" class="math inline">\alpha</span>, that</p>
+<p><span id="math-53" class="math display">
+e_{i+1} = -e_{i}^2 \cdot
+\left(\frac{f''(\xi_i)\left(f'(x_i) - \frac{1}{2} f''(\eta_i) e_i\right) +f''(\eta_i)}{
+            2f'(x_i) + f''(\xi_i)f(x_i)}\right)
+</span></p>
+<p>As the following ratio converges to something non zero under assumptions, the Steffensen method has quadratic convergence.</p>
+<p><span id="math-54" class="math display">
+e_{i+1}/e_i^2 \rightarrow \frac{f''(\alpha)(1 + f'(\alpha))}{2f'(\alpha)}
+</span></p>
+<p>Like Newton's method this method requires <span id="math-55" class="math inline">2</span> function evaluations per step, but unlike Newton's method is derivative free. Steffensen's is implemented in the <code>Roots</code> package through <code>Roots.Steffensen()</code>. Steffensen's method is more sensitive to the initial guess than other methods, so in practice must be used with care, though it is a starting point for many higher-order derivative-free methods.</p>
+<h3 id="section-6">Alternative bracketing methods<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>The bisection method has several advantages, primarily it is guaranteed to converge regardless of any assumptions on the shape of the function. It's implementation in <code>Roots</code> can handle any <span id="math-56" class="math inline">x</span> values as long as the function value has a sign (not <code>NaN</code> and not an error). However, it is slow---linearly convergent. There can be improvements.</p>
+<h4 id="section-7">Regula falsi<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h4>
+<p>One alternative is the (modified) <em>regula falsi</em> method which replaces the midpoint (<span id="math-57" class="math inline">x_i/2 + x_{i-1}/2</span>) with the intersection point of the line between two bracketing points <span id="math-58" class="math inline">(x_i, f(x_i))</span> and <span id="math-59" class="math inline">(x_{i-1}, f(x_{i-1}))</span> given by solving the following, which comes from similar triangles:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="220"><code>@syms xᵢ xᵢ₋₁ yᵢ yᵢ₋₁ x
+only(solve(yᵢ / (x - xᵢ) ~ -yᵢ₋₁ / (xᵢ₋₁ - x), x))</code></pre></div>
+<p>As seen earlier, this formula is a single step of the secant method, but unlike the secant method, for this method the two points chosen to continue are picked to ensure <span id="math-60" class="math inline">x_i, x_{i-1}</span> form a bracketing interval.</p>
+<p>Despite being related to the secant method, the convergence rate of <em>regula falsi</em> is only linear. Some function shapes preference a certain endpoint, whereas the secant method chooses the last two values.</p>
+<p><a href="#fig-regula-false-convex">Figure 1</a> show that some function shapes result in one end point being fixed as the algorithm progresses which can lead to linear convergence.</p>
+<div id="fig-regula-false-convex"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-13"><details><summary>Julia source</summary><pre class="julia" data-line="233"><code>#| echo: false
+let
+    gr()
+    Δ = 0.2
+    function add_line!(xs, ys, f, a)
+        x = (xs[1]*ys[2] - xs[2]*ys[1])/(ys[2] - ys[1])
+        scatter!(collect(zip(xs, ys)); marker=(5, :orange))
+        plot!(collect(zip(xs, ys)); line=(1, :gray50))
+        scatter!([(x, 0)]; marker=(5, :blue))
+        annotate!([(x, 0, text(a, :top))])
+        plot!(plt, [(x, 0), (x, Δ)]; line=(1, :gray50))
+        xs[2] = x
+        ys[2] = f(x)
+    end
+
+    f(x) = 10*log(x)/x^3
+    plt = plot(; empty_style..., xlims=(0.7, 3.2))
+    plt = plot!(plt, f, 0.8, 3)
+    plot!([(0.8, 0), (3.2, 0)]; line=(1, :black), arrow=true, side=:right)
+
+    x₀ = 2.75
+    x₁ = 0.85
+    α = 1.0
+    xs = [x₁, x₀]
+    ys = f.(xs)
+
+    add_line!(xs, ys, f, L"x_2")
+    add_line!(xs, ys, f, L"x_3")
+    add_line!(xs, ys, f, L"x_4")
+    add_line!(xs, ys, f, L"x_5")
+    add_line!(xs, ys, f, L"x_6")
+    add_line!(xs, ys, f, L"x_7")
+
+    plot!(plt, [(x₀, 0), (x₀, Δ)]; line=(1, :gray50))
+    plot!(plt, [(x₁, 0), (x₁, Δ)]; line=(1, :gray50))
+    annotate!(plt, [(x₀, 0, text(L"x_0", :top)),
+                    (x₁, 0, text(L"x_1", :top)),
+                    (α, 0, text(L"\alpha", :left, :top))])
+    scatter!(plt, [(α, 0)]; marker=(5, :green))
+
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 1" src="/matsh/cwj/6e7af934922b703c094dd2413d32dfa9f4a648dc526cc55faeaa836a27449ddd.png"></div>
+<p>Plot illustrating that the <em>regula falsi</em> method may have a fixed endpoint for some convex functions</p>
+<a class="permalink" href="#fig-regula-false-convex" aria-label="Link to fig-regula-false-convex">§</a></div>
+<h4 id="section-8">Modified regula falsi<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h4>
+<p><a href="#fig-modified-regula-falsi">Figure 2</a> shows a scenario where the secant line between <span id="math-61" class="math inline">(x_{i-1}, f(x_{i-1}))</span> and <span id="math-62" class="math inline">(x_i, f(x_i))</span> crosses the <span id="math-63" class="math inline">x</span> axis at <span id="math-64" class="math inline">x_{i+1}</span> which is to the <em>right</em> of the zero <span id="math-65" class="math inline">\alpha</span>, as it always will be for this curve and these points. A modified <em>regula falsi</em> method modifies the fixed end by using <span id="math-66" class="math inline">\tilde{f}(x_i)</span> and not <span id="math-67" class="math inline">f(x_i)</span> to compute the secant line, where <span id="math-68" class="math inline">\tilde{f}</span> is some multiple, <span id="math-69" class="math inline">\gamma</span>, of <span id="math-70" class="math inline">f</span>. In the figure, <span id="math-71" class="math inline">\gamma</span> is shown so that the <em>next</em> choice (<span id="math-72" class="math inline">x_{i+2}</span> would be its label) is exactly <span id="math-73" class="math inline">\alpha</span>. And value for the multiplier less than this <span id="math-74" class="math inline">\gamma</span> will shift the intersection point to the other side of <span id="math-75" class="math inline">\alpha</span>. The value of <span id="math-76" class="math inline">\gamma</span> is the ratio of the secant line slopes between <span id="math-77" class="math inline">x_{i+1}</span> and <span id="math-78" class="math inline">\alpha</span> and between <span id="math-79" class="math inline">x_{i-1}</span> and <span id="math-80" class="math inline">\alpha</span>. Some choices for <span id="math-81" class="math inline">\gamma</span> lead to super-linear convergence.</p>
+<div id="fig-modified-regula-falsi"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia source</summary><pre class="julia" data-line="288"><code>#| echo: false
+let
+    gr()
+    dd(f, a, b) = (f(a) - f(b)) / (a - b)
+    f(x) = (x-3)^2 - 1
+    plt = plot(; xlims=(0.5, 3.25), empty_style...)
+    plot!(plt, [(1,0), (3.25,0)]; arrow=true, side=:right, line=(1, :gray))
+    plot!(f, 1, 3.25; line=(1, :black))
+    xᵢ₋₁ , xᵢ = 1.25, 2.75
+    xᵢ₊₁ = (xᵢ₋₁ * f(xᵢ) -  xᵢ * f( xᵢ₋₁)) / (f(xᵢ)  - f(xᵢ₋₁))
+
+    α = 2
+    γ = dd(f, xᵢ₊₁, α) / dd(f, xᵢ₋₁, α)
+
+    plot!(plt, [(xᵢ₋₁, 0), (xᵢ₋₁, f(xᵢ₋₁))]; line=(1, :dot))
+    plot!(plt, [(xᵢ₋₁, f(xᵢ₋₁)) , (xᵢ, f(xᵢ))]; line=(1, :dash, :blue))
+    plot!(plt, [(xᵢ₋₁, γ*f(xᵢ₋₁)) , (xᵢ₊₁, f(xᵢ₊₁))]; line=(1, :dash, :blue))
+
+    scatter!(plt, [(xᵢ₋₁, γ*f(xᵢ₋₁)), (xᵢ₋₁, f(xᵢ₋₁)),
+                   (α, 0), (xᵢ₊₁, 0),
+                   (xᵢ₊₁, f(xᵢ₊₁)), (xᵢ, f(xᵢ))
+                   ]; marker=(3, :orange))
+
+    annotate!(plt, [
+        (xᵢ₋₁, 0, text(L"x_{i-1}", :top)),
+        (xᵢ₋₁, γ*f(xᵢ₋₁), text(L"\gamma \cdot f(x_{i-1})", :right)),
+        (xᵢ₋₁, f(xᵢ₋₁), text(L"f(x_{i-1})", :right)),
+        (α, 0, text(L"\alpha", :bottom)),
+        (xᵢ₊₁, 0, text(L"x_{i+1}", :top)),
+        (xᵢ, 0, text(L"x_{i}", :top))
+        ])
+
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 2" src="/matsh/cwj/72bd20a4377b7e23ecca4a1378cabb1eda2a0c253b362682e78b6eac9e1ad422.png"></div>
+<p>Modified <em>regula falsi</em> method illustration. When midpoint <span id="math-82" class="math inline">x_{i+1}</span> is on same side of zero <span id="math-83" class="math inline">\alpha</span> as <span id="math-84" class="math inline">x_i</span> the <em>next</em> step will be between <span id="math-85" class="math inline">x_{i-1}</span> and <span id="math-86" class="math inline">x_{i+1}</span>. <em>Were</em> <span id="math-87" class="math inline">x_{i-1}</span> modified by <span id="math-88" class="math inline">\gamma</span> the next midpoint would be an exact zero. If multiplied by a value less, then the midpoint moves to other side of <span id="math-89" class="math inline">\alpha</span> and would break the repeated choice of a fixed side when keeping a bracketing interval.</p>
+<a class="permalink" href="#fig-modified-regula-falsi" aria-label="Link to fig-modified-regula-falsi">§</a></div>
+<h4 id="section-9">Anderson Bjork<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h4>
+<p>There are numerous modifications of the <em>regula falsi</em> algorithm that employ different scaling values, we discuss one now. The <a href="https://iopscience.iop.org/article/10.1088/1757-899X/1276/1/012010/pdf">Anderson-Bjork</a> method is a modification of the <em>regula falsi</em> method that avoids the linear convergence when one endpoint is always fixed.</p>
+<p>The modification works as follows, suppose the bracketing interval is <span id="math-90" class="math inline">[a,b]</span> and <span id="math-91" class="math inline">c</span> is the point found by the secant line. Then if <span id="math-92" class="math inline">f(a)</span> and <span id="math-93" class="math inline">f(c)</span> have the same sign <strong>and</strong> the previous step kept the right side point (<span id="math-94" class="math inline">b</span>) fixed, then instead of using <span id="math-95" class="math inline">(c, f(c))</span> and <span id="math-96" class="math inline">(b, f(c))</span> as the new points (as <span id="math-97" class="math inline">[c,b]</span> is a bracket) use <span id="math-98" class="math inline">(b, \gamma \cdot f(b))</span> where <span id="math-99" class="math inline">\gamma = 1 - f(c)/f(a)</span> if <span id="math-100" class="math inline">\gamma</span> is positive and <span id="math-101" class="math inline">\gamma=1/2</span> if not. This will modify the next step in the algorithm. The <span id="math-102" class="math inline">\gamma</span> factors are multiplied each time, so that eventually the <span id="math-103" class="math inline">y</span> value used at the fixed side should lead to a midpoint on the other side of the zero, as happens when the modified value of <span id="math-104" class="math inline">f(x_1)</span> and <span id="math-105" class="math inline">f(x_5)</span> are used to find the midpoint in <a href="#fig-anderson-bjork-trajectory">Figure 3</a>.</p>
+<div id="fig-anderson-bjork-trajectory"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia source</summary><pre class="julia" data-line="341"><code>#| echo: false
+let
+    gr()
+
+    midpt(a,b,fa,fb) = (a*fb - b*fa)/(fb-fa)
+    side = nothing
+    function ABstep!(xs, ys, side, label)
+        a, b = xs; fa, fb = ys
+        c = midpt(a,b,fa,fb)
+        fc = f(c)
+
+        if sign(fa) == sign(fc)
+            xs[1] = c
+            ys[1] = fc
+            if side == :right
+                m = 1 - fc/fa
+                m = m &lt; 0 ? 1/2 : m
+                ys[2] *= m
+            else
+                side = :right
+            end
+        else
+            xs[2] = c
+            ys[2] = fc
+            if side == :left
+                m = 1 - fc/fb
+                m = m &lt; 0 ? 1/2 : m
+                ys[1] *= m
+            else
+                side = :left
+            end
+        end
+
+        plot!([(c,0), (c,fc)]; line=(1, :dash, :gray50))
+        scatter!([(c,0)]; marker=(5, :blue))
+        scatter!(collect(zip(xs, ys)); marker=(5, :orange))
+        plot!(collect(zip(xs, ys)); line=(1, :gray50))
+
+        annotate!([(c, 0, text(label, :top, :left))])
+        side
+    end
+
+    f(x) = 10*log(x)/x^3
+    plt = plot(f, 0.8, 3; xlims=(0.7, 3.2), empty_style...)
+    plot!([(0.8, 0), (3.2, 0)]; line=(1, :black), arrow=true, side=:right)
+
+    α = 1
+    x₀, x₁ = 2.75, 0.85
+    xs = [x₀, x₁]
+    ys = f.(xs)
+    scatter!(plt, collect(zip(xs, ys)); marker=(5, :orange))
+    plot!(plt, collect(zip(xs, ys)); line=(1, :gray50))
+    plot!(plt, [(x₀,0), (x₀, f(x₀))]; line=(1, :dash, :gray50))
+    plot!(plt, [(x₁,0), (x₁, f(x₁))]; line=(1, :dash, :gray50))
+
+
+    side = ABstep!(xs, ys, side, L"x_2")
+    side = ABstep!(xs, ys, side, L"x_3")
+    side = ABstep!(xs, ys, side, L"x_4")
+    side = ABstep!(xs, ys, side, L"x_5")
+    side = ABstep!(xs, ys, side, L"x_6")
+
+    c = midpt(xs..., ys...)
+    scatter!([(c,0)];  marker=(5, :blue))
+    scatter!([(α,0)];  marker=(5, :green))
+    annotate!([(c,0, text(L"x_7", :top, :left)),
+               (x₀, 0, text(L"x_0", :top, )),
+               (x₁, 0, text(L"x_1", :top, :right)),
+               (α, 0, text(L"\alpha", :top, :left))
+               ])
+
+    plotly()
+    current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 3" src="/matsh/cwj/c6721b8766bd823c2085468a6c5125d19be4bcc9da12d58e44d35df7a7355c3b.png"></div>
+<p>Illustration of Anderson-Bjork algorithm. The point <span id="math-106" class="math inline">x_1</span> stays as the left-hand endpoint up until <span id="math-107" class="math inline">x_6</span>, but by modifying <span id="math-108" class="math inline">f(x_0)</span> the algorithm converges super-linearly towards <span id="math-109" class="math inline">\alpha</span>, as compared to <a href="#fig-regula-false-convex">Figure 1</a>.</p>
+<a class="permalink" href="#fig-anderson-bjork-trajectory" aria-label="Link to fig-anderson-bjork-trajectory">§</a></div>
+<section id="hybrid-algorithms" class="callout-note">
+<h2 id="section-10">Hybrid algorithms<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>There are a few, newer, <em>hybrid algorithms</em> where some dynamic choice is made as to what update step should be chosen. One due to Chandrapatla (implemented in <code>Roots.Chandrapatla</code>) is a bracketing algorithm which chooses between an inverse quadratic step or a bisection step using a certain inequality. We note another, a bracketing algorithm due to Ganchovski and Traykov (with improvements by some <code>Julia</code> programmers since its inclusion in the <code>NonLinearSolve.jl</code> package) that chooses between bisection or the Anderson-Bjork update based on an estimate of how "straight" the curve is. This is implemented in <code>Roots.ModAB</code>. The latter is quite efficient over a wide range of problems.</p>
+</section>
+<h5 id="section-11">Examples<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h5>
+<p>The function <span id="math-110" class="math inline">f(x) = (x^2 + 1) \cdot \sin(x) - e^{\sqrt{\lvert x\rvert}} \cdot (x - 1) \cdot (x^2 - 5)</span> has a zero <em>between</em> <span id="math-111" class="math inline">0</span> and <span id="math-112" class="math inline">1</span>, and <em>near</em> <span id="math-113" class="math inline">0.8</span>. We see how to find it using various algorithms implemented in <code>Roots</code>.</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="436"><code>f(x) = (x^2 + 1) * sin(x) - exp(sqrt(abs(x))) * (x - 1) * (x^2 - 5)
+x0 = 0.8
+xs = (0, 1)</code></pre><pre class="output"><samp>(0, 1)</samp></pre></div>
+<p>The Steffensen method needs a <em>nearby</em> estimate:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="444"><code>find_zero(f, x0, Roots.Steffensen())   # 5 iterations, 12 function evaluations</code></pre><pre class="output"><samp>0.8745112203760901</samp></pre></div>
+<p>The <code>Sidi(2)</code> method needs a <em>nearby</em> estimate or an initial two points for a secant line which it bootstraps to get a third point. We use the bracketing interval below:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="450"><code>find_zero(f, xs, Roots.Sidi(2))        # 3 iterations, 6 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>For some steps, <code>Brent</code> and <code>Chandrapatla</code> use a quadratic inverse calculation, whereas <code>A42</code> uses a cubic inverse calculation:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="456"><code>find_zero(f, xs, Roots.Brent())        # 16 iterations, 18 function evaluations
+find_zero(f, xs, Roots.Chandrapatla()) # 20 iterations, 22 function evaluations
+find_zero(f, xs, Roots.A42())          # 4 iterations, 10 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>Finally, we compare <em>regula falsi</em> variants:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="464"><code>find_zero(f, xs, Roots.RegulaFalsi(:classic))       # 10 iterations, 13 function evaluations
+find_zero(f, xs, Roots.RegulaFalsi(:AndersonBjork)) # 6 iterations, 9 function evaluations
+find_zero(f, xs, Roots.ModAB())                     # 6 iterations, 8 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>For this problem, all methods converge to the same zero, but from the counts of iterations and function evaluations they differ in how the get there.</p>
+<h2 id="section-12">Tolerances<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>Iterative zero-finding algorithms may mathematically converge, but when implemented on the computer a stopping rule must be articulated. Typically these involve the following:</p>
+<ul>
+<li>stop (and fail) if too many steps are taken</li>
+<li>stop when <span id="math-114" class="math inline">\lvert x_i - x_{i-1} \rvert</span> is quite small (as then the algorithm stops improving)</li>
+<li>stop when <span id="math-115" class="math inline">f(x_i)</span> is quite small, as it is close to being zero.</li>
+</ul>
+<p>Small on the computer is a <em>relative</em> term and requires a bit of discussion.</p>
+<p>When <span id="math-116" class="math inline">\lvert x_i - x_{i-1} \rvert</span> is small, we have to recall that the gap between floating point numbers depends on the size of the number, and doubles in going from <span id="math-117" class="math inline">[2^{i-1}, 2^i)</span> to <span id="math-118" class="math inline">[2^i, 2^{i+1})</span>. As such, a relative tolerance is often chosen so that <em>small</em> really means that for some <span id="math-119" class="math inline">\epsilon</span></p>
+<p><span id="math-120" class="math display">
+\lvert x_i - x_{i-1} \rvert \leq \max(\lvert x_i \rvert, \lvert x_{i-1} \rvert) \cdot \epsilon.
+</span></p>
+<p>In code, this might be <code>abs(b-a) &lt;= 2eps(m)</code>, which means that the "gap" between <code>a</code> and <code>b</code> is essentially no more than <span id="math-121" class="math inline">2</span> floating point values from the <span id="math-122" class="math inline">x</span> value with the smallest <span id="math-123" class="math inline">f(x)</span> value. For bracketing methods that is about as good as you can get. However, once floating point values are understood, the absolute best you can get for a bracketing interval would be</p>
+<ul>
+<li><p>along the way, a value <code>f(c)</code> is found which evaluates <em>exactly</em> to <code>0.0</code></p></li>
+<li><p>the endpoints of the bracketing interval are <em>adjacent</em> floating point values, meaning the interval can not be bisected and <code>f</code> changes sign between the two values.</p></li>
+</ul>
+<p>There can be problems when the stopping criteria is <code>abs(b-a) &lt;= 2eps(m))</code> and the answer is <code>0.0</code> that require engineering around. As such, an <em>absolute</em> tolerance might be needed, one where <span id="math-124" class="math inline">\lvert x_i - x_{i-1} \rvert \leq  \delta</span>.</p>
+<p>For bracketing algorithms, consideration of <span id="math-125" class="math inline">\lvert x_i - x_{i-1} \rvert</span> might be all that matters, but not for algorithms like Newton's or the secant algorithm. In Newton's method the update step is <span id="math-126" class="math inline">f(x_{i-1})/f'(x_{i-1})</span>. Naturally when <span id="math-127" class="math inline">f(x_i)</span> is close to <span id="math-128" class="math inline">0</span>, the update step is small and <span id="math-129" class="math inline">\lvert x_{i} - x_{i-1}\rvert = \Delta</span> will be close to <span id="math-130" class="math inline">0</span>. <em>However</em>, should <span id="math-131" class="math inline">f'(x_i)</span> be large, then <span id="math-132" class="math inline">\Delta</span> can also be small and the algorithm will possibly stop, as <span id="math-133" class="math inline">x_{i} \approx x_{i-1}</span>---but not necessarily <span id="math-134" class="math inline">x_{i} \approx \alpha</span>. So termination on <span id="math-135" class="math inline">\Delta</span> alone can be off. Checking if <span id="math-136" class="math inline">f(x_{i})</span> is an approximate zero---as it should be if <span id="math-137" class="math inline">f</span> is continuous---is also useful to include in a stopping criteria.</p>
+<p>However, there may never be a value with <code>f(x_i)</code> exactly <code>0.0</code>. (The value of <code>sin(1pi)</code> is not zero, for example, as <code>1pi</code> is an approximation to <span id="math-138" class="math inline">\pi</span>, as well the <code>sin</code> of values adjacent to <code>float(pi)</code> do not produce <code>0.0</code> exactly.)</p>
+<p>Suppose <code>x_i</code> is the closest floating point number to <span id="math-139" class="math inline">\alpha</span>, the mathematical zero. Then the relative rounding error, <span id="math-140" class="math inline">(</span> <code>x_i</code> <span id="math-141" class="math inline">- \alpha)/\alpha</span>, will be a value <span id="math-142" class="math inline">\delta</span> with <span id="math-143" class="math inline">\delta</span> less than <code>eps()</code>.</p>
+<p>How far then can <code>f(x_i)</code> be from <span id="math-144" class="math inline">0 = f(\alpha)</span>? Consider:</p>
+<p><span id="math-145" class="math display">
+f(x_i) = f(x_i - \alpha + \alpha) =  f(\alpha + \alpha \cdot \delta) = f(\alpha \cdot (1 + \delta)),
+</span></p>
+<p>where <span id="math-146" class="math inline">\delta = x_i/\alpha - 1</span> is close to <span id="math-147" class="math inline">0</span> if <span id="math-148" class="math inline">x_i</span> converges to <span id="math-149" class="math inline">\alpha</span>.</p>
+<p>Assuming <span id="math-150" class="math inline">f</span> has a derivative, the linear approximation gives:</p>
+<p><span id="math-151" class="math display">
+f(x_n) \approx f(\alpha) + f'(\alpha) \cdot (\alpha\delta) = \alpha \cdot f'(\alpha) \cdot \delta
+</span></p>
+<p>So we should consider <code>f(x_i)</code> an <em>approximate zero</em> when it is on the scale of <span id="math-152" class="math inline">\alpha  \cdot f'(\alpha) \cdot \delta</span>. That <span id="math-153" class="math inline">\alpha</span> factor means we consider a <em>relative</em> tolerance, <span id="math-154" class="math inline">\delta</span>, for <span id="math-155" class="math inline">f(x_i)</span> based on <span id="math-156" class="math inline">\lvert x_i\rvert</span>.</p>
+<p>As well though, for <span id="math-157" class="math inline">\alpha</span> values close to <span id="math-158" class="math inline">0</span> this relative tolerance might be an issue, and a small absolute tolerance can be needed.</p>
+<p>A good condition to check if <code>f(x_i)</code> is small is</p>
+<ul>
+<li><code>abs(f(x_i)) &lt;= abs(x_i) * rtol + atol</code>, or</li>
+<li><code>abs(f(x_i)) &lt;= max(abs(x_i) * rtol, atol)</code></li>
+</ul>
+<p>where the relative tolerance, <code>rtol</code>, would absorb an estimate for <span id="math-159" class="math inline">f'(\alpha)</span>.</p>
+<p>One thing to keep in mind is that the right-hand side of the rule <code>abs(f(x_i)) &lt;= abs(x_i) * rtol + atol</code>, as a function of <code>x_i</code>, goes to <code>Inf</code> as <code>x_i</code> increases. So if <code>f</code> has <code>0</code> as an asymptote (like <code>e^(-x)</code>) for large enough <code>x_i</code>, the rule will be <code>true</code> and <code>x_i</code> could be counted as an approximate zero, despite it not being one.</p>
+<p>A modified criteria for convergence might look like:</p>
+<ul>
+<li><p>stop if <span id="math-160" class="math inline">\Delta</span> is small and <code>f</code> is an approximate zero with some tolerances</p></li>
+<li><p>stop if <code>f</code> is an approximate zero with some tolerances, but be mindful that this rule can identify mathematically erroneous answers.</p></li>
+</ul>
+<p>It is not uncommon to assign <code>rtol</code> to have a value like <code>sqrt(eps())</code> to account for accumulated floating point errors and the factor of <span id="math-161" class="math inline">f'(\alpha)</span>, though in the <code>Roots</code> package it is set smaller by default.</p>
+<h3 id="section-13">Conditioning and stability<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h3>
+<p>This next part is a technical, mathematical---not practical---motivation for why we might stop when <span id="math-162" class="math inline">x_i \approx x_{i-1}</span> or <span id="math-163" class="math inline">f(x_i) \approx 0</span>.</p>
+<p>In Part III of <a href="../appendix-references/#ref-doi:10.1137-1.9781611977165">@doi:10.1137/1.9781611977165</a> we find language of numerical analysis useful to formally describe the zero-finding problem. Key concepts are errors, conditioning, and stability, which can be used to give some theoretical justification for the tolerances above.</p>
+<p>Abstractly a <em>problem</em> is a mapping, <span id="math-164" class="math inline">F</span>, from a domain <span id="math-165" class="math inline">X</span> of data to a range <span id="math-166" class="math inline">Y</span> of solutions. Both <span id="math-167" class="math inline">X</span> and <span id="math-168" class="math inline">Y</span> have a sense of distance given by a <em>norm</em>. A norm (denoted with <span id="math-169" class="math inline">\lVert\cdot\rVert</span>) is a generalization of the absolute value and gives quantitative meaning to terms like small and large.</p>
+<div id="definition-1" class="definition"><strong class="caption">Well conditioned problem</strong>
+<p>A <em>well-conditioned</em> problem is one with the property that all small perturbations of <span id="math-170" class="math inline">x</span> lead to only small changes in <span id="math-171" class="math inline">F(x)</span>.</p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p>This sense of "small" is measured through a <em>condition number</em>.</p>
+<p>If we let <span id="math-172" class="math inline">\delta_x</span> be a small perturbation of <span id="math-173" class="math inline">x</span> then <span id="math-174" class="math inline">\delta_F = F(x + \delta_x) - F(x)</span>.</p>
+<p>The <em>forward error</em> is <span id="math-175" class="math inline">\lVert\delta_F\rVert = \lVert F(x+\delta_x) - F(x)\rVert</span>, the <em>relative forward error</em> is <span id="math-176" class="math inline">\lVert\delta_F\rVert/\lVert F\rVert = \lVert F(x+\delta_x) - F(x)\rVert/ \lVert F(x)\rVert</span>.</p>
+<p>The <em>backward error</em> is <span id="math-177" class="math inline">\lVert\delta_x\rVert</span>, the <em>relative backward error</em> is <span id="math-178" class="math inline">\lVert\delta_x\rVert / \lVert x\rVert</span>.</p>
+<p>The <em>absolute condition number</em>, <span id="math-179" class="math inline">\hat{\kappa}</span>, is the worst case of the forward error divided by the backward error, or this ratio <span id="math-180" class="math inline">\lVert\delta_F\rVert/ \lVert\delta_x\rVert</span>, as the perturbation size shrinks to <span id="math-181" class="math inline">0</span>.</p>
+<p>The <em>relative condition number</em>, <span id="math-182" class="math inline">\kappa</span>, divides <span id="math-183" class="math inline">\lVert\delta_F\rVert</span> by <span id="math-184" class="math inline">\lVert F(x)\rVert</span> and <span id="math-185" class="math inline">\lVert\delta_x\rVert</span> by <span id="math-186" class="math inline">\lVert x\rVert</span> before taking the ratio.</p>
+<p>A <em>problem</em> is a mathematical concept, an <em>algorithm</em> the computational version. Algorithms may differ for many reasons, such as floating point errors, tolerances, etc. We use notation <span id="math-187" class="math inline">\tilde{F}</span> to indicate the algorithm.</p>
+<p>The <em>absolute error in the algorithm</em> is <span id="math-188" class="math inline">\lVert\tilde{F}(x) - F(x)\rVert</span>, the relative error divides by <span id="math-189" class="math inline">\lVert F(x)\rVert</span>. A good algorithm would have smaller relative errors.</p>
+<p>An algorithm is called <em>stable</em> if</p>
+<p><span id="math-190" class="math display">
+\frac{\lVert\tilde{F}(x) - F(\tilde{x})\rVert}{\lVert F(\tilde{x})\rVert},
+</span></p>
+<p>is <em>small</em> for <em>some</em> <span id="math-191" class="math inline">\tilde{x}</span> relatively near <span id="math-192" class="math inline">x</span>, <span id="math-193" class="math inline">\lVert\tilde{x}-x\rVert/\lVert x\rVert</span>.</p>
+<div id="definition-2" class="definition"><strong class="caption">Stable algorithm</strong>
+<p>A <em>stable</em> algorithm gives nearly the right answer to nearly the right question.</p>
+<a class="permalink" href="#definition-2" aria-label="Link to definition-2">§</a></div>
+<p>The right answer is <span id="math-194" class="math inline">F(x)</span>, the nearly right answer is <span id="math-195" class="math inline">F(\tilde{x})</span>, the nearly right question is <span id="math-196" class="math inline">\tilde{F}(x)</span>.</p>
+<p>A related concept is an algorithm <span id="math-197" class="math inline">\tilde{F}</span> for a problem <span id="math-198" class="math inline">F</span> is <em>backward stable</em> if for each <span id="math-199" class="math inline">x \in X</span>,</p>
+<p><span id="math-200" class="math display">
+\tilde{F}(x) = F(\tilde{x})
+</span></p>
+<p>for <em>some</em> <span id="math-201" class="math inline">\tilde{x}</span> where <span id="math-202" class="math inline">\lVert\tilde{x} - x\rVert/\lVert x\rVert</span> is small.</p>
+<div id="definition-3" class="definition"><strong class="caption">Backward stable algorithm</strong>
+<p>"A backward stable algorithm gives exactly the right answer to nearly the right question."</p>
+<a class="permalink" href="#definition-3" aria-label="Link to definition-3">§</a></div>
+<p>The nearly right question is <span id="math-203" class="math inline">\tilde{F}(x)</span>, the exactly right answer to this is <span id="math-204" class="math inline">F(\tilde{x})</span>.</p>
+<p>The concepts are related by Trefethen and Bao's Theorem 15.1 which says for a backward stable algorithm the relative error <span id="math-205" class="math inline">\lVert\tilde{F}(x) - F(x)\rVert/\lVert F(x)\rVert</span> is small in a manner proportional to the relative condition number.</p>
+<p>Applying this to the zero-finding we follow <a href="../appendix-references/#ref-doi:10.1137-1.9781611975086">@doi:10.1137/1.9781611975086</a>.</p>
+<p>To be specific, the problem, <span id="math-206" class="math inline">F</span>, is finding a zero of a function <span id="math-207" class="math inline">f</span> starting at an initial point <span id="math-208" class="math inline">x_0</span>. The data is <span id="math-209" class="math inline">(f, x_0)</span>, the solution is <span id="math-210" class="math inline">r</span> a zero of <span id="math-211" class="math inline">f</span>.</p>
+<p>For concreteness, take the algorithm as Newton's method. Any implementation must incorporate tolerances, so this is a computational approximation to the problem. The data is the same, but technically we use <span id="math-212" class="math inline">\tilde{f}</span> for the function, as any computation is dependent on machine implementations. The output is <span id="math-213" class="math inline">\tilde{r}</span> an <em>approximate</em> zero.</p>
+<p>Suppose for sake of argument that <span id="math-214" class="math inline">\tilde{f}(x) = f(x) + \epsilon</span>, <span id="math-215" class="math inline">f</span> has a continuous derivative, and <span id="math-216" class="math inline">r</span> is a root of <span id="math-217" class="math inline">f</span> and <span id="math-218" class="math inline">\tilde{r}</span> is a root of <span id="math-219" class="math inline">\tilde{f}</span>. Then by linearization:</p>
+<p><span id="math-220" class="math display">
+\begin{align*}
+0 &amp;= \tilde{f}(\tilde r) \\
+  &amp;= f(r + \delta) + \epsilon\\
+  &amp;\approx f(r) + f'(r)\delta + \epsilon\\
+  &amp;= 0 + f'(r)\delta + \epsilon
+\end{align*}
+</span> Rearranging gives <span id="math-221" class="math inline">\lVert\delta/\epsilon\rVert \approx 1/\lVert f'(r)\rVert</span>. But the <span id="math-222" class="math inline">|\delta|/|\epsilon|</span> ratio is related to the condition number:</p>
+<div id="definition-4" class="definition"><strong class="caption">Absolute condition number</strong>
+<p>The absolute condition number is <span id="math-223" class="math inline">\hat{\kappa}_r = |f'(r)|^{-1}</span>.</p>
+<a class="permalink" href="#definition-4" aria-label="Link to definition-4">§</a></div>
+<p>The error formula in Newton's method measuring the distance between the actual root and an approximation includes the derivative in the denominator, so we see large condition numbers are tied into possibly larger errors.</p>
+<p>Now consider <span id="math-224" class="math inline">g(x) = f(x) - f(\tilde{r})</span>. Call <span id="math-225" class="math inline">f(\tilde{r})</span> the residual. We have <span id="math-226" class="math inline">g</span> is near <span id="math-227" class="math inline">f</span> if the residual is small. The algorithm will solve <span id="math-228" class="math inline">(g, x_0)</span> with <span id="math-229" class="math inline">\tilde{r}</span>, so with a small residual an exact solution to an approximate question will be found. Driscoll and Braun state</p>
+<div id="relationship-1" class="relationship"><strong class="caption">Backward error and residual</strong>
+<p>The backward error in a root estimate is equal to the residual.</p>
+</div>
+<p>Practically these two observations lead to</p>
+<ul>
+<li><p>If there is a large condition number, it may not be possible to find an approximate root near the real root.</p></li>
+<li><p>A tolerance in an algorithm should consider both the size of <span id="math-230" class="math inline">x_{n} - x_{n-1}</span> and the residual <span id="math-231" class="math inline">f(x_n)</span>.</p></li>
+</ul>
+<p>For the first observation, the example of Wilkinson's polynomial is often used where <span id="math-232" class="math inline">f(x) = (x-1)\cdot(x-2)\cdot \cdots\cdot(x-20)</span>. When expanded this function has exactness issues of typical floating point values, the condition number is large and some of the roots found are quite different from the mathematical values.</p>
+<p>The second observation follows from <span id="math-233" class="math inline">f(x_n)</span> monitoring the backward error and the product of the condition number and the backward error monitoring the forward error. This product is on the order of <span id="math-234" class="math inline">|f(x_n)/f'(x_n)|</span> or <span id="math-235" class="math inline">|x_{n+1} - x_n|</span>.</p>
+<h2 id="section-14">Questions<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Let <code>f(x) = tanh(x)</code> (the hyperbolic tangent) and <code>fp(x) = sech(x)^2</code>, its derivative.</p>
+<p>Does <em>Newton's</em> method (using <code>Roots.Newton()</code>) converge starting at <code>1.0</code>?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="682"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<p>Does <em>Newton's</em> method (using <code>Roots.Newton()</code>) converge starting at <code>1.3</code>?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="691"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>Does the secant method (using <code>Roots.Secant()</code>) converge starting at <code>1.3</code>? (a second starting value will automatically be chosen, if not directly passed in.)</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="700"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>For the function <code>f(x) = x^5 - x - 1</code> both Newton's method and the secant method will converge to the one root when started from <code>1.0</code>. Using <code>verbose=true</code> as an argument to <code>find_zero</code>, (e.g., <code>find_zero(f, x0, Roots.Secant(), verbose=true)</code>) how many <em>more</em> steps does the secant method need to converge?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="712"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p>Do the two methods converge to the exact same value?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="721"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Let <code>f(x) = exp(x) - x^4</code> and <code>x0=8.0</code>. How many steps (iterations) does it take for the secant method to converge using the default tolerances?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="733"><code>#| hold: true
+#| echo: false
+numericq(10, 1)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Let <code>f(x) = exp(x) - x^4</code> and a starting bracket be <code>x0 = [8, 9]</code>. Then calling <code>find_zero(f,x0, verbose=true)</code> will show that 48 steps are needed for exact bisection to converge. What about with the <code>Roots.Brent()</code> algorithm, which uses inverse quadratic steps when it can?</p>
+<p>It takes how many steps?</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="748"><code>#| hold: true
+#| echo: false
+numericq(36, 1)</code></pre></details></div>
+<p>The <code>Roots.A42()</code> method uses inverse cubic interpolation, as possible, how many steps does this method take to converge?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="757"><code>#| hold: true
+#| echo: false
+numericq(7, 1)</code></pre></details></div>
+<p>The large difference is due to how the tolerances are set within <code>Roots</code>. The Brent method gets pretty close in a few steps, but takes a much longer time to get close enough for the default tolerances.</p>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Consider this crazy function defined by:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="772"><code>#| eval: false
+f(x) = cos(100*x)-4*erf(30*x-10)</code></pre></div>
+<p>(The <code>erf</code> function is the <a href="https://en.wikipedia.org/wiki/Error_function">error function</a> and is in the <code>SpecialFunctions</code> package loaded with <code>CalculusWithJulia</code>.)</p>
+<p>Make a plot over the interval <span id="math-236" class="math inline">[-3,3]</span> to see why it is called "crazy".</p>
+<p>Does <code>find_zero</code> find a zero to this function starting from <span id="math-237" class="math inline">0</span>?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="786"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<p>If so, what is the value?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="795"><code>#| hold: true
+#| echo: false
+f(x) = cos(100*x)-4*erf(30*x-10)
+val = find_zero(f, 0)
+numericq(val)</code></pre></details></div>
+<p>If not, what is the reason?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="806"><code>#| hold: true
+#| echo: false
+choices = [
+"The zero is a simple zero",
+"The zero is not a simple zero",
+"The function oscillates too much to rely on the tangent line approximation far from the zero",
+"We can find an answer"
+]
+answer = 4
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p>Does <code>find_zero</code> find a zero to this function starting from <span id="math-238" class="math inline">0.175</span>?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>If so, what is the value?</p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="831"><code>#| hold: true
+#| echo: false
+numericq(-999.999)</code></pre></details></div>
+<p>If not, what is the reason?</p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="840"><code>#| hold: true
+#| echo: false
+choices = [
+"The zero is a simple zero",
+"The zero is not a simple zero",
+"The function oscillates too much to rely on the tangent line approximations far from the zero",
+"We can find an answer"
+]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>

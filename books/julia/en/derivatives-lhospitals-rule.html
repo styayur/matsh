@@ -1,0 +1,456 @@
+<h2 id="section-1">L'Hospital's rule<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy</code></pre></div>
+<hr>
+<p>Let's return to limits of the form <span id="math-1" class="math inline">\lim_{x \rightarrow c}f(x)/g(x)</span> which have an indeterminate form of <span id="math-2" class="math inline">0/0</span> when are evaluated at <span id="math-3" class="math inline">c</span>. The typical example being the limit considered by Euler:</p>
+<p><span id="math-4" class="math display">
+\lim_{x\rightarrow 0} \frac{\sin(x)}{x}.
+</span></p>
+<p>We know this is <span id="math-5" class="math inline">1</span> using a bound from geometry, but might also guess this is one, as we know from linearization near <span id="math-6" class="math inline">0</span> that we have <span id="math-7" class="math inline">\sin(x) \approx x</span> or, more specifically:</p>
+<p><span id="math-8" class="math display">
+\sin(x) = x - \sin(\xi)\frac{x^2}{2}, \quad 0 &lt; \xi &lt; x.
+</span></p>
+<p>This would yield:</p>
+<p><span id="math-9" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(x)}{x} = \lim_{x\rightarrow 0} \frac{x -\sin(\xi) \frac{x^2}{2}}{x} = \lim_{x\rightarrow 0} 1 - \sin(\xi) \cdot \frac{x}{2} = 1.
+</span></p>
+<p>This is because we know <span id="math-10" class="math inline">\sin(\xi) \frac{x}{2}</span> has a limit of <span id="math-11" class="math inline">0</span>, when <span id="math-12" class="math inline">|\xi| \leq |x|</span>.</p>
+<p>That doesn't look any easier, as we worried about the error term, but if just mentally replaced <span id="math-13" class="math inline">\sin(x)</span> with <span id="math-14" class="math inline">x</span>---which it basically is near <span id="math-15" class="math inline">0</span>---then we can see that the limit should be the same as <span id="math-16" class="math inline">x/x</span> which we know is <span id="math-17" class="math inline">1</span> without thinking.</p>
+<p>Basically, we found that in terms of limits, if both <span id="math-18" class="math inline">f(x)</span> and <span id="math-19" class="math inline">g(x)</span> are <span id="math-20" class="math inline">0</span> at <span id="math-21" class="math inline">c</span>, that we <em>might</em> be able to just take this limit: <span id="math-22" class="math inline">(f(c) + f'(c) \cdot(x-c)) / (g(c) + g'(c) \cdot (x-c))</span> which is just <span id="math-23" class="math inline">f'(c)/g'(c)</span>.</p>
+<p>Wouldn't that be nice? We could find difficult limits just by differentiating the top and the bottom at <span id="math-24" class="math inline">c</span> (and not use the messy quotient rule).</p>
+<p>Well, in fact that is more or less true, a fact that dates back to <a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule">L'Hospital</a> - who wrote the first textbook on differential calculus---though this result is likely due to one of the Bernoulli brothers.</p>
+<div id="definition-1" class="definition"><strong class="caption">L'Hospital's rule</strong>
+<p>Suppose for <span id="math-25" class="math inline">f</span> and <span id="math-26" class="math inline">g</span> that:</p>
+<ul>
+<li><p><span id="math-27" class="math inline">\lim_{x\rightarrow c+} f(c) =0</span> and <span id="math-28" class="math inline">\lim_{x\rightarrow c+} g(c) =0</span>,</p></li>
+<li><p><span id="math-29" class="math inline">f</span> and <span id="math-30" class="math inline">g</span> are differentiable in <span id="math-31" class="math inline">(c,b)</span>, and</p></li>
+<li><p><span id="math-32" class="math inline">g(x)</span> exists and is non-zero for <em>all</em> <span id="math-33" class="math inline">x</span> in <span id="math-34" class="math inline">(c,b)</span>,</p></li>
+</ul>
+<p>then <strong>if</strong> the following limit exists: <span id="math-35" class="math inline">\lim_{x\rightarrow c+}f'(x)/g'(x)=L</span> it follows that <span id="math-36" class="math inline">\lim_{x \rightarrow c+}f(x)/g(x) = L</span>.</p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p>That is <em>if</em> the right limit of <span id="math-37" class="math inline">f(x)/g(x)</span> is indeterminate of the form <span id="math-38" class="math inline">0/0</span>, but the right limit of <span id="math-39" class="math inline">f'(x)/g'(x)</span> is known, possibly by simple continuity, then the right limit of <span id="math-40" class="math inline">f(x)/g(x)</span> exists and is equal to that of <span id="math-41" class="math inline">f'(x)/g'(x)</span>.</p>
+<p>The rule equally applies to <em>left limits</em> and <em>limits</em> at <span id="math-42" class="math inline">c</span>. Later it will see there are other generalizations.</p>
+<p>To apply this rule to Euler's example, <span id="math-43" class="math inline">\sin(x)/x</span>, we just need to consider that:</p>
+<p><span id="math-44" class="math display">
+L = 1 = \lim_{x \rightarrow 0}\frac{\cos(x)}{1},
+</span></p>
+<p>So, as well, <span id="math-45" class="math inline">\lim_{x \rightarrow 0} \sin(x)/x = 1</span>.</p>
+<p>This is due to <span id="math-46" class="math inline">\cos(x)</span> being continuous at <span id="math-47" class="math inline">0</span>, so this limit is just <span id="math-48" class="math inline">\cos(0)/1</span>. (More importantly, the tangent line expansion of <span id="math-49" class="math inline">\sin(x)</span> at <span id="math-50" class="math inline">0</span> is <span id="math-51" class="math inline">\sin(0) + \cos(0)x</span>, so that <span id="math-52" class="math inline">\cos(0)</span> is why this answer is as it is, but we don't need to think in terms of <span id="math-53" class="math inline">\cos(0)</span>, but rather the tangent-line expansion, which is <span id="math-54" class="math inline">\sin(x) \approx x</span>, as <span id="math-55" class="math inline">\cos(0)</span> appears as the coefficient.</p>
+<section id="note" class="callout-note">
+<h2 id="section-2">Note<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>In <a href="http://www.cybertester.com/data/gruntz.pdf">Gruntz</a>, in a reference attributed to Speiss, we learn that L'Hospital was a French Marquis who was taught in <span id="math-56" class="math inline">1692</span> the calculus of Leibniz by Johann Bernoulli. They made a contract obliging Bernoulli to leave his mathematical inventions to L'Hospital in exchange for a regular compensation. This result was discovered in <span id="math-57" class="math inline">1694</span> and appeared in L'Hospital's book of <span id="math-58" class="math inline">1696</span>.</p>
+</section>
+<h5 id="section-3">Examples<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h5>
+<ul>
+<li>Consider this limit at <span id="math-59" class="math inline">0</span>: <span id="math-60" class="math inline">(a^x - 1)/x</span>. We have <span id="math-61" class="math inline">f(x) =a^x-1</span> has <span id="math-62" class="math inline">f(0) = 0</span>, so this limit is indeterminate of the form <span id="math-63" class="math inline">0/0</span>. The derivative of <span id="math-64" class="math inline">f(x)</span> is <span id="math-65" class="math inline">f'(x) = a^x \log(a)</span> which has <span id="math-66" class="math inline">f'(0) = \log(a)</span>. The derivative of the bottom is also <span id="math-67" class="math inline">1</span> at <span id="math-68" class="math inline">0</span>, so we have:</li>
+</ul>
+<p><span id="math-69" class="math display">
+\log(a) = \frac{\log(a)}{1} = \frac{f'(0)}{g'(0)} = \lim_{x \rightarrow 0}\frac{f'(x)}{g'(x)} = \lim_{x \rightarrow 0}\frac{f(x)}{g(x)}
+= \lim_{x \rightarrow 0}\frac{a^x - 1}{x}.
+</span></p>
+<section id="note-1" class="callout-note">
+<h2 id="section-4">Note<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Why rewrite in the "opposite" direction? Because the theorem's result---<span id="math-70" class="math inline">L</span> is the limit---is only true if the related limit involving the derivative exists. We don't do this in the following, but did so here to emphasize the need for the limit of the ratio of the derivatives to exist to apply the theorem.</p>
+</section>
+<ul>
+<li>Consider this limit:</li>
+</ul>
+<p><span id="math-71" class="math display">
+\lim_{x \rightarrow 0} \frac{e^x - e^{-x}}{x}.
+</span></p>
+<p>It too is of the indeterminate form <span id="math-72" class="math inline">0/0</span>. The derivative of the top is <span id="math-73" class="math inline">e^x + e^{-x}</span>, which is <span id="math-74" class="math inline">2</span> when <span id="math-75" class="math inline">x=0</span>, so the ratio of <span id="math-76" class="math inline">f'(0)/g'(0)</span> is seen to be <span id="math-77" class="math inline">2</span>. By continuity, the limit of the ratio of the derivatives is <span id="math-78" class="math inline">2</span>. Then by L'Hospital's rule, the limit above is <span id="math-79" class="math inline">2</span>.</p>
+<ul>
+<li>Sometimes, L'Hospital's rule must be applied twice. Consider this limit:</li>
+</ul>
+<p><span id="math-80" class="math display">
+\lim_{x \rightarrow 0} \frac{1-\cos(x)}{x^2}
+</span></p>
+<p>By L'Hospital's rule <em>if</em> this following limit exists, the two will be equal:</p>
+<p><span id="math-81" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(x)}{2x}.
+</span></p>
+<p>But if we didn't guess the answer, we see that this new problem is <em>also</em> indeterminate of the form <span id="math-82" class="math inline">0/0</span>. So, repeating the process, this new limit will exist and be equal to the following limit, should it exist:</p>
+<p><span id="math-83" class="math display">
+\lim_{x \rightarrow 0} \frac{\cos(x)}{2} = 1/2.
+</span></p>
+<p>As <span id="math-84" class="math inline">L = 1/2</span> for this related limit, it must also be the limit of the original problem, by L'Hospital's rule.</p>
+<ul>
+<li>Our "intuitive" limits can bump into issues. Take for example the limit of <span id="math-85" class="math inline">(\sin(x)-x)/x^2</span> as <span id="math-86" class="math inline">x</span> goes to <span id="math-87" class="math inline">0</span>. Using <span id="math-88" class="math inline">\sin(x) \approx x</span> makes this look like <span id="math-89" class="math inline">0/x^2</span> which is still indeterminate. (Because the difference is higher order than <span id="math-90" class="math inline">x</span>.) Using L'Hospitals, says this limit will exist (and be equal) if the following one does:</li>
+</ul>
+<p><span id="math-91" class="math display">
+\lim_{x \rightarrow 0} \frac{\cos(x) - 1}{2x}.
+</span></p>
+<p>This particular limit is indeterminate of the form <span id="math-92" class="math inline">0/0</span>, so we again try L'Hospital's rule and consider</p>
+<p><span id="math-93" class="math display">
+\lim_{x \rightarrow 0} \frac{-\sin(x)}{2} = 0
+</span></p>
+<p>So as this limit exists, working backwards, the original limit in question will also be <span id="math-94" class="math inline">0</span>.</p>
+<ul>
+<li>This example comes from the Wikipedia page. It "proves" a discrete approximation for the second derivative.</li>
+</ul>
+<p>Show if <span id="math-95" class="math inline">f''(x)</span> exists at <span id="math-96" class="math inline">c</span> and is continuous at <span id="math-97" class="math inline">c</span>, then</p>
+<p><span id="math-98" class="math display">
+f''(c) = \lim_{h \rightarrow 0} \frac{f(c + h) - 2f(c) + f(c-h)}{h^2}.
+</span></p>
+<p>This will follow from two applications of L'Hospital's rule to the right-hand side. The first says, the limit on the right is equal to this limit, should it exist:</p>
+<p><span id="math-99" class="math display">
+\lim_{h \rightarrow 0} \frac{f'(c+h) - 0 - f'(c-h)}{2h}.
+</span></p>
+<p>We have to be careful, as we differentiate in the <span id="math-100" class="math inline">h</span> variable, not the <span id="math-101" class="math inline">c</span> one, so the chain rule brings out the minus sign. But again, as we still have an indeterminate form <span id="math-102" class="math inline">0/0</span>, this limit will equal the following limit should it exist:</p>
+<p><span id="math-103" class="math display">
+\begin{align*}
+\lim_{h \rightarrow 0} \frac{f''(c+h) - 0 - (-f''(c-h))}{2}
+&amp;= \lim_{c \rightarrow 0}\frac{f''(c+h) + f''(c-h)}{2}\\
+&amp;= f''(c).
+\end{align*}
+</span></p>
+<p>That last equality follows, as it is assumed that <span id="math-104" class="math inline">f''(x)</span> exists at <span id="math-105" class="math inline">c</span> and is continuous, that is, <span id="math-106" class="math inline">f''(c \pm h) \rightarrow f''(c)</span>.</p>
+<p>The expression above finds use when second derivatives are numerically approximated. (The middle expression is the basis of the central-finite difference approximation to the derivative.)</p>
+<ul>
+<li>L'Hospital himself was interested in this limit for <span id="math-107" class="math inline">a &gt; 0</span> (<a href="http://mathoverflow.net/questions/51685/how-did-bernoulli-prove-lh%C3%B4pitals-rule">math overflow</a>)</li>
+</ul>
+<p><span id="math-108" class="math display">
+\lim_{x \rightarrow a} \frac{\sqrt{2a^3\cdot x-x^4} - a\cdot(a^2\cdot x)^{1/3}}{ a - (a\cdot x^3)^{1/4}}.
+</span></p>
+<p>These derivatives can be done by hand, but to avoid any minor mistakes we utilize <code>SymPy</code> taking care to use rational numbers for the fractional powers, so as not to lose precision through floating point roundoff:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="207"><code>@syms a::positive x::positive
+f(x) = sqrt(2a^3*x - x^4) - a * (a^2*x)^(1//3)
+g(x) = a - (a*x^3)^(1//4)</code></pre><pre class="output"><samp>g (generic function with 1 method)</samp></pre></div>
+<p>We can see that at <span id="math-109" class="math inline">x=a</span> we have the indeterminate form <span id="math-110" class="math inline">0/0</span>:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="216"><code>f(a), g(a)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>What about the derivatives?</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="223"><code>fp, gp = diff(f(x),x), diff(g(x),x)
+fp(x=&gt;a), gp(x=&gt;a)</code></pre><pre class="output"><samp>(-4*a/3, -3/4)</samp></pre></div>
+<p>Their ratio will not be indeterminate, so the limit in question is just the ratio:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="231"><code>fp(x=&gt;a) / gp(x=&gt;a)</code></pre></div>
+<p>Of course, we could have just relied on <code>limit</code>, which knows about L'Hospital's rule:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="238"><code>limit(f(x)/g(x), x =&gt; a)</code></pre></div>
+<h2 id="section-5">Idea behind L'Hospital's rule<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>A first proof of L'Hospital's rule takes advantage of Cauchy's <a href="http://en.wikipedia.org/wiki/Mean_value_theorem#Cauchy.27s_mean_value_theorem">generalization</a> of the mean value theorem to two functions. Suppose <span id="math-111" class="math inline">f(x)</span> and <span id="math-112" class="math inline">g(x)</span> are continuous on <span id="math-113" class="math inline">[c,b]</span> and differentiable on <span id="math-114" class="math inline">(c,b)</span>. On <span id="math-115" class="math inline">(c,x)</span>, <span id="math-116" class="math inline">c &lt; x &lt; b</span> there exists a <span id="math-117" class="math inline">\xi</span> with <span id="math-118" class="math inline">f'(\xi) \cdot (g(x) - g(c)) = g'(\xi) \cdot (f(x) - f(c))</span>. In our formulation, both <span id="math-119" class="math inline">f(c)</span> and <span id="math-120" class="math inline">g(c)</span> are zero, so we have, provided we know that <span id="math-121" class="math inline">g(x)</span> is non zero, that <span id="math-122" class="math inline">f(x)/g(x) = f'(\xi)/g'(\xi)</span> for some <span id="math-123" class="math inline">\xi</span>, <span id="math-124" class="math inline">c &lt; \xi &lt;  x</span>. That the right-hand side has a limit as <span id="math-125" class="math inline">x \rightarrow c+</span> is true by the assumption that the limit of the ratio of the derivatives exists. (The <span id="math-126" class="math inline">\xi</span> part can be removed by considering it as a composition of a function going to <span id="math-127" class="math inline">c</span>.) Thus the right limit of the ratio <span id="math-128" class="math inline">f/g</span> is known.</p>
+<div id="fig-lhospitals-picture-graph-animation"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="251"><code>#| echo: false
+#| cache: true
+using Roots
+gr()
+let
+## {{{lhopitals_picture}}}
+
+function lhopitals_picture_graph(n)
+
+    g = (x) -&gt; sqrt(1 + x) - 1 - x^2
+    f = (x) -&gt; x^2
+    ts = range(-1/2, stop=1/2, length=50)
+
+
+    a, b = 0, 1/2^n * 1/2
+    m = (f(b)-f(a)) /  (g(b)-g(a))
+
+    ## get bounds
+    tl = (x) -&gt; f(0) + m * (x - g(0))
+
+    lx = max(find_zero(x -&gt; tl(x) - (-0.05), (-1000, 1000)), -0.6)
+    rx = min(find_zero(x -&gt; tl(x) - (0.25),  (-1000, 1000)), 0.2)
+    xs = [lx, rx]
+    ys = map(tl, xs)
+
+    plt = plot(g, f, -1/2, 1/2, legend=false, size=fig_size, xlim=(-.6, .5), ylim=(-.1, .3))
+    plot!(plt, xs, ys, color=:orange)
+    scatter!(plt, [g(a),g(b)], [f(a),f(b)], markersize=5, color=:orange)
+    plt
+end
+
+caption = raw"""
+
+"""
+
+n = 6
+anim = @animate for i=1:n
+    lhopitals_picture_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1536" height="1152" alt="Figure 1" src="/matsh/cwj/934d0a5e7d511c854824edb5ceb56e3b5fb91aa31d6a6af7df9b931be00696d6.gif"></div>
+<p>Geometric interpretation of <span id="math-129" class="math inline">L=\lim_{x \rightarrow 0} x^2 / (\sqrt{1 + x} - 1 - x^2)</span>. At <span id="math-130" class="math inline">0</span> this limit is indeterminate of the form <span id="math-131" class="math inline">0/0</span>. The value for a fixed <span id="math-132" class="math inline">x</span> can be seen as the slope of a secant line of a parametric plot of the two functions, plotted as <span id="math-133" class="math inline">(g, f)</span>. In this figure, the limiting "tangent" line has <span id="math-134" class="math inline">0</span> slope, corresponding to the limit <span id="math-135" class="math inline">L</span>. In general, L'Hospital's rule is nothing more than a statement about slopes of tangent lines.</p>
+<a class="permalink" href="#fig-lhospitals-picture-graph-animation" aria-label="Link to fig-lhospitals-picture-graph-animation">§</a></div>
+<h2 id="section-6">Direct generalizations to the <span id="math-136" class="math inline">\infty/\infty</span> case and the <span id="math-137" class="math inline">c=\infty</span> case<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>L'Hospital's rule generalizes to other indeterminate forms, in particular the indeterminate form <span id="math-138" class="math inline">\infty/\infty</span> can be proved at the same time as <span id="math-139" class="math inline">0/0</span> with a more careful <a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule#General_proof">proof</a>.</p>
+<p>The value <span id="math-140" class="math inline">c</span> in the limit can also be infinite. Consider this case with <span id="math-141" class="math inline">c=\infty</span>:</p>
+<p><span id="math-142" class="math display">
+\begin{align*}
+\lim_{x \rightarrow \infty} \frac{f(x)}{g(x)} &amp;=
+\lim_{x \rightarrow 0} \frac{f(1/x)}{g(1/x)}
+\end{align*}
+</span></p>
+<p>L'Hospital's limit applies as <span id="math-143" class="math inline">x \rightarrow 0</span>, so we differentiate to get:</p>
+<p><span id="math-144" class="math display">
+\begin{align*}
+\lim_{x \rightarrow 0} \frac{[f(1/x)]'}{[g(1/x)]'}
+&amp;= \lim_{x \rightarrow 0} \frac{f'(1/x)\cdot(-1/x^2)}{g'(1/x)\cdot(-1/x^2)}\\
+&amp;= \lim_{x \rightarrow 0} \frac{f'(1/x)}{g'(1/x)}\\
+&amp;= \lim_{x \rightarrow \infty} \frac{f'(x)}{g'(x)},
+\end{align*}
+</span></p>
+<p><em>assuming</em> the latter limit exists, L'Hospital's rule assures the equality</p>
+<p><span id="math-145" class="math display">
+\lim_{x \rightarrow \infty} \frac{f(x)}{g(x)} =
+\lim_{x \rightarrow \infty} \frac{f'(x)}{g'(x)},
+</span></p>
+<h5 id="section-7">Examples<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h5>
+<p>For example, consider</p>
+<p><span id="math-146" class="math display">
+\lim_{x \rightarrow \infty} \frac{x}{e^x}.
+</span></p>
+<p>We see it is of the form <span id="math-147" class="math inline">\infty/\infty</span>. Taking advantage of the fact that L'Hospital's rule applies to limits at <span id="math-148" class="math inline">\infty</span>, we have that this limit will exist and be equal to this one, should it exist:</p>
+<p><span id="math-149" class="math display">
+\lim_{x \rightarrow \infty} \frac{1}{e^x}.
+</span></p>
+<p>This limit is, of course, <span id="math-150" class="math inline">0</span>, as it is of the form <span id="math-151" class="math inline">1/\infty</span>. It is not hard to build up from here to show that for any integer value of <span id="math-152" class="math inline">n&gt;0</span> that:</p>
+<p><span id="math-153" class="math display">
+\lim_{x \rightarrow \infty} \frac{x^n}{e^x} = 0.
+</span></p>
+<p>This is an expression of the fact that exponential functions grow faster than polynomial functions.</p>
+<p>Similarly, powers grow faster than logarithms, as this limit shows, which is indeterminate of the form <span id="math-154" class="math inline">\infty/\infty</span>:</p>
+<p><span id="math-155" class="math display">
+\lim_{x \rightarrow \infty} \frac{\log(x)}{x} =
+\lim_{x \rightarrow \infty} \frac{1/x}{1} = 0,
+</span></p>
+<p>the first equality by L'Hospital's rule, as the second limit exists.</p>
+<h2 id="section-8">Other indeterminate forms<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>Indeterminate forms of the type <span id="math-156" class="math inline">0 \cdot \infty</span>, <span id="math-157" class="math inline">0^0</span>, <span id="math-158" class="math inline">\infty^\infty</span>, <span id="math-159" class="math inline">\infty - \infty</span> can be re-expressed to be in the form <span id="math-160" class="math inline">0/0</span> or <span id="math-161" class="math inline">\infty/\infty</span> and then L'Hospital's theorem can be applied.</p>
+<h5 id="example-1">Example: rewriting <span id="math-162" class="math inline">0 \cdot \infty</span><a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>What is the limit of <span id="math-163" class="math inline">x \log(x)</span> as <span id="math-164" class="math inline">x \rightarrow 0+</span>? The form is <span id="math-165" class="math inline">0\cdot \infty</span>, rewriting, we see this is just:</p>
+<p><span id="math-166" class="math display">
+\lim_{x \rightarrow 0+}\frac{\log(x)}{1/x}.
+</span></p>
+<p>L'Hospital's rule clearly applies to one-sided limits, as well as two (our proof sketch used one-sided limits), so this limit will equal the following, should it exist:</p>
+<p><span id="math-167" class="math display">
+\lim_{x \rightarrow 0+}\frac{1/x}{-1/x^2} = \lim_{x \rightarrow 0+} -x = 0.
+</span></p>
+<h5 id="example-2">Example: rewriting <span id="math-168" class="math inline">0^0</span><a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>What is the limit of <span id="math-169" class="math inline">x^x</span> as <span id="math-170" class="math inline">x \rightarrow 0+</span>? The expression is of the form <span id="math-171" class="math inline">0^0</span>, which is indeterminate. (Even though floating point math defines the value as <span id="math-172" class="math inline">1</span>.) We can rewrite this by taking a log:</p>
+<p><span id="math-173" class="math display">
+x^x = \exp(\log(x^x)) = \exp(x \log(x)) = \exp(\log(x)/(1/x)).
+</span></p>
+<p>Be just saw that <span id="math-174" class="math inline">\lim_{x \rightarrow 0+}\log(x)/(1/x) = 0</span>. So by the rules for limits of compositions and the fact that <span id="math-175" class="math inline">e^x</span> is continuous, we see <span id="math-176" class="math inline">\lim_{x \rightarrow 0+} x^x = e^0 = 1</span>.</p>
+<h5 id="example-3">Example: rewriting <span id="math-177" class="math inline">\infty - \infty</span><a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>A limit <span id="math-178" class="math inline">\lim_{x \rightarrow c} f(x) - g(x)</span> of indeterminate form <span id="math-179" class="math inline">\infty - \infty</span> can be reexpressed to be of the from <span id="math-180" class="math inline">0/0</span> through the transformation:</p>
+<p><span id="math-181" class="math display">
+\begin{align*}
+f(x) - g(x) &amp;= f(x)g(x) \cdot (\frac{1}{g(x)} - \frac{1}{f(x)}) \\
+&amp;= \frac{\frac{1}{g(x)} - \frac{1}{f(x)}}{\frac{1}{f(x)g(x)}}.
+\end{align*}
+</span></p>
+<p>Applying this to</p>
+<p><span id="math-182" class="math display">
+L = \lim_{x \rightarrow 1} \big(\frac{x}{x-1} - \frac{1}{\log(x)}\big)
+</span></p>
+<p>We get that <span id="math-183" class="math inline">L</span> is equal to the following limit:</p>
+<p><span id="math-184" class="math display">
+\lim_{x \rightarrow 1} \frac{\log(x) - \frac{x-1}{x}}{\frac{x-1}{x} \log(x)}
+=
+\lim_{x \rightarrow 1} \frac{x\log(x)-(x-1)}{(x-1)\log(x)}
+</span></p>
+<p>In <code>SymPy</code> we have:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="457"><code>𝑓 = x * log(x) - (x-1)
+𝑔 = (x-1) * log(x)
+𝑓(1), 𝑔(1)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>L'Hospital's rule applies to the form <span id="math-185" class="math inline">0/0</span>, so we try:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="466"><code>𝑓′ = diff(𝑓, x)
+𝑔′ = diff(𝑔, x)
+𝑓′(1), 𝑔′(1)</code></pre><pre class="output"><samp>(0, 0)</samp></pre></div>
+<p>Again, we get the indeterminate form <span id="math-186" class="math inline">0/0</span>, so we try again with second derivatives:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="475"><code>𝑓′′ = diff(𝑓, x, x)
+𝑔′′ = diff(𝑔, x, x)
+𝑓′′(1), 𝑔′′(1)</code></pre><pre class="output"><samp>(1, 2)</samp></pre></div>
+<p>From this we see the limit is <span id="math-187" class="math inline">1/2</span>, as could have been done directly:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="484"><code>limit(𝑓/𝑔, x=&gt;1)</code></pre></div>
+<h2 id="section-9">The assumptions are necessary<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<h5 id="example-4">Example: the limit existing is necessary<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>The following limit is <em>easily</em> seen by comparing terms of largest growth:</p>
+<p><span id="math-188" class="math display">
+1 = \lim_{x \rightarrow \infty} \frac{x - \sin(x)}{x}
+</span></p>
+<p>However, the limit of the ratio of the derivatives <em>does</em> not exist:</p>
+<p><span id="math-189" class="math display">
+\lim_{x \rightarrow \infty} \frac{1 - \cos(x)}{1},
+</span></p>
+<p>as the function just oscillates. This shows that L'Hospital's rule does not apply when the limit of the ratio of the derivatives does not exist.</p>
+<h5 id="example-5">Example: the assumptions matter<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>This example comes from the thesis of Gruntz to highlight possible issues when computer systems do simplifications.</p>
+<p>Consider:</p>
+<p><span id="math-190" class="math display">
+\lim_{x \rightarrow \infty} \frac{1/2\sin(2x) +x}{\exp(\sin(x))\cdot(\cos(x)\sin(x)+x)}.
+</span></p>
+<p>If we apply L'Hospital's rule using simplification we have:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="527"><code>u(x) = 1//2*sin(2x) + x
+v(x) = exp(sin(x))*(cos(x)*sin(x) + x)
+up, vp = diff(u(x),x), diff(v(x),x)
+limit(simplify(up/vp), x =&gt; oo)</code></pre></div>
+<p>However, this answer is incorrect. The reason being subtle. The simplification cancels a term of <span id="math-191" class="math inline">\cos(x)</span> that appears in the numerator and denominator. Before cancellation, we have <code>vp</code> will have infinitely many zero's as <span id="math-192" class="math inline">x</span> approaches <span id="math-193" class="math inline">\infty</span> so L'Hospital's won't apply (the limit won't exist, as every <span id="math-194" class="math inline">2\pi</span> the ratio is undefined so the function is never eventually close to some <span id="math-195" class="math inline">L</span>).</p>
+<p>This ratio has no limit, as it oscillates, as confirmed by <code>SymPy</code>:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="540"><code>limit(u(x)/v(x), x =&gt; oo)</code></pre></div>
+<h2 id="section-10">Questions<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>This function <span id="math-196" class="math inline">f(x) = \sin(5x)/x</span> is <em>indeterminate</em> at <span id="math-197" class="math inline">x=0</span>. What type?</p>
+<div class="code-cell" id="cell-14"><details><summary>Julia source</summary><pre class="julia" data-line="553"><code>#| echo: false
+lh_choices = [
+"``0/0``",
+"``\\infty/\\infty``",
+"``0^0``",
+"``\\infty - \\infty``",
+"``0 \\cdot \\infty``"
+]
+nothing</code></pre></details></div>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="565"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>This function <span id="math-198" class="math inline">f(x) = \sin(x)^{\sin(x)}</span> is <em>indeterminate</em> at <span id="math-199" class="math inline">x=0</span>. What type?</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="578"><code>#| hold: true
+#| echo: false
+answ =3
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>This function <span id="math-200" class="math inline">f(x) = (x-2)/(x^2 - 4)</span> is <em>indeterminate</em> at <span id="math-201" class="math inline">x=2</span>. What type?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="591"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>This function <span id="math-202" class="math inline">f(x) = (g(x+h) - g(x-h)) / (2h)</span> (<span id="math-203" class="math inline">g</span> is continuous) is <em>indeterminate</em> at <span id="math-204" class="math inline">h=0</span>. What type?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="604"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>This function <span id="math-205" class="math inline">f(x) = x \log(x)</span> is <em>indeterminate</em> at <span id="math-206" class="math inline">x=0</span>. What type?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="617"><code>#| hold: true
+#| echo: false
+answ = 5
+radioq(lh_choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Does L'Hospital's rule apply to this limit:</p>
+<p><span id="math-207" class="math display">
+\lim_{x \rightarrow \pi} \frac{\sin(\pi x)}{\pi x}.
+</span></p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="634"><code>#| hold: true
+#| echo: false
+choices = [
+"Yes. It is of the form ``0/0``",
+"No. It is not indeterminate"
+]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Use L'Hospital's rule to find the limit</p>
+<p><span id="math-208" class="math display">
+L = \lim_{x \rightarrow 0} \frac{4x - \sin(x)}{x}.
+</span></p>
+<p>What is <span id="math-209" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="658"><code>#| hold: true
+#| echo: false
+f(x) = (4x - sin(x))/x
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Use L'Hospital's rule to find the limit</p>
+<p><span id="math-210" class="math display">
+L = \lim_{x \rightarrow 0} \frac{\sqrt{1+x} - 1}{x}.
+</span></p>
+<p>What is <span id="math-211" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="679"><code>#| hold: true
+#| echo: false
+f(x) = (sqrt(1+x) - 1)/x
+L = limit(f(x), x =&gt; 0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Use L'Hospital's rule <em>one</em> or more times to find the limit</p>
+<p><span id="math-212" class="math display">
+L = \lim_{x \rightarrow 0} \frac{x - \sin(x)}{x^3}.
+</span></p>
+<p>What is <span id="math-213" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="700"><code>#| hold: true
+#| echo: false
+f(x) = (x - sin(x))/x^3
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Use L'Hospital's rule <em>one</em> or more times to find the limit</p>
+<p><span id="math-214" class="math display">
+L = \lim_{x \rightarrow 0} \frac{1 - x^2/2 - \cos(x)}{x^3}.
+</span></p>
+<p>What is <span id="math-215" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="721"><code>#| hold: true
+#| echo: false
+f(x) = (1 - x^2/2 - cos(x))/x^3
+L = limit(f(x), x=&gt;0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Use L'Hospital's rule <em>one</em> or more times to find the limit</p>
+<p><span id="math-216" class="math display">
+L = \lim_{x \rightarrow \infty} \frac{\log(\log(x))}{\log(x)}.
+</span></p>
+<p>What is <span id="math-217" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="742"><code>#| hold: true
+#| echo: false
+f(x) = log(log(x))/log(x)
+L = limit(f(x), x=&gt; oo)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>By using a common denominator to rewrite this expression, use L'Hospital's rule to find the limit</p>
+<p><span id="math-218" class="math display">
+L = \lim_{x \rightarrow 0} \frac{1}{x} - \frac{1}{\sin(x)}.
+</span></p>
+<p>What is <span id="math-219" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="763"><code>#| hold: true
+#| echo: false
+f(x) = 1/x - 1/sin(x)
+L = limit(f(x), x =&gt; 0)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>Use L'Hospital's rule to find the limit</p>
+<p><span id="math-220" class="math display">
+L = \lim_{x \rightarrow \infty} \log(x)/x
+</span></p>
+<p>What is <span id="math-221" class="math inline">L</span>?</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="784"><code>#| hold: true
+#| echo: false
+L = limit(log(x)/x, x=&gt;oo)
+numericq(float(L))</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>Using L'Hospital's rule, does</p>
+<p><span id="math-222" class="math display">
+\lim_{x \rightarrow 0+} x^{\log(x)}
+</span></p>
+<p>exist?</p>
+<p>Consider <span id="math-223" class="math inline">x^{\log(x)} = e^{\log(x)\log(x)}</span>.</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="807"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>Using L'Hospital's rule, find the limit of</p>
+<p><span id="math-224" class="math display">
+\lim_{x \rightarrow 1} (2-x)^{\tan(\pi/2 \cdot x)}.
+</span></p>
+<p>(Hint, express as <span id="math-225" class="math inline">\exp^{\tan(\pi/2 \cdot x) \cdot \log(2-x)}</span> and take the limit of the resulting exponent.)</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="826"><code>#| hold: true
+#| echo: false
+choices = [
+"``e^{2/\\pi}``",
+"``{2\\pi}``",
+"``1``",
+"``0``",
+"It does not exist"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

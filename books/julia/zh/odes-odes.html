@@ -1,0 +1,488 @@
+<h2 id="section-1">常微分方程<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+using SymPy</code></pre></div>
+<hr>
+<p>有些关系用变化率或导数来描述最为简便。例如：</p>
+<ul>
+<li>知道汽车的行驶速度和行驶时间，就可以推算汽车的位置。</li>
+<li>著名的牛顿定律 <span id="math-1" class="math inline">F=ma</span> 用加速度描述质量为 <span id="math-2" class="math inline">m</span> 的物体所受的力。加速度是速度的导数，速度又是位置的导数。因此，若知道 <span id="math-3" class="math inline">v(t)</span> 或 <span id="math-4" class="math inline">x(t)</span> 的变化情况，就可以通过求导求出 <span id="math-5" class="math inline">F</span>。</li>
+<li>牛顿<a href="http://tinyurl.com/z4lmetp">冷却定律</a>描述了物体与周围环境之间的温差所引起的物体温度变化。其公式为 <span id="math-6" class="math inline">T'(t) = -r \left(T(t) - T_a \right)</span>，其中 <span id="math-7" class="math inline">T(t)</span> 为时刻 <span id="math-8" class="math inline">t</span> 物体的温度，<span id="math-9" class="math inline">T_a</span> 为环境温度。</li>
+<li><a href="http://tinyurl.com/kbz7r8l">胡克定律</a>通过 <span id="math-10" class="math inline">F = k x</span> 将物体所受的力与其位置联系起来。它适用于许多含弹簧的系统。结合牛顿定律 <span id="math-11" class="math inline">F=ma</span>，可得 <span id="math-12" class="math inline">x</span> 必须满足的方程 <span id="math-13" class="math inline">m x''(t) = k x(t)</span>。</li>
+</ul>
+<h2 id="section-2">匀加速运动<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>先考虑加速度恒定的运动。这一情形可以描述地面附近物体的下落过程，因为此时可认为重力恒定，而加速度等于恒定的力除以恒定的质量。</p>
+<p>加速度恒定时，速度如何变化？</p>
+<p>如前所述，关系式 <span id="math-14" class="math inline">dv/dt = a</span> 对任意速度函数 <span id="math-15" class="math inline">v(t)</span> 都成立，但这里假设右端为常数。这对速度函数 <span id="math-16" class="math inline">v(t)</span> 的可能形式有什么限制？</p>
+<p>积分可知，对某个积分常数，解必具有如下形式：</p>
+<p><span id="math-17" class="math display">
+v(t) = \int \frac{dv}{dt} dt = \int a dt = at + C.
+</span></p>
+<p>如果已知某一时刻的速度，例如 <span id="math-18" class="math inline">v(t_0) = v_0</span>，则利用定积分可得：</p>
+<p><span id="math-19" class="math display">
+v(t) - v(t_0) = \int_{t_0}^t a dt = at - a t_0.
+</span></p>
+<p>解得：</p>
+<p><span id="math-20" class="math display">
+v(t) = v_0 + a (t - t_0).
+</span></p>
+<p>这就用初速度、恒定的加速度和经过的时间表示出了时刻 <span id="math-21" class="math inline">t</span> 的速度。</p>
+<p>自然要问：这是<em>唯一</em>可能的解吗？有几种有用的思考方式。</p>
+<p>第一，假设还有另一个解 <span id="math-22" class="math inline">u(t)</span>。定义 <span id="math-23" class="math inline">w(t)</span> 为两解之差：<span id="math-24" class="math inline">w(t) = v(t) - u(t)</span>。于是有 <span id="math-25" class="math inline">w'(t) = v'(t) - u'(t) = a - a = 0</span>。根据微分中值定理，导数<em>恒为</em> <span id="math-26" class="math inline">0</span> 的函数必为常数。因此，<span id="math-27" class="math inline">v</span> 与 <span id="math-28" class="math inline">u</span> 至多相差一个常数。若二者在 <span id="math-29" class="math inline">t_0</span> 处相等，就对所有 <span id="math-30" class="math inline">t</span> 都相等。</p>
+<p>第二，由于任一解的导数都是连续函数，根据微积分基本定理，解<em>必定</em>具有上述原函数的形式。初始条件使待定常数 <span id="math-31" class="math inline">C</span> 只能取一个值，因而解是唯一的。</p>
+<p>综上所述，有如下结论：</p>
+<blockquote>
+<p>若 <span id="math-32" class="math inline">v(t)</span> 满足方程和初始条件 <span id="math-33" class="math inline">v'(t) = a</span>，<span id="math-34" class="math inline">v(t_0) = v_0,</span> 则唯一解为 <span id="math-35" class="math inline">v(t) = v_0 + a (t - t_0)</span>。</p>
+</blockquote>
+<p>接下来考虑位置。已知位置对时间的导数为速度，因此未知的位置函数应满足以下方程和初始条件：</p>
+<p><span id="math-36" class="math display">
+x'(t) = v(t) = v_0 + a (t - t_0), \quad x(t_0) = x_0.
+</span></p>
+<p>同样，积分即可求出任意时刻 <span id="math-37" class="math inline">t</span> 的位置：</p>
+<p><span id="math-38" class="math display">
+\begin{align*}
+x(t) - x(t_0) &amp;= \int_{t_0}^t \frac{dx}{dt} dt     \\
+&amp;= (v_0t + \frac{1}{2}a t^2 - at_0 t) |_{t_0}^t    \\
+&amp;= (v_0 - at_0)(t - t_0) + \frac{1}{2} a (t^2 - t_0^2).
+\end{align*}
+</span></p>
+<p>这里有三个常数：自变量的初值 <span id="math-39" class="math inline">t_0</span>，以及速度和位置的初值 <span id="math-40" class="math inline">v_0, x_0</span>。设 <span id="math-41" class="math inline">t_0 = 0</span>，则上式可简化为初等物理中熟悉的公式：</p>
+<p><span id="math-42" class="math display">
+x(t) = x_0 + v_0 t + \frac{1}{2} at^2.
+</span></p>
+<p>同样，利用微分中值定理可证明，给定初值后，这是唯一可能的解。</p>
+<h2 id="section-3">一阶初值问题<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>刚才讨论的两个问题可以概括如下。我们要求解形如下式的方程（用 <span id="math-43" class="math inline">y</span> 和 <span id="math-44" class="math inline">x</span> 分别代替变量 <span id="math-45" class="math inline">x</span> 和 <span id="math-46" class="math inline">t</span>）：</p>
+<p><span id="math-47" class="math display">
+y'(x) = f(x), \quad y(x_0) = y_0.
+</span></p>
+<p>这称为<em>常微分方程</em>（ordinary differential equation，简称 ODE），因为它含有未知函数 <span id="math-48" class="math inline">y</span> 的常导数。</p>
+<p>由于其中只出现一阶导数，所以称为一阶常微分方程。</p>
+<p>由于问题中还指定了函数在初始点 <span id="math-49" class="math inline">x_0</span> 处的值，所以称为初值问题。</p>
+<h4 id="section-4">例题<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h4>
+<p>先看几个例子，再作推广。</p>
+<h5 id="example-1">例：牛顿冷却定律<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考虑牛顿冷却定律给出的常微分方程：</p>
+<p><span id="math-50" class="math display">
+T'(t) = -r (T(t) - T_a), \quad T(0) = T_0
+</span></p>
+<p>这个方程也只含一阶导数，因而是一阶方程。但要注意，右端出现的是函数 <span id="math-51" class="math inline">T</span>，而不是求导所针对的自变量 <span id="math-52" class="math inline">t</span>。</p>
+<p>由于右端含有一个差，作变量代换 <span id="math-53" class="math inline">U(t) = T(t) - T_a</span>。于是，由 <span id="math-54" class="math inline">U'(t) = T'(t)</span> 得到方程：</p>
+<p><span id="math-55" class="math display">
+U'(t) = -r U(t), \quad U(0) = U_0.
+</span></p>
+<p>这表明 <span id="math-56" class="math inline">U</span> 的变化率取决于 <span id="math-57" class="math inline">U</span> 本身。当它为较大的正数时，变化率为负，促使它向原点回归；当 <span id="math-58" class="math inline">U</span> 为绝对值较大的负数时，变化率为正，同样促使它向原点回归。因此，无论是逐渐衰减并趋于原点，还是在原点附近振荡，都不难理解。</p>
+<p>实际结果如何？这个方程与前两个方程不同，因为函数 <span id="math-59" class="math inline">U</span> 出现在等式两边。不过，可以把方程改写为：</p>
+<p><span id="math-60" class="math display">
+\frac{dU}{dt}\frac{1}{U(t)} = -r.
+</span></p>
+<p>这提示我们像前面一样对两边积分。这里作“<span id="math-61" class="math inline">u</span> 代换”，令 <span id="math-62" class="math inline">u = U(t)</span>，于是 <span id="math-63" class="math inline">du = U'(t) dt</span>：</p>
+<p><span id="math-64" class="math display">
+-rt + C = \int \frac{dU}{dt}\frac{1}{U(t)} dt =
+\int \frac{1}{u}du = \log(u).
+</span></p>
+<p>解得 <span id="math-65" class="math inline">u = U(t) = e^C e^{-rt}</span>。由初始条件必有 <span id="math-66" class="math inline">e^C = U(t_0) = T(0) - T_a</span>，因此用 <span id="math-67" class="math inline">T(t)</span> 表示的解为：</p>
+<p><span id="math-68" class="math display">
+T(t) - T_a = (T_0 - T_a) e^{-rt}.
+</span></p>
+<p>换言之，物体与环境之间的初始温差按指数规律衰减至 <span id="math-69" class="math inline">0</span>。</p>
+<p>也就是说，当 <span id="math-70" class="math inline">t &gt; 0</span> 趋于 <span id="math-71" class="math inline">\infty</span> 时，右端趋于 <span id="math-72" class="math inline">0</span>（假定 <span id="math-73" class="math inline">r &gt; 0</span>），因此 <span id="math-74" class="math inline">T(t) \rightarrow T_a</span>，即物体温度将趋于环境温度。当 <span id="math-75" class="math inline">T(t)</span> 与 <span id="math-76" class="math inline">T_a</span> 相差最大时，温度变化最快。因此，物体冷却时可以说“越热的物体冷却得越快”。</p>
+<p>取 <span id="math-77" class="math inline">T_0=200</span>、<span id="math-78" class="math inline">T_a=72</span> 和 <span id="math-79" class="math inline">r=1/2</span>，按如下方式画出解的图像。图中还根据原方程画了几条线段，可以看到，它们确实与求得的解曲线相切。</p>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="186"><code>#| echo: false
+let
+    T0, Ta, r = 200, 72, 1/2
+    f(u, t) = -r*(u - Ta)
+    v(t) = Ta + (T0 - Ta) * exp(-r*t)
+    p = plot(v, 0, 6; ylims=(50, 200), linewidth=4, legend=false)
+    [plot!(p, x -&gt; v(a) + f(v(a), a) * (x-a), 0, 6) for a in 1:2:5]
+    p
+end</code></pre></details></div>
+<p>以上讨论暗含了一个假设：除了求出的解以外，没有其他解。果真如此吗？后面将看到，有一个定理可以回答这个问题。不过在本例中，将两个解所满足的方程相减，就得到 <span id="math-80" class="math inline">W'(t) = r W(t), \text{ and } W(0) = 0</span>。这个方程的通解为 <span id="math-81" class="math inline">W(t) = Ce^{rt}</span>，初始条件给出 <span id="math-82" class="math inline">C=0</span>，故与前面一样有 <span id="math-83" class="math inline">W(t) = 0</span>。因此，牛顿冷却定律对应的初值问题有唯一解。</p>
+<p>一般地，方程可以写成如下形式（仍以 <span id="math-84" class="math inline">y</span> 和 <span id="math-85" class="math inline">x</span> 为变量）：</p>
+<p><span id="math-86" class="math display">
+y'(x) = g(y), \quad y(x_0) = y_0
+</span></p>
+<p>这称为<em>自治</em>（autonomous）一阶常微分方程，因为右端不显含 <span id="math-87" class="math inline">x</span>（只能通过 <span id="math-88" class="math inline">y(x)</span> 间接依赖于它）。</p>
+<p>令 <span id="math-89" class="math inline">F(y) = \int_{y_0}^y du/g(u)</span>，则上述方程的一个解由 <span id="math-90" class="math inline">F(y) = x - x_0</span> 给出，这里假设 <span id="math-91" class="math inline">1/g(u)</span> 可积。</p>
+<h5 id="example-2">例：托里拆利定律<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p><a href="http://tinyurl.com/hxvf3qp">托里拆利定律</a>（Torricelli’s law）描述水从容器中水面以下的孔口射出时的速度。公式为 <span id="math-92" class="math inline">v=\sqrt{2gh}</span>，其中 <span id="math-93" class="math inline">h</span> 为水面高出孔口的高度，<span id="math-94" class="math inline">g</span> 为重力加速度。令流出的水所获得的动能 <span id="math-95" class="math inline">1/2 mv^2</span> 等于损失的势能 <span id="math-96" class="math inline">mgh</span>，即可得到这一公式。</p>
+<p>托里拆利定律的一个应用是描述水箱中的水量 <span id="math-97" class="math inline">V(t)</span> 随时间的变化。设圆柱形水箱的横截面积为 <span id="math-98" class="math inline">A</span>，底部有一个横截面积为 <span id="math-99" class="math inline">a</span> 的小孔。则 <span id="math-100" class="math inline">V(t) = A h(t)</span>，其中 <span id="math-101" class="math inline">h</span> 表示水深。在 <span id="math-102" class="math inline">\Delta t</span> 个时间单位内，水量的减少量应为 <span id="math-103" class="math inline">a v(t) \Delta t</span>，即</p>
+<p><span id="math-104" class="math display">
+V(t+\Delta t) - V(t) = -a v(t) \Delta t = -a\sqrt{2gh(t)}\Delta t
+</span></p>
+<p>由此推知，用 <span id="math-105" class="math inline">h(t)</span> 表示时应有下式：</p>
+<p><span id="math-106" class="math display">
+A\frac{dh}{dt} = -a \sqrt{2gh(t)}.
+</span></p>
+<p>整理得方程</p>
+<p><span id="math-107" class="math display">
+\frac{dh}{dt} \frac{1}{\sqrt{h(t)}} = -\frac{a}{A}\sqrt{2g}.
+</span></p>
+<p>两边积分得：</p>
+<p><span id="math-108" class="math display">
+2\sqrt{h(t)} = -\frac{a}{A}\sqrt{2g} t + C.
+</span></p>
+<p>若 <span id="math-109" class="math inline">h(0) = h_0 = V(0)/A</span>，则解得 <span id="math-110" class="math inline">C = 2\sqrt{h_0}</span>，即</p>
+<p><span id="math-111" class="math display">
+\sqrt{h(t)} = \sqrt{h_0} -\frac{1}{2}\frac{a}{A}\sqrt{2g} t.
+</span></p>
+<p>令 <span id="math-112" class="math inline">h(t)=0</span>，解出 <span id="math-113" class="math inline">t</span>，可知排空水箱所需的时间为 <span id="math-114" class="math inline">(2A)/(a\sqrt{2g})\sqrt{h_0}</span>。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>现在考虑方程</p>
+<p><span id="math-115" class="math display">
+y'(x) = y(x)^2, \quad y(x_0) = y_0.
+</span></p>
+<p>这称为<em>非线性</em>常微分方程，因为右端的变量 <span id="math-116" class="math inline">y</span> 以非线性形式（平方）出现。这类方程的解未必在所有时刻都有定义。</p>
+<p>对于这个问题，仍可像前面一样，把 <span id="math-117" class="math inline">y^2</span> 移到左边，再积分得：</p>
+<p><span id="math-118" class="math display">
+y(x) = - \frac{1}{C + x},
+</span></p>
+<p>代入初始条件得：</p>
+<p><span id="math-119" class="math display">
+y(x) = \frac{y_0}{1 - y_0(x - x_0)}.
+</span></p>
+<p>这个解展示了<em>爆破</em>（blow-up）现象，即在 <span id="math-120" class="math inline">x</span> 的有限取值范围内，<span id="math-121" class="math inline">y</span> 的值可以趋于无穷大。例如，若初始条件为 <span id="math-122" class="math inline">x_0=0</span>、<span id="math-123" class="math inline">y_0 = 1</span>，则解 <span id="math-124" class="math inline">y(x) = 1/(1-x)</span> 在向前延拓时（<span id="math-125" class="math inline">x \geq x_0</span>）仅在 <span id="math-126" class="math inline">[0,1)</span> 上有定义，因为在 <span id="math-127" class="math inline">x=1</span> 处有一条竖直渐近线。</p>
+<h2 id="section-5">可分离变量方程<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>我们已经看到，形如 <span id="math-128" class="math inline">y'(x) = f(x)</span> 和 <span id="math-129" class="math inline">y'(x) = g(y)</span> 的方程都可以通过积分求解。相同的技巧也适用于形如 <span id="math-130" class="math inline">y'(x) = f(x) \cdot g(y)</span> 的方程。这类方程称为<em>可分离变量方程</em>。</p>
+<p>基本做法是令下列两个积分相等（允许相差一个常数）：</p>
+<p><span id="math-131" class="math display">
+\int \frac{dy}{g(y)} = \int f(x) dx.
+</span></p>
+<p>例如，设有方程</p>
+<p><span id="math-132" class="math display">
+\frac{dy}{dx} = x \cdot y(x), \quad y(x_0) = y_0.
+</span></p>
+<p>则可用下列方法求解 <span id="math-133" class="math inline">y(x)</span>：</p>
+<p><span id="math-134" class="math display">
+\int \frac{dy}{y} = \int x dx,
+</span></p>
+<p>即</p>
+<p><span id="math-135" class="math display">
+\log(y) = \frac{x^2}{2} + C
+</span></p>
+<p>由此得：</p>
+<p><span id="math-136" class="math display">
+y(x) = e^C e^{\frac{1}{2}x^2}.
+</span></p>
+<p>代入 <span id="math-137" class="math inline">x_0</span> 即可求出 <span id="math-138" class="math inline">C</span> 的值，它由初始数据 <span id="math-139" class="math inline">y_0</span> 和 <span id="math-140" class="math inline">x_0</span> 确定。</p>
+<h2 id="section-6">符号求解<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>微分方程可分为多种类型。当解存在时，不同类型的方程有不同的求解方法。</p>
+<p>前面遇到的一阶初值问题一般可写成</p>
+<p><span id="math-141" class="math display">
+\begin{align*}
+y'(x) &amp;= F(y,x),\\
+y(x_0) &amp;= y_0.
+\end{align*}
+</span></p>
+<p>特殊情形包括：</p>
+<ul>
+<li><em>线性方程</em>：函数 <span id="math-142" class="math inline">F</span> 关于 <span id="math-143" class="math inline">y</span> 是线性的；</li>
+<li><em>自治方程</em>：<span id="math-144" class="math inline">F(y,x) = G(y)</span>（仅为 <span id="math-145" class="math inline">y</span> 的函数）；</li>
+<li><em>可分离变量方程</em>：<span id="math-146" class="math inline">F(y,x) = G(y)H(x)</span>。</li>
+</ul>
+<p>如前所述，求解可分离变量方程时，将含 <span id="math-147" class="math inline">y</span> 的项移到一边，含 <span id="math-148" class="math inline">x</span> 的项移到另一边，再积分。这个方法当然也适用于自治方程。还有其他一些类型的方程有精确解，维基百科的<a href="https://en.wikipedia.org/wiki/Ordinary_differential_equation">常微分方程</a>条目概述了这些类型及其求解技巧。</p>
+<p>这里不逐一介绍这些类型，而是演示如何用 <code>SymPy</code> 对其中许多方程进行符号求解。</p>
+<p>函数 <code>solve</code> 在 <code>SymPy</code> 中用来求解含未知<em>变量</em>的方程。微分方程含有未知<em>函数</em>，因此要用另一个函数 <code>dsolve</code>。基本思路是用符号函数描述微分方程，再调用 <code>dsolve</code> 求解。</p>
+<p>用 <code>@syms</code> 宏（另见 <code>?symbols</code>）定义符号函数，以圆括号区分函数和变量：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="366"><code>@syms x u() # a symbolic variable and a symbolic function</code></pre><pre class="output"><samp>(x, u)</samp></pre></div>
+<p>我们要求解以下微分方程，称为<em>逻辑斯谛方程</em>（logistic equation）：</p>
+<p><span id="math-149" class="math display">
+u'(x) = a u(1-u), \quad a &gt; 0
+</span></p>
+<p>求解前先观察方程的形式。当 <span id="math-150" class="math inline">u=0</span> 或 <span id="math-151" class="math inline">u=1</span> 时，变化率为 <span id="math-152" class="math inline">0</span>，因此我们猜想函数值可能始终在这两个值之间。若越出这一范围，当 <span id="math-153" class="math inline">u</span> 大于 <span id="math-154" class="math inline">1</span> 时，斜率为负；虽然在 <span id="math-155" class="math inline">u&lt;0</span> 时斜率也为负，但实际问题中总有 <span id="math-156" class="math inline">u\ge0</span>，因此我们主要考察 <span id="math-157" class="math inline">u</span> 在 <span id="math-158" class="math inline">[0,1]</span> 内的情形。下面看看确切的结果。先定义一个参数，限定 <code>a</code> 为正：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="380"><code>@syms a::positive</code></pre><pre class="output"><samp>(a,)</samp></pre></div>
+<p>要在方程中表示 <code>u</code> 的导数，可以用 <code>diff(u(x),x)</code>。不过，为使写法更直观，这里采用 <code>Differential</code> 算子，如下所示：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="387"><code>D = Differential(x)
+eqn = D(u)(x) ~ a * u(x) * (1 - u(x))</code></pre></div>
+<p>上面以 <code>x</code> 为自变量，在表达式中写入 <code>u(x)</code>，表示符号函数在该点的值。上式用 <code>~</code> 将左右两端组合成 <code>SymPy</code> 中的方程。（也可以用 Unicode 等号。）这是 <code>Eq(l,r)</code> 的简写。其实只写 <code>l - r</code> 也可以，因为默认将表达式与 <code>0</code> 相等作为方程。</p>
+<p>最后，调用 <code>dsolve</code> 求解（如果能求出的话）：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="398"><code>out = dsolve(eqn)</code></pre></div>
+<p>这个一阶方程的解含有一个自由常数 <code>C₁</code>，可由初始条件确定。可以看到，当 <span id="math-159" class="math inline">a &gt; 0</span> 时，随着 <span id="math-160" class="math inline">x</span> 趋于正无穷大，解趋于 <span id="math-161" class="math inline">1</span>；随着 <span id="math-162" class="math inline">x</span> 趋于负无穷大，解趋于 <span id="math-163" class="math inline">0</span>。其余时候解始终介于这两个值之间，正如预期。</p>
+<p>计算右端的极限即可验证上述结论：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="408"><code>limit(rhs(out), x =&gt; oo), limit(rhs(out), x =&gt; -oo)</code></pre><pre class="output"><samp>(1, 0)</samp></pre></div>
+<p>还可以验证解始终递增，因而被限制在 <span id="math-164" class="math inline">[0,1]</span> 内，只需注意到当 <code>C₁</code> 为正时导数为正：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="415"><code>diff(rhs(out),x)</code></pre></div>
+<p>设 <span id="math-165" class="math inline">u(0) = 1/2</span>。能否用符号运算求出 <span id="math-166" class="math inline">C_1</span>？可以用 <code>solve</code>，但首先要取得表示 <code>C₁</code> 的符号，它是全部自由符号中唯一的未知量：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="422"><code>eq = rhs(out)    # just the right hand side
+C1 = only(setdiff(free_symbols(eq), (x,a))) # fish out constant, it is not x or a
+c1 = solve(eq(x=&gt;0) - 1//2, C1)</code></pre></div>
+<p>现在可以按如下方式代入：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="431"><code>eq(C1 =&gt; c1[1])</code></pre></div>
+<p>这样做相当费事。函数 <code>dsolve</code> 在 <code>SymPy</code> 中允许对某些方程直接指定初始条件。本例中初始条件为 <span id="math-167" class="math inline">x_0=0</span>、<span id="math-168" class="math inline">y_0=1/2</span>。将这些额外信息放在字典中，通过 <code>ics</code> 参数传入：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="438"><code>x0, y0 = 0, Sym(1//2)
+dsolve(eqn, u(x), ics=Dict(u(x0) =&gt; y0))</code></pre></div>
+<p>（有一点需要注意：必须将有理数写成符号表达式，否则它会在传入之前转换为浮点数。也可以用 <code>one(x)/2</code> 达到这一目的。）</p>
+<h5 id="example-4">例：胡克定律<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>在第一个例子中，我们从加速度恒定的假设出发，分两步求出位置 <span id="math-169" class="math inline">x(t)</span>。联系二者的是一个二阶方程 <span id="math-170" class="math inline">x''(t) = a</span>，因此产生两个常数。二阶方程可以化为两个一阶方程，这并非巧合，因为总能这样做。这里暂不介绍这种技巧，而是演示 <code>SymPy</code> 如何处理某些二阶常微分方程。</p>
+<p>胡克定律将物体所受的力与其位置联系起来，即 <span id="math-171" class="math inline">F=ma = -kx</span>，或 <span id="math-172" class="math inline">x''(t) = -(k/m)x(t)</span>。</p>
+<p>设 <span id="math-173" class="math inline">k &gt; 0</span>，则可仿照前面的做法求解：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="458"><code>@syms k::positive m::positive
+D2 = D ∘ D  # takes second derivative through composition
+eqnh = D2(u)(x) ~ -(k/m)*u(x)
+dsolve(eqnh)</code></pre></div>
+<p>这里如预期出现了两个常数，因为可以想到，求解时需要积分两次。</p>
+<p>假设将弹簧向下拉到最低点后释放，使之开始运动。设时刻 <span id="math-174" class="math inline">0</span> 的初始位置为 <span id="math-175" class="math inline">a</span>，初速度为 <span id="math-176" class="math inline">0</span>。下面指定函数及其导数（用 <code>u'</code> 表示）的初始条件来求解：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="471"><code>dsolve(eqnh, u(x), ics = Dict(u(0) =&gt; -a, D(u)(0) =&gt;  0))</code></pre></div>
+<p>运动遵循 <span id="math-177" class="math inline">u(x) = -a \cos(\sqrt{k/m}x)</span>，即作简谐振动。弹簧伸长时，回复力增大，将它拉回；弹簧压缩时，回复力也增大，将它推回。振动的振幅为 <span id="math-178" class="math inline">a</span>，周期为 <span id="math-179" class="math inline">2\pi/\sqrt{k/m}</span>。<span id="math-180" class="math inline">k</span> 越大，周期越短；<span id="math-181" class="math inline">m</span> 越大，周期越长。</p>
+<h5 id="example-5">例：单摆<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p><a href="http://tinyurl.com/h8ys6ts">单摆</a>是实际摆的理想化模型：质量为 <span id="math-182" class="math inline">m</span> 的摆球装在长度为 <span id="math-183" class="math inline">l</span>、质量忽略不计的杆上，在无摩擦、重力加速度为 <span id="math-184" class="math inline">g</span> 的条件下摆动。用杆与竖直方向的夹角 <span id="math-185" class="math inline">\theta</span> 描述运动，可得如下微分方程：</p>
+<p><span id="math-186" class="math display">
+\theta''(t) + \frac{g}{l}\sin(\theta(t)) = 0
+</span></p>
+<p>能否用 <code>SymPy</code> 求解这个二阶方程？</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="491"><code>@syms g::positive l::positive theta()=&gt;"θ"
+eqnp = D2(theta)(x) + g/l*sin(theta(x))</code></pre></div>
+<p>尝试求解时，<code>SymPy</code> 可能会长时间没有响应，也可能干脆放弃求解，原样返回输入。这个方程没有简单易得的解。</p>
+<p>一般来说，对于由 <span id="math-187" class="math inline">y'(x) = F(y,x)</span> 描述的一阶初值问题，在一定条件下（见<a href="http://tinyurl.com/h663wba">皮亚诺定理</a>和<a href="http://tinyurl.com/3rbde5e">皮卡–林德勒夫定理</a>）可以保证解的局部存在性乃至唯一性，但未必有相应的方法实际求出解。这里的单摆问题有解，却不能用初等函数表示。</p>
+<p>不过，正如<a href="https://en.wikipedia.org/wiki/Christiaan_Huygens">惠更斯</a>最早指出的，当摆角很小时，可以利用线性化 <span id="math-188" class="math inline">\sin(\theta(t)) \approx \theta(t)</span> 求近似解。所得近似方程恰好就是胡克定律对应的方程：</p>
+<p><span id="math-189" class="math display">
+\theta''(t) + \frac{g}{l}\theta(t) = 0
+</span></p>
+<p>这时解可用正弦和余弦函数表示，周期为 <span id="math-190" class="math inline">T = 2\pi/\sqrt{k} =  2\pi\cdot\sqrt{l/g}</span>。只要小角度近似成立，周期就既不依赖于摆球的质量 <span id="math-191" class="math inline">m</span>，也不依赖于振幅。</p>
+<p>若将摆球拉至摆角为 <span id="math-192" class="math inline">a</span> 的位置后释放，则初始条件为 <span id="math-193" class="math inline">\theta(0) = a</span> 和 <span id="math-194" class="math inline">\theta'(0) = 0</span>。由此得到解：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="515"><code>eqnp₁ = D2(u)(x) + g/l * u(x)
+dsolve(eqnp₁, u(x), ics=Dict(u(0) =&gt; a, D(u)(0) =&gt; 0))</code></pre></div>
+<h5 id="example-6">例：悬索<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>一条链悬挂在相距 <span id="math-195" class="math inline">L</span> 的两个支点之间。若除重力外不受其他外力，它会呈什么形状？若像悬索桥那样，沿链的长度均匀施加载荷，形状又有何不同？</p>
+<p>用 <span id="math-196" class="math inline">y(x)</span> 描述链在位置 <span id="math-197" class="math inline">x</span> 处的高度，设 <span id="math-198" class="math inline">0 \leq x \leq L</span>。先考虑链仅受重力作用的情形。用 <span id="math-199" class="math inline">w(x)</span> 表示链在 <span id="math-200" class="math inline">x</span> 处的线密度，下文假设它为常数。</p>
+<p>链处于平衡状态，因而链中张力 <span id="math-201" class="math inline">T(x)</span> 的方向沿曲线的切线。设 <span id="math-202" class="math inline">V</span> 为竖直分量，<span id="math-203" class="math inline">H</span> 为水平分量。由于链只受重力作用，<span id="math-204" class="math inline">H</span> 为常数，而 <span id="math-205" class="math inline">V</span> 随位置而变。</p>
+<p>在 <span id="math-206" class="math inline">x</span> 处，所考察的链段长度为 <span id="math-207" class="math inline">s(x)</span>，重量为 <span id="math-208" class="math inline">w \cdot s(x)</span>。张力沿切线方向，因此：</p>
+<p><span id="math-209" class="math display">
+\tan(\theta) = y'(x) = \frac{w s(x)}{H}.
+</span></p>
+<p>对链的一个微元，有：</p>
+<p><span id="math-210" class="math display">
+\frac{w ds}{H} = d(y'(x)).
+</span></p>
+<p>也就是说，竖直张力的增量与水平张力之比等于导数的微分。</p>
+<p>由于 <span id="math-211" class="math inline">ds = \sqrt{dx^2 + dy^2} = \sqrt{dx^2 + y'(x)^2 dx^2} = \sqrt{1 + y'(x)^2}dx</span>，上式可简化为：</p>
+<p><span id="math-212" class="math display">
+\frac{w}{H}\sqrt{1 + y'(x)^2}dx =y''(x)dx.
+</span></p>
+<p>由此得到二阶方程：</p>
+<p><span id="math-213" class="math display">
+y''(x) = \frac{w}{H} \sqrt{1 + y'(x)^2}.
+</span></p>
+<p>将其输入 <code>Julia</code>：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="566"><code>@syms w::positive H::positive y()
+eqnc = D2(y)(x) ~ (w/H) * sqrt(1 + D(y(x))^2)</code></pre></div>
+<p>遗憾的是，<code>SymPy</code> 在这里需要一些帮助，我们得把问题分成几步来求解。</p>
+<p>第一步先求导函数。令 <span id="math-214" class="math inline">u = y'</span>，则有 <span id="math-215" class="math inline">u'(x) = (w/H)\sqrt{1 + u(x)^2}</span>：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="577"><code>eqnc₁ = subs(eqnc, D(y)(x) =&gt; u(x))</code></pre></div>
+<p>可按如下方式求解：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="584"><code>outc = dsolve(eqnc₁)</code></pre></div>
+<p>因此 <span id="math-216" class="math inline">y'(x) = u(x) = \sinh(C_1 + w \cdot x/H)</span>。由于右端不含 <span id="math-217" class="math inline">y(x)</span> 项，直接积分即可求解。</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="591"><code>D(y)(x) ~ rhs(outc)</code></pre></div>
+<p>可以看到，这里只涉及双曲正弦函数的简单线性变换。为免 <code>SymPy</code> 在上述方程上遇到困难，利用双曲余弦的导数是双曲正弦这一事实，先猜出一个解，再加以验证：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="598"><code>yc = (H/w)*cosh(C1 + w*x/H)
+diff(yc, x) == rhs(outc) # == not \Equal[tab]</code></pre></div>
+<p>所得曲线是双曲余弦曲线，称为悬链线（catenary）。</p>
+<div class="code-cell" id="cell-21"><details><summary>Julia 源码</summary><pre class="julia" data-line="606"><code>#| echo: false
+imgfile = "figures/verrazano-narrows-bridge-anniversary-historic-photos-2.jpeg"
+caption = """
+悬索桥的主缆在空载和负载时形状不同。从[图中](https://www.brownstoner.com/brooklyn-life/verrazano-narrows-bridge-anniversary-historic-photos/)可以看出，这些主缆的形状可用悬链线（catenary）来描述。
+"""
+# ImageFile(:ODEs, imgfile, caption)
+nothing</code></pre></details></div>
+<figure>
+<a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/verrazano-narrows-bridge-anniversary-historic-photos-2.jpeg">悬索桥在空载和承载时，缆索形状不同。如图所示，图中的缆索可用悬链线来描述。 ↗</a>
+<figcaption>悬索桥在空载和承载时，缆索形状不同。如<a href="https://www.brownstoner.com/brooklyn-life/verrazano-narrows-bridge-anniversary-historic-photos/">图</a>所示，图中的缆索可用悬链线来描述。</figcaption>
+</figure>
+<hr>
+<p>若链承受均布载荷（如装有桥面的悬索桥），且载荷足够大，使链的自重可以忽略，上述结果会怎样变化？此时竖直张力的增量来自 <span id="math-218" class="math inline">Udx</span> 而非 <span id="math-219" class="math inline">w ds</span>，所以方程改为：</p>
+<p><span id="math-220" class="math display">
+\frac{Udx}{H} = d(y'(x)).
+</span></p>
+<p>此时 <span id="math-221" class="math inline">y''(x) = U/H</span> 为常数，因此解曲线为抛物线。</p>
+<h5 id="example-7">例：介质中的抛体运动<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>第一个例子描述了无空气阻力时的抛体运动。若用 <span id="math-222" class="math inline">(x(t), y(t))</span> 表示时刻 <span id="math-223" class="math inline">t</span> 的位置，则这两个函数满足：</p>
+<p><span id="math-224" class="math display">
+x''(t) = 0, \quad y''(t) = -g.
+</span></p>
+<p>也就是说，在 <span id="math-225" class="math inline">x</span> 方向上没有力作用，加速度为 <span id="math-226" class="math inline">0</span>；在 <span id="math-227" class="math inline">y</span> 方向上有重力作用，加速度恒为 <span id="math-228" class="math inline">-g</span>，其中 <span id="math-229" class="math inline">g=9.8m/s^2</span> 为重力加速度。解这些方程得：</p>
+<p><span id="math-230" class="math display">
+x(t) = x_0 + v_0 \cos(\alpha) t, \quad y(t) = y_0 + v_0\sin(\alpha)t - \frac{1}{2}g \cdot t^2.
+</span></p>
+<p>此外，还可解出 <span id="math-231" class="math inline">t</span>（由 <span id="math-232" class="math inline">x(t)</span> 的表达式求得），从而得到描述 <span id="math-233" class="math inline">y(x)</span> 的方程。全部步骤如下：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="651"><code>#| hold: true
+@syms x0::real y0::real v0::real alpha::real g::real
+@syms t::positive x u()
+Dₜ = Differential(t)
+D2ₜ = Dₜ ∘ Dₜ
+a1 = dsolve(D2ₜ(u)(t) ~ 0, u(t), ics=Dict(u(0) =&gt; x0, Dₜ(u)(0) =&gt; v0 * cos(alpha)))
+a2 = dsolve(D2ₜ(u)(t) ~ -g, u(t), ics=Dict(u(0) =&gt; y0, Dₜ(u)(0) =&gt; v0 * sin(alpha)))
+ts = solve(x - rhs(a1), t)[1]
+y = simplify(rhs(a2)(t =&gt; ts))
+sympy.Poly(y, x).coeffs()</code></pre></div>
+<p>虽然 <code>y</code> 的表达式颇为复杂，但仍可看出它是 <span id="math-234" class="math inline">x</span> 的二次多项式，因而轨迹是熟悉的抛物线。输出列出了各项系数。</p>
+<p>在有阻力的介质中，物体还受到阻力作用。假设阻力大小与速率成正比，比例系数为 <span id="math-235" class="math inline">\gamma</span>，则方程变为：</p>
+<p><span id="math-236" class="math display">
+\begin{align*}
+x''(t) &amp;= -\gamma x'(t), &amp; \quad y''(t) &amp;= -\gamma y'(t) -g, \\
+x(0) &amp;= x_0, &amp;\quad y(0) &amp;= y_0,\\
+x'(0) &amp;= v_0\cos(\alpha),&amp;\quad y'(0) &amp;= v_0 \sin(\alpha).
+\end{align*}
+</span></p>
+<p>现在尝试求解这些方程。</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="680"><code>@syms alpha::real, γ::positive, v()
+@syms x_0::real y_0::real v_0::real
+
+eq₁ = Dₜ(Dₜ(u))(t) ~    - γ * Dₜ(u)(t)
+eq₂ = Dₜ(Dₜ(v))(t) ~ -g - γ * Dₜ(v)(t)
+
+a₁ = dsolve(eq₁, ics=Dict(u(0) =&gt; x_0, Dₜ(u)(0) =&gt; v_0 * cos(alpha)))
+a₂ = dsolve(eq₂, ics=Dict(v(0) =&gt; y_0, Dₜ(v)(0) =&gt; v_0 * sin(alpha)))
+
+ts = solve(x - rhs(a₁), t)[1]
+yᵣ = rhs(a₂)(t =&gt; ts)</code></pre></div>
+<p>这样就把 <span id="math-237" class="math inline">y</span> 表示成了 <span id="math-238" class="math inline">x</span> 的函数。</p>
+<p>符号很多。取常数 <span id="math-239" class="math inline">x_0=y_0=0</span> 来简化表达式：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="700"><code>yᵣ₁ = yᵣ(x_0 =&gt; 0, y_0 =&gt; 0)</code></pre></div>
+<p>轨迹是什么形状？可以看到，<code>log</code> 函数在 <span id="math-240" class="math inline">-\gamma x + v_0 \cos(\alpha) = 0</span> 时会出现问题。</p>
+<p>固定一些参数后，就可以绘图。</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="710"><code>v₀, γ₀, α = 200, 1/2, pi/4
+soln = yᵣ₁(v_0=&gt;v₀, γ=&gt;γ₀, alpha=&gt;α, g=&gt;9.8)
+plot(soln, 0, v₀ * cos(α) / γ₀ - 1/10, legend=false)</code></pre></div>
+<p>可以看到，阻力使轨迹明显不再对称。</p>
+<h2 id="section-7">一阶初值问题的可视化<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>我们通过导数了解解函数 <span id="math-241" class="math inline">y(x)</span>。要直观地考察一阶微分方程的解，一个有用的工具是<a href="http://tinyurl.com/jspzfok">斜率场</a>（slope field，又称方向场）图。它在不同的点 <span id="math-242" class="math inline">(x,y)</span> 处画出斜率由 <span id="math-243" class="math inline">y'(x)</span> 给出的向量。可用 <code>vectorfieldplot</code> 函数绘制这类图，该函数来自 <code>CalculusWithJulia</code> 包。</p>
+<p>例如，在前面的例子中，我们求出了 <span id="math-244" class="math inline">y'(x) = x\cdot y(x)</span> 的一个解，代码如下：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="728"><code>F(y, x) = y*x</code></pre></div>
+<p>设 <span id="math-245" class="math inline">x_0=1</span>、<span id="math-246" class="math inline">y_0=1</span>，则可按如下方式绘制方向场图：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="735"><code>#| hold: true
+@syms x y
+x0, y0 = 1, 1
+
+plot(legend=false)
+vectorfieldplot!((x,y) -&gt; [1, F(y,x)], xlims=(x0, 2), ylims=(y0-5, y0+5))
+
+f(x) =  y0*exp(-x0^2/2) * exp(x^2/2)
+plot!(f,  linewidth=5)</code></pre></div>
+<p>一般地，若一阶方程写成 <span id="math-247" class="math inline">y'(x) = F(y,x)</span>，就用这样一个“函数”绘图：输入 <span id="math-248" class="math inline">(x,y)</span>，返回的向量的 <span id="math-249" class="math inline">x</span> 分量为 <span id="math-250" class="math inline">1</span>，<span id="math-251" class="math inline">y</span> 分量为 <span id="math-252" class="math inline">F(y,x)</span>，因而斜率为 <span id="math-253" class="math inline">F(y,x)</span>。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-8">注意<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p><span id="math-254" class="math inline">F(y,x)</span> 中变量的排列顺序遵循方程 <span id="math-255" class="math inline">y'(x) = F(y(x),x)</span> 的惯例。</p>
+</section>
+<p>这类图也适合用来展示不同初始条件下的解：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="759"><code>#| hold: true
+p = plot(legend=false)
+x0, y0 = 1, 1
+
+vectorfieldplot!((x,y) -&gt; [1,F(y,x)], xlims=(x0, 2), ylims=(y0-5, y0+5))
+for y0 in -4:4
+  f(x) =  y0*exp(-x0^2/2) * exp(x^2/2)
+  plot!(f, x0, 2, linewidth=5)
+end
+p</code></pre></div>
+<p>这样的解曲线称为<a href="https://en.wikipedia.org/wiki/Integral_curve">积分曲线</a>（integral curve）。这些图表明，斜率场中的向量与经过相应点的任一积分曲线相切。</p>
+<h2 id="section-9">习题<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<h5 id="question-1">习题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h5>
+<p>用 <code>SymPy</code> 求解微分方程</p>
+<p><span id="math-256" class="math display">
+u' = \frac{1-x}{u}
+</span></p>
+<p>得到</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="791"><code>#| hold: true
+@syms x u()
+dsolve(D(u)(x) - (1-x)/u(x))</code></pre></div>
+<p>两个解分别对应正、负两个分支。根据初始条件 <span id="math-257" class="math inline">u(-1)=1</span>，应选第二个解 <span id="math-258" class="math inline">u(x) = \sqrt{C_1 - x^2 + 2x}</span>。在 <span id="math-259" class="math inline">-1</span> 处，有 <span id="math-260" class="math inline">1 = \sqrt{C_1-3}</span>，因此 <span id="math-261" class="math inline">C_1 = 4</span>。</p>
+<p>该结果对 <span id="math-262" class="math inline">x</span> 的哪些取值成立？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="803"><code>#| hold: true
+#| echo: false
+choices = [
+"``[-1, \\infty)``",
+"``[-1, 4]``",
+"``[-1, 0]``",
+"``[1-\\sqrt{5}, 1 + \\sqrt{5}]``"]
+answ = 4
+radioq(choices, answ)</code></pre></details></div>
+<h5 id="question-2">习题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h5>
+<p>设 <span id="math-263" class="math inline">y(x)</span> 满足</p>
+<p><span id="math-264" class="math display">
+y'(x) = y(x)^2, \quad y(1) = 1.
+</span></p>
+<p><span id="math-265" class="math inline">y(3/2)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="828"><code>#| hold: true
+#| echo: false
+@syms x u()
+out = dsolve(D(u)(x) - u(x)^2, u(x), ics=Dict(u(1) =&gt; 1))
+val = N(rhs(out(3/2)))
+numericq(val)</code></pre></details></div>
+<h5 id="question-3">习题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h5>
+<p>求解初值问题</p>
+<p><span id="math-266" class="math display">
+y' = 1 + x^2 + y(x)^2 + x^2 y(x)^2, \quad y(0) = 1.
+</span></p>
+<p>利用所得的解求 <span id="math-267" class="math inline">y(1)</span>。</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="850"><code>#| hold: true
+#| echo: false
+eqn = D(u)(x) - (1 + x^2 + u(x)^2 + x^2 * u(x)^2)
+out = dsolve(eqn, u(x), ics=Dict(u(0) =&gt; 1))
+val = N(rhs(out)(1).evalf())
+numericq(val)</code></pre></details></div>
+<h5 id="question-4">习题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h5>
+<p>用 <span id="math-268" class="math inline">y(x)</span> 表示种群数量。种群的增长率一般与种群数量成正比（<span id="math-269" class="math inline">k y(x)</span>），但当种群数量变大时，增长率会因乘上因子 <span id="math-270" class="math inline">(1 - y(x)/M)</span> 而降低。</p>
+<p>求解以下初值问题：</p>
+<p><span id="math-271" class="math display">
+y'(x) = k\cdot y(x) \cdot (1 - \frac{y(x)}{M}),
+</span></p>
+<p>其中 <span id="math-272" class="math inline">k=1</span>、<span id="math-273" class="math inline">M=100</span>、<span id="math-274" class="math inline">y(0) = 20</span>。求 <span id="math-275" class="math inline">y(5)</span> 的值。</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="875"><code>#| hold: true
+#| echo: false
+k, M = 1, 100
+eqn = D(u)(x) - k * u(x) * (1 - u(x)/M)
+out = dsolve(eqn, u(x), ics=Dict(u(0) =&gt; 20))
+val = N(rhs(out)(5))
+numericq(val)</code></pre></details></div>
+<h5 id="question-5">习题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h5>
+<p>求解初值问题</p>
+<p><span id="math-276" class="math display">
+y'(t) = \sin(t) - \frac{y(t)}{t}, \quad y(\pi) = 1
+</span></p>
+<p>求解在 <span id="math-277" class="math inline">t=2\pi</span> 处的值。</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="898"><code>#| hold: true
+#| echo: false
+eqn = D(u)(x) - (sin(x) - u(x)/x)
+out = dsolve(eqn, u(x), ics=Dict(u(PI) =&gt; 1))
+val = N(rhs(out(2PI)))
+numericq(val)</code></pre></details></div>
+<h5 id="question-6">习题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h5>
+<p>设 <span id="math-278" class="math inline">u(x)</span> 满足：</p>
+<p><span id="math-279" class="math display">
+\frac{du}{dx} = e^{-x} \cdot u(x), \quad u(0) = 1.
+</span></p>
+<p>求 <span id="math-280" class="math inline">u(5)</span>，要求使用 <code>SymPy</code>。</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="920"><code>#| hold: true
+#| echo: false
+eqn = D(u)(x) - exp(-x)*u(x)
+out = dsolve(eqn, u(x), ics=Dict(u(0) =&gt; 1))
+val = N(rhs(out)(5))
+numericq(val)</code></pre></details></div>
+<h5 id="question-7">习题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h5>
+<p>带有下列边界条件的微分方程</p>
+<p><span id="math-281" class="math display">
+\frac{d(r^2 \frac{dc}{dr})}{dr} = 0, \quad c(1)=2, c(10)=1,
+</span></p>
+<p>可用 <code>SymPy</code> 求解。<span id="math-282" class="math inline">c(5)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="942"><code>#| hold: true
+#| echo: false
+@syms x u()
+eqn = diff(x^2*D(u)(x), x)
+out = dsolve(eqn, u(x), ics=Dict(u(1)=&gt;2, u(10) =&gt; 1)) |&gt; rhs
+out(5)  # 10/9
+choices = ["``10/9``", "``3/2``", "``9/10``", "``8/9``"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h5 id="question-8">习题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h5>
+<p>在介质中的抛体运动例题中，参数 <span id="math-283" class="math inline">\gamma</span> 用于描述空气阻力的影响。若所得结果记为 <code>y</code>（直接复制粘贴例题代码即可），则对 <code>limit(y, gamma=&gt;0)</code> 可以得出什么结论？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="960"><code>#| hold: true
+#| echo: false
+choices = [
+"极限是关于 `x` 的二次多项式，与该例第一部分的结果一致。",
+"这个极限不存在，但趋于 `oo` 时的极限是关于 `x` 的二次多项式，与该例第一部分的结果一致。",
+"极限不存在，因为这里有奇点。令 `gamma=0` 即可看出这一点。"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

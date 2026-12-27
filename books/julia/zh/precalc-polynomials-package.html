@@ -1,0 +1,340 @@
+<h2 id="section-1">Polynomials 包<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节将使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>import CalculusWithJulia
+using Plots
+plotly()
+using Polynomials
+using RealPolynomialRoots
+import SymPy # imported only: some functions, e.g. degree, need qualification</code></pre></div>
+<hr>
+<p>虽然 <code>SymPy</code> 可以用来表示多项式，但也有原生的 <code>Julia</code> 包可用于这类及相关任务。这些包包括 <code>Polynomials</code>、<code>MultivariatePolynomials</code> 和 <code>AbstractAlgebra</code> 等众多包。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> 本节我们来看 <code>Polynomials</code> 包，因为它使用起来很直观，并且提供了我们考察<em>一元</em>多项式所需的功能。</p>
+<h2 id="section-2">构造<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>从数学上看，多项式表达式 <span id="math-1" class="math inline">p = a_0 + a_1\cdot x + a_2\cdot x^2 + \cdots + a_n\cdot x^n</span> 可以看作相对于某个“基”的一组数（<span id="math-2" class="math inline">a_0</span>、<span id="math-3" class="math inline">a_1</span>、<span id="math-4" class="math inline">\dots</span>、<span id="math-5" class="math inline">a_n</span>），对上面那样的标准多项式而言，这个基就是单项式的集合 <span id="math-6" class="math inline">1, x, x^2, \dots, x^n</span>。从这个观点看，多项式 <span id="math-7" class="math inline">p</span> 可以等同于向量 <code>[a0, a1, a2, ..., an]</code>。<code>Polynomials</code> 包通过 <code>Polynomial</code> 构造函数为这种对应提供了封装。我们前面已经载入了这个扩展包。</p>
+<p>举例来说，多项式 <span id="math-8" class="math inline">p = 3 + 4x + 5x^2</span> 用下面的方式构造：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>p = Polynomial([3,4,5])</code></pre></div>
+<p>其中向量 <code>[3,4,5]</code> 表示系数。多项式 <span id="math-9" class="math inline">q = 3 + 5x^2 + 7x^4</span> 与 <span id="math-10" class="math inline">p</span> 的不同之处在于有些系数是 <span id="math-11" class="math inline">0</span>，构造时必须指明这些系数。要表示 <span id="math-12" class="math inline">q</span>，我们有：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="40"><code>q = Polynomial([3,0,5,0,7])</code></pre></div>
+<p><code>coeffs</code> 函数是 <code>Polynomial</code> 的逆操作，从 <code>Polynomial</code> 对象返回系数。</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="47"><code>coeffs(q)</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+ 3
+ 0
+ 5
+ 0
+ 7</samp></pre></div>
+<p>定义好之后，通常的多项式四则运算就可用了：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="54"><code>p + q</code></pre></div>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="58"><code>p*q + p^2</code></pre></div>
+<p>多项式有几个熟悉的通用方法可用，比如 <code>degree</code>：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="65"><code>degree(p), degree(q)</code></pre><pre class="output"><samp>(2, 4)</samp></pre></div>
+<p>按约定，零多项式的次数为 <code>-1</code>。</p>
+<p>多项式可以用函数记号求值，即：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="75"><code>p(1)</code></pre><pre class="output"><samp>12</samp></pre></div>
+<p>这模糊了多项式表达式——由未定元、系数以及加、减、乘和非负整数次幂运算组成的形式对象——与多项式函数之间的界限。</p>
+<p>多项式的变量（这里是 <code>1x</code>）可以由 <code>variable</code> 返回：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="85"><code>x = variable(p)</code></pre></div>
+<p>这个变量是一个 <code>Polynomial</code> 对象，打印形式为 <code>x</code>。这些变量可以像任何多项式一样进行代数运算。例如，我们可以通过这样的表达式构造多项式：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="92"><code>r = (x-2)^2 * (x-1) * (x+1)</code></pre></div>
+<p>乘积会被 <code>Polynomials</code> 展开后再存储，某些用途下这可能不理想。也可以调用 <code>variable()</code> 产生一个新变量；因此我们可以用下面的方式构造 <code>p</code>：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="99"><code>#| hold: true
+x = variable()
+3 + 4x + 5x^2</code></pre></div>
+<p>因式分解形式的多项式（如上面的 <code>r</code>）可以由它的根构造出来。上面 <code>r</code> 的根为 <span id="math-13" class="math inline">2</span>（二重）、<span id="math-14" class="math inline">1</span> 和 <span id="math-15" class="math inline">-1</span>。把这些根作为向量传给 <code>fromroots</code> 就能重新得到 <code>r</code>：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="108"><code>fromroots([2, 2, 1, -1])</code></pre></div>
+<p><code>fromroots</code> 函数基本上就是<a href="https://en.wikipedia.org/wiki/Factor_theorem">因式定理</a>，它把多项式的因式分解形式与根联系起来：<span id="math-16" class="math inline">(x-k)</span> 是 <span id="math-17" class="math inline">p</span> 的因式当且仅当 <span id="math-18" class="math inline">k</span> 是 <span id="math-19" class="math inline">p</span> 的根。把每个指定根对应一个形如 <span id="math-20" class="math inline">(x-k)</span> 的因式组合起来，就能通过因式相乘构造多项式。例如，使用 <code>prod</code> 和生成器，我们有：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="115"><code>#| hold: true
+x = variable()
+prod(x - k for k in [2, 2, 1, -1])</code></pre></div>
+<p><code>Polynomials</code> 包有不同的多项式表示方式，也可以使用因式分解形式。例如 <code>fromroots</code> 函数由指定的根构造多项式，而 <code>FactoredPolynomial</code> 让这些多项式保持因式分解形式：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="124"><code>fromroots(FactoredPolynomial, [2, 2, 1, -1])</code></pre></div>
+<p>这种形式对某些运算很有帮助，比如多项式乘法和正整数次乘方；但对另一些运算则不然，比如多项式加法——这类多项式必须先转换到标准基下相加，然后再转换回因式分解形式。（这一步可能受浮点舍入误差影响。）</p>
+<hr>
+<p>未定元（即多项式符号）是一个与 <code>variable</code> 相关但不相同的概念。多项式以一组系数、一个隐含的基，<em>以及</em>一个符号来存储；上面的符号就是 <code>:x</code>。多项式的符号会被检查，以确保符号不同的多项式不会参与代数合并，常数多项式这一特例除外。符号在构造时通过第二个参数指定：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="137"><code>s = Polynomial([1,2,3], "t")</code></pre></div>
+<p>由于 <code>r</code> 使用“<code>x</code>”而 <code>s</code> 使用“<code>t</code>”，二者就不能相加，例如：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="144"><code>#| error: true
+r + s</code></pre></div>
+<h2 id="section-3">图像<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>多项式对象定义了绘图规则——用 <code>Plots</code> 包绘图应该很容易，只要把多项式作为第一个实参传给 <code>plot</code> 即可：</p>
+<div id="fig-plot-polynomial-using-basic-recipe"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="155"><code>plot(r; legend=false)  # suppress the legend</code></pre></div>
+<p>用基本绘图规则绘制的多项式 <code>r</code> 的图像</p>
+<a class="permalink" href="#fig-plot-polynomial-using-basic-recipe" aria-label="链接到 fig-plot-polynomial-using-basic-recipe">§</a></div>
+<p>定义域由启发式方法自动选定，也可以像下面这样手动调整：</p>
+<div id="fig-plot-polynomial-using-specified-interval-1point5-to-2point5"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="164"><code>plot(r, 1.5, 2.5; legend=false)</code></pre></div>
+<p>多项式 <code>r</code> 在区间 <span id="math-21" class="math inline">[3/2, 5/2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-polynomial-using-specified-interval-1point5-to-2point5" aria-label="链接到 fig-plot-polynomial-using-specified-interval-1point5-to-2point5">§</a></div>
+<h2 id="section-4">根<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>默认的 <code>plot</code> 绘图规则会检查并确保多项式的实根包含在绘图区间内。为此它必须先找出这些根。这由 <code>roots</code> 函数<em>数值地</em>完成，如下例所示：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="176"><code>#| hold: true
+x = variable()
+p = x^5 - x - 1
+roots(p)</code></pre><pre class="output"><samp>5-element Vector{ComplexF64}:
+ -0.7648844336005844 - 0.35247154603172604im
+ -0.7648844336005844 + 0.35247154603172604im
+ 0.18123244446987574 - 1.0839541013177105im
+ 0.18123244446987574 + 1.0839541013177105im
+  1.1673039782614179 + 0.0im</samp></pre></div>
+<p>代数基本定理和因式定理的一个推论是：任何整系数五次多项式都有 <span id="math-22" class="math inline">5</span> 个根，其中可能有些是复根。对实系数而言，这些复数值必定成共轭对出现，从输出中可以看出这一点。唯一的实根（其虚部为 <code>0.0im</code>）约为 <code>1.16730397⋯</code>。这个值是该无理根的一个数值近似。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-5">注意<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p><code>SymPy</code> 也有一个 <code>roots</code> 函数。如果同时使用 <code>Polynomials</code> 和 <code>SymPy</code>，调用 <code>roots</code> 时必须加限定，如 <code>Polynomials.roots(...)</code> 那样。类似地，<code>degree</code> 在两个包中都有导出，因此它也必须加限定。</p>
+</section>
+<p><code>roots</code> 函数用数值方法找出根。因此它容易受浮点问题影响。例如，下面这个多项式有一个重数为 <span id="math-23" class="math inline">5</span> 的根，但数值方法却识别出了 <span id="math-24" class="math inline">5</span> 个不同的根：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="195"><code>#| hold: true
+x = variable()
+p = (x-1)^5
+roots(p)</code></pre><pre class="output"><samp>5-element Vector{ComplexF64}:
+ 0.9990471549546425 + 0.0im
+ 0.9997060762327137 - 0.0009060416777928532im
+ 0.9997060762327137 + 0.0009060416777928532im
+ 1.0007703462899709 - 0.0005593477455685818im
+ 1.0007703462899709 + 0.0005593477455685818im</samp></pre></div>
+<p>在内部，<code>Polynomials</code> 包有一个例程<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a>来识别重根，在转换为 <code>FactoredPolynomial</code> 时会用到它：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="206"><code>convert(FactoredPolynomial, p)</code></pre></div>
+<p>浮点误差还可能妨碍找到实根。例如，这个多项式有 <span id="math-25" class="math inline">3</span> 个实根，但 <code>roots</code> 只找到 <span id="math-26" class="math inline">1</span> 个，因为其中两个靠得很近的根被识别成了复数：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="214"><code>#| hold: true
+x = variable()
+p = -1 + 254x - 16129x^2 + x^9
+roots(p)</code></pre><pre class="output"><samp>9-element Vector{ComplexF64}:
+   -3.598055712463136 - 1.7316513703737964im
+   -3.598055712463136 + 1.7316513703737964im
+  -0.8903404519370784 - 3.890985317737259im
+  -0.8903404519370784 + 3.890985317737259im
+ 0.007874015748031492 - 2.1956827901729616e-10im
+ 0.007874015748031492 + 2.1956827901729616e-10im
+   2.4861252354395322 - 3.120327963573282im
+   2.4861252354395322 + 3.120327963573282im
+     3.98879382642531 + 0.0im</samp></pre></div>
+<p>本节开头载入的 <code>RealPolynomialRoots</code> 包，可以在识别无平方因子多项式（没有重根）的实根时提供帮助。例如：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="224"><code>#| hold: true
+ps = coeffs(-1 + 254x - 16129x^2 + x^9)
+st = ANewDsc(ps)
+refine_roots(st)</code></pre><pre class="output"><samp>3-element Vector{BigFloat}:
+ 3.988793826425306473644994382301552790989134800968682624003996826033108973825647
+ 0.007874015750717332339736939928170636780325533796494057594035959243969832505678408
+ 0.007874015745345659794492589980782894308982458977849177999793937233828918316569755</samp></pre></div>
+<h2 id="section-6">用多项式拟合数据<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>两个不同的点确定一条直线是众所周知的。推导这条直线也很容易。设有两个点 <span id="math-27" class="math inline">(x_0, y_0)</span> 和 <span id="math-28" class="math inline">(x_1, y_1)</span>，那么<em>斜率</em>是</p>
+<p><span id="math-29" class="math display">
+m = \frac{y_1 - y_0}{x_1 - x_0}, \quad x_1 \neq x_0
+</span></p>
+<p>然后由<em>点斜式</em>就得到直线，比如 <span id="math-30" class="math inline">y= y_0 + m\cdot (x-x_0)</span>。这一切都以 <span id="math-31" class="math inline">x_1 \neq x_0</span> 为前提，因为若那样斜率就会无穷大（尽管竖直直线 <span id="math-32" class="math inline">x=x_0</span> 依然被确定）。</p>
+<p>直线 <span id="math-33" class="math inline">y=mx+b</span> 根据 <span id="math-34" class="math inline">m</span> 的情况可以是一次多项式或常数，所以我们可以说 <span id="math-35" class="math inline">2</span> 个点确定一个次数至多为 <span id="math-36" class="math inline">1</span> 的多项式。类似地，<span id="math-37" class="math inline">3</span> 个不同的点确定一个次数至多为 <span id="math-38" class="math inline">2</span> 的多项式，<span id="math-39" class="math inline">\dots</span> 或 <span id="math-40" class="math inline">n+1</span> 个不同的点确定次数至多为 <span id="math-41" class="math inline">n</span> 的多项式。寻找一个多项式 <span id="math-42" class="math inline">p</span>，使它经过 <span id="math-43" class="math inline">n+1</span> 个点（即 <span id="math-44" class="math inline">p(x_i)=y_i</span> 对每个 <span id="math-45" class="math inline">i</span> 成立），这称为<a href="https://en.wikipedia.org/wiki/Polynomial_interpolation">多项式插值</a>。主要定理是：</p>
+<div id="theorem-1" class="theorem"><strong class="caption">多项式插值定理</strong>
+<p>对于 <span id="math-46" class="math inline">n+1</span> 个点 <span id="math-47" class="math inline">(x_0,y_0), (x_1,y_1), \dots, (x_n, y_n)</span>，若它们的 <span id="math-48" class="math inline">x_i</span> 互不相同，则存在<em>唯一</em>一个多项式 <span id="math-49" class="math inline">p</span>，其次数不超过 <span id="math-50" class="math inline">n</span>，插值经过每一点。即 <span id="math-51" class="math inline">p(x_i) = y_i</span> 对所有 <span id="math-52" class="math inline">i</span> 成立。</p>
+<a class="permalink" href="#theorem-1" aria-label="链接到 theorem-1">§</a></div>
+<p>（唯一性这样看：假设 <span id="math-53" class="math inline">p</span> 和 <span id="math-54" class="math inline">q</span> 都满足上述条件，那么 <span id="math-55" class="math inline">(p-q)(x) = 0</span> 在每个 <span id="math-56" class="math inline">x_i</span> 处都成立，且次数不超过 <span id="math-57" class="math inline">n</span>，所以必为零多项式 <span id="math-58" class="math inline">0</span>。存在性则由构造给出。见问题中的拉格朗日基。）</p>
+<p>设多项式上三个点为 <span id="math-59" class="math inline">(1,3)</span>、<span id="math-60" class="math inline">(2,1)</span>、<span id="math-61" class="math inline">(3,2)</span>。求插值经过这些点的 <span id="math-62" class="math inline">2</span> 次（或更低次）多项式。</p>
+<p><code>fit</code> 函数（来自 <code>Polynomials</code> 包）在数值上会返回插值多项式。</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="262"><code>p = fit(Polynomial, [1,2,3], [3,1,2])</code></pre></div>
+<p>并请注意：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="269"><code>p(1) == 3, p(2) == 1, p(3) == 2</code></pre><pre class="output"><samp>(true, true, true)</samp></pre></div>
+<p>我们<em>可以</em>用 <code>SymPy</code> 求出三点插值多项式的一般公式，比如三点为 <span id="math-63" class="math inline">(x_0, y_0)</span>、<span id="math-64" class="math inline">(x_1,y_1)</span> 和 <span id="math-65" class="math inline">(x_2, y_2)</span>。定理说存在一个多项式 <span id="math-66" class="math inline">p = a\cdot x^2 + b\cdot x + c</span>，其中 <span id="math-67" class="math inline">a</span>、<span id="math-68" class="math inline">b</span> 或 <span id="math-69" class="math inline">c</span> <em>可能</em>为 <span id="math-70" class="math inline">0</span>，且满足 <span id="math-71" class="math inline">p(x_i) = y_i</span>。</p>
+<p>插值条件给出三个方程：</p>
+<p><span id="math-72" class="math display">
+\begin{align*}
+a\cdot x_0^2 + b\cdot x_0 + c &amp;= y_0\\
+a\cdot x_1^2 + b\cdot x_1 + c &amp;= y_1\\
+a\cdot x_2^2 + b\cdot x_2 + c &amp;= y_2\\
+\end{align*}
+</span></p>
+<p>用 <code>SymPy</code> 来解这个方程组是可行的。下面用生成器生成这三个方程：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="290"><code>SymPy.@syms a b c xs[0:2] ys[0:2]
+eqs = [a*xi^2 + b*xi + c ~ yi for (xi,yi) in zip(xs, ys)]
+abc = SymPy.solve(eqs, (a,b,c))</code></pre></div>
+<p>可以看到，用符号方式处理时项确实会变得相当臃肿。我们可以和数值拟合比较。例如 <code>b</code> 的数值结果曾是 <code>6.5</code>，而符号结果与之完全相同，可按下面方式求得：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="299"><code>abc[b]((xs .=&gt; [1,2,3])..., (ys .=&gt; [3,1,2])...)</code></pre></div>
+<p>（不必在意把 <code>xs</code> 和 <code>ys</code> 的每个值代入 <code>x</code>、<code>y</code> 中的符号值这种繁琐写法，它只是 <code>xs₀=&gt;1, xs₁=&gt;2, xs₂=&gt;3, ...</code> 的快捷替代。）</p>
+<h5 id="example-1">示例：反二次插值<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>一个相关的问题——在寻找求解函数零点的迭代方法时会出现——是<em>反</em>二次插值。也就是寻找 <span id="math-73" class="math inline">q</span> 使其经过点 <span id="math-74" class="math inline">(x_0,y_0), (x_1, y_1), \dots, (x_n, y_n)</span> 并满足 <span id="math-75" class="math inline">q(y_i) = x_i</span>。（也就是说 <span id="math-76" class="math inline">x</span> 和 <span id="math-77" class="math inline">y</span> 的角色颠倒过来了，正如反函数那样。）对我们设想的任务，关心的是反二次函数与 <span id="math-78" class="math inline">x</span> 轴的交点，它对应多项式的常数项（就像典型多项式的 <span id="math-79" class="math inline">y</span> 轴截距那样）。</p>
+<p>要对点 <span id="math-80" class="math inline">(1,3)</span>、<span id="math-81" class="math inline">(2,1)</span>、<span id="math-82" class="math inline">(3,2)</span> 求出它，我们把上面的顺序颠倒过来，并用一个 <code>y</code> 变量加以区分：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="313"><code>ip = fit(Polynomial, [3,1,2], [1,2,3]; var= :y)</code></pre></div>
+<p>我们看到 <span id="math-83" class="math inline">-2</span>（或 <code>ip(0)</code>）就是 <span id="math-84" class="math inline">x</span> 截距。</p>
+<p><a href="#fig-inverse-quadratic-interpolation">图 3</a> 展示了反二次插值多项式的 <span id="math-85" class="math inline">x</span> 截距，其中 <code>xs</code> 和 <code>ys</code> 取特定值，结果如下：</p>
+<div id="fig-inverse-quadratic-interpolation"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-29"><details><summary>Julia 源码</summary><pre class="julia" data-line="324"><code>#| hold: true
+#| echo: false
+let
+    SymPy.@syms a b c xs[0:2] ys[0:2]
+    eqs = tuple((a*yi^2 + b*yi + c ~ xi for (xi, yi) in zip(xs,ys))...)
+    abc = SymPy.solve(eqs, (a,b,c))
+
+    𝒙s, 𝒚s = [1,2,3], [3,1,2]
+    q = fit(Polynomial, 𝒚s,  𝒙s; var=:y)  # reverse
+    # plot
+    us = range(-1/8, 3.5, length=100)
+    vs = q.(us)
+    plot(vs, us; xticks=-4:3, legend=false)
+    scatter!(𝒙s, 𝒚s; marker=(3, :blue) )
+    plot!(zero)
+    scatter!([(q(0), 0)], marker=(6,:star,:red))
+end</code></pre></details></div>
+<p>经过三点的反二次插值多项式的图像，其中 <span id="math-86" class="math inline">x</span> 截距用星号标出</p>
+<a class="permalink" href="#fig-inverse-quadratic-interpolation" aria-label="链接到 fig-inverse-quadratic-interpolation">§</a></div>
+<h2 id="section-7">问题<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>多项式 <span id="math-87" class="math inline">p = x^4</span> 和 <span id="math-88" class="math inline">q = x^2 - 2</span> 相交吗？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="358"><code>#| hold: true
+#| echo: false
+x = variable()
+p,q = x^4, x^2 - 2
+st = ANewDsc(coeffs(p-q))
+yesnoq(length(st) &gt; 0)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>多项式 <span id="math-89" class="math inline">p = x^4-4</span> 和 <span id="math-90" class="math inline">q = x^2 - 2</span> 相交吗？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="373"><code>#| hold: true
+#| echo: false
+x = variable()
+p,q = x^4-4, x^2 - 2
+st = ANewDsc(coeffs(p-q))
+yesnoq(length(st) &gt; 0)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p><span id="math-91" class="math inline">p = 1 + x + x^2 + x^3 + x^4 + x^5</span> 有多少个实根？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="388"><code>#| hold: true
+#| echo: false
+x = variable()
+p = 1 + x + x^2 + x^3 + x^4 + x^5
+st = (ANewDsc∘coeffs)(p)
+numericq(length(st))</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>在数学上我们说 <span id="math-92" class="math inline">0</span> 多项式没有次数。<code>Polynomials</code> 使用什么约定？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="403"><code>#| hold: true
+#| echo: false
+choices = ["`nothing`", "`-1`", "`0`", "`Inf`", "`-Inf`"]
+answer = 2
+explanation = "查看 `degree(zero(Polynomial))`"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>考虑多项式 <span id="math-93" class="math inline">p(x) = a_1 x - a_3 x^3 + a_5 x^5</span>，其中</p>
+<p><span id="math-94" class="math display">
+\begin{align*}
+a_1 &amp;= 4(\frac{3}{\pi} - \frac{9}{16}) \\
+a_3 &amp;= 2a_1 -\frac{5}{2}\\
+a_5 &amp;= a_1 - \frac{3}{2}.
+\end{align*}
+</span></p>
+<ul>
+<li>构造多项式 <code>p</code>：先计算各个 <span id="math-95" class="math inline">a</span> 再组成 <code>p=Polynomial([0,a1,0,-a3,0,a5])</code></li>
+<li>通过这些命令得到多项式 <code>q</code>：<code>x=variable(); q=p(2x/pi)</code></li>
+</ul>
+<p>多项式 <code>q</code> 是一个 <span id="math-96" class="math inline">5</span> 次多项式，是对<a href="http://www.coranac.com/2009/07/sines/">正弦</a>函数的良好近似。</p>
+<p>分别画出 <code>q</code> 和 <code>sin</code> 的图像。在哪个区间上近似（在视觉上）是好的？</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="437"><code>#| hold: true
+#| echo: false
+choices = ["``[0,1]``",
+"``[0,\\pi]``",
+"``[0,2\\pi]``"]
+buttonq(choices, 1)</code></pre></details></div>
+<p>（这篇<a href="https://www.nullhardware.com/blog/fixed-point-sine-and-cosine-for-embedded-systems/">博客文章</a>展示了这种近似在某些特定情形下的价值。）</p>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>多项式</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="455"><code>fromroots([1,2,3,3,5])</code></pre></div>
+<p>出现 <span id="math-97" class="math inline">5</span> 次符号变化，有 <span id="math-98" class="math inline">5</span> 个实根。对 <code>x = variable()</code> 用 <code>div(p, x-3)</code> 求 <span id="math-99" class="math inline">p</span> 除以 <span id="math-100" class="math inline">x-3</span> 的结果。新多项式中有多少次符号变化？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="462"><code>#| hold: true
+#| echo: false
+numericq(4)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>把一组系数对应到一个多项式依赖于一个公认的<strong>基</strong>。次数不超过 <span id="math-101" class="math inline">n</span> 的多项式的基，是一组最小的多项式集合，使得所有次数不超过 <span id="math-102" class="math inline">n</span> 的多项式都能表示成若干项之和的组合，每一项只是系数乘以某个基成员。典型的基是 <span id="math-103" class="math inline">n+1</span> 个多项式 <span id="math-104" class="math inline">1, x, x^2, \dots, x^n</span>。不过，尽管每个基都必须有 <span id="math-105" class="math inline">n+1</span> 个成员，却不必是这几个。</p>
+<p><a href="https://en.wikipedia.org/wiki/Lagrange_polynomial">拉格朗日</a>使用的一种基如下。设有 <span id="math-106" class="math inline">n+1</span> 个互不相同的点 <span id="math-107" class="math inline">x_0, x_1, \dots, x_n</span>。对每个 <span id="math-108" class="math inline">i</span>（从 <span id="math-109" class="math inline">0</span> 到 <span id="math-110" class="math inline">n</span>）定义</p>
+<p><span id="math-111" class="math display">
+\begin{align*}
+l_i(x) &amp;= \prod_{0 \leq j \leq n; j \ne i} \frac{x-x_j}{x_i - x_j}  \\
+&amp;= \frac{(x-x_0)\cdot(x-x_1)\cdot \cdots \cdot (x-x_{i-1}) \cdot (x-x_{i+1}) \cdot \cdots \cdot (x-x_n)}{(x_i-x_0)\cdot(x_i-x_1)\cdot \cdots \cdot (x_i-x_{i-1}) \cdot (x_i-x_{i+1}) \cdot \cdots \cdot (x_i-x_n)}.
+\end{align*}
+</span></p>
+<p>也就是说 <span id="math-112" class="math inline">l_i(x)</span> 是形如 <span id="math-113" class="math inline">(x-x_j)/(x_i-x_j)</span> 的项的乘积，<em>除了</em> <span id="math-114" class="math inline">j=i</span> 的时候。</p>
+<p><span id="math-115" class="math inline">l_0(x_0)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="490"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<p>为什么？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="499"><code>#| hold: true
+#| echo: false
+choices = ["""
+当 ``x=x_0`` 时，形如 ``(x-x_j)/(x_0 - x_j)`` 的项都等于 ``1``，而这些正是定义 ``l_0`` 的乘积中的全部项。
+""",
+	"项 ``(x_0-x_0)`` 将等于 ``0``，因此乘积为零"
+	]
+buttonq(choices, 1)</code></pre></details></div>
+<p><span id="math-116" class="math inline">l_i(x_i)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="513"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<p><span id="math-117" class="math inline">l_0(x_1)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="522"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<p>为什么？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="531"><code>#| hold: true
+#| echo: false
+choices = ["""
+当 ``x=x_1`` 时，``(x-x_1)/(x_0 - x_1)`` 这样的项等于 ``0``，因此乘积为 ``0``。
+""",
+	"项 ``(x-x_1)/(x_0-x_1)`` 在乘积中被省略，因此结果不为零。"
+	]
+buttonq(choices, 1)</code></pre></details></div>
+<p><span id="math-118" class="math inline">l_i(x_j)</span> 的值是多少（<em>若</em> <span id="math-119" class="math inline">i \ne j</span>）？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="545"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<p>设 <span id="math-120" class="math inline">x_0, x_1, \dots, x_n</span> 为 <span id="math-121" class="math inline">x</span> 坐标，取自 <span id="math-122" class="math inline">n+1</span> 个互不相同的点 <span id="math-123" class="math inline">(x_0,y_0)</span>、<span id="math-124" class="math inline">(x_1, y_1), \dots, (x_n,y_n).</span> 现在用上面的基，并以 <span id="math-125" class="math inline">y</span> 值为系数构造多项式。即考虑：</p>
+<p><span id="math-126" class="math display">
+p(x) = \sum_{i=0}^n y_i l_i(x) = y_0l_0(x) + y_1l_1(x) + \dots + y_nl_n(x)
+</span></p>
+<p><span id="math-127" class="math inline">p(x_j)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="561"><code>#| hold: true
+#| echo: false
+choices = ["``0``", "``1``", "``y_j``"]
+buttonq(choices, 3)</code></pre></details></div>
+<p>最后一个结果解释了 <span id="math-128" class="math inline">p</span> 为什么称为<em>插值</em>多项式，而本题给出了一种不同于解线性方程组的识别插值多项式的方法。</p>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>用符号方法，经过三点的反二次多项式也可以用类似多项式插值的套路在符号上找出来。这给出了 <span id="math-129" class="math inline">x</span> 截距的公式：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="576"><code>#| hold: true
+SymPy.@syms a b c xs[0:2] ys[0:2]
+eqs = [a*yi^2 + b*yi + c ~ xi for (xi, yi) in zip(xs,ys)]
+abc = SymPy.solve(eqs, (a,b,c))
+abc[c]</code></pre></div>
+<p>与例子一样，把上面例子中三个点的 <span id="math-130" class="math inline">x</span> 和 <span id="math-131" class="math inline">y</span> 坐标的下列值代入：</p>
+<div class="code-cell" id="cell-45"><details><summary>Julia 源码</summary><pre class="julia" data-line="586"><code>#| echo: false
+abc[c]((xs .=&gt; [1,2,3])..., (ys .=&gt; [3,1,2])...) # answer not shown</code></pre></details></div>
+<p>得到了什么值？</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="593"><code>#| echo: false
+val = -2
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>切比雪夫（<span id="math-132" class="math inline">T</span>）多项式是使用不同于标准基的基的多项式。记基元素为 <span id="math-133" class="math inline">T_0</span>、<span id="math-134" class="math inline">T_1</span>、……，其中 <span id="math-135" class="math inline">T_0(x) = 1</span>、<span id="math-136" class="math inline">T_1(x) = x</span>，而更大下标时 <span id="math-137" class="math inline">T_{i+1}(x) = 2xT_i(x) - T_{i-1}(x)</span>。接下来其他几项是：</p>
+<p><span id="math-138" class="math display">
+\begin{align*}
+T_2(x) &amp;= 2xT_1(x) - T_0(x) = 2x^2 - 1\\
+T_3(x) &amp;= 2xT_2(x) - T_1(x) = 2x(2x^2-1) - x = 4x^3 - 3x\\
+T_4(x) &amp;= 2xT_3(x) - T_2(x) = 2x(4x^3-3x) - (2x^2-1) = 8x^4 - 8x^2 + 1
+\end{align*}
+</span></p>
+<p>有了这些定义，以 <span id="math-139" class="math inline">[0,1,2,3]</span> 为系数、以这个基为基底对应的多项式是什么？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="621"><code>#| hold: true
+#| echo: false
+choices = [
+		raw"""
+		即 ``0\cdot 1 + 1 \cdot x + 2 \cdot x^2 + 3\cdot x^3 = x + 2x^2 + 3x^3``
+		"""
+	    raw"""
+即 ``0\cdot T_0(x) +	1\cdot T_1(x) + 2\cdot T_2(x) + 3\cdot T_3(x) = 0``
+"""
+	    raw"""
+即 ``0\cdot T_0(x) +	1\cdot T_1(x) + 2\cdot T_2(x) + 3\cdot T_3(x) = -2 - 8\cdot x + 4\cdot x^2 + 12\cdot x^3``
+"""]
+buttonq(choices, 3)</code></pre></details></div>
+<section id="注意-1" class="callout-note">
+<h2 id="section-8">注意<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p><code>Polynomials</code> 包有实现，所以你可以通过 <code>convert(Polynomial, ChebyshevT([0,1,2,3]))</code> 检验你的答案。类似地，<code>SpecialPolynomials</code> 包把这些以及许多其他多项式基都表示了出来。</p>
+<p><code>ApproxFun</code> 包就是建立在用这种基表示的多项式之上的，因为切比雪夫多项式具有特殊性质，使它们非常适合用多项式逼近函数。<code>ApproxFun</code> 包使用更容易操作的多项式来非常精确地逼近函数，从而可以借助多项式的性质来研究非线性函数的性质。</p>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>在 <a href="https://juliahub.com">juliahub.com</a> 上搜索发现，匹配“polynomial”的包超过 <span id="math-140" class="math inline">50</span> 个。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>Polynomials.Multroot.multroot</code><a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

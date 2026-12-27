@@ -1,0 +1,681 @@
+<h2 id="section-1">点、向量与容器<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+using Plots
+gr() # static images throughout
+using Measures
+using LaTeXStrings
+using LinearAlgebra
+nothing</code></pre></details></div>
+<p>本节先讨论点与向量这两种数学对象，再介绍如何用 <code>Julia</code> 中不同类型的容器表示它们，最后讨论几种基本容器类型的基础知识。</p>
+<h2 id="section-2">点<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>在二维空间中，通常用直角坐标平面上的一对坐标 <span id="math-1" class="math inline">(x,y)</span> 表示一个点。原点是 <span id="math-2" class="math inline">(0,0)</span>。数学上习惯用圆括号把两个坐标括起来，坐标轴的顺序已有约定（先 <span id="math-3" class="math inline">x</span>，后 <span id="math-4" class="math inline">y</span>）。给点命名时通常用大写字母。在三维空间中，只需增加一个坐标，用 <span id="math-5" class="math inline">(x,y,z)</span> 表示一般的点，用 <span id="math-6" class="math inline">(0,0,0)</span> 表示原点。推广到 <span id="math-7" class="math inline">n</span> 维时，可用 <span id="math-8" class="math inline">(x_1, x_2, \dots, x_n)</span> 表示一个点。有些书称之为 <span id="math-9" class="math inline">n</span> 元组。</p>
+<p>坐标表示沿坐标轴的位置。例如，点 <span id="math-10" class="math inline">(4,5)</span> 位于从原点沿正向移动 <span id="math-11" class="math inline">4</span> 个单位（沿 <span id="math-12" class="math inline">x</span> 轴）、再向上移动 <span id="math-13" class="math inline">5</span> 个单位（沿 <span id="math-14" class="math inline">y</span> 轴）的位置。</p>
+<p>在 <span id="math-15" class="math inline">1</span> 维情形下，点就是数轴上的一个数。通常直接写成一个数，不习惯按上述方式写成 <span id="math-16" class="math inline">1</span> 元组。</p>
+<p>关于点的一个典型问题是求两个不同点之间的距离。对 <span id="math-17" class="math inline">2</span> 维空间中的点 <span id="math-18" class="math inline">P = (x_1, y_1)</span> 和 <span id="math-19" class="math inline">Q = (x_2, y_2)</span>，可用距离公式：</p>
+<p><span id="math-20" class="math display">
+d = \overline{PQ} = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}.
+</span></p>
+<p>这个公式与直角三角形的勾股定理一致。</p>
+<p>对 <span id="math-21" class="math inline">n</span> 维空间中的点，略改记号即可沿用这一公式。设 <span id="math-22" class="math inline">P = (x_1, x_2, \dots, x_n)</span>，<span id="math-23" class="math inline">Q = (y_1, y_2, \cdots, y_n)</span>，则</p>
+<p><span id="math-24" class="math display">
+d = \overline{PQ} = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2 + \cdots + (x_n - y_n)^2}.
+</span></p>
+<p>（注意点的表示方法有所不同：二维时用 <span id="math-25" class="math inline">(x,y)</span> 的不同变体，<span id="math-26" class="math inline">n</span> 维时用同一字母加不同下标表示一个点的各个分量。）</p>
+<p>众所周知，直角坐标平面上两个不同的点确定一条直线。这一事实可推广到 <span id="math-27" class="math inline">n</span> 维空间。两点也确定一条线段，即直线上以这两点为端点的部分。</p>
+<h2 id="section-3">向量<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>现在讨论一个与点有关但又不同的数学对象：向量。</p>
+<p>如前所述，线段是直线上两点之间的部分。指定起点和终点，就赋予了线段方向。有向线段既有方向又有大小。向量是对有向线段的抽象，其固有属性只有两个：<strong>方向</strong>和<strong>大小</strong>。</p>
+<p>有向线段可以用向量表示，而同一个向量表示由平移得到的所有这类线段。也就是说，画向量时选取的位置只是为了方便，并不是向量的属性。</p>
+<p>二维向量与直角坐标平面上的点一样有两个分量。为区别于点，向量采用不同的数学记号：用尖括号括起各分量，并习惯在表示向量的字母上方加箭头：<span id="math-28" class="math inline">\vec{v} = \langle x,~ y \rangle</span><a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>。</p>
+<p>设由两点 <span id="math-29" class="math inline">P = (x_1, y_1)</span> 和 <span id="math-30" class="math inline">Q = (x_2, y_2)</span> 确定一个向量，以 <span id="math-31" class="math inline">P</span> 为一个端点，则从 <span id="math-32" class="math inline">P</span> 指向 <span id="math-33" class="math inline">Q</span> 的向量为 <span id="math-34" class="math inline">\vec{v} = \langle x_2 - x_1, ~ y_2 - y_1 \rangle</span>。</p>
+<p>当 <span id="math-35" class="math inline">P = (0,0)</span> 时，点 <span id="math-36" class="math inline">Q = (x_2, y_2)</span> 与向量 <span id="math-37" class="math inline">\vec{v} = \langle x_2, ~ y_2 \rangle</span> 的分量相同。这样，虽然点和向量表示不同的对象，两者之间却有自然的对应关系。</p>
+<h3 id="section-4">基本性质<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>向量的大小是从箭尾到箭头的线段长度，可由距离公式求得。</p>
+<div id="definition-1" class="definition"><strong class="caption">向量的范数</strong>
+<p><span id="math-38" class="math display">
+\lVert \vec{v} \rVert = \lVert \langle x, ~ y\rangle \rVert = \sqrt{x^2 + y^2}
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>记号 <span id="math-39" class="math inline">\lVert \vec{v} \rVert</span> 表示向量的<em>范数</em>（norm）。大小为 <span id="math-40" class="math inline">1</span> 的向量称为<em>单位向量</em>。</p>
+<p>向量有两种基本运算。</p>
+<div id="definition-2" class="definition"><strong class="caption">标量乘法</strong>
+<p>向量可以乘以标量：<span id="math-41" class="math inline">c\vec{v} = \langle cx,~ cy \rangle</span>。标量就是一个数。数乘将向量的每个分量都乘以该数，得到缩放后的向量。若 <span id="math-42" class="math inline">c &gt; 0</span>，方向不变；若 <span id="math-43" class="math inline">c &lt; 0</span>，方向相反。</p>
+<a class="permalink" href="#definition-2" aria-label="链接到 definition-2">§</a></div>
+<div id="definition-3" class="definition"><strong class="caption">向量加法</strong>
+<p>向量可以逐分量相加：<span id="math-44" class="math inline">\vec{v} + \vec{w} = \langle v_x + w_x,~ v_y + w_y \rangle</span>。也就是说，将相应分量分别相加，得到新向量。零向量 <span id="math-45" class="math inline">\vec{0}</span> 即 <span id="math-46" class="math inline">\langle 0,~ 0 \rangle</span>，满足 <span id="math-47" class="math inline">\vec{0} + \vec{v} = \vec{v}</span>，其中 <span id="math-48" class="math inline">\vec{v}</span> 为任意向量。</p>
+<a class="permalink" href="#definition-3" aria-label="链接到 definition-3">§</a></div>
+<p>向量减法 <span id="math-49" class="math inline">\vec{v} - \vec{w}</span> 可定义为 <span id="math-50" class="math inline">\vec{v} + (-\vec{w})</span>，也可逐分量计算。作图时，画一个与 <span id="math-51" class="math inline">\vec{w}</span> 等长而反向的向量，并将它的起点放在 <span id="math-52" class="math inline">\vec{v}</span> 的终点上，就能直观地表示减法。</p>
+<p>向量除以标量只是把数乘写成 <span id="math-53" class="math inline">\vec{v}/c</span> 的形式（标量在后）。标量除以向量则没有定义。对乘法满足交换律的数值类型，数乘中的标量可写在前面或后面。</p>
+<p>一般地，形如 <span id="math-54" class="math inline">a\vec{v} + b\vec{w}</span> 的表达式（其中 <span id="math-55" class="math inline">a</span> 和 <span id="math-56" class="math inline">b</span> 为标量）称为向量 <span id="math-57" class="math inline">\vec{v}</span> 与 <span id="math-58" class="math inline">\vec{w}</span> 的<em>线性组合</em>。</p>
+<p>对任意非零向量 <span id="math-59" class="math inline">\vec{v}</span>，范数就是向量的长度，缩放后的向量 <span id="math-60" class="math inline">\hat{v} =  \vec{v} / \lVert\vec{v}\rVert</span> 是与 <span id="math-61" class="math inline">\vec{v}</span> 同向的单位向量。写成 <span id="math-62" class="math inline">\vec{v} = \lVert \vec{v} \rVert \hat{v}</span>，就把 <span id="math-63" class="math inline">\vec{v}</span> 分解为长度与方向两部分。</p>
+<h4 id="section-5">图示<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h4>
+<p>在直角坐标平面上，可以固定一点，以该点为端点画出相应的箭头来表示向量。由于向量可放在平面上任意位置，应选择有助于突出某一特征的固定点。</p>
+<p>数乘与向量加法见 <a href="#fig-scalar-multiplication-vector-addition">图 1</a>。</p>
+<div id="fig-scalar-multiplication-vector-addition"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="105"><code>#| echo: false
+let
+    plt = plot(;
+               xaxis=([], false),
+               yaxis=([], false),
+               framestyle=:origin,
+               legend=false)
+    P = (0,0)
+    v = (1, 2)
+    d = norm(v)
+    v̂ = v ./ d
+    scatter!(plt, [P]; marker=(4,:black))
+    plot!(plt, [P, v]; line=(3, :black), arrow=true)
+    plot!(plt, [P, (2).*v]; line=(1, :blue), arrow=true)
+    plot!(plt, [P, (-1).*v]; line=(1, :red), arrow=true)
+    annotate!(plt,
+              [(P..., text(L"P", :top)),
+               (((1/2).*v)..., text(L"\vec{v}", :top)),
+               (((-1/2).*v)..., text(L"-\vec{v}", :top)),
+               (((1 + 1/2).* v)..., text(L"2\vec{v}", :top))])
+
+    P = (0,0)
+    v = (1, 2)
+    w = (2, 1)
+    vw = v .+ w
+    plt2 = plot(;
+                xaxis=([], false),
+                yaxis=([], false),
+                framestyle=:origin,
+                legend=false)
+    scatter!(plt2, [P]; marker=(4, :black))
+    plot!(plt2, [P, v]; arrow=true, line=(2, :red))
+    plot!(plt2, [v, vw]; arrow=true, line=(2, :blue))
+    plot!(plt2, [P, vw]; arrow=true, line=(2, :black))
+    annotate!(plt2,
+              [(P..., text(L"P", :top)),
+               (((1/2).*v)..., text(L"\vec{v}", :top)),
+               ((v .+ (1/2).*w)..., text(L"\vec{w}", :top)),
+               ((1/2) .* vw..., text(L"\vec{v} + \vec{w}", :top, :left))
+               ])
+
+    plot(plt, plt2)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/4765c947de06a7824111a647ba7b48ce018f1d5d404ffefaa9ab81f4d5531c7f.png"></div>
+<p>左图中，向量 <span id="math-64" class="math inline">\vec{v}</span>、<span id="math-65" class="math inline">-\vec{v}</span> 和 <span id="math-66" class="math inline">2\vec{v}</span> 均以 <span id="math-67" class="math inline">P</span> 为起点。<span id="math-68" class="math inline">-\vec{v}</span> 与 <span id="math-69" class="math inline">\vec{v}</span> 等长反向；<span id="math-70" class="math inline">2\vec{v}</span> 与 <span id="math-71" class="math inline">\vec{v}</span> 同向，长度为其两倍。右图表示 <span id="math-72" class="math inline">\vec{v} + \vec{w}</span>：将 <span id="math-73" class="math inline">\vec{w}</span> 的起点放在 <span id="math-74" class="math inline">\vec{v}</span> 的终点上，从 <span id="math-75" class="math inline">P</span> 指向 <span id="math-76" class="math inline">\vec{w}</span> 终点的新向量就是所求的和。</p>
+<a class="permalink" href="#fig-scalar-multiplication-vector-addition" aria-label="链接到 fig-scalar-multiplication-vector-addition">§</a></div>
+<h3 id="example-1">例：运动<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h3>
+<p>初学物理时最先接触的模型之一是匀加速运动方程：<span id="math-77" class="math inline">x(t) = x_0 + v_0 t + 1/2 \cdot a \cdot t^2</span>。这是将牛顿第二<a href="http://tinyurl.com/8ylk29t">定律</a> 应用于加速度恒定的情形所得的结果。相应的速度公式为 <span id="math-78" class="math inline">v(t) = v_0 + a\cdot t</span>。下图将这些公式分别应用于抛射体的竖直位置和水平位置绘制而成。</p>
+<div id="fig-projectile-motion"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="160"><code>#| hold: true
+#| echo: false
+
+gr()
+px = 0.26mm
+x0 = [0, 64]
+v0 = [20, 0]
+g  = [0, -32]
+
+unit(v::Vector) = v / norm(v)
+x_ticks = collect(0:10:80)
+y_ticks = collect(0:10:80)
+
+
+function make_plot(t)
+
+    xn = (t) -&gt; x0 + v0*t + 1/2*g*t^2
+    vn = (t) -&gt; v0 + g*t
+    an = (t) -&gt; g
+
+
+    t = 1/10 + t*2/10
+
+    ts = range(0, stop=t, length=100)
+    xys = map(xn, ts)
+
+    xs, ys = [p[1] for p in xys], [p[2] for p in xys]
+
+
+    plt = plot(;legend=false, size=fig_size, xlims=(0,45), ylims=(0,75))
+    plot!(plt, xs, ys; line=(1, :black))
+
+    ts = range(t, 2, length=100)
+    xys = map(xn, ts)
+    xs, ys = [p[1] for p in xys], [p[2] for p in xys]
+    plot!(plt, xs, ys; line=(:dot, 1, :gray))
+
+    plot!(plt, zero, extrema(xs)...)
+    #arrow!(xn(t), 10*unit(xn(t)), color="black")
+    scatter!([Tuple(xn(t))]; marker=(5, :black))
+    arrow!(0*xn(t), xn(t); color="black")
+    arrow!(xn(t), 10*unit(vn(t)), color="red")
+    arrow!(xn(t), 10*unit(an(t)), color="green")
+
+    plt
+
+
+end
+
+imgfile = tempname() * ".gif"
+
+n = 8
+anim = @animate for i=1:1/2:n
+    make_plot(i)
+end
+
+gif(anim, imgfile, fps = 2)
+
+plotly()
+ImageFile(imgfile)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 2" src="/matsh/cwj/d8189ba0b6fe6b9ad3f7d59d0ccecd10fe29941c0267346d6bf76ef719e342fa.gif"></div>
+<p>抛体运动中的位置、速度和加速度向量（已缩放）。 作图时将运动向量的起点放在抛射体上。 位置向量（黑色）从原点指向抛射体， 速度向量（红色）沿轨迹的切线方向， 加速度向量（绿色）恒定且竖直向下。</p>
+<a class="permalink" href="#fig-projectile-motion" aria-label="链接到 fig-projectile-motion">§</a></div>
+<p>对于 <a href="#fig-projectile-motion">图 2</a> 中的运动，物体的 <span id="math-79" class="math inline">x</span> 和 <span id="math-80" class="math inline">y</span> 坐标按同一规律变化，但由于两个方向的加速度不同，所得公式也不同，分别为 <span id="math-81" class="math inline">x(t) = x_0 + v_{0x} t</span> 和 <span id="math-82" class="math inline">y(t) = y_0 + v_{0y}t - 1/2 \cdot gt^2</span>。加速度为 <span id="math-83" class="math inline">0</span>（沿 <span id="math-84" class="math inline">x</span> 方向）和 <span id="math-85" class="math inline">-g</span>（沿 <span id="math-86" class="math inline">y</span> 方向），完全由重力产生。</p>
+<p>常常需要<em>同时</em>处理这两个公式。下面用向量定义随 <span id="math-87" class="math inline">t</span> 变化的位置、速度和加速度：</p>
+<p><span id="math-88" class="math display">
+\begin{align*}
+\vec{x} &amp;= \langle x_0 + v_{0x}t,~ -(1/2) g t^2 + v_{0y}t  + y_0 \rangle,\\
+\vec{v} &amp;= \langle v_{0x},~ -gt + v_{0y} \rangle, \text{ and }\\
+\vec{a} &amp;= \langle 0,~ -g \rangle.
+\end{align*}
+</span></p>
+<p>如果对这些公式不熟悉，不必费时琢磨。这里强调的是用向量记号将两个值合成了一个对象。</p>
+<p><a href="#fig-projectile-motion">图 2</a> 中的位置向量 <span id="math-89" class="math inline">\vec{x}</span> 以原点为起点，速度向量和加速度向量 <span id="math-90" class="math inline">\vec{v}</span>、<span id="math-91" class="math inline">\vec{a}</span> 则以物体所在的位置为起点。加速度恒定，方向向下；速度方向随运动方向而变。</p>
+<p>现在分解 <span id="math-92" class="math inline">\vec{x}</span>。它有两个分量，每个分量的形式都是 <span id="math-93" class="math inline">x_0 + v_0\cdot t -(1/2) a \cdot t^2</span>。若将初始位置、初速度和恒定加速度分别写成向量，就有：</p>
+<p><span id="math-94" class="math display">
+\begin{align*}
+\vec{x}_0 &amp;= \langle x_0 ,~  y_0 \rangle,\\
+\vec{v}_0 &amp;= \langle v_{0x},~ v_{0y} \rangle, \text{ and }\\
+\vec{a} &amp;= \langle 0,~ -g \rangle.
+\end{align*}
+</span></p>
+<p>于是，利用数乘和向量加法，可将向量 <span id="math-95" class="math inline">\vec{x}</span> 写成与各分量的计算公式完全对应的形式：</p>
+<p><span id="math-96" class="math display">
+\vec{x} = \vec{x}_0 + \vec{v}_0 \cdot t + (1/2) \vec{a} \cdot t^2,
+</span></p>
+<p>这说明了向量（及其推广）如此有用的一个原因：它能将多个分量统一到一个方程中。</p>
+<h3 id="section-6">高维向量<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>与点一样，向量并不限于 <span id="math-97" class="math inline">2</span> 维或 <span id="math-98" class="math inline">3</span> 维空间。<span id="math-99" class="math inline">n</span> 维空间中的向量有 <span id="math-100" class="math inline">n</span> 个分量，例如 <span id="math-101" class="math inline">\vec{x} = \langle x_1, x_2, \dots, x_n \rangle</span>。</p>
+<p>对这样的向量，数乘和向量加法仍按分量逐一进行。</p>
+<p>范数的定义也类似，不过为简化记号，先引入两个向量的<em>点积</em>（dot product），设向量均为 <span id="math-102" class="math inline">n</span> 维。</p>
+<p>设 <span id="math-103" class="math inline">\vec{x} = \langle x_1, x_2, \dots, x_n \rangle</span>，<span id="math-104" class="math inline">\vec{y} = \langle y_1, y_2, \dots, y_n \rangle</span>，定义 <span id="math-105" class="math inline">\vec{x}</span> 与 <span id="math-106" class="math inline">\vec{y}</span> 的点积为</p>
+<p><span id="math-107" class="math display">
+\vec{x} \cdot \vec{y} = x_1y_1 + x_2 y_2 + \cdots x_n y_n
+</span></p>
+<p>由乘法交换律显然可得 <span id="math-108" class="math inline">\vec{x} \cdot \vec{y} = \vec{y} \cdot \vec{x}</span>。</p>
+<p>据此，<span id="math-109" class="math inline">n</span> 维向量的大小可定义为：</p>
+<p><span id="math-110" class="math display">
+\lVert \vec{x} \rVert = \sqrt{\vec{x} \cdot \vec{x}}
+</span></p>
+<h2 id="section-7">容器<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p><code>Julia</code> 提供多种数据结构。这里着重讨论几种用于存放不同数据集合的基础容器。</p>
+<h3 id="section-8">向量<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>在 <code>Julia</code> 中，向量是 <code>Julia</code> 提供的一种容器，可存放任意多个同类型对象。可用它表示有 <span id="math-111" class="math inline">n</span> 个分量的向量。用方括号 <code>[]</code> 即可构造向量，如下所示：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="302"><code>v = [1, 2, 3]             # 𝐯 = ⟨1, 2, 3⟩</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 1
+ 2
+ 3</samp></pre></div>
+<p>从输出可以看出，这是含三个整数元素的 <code>Vector</code>。向量的标准显示格式包括长度和类型。此处的方括号用于数组拼接；在这门语言中它还有其他含义，稍后就会看到。</p>
+<p>向量支持数乘与向量加法：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="310"><code>w = [3, 2, 1]
+2*v, v + w</code></pre><pre class="output"><samp>([2, 4, 6], [4, 4, 4])</samp></pre></div>
+<p>点积和范数运算由标准库 <code>LinearAlgebra</code> 提供，使用前必须先加载：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="317"><code>using LinearAlgebra</code></pre></div>
+<p>加载后，即可如下使用这些功能：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="323"><code>dot(v, w), norm(v), sqrt(dot(v,v))</code></pre><pre class="output"><samp>(10, 3.7416573867739413, 3.7416573867739413)</samp></pre></div>
+<p>除物理应用外，向量在 <code>Julia</code> 中还有许多用途。<code>Julia</code> 中的向量就是由同类值组成的一维集合，是数组的特例。这类对象应用广泛。例如：</p>
+<ul>
+<li>用 <code>Julia</code> 绘图时，可用向量存放一系列点的 <span id="math-112" class="math inline">x</span> 和 <span id="math-113" class="math inline">y</span> 坐标，画出这些点并用线段依次连接。一幅图中可以有数百个这样的点。</li>
+<li>向量很适合存放多项式的系数。</li>
+<li>向量很适合存放多项式的根或函数的零点。</li>
+<li>向量可用于记录迭代过程的状态。</li>
+<li>向量很适合表示数据集，例如问卷调查收集的数据。</li>
+</ul>
+<p>如前所述，<code>Julia</code> 中向量的元素类型相近，但不限于数值类型。例如：</p>
+<ul>
+<li><p>字符串向量可用于文本处理。例如，<code>WordTokenizers.jl</code> 包接受文本并将其中的单词转换为词元（token）。</p></li>
+<li><p>布尔值向量可以自然地产生，在 Julia 的 <code>DataFrames.jl</code> 包中应用广泛。</p></li>
+<li><p>有些数据适合用元素本身也是向量的向量表示。例如，GPS 轨迹可用向量记录采样位置，每个位置又是一个存放纬度和经度读数的向量。</p></li>
+</ul>
+<p>观察下面两个向量的输出，尤其注意显示时如何描述分量的底层类型。</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="349"><code>["one", "two", "three"] # T is String</code></pre><pre class="output"><samp>3-element Vector{String}:
+ "one"
+ "two"
+ "three"</samp></pre></div>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="353"><code>[true, false, true]		# T is Bool for Boolean values</code></pre><pre class="output"><samp>3-element Vector{Bool}:
+ 1
+ 0
+ 1</samp></pre></div>
+<p>最后要指出，在 <code>Julia</code> 中把不同类型的值放进同一向量时，只要可能，就会将它们提升为共同类型。这里将三种类型的数合在一起，可见各数均提升为 <code>Float64</code>：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="362"><code>[1, 2.0, 3//1]</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.0
+ 2.0
+ 3.0</samp></pre></div>
+<p>然而，在这个例子中，没有可用来提升各值的公共类型，因此使用兜底类型 <code>Any</code> 来容纳这些分量。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="369"><code>["one", 2, 3.0, 4//1]</code></pre><pre class="output"><samp>4-element Vector{Any}:
+   "one"
+  2
+  3.0
+ 4//1</samp></pre></div>
+<h3 id="section-9">AbstractArray<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h3>
+<p>在 <code>Julia</code> 中，<code>Vector</code> 属于更一般的类型 <code>AbstractVector</code>，后者本身是 <code>AbstractArray</code> 类型的特化。抽象数组（abstract array）是容器，具有多个维度（<code>N</code>），并填充特定类型（<code>T</code>）的值。向量是 <span id="math-114" class="math inline">1</span> 维数组；稍后我们会看到矩阵是 <span id="math-115" class="math inline">2</span> 维数组。相关术语可能容易混淆：一个具有 <span id="math-116" class="math inline">n</span> 个分量的向量位于 <span id="math-117" class="math inline">n</span> 维空间（向量空间）中，但它用 <span id="math-118" class="math inline">1</span> 维、含 <span id="math-119" class="math inline">n</span> 个分量的数组来表示。数组的维度还允许下文所述之外的额外访问方式。</p>
+<h3 id="section-10">元组<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p><em>元组</em>（tuple）是另一种用于容纳 <span id="math-120" class="math inline">n</span> 个元素的容器。元组通过逗号分隔各个值来构成，通常用圆括号括起来。例如</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="384"><code>P = (1, 2, 3)</code></pre><pre class="output"><samp>(1, 2, 3)</samp></pre></div>
+<p>元组可以容纳不同类型的值<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a>:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="390"><code>Q = (true, 1, pi)</code></pre><pre class="output"><samp>(true, 1, π)</samp></pre></div>
+<p>构造一个 <span id="math-121" class="math inline">1</span> 元的元组时，需加上逗号，如下所示：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="396"><code>R = (1, )</code></pre><pre class="output"><samp>(1,)</samp></pre></div>
+<p>一个 <span id="math-122" class="math inline">0</span> 元的元组可以通过空圆括号来构造。</p>
+<p>作为容器，元组本身不支持标量乘法和向量加法，除非付出额外处理。</p>
+<h4 id="section-11">向量与元组的比较<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h4>
+<p>元组作为定长容器是语言的基本组成部分，可以容纳不同类型的值。下面列出元组与向量的一些区别，其中部分概念尚未讲解。</p>
+<ul>
+<li><p><em>同类型性</em>：向量容纳某种类型的同类型元素 <code>T</code>；元组则是异构的，可容纳任意类型的值。</p></li>
+<li><p><em>数学运算</em>：向量定义了标量乘法和向量加法；元组没有为自身定义数学运算。</p></li>
+<li><p><em>可迭代性</em>：向量和元组都有遍历其分量的标准方法。</p></li>
+<li><p><em>可索引性</em>：向量和元组都可以通过索引访问其第 <span id="math-123" class="math inline">i</span> 个分量。</p></li>
+<li><p><em>可变性</em>：向量可以修改其分量，也可以修改底层对象的长度。元组是<em>不可变</em>的。这里不作讨论。</p></li>
+<li><p><em>存储</em>：向量在创建时必须分配内存；小元组可以存储在“栈”上而不分配内存。</p></li>
+</ul>
+<h4 id="section-12">命名元组<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h4>
+<p>元组的一种变体是命名元组，其中可以为每个分量指定一个名称。例如</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="425"><code>nt = (x = 1, y = 2, z = 4)</code></pre><pre class="output"><samp>(x = 1, y = 2, z = 4)</samp></pre></div>
+<p>各个分量可以通过“点”语法按名称访问<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a></p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="431"><code>nt.y</code></pre><pre class="output"><samp>2</samp></pre></div>
+<h3 id="section-13">字典<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>命名元组是一种不可变的关联数组，将名称（符号）映射到值。字典则是一种更通用的容器类型，用于将键（任意类型）与值关联起来。</p>
+<p><code>Julia</code> 中的<em>键值对记号</em>（pair notation）将左侧与右侧关联起来，并通过 <code>=&gt;</code> 解析。例如，</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="441"><code>pr = 3 =&gt; 4</code></pre><pre class="output"><samp>3 =&gt; 4</samp></pre></div>
+<p>字典是容纳键值对的容器：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="448"><code>d = Dict("one" =&gt; 1, "two" =&gt; 2, "three" =&gt; 3)</code></pre><pre class="output"><samp>Dict{String, Int64} with 3 entries:
+  "two"   =&gt; 2
+  "one"   =&gt; 1
+  "three" =&gt; 3</samp></pre></div>
+<p>字典还有其他构造方法，可能更加方便。</p>
+<p>基本的字典不保证保持其分量的顺序，它的设计目标是从给定键高效地查找值。<code>Julia</code> 使用方括号记号进行这种查找。<a id="fnref4" class="footnote-ref" href="#fn4"><sup>4</sup></a>例如，<code>d</code> 的键在这里是字符串，我们检索与其中之一关联的值：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="456"><code>d["two"]</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>如果键未定义，访问时会抛出 <code>KeyError</code>。</p>
+<p>可以通过 <code>keys</code> 或 <code>values</code> 返回所有键的集合或所有值的集合：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="464"><code>keys(d)</code></pre><pre class="output"><samp>KeySet for a Dict{String, Int64} with 3 entries. Keys:
+  "two"
+  "one"
+  "three"</samp></pre></div>
+<p>这些<em>不是</em>向量，不过可以将它们收集成向量：<a id="fnref5" class="footnote-ref" href="#fn5"><sup>5</sup></a></p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="470"><code>collect(keys(d))</code></pre><pre class="output"><samp>3-element Vector{String}:
+ "two"
+ "one"
+ "three"</samp></pre></div>
+<h2 id="section-14">容器的常用操作<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>向量、元组和字典都是将多个元素组合成单一单元的集合。<code>Julia</code> 中的集合有一些共同特性。</p>
+<p>首先，我们定义几种不同的集合：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="481"><code>v = [1, 2, 3, 4, 5]
+t = (1, 2, 3, 4)
+nt = (one=1, two=2, three=3)
+d = Dict("one"=&gt;1, "two"=&gt;2)</code></pre><pre class="output"><samp>Dict{String, Int64} with 2 entries:
+  "two" =&gt; 2
+  "one" =&gt; 1</samp></pre></div>
+<h3 id="section-15">元素个数<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p>元素个数由 <code>length</code> 返回：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="492"><code>length(v), length(t), length(nt), length(d)</code></pre><pre class="output"><samp>(5, 4, 3, 2)</samp></pre></div>
+<p>检查容器中是否没有元素可用 <code>isempty</code>：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="498"><code>isempty(v), isempty(t), isempty(nt), isempty(d)</code></pre><pre class="output"><samp>(false, false, false, false)</samp></pre></div>
+<h3 id="section-16">元素访问<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h3>
+<p>如上所示，字典和元组可以按名称访问其值。除字典外，其余容器的值都有顺序（第一、第二……）。</p>
+<p>可以使用 <code>reverse</code> 将这个顺序反转：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="508"><code>reverse(v), reverse(t), reverse(nt)</code></pre><pre class="output"><samp>([5, 4, 3, 2, 1], (4, 3, 2, 1), (three = 3, two = 2, one = 1))</samp></pre></div>
+<p>有序容器可以通过线性索引访问，对于大多数集合索引从 <code>1</code> 开始。<a id="fnref6" class="footnote-ref" href="#fn6"><sup>6</sup></a></p>
+<p>例如，要查找第三个元素，可以写</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="517"><code>v[3], t[3], nt[3]</code></pre><pre class="output"><samp>(3, 3, 3)</samp></pre></div>
+<p>还可以通过指定多个索引，或使用布尔值掩码来选择元素，从而索引大多数集合。（掩码是相同长度的布尔向量。）</p>
+<p>索引的集合将由 <code>keys</code> 或 <code>eachindex</code> 作为可迭代对象返回。</p>
+<p>特殊关键字 <code>begin</code> 和 <code>end</code> 可用于引用有序集合的第一个和最后一个元素。</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="527"><code>v[end], t[end], nt[end]</code></pre><pre class="output"><samp>(5, 4, 3)</samp></pre></div>
+<p>这些关键字可以与基本算术运算一起使用：<a id="fnref7" class="footnote-ref" href="#fn7"><sup>7</sup></a></p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="533"><code>v[end - 1]</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>要访问有序集合的第一个和最后一个元素，也可以使用 <code>first</code> 和 <code>last</code> 方法：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="539"><code>first(v), last(v)</code></pre><pre class="output"><samp>(1, 5)</samp></pre></div>
+<p>如果容器恰好只有一个元素，可以通过 <code>only</code> 以通用方式获取它：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="545"><code>only(Dict("a" =&gt; 1))</code></pre><pre class="output"><samp>"a" =&gt; 1</samp></pre></div>
+<p>如果容器为空或包含多个元素，调用 <code>only</code> 会报错。</p>
+<h3 id="section-17">迭代<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h3>
+<p>这些集合类型中的每一个都可以通过迭代逐元素访问。在计算机编程中，<code>for</code> 循环是遍历集合中值的标准方式。下面说明其他替代方法。</p>
+<h4 id="section-18">解构<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h4>
+<p>为元组或向量的每个元素命名的常用方法是使用解构。下面的写法将 <code>a</code> 设为第一个值，<code>b</code> 设为第二个值，依此类推：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="560"><code>a,b,c,d = t</code></pre><pre class="output"><samp>(1, 2, 3, 4)</samp></pre></div>
+<p>键值对也可以解构，并且可以使用 <code>first</code> 和 <code>last</code>：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="567"><code>pr = 3 =&gt; 4
+a, b = pr
+a, b, first(pr), last(pr)</code></pre><pre class="output"><samp>(3, 4, 3, 4)</samp></pre></div>
+<p>命名元组提供了一种按名称解构的方法：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="576"><code>(; two, three) = nt
+three</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>这在更一般的情形下对其他数据结构也很有用。</p>
+<p>命名元组也可以直接由变量反向构造出来。注意开头的分号：</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="585"><code>nt1 = (; two, three)</code></pre><pre class="output"><samp>(two = 2, three = 3)</samp></pre></div>
+<h4 id="section-19">推导式<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h4>
+<p>在数学中，常用集合记号来描述集合中的元素。</p>
+<p>例如，前 <span id="math-124" class="math inline">5</span> 个立方数可以描述为：</p>
+<p><span id="math-125" class="math display">
+\{x^3: x \text{ in } 1, 2,\dots, 5\}
+</span></p>
+<p>推导式（comprehension）记号与此类似。上面的内容可以在 <code>Julia</code> 中用以下方式创建：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="603"><code>xs = [1, 2, 3, 4, 5]
+[x^3 for x in xs]</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   1
+   8
+  27
+  64
+ 125</samp></pre></div>
+<p>推导式是遍历集合并对每个元素计算表达式的一种方法。</p>
+<p>在上面的例子中，变量 <code>x</code> 依次取 <code>xs</code> 中的每个值。变量也可以是元组。</p>
+<p><code>enumerate</code> 方法包装一个容器（或可迭代对象），并同时迭代索引和值。例如这对多项式很有用：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="614"><code>x = 3
+as = [1, 2, 3] # evaluate a₀⋅x⁰, a₁⋅x¹, a₂⋅x²
+[a*x^(i-1) for (i, a) in enumerate(as)]</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+  1
+  6
+ 27</samp></pre></div>
+<p>随后可以轻松地将这些值求和来计算多项式：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="622"><code>sum([a*x^(i-1) for (i, a) in enumerate(as)])</code></pre><pre class="output"><samp>34</samp></pre></div>
+<p><code>sum</code> 函数是一种<em>归约</em>（reduction），它接受一个集合（在本例中是一个推导式，但更高效的做法是只使用内部的生成器），并将各值相加。还有一个相关的 <code>prod</code> 函数用于求一组数的乘积。</p>
+<p>在迭代 <code>enumerate</code> 时，每一步都会返回一个元组。使用 <code>(i, a)</code> 来迭代这些元组，会将元组解构为各部分，以便在表达式中使用。</p>
+<p><code>zip</code> 函数对于将迭代器<em>配对</em>也很有用。用从 <code>0</code> 开始的幂次重做上面的例子，并只使用推导式的生成器部分，我们有：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="633"><code>as = [1, 2, 3]
+powers = [0, 1, 2]
+sum(a*x^i for (i, a) in zip(powers, as))</code></pre><pre class="output"><samp>34</samp></pre></div>
+<p>与 <code>enumerate</code> 类似，<code>zip</code> 迭代器的元素也是元组。<code>zip</code> 运算符不限于只连接两个可迭代对象。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-20">注意<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h2>
+<p>本文通常采用的风格是：用复数形式的变量名表示一组值（例如 <span id="math-126" class="math inline">y</span> 值的向量），用单数形式的名称表示单个值，从而出现像“<code>x in xs</code>”这样的表达式。</p>
+</section>
+<section id="数字也是可迭代的" class="callout-note">
+<h2 id="section-21">数字也是可迭代的<a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h2>
+<p><code>Julia</code> 中的一个设计选择是让数字可迭代。例如</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="652"><code>length(3)</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>甚至可以用在推导式中：</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="658"><code>[x^2 for x in 3]</code></pre><pre class="output"><samp>0-dimensional Array{Int64, 0}:
+9</samp></pre></div>
+<p>（该表达式也是一个 <code>Array</code>，但具有 <code>0</code> 个维度，而不像向量具有 <code>1</code> 个维度。）</p>
+</section>
+<h4 id="section-22">函数调用的广播<a class="permalink" href="#section-22" aria-label="链接到 section-22">§</a></h4>
+<p>如果我们有一个向量 <code>xs</code> 和一个要应用于每个值的函数 <code>f</code>，有一种比 <code>for</code> 循环或推导式 <code>[f(x) for x in xs]</code> 更简短的简单方法来实现这个任务。在函数名与括起参数的圆括号之间加一个“点”，就指示 <code>Julia</code> 对该函数调用进行“广播”。其细节提供了大得多的灵活性，但就这里的用途而言，广播会取出 <code>xs</code> 中的每个元素并对其应用 <code>f</code>，返回一个与 <code>xs</code> 大小相同的向量。当涉及多个参数时，广播会尝试将不同大小的对象扩展对齐到相同的形状。广播还能高效地<em>融合</em>组合在一起的函数调用。</p>
+<p>例如，下面使用 <code>sqrt</code> 求向量中每个值的平方根：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="675"><code>xs = [1, 1, 3, 4, 7]
+sqrt.(xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 1.0
+ 1.0
+ 1.7320508075688772
+ 2.0
+ 2.6457513110645907</samp></pre></div>
+<p>这个调用求 <code>xs</code> 中每个数的正弦值：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="683"><code>sin.(xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.8414709848078965
+  0.1411200080598672
+ -0.7568024953079282
+  0.6569865987187891</samp></pre></div>
+<p>对于每个函数调用，名称后面的 <code>.(</code>（而不是 <code>(</code>）就是广播的表面语法。</p>
+<p>下面是一个涉及一组数对数的例子。在天文学中，使用以 <span id="math-127" class="math inline">100^{1/5}</span> 为底的对数来表示恒星<a href="http://tinyurl.com/ycp7k8ay">亮度</a>。我们可以利用广播一次求出几个值的这个对数值：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="692"><code>ys = [1/5000, 1/500, 1/50, 1/5, 5, 50]
+base = (100)^(1/5)
+log.(base, ys)</code></pre><pre class="output"><samp>6-element Vector{Float64}:
+ -9.247425010840049
+ -6.747425010840047
+ -4.247425010840047
+ -1.747425010840047
+  1.747425010840047
+  4.247425010840047</samp></pre></div>
+<p>多参数广播允许混合使用向量和标量值（如上例所示），这在带参数时非常方便。在广播中，有时希望将容器当作类标量的参数处理，一个常见习惯用法是把该容器包装成单元素元组。</p>
+<h5 id="section-23">中缀运算符的广播<a class="permalink" href="#section-23" aria-label="链接到 section-23">§</a></h5>
+<p><code>^</code> 运算符是一个<em>中缀</em>运算符。中缀运算符也可以通过在运算符前加 <code>.</code> 来进行广播，如下所示：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="705"><code>xs .^ 2</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+  1
+  1
+  9
+ 16
+ 49</samp></pre></div>
+<p>元组不像向量那样内置算术运算，但可以利用广播为元组实现标量乘法和向量加法。首先定义两个长度相同的元组，然后用广播逐分量相加：</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="712"><code>a, b = (1,2,3), (1,4,9)
+a .+ b</code></pre><pre class="output"><samp>(2, 6, 12)</samp></pre></div>
+<p>对于标量乘法，我们有：</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="719"><code>2 .* a       # "2" 和 "." 之间需要空格</code></pre><pre class="output"><samp>(2, 4, 6)</samp></pre></div>
+<p>广播可以用于各种形状的对象。考虑一个元素为向量的向量：</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="726"><code>xs = [1, 2, 3]
+vv = [xs, xs.^2, xs.^3]</code></pre><pre class="output"><samp>3-element Vector{Vector{Int64}}:
+ [1, 2, 3]
+ [1, 4, 9]
+ [1, 8, 27]</samp></pre></div>
+<p>可以通过广播 <code>last</code> 来取出每个元素的最后一个元素：</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="733"><code>last.(vv)</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+  3
+  9
+ 27</samp></pre></div>
+<p>要取第一个，可以广播 <code>first</code>。那第二个呢？可以使用底层的 <code>getindex</code> 函数。在这个例子中，标量值 <code>2</code> 被扩展以匹配 <code>vv</code> 的长度：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="739"><code>getindex.(vv, 2)</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 2
+ 4
+ 8</samp></pre></div>
+<p>作为最后一个例子，统计学中先中心化再平方的任务可以用广播完成。我们更进一步，展示如何计算数据集的<a href="http://tinyurl.com/p6wa4r8">样本方差</a>。其公式为</p>
+<p><span id="math-128" class="math display">
+\frac{1}{n-1}\cdot ((x_1-\bar{x})^2 + \cdots + (x_n - \bar{x})^2).
+</span></p>
+<p>利用广播可以这样计算：</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="754"><code>#| hold: true
+xs = [1, 1, 2, 3, 5, 8, 13]
+n = length(xs)
+xbar = sum(xs) / n
+ds = xs .- xbar
+(1/(n-1)) * sum(ds.^2)</code></pre><pre class="output"><samp>19.57142857142857</samp></pre></div>
+<p>这展示了可以对向量进行的许多操作。我们使用广播从数据向量中减去标量均值。如果没有 <code>.</code>，这种混合长度的减法就会报错。然后在平方之后把这些值相加。当然，这也可以只用一条命令完成，例如 <code>(xs .- xbar).^2</code>。由于这里创建了中间数组，还有更高效的计算方法，但这种方式忠实遵循了公式。</p>
+<p>广播是一种应用广泛且强大的表面语法，后文会不时用到。</p>
+<h4 id="section-24">在集合上映射函数<a class="permalink" href="#section-24" aria-label="链接到 section-24">§</a></h4>
+<p><code>map</code> 函数与广播非常相关，因为它将函数应用于可迭代对象的每个元素。当指定多个可迭代对象时，<code>map</code> 对经 <code>zip</code> 组合后的可迭代对象应用该函数。与广播不同，<code>map</code> 不会改变底层可迭代对象的形状。</p>
+<p>许多不同的编程语言都有名称相似的函数，因为 <code>map</code> 是函数式编程中基础的高阶运算之一。（“点”广播主要限于 <code>Julia</code>，并模仿了 <code>MATLAB</code> 中点的类似用法。）对于熟悉其他编程语言的人来说，使用 <code>map</code> 可能感觉更自然。它的语法是 <code>map(f, xs)</code>。额外的可迭代对象在 <code>xs</code> 之后传入。</p>
+<p>例如，这会将 <code>sin</code> 映射到 <code>xs</code> 中的每个值上，计算与 <code>sin.(xs)</code> 相同的结果：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="777"><code>xs = [0, pi/6, pi/4, pi/3, pi/2]
+map(sin, xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 0.0
+ 0.49999999999999994
+ 0.7071067811865475
+ 0.8660254037844386
+ 1.0</samp></pre></div>
+<p><code>map</code> 函数还可以与归约函数 <code>reduce</code> 结合使用。归约接受一个或多个维度的容器，并减少其维度数。一个例子可能是：</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="784"><code>sum(map(sin, xs))</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<p>这在性能上有一个缺点——需要遍历容器两遍，一遍应用 <code>sin</code>，另一遍求和。</p>
+<p>对于这个任务，<code>sum</code> 归约像其他归约一样，允许指定一个函数，在计算总和的同时将其应用于容器中的每个值。这个参数放在最前面。前面写法的一个推荐替代方案是：</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="792"><code>sum(sin, xs)</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<p><code>mapreduce</code> 方法更一般地将映射（map）和归约（reduce）操作合并在一趟遍历中完成，并通过上述形式调用。<code>mapreduce</code> 方法在第二个位置接受第三个参数作为归约方式。这是一个<em>二元</em>运算符。因此，这种组合会把 <code>sin</code> 映射到 <code>xs</code> 上，然后依次将结果相加：</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="798"><code>mapreduce(sin, +, xs)</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<h2 id="section-25">习题<a class="permalink" href="#section-25" aria-label="链接到 section-25">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>哪个命令会创建向量 <span id="math-129" class="math inline">\vec{v} = \langle 4,~ 3 \rangle</span>？</p>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="812"><code>#| hold: true
+#| echo: false
+choices = [
+q"v = [4,3]",
+q"v = {4, 3}",
+q"v = '4, 3'",
+q"v = (4,3)",
+q"v = &lt;4,3&gt;"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>哪个命令会创建分量为“4,3,2,1”的向量？</p>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="831"><code>#| hold: true
+#| echo: false
+choices = [q"v = [4,3,2,1]", q"v = (4,3,2,1)", q"v = {4,3,2,1}", q"v = '4, 3, 2, 1'", q"v = &lt;4,3,2,1&gt;"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>向量 <span id="math-130" class="math inline">\vec{v} = \langle 10,~ 15 \rangle</span> 的模（大小）是多少？</p>
+<div class="code-cell" id="cell-57"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="845"><code>#| hold: true
+#| echo: false
+v = [10, 15]
+val = norm(v)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>下列哪个是方向与 <span id="math-131" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span> 相同的单位向量？</p>
+<div class="code-cell" id="cell-58"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="859"><code>#| hold: true
+#| echo: false
+choices = [q"[3, 4]", q"[0.6, 0.8]", q"[1.0, 1.33333]", q"[1, 1]"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>什么向量与 <span id="math-132" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span> 方向相同但长度是它的 10 倍？</p>
+<div class="code-cell" id="cell-59"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="873"><code>#| hold: true
+#| echo: false
+choices = [q"[3, 4]", q"[30, 40]", q"[9.48683, 12.6491]", q"[10, 10]"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>如果 <span id="math-133" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span> 且 <span id="math-134" class="math inline">\vec{w} = \langle 1,~ 2 \rangle</span>，求 <span id="math-135" class="math inline">2\vec{v} + 5 \vec{w}</span>。</p>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="887"><code>#| hold: true
+#| echo: false
+choices = [q"[4, 6]", q"[6, 8]", q"[11, 18]", q"[5, 10]"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>设 <code>v</code> 定义如下：</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="901"><code>#| hold: true
+#| eval: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]</code></pre></div>
+<p><code>v</code> 的长度是多少？</p>
+<div class="code-cell" id="cell-62"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="910"><code>#| hold: true
+#| echo: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]
+val = length(v)
+numericq(val)</code></pre></details></div>
+<p>求 <code>sum</code> 作用于 <code>v</code> 的结果是什么？</p>
+<div class="code-cell" id="cell-63"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="921"><code>#| hold: true
+#| echo: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]
+val = sum(v)
+numericq(val)</code></pre></details></div>
+<p>求 <code>prod</code> 作用于 <code>v</code> 的结果是什么？</p>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="932"><code>#| hold: true
+#| echo: false
+v = [1,1,2,3,5,8,13,21]
+val = prod(v)
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>来自 <a href="http://www.transum.org/Maths/Exam/Online_Exercise.asp?Topic=Vectors">transum.org</a>。</p>
+<div id="fig-identify-superpositions-of-vectors-transum"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-65"><details><summary>Julia 源码</summary><pre class="julia" data-line="946"><code>#| hold: true
+#| echo: false
+let
+    gr()
+p = plot(xlim=(0,10), ylim=(0,5), legend=false, framestyle=:none)
+for j in (-3):10
+    plot!(p, [j, j + 5], [0, 5*sqrt(3)], color=:blue, alpha=0.5)
+    plot!(p, [j - 5, j], [5*sqrt(3), 0], color=:blue, alpha=0.5)
+end
+for i in 1/2:1/2:3
+    plot!(p, [0,10],sqrt(3)*[i,i], color=:blue, alpha=0.5)
+end
+
+quiver!(p, [(3/2, 3/2*sqrt(3))], quiver=[(1,0)], color=:black,  linewidth=5)        # a
+quiver!(p, [(2, sqrt(3))], quiver=[(1/2,-sqrt(3)/2)], color=:black,  linewidth=5)   # b
+
+quiver!(p, [(3 + 3/2, 3/2*sqrt(3))], quiver=[(3,0)], color=:black,  linewidth=5)        # c
+quiver!(p, [(4 , sqrt(3))], quiver=[(3/2,-sqrt(3)/2)], color=:black,  linewidth=5)        # d
+quiver!(p, [(6+1/2 , sqrt(3)/2)], quiver=[(1/2, sqrt(3)/2)], color=:black,  linewidth=5)        # e
+
+delta = 1/4
+annotate!(p, [(2, 3/2*sqrt(3) -delta, L"\vec{a}"),
+              (2+1/4, sqrt(3), L"\vec{b}"),
+              (3+3/2+3/2, 3/2*sqrt(3)-delta, L"\vec{c}"),
+              (4+3/4, sqrt(3) - sqrt(3)/4-delta, L"\vec{d}"),
+              (6+3/4+delta, sqrt(3)/2 + sqrt(3)/4-delta, L"\vec{e}")
+              ])
+
+
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 3" src="/matsh/cwj/34b4d431e49d96fdf6575fc62bacae8c7e197cc422caa27f8ec6a4dfe8a0a3f9.png"></div>
+<p>非笛卡尔网格上的向量</p>
+<a class="permalink" href="#fig-identify-superpositions-of-vectors-transum" aria-label="链接到 fig-identify-superpositions-of-vectors-transum">§</a></div>
+<p><a href="#fig-identify-superpositions-of-vectors-transum">图 3</a> 展示了 <span id="math-136" class="math inline">5</span> 个向量。</p>
+<p>将向量 <span id="math-137" class="math inline">\vec{c}</span> 用 <span id="math-138" class="math inline">\vec{a}</span> 和 <span id="math-139" class="math inline">\vec{b}</span> 表示：</p>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="989"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>将向量 <span id="math-140" class="math inline">\vec{d}</span> 用 <span id="math-141" class="math inline">\vec{a}</span> 和 <span id="math-142" class="math inline">\vec{b}</span> 表示：</p>
+<div class="code-cell" id="cell-67"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1000"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<p>将向量 <span id="math-143" class="math inline">\vec{e}</span> 用 <span id="math-144" class="math inline">\vec{a}</span> 和 <span id="math-145" class="math inline">\vec{b}</span> 表示：</p>
+<div class="code-cell" id="cell-68"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1011"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 4
+radioq(choices, answ)</code></pre></details></div>
+<div class="code-cell" id="cell-69"><details><summary>Julia 源码</summary><pre class="julia" data-line="1019"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>如果 <code>xs=[1, 2, 3, 4]</code> 且 <code>f(x) = x^2</code>，下列哪个选项不会产生向量 <code>[1, 4, 9, 16]</code>？</p>
+<div class="code-cell" id="cell-70"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1031"><code>#| hold: true
+#| echo: false
+choices = [q"f.(xs)", q"map(f, xs)", q"[f(x) for x in xs]", "这三种写法都可以"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>设 <span id="math-146" class="math inline">f(x) = \sin(x)</span> 且 <span id="math-147" class="math inline">g(x) = \cos(x)</span>。在区间 <span id="math-148" class="math inline">[0, 2\pi]</span> 内，<span id="math-149" class="math inline">g(x)</span> 的零点由下式给出</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="1045"><code>zs = [pi/2, 3pi/2]</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 1.5707963267948966
+ 4.71238898038469</samp></pre></div>
+<p>什么构造能给出 <span id="math-150" class="math inline">f</span> 在 <span id="math-151" class="math inline">g</span> 的各个零点处的函数值？</p>
+<div class="code-cell" id="cell-72"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1052"><code>#| hold: true
+#| echo: false
+choices = [q"sin(zs)", q"sin.(zs)", q"sin(.zs)", q".sin(zs)"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>如果 <code>zs = [1,4,9,16]</code>，下列哪个命令会返回 <code>[1.0, 2.0, 3.0, 4.0]</code>？</p>
+<div class="code-cell" id="cell-73"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1066"><code>#| hold: true
+#| echo: false
+choices = [
+q"sqrt(zs)",
+q"sqrt.(zs)",
+q"zs^(1/2)",
+q"zs^(1./2)"
+]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>推导式仿照集合记号并返回一个向量（如示例所示）。还有一些以集合方式处理集合的方法，可能值得关注。</p>
+<p>考虑这个向量：</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="1086"><code>#| eval: false
+ps = [2, 3, 5, 7, 11, 13, 17]</code></pre></div>
+<p>这个表达式检验什么？</p>
+<div class="code-cell" id="cell-75"><pre class="julia" data-line="1093"><code>#| eval: false
+5 in ps</code></pre></div>
+<div class="code-cell" id="cell-76"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1098"><code>#| echo: false
+choices = ["它检验包含关系——集合中是否包含 `5`",
+           "会报错"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>现在再考虑这个附加向量</p>
+<div class="code-cell" id="cell-77"><pre class="julia" data-line="1108"><code>#| eval: false
+odds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]</code></pre></div>
+<p>这个命令计算什么？</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="1115"><code>#| eval: false
+intersect(odds, ps)</code></pre></div>
+<div class="code-cell" id="cell-79"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1120"><code>#| echo: false
+choices = ["它求两个向量作为集合时的*交集*",
+           "它求两个向量作为集合时的*并集*",
+           "它求两个向量作为集合时的*差集*"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>（此外还有 <code>union</code> 和 <code>setdiff</code> 方法，以及 <code>intersect</code>。）</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>上方的箭头表示向量。也可将向量名排成粗体。两种方法都是为了区别于标量或数。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>NTuple</code> 是一种长度固定且每个元素类型相同的元组。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p>点语法 <code>nt.a</code> 会解析为 <code>getproperty(nt, :a)</code>，其中 <code>:a</code> 是一个符号。<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+<li id="fn4"><p>用于访问的方括号会解析为 <code>getindex</code>，它为许多不同的容器类型所定义。<a class="footnote-back" href="#fnref4">↩︎</a></p></li>
+<li id="fn5"><p><code>collect</code> 方法接受一个迭代器，并将值收集到数组（本例中为向量）中。<a class="footnote-back" href="#fnref5">↩︎</a></p></li>
+<li id="fn6"><p><code>Julia</code> 是一种从 1 开始计数的语言，因此大多数计数从 <code>1</code> 开始，但可以通过为某个类型定义 <code>firstindex</code> 方法来修改该类型的起始索引。<a class="footnote-back" href="#fnref6">↩︎</a></p></li>
+<li id="fn7"><p>解析时，这些关键字会降级为对 <code>firstindex</code> 或 <code>lastindex</code> 的调用，返回值再用于算术运算。<a class="footnote-back" href="#fnref7">↩︎</a></p></li>
+</ol>
+</section>

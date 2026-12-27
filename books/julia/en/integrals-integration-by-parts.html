@@ -1,0 +1,476 @@
+<h2 id="section-1">Integration by parts<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="15"><code>#| echo: false
+#| results: "hidden"
+using QuadGK
+nothing</code></pre></details></div>
+<hr>
+<p>So far we have seen that the <em>derivative</em> rules lead to <em>integration rules</em>. In particular:</p>
+<ul>
+<li><p>The sum rule <span id="math-1" class="math inline">[au(x) + bv(x)]' = au'(x) + bv'(x)</span> gives rise to an integration rule: <span id="math-2" class="math inline">\int (au(x) + bv(x))dx = a\int u(x)dx + b\int v(x))dx</span>. (That is, the linearity of the derivative means the integral has linearity.)</p></li>
+<li><p>The chain rule <span id="math-3" class="math inline">[g(u(x))]' = g'(u(x)) u'(x)</span> gives <span id="math-4" class="math inline">\int_a^b g(u(x))u'(x)dx=\int_{u(a)}^{u(b)}g(x)dx</span>. That is, <span id="math-5" class="math inline">u</span>-substitution reverses the chain rule.</p></li>
+</ul>
+<p>Now we turn our attention to the implications of the <em>product rule</em>: <span id="math-6" class="math inline">[uv]' = u'v + uv'</span>. The resulting technique is called integration by parts.</p>
+<div id="definition-1" class="definition"><strong class="caption">Integration by parts</strong>
+<p>By the fundamental theorem of calculus:</p>
+<p><span id="math-7" class="math display">
+\begin{align*}
+\left[u(x)\cdot v(x)\right]\Big|_a^b &amp;= \int_a^b [u(x) v(x)]' dx\\
+&amp;= \int_a^b u'(x) \cdot v(x) dx + \int_a^b u(x) \cdot v'(x) dx.
+\end{align*}
+</span></p>
+<p>Or,</p>
+<p><span id="math-8" class="math display">
+\int_a^b u(x) v'(x) dx = \left[u(x)v(x)\right]\Big|_a^b - \int_a^b v(x) u'(x)dx.
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p><a href="#fig-visualize-integration-by-parts">Figure 1</a> illustrates integration by parts showing a parametric plot of <span id="math-9" class="math inline">(u(t),v(t))</span> for <span id="math-10" class="math inline">a \leq t \leq b</span>.</p>
+<div id="fig-visualize-integration-by-parts"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="59"><code>#| echo: false
+let
+    ## parts picture
+    gr()
+    u(x) = sin(x*pi/2)
+    v(x) = x
+    xs = range(0, stop=1, length=50)
+    a,b = 1/4, 3/4
+
+    p = plot(u, v, 0, 1; legend=false, axis=([], false), line=(:black,2))
+    plot!([0, u(1)], [0,0]; line=(:gray, 1), arrow=true, side=:head)
+    plot!([0, 0], [0, v(1) ]; line=(:gray, 1), arrow=true, side=:head)
+
+    xs′ = range(a, b, length=50)
+    plot!(Shape(vcat(u.(xs′), reverse(u.(xs′))),
+                vcat(zero.(xs′), v.(reverse(xs′)))),
+          fill=(:red, 0.15),
+          xlims=(-0.07, 1)
+          )
+    plot!(Shape([0,u(a),u(a),0],[0,0,v(a),v(a)]), fill=(:royalblue, 0.5))
+    scatter!(p, [u(a), u(b)], [v(a), v(b)], color=:mediumorchid3, markersize=5)
+    plot!(p, [u(a),u(a),0, 0, u(b),u(b),u(a)],
+          [0, v(a), v(a), v(b), v(b), 0, 0],
+          linetype=:polygon, fill=(:brown3, 0.25))
+
+    annotate!(p, [(0.65, .25, text(L"A")),
+                  (0.4, .55, text(L"B")),
+                  (u(a),v(a), text(L"(u(a),v(a))", :bottom, :right)),
+              (u(b),v(b), text(L"(u(b),v(b))", :bottom, :right)),
+                  (u(a),0, text(L"u(a)", :top)),
+                  (u(b),0, text(L"u(b)", :top)),
+              (0, v(a), text(L"v(a)", :right)),
+              (0, v(b), text(L"v(b)", :right)),
+			      (0,0, text(L"(0,0)", :top))
+                  ])
+
+    plotly()
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 1" src="/matsh/cwj/c5f609a4b18e4d8b771b0caa927f0103eaeea6bb5077f7b125a5ce8cd5862a95.png"></div>
+<p>Integration by parts figure (<a href="http://en.wikipedia.org/wiki/Integration_by_parts#Visualization">original</a>)</p>
+<a class="permalink" href="#fig-visualize-integration-by-parts" aria-label="Link to fig-visualize-integration-by-parts">§</a></div>
+<p>The total shaded area, a rectangle, is <span id="math-11" class="math inline">u(b)v(b)</span>, the area of <span id="math-12" class="math inline">A</span> and <span id="math-13" class="math inline">B</span> combined is just <span id="math-14" class="math inline">u(b)v(b) - u(a)v(a)</span> or <span id="math-15" class="math inline">[u(x)v(x)]\Big|_a^b</span>. We will show that <span id="math-16" class="math inline">A</span> is <span id="math-17" class="math inline">\int_a^b v(x)u'(x)dx</span> and <span id="math-18" class="math inline">B</span> is <span id="math-19" class="math inline">\int_a^b u(x)v'(x)dx</span> giving the formula.</p>
+<p>We can compute <span id="math-20" class="math inline">A</span> by a change of variables with <span id="math-21" class="math inline">x=u^{-1}(t)</span> (so <span id="math-22" class="math inline">u'(x)dx = dt</span>):</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+A &amp;= \int_{u(a)}^{u(b)} v(u^{-1}(t)) dt   &amp; \text{let } x = u^{-1}(t) \text{ or }u(x) = t \\
+  &amp;= \int_{u^{-1}(u(a))}^{u^{-1}(u(b))} v(x) u'(x) dx \\
+  &amp;= \int_a^b v(x) u'(x) dx.
+\end{align*}
+</span></p>
+<p><span id="math-24" class="math inline">B</span> is similar with the roles of <span id="math-25" class="math inline">u</span> and <span id="math-26" class="math inline">v</span> reversed.</p>
+<hr>
+<p>Informally, the integration by parts formula is sometimes seen as <span id="math-27" class="math inline">\int udv = uv - \int v du</span>, as well can be somewhat confusingly written as:</p>
+<p><span id="math-28" class="math display">
+\int f(x) g'(x) dx = f(x)g(x) - \int f'(x) g(x) dx.
+</span></p>
+<p>(The confusion coming from the fact that the indefinite integrals are only defined up to a constant.)</p>
+<p>How does this formula help? It allows us to differentiate parts of an integral in hopes it makes the result easier to integrate.</p>
+<p>An illustration can clarify.</p>
+<p>Consider the integral <span id="math-29" class="math inline">\int_0^\pi x\sin(x) dx</span>. If we let <span id="math-30" class="math inline">u=x</span> and <span id="math-31" class="math inline">dv=\sin(x) dx</span>, then <span id="math-32" class="math inline">du = 1dx</span> and <span id="math-33" class="math inline">v=-\cos(x)</span>. The above then says:</p>
+<p><span id="math-34" class="math display">
+\begin{align*}
+\int_0^\pi x\sin(x) dx &amp;= \int_0^\pi u dv\\
+&amp;= uv\Big|_0^\pi - \int_0^\pi v du\\
+&amp;= x \cdot (-\cos(x)) \Big|_0^\pi - \int_0^\pi (-\cos(x)) dx\\
+&amp;= \pi (-\cos(\pi)) - 0(-\cos(0)) + \int_0^\pi \cos(x) dx\\
+&amp;= \pi + \sin(x)\Big|_0^\pi\\
+&amp;= \pi.
+\end{align*}
+</span></p>
+<p>The technique means one part is differentiated and one part integrated. The art is to break the integrand up into a piece that gets easier through differentiation and a piece that doesn't get much harder through integration.</p>
+<h4 id="section-2">Examples<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h4>
+<p>Consider <span id="math-35" class="math inline">\int_1^2 x \log(x) dx</span>. We might try differentiating the <span id="math-36" class="math inline">\log(x)</span> term, so we set</p>
+<p><span id="math-37" class="math display">
+u=\log(x) \text{ and  } dv=xdx
+</span></p>
+<p>Then we get</p>
+<p><span id="math-38" class="math display">
+du = \frac{1}{x} dx \text{ and } v = \frac{x^2}{2}.
+</span></p>
+<p>Putting together gives:</p>
+<p><span id="math-39" class="math display">
+\begin{align*}
+\int_1^2 x \log(x) dx
+&amp;= (\log(x) \cdot \frac{x^2}{2}) \Big|_1^2 - \int_1^2 \frac{x^2}{2} \frac{1}{x} dx\\
+&amp;= (2\log(2) - 0) - (\frac{x^2}{4})\Big|_1^2\\
+&amp;= 2\log(2) - (1 - \frac{1}{4}) \\
+&amp;= 2\log(2) - \frac{3}{4}.
+\end{align*}
+</span></p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>This related problem, <span id="math-40" class="math inline">\int \log(x) dx</span>, uses the same idea, though perhaps harder to see at first glance, as setting <code>dv=dx</code> is almost too simple to try:</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+u &amp;= \log(x) &amp; dv &amp;= dx\\
+du &amp;= \frac{1}{x}dx &amp; v &amp;= x
+\end{align*}
+</span></p>
+<p><span id="math-42" class="math display">
+\begin{align*}
+\int \log(x) dx
+&amp;= \int u dv\\
+&amp;= uv - \int v du\\
+&amp;= (\log(x) \cdot x) - \int x \cdot \frac{1}{x} dx\\
+&amp;= x \log(x) - \int dx\\
+&amp;= x \log(x) - x
+\end{align*}
+</span></p>
+<p>Were this a definite integral problem, we would have written:</p>
+<p><span id="math-43" class="math display">
+\int_a^b \log(x) dx = (x\log(x))\Big|_a^b - \int_a^b dx = (x\log(x) - x)\Big|_a^b.
+</span></p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Sometimes integration by parts is used two or more times. Here we let <span id="math-44" class="math inline">u=x^2</span> and <span id="math-45" class="math inline">dv = e^x dx</span>:</p>
+<p><span id="math-46" class="math display">
+\int_a^b x^2 e^x dx = (x^2 \cdot e^x)\Big|_a^b - \int_a^b 2x e^x dx.
+</span></p>
+<p>But we can compute <span id="math-47" class="math inline">\int_a^b x e^xdx</span> the same way:</p>
+<p><span id="math-48" class="math display">
+\int_a^b x e^x = (x\cdot e^x)\Big|_a^b - \int_a^b 1 \cdot e^xdx = (xe^x - e^x)\Big|_a^b.
+</span></p>
+<p>Combining gives the answer:</p>
+<p><span id="math-49" class="math display">
+\int_a^b x^2 e^x dx
+= (x^2 \cdot e^x)\Big|_a^b - 2( (xe^x - e^x)\Big|_a^b ) =
+e^x(x^2  - 2x + 2) \Big|_a^b.
+</span></p>
+<p>In fact, it isn't hard to see that an integral of <span id="math-50" class="math inline">x^m e^x</span>, <span id="math-51" class="math inline">m</span> a positive integer, can be handled in this manner. For example, when <span id="math-52" class="math inline">m=10</span>, <code>SymPy</code> gives:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="247"><code>@syms x
+integrate(x^10 * exp(x), x)</code></pre></div>
+<p>The general answer is <span id="math-53" class="math inline">\int x^n e^xdx = p(x) e^x</span>, where <span id="math-54" class="math inline">p(x)</span> is a polynomial of degree <span id="math-55" class="math inline">n</span>.</p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>The same technique is attempted for the integral of <span id="math-56" class="math inline">e^x\sin(x)</span>, but ends differently.</p>
+<p>First we let <span id="math-57" class="math inline">u=\sin(x)</span> and <span id="math-58" class="math inline">dv=e^x dx</span>, then</p>
+<p><span id="math-59" class="math display">
+du = \cos(x)dx \quad \text{and}\quad v = e^x.
+</span></p>
+<p>So:</p>
+<p><span id="math-60" class="math display">
+\int e^x \sin(x)dx = \sin(x) e^x - \int \cos(x) e^x dx.
+</span></p>
+<p>Now we let <span id="math-61" class="math inline">u = \cos(x)</span> and again <span id="math-62" class="math inline">dv=e^x dx</span>, then</p>
+<p><span id="math-63" class="math display">
+du = -\sin(x)dx \quad \text{and}\quad v = e^x.
+</span></p>
+<p>So:</p>
+<p><span id="math-64" class="math display">
+\begin{align*}
+\int e^x \sin(x)dx &amp;= \sin(x) e^x - \int \cos(x) e^x dx \\
+&amp;= \sin(x)e^x - \cos(x)e^x + \int (-\sin(x))e^x dx.
+\end{align*}
+</span></p>
+<p>But simplifying this gives:</p>
+<p><span id="math-65" class="math display">
+\int e^x \sin(x)dx = - \int e^x \sin(x)dx +  e^x(\sin(x) - \cos(x)).
+</span></p>
+<p>Solving for the "unknown" <span id="math-66" class="math inline">\int e^x \sin(x) dx</span> gives:</p>
+<p><span id="math-67" class="math display">
+\int e^x \sin(x) dx = \frac{1}{2} e^x (\sin(x) - \cos(x)).
+</span></p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Positive integer powers of trigonometric functions can be addressed by this technique. Consider <span id="math-68" class="math inline">\int \cos(x)^n dx</span>. We let <span id="math-69" class="math inline">u=\cos(x)^{n-1}</span> and <span id="math-70" class="math inline">dv=\cos(x) dx</span>. Then <span id="math-71" class="math inline">du = (n-1)\cos(x)^{n-2}(-\sin(x))dx</span> and <span id="math-72" class="math inline">v=\sin(x)</span>. So,</p>
+<p><span id="math-73" class="math display">
+\begin{align*}
+\int \cos(x)^n dx &amp;= \cos(x)^{n-1} \cdot (\sin(x)) + \int (\sin(x)) ((n-1)\sin(x) \cos(x)^{n-2}) dx \\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int \sin^2(x) \cos(x)^{n-2} dx\\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int (1 - \cos(x)^2) \cos(x)^{n-2} dx\\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int \cos(x)^{n-2}dx - (n-1)\int \cos(x)^n dx.
+\end{align*}
+</span></p>
+<p>We can then solve for the unknown (<span id="math-74" class="math inline">\int \cos(x)^{n}dx</span>) to get this <em>reduction formula</em>:</p>
+<p><span id="math-75" class="math display">
+\int \cos(x)^n dx = \frac{1}{n}\sin(x) \cos(x)^{n-1} + \frac{n-1}{n}\int \cos(x)^{n-2}dx.
+</span></p>
+<p>This is called a reduction formula as it reduces the problem from an integral with a power of <span id="math-76" class="math inline">n</span> to one with a power of <span id="math-77" class="math inline">n - 2</span>, so could be repeated until the remaining indefinite integral required knowing either <span id="math-78" class="math inline">\int \cos(x) dx</span> (which is <span id="math-79" class="math inline">-\sin(x)</span>) or <span id="math-80" class="math inline">\int \cos(x)^2 dx</span>, which by a double angle formula application, is <span id="math-81" class="math inline">x/2 + \sin(2x)/4</span>.</p>
+<p><code>SymPy</code> is willing and able to do this repeated bookkeeping. For example with <span id="math-82" class="math inline">n=10</span>:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="333"><code>integrate(cos(x)^10, x)</code></pre></div>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>The visual interpretation of integration by parts breaks area into two pieces, the one labeled "B" looks like it would be labeled "A" for an inverse function for <span id="math-83" class="math inline">f</span>. Indeed, integration by parts gives a means to possibly find antiderivatives for inverse functions.</p>
+<p>Let <span id="math-84" class="math inline">uv = x f^{-1}(x)</span>. Then we have <span id="math-85" class="math inline">[uv]' = u'v + uv' = f^{-1}(x) + x [f^{-1}(x)]'</span>. So, up to a constant <span id="math-86" class="math inline">uv = \int [uv]'dx = \int f^{-1}(x)dx + \int  x [f^{-1}(x)]'dx</span>. Re-expressing gives:</p>
+<p><span id="math-87" class="math display">
+\begin{align*}
+\int f^{-1}(x) dx
+&amp;= xf^{-1}(x) - \int x [f^{-1}(x)]' dx\\
+&amp;= xf^{-1}(x) - \int f(u) du.\\
+\end{align*}
+</span></p>
+<p>The last line follows from the <span id="math-88" class="math inline">u</span>-substitution: <span id="math-89" class="math inline">u=f^{-1}(x)</span> for then <span id="math-90" class="math inline">du = [f^{-1}(x)]' dx</span> and <span id="math-91" class="math inline">x=f(u)</span>.</p>
+<p>We use this to find an antiderivative for <span id="math-92" class="math inline">\sin^{-1}(x)</span>:</p>
+<p><span id="math-93" class="math display">
+\begin{align*}
+\int \sin^{-1}(x) dx &amp;= x \sin^{-1}(x) - \int \sin(u) du \\
+&amp;=  x \sin^{-1}(x) + \cos(u) \\
+&amp;= x \sin^{-1}(x) + \cos(\sin^{-1}(x)).
+\end{align*}
+</span></p>
+<p>Using right triangles to simplify, the last value <span id="math-94" class="math inline">\cos(\sin^{-1}(x))</span> can otherwise be written as <span id="math-95" class="math inline">\sqrt{1 - x^2}</span>.</p>
+<h5 id="example-6">Example: maximum error in the trapezoid rule<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p>The <a href="http://en.wikipedia.org/wiki/Trapezoidal_rule">trapezoid</a> rule is an approximation to the definite integral like a Riemann sum, only instead of approximating the area above <span id="math-96" class="math inline">[x_i, x_i + h]</span> by a rectangle with height <span id="math-97" class="math inline">f(c_i)</span> (for some <span id="math-98" class="math inline">c_i</span>), it uses a trapezoid formed by the left and right endpoints. That is, this area is used in the estimation: <span id="math-99" class="math inline">(1/2)\cdot (f(x_i) + f(x_i+h)) \cdot h</span>.</p>
+<p>Even though we suggest just using <code>quadgk</code> for numeric integration, estimating the error in this approximation is of theoretical interest.</p>
+<p>Recall, just using <em>either</em> <span id="math-100" class="math inline">x_i</span> or <span id="math-101" class="math inline">x_{i-1}</span> for <span id="math-102" class="math inline">c_i</span> gives an error that is "like" <span id="math-103" class="math inline">1/n</span>, as <span id="math-104" class="math inline">n</span> gets large, though the exact rate depends on the function and the length of the interval.</p>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Independent proof. See the <a href="https://www.math.ucsd.edu/~ebender/20B/77_Trap.pdf">alternative proof cited by the book</a>. Assume <span id="math-note-1" class="math inline">f\in C^2[a,b]</span> and <span id="math-note-2" class="math inline">|f''|\le K</span>. Let <span id="math-note-3" class="math inline">L</span> interpolate both ends of a panel of width <span id="math-note-4" class="math inline">h</span>. At an interior point <span id="math-note-5" class="math inline">x=u+t</span>, subtract <span id="math-note-6" class="math inline">L</span> and a multiple of <span id="math-note-7" class="math inline">(x-u)(x-u-h)</span> from <span id="math-note-8" class="math inline">f</span> so that the difference vanishes at <span id="math-note-9" class="math inline">u,x,u+h</span>. Two applications of Rolle’s theorem show the multiplier is <span id="math-note-10" class="math inline">f''(\xi)/2</span>. The integral of <span id="math-note-11" class="math inline">L</span> is the trapezoid area. Hence the local absolute error is at most <span id="math-note-12" class="math inline">K\int_0^h t(h-t)\,dt/2=Kh^3/12</span>. Adding <span id="math-note-13" class="math inline">n</span> equal panels gives <span id="math-note-14" class="math inline">K(b-a)^3/(12n^2)</span>.</p>
+</div>
+<p>So the maximum error<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> is like <span id="math-105" class="math inline">1/n^2</span>, in contrast to the <span id="math-106" class="math inline">1/n</span> error of the Riemann sums. One way to see this, for the Riemann sum it takes twice as many terms to half an error estimate, but for the trapezoid rule only <span id="math-107" class="math inline">\sqrt{2}</span> as many, and for Simpson's rule, only <span id="math-108" class="math inline">2^{1/4}</span> as many.</p>
+<h2 id="section-3">Area related to parameterized curves<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The figure introduced to motivate the integration by parts formula also suggests that areas described parametrically (by a pair of functions <span id="math-109" class="math inline">x=u(t), y=v(t)</span> for <span id="math-110" class="math inline">a \le t \le b</span>) can have their area computed.</p>
+<p>When <span id="math-111" class="math inline">u(t)</span> is strictly <em>increasing</em>, and hence having an inverse function, then re-parameterizing by <span id="math-112" class="math inline">\phi(t) = u^{-1}(t)</span> gives a <span id="math-113" class="math inline">x=u(u^{-1}(t))=t, y=v(u^{-1}(t))</span> and integrating this gives the area by <span id="math-114" class="math inline">A=\int_a^b v(t) u'(t) dt</span></p>
+<p>However, the correct answer requires understanding a minus sign. Consider the area enclosed by <span id="math-115" class="math inline">x(t) = \cos(t), y(t) = \sin(t)</span> in <a href="#fig-area-parameterized-curve-example">Figure 2</a>.</p>
+<div id="fig-area-parameterized-curve-example"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-6"><details><summary>Julia source</summary><pre class="julia" data-line="473"><code>#| echo: false
+let
+    r(t) = [cos(t), sin(t)]
+    p=plot_parametric(0..2pi, r, aspect_ratio=:equal, legend=false)
+    for t ∈ (pi/4, 3pi/4, 5pi/4, 7pi/4)
+	    quiver!(unzip([r(t)])..., quiver=Tuple(unzip([0.1*r'(t)])))
+    end
+    ti, tj = pi/3, pi/3+0.1
+    plot!([cos(tj), cos(ti), cos(ti), cos(tj), cos(tj)], [0,0,sin(tj), sin(tj),0])
+    quiver!([0],[0], quiver=Tuple(unzip([r(ti)])))
+    quiver!([0],[0], quiver=Tuple(unzip([r(tj)])))
+    p
+end</code></pre></details></div>
+<p>Area consideration for a parameterized curve</p>
+<a class="permalink" href="#fig-area-parameterized-curve-example" aria-label="Link to fig-area-parameterized-curve-example">§</a></div>
+<p>We added a rectangle for a Riemann sum for <span id="math-116" class="math inline">t_i = \pi/3</span> and <span id="math-117" class="math inline">t_{i+1} = \pi/3 + \pi/8</span>. The height of this rectangle is <span id="math-118" class="math inline">y(t_i)</span>, the base is of length <span id="math-119" class="math inline">x(t_i) - x(t_{i+1})</span> <em>given</em> the orientation of how the circular curve is parameterized (counter clockwise here).</p>
+<p>Taking this Riemann sum approach, we can approximate the area under the curve parameterized by <span id="math-120" class="math inline">(u(t), v(t))</span> over the time range <span id="math-121" class="math inline">[t_i, t_{i+1}]</span> as a rectangle with height <span id="math-122" class="math inline">y(t_i)</span> and base <span id="math-123" class="math inline">x(t_{i}) - x(t_{i+1})</span>. Then we get, as expected:</p>
+<p><span id="math-124" class="math display">
+\begin{align*}
+A &amp;\approx \sum_i y(t_i) \cdot (x(t_{i}) - x(t_{i+1}))\\
+  &amp;= - \sum_i y(t_i) \cdot (x(t_{i+1}) - x(t_{i}))\\
+  &amp;= - \sum_i y(t_i) \cdot \frac{x(t_{i+1}) - x(t_i)}{t_{i+1}-t_i} \cdot (t_{i+1}-t_i)\\
+  &amp;\approx -\int_a^b y(t) x'(t) dt\\
+  &amp;= \int_a^b x(t) y'(t) dt.
+\end{align*}
+</span></p>
+<p>The last line using integration by parts to reverse the role of <span id="math-125" class="math inline">x</span> and <span id="math-126" class="math inline">y</span>. When traversing a curve in a counter clockwise manner <span id="math-127" class="math inline">\int x(t) y'(t) dt</span> has no minus sign and when traversing in a clockwise manner <span id="math-128" class="math inline">\int y(t) x'(t) dt</span> has no minus sign.</p>
+<p>This is a case of <a href="https://en.wikipedia.org/wiki/Green%27s_theorem#Area_calculation">Green's Theorem</a> to be taken up in <a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integral_vector_calculus/stokes_theorem.qmd">Green's Theorem, Stokes' Theorem, and the Divergence Theorem</a>.</p>
+<p>We also revisit this in the section on the area between curves where this formula comes from decomposing the area contained within a simple polygon using trapezoids.</p>
+<h5 id="example-7">Example<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>Apply the formula to a parameterized circle to ensure, the signed area is properly computed. If we use <span id="math-129" class="math inline">x(t) = r\cos(t)</span> and <span id="math-130" class="math inline">y(t) = r\sin(t)</span> then we have the motion is counterclockwise:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="522"><code>#| hold: true
+@syms r t
+x = r * cos(t)
+y = r * sin(t)
+integrate(x * diff(y, t), (t, 0, 2PI))</code></pre></div>
+<p>We see the expected answer for the area of a circle.</p>
+<h5 id="example-8">Example<a class="permalink" href="#example-8" aria-label="Link to example-8">§</a></h5>
+<p>Apply the formula to find the area under one arch of a cycloid, parameterized by <span id="math-131" class="math inline">x(t) = t - \sin(t), y(t) = 1 - \cos(t)</span>.</p>
+<p>Working symbolically, we have one arch given by the following described in a <em>clockwise</em> manner, so we use <span id="math-132" class="math inline">\int y(t) x'(t) dt</span>:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="542"><code>#| hold: true
+@syms t
+x = t - sin(t)
+y = 1 - cos(t)
+integrate(y * diff(x, t), (t, 0, 2PI))</code></pre></div>
+<p>(<a href="https://mathshistory.st-andrews.ac.uk/Curves/Cycloid/">Galileo</a> was thwarted in finding this answer exactly and resorted to constructing one from metal to <em>estimate</em> the value.)</p>
+<h5 id="example-9">Example<a class="permalink" href="#example-9" aria-label="Link to example-9">§</a></h5>
+<p>Consider the example <span id="math-133" class="math inline">x(t) = \cos(t) + t\sin(t), y(t) = \sin(t) - t\cos(t)</span> for <span id="math-134" class="math inline">0 \leq t \leq 2\pi</span> shown in <a href="#fig-area-spiraling-curve-over-0-2pi">Figure 3</a>.</p>
+<div id="fig-area-spiraling-curve-over-0-2pi"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-9"><details><summary>Julia source</summary><pre class="julia" data-line="559"><code>#| echo: false
+let
+    x(t) = cos(t) + t*sin(t)
+    y(t) = sin(t) - t*cos(t)
+    ts = range(0,2pi, length=100)
+    plot(x.(ts), y.(ts))
+end</code></pre></details></div>
+<p>Plot of parameterized spiraling curve over <span id="math-135" class="math inline">[0, 2\pi]</span></p>
+<a class="permalink" href="#fig-area-spiraling-curve-over-0-2pi" aria-label="Link to fig-area-spiraling-curve-over-0-2pi">§</a></div>
+<p>How much area is enclosed by this curve and the <span id="math-136" class="math inline">x</span> axis? The area is described in a counterclockwise manner, so we have:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="575"><code>#| hold: true
+let # a let block avoids the issue that `x` has already been used as a constant
+    x(t) = cos(t) + t*sin(t)
+    y(t) = sin(t) - t*cos(t)
+    xy′(t) = x(t) * y'(t)  # xy\prime[tab]
+    quadgk(xy′, 0, 2pi)
+end</code></pre><pre class="output"><samp>(38.20010958680997, 1.8584320904402318e-7)</samp></pre></div>
+<p>This particular problem could also have been done symbolically, but many curves will need to have a numeric approximation used.</p>
+<h2 id="section-4">Questions<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>In the integral of <span id="math-137" class="math inline">\int \log(x) dx</span> we let <span id="math-138" class="math inline">u=\log(x)</span> and <span id="math-139" class="math inline">dv=dx</span>. What are <span id="math-140" class="math inline">du</span> and <span id="math-141" class="math inline">v</span>?</p>
+<div class="code-cell" id="cell-11"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="597"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=1/x dx \\quad v = x``",
+"``du=x\\log(x) dx\\quad v = 1``",
+"``du=1/x dx\\quad v = x^2/2``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>In the integral <span id="math-142" class="math inline">\int \sec(x)^3 dx</span> we let <span id="math-143" class="math inline">u=\sec(x)</span> and <span id="math-144" class="math inline">dv = \sec(x)^2 dx</span>. What are <span id="math-145" class="math inline">du</span> and <span id="math-146" class="math inline">v</span>?</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="614"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=\\sec(x)\\tan(x)dx \\quad v=\\tan(x)``",
+"``du=\\csc(x) dx \\quad v=\\sec(x)^3 / 3``",
+"``du=\\tan(x)  dx \\quad v=\\sec(x)\\tan(x)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>In the integral <span id="math-147" class="math inline">\int e^{-x} \cos(x)dx</span> we let <span id="math-148" class="math inline">u=e^{-x}</span> and <span id="math-149" class="math inline">dv=\cos(x) dx</span>. What are <span id="math-150" class="math inline">du</span> and <span id="math-151" class="math inline">v</span>?</p>
+<div class="code-cell" id="cell-13"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="632"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=-e^{-x} dx \\quad v=\\sin(x)``",
+"``du=-e^{-x} dx \\quad v=-\\sin(x)``",
+"``du=\\sin(x)dx \\quad v=-e^{-x}``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Find the value of <span id="math-152" class="math inline">\int_1^4 x \log(x) dx</span>. You can integrate by parts.</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="650"><code>#| hold: true
+#| echo: false
+f(x) = x*log(x)
+a,b = 1,4
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Find the value of <span id="math-153" class="math inline">\int_0^{\pi/2} x\cos(2x) dx</span>. You can integrate by parts.</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="665"><code>#| hold: true
+#| echo: false
+f(x) = x*cos(2x)
+a,b = 0, pi/2
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Find the value of <span id="math-154" class="math inline">\int_1^e (\log(x))^2 dx</span>. You can integrate by parts.</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="680"><code>#| hold: true
+#| echo: false
+f(x) = log(x)^2
+a,b = 1,exp(1)
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Integration by parts can be used to provide "reduction" formulas, where an antiderivative is written in terms of another antiderivative with a lower power. Which is the proper reduction formula for <span id="math-155" class="math inline">\int (\log(x))^n dx</span>?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="695"><code>#| hold: true
+#| echo: false
+choices = [
+"``x(\\log(x))^n - n \\int (\\log(x))^{n-1} dx``",
+"``\\int (\\log(x))^{n+1}/(n+1) dx``",
+"``x(\\log(x))^n - \\int (\\log(x))^{n-1} dx``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Let <span id="math-156" class="math inline">k</span> be a positive integer. We can use integration by parts to understand the value of</p>
+<p><span id="math-157" class="math display">
+I_k = \int x^k \exp(-x) dx
+</span></p>
+<p>Let <span id="math-158" class="math inline">u = x^k</span> and <span id="math-159" class="math inline">dv = \exp(-x)</span>. What becomes of <span id="math-160" class="math inline">uv</span>?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="717"><code>#| echo: false
+choices = [L"-kx^{k-1} \exp(-x)",
+           L"-x^{k+1}/(k+1) \exp(-x)",
+           L"-x^k \exp(-x)"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<p>What becomes of <span id="math-161" class="math inline">\int v du</span>?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="728"><code>#| echo: false
+choices = [L"\int k x^{k-1} (-\exp(-x)) dx",
+           L"\int x^{k+1}/(k+1) (-\exp(-x)) dx",
+           L"\int x^k (-\exp(-x)) dx"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Does this show that <span id="math-162" class="math inline">I_k = -x^k \exp(-x) + k I_{k-1}</span>?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="739"><code>#| echo: false
+choices = ["Yes", "No"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>If so them be repeating the above until <span id="math-163" class="math inline">k=0</span>, we can see that <span id="math-164" class="math inline">I_k = p_k \exp(-x)</span> for some polynomial <span id="math-165" class="math inline">p_k</span> of degree <span id="math-166" class="math inline">k</span>.</p>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>The <a href="http://en.wikipedia.org/wiki/Integration_by_parts">Wikipedia</a> page has a rule of thumb with an acronym LIATE to indicate what is a good candidate to be "<span id="math-167" class="math inline">u</span>": <strong>L</strong>og function, <strong>I</strong>nverse functions, <strong>A</strong>lgebraic functions (<span id="math-168" class="math inline">x^n</span>), <strong>T</strong>rigonmetric functions, and <strong>E</strong>xponential functions.</p>
+<p>Consider the integral <span id="math-169" class="math inline">\int x \cos(x) dx</span>. Which letter should be tried first?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="762"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Consider the integral <span id="math-170" class="math inline">\int x^2\log(x) dx</span>. Which letter should be tried first?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="776"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Consider the integral <span id="math-171" class="math inline">\int x^2 \sin^{-1}(x) dx</span>. Which letter should be tried first?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="790"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Consider the integral <span id="math-172" class="math inline">\int e^x \sin(x) dx</span>. Which letter should be tried first?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="804"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 4
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Find an antiderivative for <span id="math-173" class="math inline">\cos^{-1}(x)</span> using the integration by parts formula.</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="818"><code>#| hold: true
+#| echo: false
+choices = [
+"``x\\cos^{-1}(x)-\\sqrt{1 - x^2}``",
+"``x^2/2 \\cos^{-1}(x) - x\\sqrt{1-x^2}/4 - \\cos^{-1}(x)/4``",
+"``-\\sin^{-1}(x)``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>In <a href="https://math.mit.edu/~stevenj/trap-iap-2011.pdf">notes by S.G. Johnson</a> we find a simpler means to estimate the maximum error in the (composite) trapezoid rule.</p>
+<p>Each trapezoid estimate uses a line between two points, <span id="math-174" class="math inline">x_{i-1}</span> and <span id="math-175" class="math inline">x_i</span> so deviates from a Taylor polynomial how?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="836"><code>#| echo: false
+choices = ["In the constant term",
+           "In the linear term",
+           "In the quadratic term"]
+answer = 3
+explanation = "The constant and linear terms can match off, leaving a quadratic."
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>The worst case error in a single approximation is then around <span id="math-176" class="math inline">\Delta_x^2</span> times a constant depending on <span id="math-177" class="math inline">f''</span>.</p>
+<p>The error in the approximation---up to a constant---over the interval is:</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="850"><code>#| echo: false
+choices = [L"Basically $\Delta_x$",
+           L"Basically $\Delta_x^2$",
+           L"Basically $\Delta_x^2 \cdot \Delta_x$"]
+answer = 3
+explanation = "The worst case is the error *times* the length of the base"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>In terms of <span id="math-178" class="math inline">n</span>, the error in each sub-interval is like <span id="math-179" class="math inline">1/n^3</span>. The total error in the approximation is then</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="862"><code>#| echo: false
+choices = [L"Basically $1/n^3$",
+           L"Basically $1/n^2 = 1/n^3 \cdot n$",
+           L"Basically $1/n = 1/n^3 \cdot n^2$"]
+answer = 2
+explanation = "There are ``n`` terms each with error like ``1/n^3``"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>This is a worst case estimate, of course, as it doesn't account for individual errors canceling each other off.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>This is a worst-case estimate. There are functions for which the trapezoid method converges exponentially and are discussed in <a href="https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf">Trefethen and Weiderman</a>.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

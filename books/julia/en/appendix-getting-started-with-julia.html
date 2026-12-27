@@ -1,0 +1,39 @@
+<h2 id="section-1">Getting started with Julia<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<p>Julia is a freely available, open-source programming language aimed at technical computing.</p>
+<p>As it is open source, indeed with a liberal MIT license, it can be installed for free on many types of computers (though not phones or tablets).</p>
+<h2 id="section-2">Running Julia through the web<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>There are a few services for running <code>Julia</code> through the web. Mentioned here is <a href="https://mybinder.org">Binder</a>, which provides a web-based interface to <code>Julia</code> built around <code>Jupyter</code>. <code>Jupyter</code> is a wildly successful platform for interacting with different open-source software programs.</p>
+<p><a href="https://mybinder.org/v2/gh/CalculusWithJulia/CwJScratchPad.git/master">launch binder</a></p>
+<p>Clicking the launch link above will open a web page which provides a blank notebook, save for a package used by these notes. However, <code>Binder</code> is nowhere near as reliable as a local installation; it has timeout issues, memory limitations, and can be slow to load, as would be expected of a free service.</p>
+<h2 id="section-3">Installing Julia locally<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>Installing <code>Julia</code> locally is not more difficult than installing other software.</p>
+<p>Binaries of <code>Julia</code> are provided at <a href="http://julialang.org/downloads/">julialang.org</a>. Julia has an official released version and a developmental version. Unless there is a compelling reason, the latest released version should be downloaded and installed for use.</p>
+<p>For Windows users, there is a <code>juliaup</code> program for managing the installation of Julia.</p>
+<p>The base <code>Julia</code> provides a <em>command-line interface</em>, or REPL (read-evaluate-parse).</p>
+<h2 id="section-4">Basic interactive usage<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Once installed, <code>Julia</code> can be started by clicking on an icon or typing <code>julia</code> at the command line. Either will open a <em>command line interface</em> for a user to interact with a <code>Julia</code> process. The basic workflow is easy: commands are typed then sent to a <code>Julia</code> process when the "return" key is pressed for a complete expression. Then the output is displayed.</p>
+<p>The REPL is shown when <code>Julia</code> is started from the command line and has a banner that looks like this:</p>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="55"><code>#| echo: false
+using REPL
+REPL.banner()</code></pre></details></div>
+<p>In the REPL a command is typed following the <em>prompt</em>. The prompt would look like <code>julia&gt;</code>.</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="65"><code>#| eval: false
+julia&gt; 2 + 2
+4</code></pre></div>
+<p>In the above, the command (<code>2+2</code>) was sent to the the <code>Julia</code> interpreter when the "return" key is pressed. A complete expression or expressions will then be parsed and evaluated (executed). If the expression is not complete, <code>julia</code>'s prompt will still accept input to complete the expression. Type <code>2 +</code> to see. (The expression <code>2 +</code> is not complete, as the infix operator <code>+</code> expects two arguments, one on its left and one on its right.)</p>
+<p>These notes will not include the prompt, so that copying-and-pasting can be more easily used. Input and output cells display similarly, though with differences in coloring. For example:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="76"><code>2 + 2</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>While many prefer a command line for interacting with <code>Julia</code>, when learning a notebook interfaces is suggested. (An IDE like <a href="https://www.julia-vscode.org/">Julia for Visual Studio Code</a> might be preferred for experienced programmers). In <a href="../appendix-julia-interfaces/">Julia interfaces</a>, we describe two different notebook interfaces that are available through add-on packages.</p>
+<h2 id="section-5">Add-on packages<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p><code>Julia</code> is well on its way towards 10,000 external add-on packages that enhance the offerings of base <code>Julia</code>. We refer to one, <code>CalculusWithJulia</code>, that is designed to accompany these notes. <a href="../appendix-calculus-with-julia/">Installation notes</a> are available.</p>
+<p>In <code>Julia</code> graphics are provided only by add-on packages – there is no built-in graphing. This is the case under <code>Pluto</code> or <code>Jupyter</code> or the command line.</p>
+<p>In these notes, we use the <code>Plots</code> package and its default backend. The <code>Plots</code> package provides a common interface to several different backends; this choice is easily changed. The <code>gr</code> backend is used in these notes, though for interactive use the <code>Plotly</code> backend has advantages; for more complicated graphics, <code>pyplot</code> has some advantages; for publication <code>PGFPlotsX</code> has advantages.</p>
+<p>The package, if installed, is loaded as any other package:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="98"><code>using Plots</code></pre></div>
+<p>With that in hand, to make a graph of a function over a range, we follow this pattern:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="105"><code>plot(sin, 0, 2pi)</code></pre></div>

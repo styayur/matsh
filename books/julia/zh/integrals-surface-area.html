@@ -1,0 +1,604 @@
+<h2 id="section-1">表面积<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下附加包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="10"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+using QuadGK</code></pre></div>
+<hr>
+<h2 id="section-2">旋转曲面<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<div id="fig-gehry-hendrix-museum"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/gehry-hendrix.jpg">查看原图 ↗</a></p>
+<p>西雅图吉米·亨德里克斯博物馆的外观具有其建筑师弗兰克·盖里的标志性风格。建筑表面由许多块片拼接而成。要找覆盖表面所需的材料量——即表面积——一个一般方法可能是把<em>每一块</em>块片的面积加起来。然而在本节我们会看到，对于旋转曲面，有一种更简便的方法。（照片来源：<a href="http://firepanjewellery.com/">firepanjewellery</a>。）</p>
+<a class="permalink" href="#fig-gehry-hendrix-museum" aria-label="链接到 fig-gehry-hendrix-museum">§</a></div>
+<p>在本节中，我们学习如何求由旋转生成的立体的表面积。</p>
+<div id="definition-1" class="definition"><strong class="caption">旋转曲线的表面积</strong>
+<p>将 <span id="math-1" class="math inline">f(x)</span> 的图像在 <span id="math-2" class="math inline">a</span> 与 <span id="math-3" class="math inline">b</span> 之间绕 <span id="math-4" class="math inline">x</span> 轴旋转所生成的表面积由积分给出</p>
+<p><span id="math-5" class="math display">
+\int_a^b 2\pi f(x) \cdot \sqrt{1 + f'(x)^2} dx.
+</span></p>
+<p>如果曲线由参数方程 <span id="math-6" class="math inline">(g(t), f(t))</span> 在 <span id="math-7" class="math inline">a</span> 与 <span id="math-8" class="math inline">b</span> 之间给出，那么表面积为</p>
+<p><span id="math-9" class="math display">
+\int_a^b 2\pi f(t) \cdot \sqrt{g'(t)^2 + f'(t)^2} dt.
+</span></p>
+<p>这些公式不包含两端端面的表面积。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<div id="fig-surface-revolution-cone"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="51"><code>#| hold: true
+#| echo: false
+F₀(u,v) = [u, u*cos(v), u*sin(v)] # a cone
+us = range(0, 1, length=25)
+vs = range(0, 2pi, length=25)
+ws = unzip(F₀.(us, vs')) # make square
+surface(ws..., legend=false)
+plot!([-0.5,1.5], [0,0],[0,0])</code></pre></details></div>
+<p>形成圆锥的旋转曲面</p>
+<a class="permalink" href="#fig-surface-revolution-cone" aria-label="链接到 fig-surface-revolution-cone">§</a></div>
+<p>上图展示了一个圆锥（直线 <span id="math-10" class="math inline">y=x</span>），表示为绕 <span id="math-11" class="math inline">x</span> 轴的旋转曲面。</p>
+<p>为理解这个公式为何如此，我们考察参数化情形，第一种情形只是 <span id="math-12" class="math inline">g(t) =t</span> 的特殊实例。</p>
+<p>设 <span id="math-13" class="math inline">[a,b]</span> 的一个分割由 <span id="math-14" class="math inline">a = t_0 &lt; t_1 &lt; t_2 &lt; \cdots &lt; t_n =b</span> 给出。这把曲线分割成一组线段。考虑连接 <span id="math-15" class="math inline">(g(t_{i-1}), f(t_{i-1}))</span> 与 <span id="math-16" class="math inline">(g(t_i), f(t_i))</span> 的线段。把它绕 <span id="math-17" class="math inline">x</span> 轴旋转会生成一个近似圆盘的图形，但实际上是圆台。它的表面积是多少？</p>
+<div id="fig-surface-area"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="74"><code>#| echo: false
+let
+    gr()
+    function projection_plane(v)
+        vx, vy, vz = v
+        a = [-vy, vx, 0] # v ⋅ a = 0
+        b = v × a        # so v ⋅ b = 0
+        return (a/norm(a), b/norm(b))
+    end
+    function project(x, v)
+        â, b̂ = projection_plane(v)
+        (x ⋅ â, x ⋅ b̂)    # (x ⋅ â) â + (x ⋅ b̂) b̂
+    end
+    radius(t) = 1 / (1 + exp(t))
+    t₀, tₙ = 0, 3
+    surf(t, θ) = [t, radius(t)*cos(θ), radius(t)*sin(θ)]
+
+	v = [2, -2, 1]
+    function plot_axes()
+        empty_style = (xaxis = ([], false),
+                       yaxis = ([], false),
+                       legend=false)
+
+        plt = plot(; empty_style...)
+
+        axis_values = [[(0,0,0), (3.5,0,0)],               # x axis
+                       [(0,0,0), (0, 2.0 * radius(0), 0)], # yaxis
+                       [(0,0,0), (0, 0, 1.5 * radius(0))]] # z axis
+
+        for (ps, ax) ∈ zip(axis_values, ("x", "y", "z"))
+            p0, p1 = ps
+            a, b = project(p0, v), project(p1, v)
+        annotate!([(b...,text(ax, :bottom))])
+            plot!([a, b]; arrow=true, head=:tip, line=(:gray, 1)) # gr() allows arrows
+        end
+
+        plt
+    end
+
+	function psurf(v)
+        (t,θ) -&gt; begin
+            v1, v2 = project(surf(t, θ), v)
+            [v1, v2] # or call collect to make a tuple into a vector
+        end
+    end
+
+    function detJ(F, t, θ)
+        ∂θ = ForwardDiff.derivative(θ -&gt; F(t, θ), θ)
+        ∂t = ForwardDiff.derivative(t -&gt; F(t, θ), t)
+        (ax, ay), (bx, by) = ∂θ, ∂t
+        ax * by - ay * bx
+    end
+
+	function cap!(t, v; kwargs...)
+		θs = range(0, 2pi, 100)
+		S = Shape(project.(surf.(t, θs), (v,)))
+		plot!(S; kwargs...)
+	end
+    ## ----
+
+	G = psurf(v)
+	fold(F, t, θmin, θmax) = find_zero(θ -&gt; detJ(F, t, θ), (θmin, θmax))
+
+    plt = plot_axes()
+
+
+    ts = range(t₀, tₙ, 100)
+    back_edge = fold.(G, ts, 0, pi)
+    front_edge = fold.(G, ts, pi, 2pi)
+	db = Dict(t =&gt; v for (t,v) in zip(ts, back_edge))
+	df = Dict(t =&gt; v for (t,v) in zip(ts, front_edge))
+
+    # basic shape
+    plt = plot_axes()
+    plot!(project.(surf.(ts, back_edge), (v,)); line=(:black, 1))
+    plot!(project.(surf.(ts, front_edge), (v,)); line=(:black, 1))
+
+    # add caps
+    cap!(t₀, v; fill=(:gray, 0.33))
+	cap!(tₙ, v; fill=(:gray, 0.33))
+
+
+	# add rotated surface segment
+	i,j = 33,38
+	a = ts[i]
+	θs = range(db[ts[i]], df[ts[i]], 100)
+	θ′s = reverse(range(db[ts[j]], df[ts[j]], 100))
+	function 𝐺(t,θ)
+		v1, v2 = G(t, θ)
+		(v1, v2)
+	end
+	S = Shape(vcat(𝐺.(ts[i], θs), 𝐺.(ts[j], θ′s)))
+	plot!(S)
+
+	θs = range(df[ts[i]], 2pi + db[ts[i]], 100)
+	plot!([𝐺(ts[i], θ) for θ in θs]; line=(:black, 1, :dash))
+
+	θs = range(df[ts[j]], 2pi + db[ts[j]], 100)
+	plot!([𝐺(ts[j], θ) for θ in θs]; line=(:black, 1))
+
+	plot!([project((ts[i], 0,0),v), 𝐺(ts[i],db[ts[i]])]; line=(:black, 1, :dot), arrow=true)
+	plot!([project((ts[j], 0,0),v), 𝐺(ts[j],db[ts[j]])]; line=(:black, 1, :dot), arrow=true)
+
+    # add shading
+	lightpt = [2, -2, 5] # from further above
+	H = psurf(lightpt)
+	light_edge = fold.(H, ts, pi, 2pi);
+
+	for (i, (t, top, bottom)) in enumerate(zip(ts, light_edge, front_edge))
+	    λ = iseven(i) ? 1.0 : 0.8
+	    top = bottom + λ*(top - bottom)
+	    curve = [project(surf(t, θ), v) for θ in range(bottom, top, 20)]
+	    plot!(curve, line=(:black, 1))
+    end
+
+    # annotations
+    _x, _y, _z = surf(ts[i],db[ts[i]])
+	__x, __y = project((_x, _y/2, _z/2), v)
+	_x, _y, _z = surf(ts[j],db[ts[j]])
+	__x′, __y′ = project((_x, _y/2, _z/2), v)
+    # annotations
+	annotate!([
+		(__x, __y, text(L"r_i", :left, :top)),
+		(__x′, __y′, text(L"r_{i+1}",:left, :top)),
+	])
+
+	current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 3" src="/matsh/cwj/7f3d7209c16dcee7d0d826badaa4b0708fbbb1131d4583875b36678e5a1698b4.png"></div>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="206"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>函数 <span id="math-18" class="math inline">(g(t), f(t))</span> 绕 <span id="math-19" class="math inline">x</span> 轴旋转的示意图，其中一部分被涂色标出。</p>
+<a class="permalink" href="#fig-surface-area" aria-label="链接到 fig-surface-area">§</a></div>
+<p>考虑一个正圆锥，用角度 <span id="math-20" class="math inline">\theta</span> 参数化，在给定高度处半径为 <span id="math-21" class="math inline">r</span>、母线长为 <span id="math-22" class="math inline">l</span>（因此高满足 <span id="math-23" class="math inline">r/l=\sin(\theta)</span>）。如果这个圆锥由纸制成，沿侧面剪开并摊平，它会形成一个扇形，如 <a href="#fig-frustum-cone-area">图 4</a> 所示。</p>
+<div id="fig-frustum-cone-area"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-5"><details><summary>Julia 源码</summary><pre class="julia" data-line="221"><code>#| echo: false
+p1 = let
+    gr()
+function projection_plane(v)
+    vx, vy, vz = v
+    a = [-vy, vx, 0] # v ⋅ a = 0
+    b = v × a        # so v ⋅ b = 0
+    return (a/norm(a), b/norm(b))
+end
+function project(x, v)
+    â, b̂ = projection_plane(v)
+    (x ⋅ â, x ⋅ b̂)    # (x ⋅ â) â + (x ⋅ b̂) b̂
+end
+
+function plot_axes(v)
+    empty_style = (xaxis = ([], false),
+                   yaxis = ([], false),
+                   legend=false)
+
+    plt = plot(; empty_style..., aspect_ratio=:equal)
+
+  	a,b,c,d,e = project.([(0,0,2), (0,0,3), surf(3, 3pi/2), surf(2, 3pi/2),(0,0,0)], (v,))
+	pts = [a,b,c,d,a]#project.([a,b,c,d,a], (v,))
+	plot!(pts; line=(:gray, 1))
+	plot!([c,d]; line=(:black, 2))
+	plot!([d, e,a]; line=(:gray, 1,1))
+	#plot!(project.([e,a,d,e],(v,)); line=(:gray, 1))
+
+
+
+    plt
+end
+
+	function psurf(v)
+	    (t,θ) -&gt; begin
+    	    v1, v2 = project(surf(t, θ), v)
+        	[v1, v2] # or call collect to make a tuple into a vector
+	    end
+	end
+function detJ(F, t, θ)
+    ∂θ = ForwardDiff.derivative(θ -&gt; F(t, θ), θ)
+    ∂t = ForwardDiff.derivative(t -&gt; F(t, θ), t)
+    (ax, ay), (bx, by) = ∂θ, ∂t
+    ax * by - ay * bx
+end
+
+	function cap!(t, v; kwargs...)
+		θs = range(0, 2pi, 100)
+		S = Shape(project.(surf.(t, θs), (v,)))
+		plot!(S; kwargs...)
+	end
+
+	function fold(F, t, θmin, θmax)
+		𝐹(θ) = detJ(F, t, θ)
+		𝐹(θmin) * 𝐹(θmax) &lt;= 0 || return NaN
+		find_zero(𝐹, (θmin, θmax))
+	end
+
+
+
+	radius(t) = t/2
+	t₀, tₙ = 0, 3
+	surf(t, θ) = [radius(t)*cos(θ), radius(t)*sin(θ), t] # z axis
+
+	v = [2, -2, 1]
+	G = psurf(v)
+
+
+	ts = range(t₀, tₙ, 100)
+	back_edge = fold.(G, ts, 0, pi)
+	front_edge = fold.(G, ts, pi, 2pi)
+	db = Dict(t =&gt; v for (t,v) in zip(ts, back_edge))
+	df = Dict(t =&gt; v for (t,v) in zip(ts, front_edge))
+
+	plt = plot_axes(v)
+	plot!(project.(surf.(ts, back_edge), (v,)); line=(:black, 1))
+	plot!(project.(surf.(ts, front_edge), (v,)); line=(:black, 1))
+
+
+	cap!(tₙ, v; fill=(:gray80, 0.33))
+	i = 67
+	tᵢ = ts[i] # tᵢ = 2.0
+	plot!(project.([surf.(tᵢ, θ) for θ in range(df[tᵢ], 2pi + db[tᵢ], 100)], (v,)))
+
+
+
+	# add surface to rotate
+
+	## add light
+	lightpt = [2, -2, 5] # from further above
+	H = psurf(lightpt)
+	light_edge = fold.(H, ts, pi, 2pi);
+
+	for (i, (t, top, bottom)) in enumerate(zip(ts, light_edge, front_edge))
+		λ = iseven(i) ? 1.0 : 0.8
+		(isnan(top) || isnan(bottom)) &amp;&amp; continue
+		top = bottom + λ*(top - bottom)
+		curve = [project(surf(t, θ), v) for θ in range(bottom, top, 20)]
+		#plot!(curve, line=(:black, 1))
+	end
+
+	a,b,c = project(surf(tₙ, 3pi/2), v), project(surf(2, 3pi/2),v), project((0,0,0), v)
+	#plot!([a,b], line=(:black, 3))
+	#plot!([b,c]; line=(:black,2))
+
+	# annotations
+	_x,_y,_z = surf(tₙ, 3pi/2)
+	r1 = project((_x/2, _y/2, _z), v)
+	_x,_y,_z = surf(2, 3pi/2)
+	r2 = project((_x/2, _y/2, _z), v)
+	_x, _y, _z = surf(1/2, 3pi/2)
+	theta = project((_x/2, _y/2, _z), v)
+
+	a, b = project.((surf(3, 3pi/2), surf(2, 3pi/2)), (v,))
+
+	annotate!([
+	    (r1..., text(L"r_2",:bottom)),
+		(r2..., text(L"r_1",:bottom)),
+		(theta..., text(L"\theta")),
+		(a..., text(L"l_2",:right, :top)),
+		(b..., text(L"l_1", :right, :top))
+	])
+
+	current()
+end
+
+p2 = let
+	θ = 2pi - pi/3
+
+	θs = range(2pi-θ, 2pi, 100)
+	r1, r2 = 2, 3
+
+
+	empty_style = (xaxis = ([], false),
+                   yaxis = ([], false),
+                   legend=false,
+				  aspect_ratio=:equal)
+
+    plt = plot(; empty_style...)
+
+	plot!(r1.*cos.(θs), r1 .* sin.(θs); line=(:black, 1))
+	plot!(r2.*cos.(θs), r2 .* sin.(θs); line=(:black, 1))
+
+	plot!([(0,0),(r1,0)]; line=(:gray, 1, :dash))
+	plot!([(r1,0),(r2,0)]; line=(:black, 1))
+
+	s, c = sincos(2pi-θ)
+	plot!([(0,0),(r1,0)]; line=(:gray, 1, :dash))
+	plot!([(0,0), (r1*c, r1*s)]; line=(:gray, 1, :dash))
+	plot!([(r1,0),(r2,0)]; line=(:black, 1))
+	plot!([(r1*c, r1*s), (r2*c, r2*s)];  line=(:black, 2))
+
+	s′,c′ = sincos((2pi - θ)/2)
+	annotate!([
+	   (1/2*c′, 1/2*s′, text(L"\gamma")),
+		(r1*c, r1*s, text(L"l_1",:left, :top)),
+		(r2*c, r2*s, text(L"l_2", :left, :top)),
+	])
+
+	#=
+	δ = pi/8
+	scs = reverse(sincos.(range(2pi-θ, 2pi - θ + pi - δ,100)))
+	plot!([1/2 .* (c,s) for (s,c) in scs]; line=(:gray, 1,:dash), arrow=true, side=:head)
+	scs = sincos.(range(2pi - θ + pi + δ, 2pi,100))
+	plot!([1/2 .* (c,s) for (s,c) in scs]; line=(:gray, 1,:dash), arrow=true, side=:head)
+	=#
+end
+
+plot(p1, p2)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 4" src="/matsh/cwj/06d2c0fb2acb16015f82b664d1b4e98b326ab81ba4c1b67d7c2bcd3bec965c3f.png"></div>
+<div class="code-cell" id="cell-6"><details><summary>Julia 源码</summary><pre class="julia" data-line="393"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>圆台的表面与摊平后的同一面积。角度 <span id="math-24" class="math inline">\gamma = 2\pi(1 - \sin(\theta)</span>。</p>
+<a class="permalink" href="#fig-frustum-cone-area" aria-label="链接到 fig-frustum-cone-area">§</a></div>
+<p>通过比较周长可以看出，角度 <span id="math-25" class="math inline">\theta</span> 与 <span id="math-26" class="math inline">\gamma</span> 由 <span id="math-27" class="math inline">\gamma = 2\pi(1 - \sin(\theta))</span> 相关联（因为 <span id="math-28" class="math inline">2\pi r_2 = 2\pi l_2\sin(\theta) = (2\pi-\gamma)/(2\pi) \cdot 2\pi l_2</span>）。数值 <span id="math-29" class="math inline">l_i</span> 和 <span id="math-30" class="math inline">r_i</span> 由 <span id="math-31" class="math inline">r_i = l_i \sin(\theta)</span> 关联。两幅图中的面积都是：<span id="math-32" class="math inline">(\pi l_2^2 - \pi l_1^2) \cdot (2\pi-\gamma)/(2\pi)</span>，它化简为 <span id="math-33" class="math inline">\pi (l_2 + l_1) \cdot \sin(\theta) \cdot (l_2 - l_1)</span> 或 <span id="math-34" class="math inline">2\pi \cdot (r_2 - r_1)/2 \cdot \text{slant height}</span>。</p>
+<p>用关于 <span id="math-35" class="math inline">f</span> 和 <span id="math-36" class="math inline">g</span> 的量来表示，我们有 <span id="math-37" class="math inline">r_1=f(t_i)</span>、<span id="math-38" class="math inline">r_0 = f(t_{i-1})</span>，而母线长由 <span id="math-39" class="math inline">(l_2-l_1)^2 = (g(t_2)-g(t_1))^2 + (f(t_2) - f(t_1))^2</span> 关联。</p>
+<p>把所有这些合在一起，我们得到绕 <span id="math-40" class="math inline">x</span> 轴旋转该线段所生成的表面积为</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+\text{sa}_i &amp;= \pi \left(f(t_i)^2 - f(t_{i-1})^2\right) \cdot \sqrt{(\Delta g)^2 + (\Delta f)^2} / \Delta f\\
+&amp;= 2\pi \frac{f(t_i) + f(t_{i-1})}{2} \cdot \sqrt{(\Delta g)^2 + (\Delta f)^2}.
+\end{align*}
+</span></p>
+<p>（这是 <span id="math-42" class="math inline">2 \pi</span> 乘以平均半径再乘以母线长。）</p>
+<p>如同推导弧长公式时所做的那样，这些项的分子分母同时乘以 <span id="math-43" class="math inline">\Delta t = t_{i} - t_{i-1}</span>。把分母带入根号内，并注意到由中值定理有 <span id="math-44" class="math inline">\Delta g/\Delta t = g'(\xi)</span> 和 <span id="math-45" class="math inline">\Delta f/\Delta t = f'(\psi)</span>，其中 <span id="math-46" class="math inline">\xi</span> 与 <span id="math-47" class="math inline">\psi</span> 是区间 <span id="math-48" class="math inline">[t_{i-1}, t_i]</span> 内的某些值，于是它变为：</p>
+<p><span id="math-49" class="math display">
+\text{sa}_i = \pi \left(f(t_i) + f(t_{i-1})\right) \cdot \sqrt{(g'(\xi))^2 + (f'(\psi))^2} \cdot (t_i - t_{i-1}).
+</span></p>
+<p>把这些相加（<span id="math-50" class="math inline">\text{sa}_1 + \text{sa}_2 + \cdots + \text{sa}_n</span>），我们得到积分的一个黎曼和近似：</p>
+<p><span id="math-51" class="math display">
+\text{SA} = \int_a^b 2\pi f(t) \sqrt{g'(t)^2 + f'(t)^2} dt.
+</span></p>
+<p>如果我们假设被积函数可积，那么当分割的宽度趋于零时，这个近似表面积收敛到极限所给出的值。（与弧长一样，这里需要对黎曼积分定理做一个技术上的调整，因为我们是在四个点（<span id="math-52" class="math inline">t_i</span>、<span id="math-53" class="math inline">t_{i-1}</span>、<span id="math-54" class="math inline">\xi</span> 和 <span id="math-55" class="math inline">\psi</span>）处计算被积函数的值，而不仅仅是在某个 <span id="math-56" class="math inline">c_i</span> 处。）</p>
+<h4 id="section-3">例子<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h4>
+<p>我们来看看开口圆锥的表面积也遵循这个公式，尽管我们刚刚已经知道了如何得到这个值。</p>
+<p>圆锥可以看作将函数 <span id="math-57" class="math inline">f(x) = x\tan(\theta)</span> 在 <span id="math-58" class="math inline">0</span> 与 <span id="math-59" class="math inline">h</span> 之间的图像绕 <span id="math-60" class="math inline">x</span> 轴旋转而成。这个积分给出表面积：</p>
+<p><span id="math-61" class="math display">
+\begin{align*}
+\int_0^h 2\pi f(x) \sqrt{1 + f'(x)^2}dx
+&amp;= \int_0^h 2\pi x \tan(\theta) \sqrt{1 + \tan(\theta)^2}dx   \\
+&amp;= (2\pi\tan(\theta)\sqrt{1 + \tan(\theta)^2}) \frac{x^2}{2} \Big|_0^h \\
+&amp;= \pi \tan(\theta) \sec(\theta) h^2                          \\
+&amp;= \pi r^2 / \sin(\theta).
+\end{align*}
+</span></p>
+<p>（这有许多表达方式，我们使用了 <span id="math-62" class="math inline">r</span> 和 <span id="math-63" class="math inline">\theta</span> 来与上面的推导对应。如果圆锥由高度 <span id="math-64" class="math inline">h</span> 和半径 <span id="math-65" class="math inline">r</span> 参数化，那么侧面的表面积是 <span id="math-66" class="math inline">\pi r\sqrt{h^2 + r^2}</span>。如果包含底面，还会多出一个 <span id="math-67" class="math inline">\pi r^2</span> 项。）</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>令 <span id="math-68" class="math inline">f(x) = x^2</span> 从 <span id="math-69" class="math inline">x=0</span> 到 <span id="math-70" class="math inline">x=1</span> 的图像绕 <span id="math-71" class="math inline">x</span> 轴旋转。所生成的表面积是多少？</p>
+<p><span id="math-72" class="math display">
+\text{SA} = \int_a^b 2\pi f(x) \sqrt{1 + f'(x)^2}dx = \int_0^1 2\pi x^2 \sqrt{1 + (2x)^2} dx.
+</span></p>
+<p>这个积分要用三角代换计算，但比较繁琐。我们让 <code>SymPy</code> 来做：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="480"><code>@syms x
+F = integrate(2 * PI * x^2 * sqrt(1 + (2x)^2), x)</code></pre></div>
+<p>我们展示 <code>F</code>，只是为了说明这个积分确实有点繁琐。实际的表面积来自一个<em>定</em>积分，我们通过微积分基本定理得到它：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="488"><code>F(1) - F(0)</code></pre></div>
+<h3 id="section-4">绘制旋转曲面<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>绘制旋转曲面的命令稍后会讲得更清楚；现在我们把它们仅作为一种模式给出，供需要绘图时参照。假设 <span id="math-73" class="math inline">x-z</span> 平面内的曲线由 <span id="math-74" class="math inline">(g(u), f(u))</span> 在 <span id="math-75" class="math inline">a \leq u \leq b</span> 上参数化给出。</p>
+<p>具体地说，我们把圆心在 <span id="math-76" class="math inline">(6,0)</span>、半径为 <span id="math-77" class="math inline">2</span> 的圆参数化为：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="501"><code>g(u) = 6 + 2sin(u)
+f(u) = 2cos(u)
+a, b = 0, 2pi</code></pre><pre class="output"><samp>(0, 6.283185307179586)</samp></pre></div>
+<p>该曲线的图像如 <a href="#fig-plot-of-some-circle-begin-rotated">图 5</a> 所示。</p>
+<div id="fig-plot-of-some-circle-begin-rotated"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="510"><code>#| hold: true
+us = range(a, b, length=100)
+plot(g.(us), f.(us), xlims=(-0.5, 9), aspect_ratio=:equal, legend=false)
+plot!([(0, -3), (0, 3)], line=(5, :red))    # z axis emphasis
+plot!([(3,  0), (9, 0)], line=(5, :green))  # x axis emphasis</code></pre></div>
+<p>将旋转成环面的曲线图像</p>
+<a class="permalink" href="#fig-plot-of-some-circle-begin-rotated" aria-label="链接到 fig-plot-of-some-circle-begin-rotated">§</a></div>
+<p>尽管参数绘图有便捷构造函数 <code>plot(g, f, a, b)</code>，我们还是用 <code>Julia</code> 的广播语法来构造这些点，因为在旋转曲面的情形下我们也需要这样做。<code>xlims</code> 被调整以显示 <span id="math-78" class="math inline">y</span> 轴，该轴用一条叠加的线加以强调。（这条线通过指定两个点 <span id="math-79" class="math inline">(x_0, y_0)</span> 和 <span id="math-80" class="math inline">(x_1, y_1)</span>、使用元组并包装成向量来绘制。）</p>
+<p>现在，要把它绕 <span id="math-81" class="math inline">z</span> 轴旋转生成一个曲面图，我们有如下的模式。首先我们构造二元函数 <span id="math-82" class="math inline">S</span>（关于 <span id="math-83" class="math inline">g</span> 和 <span id="math-84" class="math inline">f</span>）：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="525"><code>S(u,v) = [g(u)*cos(v), g(u)*sin(v), f(u)]</code></pre><pre class="output"><samp>S (generic function with 1 method)</samp></pre></div>
+<p>绘制曲面的步骤随后总是相似的，只是观察窗口可能像用 <code>zlims</code> 形成 <a href="#fig-torus-plotted-as-rotated-parameterized-circle-of-radius-2">图 6</a> 时那样做些调整</p>
+<div id="fig-torus-plotted-as-rotated-parameterized-circle-of-radius-2"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="532"><code>us = range(a, b, length=100)
+vs = range(0, 2pi, length=100)
+ws = unzip(S.(us, vs'))   # reorganize data into 3 vectors
+
+surface(ws...; zlims=(-10,10), legend=false)
+plot!([(0, 0, -10), (0, 0, 10)]; line=(5, :red, 0.25))  # add axis of rotation</code></pre></div>
+<p>半径为 <span id="math-85" class="math inline">2</span> 的圆绕 <span id="math-86" class="math inline">z</span> 轴旋转形成环面</p>
+<a class="permalink" href="#fig-torus-plotted-as-rotated-parameterized-circle-of-radius-2" aria-label="链接到 fig-torus-plotted-as-rotated-parameterized-circle-of-radius-2">§</a></div>
+<p><code>unzip</code> 函数不属于基础 <code>Julia</code>，而属于 <code>CalculusWithJulia</code>（它实际上是 <code>SplitApplyCombine</code> 的 <code>invert</code> 函数）。这个函数把数据重新整理成绘图方法（如 <code>surface</code>）可以使用的形式。在这个例子中，<code>S.(us,vs')</code> 的结果是一个网格（矩阵）点集，<code>unzip</code> 的结果是三个数值网格，分别对应 <span id="math-87" class="math inline">x</span> 值、<span id="math-88" class="math inline">y</span> 值和 <span id="math-89" class="math inline">z</span> 值。这里对 <code>zlims</code> 做了手动调整，因为 <code>aspect_ratio</code> 在 <code>plotly()</code> 后端下不起作用。</p>
+<p>要把这个区域绕 <span id="math-90" class="math inline">x</span> 轴旋转，我们有形成 <a href="#fig-surface-of-rotation-formed-by-rotating-about-x-axis">图 7</a> 的模式。</p>
+<div id="fig-surface-of-rotation-formed-by-rotating-about-x-axis"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="551"><code>S(u,v) = [g(u), f(u)*cos(v), f(u)*sin(v)]
+
+us = range(a, b, length=100)
+vs = range(0, 2pi, length=100)
+ws = unzip(S.(us,vs'))
+
+surface(ws...; zlims=(-3,3), legend=false)
+plot!([(3,0,0), (9,0,0)], line=(5, :green)) # emphasize axis of rotation</code></pre></div>
+<p>展示由 <span id="math-91" class="math inline">(g, f)</span> 参数化的圆绕 <span id="math-92" class="math inline">x</span> 轴旋转的图</p>
+<a class="permalink" href="#fig-surface-of-rotation-formed-by-rotating-about-x-axis" aria-label="链接到 fig-surface-of-rotation-formed-by-rotating-about-x-axis">§</a></div>
+<p>上述模式涵盖了把函数 <span id="math-93" class="math inline">f(x)</span> 在 <span id="math-94" class="math inline">[a,b]</span> 上的图像旋转的情形，只需取 <span id="math-95" class="math inline">g(t)=t</span>。</p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>把 <span id="math-96" class="math inline">x^x</span> 从 <span id="math-97" class="math inline">0</span> 到 <span id="math-98" class="math inline">3/2</span> 的图像绕 <span id="math-99" class="math inline">x</span> 轴旋转。所生成的表面积是多少？</p>
+<p>这一个我们用数值方法计算，因为找不到现成的原函数。回忆一下，配套的 <code>CalculusWithJulia</code> 包定义了 <code>f'</code>，通过 <code>ForwardDiff</code> 包返回自动求导结果。</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="577"><code>#| hold: true
+f(x) = x^x
+a, b = 0, 3/2
+val, _ = quadgk(x -&gt; 2pi * f(x) * sqrt(1 + f'(x)^2), a, b)
+val</code></pre><pre class="output"><samp>14.934256764843937</samp></pre></div>
+<p>（该函数在 <span id="math-100" class="math inline">x=0</span> 处数学上无定义，但在计算机上被定义为 <span id="math-101" class="math inline">1</span>，即极限值。即便不是如此，<code>quadgk</code> 函数也不会在所指定的点 <code>a</code> 和 <code>b</code> 处计算函数值。）</p>
+<div id="fig-rotate-x-to-x-about-x-axis"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="588"><code>#| hold: true
+g(u) = u
+f(u) = u^u
+S(u,v) = [g(u), f(u)*cos(v), f(u)*sin(v)]
+us = range(0, 3/2, length=100)
+vs = range(0,  pi, length=100)  # not 2pi (to see inside)
+ws = unzip(S.(us,vs'))
+surface(ws..., alpha=0.75)</code></pre></div>
+<p><span id="math-102" class="math inline">x^x</span> 绕 <span id="math-103" class="math inline">x</span> 轴的部分旋转</p>
+<a class="permalink" href="#fig-rotate-x-to-x-about-x-axis" aria-label="链接到 fig-rotate-x-to-x-about-x-axis">§</a></div>
+<p>我们把答案与圆台的表面积作比较：圆台半径为 <span id="math-104" class="math inline">1</span> 和 <span id="math-105" class="math inline">(3/2)^2</span>，由连接 <span id="math-106" class="math inline">(0,f(0))</span> 与 <span id="math-107" class="math inline">(3/2,f(3/2))</span> 的线段旋转而成。从曲面图来看，这些值应当相近。圆锥部分的表面积是 <span id="math-108" class="math inline">\pi (r_1^2 - r_0^2) / \sin(\theta) = \pi (r_1 + r_0) \cdot \sqrt{(\Delta h)^2 + (r_1-r_0)^2}</span>。</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="604"><code>#| hold: true
+f(x) = x^x
+r0, r1 = f(0), f(3/2)
+pi * (r1 + r0) * sqrt((3/2)^2 + (r1-r0)^2)</code></pre><pre class="output"><samp>15.310680925915081</samp></pre></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>加百利号角所生成的表面积是多少？它是把 <span id="math-109" class="math inline">1/x</span>（对 <span id="math-110" class="math inline">x \geq 1</span>）绕 <span id="math-111" class="math inline">x</span> 轴旋转所形成的立体。</p>
+<p><span id="math-112" class="math display">
+\begin{align*}
+\text{SA} &amp;= \int_1^\infty 2\pi f(x) \sqrt{1 + f'(x)^2}dx \\
+&amp;= \lim_{M \rightarrow \infty} \int_1^M 2\pi \frac{1}{x} \sqrt{1 + (-1/x^2)^2} dx.
+\end{align*}
+</span></p>
+<p>我们用 <code>SymPy</code> 来计算：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="627"><code>@syms M
+ex = integrate(2PI * (1/x) * sqrt(1 + (-1/x)^2), (x, 1, M))</code></pre></div>
+<p>当 <span id="math-113" class="math inline">M</span> 变大时的极限是我们关心的。唯一可能失控的项是 <code>asinh(M)</code>。我们来检验它的极限：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="635"><code>limit(asinh(M), M =&gt; oo)</code></pre></div>
+<p>因此那一项确实失控了。没有什么能与之平衡，所以积分将是无穷大，正如下面所示：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="642"><code>limit(ex, M =&gt; oo)</code></pre></div>
+<p>如果真有可能造出一个无限长的立体，它的表面将是无限的。（但已经证明它具有<em>有限</em>体积。）</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>由 <span id="math-114" class="math inline">g(t) = 2(1 + \cos(t))\cos(t)</span> 和 <span id="math-115" class="math inline">f(t) = 2(1 + \cos(t))\sin(t)</span> 在 <span id="math-116" class="math inline">0</span> 到 <span id="math-117" class="math inline">\pi</span> 之间参数化描述的曲线绕 <span id="math-118" class="math inline">x</span> 轴旋转。求所生成的表面积。</p>
+<p><a href="#fig-rotate-heart-to-get-apple">图 9</a> 显示的是半颗心，旋转后得到的曲面形状会像一个苹果。</p>
+<div id="fig-rotate-heart-to-get-apple"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="658"><code>#| hold: true
+g(t) = 2(1 + cos(t)) * cos(t)
+f(t) = 2(1 + cos(t)) * sin(t)
+plot(g, f, 0, 1pi)</code></pre></div>
+<p>绕 <span id="math-119" class="math inline">x</span> 轴旋转的参数曲线</p>
+<a class="permalink" href="#fig-rotate-heart-to-get-apple" aria-label="链接到 fig-rotate-heart-to-get-apple">§</a></div>
+<p>被积函数化简为 <span id="math-120" class="math inline">8\sqrt{2}\pi \sin(t) (1 + \cos(t))^{3/2}</span>。这很适合用 <span id="math-121" class="math inline">u</span>-代换并取 <span id="math-122" class="math inline">u=\cos(t)</span>。</p>
+<p><span id="math-123" class="math display">
+\begin{align*}
+\int_0^\pi 8\sqrt{2}\pi \sin(t) (1 + \cos(t))^{3/2}
+&amp;= 8\sqrt{2}\pi \int_1^{-1} (1 + u)^{3/2} (-1) du\\
+&amp;= 8\sqrt{2}\pi (2/5) (1+u)^{5/2} \Big|_{-1}^1\\
+&amp;= 8\sqrt{2}\pi (2/5) 2^{5/2} = \frac{2^7 \pi}{5}.
+\end{align*}
+</span></p>
+<h2 id="section-5">帕普斯第一定理<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>帕普斯<a href="http://tinyurl.com/le3lvb9">第一</a>定理提供了一种更简单的方法来计算表面积，只要质心到轴的距离（<span id="math-124" class="math inline">\rho</span>）和曲线的弧长（<span id="math-125" class="math inline">L</span>）都已知。在这种情况下，表面积满足：</p>
+<p><span id="math-126" class="math display">
+\text{SA} = 2 \pi \rho L
+</span></p>
+<p>也就是说，表面积不过是曲线的质心所描出的圆的周长乘以曲线长度——各段旋转的距离都坍缩为只有质心的距离。</p>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>开口圆锥的表面积可以这样计算：其弧长为 <span id="math-127" class="math inline">\sqrt{h^2 + r^2}</span>，而<em>线段的</em>质心到轴的距离为 <span id="math-128" class="math inline">r/2</span>。这给出 <span id="math-129" class="math inline">\text{SA} = 2\pi (r/2) \sqrt{h^2 + r^2} = \pi r \sqrt{h^2 + r^2}</span>。</p>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>我们可以从这个公式得到环面的表面积。</p>
+<p>环面由曲线 <span id="math-130" class="math inline">(x-b)^2 + y^2 = a^2</span> 绕 <span id="math-131" class="math inline">y</span> 轴旋转得到。质心为 <span id="math-132" class="math inline">b</span>，弧长为 <span id="math-133" class="math inline">2\pi a</span>，所以表面积是 <span id="math-134" class="math inline">2\pi (b) (2\pi a) = 4\pi^2 a b</span>。一个满足 <span id="math-135" class="math inline">a=2</span> 和 <span id="math-136" class="math inline">b=6</span> 的环面已绘制在 <a href="#fig-torus-plotted-as-rotated-parameterized-circle-of-radius-2">图 6</a> 中。</p>
+<h5 id="example-7">例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>球的表面积将是 SA<span id="math-137" class="math inline">=2\pi \rho (\pi r) = 2 \pi^2 r \cdot \rho</span>。<span id="math-138" class="math inline">\rho</span> 是多少？圆弧的质心公式可以用类似区域质心的方法推导出来。公式是：</p>
+<p><span id="math-139" class="math display">
+\begin{align*}
+\overline{\text{cm}}_x &amp;= \frac{1}{L} \int_a^b g(t) \sqrt{g'(t)^2 + f'(t)^2} dt\\
+\overline{\text{cm}}_y &amp;= \frac{1}{L} \int_a^b f(t) \sqrt{g'(t)^2 + f'(t)^2} dt.
+\end{align*}
+</span></p>
+<p>这里，<span id="math-140" class="math inline">L</span> 是曲线的弧长。</p>
+<p>对于由 <span id="math-141" class="math inline">g(t) = r \cos(t)</span>、<span id="math-142" class="math inline">f(t) = r\sin(t)</span> 参数化的球面，我们得到它们变为</p>
+<p><span id="math-143" class="math display">
+\begin{align*}
+\overline{\text{cm}}_x &amp;= \frac{1}{L}\int_0^\pi r\cos(t) \sqrt{r^2(\sin(t)^2 + \cos(t)^2)} dt\\
+&amp;=  \frac{1}{L}r^2 \int_0^\pi \cos(t)\\
+&amp;= 0\\
+\overline{\text{cm}}_y &amp;=  \frac{1}{L}\int_0^\pi r\sin(t) \sqrt{r^2(\sin(t)^2 + \cos(t)^2)} dt\\
+&amp;=  \frac{1}{L}r^2 \int_0^\pi \sin(t) \\
+&amp;= \frac{1}{\pi r} r^2 \cdot 2 = \frac{2r}{\pi}.
+\end{align*}
+</span></p>
+<p>结合起来，由帕普斯定理我们得到球的表面积是 <span id="math-144" class="math inline">2 \pi^2 r (2r/\pi) = 4\pi r^2</span>。</p>
+<h2 id="section-6">问题<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<h5 id="section-7">问题<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h5>
+<p><span id="math-145" class="math inline">f(x) = \sin(x)</span> 从 <span id="math-146" class="math inline">0</span> 到 <span id="math-147" class="math inline">\pi</span> 的图像绕 <span id="math-148" class="math inline">x</span> 轴旋转。经过 <span id="math-149" class="math inline">u</span>-代换后，哪个积分能给出所生成的表面积？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="752"><code>#| hold: true
+#| echo: false
+choices = [
+"``-\\int_1^{-1} 2\\pi \\sqrt{1 + u^2} du``",
+"``-\\int_1^{_1} 2\\pi u \\sqrt{1 + u^2} du``",
+"``-\\int_1^{_1} 2\\pi u^2 \\sqrt{1 + u} du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>虽然这个积分可以用手算计算，但请给出一个数值。</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="767"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)
+a, b = 0, pi
+val, _ = quadgk(x -&gt; 2pi* f(x) * sqrt(1 + f'(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h5 id="section-8">问题<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h5>
+<p><span id="math-150" class="math inline">f(x) = \sqrt{x}</span> 从 <span id="math-151" class="math inline">0</span> 到 <span id="math-152" class="math inline">4</span> 的图像绕 <span id="math-153" class="math inline">x</span> 轴旋转。用数值方法求所生成的表面积。</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="782"><code>#| hold: true
+#| echo: false
+f(x) = sqrt(x)
+a, b = 0, 4
+val, _ = quadgk(x -&gt; 2pi* f(x) * sqrt(1 + f'(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h5 id="section-9">问题<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h5>
+<p>求函数 <span id="math-154" class="math inline">f(x) = x^3/9</span> 从 <span id="math-155" class="math inline">x=0</span> 到 <span id="math-156" class="math inline">x=2</span> 的图像绕 <span id="math-157" class="math inline">x</span> 轴旋转所生成的表面积。可以用手算或数值方法完成。</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="797"><code>#| hold: true
+#| echo: false
+f(x) = x^3/9
+a, b = 0, 2
+val, _ = quadgk(x -&gt; 2pi* f(x) * sqrt(1 + f'(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h5 id="section-10">问题<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h5>
+<p>（摘自 Stewart。）如果一条面包的形状是半径为 <span id="math-158" class="math inline">1</span> 的球，一片面包的脆皮量取决于片的宽度，而不取决于它在面包上的切片位置。</p>
+<p>也就是说，这个积分中 <span id="math-159" class="math inline">f(x) = \sqrt{1 - x^2}</span> 和 <span id="math-160" class="math inline">u, u+h</span> 在 <span id="math-161" class="math inline">[-1,1]</span> 内变化时，积分值不依赖于 <span id="math-162" class="math inline">u</span>：</p>
+<p><span id="math-163" class="math display">
+A = \int_u^{u+h} 2\pi f(x) \sqrt{1 + f'(x)^2} dx.
+</span></p>
+<p>如果我们令 <span id="math-164" class="math inline">f(x) = y</span>，那么 <span id="math-165" class="math inline">f'(x) = -x/y</span>。利用这一点，上面的积分经约简后会变成什么：</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int_u^{u+h} 2\\pi dx``",
+"``\\int_u^{u_h} 2\\pi y dx``",
+"``\\int_u^{u_h} 2\\pi x dx``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h5 id="section-11">问题<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h5>
+<p>求球冠的表面积：它由 <span id="math-166" class="math inline">g(t) = \cos(t)</span> 和 <span id="math-167" class="math inline">f(t) = \sin(t)</span> 生成的曲线（其中 <span id="math-168" class="math inline">t</span> 从 <span id="math-169" class="math inline">0</span> 到 <span id="math-170" class="math inline">\pi/6</span>）旋转而成。</p>
+<p>用数值方法求该值。</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="843"><code>#| hold: true
+#| echo: false
+g(t) = cos(t)
+f(t) = sin(t)
+a, b = 0, pi/6
+val, _ = quadgk(t -&gt; 2pi* f(t) * sqrt(g'(t)^2 + f'(t)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h5 id="section-12">问题<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h5>
+<p><a href="http://www-history.mcs.st-and.ac.uk/Curves/Astroid.html">星形线</a> 由 <span id="math-171" class="math inline">g(t) = a\cos(t)^3</span> 和 <span id="math-172" class="math inline">f(t) = a \sin(t)^3</span> 参数化。令 <span id="math-173" class="math inline">a=1</span> 并把曲线从 <span id="math-174" class="math inline">t=0</span> 到 <span id="math-175" class="math inline">t=\pi</span> 绕 <span id="math-176" class="math inline">x</span> 轴旋转。所生成的表面积是多少？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="859"><code>#| hold: true
+#| echo: false
+g(t) = cos(t)^3
+f(t) = sin(t)^3
+a, b = 0, pi
+val, _ = quadgk(t -&gt; 2pi* f(t) * sqrt(g'(t)^2 + f'(t)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h5 id="section-13">问题<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h5>
+<p>对于由 <span id="math-177" class="math inline">g(t) = a\cos(t)^5</span> 和 <span id="math-178" class="math inline">f(t) = a \sin(t)^5</span> 参数化的曲线。令 <span id="math-179" class="math inline">a=1</span> 并把曲线从 <span id="math-180" class="math inline">t=0</span> 到 <span id="math-181" class="math inline">t=\pi</span> 绕 <span id="math-182" class="math inline">x</span> 轴旋转。用数值方法求所生成的表面积。</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="875"><code>#| hold: true
+#| echo: false
+g(t) = cos(t)^5
+f(t) = sin(t)^5
+a, b = 0, pi
+val, _ = quadgk(t -&gt; 2pi* f(t) * sqrt(g'(t)^2 + f'(t)^2), a, b)
+numericq(val)</code></pre></details></div>

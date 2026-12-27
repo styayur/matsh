@@ -1,0 +1,730 @@
+<h2 id="section-1">函数的图像<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节将使用以下包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly();</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="15"><code>#| echo: false
+#| results: "hidden"
+using Roots
+using SymPy
+using DataFrames
+using Latexify
+
+nothing</code></pre></details></div>
+<hr>
+<p>标量一元函数，如 <span id="math-1" class="math inline">f(x) = 1 - x^2/2</span>，可以从多种不同角度理解。例如：</p>
+<ul>
+<li>可以通过它对 <span id="math-2" class="math inline">x</span> 所施加的规则来表示，如上所述。这便于计算数值。</li>
+<li>可以用语言来描述，例如将 <span id="math-3" class="math inline">x</span> <em>平方</em>、取一半，然后从 1 中<em>减去</em>它。这有助于弄清函数的作用。</li>
+<li>可以从其性质来理解：多项式、连续、呈倒 <span id="math-4" class="math inline">U</span> 形、是 <span id="math-5" class="math inline">\cos(x)</span> 在 <span id="math-6" class="math inline">0</span> 附近的近似，<span id="math-7" class="math inline">\dots</span></li>
+<li>可以用图形将其可视化。这有助于观察函数的定性行为。</li>
+</ul>
+<p>最后一点是本节的重点。</p>
+<p>一元函数的图像就是笛卡尔平面上的一组点。这些点来自定义该函数的关系 <span id="math-8" class="math inline">(x,f(x))</span>。实际操作中，绘制草图时会先考虑若干这样的点偶，再推想出其余的点。</p>
+<p>例如，绘制 <span id="math-9" class="math inline">f(x) = 1 - x^2/2</span> 的典型方法是选取一些 <span id="math-10" class="math inline">x</span> 的值，并求出对应的 <span id="math-11" class="math inline">y</span> 值。可以将其整理成“T”形表：</p>
+<pre class="verbatim"><code> x | y
+--------
+-2 |  -1
+-1 |  1/2
+ 0 |   1
+ 1 |  1/2
+ 2 |  -1
+ 3 | -7/2</code></pre>
+<p>将这些点偶绘制在笛卡尔平面上，再用曲线连接起来。如果事先知道这个函数描述的是一条开口向下的抛物线，就能画出更好的草图。</p>
+<p>需要注意，这样的草图并不会包含<em>所有</em>点偶 <span id="math-12" class="math inline">(x,f(x))</span>，因为它们的数量是无限的；草图只选取某个有限定义域上一组精心挑选的点。</p>
+<h2 id="section-2">用 Julia 绘制函数图像<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Julia</code> 有多种绘图方式，均由外部包提供。本讲义将重点介绍 <code>Plots</code> 包，它为多个不同的绘图后端提供了统一接口。（点击链接可查看使用 <a href="../alternatives-makie-plotting/">Makie</a> 包或 <a href="../alternatives-plotly-plotting/">PlotlyLight</a> 包绘图的说明。）本节开头已加载了配套的 <code>CalculusWithJulia</code> 包和 <code>Plots</code> 包，使用的 <code>using</code> 命令如下所示：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="68"><code>#| eval: false
+using CalculusWithJulia
+using Plots</code></pre></div>
+<section id="注意" class="callout-note">
+<h2 id="section-3">注意<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p><code>Plots</code> 是多个绘图后端的前端。<code>Plots</code> 自带一个用于网页图形的后端（调用 <code>plotly()</code> 指定）和一个用于静态图像的后端（调用 <code>gr()</code> 指定）。如果安装了 <code>PyPlot</code> 包，调用 <code>pyplot()</code> 就会将其设为后端。在终端中使用时，如果安装了 <code>UnicodePlots</code> 包，调用 <code>unicodeplots()</code> 即可启用该后端。此外还有其他后端。</p>
+</section>
+<p>有些后端需要额外安装，例如 <code>PyPlot</code> 和 <code>PlotlyJS</code>。本讲义大多使用 <code>plotly</code>，它不是默认后端，因此需要额外执行一条命令来设置：<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="82"><code>plotly()</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<p>（部分图形使用 <code>gr()</code> 后端生成。）</p>
+<p>加载 <code>Plots</code> 并选定后端后，绘制函数图像就很直接了。</p>
+<p>例如，要绘制 <span id="math-13" class="math inline">f(x) = 1 - x^2/2</span> 在区间 <span id="math-14" class="math inline">[-3,3]</span> 上的图像，可以这样做：</p>
+<div id="fig-one-minus-xsquared-over-2"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="94"><code>f(x) = 1 - x^2/2
+plot(f, -3, 3)</code></pre></div>
+<p><span id="math-15" class="math inline">f(x) = 1 - x^2/2</span> 在 <span id="math-16" class="math inline">[-3,3]</span> 上的图像</p>
+<a class="permalink" href="#fig-one-minus-xsquared-over-2" aria-label="链接到 fig-one-minus-xsquared-over-2">§</a></div>
+<p><code>plot</code> 命令在幕后完成了主要工作。它需要明确提供 <span id="math-17" class="math inline">2</span> 项信息：</p>
+<ul>
+<li><p><strong>绘制什么</strong>。在这次调用中，这一细节通过向 <code>plot</code> 传递一个函数对象来表达</p></li>
+<li><p><strong>在哪里绘制</strong>；即 <code>xmin</code> 和 <code>xmax</code> 的取值。与画草图一样，这里不可能画出定义域内所有 <span id="math-18" class="math inline">x</span> 值对应的 <span id="math-19" class="math inline">f</span> 图像，因此需要选取一个可视窗口。本例中 <span id="math-20" class="math inline">x</span> 方向的范围是 <span id="math-21" class="math inline">[-3,3]</span>，通过将两个端点作为第二和第三个实参传入来表示。</p></li>
+</ul>
+<p>绘制函数就是如此简单：<code>plot(f, xmin, xmax)</code>。</p>
+<blockquote>
+<p><em>基本模板：</em>我们遇到的许多操作都采用 <code>action(function, args...)</code> 的形式，对 <code>plot</code> 的调用也是如此。这一模板把重点放在要执行的动作上。这是一种<a href="http://en.wikipedia.org/wiki/Declarative_programming">声明式</a>风格，只有在需要时才暴露执行动作的细节。</p>
+</blockquote>
+<p>我们再来看一些其他图像。</p>
+<p>在一个周期内绘制 <code>sin</code> 函数图像的代码是：</p>
+<div id="fig-plot-sin-0-2pi"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="124"><code>plot(sin, 0, 2pi)</code></pre></div>
+<p><span id="math-22" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-23" class="math inline">[0, 2\pi]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-sin-0-2pi" aria-label="链接到 fig-plot-sin-0-2pi">§</a></div>
+<p>我们可以用以下代码绘制 <span id="math-24" class="math inline">f(x) = (1+x^2)^{-1}</span> 在 <span id="math-25" class="math inline">[-3,3]</span> 上的图像：</p>
+<div id="fig-plot-1-over-1-plus-xsquared"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="134"><code>#| hold: true
+f(x) = 1 / (1 + x^2)
+plot(f, -3, 3)</code></pre></div>
+<p><span id="math-26" class="math inline">f(x) = 1 / (1 + x^2)</span> 在 <span id="math-27" class="math inline">[-3, 3]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-1-over-1-plus-xsquared" aria-label="链接到 fig-plot-1-over-1-plus-xsquared">§</a></div>
+<p>用以下代码可生成 <span id="math-28" class="math inline">f(x) = e^{-x^2/2}</span> 在 <span id="math-29" class="math inline">[-2,2]</span> 上的图像：</p>
+<div id="fig-plot-exp-minus-xsquared-over-2"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="146"><code>#| hold: true
+f(x) = exp(-x^2/2)
+plot(f, -2, 2)</code></pre></div>
+<p><span id="math-30" class="math inline">f(x) = e^{-x^2/2}</span> 在 <span id="math-31" class="math inline">[-2, 2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-exp-minus-xsquared-over-2" aria-label="链接到 fig-plot-exp-minus-xsquared-over-2">§</a></div>
+<p>我们可以跳过定义函数这一步，改用<em>匿名函数</em>。例如，要绘制 <span id="math-32" class="math inline">f(x) = \cos(x) - x</span> 在 <span id="math-33" class="math inline">[0, \pi/2]</span> 上的图像，可以这样做：</p>
+<div id="fig-plot-cosx-minus-xusing-anonymous-function"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="158"><code>plot(x -&gt; cos(x) - x, 0, pi/2)</code></pre></div>
+<p>使用匿名函数绘制的 <span id="math-34" class="math inline">f(x) = \cos(x)-x</span> 在 <span id="math-35" class="math inline">[0, \pi/2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-cosx-minus-xusing-anonymous-function" aria-label="链接到 fig-plot-cosx-minus-xusing-anonymous-function">§</a></div>
+<p>当涉及含参数的函数时，匿名函数尤其有用：</p>
+<div id="fig-plot-mxplusb-with-anonymous-function"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="169"><code>#| hold: true
+mxplusb(x; m=1, b=0) = m*x + b
+plot(x -&gt; mxplusb(x; m=-1, b=1), -1, 2)</code></pre></div>
+<p>使用匿名函数绘制的 <span id="math-36" class="math inline">f(x) = -x + 1</span> 在 <span id="math-37" class="math inline">[-1,2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-mxplusb-with-anonymous-function" aria-label="链接到 fig-plot-mxplusb-with-anonymous-function">§</a></div>
+<p>如果改用 <code>f(x,p)</code> 风格进行参数化，结果也类似：</p>
+<div id="fig-plot-mxplusb-with-anonymous-function-fxp-style"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="181"><code>function mxplusb(x, p)
+    m, b = p.m, p.b
+    m * x + b
+end
+plot(x -&gt; mxplusb(x, (m=-1, b=1)), -1, 2)</code></pre></div>
+<p><span id="math-38" class="math inline">f(x) = -x + 1</span> 在 <span id="math-39" class="math inline">[-1,2]</span> 上的图像，使用匿名函数和“<code>f(x,p)</code>”参数传递风格</p>
+<a class="permalink" href="#fig-plot-mxplusb-with-anonymous-function-fxp-style" aria-label="链接到 fig-plot-mxplusb-with-anonymous-function-fxp-style">§</a></div>
+<section id="注意-1" class="callout-note">
+<h2 id="section-4">注意<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>一般模式 <code>action(function, args...)</code> 中的函数对象通常有三种指定方式：用名称指定，如 <code>f</code>；写成匿名函数；或者作为其他操作通过复合得到的返回值。</p>
+</section>
+<p>匿名函数也可以通过 <code>Julia's</code> <code>do</code> 记号创建，当函数的第一个实参（如 <code>plot</code>）接受一个函数时，这种记号很有用：</p>
+<div id="fig-plot-cosx-minus-x-using-do-notation"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="201"><code>plot(0, pi/2) do x
+    cos(x) - x
+end</code></pre></div>
+<p><span id="math-40" class="math inline">f(x) = \cos(x) -x</span> 在 <span id="math-41" class="math inline">[0,\pi/2]</span> 上的图像，展示 <code>Julia</code> 的 <code>do</code> 记号用法</p>
+<a class="permalink" href="#fig-plot-cosx-minus-x-using-do-notation" aria-label="链接到 fig-plot-cosx-minus-x-using-do-notation">§</a></div>
+<p>不熟悉时，<code>do</code> 记号读起来可能有些费解，但它的便利性使其很受欢迎。</p>
+<section id="注意-2" class="callout-note">
+<h2 id="section-5">注意<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>我们会遇到的一些类型（例如符号值类型或特殊的多项式类型）有自己的 <code>plot</code> 绘图方案，因此即使它们不是函数，也能像上面那样绘图。</p>
+</section>
+<section id="可视窗口" class="callout-note">
+<h2 id="section-6">可视窗口<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p><code>Plots.jl</code> 的默认样式使用边框样式，以突出可视窗口。可视窗口是一个矩形区域 <span id="math-42" class="math inline">[x_0, x_1] \times [y_0, y_1]</span>，通过刻度标签、左侧和底部的边界刻度以及网格来标示和强调。</p>
+<p>这种选择<em>不会</em>显示 <span id="math-43" class="math inline">x-y</span> 坐标轴。因此，当我们关注坐标轴时，可以把它们叠加到图上。</p>
+<p>为了突出概念，我们可能对函数图像进行风格化处理，而不是只显示基本图形。例如，下面这张图突出显示了函数从 <span id="math-44" class="math inline">1</span> 移动到 <span id="math-45" class="math inline">x</span> 时上升的幅度：</p>
+<div class="code-cell" id="cell-13"><details><summary>Julia 源码</summary><pre class="julia" data-line="227"><code>#| echo: false
+plt = let
+    gr()
+	f(x) = x^2
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; empty_style..., aspect_ratio=:equal)
+	a, b = 0, 1.25
+	x = 1.15
+
+	plot!(f, a, b; fn_style...)
+	plot!([-.1, 1.5], [0,0]; axis_style...)
+	plot!([0,0], [-.1, f(1.35)]; axis_style...)
+
+	plot!([1,x,x], [f(1),f(1),f(x)]; line=(:black, 1))
+	plot!([1,1],[0,f(1)]; mark_style...)
+	plot!([x,x],[0,f(1)]; mark_style...)
+	plot!([0,1],[f(1),f(1)]; mark_style...)
+	plot!([0,x],[f(x),f(x)]; mark_style...)
+
+	annotate!([
+	    (1, 0, text(L"1", 10, :top)),
+		(x, 0, text(L"x", 10, :top)),
+		(0, f(1), text(L"1", 10, :right)),
+		(0, f(x), text(L"x^2", 10, :right)),
+		(1, f(1), text(L"P", 10, :right, :bottom)),
+		(x, f(x), text(L"Q", 10, :right, :bottom)),
+		((1 + x)/2, f(1), text(L"\Delta x", 10, :top)),
+		(x, (f(1) + f(x))/2, text(L"\Delta y", 10, :left))
+	])
+    plotly()
+    current()
+end
+plt</code></pre></details><img loading="lazy" width="1290" height="920" alt="Julia 绘图" src="/matsh/cwj/80b65887d4868fe57110e1f319f39f71c4c8e8c22d35d36a8c257890e40d07f8.png"></div>
+</section>
+<hr>
+<p>用 <code>Plots</code> 画图很容易，但要画出信息丰富的图却很有挑战性，因为可视窗口的选择会极大地影响所看到的内容。例如，试图像下面这样绘制 <span id="math-46" class="math inline">f(x) = \tan(x)</span> 的图像，结果会有点混乱——所选可视窗口穿过了函数值急剧增大的几处位置：</p>
+<div id="fig-plot-tan-over-minus10-10-poor-choice"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="284"><code>f(x) = tan(x)
+plot(f, -10, 10)</code></pre></div>
+<p><span id="math-47" class="math inline">f(x) = \tan(x)</span> 在 <span id="math-48" class="math inline">[-10,10]</span> 上的图像。函数的垂直渐近线导致图像效果不佳。</p>
+<a class="permalink" href="#fig-plot-tan-over-minus10-10-poor-choice" aria-label="链接到 fig-plot-tan-over-minus10-10-poor-choice">§</a></div>
+<p>虽然这张图显示了渐近线结构和周期性，但它并不能让人清楚了解每个周期的情况，甚至难以看出函数是周期的。</p>
+<h2 id="section-7">绘图的细节<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>绘制 <span id="math-49" class="math inline">f</span> 在 <span id="math-50" class="math inline">[a,b]</span> 上的图像，其实际细节相当简单，遵循绘制“T”形表的步骤：</p>
+<ul>
+<li><p>生成一组 <span id="math-51" class="math inline">x</span> 值，取值介于 <span id="math-52" class="math inline">a</span> 和 <span id="math-53" class="math inline">b</span> 之间。</p></li>
+<li><p>生成对应的一组 <span id="math-54" class="math inline">y</span> 值。</p></li>
+<li><p>将点偶 <span id="math-55" class="math inline">(x,y)</span> 作为点绘出，并用直线连接起来。</p></li>
+</ul>
+<p>如果前两行代码生成了值 <code>xs</code> 和 <code>ys</code>，那么最后一步通过调用 <code>plot(xs, ys)</code> 完成。</p>
+<p>唯一的真正区别在于，手工绘图时，我们会根据对函数的分析，知道如何把连接各点的线画成曲线。由于 <code>Julia</code> 不考虑这一点，各点之间只用直线连接——就像连点成线游戏一样。</p>
+<p>一般来说，<code>x</code> 值常由 <code>range</code> 或 <code>colon</code> 运算符生成，而 <code>y</code> 值则通过对生成的 <code>x</code> 值映射或广播函数得到。</p>
+<p>然而，绘图指令 <code>plot(f, xmin, xmax)</code> 在计算要绘制的 <code>x</code> 值时，会调用一种自适应算法，根据 <code>PlotUtils.adapted_grid(f, (xmin, xmax))</code> 的判断在需要的地方使用更多点。它同时计算 <code>x</code> 和 <code>y</code> 值。该算法封装在 <code>unzip(f, xmin, xmax)</code> 函数中，该函数来自 <code>CalculusWithJulia</code>。算法会在函数更“弯曲”的地方增加点，在更“平直”的地方减少点。这里可以看到，在相同范围上绘图时，线性函数被判定所需的点远少于振荡函数：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="320"><code>function pts_needed(f, xmin, xmax)
+    xs, ys = unzip(f, xmin, xmax)
+    length(xs)
+end
+pts_needed(x -&gt; 10x, 0, 10), pts_needed(x -&gt; sin(10x), 0, 10)</code></pre><pre class="output"><samp>(31, 1611)</samp></pre></div>
+<p>（事实上，<code>31</code> 是任何函数所用的最少点数；线性函数只需要两个点。）</p>
+<hr>
+<p>当需要<em>特定</em>的一组 <span id="math-56" class="math inline">x</span> 值时，可以用 <code>range</code> 函数或冒号运算符生成 <span id="math-57" class="math inline">x</span> 值，再通过广播生成 <span id="math-58" class="math inline">y</span> 值。例如，如果要用 <span id="math-59" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-60" class="math inline">[0,2\pi]</span> 上绘图并使用 <span id="math-61" class="math inline">10</span> 个点，可以分三步进行，并将这些值传给 <code>plot</code>，如下所示：</p>
+<div id="fig-plot-xs-ys-sin"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="337"><code>xs = range(0, 2pi, 10)
+ys = sin.(xs)
+plot(xs, ys)</code></pre></div>
+<p><span id="math-62" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-63" class="math inline">[0,2\pi]</span> 上的图像，使用 <code>f(xs, ys)</code> 风格</p>
+<a class="permalink" href="#fig-plot-xs-ys-sin" aria-label="链接到 fig-plot-xs-ys-sin">§</a></div>
+<p><code>plot</code> 函数将这些点作为点偶绘出，然后按顺序用直线连接。基本上，它画的是连点成线图。上面的图看起来很粗糙，因为所用的点不够多。</p>
+<h5 id="example-1">例：反射<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>函数的图像可以像照镜子那样关于一条直线反射。例如，关于 <span id="math-64" class="math inline">y</span> 轴的反射会把点 <span id="math-65" class="math inline">(x,y)</span> 变为点 <span id="math-66" class="math inline">(-x, y)</span>。当我们有一组 <span id="math-67" class="math inline">x</span> 值和 <span id="math-68" class="math inline">y</span> 值时，只需恰到好处地加上一个负号，就能很容易地从图形上看到这一点。</p>
+<p>例如，对于 <span id="math-69" class="math inline">\sin(x)</span> 在 <span id="math-70" class="math inline">(-\pi,\pi)</span> 上的图像，我们可以指定 <code>xs</code>，生成 <code>ys</code>，然后调用 <code>plot(xs, ys)</code>。</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="359"><code>#| eval: false
+xs = range(-pi, pi, length=100)
+ys = sin.(xs)
+plot(xs, ys)</code></pre></div>
+<p>要将这个图像关于 <span id="math-71" class="math inline">y</span> 轴反射，只需绘制 <code>-xs</code> 而不是 <code>xs</code>。</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="368"><code>#| eval: false
+plot(-xs, ys)</code></pre></div>
+<div id="fig-plot-xs-ys-xs"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-19"><details><summary>Julia 源码</summary><pre class="julia" data-line="374"><code>#| echo: false
+xs = range(-pi, pi, length=100)
+ys = sin.(xs)
+p1 = plot(xs, ys)
+p2 = plot(-xs, ys)
+plot(p1, p2)</code></pre></details></div>
+<p>左图为 <code>xs, ys</code>，右图为 <code>-xs, ys</code>。右图是左图关于 <span id="math-72" class="math inline">x</span> 轴的反射。</p>
+<a class="permalink" href="#fig-plot-xs-ys-xs" aria-label="链接到 fig-plot-xs-ys-xs">§</a></div>
+<p>有四种非常常见的反射：</p>
+<ul>
+<li><p>关于 <span id="math-73" class="math inline">y</span> 轴的反射将 <span id="math-74" class="math inline">(x,y)</span> 变为 <span id="math-75" class="math inline">(-x, y)</span>。</p></li>
+<li><p>关于 <span id="math-76" class="math inline">x</span> 轴的反射将 <span id="math-77" class="math inline">(x,y)</span> 变为 <span id="math-78" class="math inline">(x, -y)</span>。</p></li>
+<li><p>关于原点的反射将 <span id="math-79" class="math inline">(x,y)</span> 变为 <span id="math-80" class="math inline">(-x, -y)</span>。</p></li>
+<li><p>关于直线 <span id="math-81" class="math inline">y=x</span> 的反射将 <span id="math-82" class="math inline">(x,y)</span> 变为 <span id="math-83" class="math inline">(y,x)</span>。</p></li>
+</ul>
+<p><a href="#fig-reflections">图 12</a> 展示了不同的图像。对于 <span id="math-84" class="math inline">\sin(x)</span> 图像，我们看到关于 <span id="math-85" class="math inline">x</span> 轴反射与关于 <span id="math-86" class="math inline">y</span> 轴反射产生相同的图像。连续进行两次反射（例如先关于 <span id="math-87" class="math inline">x</span> 轴、再关于 <span id="math-88" class="math inline">y</span> 轴）等同于关于原点反射，而对于这个函数，图像保持不变。</p>
+<blockquote>
+<p><em>偶函数</em>是指关于 <span id="math-89" class="math inline">y</span> 轴反射后图像保持不变的函数，即 <span id="math-90" class="math inline">f(-x) = f(x)</span>。<em>奇函数</em>是指关于原点反射后图像保持不变的函数，即 <span id="math-91" class="math inline">f(-x) = -f(x)</span>。</p>
+</blockquote>
+<div id="fig-reflections"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-20"><details><summary>Julia 源码</summary><pre class="julia" data-line="405"><code>#| echo: false
+let
+    xs = range(-pi, pi, length=100)
+    ys = sin.(xs)
+    p_xy = plot(-xs, ys; title="plot(-xs, ys)", legend=false)
+    hline!(p_xy, [0]; line=(1, :gray25))
+    plot!(p_xy, xs, ys; line=(:dash, :gray75))
+
+    px_y = plot(xs, -ys; title="plot(xs, -ys)", legend=false)
+    vline!(px_y, [0]; line=(1, :gray))
+    plot!(px_y, xs, ys; line=(:dash, :gray75))
+
+    p_x_y =  plot(xs, ys; title="plot(-xs, -ys)", legend=false)
+    scatter!(p_x_y, [(0,0)]; marker=(3, :gray))
+    plot!(p_x_y, xs, ys; line=(:dash, :gray75))
+
+    pyx =  plot(ys, xs; title="plot(ys, xs)", legend=false, aspect_ratio=:equal)
+    plot!(pyx, [(-pi,-pi), (pi, pi)]; line=(1, :gray))
+    plot!(pyx, xs, ys; line=(:dash, :gray75))
+
+    plot(p_xy, px_y, p_x_y, pyx)
+end</code></pre></details></div>
+<p><span id="math-92" class="math inline">f(x) = \sin(x)</span> 的四种常见反射图像，并标出了反射所依据的直线或点。这个函数是奇函数，因此关于原点反射后图像保持不变（左下图）。</p>
+<a class="permalink" href="#fig-reflections" aria-label="链接到 fig-reflections">§</a></div>
+<p><span id="math-93" class="math inline">f(x) = \sin(x)</span> 关于直线 <span id="math-94" class="math inline">y=x</span> 的反射得到方程 <span id="math-95" class="math inline">x = \sin(y)</span> 的图像。这个结果不是函数的图像，因为同一个 <span id="math-96" class="math inline">x</span> 可能对应多个 <span id="math-97" class="math inline">y</span> 值。（新图像不能通过“竖直线”检验。）然而，对于正弦函数，如果选取更窄的可视窗口，就能从这种反射得到一个函数：</p>
+<div id="fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="437"><code>xs = range(-pi/2, pi/2, length=100)
+ys = sin.(xs)
+plot(ys, xs)</code></pre></div>
+<p><span id="math-98" class="math inline">f(x)=\sin(x)</span> 在 <span id="math-99" class="math inline">[-\pi/2, \pi/2]</span> 上的反函数图像，使用 <code>plot(ys, xs)</code></p>
+<a class="permalink" href="#fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2" aria-label="链接到 fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2">§</a></div>
+<p>该图像是 <span id="math-100" class="math inline">\sin(x), x \text{ in } [-\pi/2, \pi/2]</span> 的“反函数”图像。</p>
+<h4 id="section-8">NaN 值<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p>有时不希望相邻各点之间都连线。例如，当函数存在间断点或有垂直渐近线时。</p>
+<p>例如，考虑 <span id="math-101" class="math inline">0</span> 处的 <span id="math-102" class="math inline">f(x) = 1/x</span>。最直接的绘图结果会被 <span id="math-103" class="math inline">x=0</span> 处的垂直渐近线主导：</p>
+<div id="fig-plot-1-over-x-over-minus1-1"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="459"><code>q(x) = 1/x
+plot(q, -1, 1)</code></pre></div>
+<p><span id="math-104" class="math inline">f(x) = 1/x</span> 在 <span id="math-105" class="math inline">[-1,1]</span> 上的图像，显示垂直渐近线对图形的影响</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1" aria-label="链接到 fig-plot-1-over-x-over-minus1-1">§</a></div>
+<p>我们可以通过调整视口来改善这张图。图形的<em>视口</em>是可视窗口的 <span id="math-106" class="math inline">x</span>-<span id="math-107" class="math inline">y</span> 范围。默认情况下，视口的 <span id="math-108" class="math inline">y</span> 部分由函数在给定区间 <span id="math-109" class="math inline">[a,b]</span> 上的值域决定。正如刚才所见，这种做法可能产生很差的图像。<code>ylims=(ymin, ymax)</code> 实参可以修改显示的 <span id="math-110" class="math inline">y</span> 轴范围。（类似地，<code>xlims=(xmin, xmax)</code> 会修改 <span id="math-111" class="math inline">x</span> 方向的视口。）</p>
+<p>正如我们所见，即使做了这个调整，连接 <span id="math-112" class="math inline">x</span> 值最接近 <span id="math-113" class="math inline">0</span> 的那些点的虚假直线仍然会被画出：</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-ylims"><strong class="caption">图 15</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="473"><code>plot(q, -1, 1, ylims=(-10,10))</code></pre></div>
+<p><span id="math-114" class="math inline">f(x) = 1/x</span> 在 <span id="math-115" class="math inline">[-1,1]</span> 上的图像，使用 <code>ylims</code> 减小垂直渐近线对图形的影响</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-ylims" aria-label="链接到 fig-plot-1-over-x-over-minus1-1-using-ylims">§</a></div>
+<p>连点成线算法在某种意义上假设底层函数是<em>连续</em>的；而这里的 <span id="math-116" class="math inline">q(x)=1/x</span> 并不连续。</p>
+<p>大多数绘图程序都有一个约定：<strong>如果</strong>一个点的 <span id="math-117" class="math inline">y</span> 值是 <code>NaN</code>，那么就没有线会连接到这个点，<code>(x,NaN)</code>。在许多绘图可能出问题的地方都会方便地出现 <code>NaN</code>，但 <span id="math-118" class="math inline">1/x</span> 并非如此，因为 <code>1/0</code> 是 <code>Inf</code> 而不是 <code>NaN</code>。（不像 <code>0/0</code>，它就是 NaN。）</p>
+<p>利用这一约定绘制 <span id="math-119" class="math inline">q(x) = 1/x</span> 在 <span id="math-120" class="math inline">[-1,1]</span> 上图像的一种方法如下：</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-NaN"><strong class="caption">图 16</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="490"><code>#| hold: true
+xs = range(-1, 1, length=251)
+ys = q.(xs)
+ys[xs .== 0.0] .= NaN
+plot(xs, ys)</code></pre></div>
+<p><span id="math-121" class="math inline">f(x) = 1/x</span> 的图像：将 <code>y</code> 值设为 <code>NaN</code>（条件是 <code>x</code> 为零）</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-NaN" aria-label="链接到 fig-plot-1-over-x-over-minus1-1-using-NaN">§</a></div>
+<p>通过使用奇数个点，我们应当能让 <span id="math-122" class="math inline">0.0</span> 出现在 <code>xs</code> 之中。倒数第二行把那个会是无穷大的 <span id="math-123" class="math inline">y</span> 值替换为 <code>NaN</code>。</p>
+<p>上面的做法有些繁琐。作为推荐的替代方案，我们可以修改函数，使函数值过大时用 <code>NaN</code> 替换。下面是一个这样的函数，它接收一个函数并返回一个修改后的函数，这里用它生成图像]：</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp"><strong class="caption">图 17</strong>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="507"><code>rangeclamp(f, hi=20, lo=-hi; replacement=NaN) = x -&gt; lo &lt; f(x) &lt; hi ? f(x) : replacement
+plot(rangeclamp(x -&gt; 1/x), -1, 1)</code></pre></div>
+<p><span id="math-124" class="math inline">f(x) = 1/x</span> 在 <span id="math-125" class="math inline">[-1, 1]</span> 上的图像，经 <code>rangclamp</code> 包装后把绝对值过大的 <code>y</code> 值替换为 <code>NaN</code>。</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp" aria-label="链接到 fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp">§</a></div>
+<p>（<code>clamp</code> 函数是 <code>Julia</code> 的基础函数，语义略有不同。它把一个数夹在 <code>lo</code> 和 <code>hi</code> 之间；如果该数超出这个范围，就返回 <code>lo</code> 或 <code>hi</code>（而不是 <code>NaN</code>），这一行为取决于 <code>x</code>。<code>rangeclamp</code> 函数是 <code>CalculusWithJulia</code> 包的一部分，如果加载了该包就无需再定义它。）</p>
+<h2 id="section-9">分层叠加<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>经常希望在同一个可视窗口中绘制多个函数的图像。尽管在 <code>Plots</code> 中一次性完成很容易，我们仍重点讲解逐层构建图像的方法。<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p>例如，在 <span id="math-126" class="math inline">0</span> 附近，一个多项式和余弦函数很“接近”；为了看出这一点，我们可以同时绘制 <span id="math-127" class="math inline">\cos(x)</span> 和函数 <span id="math-128" class="math inline">f(x) = 1 - x^2/2</span>，绘图范围为 <span id="math-129" class="math inline">[-\pi/2,\pi/2]</span>：</p>
+<div id="fig-plot-cos-quadratic-approx-using-layers"><strong class="caption">图 18</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="527"><code>#| hold: true
+f(x) = 1 - x^2/2
+plot(cos, -pi/2, pi/2, label="cos")
+plot!(f, -pi/2, pi/2, label="f")</code></pre></div>
+<p><span id="math-130" class="math inline">f(x) = \cos(x)</span> 与一个二次多项式的图像</p>
+<a class="permalink" href="#fig-plot-cos-quadratic-approx-using-layers" aria-label="链接到 fig-plot-cos-quadratic-approx-using-layers">§</a></div>
+<p>另一个适合加到图中的有用函数是用来突出 <span id="math-131" class="math inline">x</span> 轴的函数。这能更容易识别函数的零点。<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a> 匿名函数 <code>x -&gt; 0</code> 就能做到这一点。不过，也许不那么晦涩的是，基础函数 <code>zero</code> 也能做到。例如</p>
+<div id="fig-plot-of-x5-x-plus-1-over-I-add-zero-layer"><strong class="caption">图 19</strong>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="541"><code>#| hold: true
+f(x) = x^5 - x + 1
+plot(f, -1.5, 1.4, label="f")
+plot!(zero, label="zero")</code></pre></div>
+<p>一个多项式的图像，叠加了显示 <code>zero</code> 的图层（当 <span id="math-132" class="math inline">y=0</span> 时）</p>
+<a class="permalink" href="#fig-plot-of-x5-x-plus-1-over-I-add-zero-layer" aria-label="链接到 fig-plot-of-x5-x-plus-1-over-I-add-zero-layer">§</a></div>
+<p>（<code>zero</code> 的工作是以适当的类型返回“<span id="math-133" class="math inline">0</span>”。基础库中也有一个类似的 <code>one</code> 函数（见 <code>Julia</code>）。）</p>
+<p><code>plot!</code> 调用会添加一个图层。不过我们仍然可以指定图形的范围；由于范围可以从已有图形计算得出，要绘制 <code>zero</code>，我们让 <code>Plots</code> 来处理。</p>
+<p>再举一例，假设我们想绘制函数 <span id="math-134" class="math inline">f(x)=x\cdot(x-1)</span> 在区间 <span id="math-135" class="math inline">[-1,2]</span> 上的图像，并用点强调 <span id="math-136" class="math inline">0</span> 和 <span id="math-137" class="math inline">1</span> 是零点。我们可以用三个图层来实现：第一个画函数图像，第二个强调 <span id="math-138" class="math inline">x</span> 轴，第三个画这些点。</p>
+<div id="fig-plot-polynomial-zero-zeros"><strong class="caption">图 20</strong>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="560"><code>#| hold: true
+f(x) = x * (x-1)
+plot(f, -1, 2; legend=false)   # turn off legend
+plot!(zero)
+zs = [(0,0), (1,0)]            # vector of tuples
+scatter!(zs)</code></pre></div>
+<p>一个多项式的图像，以图层方式添加了零线和多项式的零点</p>
+<a class="permalink" href="#fig-plot-polynomial-zero-zeros" aria-label="链接到 fig-plot-polynomial-zero-zeros">§</a></div>
+<p>本讲义中用于添加图层的三个主要函数是：</p>
+<ul>
+<li><p><code>plot!(f, a, b)</code> 用于添加函数 <code>f</code> 的图像；此外还有 <code>plot!(xs, ys)</code></p></li>
+<li><p><code>scatter!([(x1, y1), (x2, y2), ...])</code> 或 <code>scatter!(xs, ys)</code> 用于添加点 <span id="math-139" class="math inline">(x_1, y_1), (x_2, y_2), \dots</span>。</p></li>
+<li><p><code>annotate!((x,y, label))</code> 用于在 <span id="math-140" class="math inline">(x,y)</span> 处添加标签</p></li>
+</ul>
+<section id="末尾-约定" class="callout-warning">
+<h2 id="section-10">末尾 ! 约定<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>Julia 有一个约定：以 <code>!</code> 为后缀的函数名表示该函数会修改某个对象。在这里，这个对象就是当前图形，尽管它没有明写出来。<code>plot!</code>、<code>scatter!</code> 和 <code>annotate!</code>（还有其他函数）都通过添加图层来做到这一点。</p>
+</section>
+<h2 id="section-11">其他实参<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p><code>Plots</code> 包对输入数据使用位置实参，对<a href="https://docs.juliaplots.org/latest/attributes/">属性</a>使用关键字实参。<code>Plots</code> 包提供了许多这类实参来调整图形，这里只提几个：</p>
+<ul>
+<li><p><code>plot(...; title="main title", xlabel="x axis label", ylabel="y axis label")</code>：为图形添加标题</p></li>
+<li><p><code>plot(...; xlabel="x axis label", ylabel="y axis label")</code>：为图形添加标签信息</p></li>
+<li><p><code>plot(...; label="a label")</code>：当存在图例时，<code>label</code> 属性会显示出来。使用空字符串 <code>""</code> 可以阻止将该图层加入图例。</p></li>
+<li><p><code>plot(...; legend=false)</code>：默认情况下，不同图层会用图例标明；该设置会关闭这一特性</p></li>
+<li><p><code>plot(...; xlims=(a,b), ylims=(c,d))</code>：可以使用 <code>xlims</code> 和 <code>ylims</code> 中任意一个或两者来控制可视窗口</p></li>
+<li><p><code>plot(...; xticks=[xs..], yticks=[ys...]</code> 可以使用 <code>xticks</code> 和 <code>yticks</code> 中任意一个或两者来指定绘制刻度的位置</p></li>
+<li><p><code>plot(...; aspect_ratio=:equal)</code>：使 <span id="math-141" class="math inline">x</span> 和 <span id="math-142" class="math inline">y</span> 轴保持相同比例，从而让正方形看起来是正方形。</p></li>
+<li><p><code>plot(...; framestyle=:origin)</code>：默认的 <code>framestyle</code> 会把 <span id="math-143" class="math inline">x</span>-<span id="math-144" class="math inline">y</span> 参考线放在边缘；该设置会把它们放在 <span id="math-145" class="math inline">x-y</span> 平面上。</p></li>
+<li><p><code>plot(...; color="green")</code>：该实参可调整所绘图形的颜色（颜色可以是字符串 <code>"green"</code> 或符号 <code>:green</code> 等指定方式）</p></li>
+<li><p><code>plot(...; linewidth=5)</code>：该实参可调整所绘线条的宽度</p></li>
+<li><p><code>plot(...; linestyle=:dash)</code>：把所绘线条的线型改为虚线。也可以用 <code>:dot</code>、...</p></li>
+</ul>
+<p>对于用 <code>scatter</code> 或 <code>scatter!</code> 绘制点，可以通过以下属性调整标记样式：</p>
+<ul>
+<li><p><code>scatter(...; markersize=5)</code>：增大标记大小</p></li>
+<li><p><code>scatter(...; marker=:square)</code>：改变标记样式（用符号而不是字符串指定）</p></li>
+</ul>
+<p>当然，在每次调用 <code>plot</code>、<code>plot!</code>、<code>scatter</code> 或 <code>scatter!</code> 时，可以使用其中零个、一个或多个实参。</p>
+<h3 id="section-12">简写形式<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h3>
+<p><code>Plots</code> 中还有一些<em>简写形式</em>，允许把几个相关属性指定给一个实参，并根据值的类型加以区分。本文用到的几种如下：</p>
+<ul>
+<li><p><code>line</code>。例如，<code>line=(5, 0.25, "blue")</code> 会指定 <code>linewidth=5</code>（整数）、<code>linecolor="blue"</code>（字符串或符号）和 <code>linealpha=0.25</code>（浮点数）</p></li>
+<li><p><code>marker</code>。例如 <code>marker=(:star, 5)</code> 会指定 <code>markerstyle=:star</code>（符号）和 <code>markersize=5</code>（整数）。</p></li>
+<li><p><code>fill</code>。例如 <code>fill=(:blue, 0.25)</code> 会指定 <code>fillcolor=:blue</code>（字符串或符号）和 <code>fillalpha=0.25</code>（浮点数）。</p></li>
+</ul>
+<h2 id="section-13">点、线和多边形<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<p>绘图的两类基本对象是点和线。此外还有多边形。</p>
+<p>二维空间中的点有两个坐标，常记为 <span id="math-146" class="math inline">(x,y)</span>。在 <code>Julia</code> 中，同样的记号产生的是 <code>tuple</code>。使用方括号，如 <code>[x,y]</code>，产生的是向量。本讲义更常用向量，因为我们已经看到向量能进行代数运算。不过元组也有其他优点，而 <code>Plots</code> 正是用元组来表示点的。</p>
+<p>绘图命令 <code>plot(xs, ys)</code> 绘出点 <span id="math-147" class="math inline">(x_1,y_1), \dots, (x_n, y_n)</span>，然后用线把相邻的点连接起来。命令 <code>scatter(xs, ys)</code> 只绘出这些点。</p>
+<p>不过，把这些点写成坐标对可能更自然。如果用元组把它们配对，那么 <code>Plots</code> 就会通过 <code>plot([(x1,y1), (x2, y2), ..., (xn, yn)])</code> 把元组向量绘制成一系列点：</p>
+<div id="fig-scatter-plot-vector-of-tuples"><strong class="caption">图 21</strong>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="648"><code>pts = [( 1, 0), ( 1/4,  1/4), (0,  1), (-1/4,  1/4),
+       (-1, 0), (-1/4, -1/4), (0, -1), ( 1/4, -1/4)]
+scatter(pts; legend=false)</code></pre></div>
+<p>由元组向量生成的散点图</p>
+<a class="permalink" href="#fig-scatter-plot-vector-of-tuples" aria-label="链接到 fig-scatter-plot-vector-of-tuples">§</a></div>
+<p>线段就是连接两个点。虽然可以用 <span id="math-148" class="math inline">x</span> 值向量和 <span id="math-149" class="math inline">y</span> 值向量来指定线段，但用坐标对指定这些点同样可能更方便。接着上面的例子，我们可以用线段把相邻的点连接起来：</p>
+<div id="fig-scatter-plot-vector-of-tuples-and-connecting-lines"><strong class="caption">图 22</strong>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="659"><code>plot!(pts; line=(:gray, 0.5, :dash))</code></pre></div>
+<p>把上图中各点用线连接起来的散点图</p>
+<a class="permalink" href="#fig-scatter-plot-vector-of-tuples-and-connecting-lines" aria-label="链接到 fig-scatter-plot-vector-of-tuples-and-connecting-lines">§</a></div>
+<p>这里使用了 <code>Plots</code> 的简写记号来指定 <code>linecolor=:gray, linealpha=0.5, linestyle=:dash</code>。要只画一条线段，只需指定两个点即可。</p>
+<p>这个四角星没有闭合，因为缺少从最后一个点回到第一个点的值。多边形会自动闭合。<code>Shape</code> 函数可以接受一个点向量，或一对 <code>xs</code> 和 <code>ys</code> 值来指定多边形。绘图时，传给 <code>fill</code> 的实参描述多边形的内部，传给 <code>line</code> 的实参描述边界：</p>
+<div id="fig-Shape-example-with-vector-of-tuples"><strong class="caption">图 23</strong>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="671"><code>plot(Shape(pts); fill=(:gray, 0.25), line=(:black, 2), legend=false)
+scatter!(pts)</code></pre></div>
+<p>使用元组向量指定顶点绘制的 <code>Shape</code> 图像</p>
+<a class="permalink" href="#fig-Shape-example-with-vector-of-tuples" aria-label="链接到 fig-Shape-example-with-vector-of-tuples">§</a></div>
+<h5 id="example-2">例：Bresenham 算法<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>在绘制线这类基本图元时，必须把数学对象映射到一组像素上。对于直线，可以使用 <a href="https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm">Bresenham 直线算法</a>。</p>
+<p>在最简单的情况下，我们先做几点假设：</p>
+<ul>
+<li><p>我们有一条斜率为 <span id="math-150" class="math inline">-1 &lt; m &lt; 0</span> 的直线。</p></li>
+<li><p>像素具有整数坐标（例如，像素 <span id="math-151" class="math inline">(1, -1)</span> 点亮后覆盖区域 <span id="math-152" class="math inline">[1,2] \times [-1, -2]</span>）。</p></li>
+<li><p>我们从具有整数坐标的点 <span id="math-153" class="math inline">(x_0, y_0)</span>、<span id="math-154" class="math inline">f(x_0) = y_0</span> 出发，终止于同样具有整数坐标的点 <span id="math-155" class="math inline">(x_1, y_1)</span>。像素 <span id="math-156" class="math inline">(x_0,y_0)</span> 被点亮。</p></li>
+</ul>
+<p>在这些假设下，我们首先要做一个判断：</p>
+<blockquote>
+<p>向右移动时，是点亮像素 <span id="math-157" class="math inline">(x_0+1, y_0)</span> 还是像素 <span id="math-158" class="math inline">(x_0 + 1, y_0 - 1)</span>？</p>
+</blockquote>
+<p>我们把方程 <span id="math-159" class="math inline">y=f(x)= mx+b</span> 改写为一般形式 <span id="math-160" class="math inline">f(x,y) = 0 = Ax + By + C</span>。再利用直线上的另一个点 <span id="math-161" class="math inline">A=-(y_1-y_0)</span>、<span id="math-162" class="math inline">B=(x_1-x_0)</span> 和 <span id="math-163" class="math inline">C = -x_1y_0  + x_0 y_1</span>。特别地，根据假设，<span id="math-164" class="math inline">A</span> 和 <span id="math-165" class="math inline">B</span> 都是正数。</p>
+<p>由此可得 <span id="math-166" class="math inline">f(x_0,y_0) = 0</span>。但不仅如此，任何点 <span id="math-167" class="math inline">(x_0,y)</span> 只要满足 <span id="math-168" class="math inline">y&gt;y_0</span> 就有 <span id="math-169" class="math inline">f(x_0,y)&gt;0</span>，而如果 <span id="math-170" class="math inline">y &lt; y_0</span> 则情况相反。也就是说，这个方程根据 <span id="math-171" class="math inline">f</span> 是否为正把平面分成两部分——这条直线就是分界边界。</p>
+<p>在算法中，我们从 <span id="math-172" class="math inline">(x_0, y_0)</span> 出发，询问应当点亮像素 <span id="math-173" class="math inline">(x_0 + 1, y_0)</span> 还是 <span id="math-174" class="math inline">(x_0 + 1, y_0 - 1)</span>，然后继续向右。</p>
+<p>为了检查，我们判断 <span id="math-175" class="math inline">f(x_0 + 1, y_0 - 1/2)</span> 是否为正。如果是，说明实际直线在这条线以下，因此选择下方的像素。否则，选择上方的像素。</p>
+<p>最后一次检查可以做得更高效一些，但先让我们看看它的实际运行效果：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="707"><code>f(x) = -(1/3) * x + 1
+x₀, x₁ = 0, 14
+y₀, y₁ = f(x₀), f(x₁)
+
+A,B,C = -(y₁ - y₀), (x₁-x₀), -x₁*y₀ + x₀*y₁
+
+f(x,y) = A*x + B*y + C
+
+xs = [(x₀, y₀)]              # initial point
+for i in 1:(x₁ - 1)
+    xᵢ, yᵢ = xs[end]
+    xᵢ₊₁ = xᵢ + 1
+    Δ = f(xᵢ+1, yᵢ-1/2) &gt; 0 ? 1 : 0
+    yᵢ₊₁ = yᵢ - Δ
+    push!(xs, (xᵢ₊₁, yᵢ₊₁))   # add another point
+end
+
+xs</code></pre><pre class="output"><samp>14-element Vector{Tuple{Int64, Float64}}:
+ (0, 1.0)
+ (1, 1.0)
+ (2, 0.0)
+ (3, 0.0)
+ (4, 0.0)
+ (5, -1.0)
+ (6, -1.0)
+ (7, -1.0)
+ (8, -2.0)
+ (9, -2.0)
+ (10, -2.0)
+ (11, -3.0)
+ (12, -3.0)
+ (13, -3.0)</samp></pre></div>
+<p>我们可以用下面的代码将其可视化：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="730"><code>p = plot(f, x₀, x₁; legend=false, aspect_ratio=:equal,
+         xticks=0:x₁,  yticks = (floor(Int, f(x₁))-1):(1 + ceil(Int, f(x₀))))
+col = RGBA(.64,.64,.64, 0.25)
+for (x, y) in xs
+    scatter!([x], [y]; marker=(5,))
+    scatter!([x+1], [y - 1/2]; marker=(5,:star))
+    pixel = Shape([x, x+1, x+1, x], [y, y, y-1, y-1])
+    plot!(pixel; fill=(col,))
+end
+p</code></pre></div>
+<p>我们看到用到了几个额外的实参：不同的标记大小和形状，以及透明颜色。此外，还使用了 <code>Shape</code> 图元来表示像素。</p>
+<p>当然，还需要推广到正斜率以及斜率绝对值大于 <span id="math-176" class="math inline">1</span> 的情形。此外，这个基本算法还可以优化，尤其是当它作为更低层绘图图元的一部分时。但这里已经说明了涉及的关键考虑。</p>
+<h2 id="section-14">参数方程的图像<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>如果有两个函数 <span id="math-177" class="math inline">f(x)</span> 和 <span id="math-178" class="math inline">g(x)</span>，有几种方式研究它们的联合行为。如前所述，我们可以用图层在同一区间上同时绘制 <span id="math-179" class="math inline">f</span> 和 <span id="math-180" class="math inline">g</span> 的图像。这样的图便于比较两个函数的形状，也有助于求解 <span id="math-181" class="math inline">f(x) = g(x)</span>，因为 <span id="math-182" class="math inline">x</span> 的解就是两条曲线的交点。</p>
+<p>另一种比较两个函数的方式是并排比较。这就是参数图。它不是分别画出 <span id="math-183" class="math inline">(x,f(x))</span> 和 <span id="math-184" class="math inline">(x,g(x))</span> 的两张独立图像，而是由一组点 <span id="math-185" class="math inline">(f(x), g(x))</span> 组成，这些点对应一定范围内的 <span id="math-186" class="math inline">x</span> 值。下面用几个例子说明：</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>最“著名”的参数图很可能已经为大家所熟悉，因为它遵循单位圆上点的参数化：用 <span id="math-187" class="math inline">x</span> 轴与从原点穿过该点的射线之间的夹角来描述。</p>
+<div id="fig-plot-cos-sin-parametrically-aspect-ratio-equal"><strong class="caption">图 24</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="762"><code>f(x) = cos(x); g(x) = sin(x)
+ts = range(0, 2pi, length=100)
+plot(f.(ts), g.(ts), aspect_ratio=:equal)   # make equal axes</code></pre></div>
+<p>圆的参数图</p>
+<a class="permalink" href="#fig-plot-cos-sin-parametrically-aspect-ratio-equal" aria-label="链接到 fig-plot-cos-sin-parametrically-aspect-ratio-equal">§</a></div>
+<p>这张图上的任意点 <span id="math-188" class="math inline">(a,b)</span> 都可由 <span id="math-189" class="math inline">(\cos(t), \sin(t))</span> 表示，其中 <span id="math-190" class="math inline">t</span> 取某个值；事实上 <span id="math-191" class="math inline">t</span> 可以有许多取值，因为 <span id="math-192" class="math inline">t + 2k\pi</span> 产生的 <span id="math-193" class="math inline">(a,b)</span> 值与 <span id="math-194" class="math inline">t</span> 产生的相同。</p>
+<p>绘制参数图与用较低层命令绘图类似。在那里，会先生成一系列值来逼近图形的 <span id="math-195" class="math inline">x</span> 值（<code>xs</code>），再用一组命令计算相应的函数值（例如 <code>f.(xs)</code>），最后给出如何表示这些值的指令；在这里就是用连接各点的线（对于两个数值向量，这是 <code>plot</code> 的默认做法）。</p>
+<p>在接下来这张图中，选取了大家熟悉的角度值，以便突出绘图的机制。图中只画了上半部分：</p>
+<div class="code-cell" id="cell-35"><details><summary>Julia 源码</summary><pre class="julia" data-line="780"><code>#| hold: true
+#| echo: false
+θs =[0, PI/6, PI/4, PI/3, PI/2, 2PI/3, 3PI/4,5PI/6, PI]
+latexify(DataFrame(θ=θs, x=cos.(θs), y=sin.(θs)))</code></pre></details></div>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="787"><code>#| hold: true
+θs =[0, pi/6, pi/4, pi/3, pi/2, 2pi/3, 3pi/4, 5pi/6, pi]
+plot(f.(θs), g.(θs), legend=false, aspect_ratio=:equal)
+scatter!(f.(θs), g.(θs))</code></pre></div>
+<hr>
+<p>与一元函数的图像一样，这类图也有方便的接口——只需传入两个函数即可：</p>
+<div id="fig-parametric-plot-passing-two-functions"><strong class="caption">图 25</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="800"><code>plot(f, g, 0, 2pi, aspect_ratio=:equal)</code></pre></div>
+<p>参数图 <code>Plots</code> 绘图方案的演示</p>
+<a class="permalink" href="#fig-parametric-plot-passing-two-functions" aria-label="链接到 fig-parametric-plot-passing-two-functions">§</a></div>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>观察增长。比较 <span id="math-196" class="math inline">x^2</span> 和 <span id="math-197" class="math inline">x^3</span> 会遇到问题，因为尺度会变得很大：</p>
+<div id="fig-compare-growth-by-layers"><strong class="caption">图 26</strong>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="813"><code>x²(x) = x^2
+x³(x) = x^3
+plot(x², 0, 25)
+plot!(x³, 0, 25)</code></pre></div>
+<p>用图层绘制 <span id="math-198" class="math inline">x^2</span> 和 <span id="math-199" class="math inline">x^3</span> 来比较增长情况</p>
+<a class="permalink" href="#fig-compare-growth-by-layers" aria-label="链接到 fig-compare-growth-by-layers">§</a></div>
+<p>上图中，<code>x³</code> 已经是 <span id="math-200" class="math inline">25</span> 倍大小（以 <span id="math-201" class="math inline">[0,25]</span> 的尺度衡量），而如果可视窗口继续放大，情况只会更严重。不过，参数图则大不相同：</p>
+<div id="fig-compare-growth-by-a-parametric-plot"><strong class="caption">图 27</strong>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="826"><code>plot(x², x³, 0, 25)</code></pre></div>
+<p>用参数图比较 <span id="math-202" class="math inline">x^2</span> 和 <span id="math-203" class="math inline">x^3</span></p>
+<a class="permalink" href="#fig-compare-growth-by-a-parametric-plot" aria-label="链接到 fig-compare-growth-by-a-parametric-plot">§</a></div>
+<p>在 <a href="#fig-compare-growth-by-a-parametric-plot">图 27</a> 中，随着 <span id="math-204" class="math inline">x</span> 变大，比值保持在合理范围内，即为 <span id="math-205" class="math inline">x^3/x^2 = x</span>。</p>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>参数图适合比较某点附近数值的比值。在上面的例子中，我们看到它有助于研究较大的 <code>x</code>。本例说明它也便于研究固定的 <code>x</code>，具体取 <code>x=0</code>。</p>
+<p>绘制 <span id="math-206" class="math inline">f(x) = x^3</span> 和 <span id="math-207" class="math inline">g(x) = x - \sin(x)</span> 在 <span id="math-208" class="math inline">x=0</span> 附近的图像：</p>
+<div id="fig-compare-x-minus-sinx-to-x-cubed"><strong class="caption">图 28</strong>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="845"><code>#| hold: true
+f(x) = x^3
+g(x) = x - sin(x)
+plot(f, g, -pi/2, pi/2)</code></pre></div>
+<p>比较 <span id="math-209" class="math inline">f(x) = x^3</span> 与 <span id="math-210" class="math inline">g(x) = x - \sin(x)</span> 的参数图，范围为 <span id="math-211" class="math inline">0</span> 附近</p>
+<a class="permalink" href="#fig-compare-x-minus-sinx-to-x-cubed" aria-label="链接到 fig-compare-x-minus-sinx-to-x-cubed">§</a></div>
+<p>在 <a href="#fig-compare-x-minus-sinx-to-x-cubed">图 28</a> 中的图像<em>几乎</em>是一条直线。在点 <span id="math-212" class="math inline">(0,0)=(f(0), g(0))</span> 处，我们看到两个函数的表现相似，不过斜率不是 <span id="math-213" class="math inline">1</span>，所以它们的增长速率并不完全相同。</p>
+<h5 id="example-6">例：Etch A Sketch 画板<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p><a href="http://en.wikipedia.org/wiki/Etch_A_Sketch">Etch A Sketch</a> 是一种绘图玩具，两个旋钮控制指针的移动，一个控制 <span id="math-214" class="math inline">x</span> 方向运动，另一个控制 <span id="math-215" class="math inline">y</span> 方向运动。指针移动留下的轨迹会被记录下来，直到通过摇晃清除显示内容。“摇晃清除”现在也作为一种操作被一些智能手机应用采用。</p>
+<p>摆弄这个玩具会让人明白几件事：</p>
+<ul>
+<li><p>只转动左边的旋钮（水平或 <span id="math-216" class="math inline">x</span> 方向运动）会让指针向左或向右移动，留下一条水平线。用参数方程表示，这遵循方程 <span id="math-217" class="math inline">f(t) = \xi(t)</span>，其中 <span id="math-218" class="math inline">\xi</span> 和 <span id="math-219" class="math inline">g(t) = c</span> 取某些值。</p></li>
+<li><p>只转动右边的旋钮（垂直或 <span id="math-220" class="math inline">y</span> 方向运动）会让指针向上或向下移动，留下一条垂直线。用参数方程表示，这遵循方程 <span id="math-221" class="math inline">f(t) = c</span> 和 <span id="math-222" class="math inline">g(t) = \psi(t)</span>，其中 <span id="math-223" class="math inline">\psi</span> 取某个值。</p></li>
+<li><p>要画出斜率不同于 <span id="math-224" class="math inline">0</span> 或 <span id="math-225" class="math inline">\infty</span> 的直线，需要同时移动两个旋钮。一条 <span id="math-226" class="math inline">45</span><span id="math-227" class="math inline">^\circ</span> 直线（斜率为 <span id="math-228" class="math inline">m=1</span>）可以通过以相同速率同时转动两个旋钮得到，比如令它们的变化量为 <span id="math-229" class="math inline">f(t) = ct</span> 和 <span id="math-230" class="math inline">g(t)=ct</span>。<span id="math-231" class="math inline">c</span> 的大小并不重要，只要它对 <span id="math-232" class="math inline">f</span> 和 <span id="math-233" class="math inline">g</span> 都相同即可。要得到不同的斜率，可以用不同速率转动，比如 <span id="math-234" class="math inline">f(t)=ct</span> 和 <span id="math-235" class="math inline">g(t)=dt</span>。所得直线的斜率将是 <span id="math-236" class="math inline">d/c</span>。</p></li>
+<li><p>画曲线则是通过以变化的速率转动两个旋钮来实现的。</p></li>
+</ul>
+<p>这些都适用于参数图，因为 Etch A Sketch 的轨迹无非是绘制 <span id="math-237" class="math inline">(f(t), g(t))</span>，其中 <span id="math-238" class="math inline">t</span> 在某个范围内取值，而 <span id="math-239" class="math inline">f</span> 描述左旋钮随时间的运动，<span id="math-240" class="math inline">g</span> 描述右旋钮随时间的运动。</p>
+<hr>
+<p>现在，我们在这一背景下重新审视上一个问题。在上一个问题中，我们看到参数图几乎是一条直线——近到肉眼几乎看不出差别。这意味着 <span id="math-241" class="math inline">f(t) = t^3</span> 和 <span id="math-242" class="math inline">g(t)=t - \sin(t)</span> 的增长比值在 <span id="math-243" class="math inline">t</span> 于 <span id="math-244" class="math inline">0</span> 附近变化时几乎固定不变，否则图像会有更明显的弯曲。</p>
+<h5 id="example-7">例：万花尺<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>参数图能描述的曲线种类比函数图像更丰富。函数图像必须通过“竖直线检验”，因为 <span id="math-245" class="math inline">y</span> 值对于给定的 <span id="math-246" class="math inline">x</span> 值最多只能有一个。参数图则不受此限制，上面的圆就是例子。以这种方式绘制正弦和余弦是曾经流行的 <a href="http://en.wikipedia.org/wiki/Spirograph#Mathematical_basis">Spirograph</a> 玩具的基础。那里画出的曲线就是参数图，其中的函数来自让一个小圆盘绕着一个大圆盘的外部或内部滚动。</p>
+<p>下面是一个例子，使用了维基百科页面给出的参数化，其中 <span id="math-247" class="math inline">R</span> 是大圆盘的半径，<span id="math-248" class="math inline">r</span> 是小圆盘的半径，<span id="math-249" class="math inline">\rho &lt; r</span> 表示铅笔在小圆盘内的位置。</p>
+<div id="fig-spirograph-formula-parametric-plot"><strong class="caption">图 29</strong>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="892"><code>#| hold: true
+R, r, rho = 1, 1/4, 1/4
+f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi)</code></pre></div>
+<p>两个相互绕转的圆的图像</p>
+<a class="permalink" href="#fig-spirograph-formula-parametric-plot" aria-label="链接到 fig-spirograph-formula-parametric-plot">§</a></div>
+<p>在上例中，可以固定 <span id="math-250" class="math inline">R=1</span>。然后，不同的 <code>r</code> 值和 <code>rho</code> 值会产生不同的图像。如果 <span id="math-251" class="math inline">(R-r)/r</span> 是有理数，这些图像就是周期的。（这些方程对 <span id="math-252" class="math inline">\rho &lt; r</span> 并无此类要求。）</p>
+<h2 id="section-15">问题<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>绘制函数 <span id="math-253" class="math inline">f(x) = x^3 - x</span> 的图像。函数在什么时候取正值？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="917"><code>#| hold: true
+#| echo: false
+choices = ["`(-Inf, -1)` 和 `(0,1)`",
+	"`(-Inf, -0.577)` 和 `(0.577, Inf)`",
+	"`(-1, 0)` 和 `(1, Inf)`"
+	];
+answer=3;
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>绘制函数 <span id="math-254" class="math inline">f(x) = 3x^4 + 8x^3 - 18x^2</span> 的图像。最小值出现在哪里（<span id="math-255" class="math inline">x</span> 取什么值）？（也就是说，哪个输入 <span id="math-256" class="math inline">x</span> 使输出 <span id="math-257" class="math inline">f(x)</span> 尽可能小。）</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="934"><code>#| hold: true
+#| echo: false
+f(x) = 3x^4 + 8x^3 - 18x^2
+val = -3;
+numericq(val, 0.25)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>绘制函数 <span id="math-258" class="math inline">f(x) = 3x^4 + 8x^3 - 18x^2</span> 的图像。函数在什么时候递增？</p>
+<div class="code-cell" id="cell-44"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="948"><code>#| hold: true
+#| echo: false
+choices = ["`(-Inf, -3)` 和 `(0, 1)`",
+	"`(-3, 0)` 和 `(1, Inf)`",
+	"`(-Inf, -4.1)` 和 `(1.455, Inf)`"
+	];
+answer=2;
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>同时绘制 <code>f</code> 和直线 <span id="math-259" class="math inline">y=0</span> 有助于关注 <code>f</code> 的<em>零点</em>。当 <code>f(x)=log(x)-2</code> 时，绘制 <code>f</code> 和直线 <span id="math-260" class="math inline">y=0</span>。找出那个唯一的零点。</p>
+<div class="code-cell" id="cell-45"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="965"><code>#| hold: true
+#| echo: false
+val = find_zero(x -&gt; log(x) - 2, 8)
+numericq(val, .5)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>绘制函数 <span id="math-261" class="math inline">f(x) = x^3 - x</span> 在 <span id="math-262" class="math inline">[-2,2]</span> 上的图像。有多少个零点？</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="978"><code>#| hold: true
+#| echo: false
+val = 3;
+numericq(val, 1e-16)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>函数 <span id="math-263" class="math inline">f(x) = (x^3 - 2x) / (2x^2 -10)</span> 是一个有理函数，在 <span id="math-264" class="math inline">2x^2 = 10</span>、<span id="math-265" class="math inline">x = -\sqrt{5}</span> 或 <span id="math-266" class="math inline">\sqrt{5}</span> 处有问题。</p>
+<p>绘制该函数从 <span id="math-267" class="math inline">-5</span> 到 <span id="math-268" class="math inline">5</span> 的图像。它与 <span id="math-269" class="math inline">x</span> 轴相交多少次？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="994"><code>#| hold: true
+#| echo: false
+val = 3;
+numericq(val, .2)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>一项垃圾收集计划对每月前 10 袋垃圾收取 35 美元的固定费用，之后每袋收费 4 美元。哪个函数能对此建模：</p>
+<div class="code-cell" id="cell-48"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1007"><code>#| hold: true
+#| echo: false
+choices = [
+"`f(x) = x &lt;= 35.0 ? 10.0 : 10.0 + 35.0 * (x-4)`",
+"`f(x) = x &lt;= 4    ? 35.0 : 35.0 + 10.0 * (x-4)`",
+"`f(x) = x &lt;= 10   ? 35.0 : 35.0 +  4.0 * (x-10)`"
+]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<p>画出这个模型的图像。从图上估计多少袋垃圾需要花费 55 美元。</p>
+<div class="code-cell" id="cell-49"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1022"><code>#| hold: true
+#| echo: false
+answer = 15
+numericq(answer, .5)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>绘制函数 <span id="math-270" class="math inline">f(x) = \cos(x)</span> 和 <span id="math-271" class="math inline">g(x) = x</span> 的图像。估计两图像交点的 <span id="math-272" class="math inline">x</span> 值。</p>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1035"><code>#| hold: true
+#| echo: false
+val = find_zero(x -&gt; cos(x) -x, .7)
+numericq(val, .25)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>函数图像只使用有限个点，这会引入伪影。绘制<a href="http://en.wikipedia.org/wiki/Aliasing#Sampling_sinusoidal_functions">正弦型</a>函数时可能出现这种情况，一个例子是绘制 <code>f(x) = sin(500*pi*x)</code> 在 <code>[0,1]</code> 上的图像。</p>
+<p>使用 250 个等距点绘制它的图像，方法如下：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="1051"><code>#| hold: true
+#| eval: false
+#| results: "hidden"
+xs = range(0, 1, length=250)
+f(x) = sin(500*pi*x)
+plot(xs, f.(xs))</code></pre></div>
+<p>看到了什么？</p>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1063"><code>#| hold: true
+#| echo: false
+choices = [L"振荡非常剧烈，因为周期为 $T=2\pi/(500 \pi)$，所以共有 250 次振荡。",
+	"它本应均匀振荡，但在 0 和 1 附近振荡却不太明显",
+	L"奇怪的是，它看起来与 $f(x) = \sin(2\pi x)$ 的图像完全一样。"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<p>绘制函数的算法会尽量避免混叠问题。用 <code>plot(f, 0, 1)</code> 生成的图像与上面那张看起来一样吗？</p>
+<div class="code-cell" id="cell-53"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1076"><code>#| hold: true
+#| echo: false
+choices = ["一样",
+"不一样，但看起来仍然很糟糕，因为把 250 个周期塞进太少的像素中是个问题。",
+"不一样，图中清楚地显示了全部 250 个周期。"
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p><code>plot</code> 函数的数据可以通过一个点向量来指定。这样的数据可以用推导式生成。下面这条命令能否绘出给定的表达式，而无需定义函数？</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="1091"><code>#| eval: false
+plot([(x, sin(x^2)-sin(x)) for x in range(-pi, pi, 100)])</code></pre></div>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1096"><code>#| echo: false
+explanation = """
+是的，可以。至于这样是否比 `plot(x -&gt; sin(x^2) - sin(x), -pi, pi)` 更方便，则是另一个问题。
+"""
+buttonq(["是", "否"], 1; explanation)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>对参数的特定取值 <code>R</code>、<code>r</code> 和 <code>rho</code> 作出这个参数图。什么形状最能描述它？</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="1111"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 3/4, 1/4
+f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi, aspect_ratio=:equal)</code></pre></div>
+<div class="code-cell" id="cell-57"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1121"><code>#| hold: true
+#| echo: false
+choices = [
+"四个尖角，像一颗星",
+"四片花瓣，像一朵花",
+"一个椭圆",
+"一条直线"
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>在接下来的问题中，我们使用这个函数：</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="1140"><code>function spirograph(R, r, rho)
+  f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+  g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+  plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi, aspect_ratio=:equal)
+end</code></pre><pre class="output"><samp>spirograph (generic function with 1 method)</samp></pre></div>
+<p>对以下给定的参数取值 <code>R</code>、<code>r</code> 和 <code>rho</code> 画出此图。什么形状最能描述它？</p>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="1152"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/4, 1/4</code></pre></div>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1158"><code>#| hold: true
+#| echo: false
+choices = [
+"四个尖角，像一颗星",
+"四片花瓣，像一朵花",
+"一个椭圆",
+"一条直线",
+"以上都不是"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>对以下给定的参数取值 <code>R</code>、<code>r</code> 和 <code>rho</code> 画出此图。什么形状最能描述它？</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="1175"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/2, 1/4</code></pre></div>
+<div class="code-cell" id="cell-62"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1181"><code>#| hold: true
+#| echo: false
+choices = [
+"四个尖角，像一颗星",
+"四片花瓣，像一朵花",
+"一个椭圆",
+"一条直线",
+"以上都不是"
+]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<p>对参数的这些特定取值 <code>R</code>、<code>r</code> 和 <code>rho</code> 画出此图。什么形状最能描述它？</p>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="1198"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/4, 1</code></pre></div>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1204"><code>#| hold: true
+#| echo: false
+choices = [
+"四个尖角，像一颗星",
+"四片花瓣，像一朵花",
+"一个圆",
+"一条直线",
+"以上都不是"
+]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>对参数的这些特定取值 <code>R</code>、<code>r</code> 和 <code>rho</code> 画出此图。什么形状最能描述它？</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="1221"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/8, 1/4</code></pre></div>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1227"><code>#| hold: true
+#| echo: false
+choices = [
+"四个尖角，像一颗星",
+"四片花瓣，像一朵花",
+"一个圆",
+"一条直线",
+"以上都不是"
+]
+answer = 5
+buttonq(choices, answer)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p><code>plotly</code> 后端具有一些交互式特性，可生成非静态图形。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>Plots</code> 的风格是把多个要绘制的<em>序列</em>组合到一个对象中，让 <code>Plots</code> 来决定画哪些（每一列被视为一个单独的序列）。从编程角度看这非常高效，但这里留给高级用户自行探索。分层叠加的方式似乎更容易理解。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p><code>Plots</code> 的默认边框样式会在图形边界周围显示刻度。指定 <code>framestyle=:origin</code> 会标注 <span id="math-273" class="math inline">x</span> 和 <span id="math-274" class="math inline">y</span> 轴。<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+</ol>
+</section>

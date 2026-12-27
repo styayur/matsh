@@ -1,0 +1,538 @@
+<h2 id="section-1">Substitution<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>We discuss the integration techniques of <span id="math-1" class="math inline">u</span>-substitution and trigonometric substitution.</p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="11"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+</code></pre></div>
+<h2 id="section-2">Integration by <em>u</em>-substitution<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The technique of <span id="math-2" class="math inline">u</span>-<a href="https://en.wikipedia.org/wiki/Integration_by_substitution">substitution</a> is derived from reversing the chain rule: <span id="math-3" class="math inline">[f(g(x))]' = f'(g(x)) g'(x)</span>.</p>
+<div id="definition-1" class="definition"><strong class="caption">Substitution</strong>
+<p>Suppose that <span id="math-4" class="math inline">g</span> is continuous and <span id="math-5" class="math inline">u(x)</span> is differentiable with <span id="math-6" class="math inline">u'(x)</span> being Riemann integrable. Then both these integrals are defined and are equal:</p>
+<p><span id="math-7" class="math display">
+\int_a^b g(u(t)) \cdot u'(t) dt = \quad \int_{u(a)}^{u(b)} g(x) dx
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p>Let <span id="math-8" class="math inline">G</span> be an antiderivative of <span id="math-9" class="math inline">g</span>, which exists and is differentiable as <span id="math-10" class="math inline">g</span> is assumed to be continuous. (By the Fundamental Theorem part I.) Consider the composition <span id="math-11" class="math inline">G \circ u</span>. The chain rule gives:</p>
+<p><span id="math-12" class="math display">
+[G \circ u]'(t) = G'(u(t)) \cdot u'(t) = g(u(t)) \cdot u'(t).
+</span></p>
+<p>So,</p>
+<p><span id="math-13" class="math display">
+\begin{align*}
+\int_a^b g(u(t)) \cdot u'(t) dt &amp;= \int_a^b (G \circ u)'(t) dt\\
+&amp;= (G\circ u)(b) - (G\circ u)(a) \quad\text{(the FTC, part II)}\\
+&amp;= G(u(b)) - G(u(a)) \\
+&amp;= \int_{u(a)}^{u(b)} g(x) dx. \quad\text{(the FTC part II)}
+\end{align*}
+</span></p>
+<hr>
+<p>We have seen a special case of substitution where <span id="math-14" class="math inline">u(x) = x-c</span> in the formula <span id="math-15" class="math inline">\int_{a-c}^{b-c} g(x) dx= \int_a^b g(x-c)dx</span>.</p>
+<p>The main use of substitution is to take complicated things inside of the function <span id="math-16" class="math inline">g</span> out of the function (the <span id="math-17" class="math inline">u(x)</span>) by renaming them, then accounting for the change of name.</p>
+<p>An example is in order.</p>
+<p>Consider:</p>
+<p><span id="math-18" class="math display">
+\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx.
+</span></p>
+<p>Clearly the <span id="math-19" class="math inline">\sin(x)</span> inside the exponential is an issue. If we let <span id="math-20" class="math inline">u(x) = \sin(x)</span>, then <span id="math-21" class="math inline">u'(x) = \cos(x)</span>, and this becomes</p>
+<p><span id="math-22" class="math display">
+\int_0^{\pi/2} u'(x) e^{u(x)} dx =
+\int_{u(0)}^{u(\pi/2)} e^x dx = e^x \Big|_{\sin(0)}^{\sin(\pi/2)} = e^1 - e^0.
+</span></p>
+<p>This all worked, as the problem was such that it was more or less obvious what to choose for <span id="math-23" class="math inline">u</span> and <span id="math-24" class="math inline">G</span>.</p>
+<p>The process of identifying the result of the chain rule in the function to integrate is not automatic, but rather a bit of an art. The basic step is to try some values and hope one works. Typically, this is taught by "substituting" in some value for part of the expression (basically the <span id="math-25" class="math inline">u(x)</span>) and seeing what happens.</p>
+<p>In the above problem, <span id="math-26" class="math inline">\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx</span>, we might just rename <span id="math-27" class="math inline">\sin(x)</span> to be <span id="math-28" class="math inline">u</span> (suppressing the "of <span id="math-29" class="math inline">x</span> part). Then we need to rewrite the "<span id="math-30" class="math inline">dx</span>" part of the integral. We know in this case that <span id="math-31" class="math inline">du/dx = \cos(x)</span>. In terms of differentials, this gives <span id="math-32" class="math inline">du = \cos(x) dx</span>. But this allows us to substitute in with <span id="math-33" class="math inline">u</span> and <span id="math-34" class="math inline">du</span> as is possible:</p>
+<p><span id="math-35" class="math display">
+\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx = \int_0^{\pi/2}  e^{\sin(x)} \cdot \cos(x) dx = \int_{u(0)}^{u(\pi/2)} e^u du.
+</span></p>
+<hr>
+<p>Let's illustrate with a new problem: <span id="math-36" class="math inline">\int_0^2 4x e^{x^2} dx</span>.</p>
+<p>Again, we see that the <span id="math-37" class="math inline">x^2</span> inside the exponential is a complication. Letting <span id="math-38" class="math inline">u = x^2</span> we have <span id="math-39" class="math inline">du = 2x dx</span>. We have <span id="math-40" class="math inline">4xdx</span> in the original problem, so we will end up with <span id="math-41" class="math inline">2du</span>:</p>
+<p><span id="math-42" class="math display">
+\begin{align*}
+\int_0^2 4x e^{x^2} dx = 2\int_0^2 e^{x^2} \cdot 2x dx\\
+&amp; = 2\int_{u(0)}^{u(2)} e^u du\\
+&amp;= 2 \int_0^4 e^u du \\
+&amp;= 2 e^u\Big|_{u=0}^4 \\
+&amp;= 2(e^4 - 1).
+\end{align*}
+</span></p>
+<hr>
+<p>Consider now <span id="math-43" class="math inline">\int_0^1 2x^2 \sqrt{1 + x^3} dx</span>. Here we see that the <span id="math-44" class="math inline">1 + x^3</span> makes the square root term complicated. If we call this <span id="math-45" class="math inline">u</span>, then what is <span id="math-46" class="math inline">du</span>? Clearly, <span id="math-47" class="math inline">du = 3x^2 dx</span>, or <span id="math-48" class="math inline">(1/3)du = x^2 dx</span>, so we can rewrite this as:</p>
+<p><span id="math-49" class="math display">
+\begin{align*}
+\int_0^1 2x^2 \sqrt{1 + x^3} dx
+&amp;= \int_{u(0)}^{u(1)} 2 \sqrt{u} (1/3) du = 2/3 \cdot \frac{u^{3/2}}{3/2} \Big|_1^2\\
+&amp;= \frac{4}{9} \cdot(2^{3/2} - 1).
+\end{align*}
+</span></p>
+<hr>
+<p>Consider <span id="math-50" class="math inline">\int_0^{\pi} \cos(x)^3 \sin(x) dx</span>. The <span id="math-51" class="math inline">\cos(x)</span> function inside the <span id="math-52" class="math inline">x^3</span> function is complicated. We let <span id="math-53" class="math inline">u(x) = \cos(x)</span> and see what that implies: <span id="math-54" class="math inline">du = -\sin(x) dx</span>, which we see is part of the question. So the above becomes:</p>
+<p><span id="math-55" class="math display">
+\int_0^{\pi} \cos(x)^3 \sin(x) dx = \int_{u(0)}^{u(\pi)} -u^3 du= -\frac{u^4}{4}\Big|_1^{-1} = 0.
+</span></p>
+<p>Changing limits leaves the two antiderivative values of endpoints the same, which means the total area after substitution is <span id="math-56" class="math inline">0</span>. A graph of this function in <a href="#fig-plot-cos-cubed-times-sin-over-0-pi">Figure 1</a> shows that about <span id="math-57" class="math inline">\pi/2</span> the function has odd-like symmetry, so the answer of <span id="math-58" class="math inline">0</span> is supported by the plot.</p>
+<div id="fig-plot-cos-cubed-times-sin-over-0-pi"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="141"><code>#| echo: false
+f(x) = cos(x)^3 * sin(x)
+plot(f, 0, pi; legend=false)</code></pre></details></div>
+<p>Plot of <span id="math-59" class="math inline">f(x) = \cos(x)^3 \cdot \sin(x)</span> over <span id="math-60" class="math inline">[0, \pi]</span> shows odd symmetry about <span id="math-61" class="math inline">x=\pi/2</span></p>
+<a class="permalink" href="#fig-plot-cos-cubed-times-sin-over-0-pi" aria-label="Link to fig-plot-cos-cubed-times-sin-over-0-pi">§</a></div>
+<hr>
+<p>Consider <span id="math-62" class="math inline">\int_1^e (\log(x)/x) dx</span>. There isn't really an "inside" function here, but instead just a tricky <span id="math-63" class="math inline">\log(x)</span>. If we let <span id="math-64" class="math inline">u=\log(x)</span>, what happens? We get <span id="math-65" class="math inline">du = 1/x \cdot dx</span>, which we see present in the original. So with this, we have:</p>
+<p><span id="math-66" class="math display">
+\int_1^e \frac{\log(x)}{x} dx = \int_{u(1)}^{u(e)} u du = \frac{u^2}{2}\Big|_0^1 = \frac{1}{2}.
+</span></p>
+<h5 id="example-1">Example: Transformations<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>We say that the area intrinsically discussed in the definite integral <span id="math-67" class="math inline">A=\int_a^b f(x-c) dx</span> is unaffected by shifts, in that <span id="math-68" class="math inline">A = \int_{a-c}^{b-c} f(x) dx</span>. What about more general transformations? For example: if <span id="math-69" class="math inline">g(x) = (1/h) \cdot f((x-c)/h)</span> for values <span id="math-70" class="math inline">c</span> and <span id="math-71" class="math inline">h</span> what is the integral over <span id="math-72" class="math inline">a</span> to <span id="math-73" class="math inline">b</span> in terms of the function <span id="math-74" class="math inline">f(x)</span>?</p>
+<p>If <span id="math-75" class="math inline">A = \int_a^b (1/h) \cdot f((x-c)/h) dx</span> then we let <span id="math-76" class="math inline">u = (x-c)/h</span>. With this, <span id="math-77" class="math inline">du = 1/h \cdot dx</span> allowing a straight substitution:</p>
+<p><span id="math-78" class="math display">
+A = \int_a^b \frac{1}{h} f(\frac{x-c}{h}) dx = \int_{(a-c)/h}^{(b-c)/h} f(u) du.
+</span></p>
+<p>So the answer is: the area under the transformed function over <span id="math-79" class="math inline">a</span> to <span id="math-80" class="math inline">b</span> is the area of the function over the transformed region.</p>
+<p>For example, consider the "hat" function <span id="math-81" class="math inline">f(x) = 1 - \lvert x \rvert</span> when <span id="math-82" class="math inline">-1 \leq x \leq 1</span> and <span id="math-83" class="math inline">0</span> otherwise. The area under <span id="math-84" class="math inline">f</span> is just <span id="math-85" class="math inline">1</span>---the graph forms a triangle with base of length <span id="math-86" class="math inline">2</span> and height <span id="math-87" class="math inline">1</span>. If we take any values of <span id="math-88" class="math inline">c</span> and <span id="math-89" class="math inline">h</span>, what do we find for the area under the curve of the transformed function?</p>
+<p>Let <span id="math-90" class="math inline">u(x) = (x-c)/h</span> and <span id="math-91" class="math inline">g(x) = (1/h) \cdot f(u(x))</span>. Then, as <span id="math-92" class="math inline">du = 1/h dx</span></p>
+<p><span id="math-93" class="math display">
+\begin{align*}
+\int_{c-h}^{c+h} g(x) dx
+&amp;= \int_{c-h}^{c+h} \frac{1}{h} f(u(x)) dx\\
+&amp;= \int_{u(c-h)}^{u(c+h)} f(u) du\\
+&amp;= \int_{-1}^1 f(u) du\\
+&amp;= 1.
+\end{align*}
+</span></p>
+<p>So the area of this transformed function is still <span id="math-94" class="math inline">1</span>. The shifting by <span id="math-95" class="math inline">c</span> we know doesn't effect the area, the scaling by <span id="math-96" class="math inline">h</span> inside of <span id="math-97" class="math inline">f</span> does, but is balanced out by the multiplication by <span id="math-98" class="math inline">1/h</span> outside of <span id="math-99" class="math inline">f</span>.</p>
+<h5 id="example-2">Example: Speed versus velocity<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>The "velocity" of an object includes a sense of direction in addition to the sense of magnitude. The "speed" just includes the sense of magnitude. Speed is always non-negative, whereas velocity is a signed quantity.</p>
+<p>As mentioned previously, position is the integral of velocity, as expressed precisely through this equation:</p>
+<p><span id="math-100" class="math display">
+x(t) = \int_0^t v(u) du + x(0).
+</span></p>
+<p>What is the integral of speed?</p>
+<p>If <span id="math-101" class="math inline">v(t)</span> is the velocity, the <span id="math-102" class="math inline">s(t) = \lvert v(t) \rvert</span> is the speed. If integrating either <span id="math-103" class="math inline">s(t)</span> or <span id="math-104" class="math inline">v(t)</span>, the integrals would agree when <span id="math-105" class="math inline">v(t) \geq 0</span>. However, when <span id="math-106" class="math inline">v(t) \leq 0</span>, the position back tracks so <span id="math-107" class="math inline">x(t)</span> decreases, where the integral of <span id="math-108" class="math inline">s(t)</span> would only increase.</p>
+<p>This integral</p>
+<p><span id="math-109" class="math display">
+td(t) = \int_0^t s(u) du = \int_0^t \lvert v(u) \rvert du,
+</span></p>
+<p>Gives the <em>total distance</em> traveled.</p>
+<p>To illustrate with a simple example, if a car drives East for one hour at 60 miles per hour, then heads back West for an hour at 60 miles per hour, the car's position after one hour is <span id="math-110" class="math inline">x(2) = x(0)</span>, with a change in position <span id="math-111" class="math inline">x(2) - x(0) = 0</span>. Whereas, the total distance traveled is <span id="math-112" class="math inline">120</span> miles. (Gas is paid on total distance, not change in position!) What are the formulas for speed and velocity? Clearly <span id="math-113" class="math inline">s(t) = 60</span>, a constant, whereas here <span id="math-114" class="math inline">v(t) = 60</span> for <span id="math-115" class="math inline">0 \leq t \leq 1</span> and <span id="math-116" class="math inline">-60</span> for <span id="math-117" class="math inline">1 &lt; t \leq 2</span>.</p>
+<p>Suppose <span id="math-118" class="math inline">v(t)</span> is given by <span id="math-119" class="math inline">v(t) = (t-2)^3/3 - 4(t-2)/3</span>. If <span id="math-120" class="math inline">x(0)=0</span> Find the position after 3 time units and the total distance traveled.</p>
+<p>We let <span id="math-121" class="math inline">u(t) = t - 2</span> so <span id="math-122" class="math inline">du=dt</span>. The position is given by</p>
+<p><span id="math-123" class="math display">
+\begin{align*}
+\int_0^3  \left(\frac{(t-2)^3}{3} - \frac{4(t-2)}{3}\right) dt
+&amp;= \int_{u(0)}^{u(3)} \left(\frac{u^3}{3} - \frac{4u}{3} \right) du\\
+&amp;= \left(\frac{u^4}{12} - \frac{4}{3}\cdot\frac{u^2}{2}\right) \Big|_{-2}^1\\
+&amp;= \frac{3}{4}.
+\end{align*}
+</span></p>
+<p>The speed is similar, but we have to work harder:</p>
+<p><span id="math-124" class="math display">
+\begin{align*}
+\int_0^3 \lvert v(t) \rvert dt &amp;= \int_0^3  \lvert \left(\frac{(t-2)^3}{3} - \frac{4(t-2)}{3}\right) \rvert dt\\
+&amp;= \int_{-2}^1 \lvert \frac{u^3}{3} - \frac{4u}{3} \rvert du.
+\end{align*}
+</span></p>
+<p>But <span id="math-125" class="math inline">u^3/3 - 4u/3 = (1/3) \cdot u(u-2)(u+2)</span>, so between <span id="math-126" class="math inline">-2</span> and <span id="math-127" class="math inline">0</span> it is positive and between <span id="math-128" class="math inline">0</span> and <span id="math-129" class="math inline">1</span> negative, so this integral is:</p>
+<p><span id="math-130" class="math display">
+\begin{align*}
+\int_{-2}^0 \left(\frac{u^3}{3} - \frac{4u}{3} \right) du &amp;+ \int_{0}^1 -\left(\frac{u^3}{3} - \frac{4u}{3}\right) du\\
+&amp;= \left(\frac{u^4}{12} - \frac{4}{3}\frac{u^2}{2}\right) \Big|_{-2}^0 - \left(\frac{u^4}{12} - \frac{4}{3}\frac{u^2}{2}\right) \Big|_{0}^1\\
+&amp;= \frac{4}{3} - \left(-\frac{7}{12}\right)\\
+&amp;= \frac{23}{12}.
+\end{align*}
+</span></p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>In probability, the normal distribution plays an outsized role. This distribution is characterized by a family of <em>density</em> functions:</p>
+<p><span id="math-131" class="math display">
+f(x; \mu, \sigma) = \frac{1}{\sqrt{2\pi}}\frac{1}{\sigma} \exp(-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2).
+</span></p>
+<p>Integrals involving this function are typically transformed by substitution. For example:</p>
+<p><span id="math-132" class="math display">
+\begin{align*}
+\int_a^b f(x; \mu, \sigma) dx
+&amp;= \int_a^b  \frac{1}{\sqrt{2\pi}}\frac{1}{\sigma} \exp(-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2) dx \\
+&amp;= \int_{u(a)}^{u(b)} \frac{1}{\sqrt{2\pi}} \exp(-\frac{1}{2}u^2) du \\
+&amp;= \int_{u(a)}^{u(b)} f(u; 0, 1) du,
+\end{align*}
+</span></p>
+<p>where <span id="math-133" class="math inline">u = (x-\mu)/\sigma</span>, so <span id="math-134" class="math inline">du = (1/\sigma) dx</span>.</p>
+<p>This shows that integrals involving a normal density with parameters <span id="math-135" class="math inline">\mu</span> and <span id="math-136" class="math inline">\sigma</span> can be computed using the <em>standard</em> normal density with <span id="math-137" class="math inline">\mu=0</span> and <span id="math-138" class="math inline">\sigma=1</span>. Unfortunately, there is no elementary antiderivative for <span id="math-139" class="math inline">\exp(-u^2/2)</span>, so integrals for the standard normal must be numerically approximated.</p>
+<p>There is a function <code>erf</code> in the <code>SpecialFunctions</code> package (which is loaded by <code>CalculusWithJulia</code>) defined by:</p>
+<p><span id="math-140" class="math display">
+\text{erf}(x) = \frac{2}{\sqrt{\pi}}\int_0^x  \exp(-t^2) dt
+</span></p>
+<p>A further change of variables by <span id="math-141" class="math inline">t = u/\sqrt{2}</span> (with <span id="math-142" class="math inline">\sqrt{2}dt = du</span>) gives:</p>
+<p><span id="math-143" class="math display">
+\begin{align*}
+\int_a^b f(x; \mu, \sigma) dx &amp;=
+\int_{t(u(a))}^{t(u(b))} \frac{\sqrt{2}}{\sqrt{2\pi}} \exp(-t^2) dt\\
+&amp;= \frac{1}{2} \int_{t(u(a))}^{t(u(b))} \frac{2}{\sqrt{\pi}} \exp(-t^2) dt
+\end{align*}
+</span></p>
+<p>Up to a factor of <span id="math-144" class="math inline">1/2</span> this is <code>erf</code>.</p>
+<p>So we would have, for example, with <span id="math-145" class="math inline">\mu=1</span>,<span id="math-146" class="math inline">\sigma=2</span> and <span id="math-147" class="math inline">a=1</span> and <span id="math-148" class="math inline">b=3</span> that:</p>
+<p><span id="math-149" class="math display">
+\begin{align*}
+t(u(a)) &amp;= (1 - 1)/2/\sqrt{2} = 0\\
+t(u(b)) &amp;= (3 - 1)/2/\sqrt{2} = \frac{1}{\sqrt{2}}\\
+\int_1^3 f(x; 1, 2)
+&amp;= \frac{1}{2} \int_0^{1/\sqrt{2}} \frac{2}{\sqrt{\pi}} \exp(-t^2) dt.
+\end{align*}
+</span></p>
+<p>Or</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="334"><code>1/2 * erf(1/sqrt(2))</code></pre><pre class="output"><samp>0.3413447460685429</samp></pre></div>
+<section id="the-distributions-package" class="callout-note">
+<h2 id="section-3">The <code>Distributions</code> package<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The above calculation is for illustration purposes. The add-on package <code>Distributions</code> makes much quicker work of such a task for the normal distribution and many other distributions from probability and statistics.</p>
+</section>
+<h3 id="section-4">SymPy and <em>u</em>-substitution<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h3>
+<p>The <code>integrate</code> function in <code>SymPy</code> can handle most problems which involve substitution. Here are a few examples:</p>
+<ul>
+<li>This integral, <span id="math-150" class="math inline">\int_0^2 4x/\sqrt{x^2 +1}dx</span>, involves a substitution for <span id="math-151" class="math inline">x^2 + 1</span>:</li>
+</ul>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="353"><code>@syms x::real t::real
+integrate(4x / sqrt(x^2 + 1), (x, 0, 2))</code></pre></div>
+<ul>
+<li>This integral, <span id="math-152" class="math inline">\int_e^{e^2} 1/(x\log(x)) dx</span> involves a substitution of <span id="math-153" class="math inline">u=\log(x)</span>. Here we see the answer:</li>
+</ul>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="361"><code>#| hold: true
+E = sympy.E
+integrate(1/(x*log(x)), (x, E, E^2))</code></pre></div>
+<p>(We used <code>sympy.E</code>---and not <code>e</code> or even constant <code>ℯ</code>---to avoid any conversion to floating point with <span id="math-154" class="math inline">e^2</span>, which could yield an inexact answer.)</p>
+<p>The antiderivative is interesting here; it being an <em>iterated</em> logarithm.</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="373"><code>integrate(1/(x*log(x)), x)</code></pre></div>
+<h4 id="section-5">Failures...<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h4>
+<p>Not every integral problem lends itself to solution by substitution. For example, we can use substitution to evaluate the integral of <span id="math-155" class="math inline">xe^{-x^2}</span>, but for <span id="math-156" class="math inline">e^{-x^2}</span> or <span id="math-157" class="math inline">x^2e^{-x^2}</span>. The first has no familiar antiderivative, the second is done by a different technique.</p>
+<p>Even when substitution can be used, <code>SymPy</code> may not be able to algorithmically identify it. The main algorithm used can determine if expressions involving rational functions, radicals, logarithms, and exponential functions is integrable. Missing from this list are absolute values.</p>
+<p>For some such problems, we can help <code>SymPy</code> out---by breaking the integral into pieces where we know the sign of the expression.</p>
+<p>For substitution problems, we can also help out. For example, to find an antiderivative for</p>
+<p><span id="math-158" class="math display">
+\int(1 + \log(x)) \sqrt{1 + (x\log(x))^2} dx
+</span></p>
+<p>A quick attempt with <code>SymPy</code> turns up nothing:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="399"><code>f(x) = (1 + log(x)) * sqrt(1 + (x*log(x))^2 )
+integrate(f(x), x)</code></pre></div>
+<p>But were we to try <span id="math-159" class="math inline">u=x\log(x)</span>, we'd see that this simplifies to <span id="math-160" class="math inline">\int \sqrt{1 + u^2} du</span>, which has some hope of having an antiderivative.</p>
+<p>We can help <code>SymPy</code> out by substitution:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="410"><code>u(x) = x * log(x)
+@syms w dw
+ex = f(x)
+ex₁ = ex(u(x) =&gt; w, diff(u(x),x) =&gt; dw)</code></pre></div>
+<p>This verifies the above. Can it be integrated in <code>w</code>? The "<code>dw</code>" is only for familiarity, <code>SymPy</code> doesn't use this, so we set it to 1 then integrate:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="420"><code>ex₂ = ex₁(dw =&gt; 1)
+ex₃ = integrate(ex₂, w)</code></pre></div>
+<p>Finally, we put back in the <code>u(x)</code> to get an antiderivative.</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="428"><code>ex₃(w =&gt; u(x))</code></pre></div>
+<section id="note" class="callout-note">
+<h2 id="section-6">Note<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>Lest it be thought this is an issue with <code>SymPy</code>, but not other systems, this example was <a href="http://faculty.uml.edu/jpropp/142/Integration.pdf">borrowed</a> from an illustration for helping Mathematica.</p>
+</section>
+<h2 id="section-7">Trigonometric substitution<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>Wait, in the last example an antiderivative for <span id="math-161" class="math inline">\sqrt{1 + u^2}</span> was found. But how? We haven't discussed this yet.</p>
+<p>This can be found using <em>trigonometric</em> substitution. In this example, we know that <span id="math-162" class="math inline">1 + \tan(\theta)^2</span> simplifies to <span id="math-163" class="math inline">\sec(\theta)^2</span>, so we might <em>try</em> a substitution of <span id="math-164" class="math inline">\tan(u)=x</span>. This would simplify <span id="math-165" class="math inline">\sqrt{1 + x^2}</span> to <span id="math-166" class="math inline">\sqrt{1 + \tan(u)^2} = \sqrt{\sec(u)^2}</span> which is <span id="math-167" class="math inline">\lvert \sec(u) \rvert</span>. What of <span id="math-168" class="math inline">du</span>? The chain rule gives <span id="math-169" class="math inline">\sec(u)^2du = dx</span>. In short we get:</p>
+<p><span id="math-170" class="math display">
+\int \sqrt{1 + x^2} dx = \int \lvert \sec(u) \rvert \sec(u)^2  du = \int \sec(u)^3 du,
+</span></p>
+<p>if we know <span id="math-171" class="math inline">\sec(u) \geq 0</span>.</p>
+<p>This leaves still the question of integrating <span id="math-172" class="math inline">\sec(u)^3</span>, which we aren't (yet) prepared to discuss, but we see that this type of substitution can re-express an integral in a new way that may pay off.</p>
+<h4 id="section-8">Examples<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h4>
+<p>Let's see some examples where a trigonometric substitution is all that is needed.</p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Consider <span id="math-173" class="math inline">\int 1/(1+x^2) dx</span>. This is an antiderivative of some function, but if that isn't observed, we might notice the <span id="math-174" class="math inline">1+x^2</span> and try to simplify that. First, an attempt at a <span id="math-175" class="math inline">u</span>-substitution:</p>
+<p>Letting <span id="math-176" class="math inline">u = 1+x^2</span> we get <span id="math-177" class="math inline">du = 2xdx</span> which gives <span id="math-178" class="math inline">\int (1/u) (1/2x) du</span>. We aren't able to address the "<span id="math-179" class="math inline">2x</span>" part successfully, so this attempt is for naught.</p>
+<p>Now we try a trigonometric substitution, taking advantage of the identity <span id="math-180" class="math inline">1+\tan(x)^2 = \sec(x)^2</span>. Letting <span id="math-181" class="math inline">\tan(u) = x</span> yields <span id="math-182" class="math inline">\sec(u)^2 du = dx</span> and we get:</p>
+<p><span id="math-183" class="math display">
+\int \frac{1}{1+x^2} dx = \int \frac{1}{1 + \tan(u)^2} \sec(u)^2 du = \int 1 du = u.
+</span></p>
+<p>But <span id="math-184" class="math inline">\tan(u) = x</span>, so in terms of <span id="math-185" class="math inline">x</span>, an antiderivative is just <span id="math-186" class="math inline">\tan^{-1}(x)</span>, or the arctangent. Here we verify with <code>SymPy</code>:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="482"><code>integrate(1/(1+x^2), x)</code></pre></div>
+<p>The general form allows <span id="math-187" class="math inline">a^2 + (bx)^2</span> in the denominator (squared so both are positive and the answer is nicer):</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="489"><code>#| hold: true
+@syms a::real, b::real, x::real
+integrate(1 / (a^2  + (b*x)^2), x)</code></pre></div>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>The expression <span id="math-188" class="math inline">1-x^2</span> can be attacked by the substitution <span id="math-189" class="math inline">\sin(u) =x</span> as then <span id="math-190" class="math inline">1-x^2 = 1-\sin(u)^2 = \cos(u)^2</span>. Here we see the substitution <span id="math-191" class="math inline">3\sin(u) = x</span> with <span id="math-192" class="math inline">3\cos(u)du = dx</span> being used successfully:</p>
+<p><span id="math-193" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{9 - x^2}} dx &amp;= \int \frac{1}{\sqrt{9 - (3\sin(u))^2}} \cdot 3\cos(u) du\\
+&amp;=\int \frac{1}{3\sqrt{1 - \sin(u)^2}}\cdot3\cos(u) du \\
+&amp;= \int du \\
+&amp;= u \\
+&amp;= \sin^{-1}(\frac{x}{3}).
+\end{align*}
+</span></p>
+<p>Further substitution allows the following integral to be solved for an antiderivative:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="515"><code>#| hold: true
+@syms a::real, b::real
+integrate(1 / sqrt(a^2 - b^2*x^2), x)</code></pre></div>
+<p>In the above, we implicitly assumed the argument to square root function was non-negative which is the second of these two cases found in general.</p>
+<h5 id="example-6">Example<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p>The expression <span id="math-194" class="math inline">x^2 - 1</span> is a bit different, this lends itself to <span id="math-195" class="math inline">\sec(u) = x</span> for a substitution, for <span id="math-196" class="math inline">\sec(u)^2 - 1 = \tan(u)^2</span>. For example, we try <span id="math-197" class="math inline">\sec(u) = x</span> to integrate:</p>
+<p><span id="math-198" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{x^2 - 1}} dx &amp;= \int \frac{1}{\sqrt{\sec(u)^2 - 1}} \cdot \sec(u)\tan(u) du\\
+&amp;=\int \frac{1}{\tan(u)}\sec(u)\tan(u) du\\
+&amp;= \int \sec(u) du.
+\end{align*}
+</span></p>
+<p>This doesn't seem that helpful, but the antiderivative to <span id="math-199" class="math inline">\sec(u)</span> is <span id="math-200" class="math inline">\log\lvert (\sec(u) + \tan(u))\rvert</span>, so we can proceed to get:</p>
+<p><span id="math-201" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{x^2 - 1}} dx &amp;= \int \sec(u) du\\
+&amp;= \log\lvert (\sec(u) + \tan(u))\rvert\\
+&amp;= \log\lvert x + \sqrt{x^2-1} \rvert.
+\end{align*}
+</span></p>
+<p>SymPy readily handles the more general case:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="553"><code>#| hold: true
+@syms a::positive, b::positive, x::real
+integrate(1 / sqrt(a^2*x^2 - b^2), x)</code></pre></div>
+<h5 id="example-7">Example<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>The equation of an ellipse is <span id="math-202" class="math inline">x^2/a^2 + y^2/b^2 = 1</span>. Suppose <span id="math-203" class="math inline">a,b&gt;0</span>. The area under the function <span id="math-204" class="math inline">b \sqrt{1 - x^2/a^2}</span> between <span id="math-205" class="math inline">-a</span> and <span id="math-206" class="math inline">a</span> will then be half the area of the ellipse. Find the area enclosed by the ellipse.</p>
+<p>We need to compute:</p>
+<p><span id="math-207" class="math display">
+2\int_{-a}^a b \sqrt{1 - \frac{x^2}{a^2}} dx =
+4 b \int_0^a\sqrt{1 - \frac{x^2}{a^2}} dx.
+</span></p>
+<p>Letting <span id="math-208" class="math inline">\sin(u) = x/a</span> gives <span id="math-209" class="math inline">a\cos(u)du = dx</span> and an antiderivative is found with:</p>
+<p><span id="math-210" class="math display">
+\begin{align*}
+4 b \int_0^a \sqrt{1 - \frac{x^2}{a^2}} dx &amp;= 4b \int_0^{\pi/2} \sqrt{1-\sin(u)^2} a \cos(u) du\\
+&amp;= 4ab \int_0^{\pi/2} \cos(u)^2 du.
+\end{align*}
+</span></p>
+<p>The identify <span id="math-211" class="math inline">\cos(u)^2 = (1 +  \cos(2u))/2</span> makes this tractable:</p>
+<p><span id="math-212" class="math display">
+\begin{align*}
+4ab \int \cos(u)^2 du
+&amp;= 4ab\int_0^{\pi/2}(\frac{1}{2} + \frac{\cos(2u)}{2}) du\\
+&amp;= 4ab(\frac{1}{2}u + \frac{\sin(2u)}{4})\Big|_0^{\pi/2}\\
+&amp;= 4ab (\pi/4 + 0) = \pi ab.
+\end{align*}
+</span></p>
+<p>Keeping in mind that a circle with radius <span id="math-213" class="math inline">a</span> is an ellipse with <span id="math-214" class="math inline">b=a</span>, we see that this gives the correct answer for a circle.</p>
+<h2 id="section-9">Questions<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>For <span id="math-215" class="math inline">\int \sin(x) \cos(x) dx</span>, let <span id="math-216" class="math inline">u=\sin(x)</span>. What is the resulting substitution?</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="608"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int u du``",
+"``\\int u (1 - u^2) du``",
+"``\\int u \\cos(x) du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>For <span id="math-217" class="math inline">\int \tan(x)^4 \sec(x)^2 dx</span> what <span id="math-218" class="math inline">u</span>-substitution makes this easy?</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="626"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=\\tan(x)``",
+"``u=\\tan(x)^4``",
+"``u=\\sec(x)``",
+"``u=\\sec(x)^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>For <span id="math-219" class="math inline">\int x \sqrt{x^2 - 1} dx</span> what <span id="math-220" class="math inline">u</span> substitution makes this easy?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="645"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=x^2 - 1``",
+"``u=x^2``",
+"``u=\\sqrt{x^2 - 1}``",
+"``u=x``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>For <span id="math-221" class="math inline">\int x^2(1-x)^2 dx</span> will the substitution <span id="math-222" class="math inline">u=1-x</span> prove effective?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="664"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>What about expanding the factored polynomial to get a fourth degree polynomial, will this prove effective?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="673"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>For <span id="math-223" class="math inline">\int (\log(x))^3/x \cdot dx</span> the substitution <span id="math-224" class="math inline">u=\log(x)</span> reduces this to what?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="685"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int u^3 du``",
+"``\\int u du``",
+"``\\int u^3/x du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>For <span id="math-225" class="math inline">\int \tan(x) dx</span> what substitution will prove effective?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="703"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=\\cos(x)``",
+"``u=\\sin(x)``",
+"``u=\\tan(x)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Integrating <span id="math-226" class="math inline">\int_0^1 x \sqrt{1 - x^2} dx</span> can be done by using the <span id="math-227" class="math inline">u</span>-substitution <span id="math-228" class="math inline">u=1-x^2</span>. This yields an integral</p>
+<p><span id="math-229" class="math display">
+\int_a^b \frac{-\sqrt{u}}{2} du.
+</span></p>
+<p>What are <span id="math-230" class="math inline">a</span> and <span id="math-231" class="math inline">b</span>?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="728"><code>#| hold: true
+#| echo: false
+choices = [
+"``a=0,~ b=1``",
+"``a=1,~ b=0``",
+"``a=0,~ b=0``",
+"``a=1,~ b=1``"
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Some integration problems require trigonometric identities, not trigonometric substitution.</p>
+<p>We consider first the integral</p>
+<p><span id="math-232" class="math display">
+\int_0^\pi \cos(\theta) \sin(\theta) d\theta
+</span></p>
+<p>Compute this using substitution or by noting the resemblance to the double angle formula <span id="math-233" class="math inline">\sin(2\theta) = 2\sin(\theta)\cos(\theta)</span>.</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="753"><code>#| echo: false
+let
+    @syms x
+    val = integrate(cos(x)*sin(x), (x, 0, PI))
+    numericq(float(val))
+end</code></pre></details></div>
+<p>Now let <span id="math-234" class="math inline">k &gt; 1</span> be an integer. We wish to find the integral of</p>
+<p><span id="math-235" class="math display">
+I = \int_0^\pi \cos(k\theta) \cdot \sin(\theta) d\theta
+</span></p>
+<p>First, we combine the two formulas</p>
+<p><span id="math-236" class="math display">
+\begin{align*}
+\sin(a + b) &amp;= \sin(a) \cos(b) + \cos(a) \sin(b)\\
+\sin(a - b) &amp;= \sin(a) \cos(b) - \cos(a) \sin(b)
+\end{align*}
+</span></p>
+<p>to get</p>
+<p><span id="math-237" class="math display">
+\sin(a + b) + \sin(a-b) = 2 \sin(a) \cos(b)
+</span></p>
+<p>Taking <span id="math-238" class="math inline">a=\theta</span> and <span id="math-239" class="math inline">b = k\theta</span>, what is a re-expression for the integrand <span id="math-240" class="math inline">\cos(k\theta) \sin(\theta)</span>?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="785"><code>#| echo: false
+choices = [
+L"1/2 \cdot (\sin((1 + k)\theta)  + \sin((1-k)\theta))",
+L"1/2 \cdot (\cos((1 + k) \theta) + \cos((1-k)\theta))",
+L"\cos(\theta) \sin(k \theta)"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Using substitution (e.g. <span id="math-241" class="math inline">u=a\theta</span>) or some other means find the value of</p>
+<p><span id="math-242" class="math display">
+\int_0^\pi \sin(a \theta) d\theta.
+</span></p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="803"><code>#| echo: false
+choices = [L"1/a - \cos(a\cdot \pi)/a",
+           L"1/a"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>When <span id="math-243" class="math inline">a=k+1</span> or <span id="math-244" class="math inline">k-1</span> we have to evaluate <span id="math-245" class="math inline">\cos((k+1)\pi)</span> or <span id="math-246" class="math inline">\cos((k-1)\pi)</span>. These have the same value, which can be seen by writing, say, <span id="math-247" class="math inline">\cos((k +1)\pi) = \cos(k\pi + \pi)</span>. What is the value?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="813"><code>#| echo: false
+choices = [L"-\cos(\pi)",
+           L"-\cos(k\pi)"]
+answer = 2
+explanation = L"the extra $\pi$ just rotates the angle half way around the unit circle so changes the sign but not the magnitude of the cosine of $k\pi$"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>Combining, this gives a value of</p>
+<p><span id="math-248" class="math display">
+I = \frac{1 + \cos(k\pi)}{1 - k^2}.
+</span></p>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>The integral <span id="math-249" class="math inline">\int \sqrt{1 - x^2} dx</span> lends itself to what substitution?</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="837"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``",
+"``u = 1 - x^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>The integral <span id="math-250" class="math inline">\int x/(1+x^2) \cdot dx</span> lends itself to what substitution?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="856"><code>#| hold: true
+#| echo: false
+choices = [
+"``u = 1 + x^2``",
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>The integral <span id="math-251" class="math inline">\int dx / \sqrt{1 - x^2}</span> lends itself to what substitution?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="875"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``",
+"``u = 1 - x^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>The integral <span id="math-252" class="math inline">\int dx / \sqrt{x^2 - 16}</span> lends itself to what substitution?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="894"><code>#| hold: true
+#| echo: false
+choices = [
+"``4\\sec(u) = x``",
+"``\\sec(u) = x``",
+"``4\\sin(u) = x``",
+"``\\sin(u) = x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>The integral <span id="math-253" class="math inline">\int dx / (a^2 + x^2)</span> lends itself to what substitution?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="912"><code>#| hold: true
+#| echo: false
+choices = [
+"``a\\tan(u) = x``",
+"``\\tan(u) = x``",
+"``a\\sec(u) = x``",
+"``\\sec(u) = x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>The integral <span id="math-254" class="math inline">\int_{1/2}^1 \sqrt{1 - x^2}dx</span> can be approached with the substitution <span id="math-255" class="math inline">\sin(u) = x</span> giving:</p>
+<p><span id="math-256" class="math display">
+\int_a^b \cos(u)^2 du.
+</span></p>
+<p>What are <span id="math-257" class="math inline">a</span> and <span id="math-258" class="math inline">b</span>?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="937"><code>#| hold: true
+#| echo: false
+choices =[
+"``a=\\pi/6,~ b=\\pi/2``",
+"``a=\\pi/4,~ b=\\pi/2``",
+"``a=\\pi/3,~ b=\\pi/2``",
+"``a=1/2,~ b= 1``"
+]
+answer =1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>How would we verify that <span id="math-259" class="math inline">\log\lvert (\sec(u) + \tan(u))\rvert</span> is an antiderivative for <span id="math-260" class="math inline">\sec(u)</span>?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="956"><code>#| hold: true
+#| echo: false
+choices = [
+L"We could differentiate $\sec(u)$.",
+L"We could differentiate $\log\lvert (\sec(u) + \tan(u))\rvert$ "]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>

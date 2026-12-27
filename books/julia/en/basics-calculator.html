@@ -1,0 +1,600 @@
+<h2 id="section-1">From calculator to computer<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<p>Let us consider a basic calculator with buttons to add, subtract, multiply, divide, and take square roots. Using such a simple thing is certainly familiar for any reader of these notes. Indeed, a familiarity with a <em>graphing</em> calculator is expected. <code>Julia</code> makes these familiar tasks just as easy, offering numerous conveniences along the way. In this section we describe how.</p>
+<div id="fig-google-calculator-screenshot-1"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/calculator.png">See illustration at source ↗</a></p>
+<p>Screenshot of a calculator provided by the Google search engine</p>
+<a class="permalink" href="#fig-google-calculator-screenshot-1" aria-label="Link to fig-google-calculator-screenshot-1">§</a></div>
+<p><a href="#fig-google-calculator-screenshot-1">Figure 1</a> is a screenshot of a calculator that Google presented upon searching for "calculator". This calculator should have a familiar appearance with a keypad of numbers, a set of buttons for arithmetic operations, a set of buttons for some common mathematical functions, a degree/radian switch, and buttons for interacting with the calculator: <code>Ans</code>, <code>AC</code> (also <code>CE</code>), and <code>=</code>.</p>
+<p>The goal here is to see the counterparts within <code>Julia</code> to these features.</p>
+<hr>
+<p>For an illustration of a <em>really</em> basic calculator, have some fun watching this video:</p>
+<p><a href="https://www.youtube.com/embed/sxLdGjV-_yg">View external example at source</a></p>
+<h2 id="section-2">Operations<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>Performing a simple computation on the calculator typically involves hitting buttons in a sequence, such as "<code>1</code>", "<code>+</code>", "<code>2</code>", "<code>=</code>" to compute <code>3</code> from adding <code>1 + 2</code>. In <code>Julia</code>, the process is not so different. Instead of pressing buttons, the various values are typed in. So, we would have:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="53"><code>1 + 2</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>Sending an expression to <code>Julia</code>'s interpreter---the equivalent of pressing the "<code>=</code>" key on a calculator---is done at the command line by pressing the <code>Enter</code> or <code>Return</code> key. If the current expression is complete, then <code>Julia</code> evaluates it and shows any output. If the expression is not complete, <code>Julia</code>'s response at the command line pauses for more input. Other interfaces may have variations of the above.</p>
+<p>The basic arithmetic operations on a calculator are +, -, ×, ÷ and xʸ. These have parallels in <code>Julia</code> through the <em>binary</em> operators: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, and <code>^</code>:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="62"><code>1 + 2, 2 - 3, 3 * 4, 4 / 5, 5 ^ 6</code></pre><pre class="output"><samp>(3, -1, 12, 0.8, 15625)</samp></pre></div>
+<p>On some calculators, there is a distinction between minus signs---the binary minus sign and the unary minus sign to create values such as <span id="math-1" class="math inline">-1</span>.</p>
+<p>In <code>Julia</code>, the same symbol, "<code>-</code>", is used for each:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="72"><code>-1 - 2</code></pre><pre class="output"><samp>-3</samp></pre></div>
+<p>An expression like <span id="math-2" class="math inline">6 - -3</span>, subtracting minus three from six, must be handled with some care. With the Google calculator, the expression must be entered with accompanying parentheses: <span id="math-3" class="math inline">6 -(-3)</span>. In <code>Julia</code>, parentheses may be used, but are not needed. However, if omitted, a space is required between the two minus signs:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="79"><code>6 - -3</code></pre><pre class="output"><samp>9</samp></pre></div>
+<p>(If no space is included, the value "<code>--</code>" is parsed like a different, invalid, operation.)</p>
+<section id="warning" class="callout-warning">
+<h2 id="section-3">Warning<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p><code>Julia</code> only uses one symbol for minus, but web pages may not! Copying and pasting an expression with a minus sign can lead to hard to understand errors such as: <code>invalid character "−"</code>. There are several Unicode symbols that look similar to the ASCII minus sign, though different. These notes use a different character for the minus sign for the typeset math (e.g., <span id="math-4" class="math inline">1 - \pi</span>) than for the code within cells (e.g. <code>1 - 2</code>). Thus, copying and pasting the typeset math may not work as expected.</p>
+</section>
+<h5 id="example-1">Example: Celsius and Fahrenheit<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>For everyday temperatures, the conversion from Celsius to Fahrenheit (<span id="math-5" class="math inline">9/5\cdot C + 32</span>) is well approximated by simply doubling and adding <span id="math-6" class="math inline">30</span>. Compare these values for an average room temperature, <span id="math-7" class="math inline">C=20</span>, and for a relatively chilly day, <span id="math-8" class="math inline">C=5</span>:</p>
+<p>For <span id="math-9" class="math inline">C=20</span>:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="106"><code>9 / 5 * 20 + 32</code></pre><pre class="output"><samp>68.0</samp></pre></div>
+<p>The easy to compute approximate value is:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="113"><code>2 * 20 + 30</code></pre><pre class="output"><samp>70</samp></pre></div>
+<p>The difference is:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="120"><code>(9/5*20 + 32) - (2 * 20 + 30)</code></pre><pre class="output"><samp>-2.0</samp></pre></div>
+<p>For <span id="math-10" class="math inline">C=5</span>, we have the actual value of:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="127"><code>9 / 5 * 5 + 32</code></pre><pre class="output"><samp>41.0</samp></pre></div>
+<p>and the easy to compute value is simply <span id="math-11" class="math inline">40 = 10 + 30</span>. The difference is</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="134"><code>(9 / 5 * 5 + 32) - 40</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Add the numbers <span id="math-12" class="math inline">1 + 2 + 3 + 4 + 5</span>.</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="144"><code>1 + 2 + 3 + 4 + 5</code></pre><pre class="output"><samp>15</samp></pre></div>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>How small is <span id="math-13" class="math inline">1/2/3/4/5/6</span>? It is about <span id="math-14" class="math inline">14/10,000</span>, as this will show:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="154"><code>1/2/3/4/5/6</code></pre><pre class="output"><samp>0.001388888888888889</samp></pre></div>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Which is bigger <span id="math-15" class="math inline">4^3</span> or <span id="math-16" class="math inline">3^4</span>? We can check by computing their difference:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="164"><code>4^3 - 3^4</code></pre><pre class="output"><samp>-17</samp></pre></div>
+<p>So <span id="math-17" class="math inline">3^4</span> is bigger.</p>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>A right triangle has sides <span id="math-18" class="math inline">a=11</span> and <span id="math-19" class="math inline">b=12</span>. Find the length of the hypotenuse squared. As <span id="math-20" class="math inline">c^2 = a^2 + b^2</span> we have:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="177"><code>11^2 + 12^2</code></pre><pre class="output"><samp>265</samp></pre></div>
+<h5 id="example-6">Example: How many ants?<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p>An overview of a research paper published in <a href="https://theconversation.com/earth-harbours-20-000-000-000-000-000-ants-and-they-weigh-more-than-wild-birds-and-mammals-combined-190831">theconversation.com</a> reviews six authors' work on estimating the number of ants currently on earth. This was covered in an article in the <a href="https://www.washingtonpost.com/climate-environment/2022/09/19/ants-population-20-quadrillion/">Washington Post</a>.</p>
+<p>The authors describe the number of ants two ways:</p>
+<ul>
+<li><p>There are <span id="math-21" class="math inline">20 \cdot 10^{15}</span> (20 <em>quadrillion</em> or 20 thousand million millions) ants.</p></li>
+<li><p>There is an estimated total biomass of <span id="math-22" class="math inline">12</span> megatons of <em>dry</em> carbon.</p></li>
+</ul>
+<p>The authors note in a supplement to their paper that over 15,700 species and subspecies of ants have been named. To get a good estimate, 489 studies of ant populations were combined spanning all continents and major habitats. The studies identify the number of <em>foraging</em> ants and combined yield the estimates for the <em>epigaeic ant abundance</em> (<span id="math-23" class="math inline">3.02 \cdot 10^{15}</span>) and the <em>arboreal ant abundance</em> (<span id="math-24" class="math inline">1.34\cdot 10^{15}</span>). Using an estimate of 22% of ants in a colony are foraging, they get the following estimate for the number of ants:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="196"><code>(3.02 * 10^15 + 1.34*10^15) * 100 / 22</code></pre><pre class="output"><samp>1.981818181818182e16</samp></pre></div>
+<p>The answer is in <em>scientific notation</em> and reads as <span id="math-25" class="math inline">1.98\ldots \cdot 10^{16}</span>. Shifting the decimal point, this gives a value rounded to <span id="math-26" class="math inline">20\cdot 10^{15}</span> ants.</p>
+<p>The authors used a value for the <em>dry weight</em> of an average (and representative) single ant. What was that value? (Which they indicate is perhaps unreliable, as, for example, small-bodied ants may be much more abundant than large-bodied ants). We assume below that one "megaton" is <span id="math-27" class="math inline">1</span> million <em>metric</em> tons; a metric ton is <span id="math-28" class="math inline">1,000</span> kilograms; and a kilogram <span id="math-29" class="math inline">1,000</span> grams:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="206"><code>(12 * 1_000_000 * 1_000 * 1_000) / 20_000_000_000_000_000</code></pre><pre class="output"><samp>0.0006</samp></pre></div>
+<p>Which translates to an <em>average</em> dry <em>carbon</em> weight of <span id="math-30" class="math inline">0.6/1000</span> grams, that is <span id="math-31" class="math inline">0.6</span> milligrams (<span id="math-32" class="math inline">0.62</span> mg C was actually used). The underscores in <code>20_000_000_000_000_000</code> are <em>ignored</em> when parsed and are only for readability. This is a readable alternate to scientific notation for large numbers.</p>
+<p>The authors write that insects are generally considered to have a dry weight of 30% wet weight, and a carbon weight of 50% dry weight, so the weight in grams of an <em>average</em> living ant would be multiplied by <span id="math-33" class="math inline">2</span> and then <span id="math-34" class="math inline">10/3</span>:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="214"><code>(12 * 1_000_000 * 1_000 * 1_000) / 20_000_000_000_000_000 * (2 * 10/3)</code></pre><pre class="output"><samp>0.004</samp></pre></div>
+<p>That is 4 milligrams, or 250 ants per gram on average.</p>
+<p>Numeric combinations, as above, will be easier to check for correctness when variable names are assigned to the respective values.</p>
+<h2 id="section-4">Order of operations<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The calculator must use some rules to define how it will evaluate its instructions when two or more operations are involved. We know mathematically, that when <span id="math-35" class="math inline">1 + 2 \cdot 3</span> is to be evaluated the multiplication is done first then the addition.</p>
+<p>With the Google Calculator, typing <code>1 + 2 x 3 =</code> will give the value <span id="math-36" class="math inline">7</span>, but <em>if</em> we evaluate the <code>+</code> sign first, via <code>1</code> <code>+</code> <code>2</code> <code>=</code> <code>x</code> <code>3</code> <code>=</code> the answer will be 9, as that will force the addition of <code>1+2</code> before multiplying. The more traditional way of performing that calculation is to use <em>parentheses</em> to force an evaluation. That is, <code>(1 + 2) * 3 =</code> will produce <code>9</code> (though one must type it in, and not use a mouse to enter it). Except for the most primitive of calculators, there are dedicated buttons for parentheses to group expressions.</p>
+<p>In <code>Julia</code>, the entire expression is typed in before being evaluated, so the usual conventions of mathematics related to the order of operations may be used. These are colloquially summarized by the acronym <a href="http://en.wikipedia.org/wiki/Order_of_operations">PEMDAS</a>.</p>
+<blockquote>
+<p><strong>PEMDAS</strong>. This acronym stands for Parentheses, Exponents, Multiplication, Division, Addition, Subtraction. The order indicates which operation has higher precedence, or should happen first. This isn't exactly the case, as "M" and "D" have the same precedence, as do "A" and "S". In the case of two operations with equal precedence, <em>associativity</em> is used to decide which to do. For the operations <code>-</code>, <code>/</code> the associativity is left to right, as in the left one is done first, then the right. However, <code>^</code> has right associativity, so <code>4^3^2</code> is <code>4^(3^2)</code> and not <code>(4^3)^2</code> (Be warned that some calculators---and spread sheets, such as Excel---will treat this expression with left associativity). The operators <code>+</code> and <code>*</code> are called associative, which means the order doesn't matter, so <code>1+2+3</code> can be <code>(1+2)+3</code> or <code>1+(2+3)</code>.<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+</blockquote>
+<p>With rules of precedence, an expression like the following has a clear interpretation to <code>Julia</code> without the need for parentheses:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="244"><code>1 + 2 - 3 * 4 / 5 ^ 6</code></pre><pre class="output"><samp>2.999232</samp></pre></div>
+<p>Working through PEMDAS we see that <code>^</code> is first, then <code>*</code> and then <code>/</code> (this due to associativity and <code>*</code> being the leftmost expression of the two) and finally <code>+</code> and then <code>-</code>, again by associativity rules. So we should have the same value with:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="251"><code>(1 + 2) - ((3 * 4) / (5 ^ 6))</code></pre><pre class="output"><samp>2.999232</samp></pre></div>
+<p>If different parentheses are used, the answer will likely be different. For example, the following forces the operations to be <code>-</code>, then <code>*</code>, then <code>+</code>. The result of that is then divided by <code>5^6</code>:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="258"><code>(1 + ((2 - 3) * 4)) / (5 ^ 6)</code></pre><pre class="output"><samp>-0.000192</samp></pre></div>
+<h5 id="example-7">Example<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>The percentage error in <span id="math-37" class="math inline">x</span> if <span id="math-38" class="math inline">y</span> is the correct value is <span id="math-39" class="math inline">(x-y)/y \cdot 100</span>. Compute this if <span id="math-40" class="math inline">x=100</span> and <span id="math-41" class="math inline">y=98.6</span>.</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="269"><code>(100 - 98.6) / 98.6 * 100</code></pre><pre class="output"><samp>1.4198782961460505</samp></pre></div>
+<h5 id="example-8">Example<a class="permalink" href="#example-8" aria-label="Link to example-8">§</a></h5>
+<p>The <em>percentage decrease</em> of an item is <span id="math-42" class="math inline">(o-n)/o \cdot 100</span> with <span id="math-43" class="math inline">o</span> being the original price and <span id="math-44" class="math inline">n</span> being the new one. If a drug that cost 60 dollars is now 55 dollars what is the percentage decrease?</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="277"><code>(60 - 50) / 60 * 100</code></pre><pre class="output"><samp>16.666666666666664</samp></pre></div>
+<p>The "different way of doing math" would compute this as <span id="math-45" class="math inline">(o-n)/n \cdot 100</span>. With that unusual style, this nonmathematical value is:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="283"><code>(60 - 50)/50 * 100</code></pre><pre class="output"><samp>20.0</samp></pre></div>
+<h5 id="example-9">Example<a class="permalink" href="#example-9" aria-label="Link to example-9">§</a></h5>
+<p>The marginal cost of producing one unit can be computed by finding the cost for <span id="math-46" class="math inline">n+1</span> units and subtracting the cost for <span id="math-47" class="math inline">n</span> units. If the cost of <span id="math-48" class="math inline">n</span> units is <span id="math-49" class="math inline">n^2 + 10</span>, find the marginal cost when <span id="math-50" class="math inline">n=100</span>.</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="293"><code>(101^2 + 10) - (100^2 + 10)</code></pre><pre class="output"><samp>201</samp></pre></div>
+<h5 id="example-10">Example<a class="permalink" href="#example-10" aria-label="Link to example-10">§</a></h5>
+<p>The average cost per unit is the total cost divided by the number of units. Again, if the cost of <span id="math-51" class="math inline">n</span> units is <span id="math-52" class="math inline">n^2 + 10</span>, find the average cost for <span id="math-53" class="math inline">n=100</span> units.</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="303"><code>(100^2 + 10) / 100</code></pre><pre class="output"><samp>100.1</samp></pre></div>
+<h5 id="example-11">Example<a class="permalink" href="#example-11" aria-label="Link to example-11">§</a></h5>
+<p>The slope of the line through two points is <span id="math-54" class="math inline">m=(y_1 - y_0) / (x_1 - x_0)</span>. For the two points <span id="math-55" class="math inline">(1,2)</span> and <span id="math-56" class="math inline">(3,4)</span> find the slope of the line through them.</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="313"><code>(4 - 2) / (3 - 1)</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<h3 id="section-5">Two ways to write division<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>The expression <span id="math-57" class="math inline">a + b / c + d</span> is equivalent to <span id="math-58" class="math inline">a + (b/c) + d</span> due to the order of operations. It will generally have a different answer than <span id="math-59" class="math inline">(a + b) / (c + d)</span>.</p>
+<p>How would the following be expressed, were it written inline:</p>
+<p><span id="math-60" class="math display">
+\frac{1 + 2}{3 + 4}?
+</span></p>
+<p>It would have to be computed through <span id="math-61" class="math inline">(1 + 2) / (3 + 4)</span>. This is because unlike <code>/</code>, the implied order of operations in the mathematical notation with the <em>horizontal division symbol</em> (the <a href="http://tinyurl.com/y9tj6udl">vinculum</a>) is to compute the top and the bottom and then divide. That is, the vincula is a grouping notation like parentheses, only implicitly so. Thus the above expression really represents the more verbose:</p>
+<p><span id="math-62" class="math display">
+\frac{(1 + 2)}{(3 + 4)}.
+</span></p>
+<p>Which lends itself readily to the translation:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="340"><code>(1 + 2) / (3 + 4)</code></pre><pre class="output"><samp>0.42857142857142855</samp></pre></div>
+<p>To emphasize, this is not the same as the value without the parentheses:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="347"><code>1 + 2 / 3 + 4</code></pre><pre class="output"><samp>5.666666666666666</samp></pre></div>
+<section id="warning-1" class="callout-warning">
+<h2 id="section-6">Warning<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The vinculum also indicates grouping when used with the square root (the top bar), and complex conjugation. That usage is often clear enough, but the usage of the vinculum in division often leads to confusion. The example above is one where the parentheses are often, erroneously, omitted. However, more confusion can arise when there is more than one vincula. An expression such as <span id="math-63" class="math inline">a/b/c</span> written inline has no confusion, it is: <span id="math-64" class="math inline">(a/b) / c</span> as left association is used; but when written with a pair of vincula there is often the typographical convention of a slightly longer vincula to indicate which is to be considered first. In the absence of that, then top to bottom association is often implied.</p>
+</section>
+<h3 id="section-7">Infix, postfix, and prefix notation<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>The factorial button on the Google Button creates an expression like <code>14!</code> that is then evaluated. The operator, <code>!</code>, appears after the value (<code>14</code>) that it is applied to. This is called <em>postfix notation</em>. When a unary minus sign is used, as in <code>-14</code>, the minus sign occurs before the value it operates on. This uses <em>prefix notation</em>. These concepts can be extended to binary operations, where a third possibility is provided: <em>infix notation</em>, where the operator is between the two values. The infix notation is common for our familiar mathematical operations. We write <code>14 + 2</code> and not <code>+ 14 2</code> or <code>14 2 +</code>. (Though if we had an old reverse-Polish notation calculator, we would enter <code>14 2 +</code>!) In <code>Julia</code>, there are several infix operators, such as <code>+</code>, <code>-</code>, ... and others that we may be unfamiliar with. These mirror the familiar notation from most math texts.</p>
+<section id="note" class="callout-note">
+<h2 id="section-8">Note<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>In <code>Julia</code> many infix operations can be done using a prefix manner. For example <code>14 + 2</code> can also be evaluated by <code>+(14,2)</code>. There are very few <em>postfix</em> operations, though in these notes we will overload one, the <code>'</code> operation, to indicate a derivative.</p>
+</section>
+<h2 id="section-9">Constants<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>The Google calculator has two built in constants, <code>e</code> and <code>π</code>. Julia provides these as well, though not quite as easily, as they have names and not dedicated buttons. First, <code>π</code> is just <code>pi</code>:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="375"><code>pi</code></pre><pre class="output"><samp>π = 3.1415926535897...</samp></pre></div>
+<p>Whereas, <code>e</code> is not simply the character <code>e</code>, but <em>rather</em> a <a href="../appendix-unicode/">Unicode</a> character typed in as <code>\euler[tab]</code>.</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="382"><code>ℯ</code></pre><pre class="output"><samp>ℯ = 2.7182818284590...</samp></pre></div>
+<section id="note-1" class="callout-note">
+<h2 id="section-10">Note<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>However, when the accompanying package, <code>CalculusWithJulia</code>, is loaded, the character <code>e</code> will refer to a floating point approximation to the Euler constant.</p>
+</section>
+<p>In the sequel, we will just use <code>e</code> for this constant (though more commonly the <code>exp</code> function), with the reminder that base <code>Julia</code> alone does not reserve this symbol.</p>
+<p>Mathematically these are irrational values with decimal expansions that do not repeat. <code>Julia</code> represents these values internally with additional accuracy beyond that which is displayed. Math constants can be used as though they were numbers, such is done with this expression:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="398"><code>ℯ^(1/(2*pi))</code></pre><pre class="output"><samp>1.17251960642002</samp></pre></div>
+<section id="warning-2" class="callout-warning">
+<h2 id="section-11">Warning<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p>In most cases. There are occasional (basically rare) spots where using <code>pi</code> by itself causes an error where <code>1*pi</code> will not. The reason is <code>1*pi</code> will create a floating point value from the irrational object, <code>pi</code>.</p>
+</section>
+<h3 id="section-12">Numeric literals<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h3>
+<p>For some special cases, Julia parses <em>multiplication</em> without a multiplication symbol. One case is when the value on the left is a number, as in <code>2pi</code>, which has an equivalent value to <code>2*pi</code>. <em>However</em> the two are not equivalent, in that multiplication with <em>numeric literals</em> does not have the same precedence as regular multiplication---<strong>it is higher</strong>. This has practical importance when used in division or powers. For instance, these two expressions are <strong>not</strong> the same:</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="414"><code>1/2pi, 1/2*pi</code></pre><pre class="output"><samp>(0.15915494309189535, 1.5707963267948966)</samp></pre></div>
+<p>Why? Because the first <code>2pi</code> is performed before division, as multiplication with numeric literals has higher precedence than regular multiplication, which is at the same level as division.</p>
+<p>To confuse things even more, consider</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="424"><code>2pi^2pi</code></pre><pre class="output"><samp>2658.978166443007</samp></pre></div>
+<p>Is this the same as <code>2 * (pi^2) * pi</code> or <code>(2pi)^(2pi)</code>? The former would be the case is powers had higher precedence than literal multiplication, the latter would be the case were it the reverse. In fact, the correct answer is <code>2 * (pi^(2*pi))</code>:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="431"><code>2pi^2pi, 2 * (pi/2) * pi, (2pi)^(2pi), 2 * (pi^(2pi))</code></pre><pre class="output"><samp>(2658.978166443007, 9.869604401089358, 103540.92043427199, 2658.978166443007)</samp></pre></div>
+<p>This follows usual mathematical convention, but is a source of potential confusion. It can be best to be explicit about multiplication, save for the simplest of cases.</p>
+<h2 id="section-13">Functions<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<p>On the Google calculator, the square root button has a single purpose: for the current value find a square root if possible, and if not signal an error (such as what happens if the value is negative). For more general powers, the <span id="math-65" class="math inline">x^y</span> key can be used.</p>
+<p>In <code>Julia</code>, functions are used to perform the actions that a specialized button may do on the calculator. <code>Julia</code> provides many standard mathematical functions---more than there could be buttons on a calculator---and allows the user to easily define their own functions. For example, <code>Julia</code> provides the same set of functions as on Google's calculator, though with different names. For logarithms, <span id="math-66" class="math inline">\ln</span> becomes <code>log</code> and <span id="math-67" class="math inline">\log</span> is <code>log10</code> (computer programs almost exclusively reserve <code>log</code> for the natural log); for factorials, <span id="math-68" class="math inline">x!</span>, there is <code>factorial</code>; for powers <span id="math-69" class="math inline">\sqrt{...}</span> becomes <code>sqrt</code>, <span id="math-70" class="math inline">EXP</span> becomes <code>exp</code>, and <span id="math-71" class="math inline">x^y</span> is computed with the infix operator <code>^</code>. For the trigonometric functions, the basic names are similar: <code>sin</code>, <code>cos</code>, <code>tan</code>. These expect radians. For angles in degrees, the convenience functions <code>sind</code>, <code>cosd</code>, and <code>tand</code> are provided. On the calculator, inverse functions like <span id="math-72" class="math inline">\sin^{-1}(x)</span> are done by combining <span id="math-73" class="math inline">Inv</span> with <span id="math-74" class="math inline">\sin</span>. With <code>Julia</code>, the function name is <code>asin</code>, an abbreviation for "arcsine." (Which is a good thing, as the notation using a power of <span id="math-75" class="math inline">-1</span> is often a source of confusion.) Similarly, there are <code>asind</code>, <code>acos</code>, <code>acosd</code>, <code>atan</code>, and <code>atand</code> functions available to the <code>Julia</code> user.</p>
+<p><a href="#tbl-calculator-and-julia-counterparts">Table 1</a> shows the counterparts between a calculator's dedicated buttons and <code>Julia</code> functions.</p>
+<div id="tbl-calculator-and-julia-counterparts" class="striped hover"><strong class="caption">Table 1</strong>
+<table>
+<caption>Table matching up common buttons on a scientific calculator with <code>Julia</code> functions</caption>
+<colgroup>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>Calculator</th>
+<th>Julia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="math-76" class="math inline">+</span>, <span id="math-77" class="math inline">-</span>, <span id="math-78" class="math inline">\times</span>, <span id="math-79" class="math inline">\div</span></td>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td>
+</tr>
+<tr>
+<td><span id="math-80" class="math inline">x^y</span></td>
+<td><code>^</code></td>
+</tr>
+<tr>
+<td><span id="math-81" class="math inline">\sqrt{...}</span>, <span id="math-82" class="math inline">\sqrt[3]{...}</span></td>
+<td><code>sqrt</code>, <code>cbrt</code></td>
+</tr>
+<tr>
+<td><span id="math-83" class="math inline">EXP</span>, <span id="math-84" class="math inline">e^x</span></td>
+<td><code>exp</code></td>
+</tr>
+<tr>
+<td><span id="math-85" class="math inline">\ln</span>, <span id="math-86" class="math inline">\log</span></td>
+<td><code>log</code>, <code>log10</code></td>
+</tr>
+<tr>
+<td><span id="math-87" class="math inline">\sin, \cos, \tan, \sec, \csc, \cot</span></td>
+<td><code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sec</code>, <code>csc</code>, <code>cot</code></td>
+</tr>
+<tr>
+<td>In degrees, not radians</td>
+<td><code>sind</code>, <code>cosd</code>, <code>tand</code>, <code>secd</code>, <code>cscd</code>, <code>cotd</code></td>
+</tr>
+<tr>
+<td><span id="math-88" class="math inline">\sin^{-1}, \cos^{-1}, \tan^{-1}</span></td>
+<td><code>asin</code>, <code>acos</code>, <code>atan</code></td>
+</tr>
+<tr>
+<td><span id="math-89" class="math inline">n!</span></td>
+<td><code>factorial</code></td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-calculator-and-julia-counterparts" aria-label="Link to tbl-calculator-and-julia-counterparts">§</a></div>
+<p>Using a function is very straightforward. A function is called using parentheses, in a manner visually similar to how a function is called mathematically. So if we consider the <code>sqrt</code> function, we have:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="469"><code>sqrt(4), sqrt(5)</code></pre><pre class="output"><samp>(2.0, 2.23606797749979)</samp></pre></div>
+<p>The function is referred to by name (<code>sqrt</code>) and called with parentheses.</p>
+<p>Any arguments are passed into the function using commas to separate values, should there be more than one. When there are numerous values for a function, the arguments may need to be given in a specific order or may possibly be specified with <em>keywords</em>. (A semicolon can be used instead of a comma to separate keyword arguments from positional arguments.)</p>
+<p>Some more examples:</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="481"><code>exp(2), log(10), sqrt(100), 10^(1/2)</code></pre><pre class="output"><samp>(7.38905609893065, 2.302585092994046, 10.0, 3.1622776601683795)</samp></pre></div>
+<section id="note-2" class="callout-note">
+<h2 id="section-14">Note<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<p>Parentheses have many roles. We've just seen that parentheses may be used for grouping, and now we see they are used to indicate a function is being called. These are familiar from their parallel usage in traditional math notation. In <code>Julia</code>, a third usage is common, the making of a "tuple," or a container of different objects, for example <code>(1, sqrt(2), pi)</code>. In these notes, the output of multiple commands separated by commas is a printed tuple, as with the previous output.</p>
+</section>
+<h3 id="section-15">Multiple arguments<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>For the logarithm, we mentioned that <code>log</code> is the natural log and <code>log10</code> implements the logarithm base 10. As well there is <code>log2</code>. However, in general there is no <code>logb</code> for any base <code>b</code>. Instead, the basic <code>log</code> function can take <em>two</em> arguments. When it does, the first is the base, and the second the value to take the logarithm of. This avoids forcing the user to remember that <span id="math-90" class="math inline">\log_b(x) = \log(x)/\log(b)</span>.</p>
+<p>So we have all these different, but related, uses to find logarithms:</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="500"><code>log(e), log(2, e), log(10, e), log(e, 2)</code></pre><pre class="output"><samp>(1.0, 1.4426950408889634, 0.43429448190325176, 0.6931471805599453)</samp></pre></div>
+<p>In <code>Julia</code>, the "generic" function <code>log</code> not only has different implementations for different types of arguments (real or complex), but also a different implementation depending on the number of arguments.</p>
+<h5 id="example-12">Example<a class="permalink" href="#example-12" aria-label="Link to example-12">§</a></h5>
+<p>A right triangle has sides <span id="math-91" class="math inline">a=11</span> and <span id="math-92" class="math inline">b=12</span>. Find the length of the hypotenuse. As <span id="math-93" class="math inline">c^2 = a^2 + b^2</span> we have:</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="514"><code>sqrt(11^2 + 12^2)</code></pre><pre class="output"><samp>16.278820596099706</samp></pre></div>
+<h5 id="example-13">Example<a class="permalink" href="#example-13" aria-label="Link to example-13">§</a></h5>
+<p>A formula from statistics to compute the variance of a binomial random variable with parameters <span id="math-94" class="math inline">p</span> and <span id="math-95" class="math inline">n</span> is <span id="math-96" class="math inline">\sqrt{n p (1-p)}</span>. Compute this value for <span id="math-97" class="math inline">p=1/4</span> and <span id="math-98" class="math inline">n=10</span>.</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="524"><code>sqrt(10 * 1/4 * (1 - 1/4))</code></pre><pre class="output"><samp>1.3693063937629153</samp></pre></div>
+<h5 id="example-14">Example<a class="permalink" href="#example-14" aria-label="Link to example-14">§</a></h5>
+<p>Find the distance between the points <span id="math-99" class="math inline">(-3, -4)</span> and <span id="math-100" class="math inline">(5,6)</span>. Using the distance formula <span id="math-101" class="math inline">\sqrt{(x_1-x_0)^2+(y_1-y_0)^2}</span>, we have:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="534"><code>sqrt((5 - -3)^2 + (6 - -4)^2)</code></pre><pre class="output"><samp>12.806248474865697</samp></pre></div>
+<h5 id="example-15">Example<a class="permalink" href="#example-15" aria-label="Link to example-15">§</a></h5>
+<p>The formula to compute the resistance of two resistors in parallel is given by: <span id="math-102" class="math inline">1/(1/r_1 + 1/r_2)</span>. Suppose the resistance is <span id="math-103" class="math inline">10</span> in one resistor and <span id="math-104" class="math inline">20</span> in the other. What is the resistance in parallel?</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="544"><code>1 / (1/10 + 1/20)</code></pre><pre class="output"><samp>6.666666666666666</samp></pre></div>
+<h2 id="section-16">Errors<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h2>
+<p>Not all computations on a calculator are valid. For example, the Google calculator will display <code>Error</code> as the output of <span id="math-105" class="math inline">0/0</span> or <span id="math-106" class="math inline">\sqrt{-1}</span>. These are also errors mathematically, though the second is not if the complex numbers are considered.</p>
+<p>In <code>Julia</code>, there is a richer set of error types. The value <code>0/0</code> will in fact not be an error, but rather a value <code>NaN</code>. This is a special floating point value indicating "not a number" and is the result for various operations.</p>
+<p>The output of <span id="math-107" class="math inline">\sqrt{-1}</span> (computed via <code>sqrt(-1)</code>) will indicate a domain error:</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="559"><code>#| error: true
+sqrt(-1)</code></pre></div>
+<p>Other calls may result in an overflow error:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="566"><code>#| error: true
+factorial(1000)</code></pre></div>
+<p>How <code>Julia</code> handles overflow is a study in tradeoffs. For integer operations that demand high performance, <code>Julia</code> does not check for overflow. So, for example, if we are not careful strange answers can be had. Consider the difference here between these powers of 2:</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="574"><code>2^62, 2^63, 2^64</code></pre><pre class="output"><samp>(4611686018427387904, -9223372036854775808, 0)</samp></pre></div>
+<p>On a machine with <span id="math-108" class="math inline">64</span>-bit integers, the first of these two values is correct, the third is clearly "wrong," and the second clearly "wrong," as the answer given is negative.</p>
+<p>Wrong is in quotes, as though they are mathematically incorrect, computationally they are correct. The last two are due to overflow. The cost of checking is considered too high, so no error is thrown and the values represent what happens at the machine level.</p>
+<p>The user is expected to have a sense that they need to be careful when their values are quite large. But the better recommendation is that the user use floating point numbers, which is as easy as typing <code>2.0^63</code>. Though not always exact, floating point values can represent a much bigger range values and are exact for a reasonably wide range of integer values.</p>
+<section id="bit-level-details" class="callout-note">
+<h2 id="section-17">Bit-level details<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h2>
+<p>We can see in the following, using the smaller 8-bit type, what goes on internally with successive powers of <code>2</code>: the bit pattern is found by shifting the previous one over to the left, consistent with what happens at the bit level when multiplying by <code>2</code>:</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="590"><code>[bitstring(Int8(2)^i) for i in 1:8]</code></pre><pre class="output"><samp>8-element Vector{String}:
+ "00000010"
+ "00000100"
+ "00001000"
+ "00010000"
+ "00100000"
+ "01000000"
+ "10000000"
+ "00000000"</samp></pre></div>
+<p>The last line is similar to what happens to <code>2^64</code> which is also <code>0</code>, as seen. The second to last line requires some understanding of how integers are represented internally. Of the 8 bits, the last 7 represent which powers of <code>2</code> (<code>2^6</code>, <code>2^5</code>, ..., <code>2^1</code>, <code>2^0</code>) are included. The first <code>1</code> represents <code>-2^7</code>. So all zeros, as we see <code>2^8</code> is, means <code>0</code>, but <code>"10000000"</code> means <code>-2^7</code>. The largest <em>positive</em> number would be represented as <code>"01111111"</code> or <span id="math-109" class="math inline">2^6 + 2^5 + \cdots + 2^1 + 2^0 = 2^7 - 1</span>. These values can be seen using <code>typemin</code> and <code>typemax</code>:</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="596"><code>typemin(Int8), typemax(Int8)</code></pre><pre class="output"><samp>(-128, 127)</samp></pre></div>
+<p>For 64-bit, these are:</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="601"><code>typemin(Int), typemax(Int)</code></pre><pre class="output"><samp>(-9223372036854775808, 9223372036854775807)</samp></pre></div>
+<p>And we see, <code>2^63</code> is also just <code>typemin(Int)</code>.</p>
+</section>
+<section id="warning-3" class="callout-warning">
+<h2 id="section-18">Warning<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h2>
+<p>In a turnaround from a classic blues song, we can think of <code>Julia</code> as built for speed, not for comfort. All of these errors above could be worked around so that the end user doesn't see them. However, this would require slowing things down, either through checking of operations or allowing different types of outputs for similar type of inputs. These are tradeoffs that are not made for performance reasons. For the most part, the tradeoffs don't get in the way, but learning where to be careful takes some time. Error messages often suggest a proper alternative.</p>
+</section>
+<h5 id="example-16">Example<a class="permalink" href="#example-16" aria-label="Link to example-16">§</a></h5>
+<p>Did Homer Simpson disprove <a href="http://www.npr.org/sections/krulwich/2014/05/08/310818693/did-homer-simpson-actually-solve-fermat-s-last-theorem-take-a-look">Fermat's Theorem</a>?</p>
+<p>Fermat's theorem states there are no solutions over the integers to <span id="math-110" class="math inline">a^n + b^n = c^n</span> when <span id="math-111" class="math inline">n &gt; 2</span>. In the photo accompanying the linked article, we see:</p>
+<p><span id="math-112" class="math display">
+3987^{12} + 4365^{12} - 4472^{12}.
+</span></p>
+<p>If you were to do this on most calculators, the answer would be <span id="math-113" class="math inline">0</span>. Were this true, it would show that there is at least one solution to <span id="math-114" class="math inline">a^{12} + b^{12} = c^{12}</span> over the integers - hence Fermat would be wrong. So is it <span id="math-115" class="math inline">0</span>?</p>
+<p>Well, let's try something with <code>Julia</code> to see. Being clever, we check if <span id="math-116" class="math inline">(3987^{12} + 4365^{12})^{1/12} = 4472</span>:</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="634"><code>(3987^12 + 4365^12)^(1/12)</code></pre><pre class="output"><samp>28.663217591132355</samp></pre></div>
+<p>Not even close. Case closed. But wait? This number to be found must be <em>at least</em> as big as <span id="math-117" class="math inline">3987</span> and we got <span id="math-118" class="math inline">28</span>. Doh! Something can't be right. Well, maybe integer powers are being an issue. (The largest <span id="math-119" class="math inline">64</span>-bit integer is less than <span id="math-120" class="math inline">10^{19}</span> and we can see that <span id="math-121" class="math inline">(4\cdot 10^3)^{12}</span> is bigger than <span id="math-122" class="math inline">10^{36})</span>. Trying again using floating point values for the base, we see:</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="641"><code>(3987.0^12 + 4365.0^12)^(1/12)</code></pre><pre class="output"><samp>4472.000000007058</samp></pre></div>
+<p>Ahh, we see something really close to <span id="math-123" class="math inline">4472</span>, but not exactly. Why do most calculators get this last part wrong? It isn't that they don't use floating point, but rather the difference between the two numbers:</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="648"><code>(3987.0^12 + 4365.0^12)^(1/12) - 4472</code></pre><pre class="output"><samp>7.057678885757923e-9</samp></pre></div>
+<p>is less than <span id="math-124" class="math inline">10^{-8}</span> so on a display with <span id="math-125" class="math inline">8</span> digits may be rounded to <span id="math-126" class="math inline">0</span>.</p>
+<p>Moral: with <code>Julia</code> and with calculators, we still have to be mindful not to blindly accept an answer.</p>
+<h2 id="section-19">Questions<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Compute <span id="math-127" class="math inline">22/7</span> with <code>Julia</code>.</p>
+<div class="code-cell" id="cell-52"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="667"><code>#| hold: true
+#| echo: false
+val = 22/7
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Compute <span id="math-128" class="math inline">\sqrt{220}</span> with <code>Julia</code>.</p>
+<div class="code-cell" id="cell-53"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="680"><code>#| hold: true
+#| echo: false
+val = sqrt(220)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Compute <span id="math-129" class="math inline">2^8</span> with <code>Julia</code>.</p>
+<div class="code-cell" id="cell-54"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="693"><code>#| hold: true
+#| echo: false
+val = 2^8
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Compute the value of</p>
+<p><span id="math-130" class="math display">
+\frac{9 - 5 \cdot (3-4)}{6 - 2}.
+</span></p>
+<div class="code-cell" id="cell-55"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="710"><code>#| hold: true
+#| echo: false
+val = (9-5*(3-4)) / (6-2)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Compute the following using <code>Julia</code>:</p>
+<p><span id="math-131" class="math display">
+\frac{(.25 - .2)^2}{(1/4)^2 + (1/3)^2}
+</span></p>
+<div class="code-cell" id="cell-56"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="727"><code>#| hold: true
+#| echo: false
+val = (.25 - .2)^2/((1/4)^2 + (1/3)^2);
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Compute the decimal representation of the following using <code>Julia</code>:</p>
+<p><span id="math-132" class="math display">
+1 + \frac{1}{2} + \frac{1}{2^2} + \frac{1}{2^3} + \frac{1}{2^4}
+</span></p>
+<div class="code-cell" id="cell-57"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="744"><code>#| hold: true
+#| echo: false
+val = sum((1/2).^(0:4));
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Compute the following using <code>Julia</code>:</p>
+<p><span id="math-133" class="math display">
+\frac{3 - 2^2}{4 - 2\cdot3}
+</span></p>
+<div class="code-cell" id="cell-58"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="761"><code>#| hold: true
+#| echo: false
+val = (3 - 2^2)/(4 - 2*3);
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Compute the following using <code>Julia</code>:</p>
+<p><span id="math-134" class="math display">
+(1/2) \cdot 32 \cdot 3^2 + 100 \cdot 3 - 20
+</span></p>
+<div class="code-cell" id="cell-59"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="778"><code>#| hold: true
+#| echo: false
+val = (1/2)*32*3^2 + 100*3 - 20;
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>You are asked to cook chicken in an unfamiliar kitchen. Your recipe says to turn the oven to 200 Celsius, but the oven is calibrated in Fahrenheit. Which value is closest?</p>
+<div class="code-cell" id="cell-60"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="789"><code>#| echo: false
+choices = [350, 375, 400, 425, 450]
+v = 9/5*200 + 32
+_, answer = findmin(abs.(choices .- v))
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<p>The recipe says cook until the internal temperature is 165 degrees Fahrenheit. However, the food thermometer in the kitchen is calibrated in Celsius. Which value is closest?</p>
+<div class="code-cell" id="cell-61"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="799"><code>#| echo: false
+choices = [68,70,72,74,76,78,80]
+v = 5/9*(165 - 32)
+_, answer = findmin(abs.(choices .- v))
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<p>(Use <span id="math-135" class="math inline">F = 9/5\cdot C + 32</span> and <span id="math-136" class="math inline">C = 5/9(F-32)</span>.)</p>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Which of the following is a valid <code>Julia</code> expression for</p>
+<p><span id="math-137" class="math display">
+\frac{3 - 2}{4 - 1}
+</span></p>
+<p>that uses the least number of parentheses?</p>
+<div class="code-cell" id="cell-62"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+choices = [
+q"(3 - 2)/ 4 - 1",
+q"3 - 2 / (4 - 1)",
+q"(3 - 2) / (4 - 1)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Which of the following is a valid <code>Julia</code> expression for</p>
+<p><span id="math-138" class="math display">
+\frac{3\cdot2}{4}
+</span></p>
+<p>that uses the least number of parentheses?</p>
+<div class="code-cell" id="cell-63"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="846"><code>#| hold: true
+#| echo: false
+choices = [
+q"3 * 2 / 4",
+q"(3 * 2) / 4"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>Which of the following is a valid <code>Julia</code> expression for</p>
+<p><span id="math-139" class="math display">
+2^{4 - 2}
+</span></p>
+<p>that uses the least number of parentheses?</p>
+<div class="code-cell" id="cell-64"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="870"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 ^ 4 - 2",
+q"(2 ^ 4) - 2",
+q"2 ^ (4 - 2)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>In the U.S. version of the Office, the opening credits include a calculator calculation. The key sequence shown is <code>9653 +</code> which produces <code>11532</code>. What value was added to <code>9653</code>?</p>
+<div class="code-cell" id="cell-65"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="887"><code>#| hold: true
+#| echo: false
+val = 11532 - 9653
+numericq(val)</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>We saw that <code>1 / 2 / 3 / 4 / 5 / 6</code> is about <span id="math-140" class="math inline">14</span> divided by <span id="math-141" class="math inline">10,000</span>. But what would be a more familiar expression representing it:</p>
+<div class="code-cell" id="cell-66"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="900"><code>#| hold: true
+#| echo: false
+choices = [
+q"1 / (2 / 3 / 4 / 5 / 6)",
+q"1 / 2 * 3 / 4  * 5 / 6",
+q"1 /(2 * 3 * 4 * 5 * 6)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>One of these three expressions will produce a different answer, select that one:</p>
+<div class="code-cell" id="cell-67"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="917"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 - 3 - 4",
+q"(2 - 3) - 4",
+q"2 - (3 - 4)"
+];
+answ = 3;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-16">Question<a class="permalink" href="#question-16" aria-label="Link to question-16">§</a></h6>
+<p>One of these three expressions will produce a different answer, select that one:</p>
+<div class="code-cell" id="cell-68"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="935"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 - 3 * 4",
+q"(2 - 3) * 4",
+q"2 - (3 * 4)"
+];
+answ = 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-17">Question<a class="permalink" href="#question-17" aria-label="Link to question-17">§</a></h6>
+<p>One of these three expressions will produce a different answer, select that one:</p>
+<div class="code-cell" id="cell-69"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="953"><code>#| hold: true
+#| echo: false
+choices = [
+q"-1^2",
+q"(-1)^2",
+q"-(1^2)"
+];
+answ = 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-18">Question<a class="permalink" href="#question-18" aria-label="Link to question-18">§</a></h6>
+<p>What is the value of <span id="math-142" class="math inline">\sin(\pi/10)</span>?</p>
+<div class="code-cell" id="cell-70"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="971"><code>#| hold: true
+#| echo: false
+val = sin(pi/10)
+numericq(val)</code></pre></details></div>
+<h6 id="question-19">Question<a class="permalink" href="#question-19" aria-label="Link to question-19">§</a></h6>
+<p>What is the value of <span id="math-143" class="math inline">\sin(52^\circ)</span>?</p>
+<div class="code-cell" id="cell-71"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="984"><code>#| hold: true
+#| echo: false
+val = sind(52)
+numericq(val)</code></pre></details></div>
+<h6 id="question-20">Question<a class="permalink" href="#question-20" aria-label="Link to question-20">§</a></h6>
+<p>What is the value of</p>
+<p><span id="math-144" class="math display">
+\frac{\sin(\pi/3) - 1/2}{\pi/3 - \pi/6}
+</span></p>
+<div class="code-cell" id="cell-72"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1001"><code>#| hold: true
+#| echo: false
+val = (sin(pi/3) - 1/2)/(pi/3 - pi/6)
+numericq(val)</code></pre></details></div>
+<h6 id="question-21">Question<a class="permalink" href="#question-21" aria-label="Link to question-21">§</a></h6>
+<p>Is <span id="math-145" class="math inline">\sin^{-1}(\sin(3\pi/2))</span> equal to <span id="math-146" class="math inline">3\pi/2</span>? (The "arc" functions do no use power notation, but instead a prefix of <code>a</code>.)</p>
+<div class="code-cell" id="cell-73"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1014"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-22">Question<a class="permalink" href="#question-22" aria-label="Link to question-22">§</a></h6>
+<p>What is the value of <code>round(3.5000)</code></p>
+<div class="code-cell" id="cell-74"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1026"><code>#| hold: true
+#| echo: false
+numericq(round(3.5))</code></pre></details></div>
+<h6 id="question-23">Question<a class="permalink" href="#question-23" aria-label="Link to question-23">§</a></h6>
+<p>What is the value of <code>sqrt(32 - 12)</code></p>
+<div class="code-cell" id="cell-75"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1038"><code>#| hold: true
+#| echo: false
+numericq(sqrt(32-12))</code></pre></details></div>
+<h6 id="question-24">Question<a class="permalink" href="#question-24" aria-label="Link to question-24">§</a></h6>
+<p>Which is greater <span id="math-147" class="math inline">e^\pi</span> or <span id="math-148" class="math inline">\pi^e</span>?</p>
+<div class="code-cell" id="cell-76"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1050"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``e^{\pi}``",
+raw"``\pi^{e}``"
+];
+answ = exp(pi) - pi^exp(1) &gt; 0 ? 1 : 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-25">Question<a class="permalink" href="#question-25" aria-label="Link to question-25">§</a></h6>
+<p>What is the value of <span id="math-149" class="math inline">\pi - (x - \sin(x)/\cos(x))</span> when <span id="math-150" class="math inline">x=3</span>?</p>
+<div class="code-cell" id="cell-77"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1067"><code>#| hold: true
+#| echo: false
+x = 3;
+answ = x - sin(x)/cos(x);
+numericq(pi - answ)</code></pre></details></div>
+<h6 id="question-26">Question<a class="permalink" href="#question-26" aria-label="Link to question-26">§</a></h6>
+<p>Factorials in <code>Julia</code> are computed with the function <code>factorial</code>, not the postfix operator <code>!</code>, as with math notation. What is <span id="math-151" class="math inline">10!</span>?</p>
+<div class="code-cell" id="cell-78"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1081"><code>#| hold: true
+#| echo: false
+val = factorial(10)
+numericq(val)</code></pre></details></div>
+<h6 id="question-27">Question<a class="permalink" href="#question-27" aria-label="Link to question-27">§</a></h6>
+<p>Will <code>-2^2</code> produce <code>4</code> (which is a unary <code>-</code> evaluated <em>before</em> <code>^</code>) or <code>-4</code> (which is a unary <code>-</code> evaluated <em>after</em> <code>^</code>)?</p>
+<div class="code-cell" id="cell-79"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1094"><code>#| hold: true
+#| echo: false
+choices = [q"4", q"-4"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-28">Question<a class="permalink" href="#question-28" aria-label="Link to question-28">§</a></h6>
+<p>A twitter post from popular mechanics generated some attention.</p>
+<figure>
+<a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/order_operations_pop_mech.png">Order of operations ↗</a>
+<figcaption>Order of operations</figcaption>
+</figure>
+<p>What is the answer?</p>
+<div class="code-cell" id="cell-80"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1114"><code>#| hold: true
+#| echo: false
+val = 8/2*(2+2)
+numericq(val)</code></pre></details></div>
+<p>Does this expression return the <em>correct</em> answer using the proper order of operations?</p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="1124"><code>8÷2(2+2)</code></pre><pre class="output"><samp>1</samp></pre></div>
+<div class="code-cell" id="cell-82"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1128"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>Why or why not:</p>
+<div class="code-cell" id="cell-83"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1137"><code>#| hold: true
+#| echo: false
+choices = [
+"The precedence of numeric literal coefficients used for implicit multiplication is higher than other binary operators such as multiplication (`*`), and division (`/`, `\\`, and `//`)",
+"Of course it is correct."
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h5 id="question-29">Question<a class="permalink" href="#question-29" aria-label="Link to question-29">§</a></h5>
+<p><a href="https://en.wiktionary.org/wiki/Sagan%27s_number">Sagan's</a> number is defined to be the total number of stars in the observable universe. How big is it? A <em>sextillion</em> is 7 groups of three 0's after a leading 1. One estimate is <span id="math-152" class="math inline">10</span> sextillion. How might this be entered into <code>Julia</code>? Select the one that <em>doesn't</em> work:</p>
+<div class="code-cell" id="cell-84"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1152"><code>#| echo: false
+choices = [
+    "`10*10^21`",
+    "`10*10.0^21`",
+    "`10e21`",
+    "`1e22`",
+    "`10_000_000_000_000_000_000_000`"]
+explanation = "With an *integer* base, `10^21` overflows. For typical integers, only `10^18` is defined as expected. Once `10^19` is entered the mathematical value is larger than the `typemax` for `Int64` and so the value *wraps* around. The number written out with underscores to separate groups of 0s is parsed as an integer with 128 bits, not 64."
+buttonq(choices, 1; explanation=explanation)</code></pre></details></div>
+<p>The estimate of 10 sextillion for Sagan's number was made in 1980, a more modern estimate is 30 times larger.</p>
+<h5 id="question-30">Question<a class="permalink" href="#question-30" aria-label="Link to question-30">§</a></h5>
+<p>(From <a href="https://discourse.julialang.org/t/the-speed-of-light-is-an-integer-why-should-we-care/40108/">stackoverflow</a>.)</p>
+<p>Since 1983, the speed of light is defined to be exactly equal to 299,792,458 meters per second. This can be used to find the value of the Planck <a href="https://en.wikipedia.org/wiki/Planck_units#Planck_length">length</a> using the formula</p>
+<p><span id="math-153" class="math display">
+l_p = \sqrt{\frac{\hbar\cdot G}{c^3}}
+</span></p>
+<p>Attempting to compute this, we have:</p>
+<div class="code-cell" id="cell-85"><pre class="julia" data-line="1178"><code>c = 299_792_458;     # the speed of light
+G = 6.67430e-11;     # Gravitational constant
+h = 6.62607015e-34;  # Planck's constant
+h_bar = h / (2*pi);
+planck_length = sqrt(h_bar * G / c^3)</code></pre><pre class="output"><samp>3.5793584153084007e-32</samp></pre></div>
+<p>That all seems great, but the Wikipedia article says this value is around <span id="math-154" class="math inline">10^{-35}</span> <strong>not</strong> <span id="math-155" class="math inline">10^{-32}</span>. What is a possible answer?</p>
+<div class="code-cell" id="cell-86"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1188"><code>#| echo: false
+choices = ["The Wikipedia article must be incorrect.",
+           "The difference is very *small*. It must be due to rounding errors",
+           "`Julia` computes this value incorrectly"
+           ]
+explanation = raw"""
+Yes, this is computed incorrectly. The value `c^3` *overflows* as the actual value is around $10^{25}$, but the computed value is only around $10^{18}$. With `c` defined as above, it will be parsed as an integer, which by default (on most machines) will be stored with $64$ bits. Operations with 64-bit integers that mathematically produce values bigger than about $10^{18}$ will be incorrectly computed, as `Julia` uses a silent means to handle the [overflow](https://docs.julialang.org/en/v1/manual/integers-and-floating-point-numbers/#Overflow-behavior). (This allows integer computations to be faster.) The suggested approach is to use floating point values to define such values. Floating point can store integer values accurately up to values of $2^{53}$ (about $10^{15}$) and gracefully for larger values, such as $c^3$ in this problem. With `c` defined by `c = 299792458.0` the computed value for the Planck length is `1.6162550244237053e-35`, in agreement with the Wikipedia value.
+"""
+buttonq(choices, 3; explanation=explanation)</code></pre></details></div>
+<h2 id="section-20">Appendix<a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h2>
+<p>The order of operations for common operators are summarized in <code>Julia</code>'s <a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/">manual</a> in the "Operator Precedence and Associativity" section. <a href="#tbl-precedence-associativity">Table 2</a> is an edited version of one presented there.</p>
+<div id="tbl-precedence-associativity"><strong class="caption">Table 2</strong>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+In place of the edited manual table, compare <code>2 + 3 * 4</code> with <code>(2 + 3) * 4</code>. Multiplication binds first in the former, giving 14 instead of 20. Powers group from the right, so <code>2^3^2</code> gives 512. Use <code>Base.operator_precedence(:*)</code> and <code>Base.operator_associativity(:^)</code> to inspect your Julia version. See the linked manual for the full table.</p>
+</div>
+<a class="permalink" href="#tbl-precedence-associativity" aria-label="Link to tbl-precedence-associativity">§</a></div>
+<p>Parentheses force evaluation, so aren't listed in the table. Otherwise we highlighted <code>⋅EM⋅A⋅</code> with italics. The <code>DS</code> are in the list of operators.</p>
+<p>The low precedence of the comparison, pair, and assignment operators ensure the left and right hand sides are parsed and evaluated before these binary operations, reducing the number of necessary parentheses.</p>
+<p>The low precedence of <code>?</code> is helpful. This symbol is used in the <code>ternary</code> operation and this low precedence requires fewer parentheses for most uses.</p>
+<p>The high precedence of the <strong>unary</strong> operations allows natural syntax for powers, where <code>2^-3</code> evaluates <code>-3</code> and then takes the power. However, note <code>2^1/2</code> will first find <code>2^1</code> and then divide by <code>2</code>.</p>
+<p>The code that defines the order is in <a href="https://github.com/JuliaLang/JuliaSyntax.jl/blob/main/src/julia/kinds.jl">Julia Syntax</a>. A perusal will show that there are <strong>numerous</strong> unicode operations not listed in the <a href="#tbl-precedence-associativity">Table 2</a> above.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>Well, mathematically, floating point math has well known cases for <code>+</code> where associativity does not hold, such as <code>(0.1 + 0.2) + 0.3</code> not begin exactly equal to <code>0.1 + (0.2 + 0.3)</code><a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

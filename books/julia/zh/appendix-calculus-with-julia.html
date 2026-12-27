@@ -1,0 +1,50 @@
+<h2 id="section-1"><code>CalculusWithJulia</code> 包<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>要运行本讲义中的命令，须安装并加载一些外部包。</p>
+<p><code>Pluto</code> 界面会在后台完成这些操作，只需执行调用 <code>using</code> 或 <code>import</code> 的单元格。在 <code>Julia</code> <code>1.7</code> 之后的版本中，在 REPL 终端调用 <code>using</code> 时，系统就会启动安装过程。</p>
+<p>在其他界面中，使用 <code>CalculusWithJulia</code> 包前须先安装。在命令行中依次按下以下各键即可：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="15"><code>#| eval: false
+] add CalculusWithJulia</code></pre></div>
+<p>也可使用 <code>Pkg</code> 包，命令如下：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="23"><code>#| eval: false
+import Pkg
+Pkg.add("CalculusWithJulia")</code></pre></div>
+<p>只需安装一次。</p>
+<hr>
+<p>不过，每次启动新的 <code>Julia</code> 会话都须重新<em>加载</em>该包，命令如下：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="38"><code>using CalculusWithJulia</code></pre></div>
+<p>基本步骤到此结束。以下细节供有兴趣的读者参考。</p>
+<h2 id="section-2">包的概念<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Julia</code> 语言为整个 <code>Julia</code> 生态系统提供了基本构件，而这一生态系统又增强了语言的功能，拓宽了其应用范围。</p>
+<p><code>Julia</code> 通过“包”来扩充功能。有些包（如提供特定数学常数和某些线性代数运算的包）随 <code>Julia</code> 一同安装，加载后即可使用。另一些包（如用于积分或自动求导的包）由用户提供，使用前须先<em>安装</em>。</p>
+<h3 id="section-3">安装包<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p><code>Julia</code> 提供了专门管理包的 <code>Pkg</code>，因此安装很方便。</p>
+<p>从 <code>Julia</code> 1.7 版起，只要在<em>命令行</em>输入 <code>using PackageName</code>，系统就会加载已安装的包，<em>或</em>在包尚未安装时询问是否先安装再加载。因此，按提示确认即可安装。</p>
+<p>如需更细致地控制，可在命令行或 <code>IJulia</code> 中使用 <code>Pkg</code> 的功能，方法是输入转义命令 <code>]</code>。例如，执行以下命令可查看当前所有已安装包的状态：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="66"><code>#| eval: false
+] status</code></pre></div>
+<p>外部包<em>通常</em>从 GitHub 安装。若包已注册，只需调用 <code>add</code>：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="74"><code>#| eval: false
+] add QuadGK</code></pre></div>
+<p>这条命令先查询 <code>Julia</code> 的通用注册表，找到 <code>QuadGK</code> 包的位置，再据此下载所需文件，必要时还会构建并安装依赖包。随后即可使用该包。</p>
+<p>安装本讲义配套的 <code>CalculusWithJulia</code> 包时，还会一并安装讲义所需的许多其他包。</p>
+<p>关于如何更新可用的包等细节，参见 <a href="https://docs.julialang.org/en/v1/stdlib/Pkg/index.html">Pkg</a>。</p>
+<h3 id="section-4">使用包<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>已安装的包只有引入当前会话后才能使用。包只需<em>安装</em>一次，但每次会话都须加载。</p>
+<p>用关键字 <code>using</code> 加载包：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="97"><code>using QuadGK</code></pre></div>
+<p>上述命令使我们可以直接使用 <code>QuadGK</code> 包<em>导出</em>的所有函数名，例如：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="104"><code>quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p>（这条命令求 <span id="math-1" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-2" class="math inline">[0, \pi]</span> 上的定积分。）</p>
+<h3 id="section-5">关于包的几点说明<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>安装或进行某些更改后，<em>首次</em>加载包时要进行<em>预编译</em>（pre-compilation）。视包的大小而定，这一过程可能转瞬即逝，也可能需要几秒钟。第二次加载时无须重复这一步。</p>
+<p>不过，以后加载时仍要做一些编译工作，因而可能仍需等待。多数情况下察觉不到这种延迟，但本讲义所用的绘图包是个例外。</p>
+<p>加载一个包时，它所依赖的包也会一并加载，但用户还不能直接使用这些依赖包中的函数。</p>
+<p><em>通常</em>，使用 <code>Julia</code> 时按需加载各个包。这样速度较快，命名空间（变量名和函数名的集合）也较小，可避免重名。不过，本讲义的 <code>CalculusWithJulia</code> 包会加载整套讲义所需的若干包，而不限于本节所需的包，以便<em>初学者</em>更<em>轻松</em>地上手。</p>
+<p>同时加载多个包时，不同的包可能导出同名函数，造成名称冲突。此外，包之间有时也会发生依赖冲突。建议按项目组织工作，每个项目只使用必不可少的包。Pluto 会在后台完成这些工作。</p>
+<p><code>Julia</code> 语言的设计以一系列泛型函数（generic function）为核心，每个函数针对不同用法有多种方法。这样，加法、乘法等运算虽有多种实现，用户却只需调用同一个函数名。包可为自己引入的数据类型提供相应方法，从而方便地扩展泛型函数。例如，<code>SymPy</code> 借助一个 Python 包为 <code>Julia</code> 增添了符号计算功能，并扩展了 <code>+</code> 和 <code>*</code>，使二者也适用于符号对象。</p>
+<p>当泛型函数的通常用法符合包作者的需求时，这种设计十分有效。不过，常会遇到以下两个问题：</p>
+<ul>
+<li>作者针对自己包以外定义的类型扩展已有泛型函数。这称为“类型盗用”（type piracy），可能导致难以察觉的错误，因而不提倡。<code>CalculusWithJulia</code> 包有一处采用了这种做法：用 <code>'</code> 表示 <code>Function</code> 对象的导数。</li>
+<li>所需的泛型函数并未在基础版 <code>Julia</code> 中定义。以 <code>solve</code> 为例，这个名称在数学中有明确含义（如“求解 <span id="math-3" class="math inline">x</span>”），但基础版 <code>Julia</code> 并未提供相应的泛型函数。由于 <code>SymPy</code>、<code>DifferentialEquations</code> 等包都要用到它，生态系统中便有了一个只提供公共接口的桩包（stub package）<code>CommonSolve</code>，让各包共享这个“动词”。</li>
+</ul>

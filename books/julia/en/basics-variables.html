@@ -1,0 +1,274 @@
+<h2 id="section-1">Variables<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<h2 id="section-2">Assignment<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="9"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<div id="fig-google-calculator-screenshot"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/calculator.png">See illustration at source ↗</a></p>
+<p>Screenshot of a calculator provided by the Google search engine</p>
+<a class="permalink" href="#fig-google-calculator-screenshot" aria-label="Link to fig-google-calculator-screenshot">§</a></div>
+<p>The Google calculator has a button <code>Ans</code> to refer to the answer to the previous evaluation. This is a form of memory. The last answer is stored in a specific place in memory for retrieval when <code>Ans</code> is used. In some calculators, more advanced memory features are possible. For some, it is possible to push values onto a stack of values for them to be referred to at a later time. This proves useful for complicated expressions, say, as the expression can be broken into smaller intermediate steps to be computed. These values can then be appropriately combined. This strategy is a good one, though the memory buttons can make its implementation a bit cumbersome.</p>
+<p><code>Julia</code>, as with other programming languages, makes it is very easy to refer to many past evaluations.</p>
+<p>This is done by <em>assignment</em> whereby the storage of a value in memory is associated with a name. This pairing results in a <em>variable</em> and the value can be referenced through the variable name. The variable name may be called an identifier and internally kept as a symbol. Julia is a dynamic language which means the pairing can be updated and the referenced values may have different storage types. An example of a built-in variable is the special variable <code>ans</code> which refers to the last computed value in an interactive session.</p>
+<p>Assignment in <code>Julia</code> is handled by the equals sign and takes the general form <code>variable_name = value</code>. For example, here we assign values to the variables <code>x</code> and <code>y</code></p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>x = sqrt(2)
+y = 42</code></pre><pre class="output"><samp>42</samp></pre></div>
+<p>In an assignment, the right hand side is always returned, so it appears nothing has happened. However, the values are there, as can be checked by typing their name</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="41"><code>x</code></pre><pre class="output"><samp>1.4142135623730951</samp></pre></div>
+<p>Just typing a variable name (without a trailing semicolon) causes the assigned value to be displayed.</p>
+<p>Variable names can be reused (or reassigned)<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>, as here, where we redefine <code>x</code>:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="51"><code>#| hold: true
+x = 2</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p><code>Julia</code> is referred to as a "dynamic language" which means (in most cases) that a variable can be reassigned with a value of a different type, as we did with <code>x</code> where first it was assigned to a floating point value then to an integer value. (Though we meet some cases---generic functions---where <code>Julia</code> balks at reassigning a variable if the type is different.)</p>
+<p>More importantly than displaying a value, is the use of variables to build up more complicated expressions. For example, to compute</p>
+<p><span id="math-1" class="math display">
+\frac{1 + 2 \cdot 3^4}{5 - 6/7}
+</span></p>
+<p>we might break it into the grouped pieces implied by the mathematical notation:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="70"><code>top = 1 + 2*3^4
+bottom = 5 - 6/7
+top/bottom</code></pre><pre class="output"><samp>39.34482758620689</samp></pre></div>
+<h3 id="section-3">Examples<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Imagine we have the following complicated expression related to the trajectory of a <a href="http://www.researchgate.net/publication/230963032_On_the_trajectories_of_projectiles_depicted_in_early_ballistic_woodcuts">projectile</a> with wind resistance:</p>
+<p><span id="math-2" class="math display">
+	\left(\frac{g}{k v_0\cos(\theta)} + \tan(\theta) \right) t + \frac{g}{k^2}\ln\left(1 - \frac{k}{v_0\cos(\theta)} t \right)
+</span></p>
+<p>Here <span id="math-3" class="math inline">g</span> is the gravitational constant <span id="math-4" class="math inline">9.8</span> and <span id="math-5" class="math inline">v_0</span>, <span id="math-6" class="math inline">\theta</span> and <span id="math-7" class="math inline">k</span> parameters, which we take to be <span id="math-8" class="math inline">200</span>, <span id="math-9" class="math inline">45</span> degrees, and <span id="math-10" class="math inline">1/2</span> respectively. With these values, the above expression can be computed when <span id="math-11" class="math inline">t=100</span>:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="92"><code>g = 9.8
+v0 = 200
+theta = 45
+k = 1/2
+t = 100
+a = v0 * cosd(theta)
+(g/(k*a) + tand(theta))* t + (g/k^2) * log(1 - (k/a)*t)</code></pre><pre class="output"><samp>96.75771791632161</samp></pre></div>
+<p>By defining a new variable <code>a</code> to represent a value that is repeated a few times in the expression, the last command is greatly simplified. Doing so makes it much easier to check for accuracy against the expression to compute.</p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>A common expression in mathematics is a polynomial expression, for example <span id="math-12" class="math inline">-16s^2 + 32s - 12</span>. Translating this to <code>Julia</code> at <span id="math-13" class="math inline">s =3</span> we might have:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="113"><code>s = 3
+-16*s^2 + 32*s - 12</code></pre><pre class="output"><samp>-60</samp></pre></div>
+<p>This looks nearly identical to the mathematical expression, but we inserted <code>*</code> to indicate multiplication between the constant and the variable. In fact, this step is not needed as Julia allows numeric literals to have an implied multiplication:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="121"><code>-16s^2 + 32s - 12</code></pre><pre class="output"><samp>-60</samp></pre></div>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>A <a href="https://stormwater.pca.state.mn.us/index.php?title=Design_criteria_for_dry_swale_(grass_swale)">grass swale</a> is a design to manage surface water flow resulting from a storm. Swales detain, filter, and infiltrate runoff limiting erosion in the process.</p>
+<figure>
+<a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/swale.png">Swale cross section ↗</a>
+<figcaption>Swale cross section</figcaption>
+</figure>
+<p>There are a few mathematical formula that describe the characteristics of swale:</p>
+<p>The area is given by:</p>
+<p><span id="math-14" class="math display">
+A = (b + d/\tan(\theta)) d
+</span></p>
+<p>The <em>wetted</em> perimeter is given by</p>
+<p><span id="math-15" class="math display">
+P = b + 2 d/\sin(\theta)
+</span></p>
+<p>The <em>hydraulic radius</em> is given by</p>
+<p><span id="math-16" class="math display">
+R = \frac{b\cdot d \sin(\theta) + d^2 \cos(\theta)}{b\sin(\theta) + 2d}.
+</span></p>
+<p>Finally, the <em>flow quantity</em> is given by <em>Manning's</em> formula:</p>
+<p><span id="math-17" class="math display">
+Q = vA = \frac{R^{2/3} S^{1/2}}{n} A, \quad R = \frac{A}{P}.
+</span></p>
+<p>With <span id="math-18" class="math inline">n</span> being Manning's coefficient, <span id="math-19" class="math inline">v</span> the velocity in meters per second, and <span id="math-20" class="math inline">S</span> being the slope. Velocity and slope are correlated.</p>
+<p>Manning's coefficient depends on the height of the vegetation in the grass swale. It is <span id="math-21" class="math inline">0.025</span> when the depth of flow is similar to the vegetation height.</p>
+<p>Given all this, compute the flow quantity when <span id="math-22" class="math inline">S = 2/90</span> and <span id="math-23" class="math inline">n=0.025</span> for a swale with characteristics <span id="math-24" class="math inline">b=1</span>, <span id="math-25" class="math inline">\theta=\pi/4</span>, <span id="math-26" class="math inline">d=1</span>.</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="163"><code>b, theta, d = 1, pi/4, 1
+n, S = 0.025, 2/90
+A = (b + d/tan(theta)) *  d
+P = b + 2d/sin(theta)
+R = A / P
+Q = R^(2/3) * S^(1/2) / n * A</code></pre><pre class="output"><samp>7.735531117524471</samp></pre></div>
+<h2 id="section-4">Where math and computer notations diverge<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>It is important to recognize that <code>=</code> to <code>Julia</code> is not in analogy to how <span id="math-27" class="math inline">=</span> is used in mathematical notation.</p>
+<p>First, set <code>x</code> to be <span id="math-28" class="math inline">3</span>:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="179"><code>x = 3</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>The following <code>Julia</code> code is not an equation:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="186"><code>x = x^2</code></pre><pre class="output"><samp>9</samp></pre></div>
+<p>What happens instead? The right hand side is evaluated (<code>x</code> is squared), the result is stored and bound to the variable <code>x</code> (so that <code>x</code> will end up pointing to the new value, <code>9</code>, and not the original one, <code>3</code>); finally the value computed on the right-hand side is returned and in this case displayed, as there is no trailing semicolon to suppress the output.</p>
+<p>This is completely unlike the mathematical equation <span id="math-29" class="math inline">x = x^2</span> which is typically solved for values of <span id="math-30" class="math inline">x</span> that satisfy the equation (<span id="math-31" class="math inline">0</span> and <span id="math-32" class="math inline">1</span>).</p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Having <code>=</code> as assignment is usefully exploited when modeling sequences. For example, an application of Newton's method might end up with this mathematical expression:</p>
+<p><span id="math-33" class="math display">
+x_{i+1} = x_i - \frac{x_i^2 - 2}{2x_i}
+</span></p>
+<p>As a mathematical expression, for each <span id="math-34" class="math inline">i</span> this defines a new value for <span id="math-35" class="math inline">x_{i+1}</span> in terms of a known value <span id="math-36" class="math inline">x_i</span>. This can be used to recursively generate a sequence, provided some starting point is known, such as <span id="math-37" class="math inline">x_0 = 2</span>.</p>
+<p>The above might be written instead using assignment with:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="212"><code>#| hold: true
+x = 2
+x = x - (x^2 - 2) / (2x)
+x = x - (x^2 - 2) / (2x)</code></pre><pre class="output"><samp>1.4166666666666667</samp></pre></div>
+<p>Repeating this last line will generate new values of <code>x</code> based on the previous one---no need for subscripts. This is exactly what the mathematical notation indicates is to be done.</p>
+<section id="use-of" class="callout-note">
+<h2 id="section-5">Use of =<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>The distinction between <code>=</code> versus <code>=</code> is important and one area where common math notation and common computer notation diverge. The mathematical <code>=</code> indicates <em>equality</em>, and is often used with equations and also for assignment. Later, when symbolic math is introduced, the <code>~</code> symbol will be used to indicate an equation, though this is by convention and not part of base <code>Julia</code>. The computer syntax use of <code>=</code> is for <em>assignment</em> and <em>re-assignment</em>. Equality is tested with <code>==</code> and identicalness with <code>===</code>.</p>
+</section>
+<h2 id="section-6">Context<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The binding of a value to a variable name happens within some context. When a variable is assigned or referenced, the scope of the variable---the region of code where it is accessible---is taken into consideration.</p>
+<p>For our simple illustrations, we are assigning values, as though they were typed at the command line. This stores the binding in the <code>Main</code> module. <code>Julia</code> looks for variables in this module when it encounters an expression and the value is substituted. Other uses, such as when variables are defined within a function, involve different contexts which may not be visible within the <code>Main</code> module.</p>
+<section id="note" class="callout-note">
+<h2 id="section-7">Note<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>The <code>varinfo</code> function will list the variables currently defined in the main workspace. There is no mechanism to delete a single variable.</p>
+</section>
+<section id="warning" class="callout-warning">
+<h2 id="section-8">Warning<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p><strong>Shooting oneselves in the foot.</strong> <code>Julia</code> allows us to locally redefine variables that are built in, such as the value for <code>pi</code> or the function object assigned to <code>sin</code>. This is called shadowing. For example, this is a perfectly valid command <code>x + y = 3</code>. However, it doesn't specify an equation, rather it <em>redefines</em> addition. At the terminal, this binding to <code>+</code> occurs in the <code>Main</code> module. This shadows that value of <code>+</code> bound in the <code>Base</code> module. Even if redefined in <code>Main</code>, the value in base can be used by fully qualifying the name, as in <code>Base.:+(2, 3)</code>. This uses the notation <code>module_name.variable_name</code> to look up a binding in a module.</p>
+</section>
+<h2 id="section-9">Variable names<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p><code>Julia</code> has a very wide set of possible <a href="https://docs.julialang.org/en/stable/manual/variables/#Allowed-Variable-Names-1">names</a> for variables. Variables are case sensitive and their names can include many <a href="http://en.wikipedia.org/wiki/List_of_Unicode_characters">Unicode</a> characters. Names must begin with a letter or an appropriate Unicode value (but not a number). There are some reserved words, such as <code>try</code> or <code>else</code> which can not be assigned to. However, many built-in names can be locally overwritten (shadowed).</p>
+<p>Conventionally, variable names are lower case. For compound names, it is not unusual to see them squished together, joined with underscores, or written in camelCase.</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="256"><code>value_1 = 1
+a_long_winded_variable_name = 2
+sinOfX = sind(45)
+__private = 2     # a convention</code></pre><pre class="output"><samp>2</samp></pre></div>
+<h3 id="section-10">Unicode names<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p><code>Julia</code> allows variable names to use Unicode identifiers. Such names allow <code>julia</code> notation to mirror that of many mathematical texts. For example, in calculus the variable <span id="math-38" class="math inline">\epsilon</span> is often used to represent some small number. We can assign to a symbol that looks like <span id="math-39" class="math inline">\epsilon</span> using <code>Julia</code>'s LaTeX input mode. Typing <code>\epsilon[tab]</code> will replace the text with the symbol within <code>IJulia</code> or the command line.</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="269"><code>ϵ = 1e-10</code></pre><pre class="output"><samp>1.0e-10</samp></pre></div>
+<p>Entering Unicode names follows the pattern of "backslash" + LaTeX name + <code>[tab]</code> key. Some other ones that are useful are <code>\delta[tab]</code>, <code>\alpha[tab]</code>, and <code>\beta[tab]</code>, though there are <a href="https://github.com/JuliaLang/julia/blob/master/stdlib/REPL/src/latex_symbols.jl">hundreds</a> of other values defined.</p>
+<p>For example, we could have defined <code>theta</code> (<code>\theta[tab]</code>) and <code>v0</code> (<code>v\_0[tab]</code>) using Unicode to make them match more closely the typeset math:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="279"><code>θ = 45; v₀ = 200</code></pre><pre class="output"><samp>200</samp></pre></div>
+<p>These notes often use Unicode alternatives for some variable.</p>
+<section id="emojis" class="callout-note">
+<h2 id="section-11">Emojis<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p>There is even support for tab-completion of <a href="https://github.com/JuliaLang/julia/blob/master/stdlib/REPL/src/emoji_symbols.jl">emojis</a> such as <code>\:snowman:[tab]</code> or <code>\:koala:[tab]</code></p>
+</section>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>As mentioned the value of <span id="math-40" class="math inline">e</span> is bound to the Unicode value <code>\euler[tab]</code> and not the letter <code>e</code>, so Unicode entry is required to access this constant. This isn't quite true. The <code>MathConstants</code> module defines <code>e</code>, as well as a few other values accessed via Unicode. When the <code>CalculusWithJulia</code> package is loaded, as will often be done in these notes, a value of <code>exp(1)</code> is assigned to <code>e</code>.</p>
+<h2 id="section-12">Tuple assignment<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>It is a common task to define more than one variable. Multiple definitions can be done in one line, using semicolons to break up the commands, as with:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="303"><code>#| hold: true
+a = 1; b = 2; c=3</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>For convenience, <code>Julia</code> allows an alternate means to define more than one variable at a time. The syntax is similar:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="311"><code>#| hold: true
+a, b, c = 1, 2, 3
+b</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>This sets <code>a=1</code>, <code>b=2</code>, and <code>c=3</code>, as suggested. This construct relies on <em>tuple destructuring</em>. The expression on the right hand side forms a tuple of values. A tuple is a container for different types of values, and in this case the tuple has 3 values. When the same number of variables match on the left-hand side as those in the container on the right, the names are assigned one by one.</p>
+<p>The value on the right hand side is evaluated, then the assignment occurs. The following exploits this to swap the values assigned to <code>a</code> and <code>b</code>:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="323"><code>#| hold: true
+a, b = 1, 2
+a, b = b, a</code></pre><pre class="output"><samp>(2, 1)</samp></pre></div>
+<h3 id="example-6">Example, finding the slope<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h3>
+<p>Find the slope of the line connecting the points <span id="math-41" class="math inline">(1,2)</span> and <span id="math-42" class="math inline">(4,6)</span>. We begin by defining the values and then applying the slope formula:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="335"><code>x0, y0 = 1, 2
+x1, y1 = 4, 6
+m = (y1 - y0) / (x1 - x0)</code></pre><pre class="output"><samp>1.3333333333333333</samp></pre></div>
+<p>Of course, this could be computed directly with <code>(6-2) / (4-1)</code>, but by using familiar names for the values we can be certain we apply the formula properly.</p>
+<h2 id="section-13">Questions<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Let <span id="math-43" class="math inline">a=10</span>, <span id="math-44" class="math inline">b=2.3</span>, and <span id="math-45" class="math inline">c=8</span>. Find the value of <span id="math-46" class="math inline">(a-b)/(a-c)</span>.</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="354"><code>#| hold: true
+#| echo: false
+a,b,c = 10, 2.3, 8;
+numericq((a-b)/(a-c))</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Let <code>x = 4</code>. Compute <span id="math-47" class="math inline">y=100 - 2x - x^2</span>. What is the value:</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="367"><code>#| hold: true
+#| echo: false
+x = 4
+y = 100 - 2x - x^2
+numericq(y, 0.1)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>What is the answer to this computation?</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="381"><code>#| eval: false
+a = 3.2; b=2.3
+a^b - b^a</code></pre></div>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="387"><code>#| hold: true
+#| echo: false
+a = 3.2; b=2.3;
+val = a^b - b^a;
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>For longer computations, it can be convenient to do them in parts, as this makes it easier to check for mistakes.</p>
+<p>For example, to compute</p>
+<p><span id="math-48" class="math display">
+\frac{p - q}{\sqrt{p(1-p)}}
+</span></p>
+<p>for <span id="math-49" class="math inline">p=0.25</span> and <span id="math-50" class="math inline">q=0.2</span> we might do:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="411"><code>#| eval: false
+p, q = 0.25, 0.2
+top = p - q
+bottom = sqrt(p*(1-p))
+ans = top/bottom</code></pre></div>
+<p>What is the result of the above?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="422"><code>#| hold: true
+#| echo: false
+p, q = 0.25, 0.2;
+top = p - q;
+bottom = sqrt(p*(1-p));
+answ = top/bottom;
+numericq(answ)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Using variables to record the top and the bottom of the expression, compute the following for <span id="math-51" class="math inline">x=3</span>:</p>
+<p><span id="math-52" class="math display">
+y = \frac{x^2 - 2x - 8}{x^2 - 9x - 20}.
+</span></p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="442"><code>#| hold: true
+#| echo: false
+x = 3
+val = (x^2 - 2x - 8)/(x^2 - 9x - 20)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Which if these is not a valid variable name (identifier) in <code>Julia</code>:</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = [
+q"5degreesbelowzero",
+q"some_really_long_name_that_is_no_fun_to_type",
+q"aMiXeDcAsEnAmE",
+q"fahrenheit451"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Which of these symbols is one of <code>Julia</code>'s built-in math constants?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="475"><code>#| hold: true
+#| echo: false
+choices = [q"pi", q"oo", q"E", q"I"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>What key sequence will produce this assignment</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="489"><code>#| eval: false
+δ = 1/10</code></pre></div>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="494"><code>#| hold: true
+#| echo: false
+choices=[
+q"\delta[tab] = 1/10",
+q"delta[tab] = 1/10",
+q"$\\delta$ = 1/10"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Which of these three statements will <strong>not</strong> be a valid way to assign three variables at once:</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="511"><code>#| hold: true
+#| echo: false
+choices = [
+q"a=1, b=2, c=3",
+q"a,b,c = 1,2,3",
+q"a=1; b=2; c=3"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>The fact that assignment <em>always</em> returns the value of the right hand side <em>and</em> the fact that the <code>=</code> sign associates from right to left means that the following idiom:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="528"><code>#| eval: false
+x = y = z = 3</code></pre></div>
+<p>Will always:</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="536"><code>#| hold: true
+#| echo: false
+choices = ["Assign all three variables at once to a value of `3`",
+"Create ``3`` linked values that will stay synced when any value changes",
+"Throw an error"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The <code>Pluto</code> interface for <code>Julia</code> is idiosyncratic, as variables are <em>reactive</em>. This interface allows changes to a variable <code>x</code> to propagate to all other cells referring to <code>x</code>. Consequently, the variable name can only be assigned <em>once</em> per notebook <strong>unless</strong> the name is in some other namespace, which can be arranged by including the assignment inside a function or a <code>let</code> block.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

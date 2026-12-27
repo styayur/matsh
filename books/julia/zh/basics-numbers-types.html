@@ -1,0 +1,387 @@
+<h2 id="section-1">数系<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<p>数学中常用的数系有多种。例如，学完微积分预备课程时，我们已经接触过以下各类数：</p>
+<ul>
+<li><p>整数，<span id="math-1" class="math inline">\{\dots, -3, -2, -1, 0, 1, 2, 3, \dots\}</span>；</p></li>
+<li><p>有理数，<span id="math-2" class="math inline">\{p/q: p, q  \text{ are integers}, q \neq 0\}</span>；</p></li>
+<li><p>实数，<span id="math-3" class="math inline">\{x: -\infty &lt; x &lt; \infty\}</span>；</p></li>
+<li><p>复数，<span id="math-4" class="math inline">\{a + bi: a,b \text{ are real numbers and } i^2=-1\}</span>。</p></li>
+</ul>
+<p>此外还有一些特殊的子集，如自然数集 <span id="math-5" class="math inline">\{1, 2, \dots\}</span>（有时也包含 <span id="math-6" class="math inline">0</span>）、偶数集、奇数集、正数集、非负数集等。</p>
+<p>这些数系有自然的包含关系：整数都是有理数，有理数都是实数，实数又可视为复数的一部分。</p>
+<p>计算器通常只有一种数值类型，即浮点数（floating-point number），用来表示实数。</p>
+<p>相比之下，<code>Julia</code> 的类型系统十分丰富，包含多种数值类型。上述四大数系各有相应的类型，每类又可按存储方式细分。</p>
+<p>以 <span id="math-7" class="math inline">1</span> 为例。它既可视为整数，也可视为有理数、实数或复数。要构造不同类型的“<span id="math-8" class="math inline">1</span>”，在 <code>Julia</code> 中可采用以下写法：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="40"><code>1, 1.0, 1//1, 1 + 0im</code></pre><pre class="output"><samp>(1, 1.0, 1//1, 1 + 0im)</samp></pre></div>
+<p><code>Julia</code> 的基本数值类型有 <code>Int</code>、<code>Float64</code>、<code>Rational</code> 和 <code>Complex</code>。实际上还有许多其他类型，而且后两者甚至不是<em>具体类型</em>（concrete type）。区分类型很重要，因为类型决定了数的显示方式、存储方式以及存储值与所表示的数学值相符的精度。</p>
+<p>这些类型虽有显式构造函数，但本书非必要时不使用它们，因为 <code>Julia</code> 的解析器能根据简单易懂的语法区分这些类型：</p>
+<ul>
+<li><p>整数不带小数点；</p></li>
+<li><p>浮点数带小数点（或用科学记数法表示）；</p></li>
+<li><p>有理数由整数通过双斜杠运算符 <code>//</code> 构造；</p></li>
+<li><p>复数的表达式中含有虚数单位 <code>im</code> 所在的项。</p></li>
+</ul>
+<section id="警告" class="callout-note">
+<h2 id="section-2">警告<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>注意，<code>1</code> 与 <code>1.0</code> 的区别很细微，尤其是 <code>1.</code> 会被解析为 <code>1.0</code>。因此某些表达式（如 <code>2.*3</code>）存在歧义：<code>.</code> 既可能属于数字 <code>2</code>（如 <code>2. * 3</code>），也可能属于运算符 <code>*</code>（如 <code>2 .* 3</code>）。</p>
+</section>
+<p>关键在于区分整数和浮点数。浮点数也能表示整数，所以计算器可以只用浮点数。不过，整数类型保证所存的值精确无误，而浮点数虽能精确表示许多数，却也常常只能给出<em>近似值</em>。这也有好处：浮点数能表示的数值范围广得多。</p>
+<p>在绝大多数情况下，这些差异并不明显。要了解原因，不妨看一个混合类型的简单计算。</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="71"><code>1 + 1.25 + 3//2</code></pre><pre class="output"><samp>3.75</samp></pre></div>
+<p>整数、浮点数和有理数相加，顺利得到一个浮点数。</p>
+<h3 id="section-3">类型提升<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>这是因为 <code>Julia</code> 常在内部把两个数“提升”（promotion）为同一类型。具体而言，不同类型的数相加前，先由 <code>promote</code> 将二者提升为共同类型。上例计算 <code>1 + 1.25</code> 时，先将整数 <code>1</code> 提升为浮点数 <code>1.0</code>，再求和。同样，计算 <code>2.25 + 3//2</code> 时，先将分数提升为浮点数 <code>1.5</code>，再做加法。</p>
+<p>下面可以看到提升的结果：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="83"><code>promote(1, 1.25)</code></pre><pre class="output"><samp>(1.0, 1.25)</samp></pre></div>
+<p>以及</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="89"><code>promote(2.25, 3//2)</code></pre><pre class="output"><samp>(2.25, 1.5)</samp></pre></div>
+<h2 id="section-4">整数<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>解析器会自动识别整数，因此我们常常不假思索地使用它们。虽然也<em>可以</em>像计算器那样用浮点数表示整数，但在 <code>Julia</code> 等语言中，使用已知取值<em>精确</em>的数很有用。索引和计数都需要整数。</p>
+<p>整数类型有多种。除较旧的机器外，默认整数通常用 64 位存储。用 <span id="math-9" class="math inline">64</span> 位能表示的整数范围是从 <span id="math-10" class="math inline">-9223372036854775808=-(2^{63})</span> 到 <span id="math-11" class="math inline">9223372036854775807 = 2^{63}-1</span>。</p>
+<h2 id="section-5">浮点数<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>浮点数是实数的一种模型。在相同存储空间下，整数类型精确表示从最小整数到最大整数之间等距分布的数。浮点数也能精确表示某些数，但实数有无穷多个，除特殊情形外只能取近似值。因此手算与计算机计算会有一些差异。</p>
+<h3 id="section-6">Float64<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p><code>Float64</code> 最常用，因为底层硬件对它的支持最广泛。<code>Julia</code> 还有其他浮点类型，特别是用于特定场合的 <code>Float32</code> 和 <code>BigFloat</code>。这里主要讨论 64 位浮点数。</p>
+<p>双精度浮点数由符号、指数（以 <span id="math-12" class="math inline">2</span> 为底）和有效数（significand，以 <span id="math-13" class="math inline">2</span> 为底）三部分组成，表示为 <span id="math-14" class="math inline">\pm a \cdot 2^n</span>。64 位中，符号占 <span id="math-15" class="math inline">1</span> 位，指数占 <span id="math-16" class="math inline">11</span> 位，有效数占 <span id="math-17" class="math inline">52</span> 位。</p>
+<p>有效数的 <span id="math-18" class="math inline">52</span> 位用来表示 <span id="math-19" class="math inline">1.a_1a_2a_3\cdots a_{52}</span>（以 <span id="math-20" class="math inline">2</span> 为底），即 <span id="math-21" class="math inline">1 + a_12^{-1} + a_22^{-2} + a_32^{-3} + \cdots a_{52}2^{-52} = b/2^{52}</span>，其中 <span id="math-22" class="math inline">b</span> 为某个整数。因此有效数表示一个有理数。</p>
+<p>对按上述形式写出的数，可如下查看其有效数的各位：<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="116"><code>bitstring(1 + 1/2 + 1/4 + 0/8 + 1/16 + 1/32 + 0/64)[13:end] # 1101100…</code></pre><pre class="output"><samp>"1101100000000000000000000000000000000000000000000000"</samp></pre></div>
+<p>11 位指数的范围从 <span id="math-23" class="math inline">-1023</span> 到 <span id="math-24" class="math inline">1024</span>，换算成以 <span id="math-25" class="math inline">10</span> 为底的幂，数量级约从 <span id="math-26" class="math inline">10^{-308}</span> 到 <span id="math-27" class="math inline">10^{308}</span>。</p>
+<p>这些位合起来能精确表示形如 <span id="math-28" class="math inline">\pm a \cdot 2^b</span> 的任意<em>有理数</em>，其中 <span id="math-29" class="math inline">a</span> 是 <span id="math-30" class="math inline">1/2</span> 的若干次幂之和，<span id="math-31" class="math inline">b</span> 为整数，且 <span id="math-32" class="math inline">1.0 \leq a \leq 1 + (1/2^1) + (1/2^2) + \cdots + (1/2^{52})</span>，<span id="math-33" class="math inline">-1023 \leq b \leq 1024</span>。</p>
+<p><a href="#fig-floating-point-concentration">图 1</a> 给出了假设指数只占 <span id="math-34" class="math inline">2</span> 位（对应 <span id="math-35" class="math inline">-1, 0, 1, 2</span>）、有效数只占 <span id="math-36" class="math inline">2</span> 位（对应 <span id="math-37" class="math inline">1 + 0/4 + 0/2</span>、<span id="math-38" class="math inline">1 + 1/4 + 0/2</span>、<span id="math-39" class="math inline">1 + 0/4 + 1/2</span>、<span id="math-40" class="math inline">1 + 1/4 + 1/2</span>）时可表示的正数。要点是：离 <span id="math-41" class="math inline">0</span> 越远，数的分布越稀疏。</p>
+<div id="fig-floating-point-concentration"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="129"><code>#| echo: false
+#| fig: floating_point_concentration
+#| fig-label: floating point concentration
+using Plots
+gr()
+using LaTeXStrings
+xvals = [0, 1/2, 1, 2, 4, 8]
+xlabels = [L"0", L"\frac{1}{2}", L"1", L"2", L"4", L"8"]
+p = plot(; size=(600, 200), xlim = (0, 8.5), ylim=(-1, 1),
+         xaxis=([], false),
+         yaxis=([], false),
+         framestyle=:origin,
+         legend=false,
+         )
+
+plot!(p, [(0,0), (8.5,0)]; arrow=true, line=(2, :black))
+xs = range(0, 1 - 1/2, 5)[1:end-1]
+for (i,xi) in enumerate(xvals[2:end-1])
+    for x in xs
+        x₀ = xi + 2^(i-0)*x/2
+        Δ = 1/20
+        plot!(p, [(x₀, -Δ), (x₀, 2Δ)]; linecolor=:black)
+    end
+end
+
+plot!(p; annotations=tuple.(xvals, zero.(xvals), text.(xlabels, :top)))
+p</code></pre></details><img loading="lazy" width="1152" height="384" alt="图 1" src="/matsh/cwj/34840743b7dfce99a688562e3bdc547a1ff0507c4afaf8bc5c6980b99860bb03.png"></div>
+<p>用简化模型说明浮点数分布的不均匀性。竖线标出可表示的浮点数，假设尾数（mantissa）只占 2 位而非 52 位，指数只占 2 位而非 11 位。<em>不</em>使用次正规数（subnormal number）时，可表示的范围从 <span id="math-42" class="math inline">-1/2</span> 到略小于 <span id="math-43" class="math inline">8</span>。区间长度加倍时（从 <span id="math-44" class="math inline">[2^{i},2^{i+1}]</span> 到 <span id="math-45" class="math inline">[2^{i+1}, 2^{i+2}]</span>），可表示的浮点数个数不变，因而密度减半。增加位数可提高密度，但分布始终是离散的，因此表示几乎所有实数时都必须取近似值。</p>
+<a class="permalink" href="#fig-floating-point-concentration" aria-label="链接到 fig-floating-point-concentration">§</a></div>
+<p>此外，还有特殊的位模式表示 <code>0.0</code>，甚至另有一种表示 <code>-0.0</code>，二者有所区别。<span id="math-46" class="math inline">+\infty</span>（<code>Inf</code>）和 <span id="math-47" class="math inline">-\infty</span>（<code>-Inf</code>）也各有相应的位模式。另一些位模式表示 <code>NaN</code>，即“非数”（not a number），它是某些数学运算（如 <code>0.0 / 0.0</code>）的结果。最后，还有<em>次正规数</em>，它们能表示比上述数更接近 <span id="math-48" class="math inline">0</span> 的非零数，小至 <span id="math-49" class="math inline">2^{-1023} \approx 1.11 \cdot 10^{-308}</span>。</p>
+<h3 id="section-7">科学记数法<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>绝对值小于 <span id="math-50" class="math inline">10^{-4}</span> 或大于等于 <span id="math-51" class="math inline">10^6</span> 的浮点数用科学记数法显示。在内部，大多数浮点数按以 <span id="math-52" class="math inline">2</span> 为底的科学记数法存储为 <span id="math-53" class="math inline">a \cdot 2^b</span>，其中 <span id="math-54" class="math inline">a=1.xxx\dots</span>。显示时则以 <span id="math-55" class="math inline">10</span> 为底，采用科学记数法时写成规范形式 <span id="math-56" class="math inline">a \cdot 10^b</span>，其中 <span id="math-57" class="math inline">1.0 \leq a &lt; 10</span>。</p>
+<p>有效数和指数之间用字符 <code>e</code> 分隔。它不是常数 <span id="math-58" class="math inline">e</span>，而是将 64 位浮点数分成有效数和指数的格式标记。（<code>Float32</code> 用 <code>f</code> 分隔。）</p>
+<p>考察以下两个数，一个接近 <span id="math-59" class="math inline">0</span>，另一个远离 <span id="math-60" class="math inline">0</span>：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="173"><code>0.0000000123456789, 123456789.0</code></pre><pre class="output"><samp>(1.23456789e-8, 1.23456789e8)</samp></pre></div>
+<p>两者的显示形式仅在 <code>e</code> 后是否有负号这一点上不同。</p>
+<p>解析器会把含 <code>e</code> 且格式正确的数按科学记数法读入：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="181"><code>1e8</code></pre><pre class="output"><samp>1.0e8</samp></pre></div>
+<p>上式与 <code>10.0^8</code> 的值相同，却不同于 <code>1e^8</code>，后者在未给 <code>e</code> 赋值时会报错。</p>
+<h3 id="section-8">近似表示及其后果<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>对于不能用浮点数精确表示的数，必须舍入到某个可表示的值。因此，有些计算结果与数学上的值略有不同：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="191"><code>sqrt(2) * sqrt(2) - 2, sin(1pi)</code></pre><pre class="output"><samp>(4.440892098500626e-16, 1.2246467991473532e-16)</samp></pre></div>
+<p>这些数<em>极小</em>，但并不严格等于数学上应得的 <span id="math-61" class="math inline">0</span>。</p>
+<p>更出人意料的是，简单的分数也可能产生与数学结果不同的值：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="199"><code>1/10 + 2/10 - 3/10</code></pre><pre class="output"><samp>5.551115123125783e-17</samp></pre></div>
+<p>当然，这是因为这些分数都不能写成 <span id="math-62" class="math inline">a\cdot 2^b</span> 的形式，其中 <span id="math-63" class="math inline">a, b</span> 为整数。</p>
+<p>另一个意外是，浮点加法未必满足结合律，即 <span id="math-64" class="math inline">a + (b+c) = (a+b) + c</span> 未必严格成立。例如：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="208"><code>l2r = (1/10 + 2/10) + 3/10
+r2l = 1/10 + (2/10 + 3/10)
+l2r - r2l</code></pre><pre class="output"><samp>1.1102230246251565e-16</samp></pre></div>
+<p>还有一点值得注意。在实数运算中，两个大小相近的数相减并无特殊之处，例如 <span id="math-65" class="math inline">1 - \cos(x)</span> 在 <span id="math-66" class="math inline">0 &lt; x &lt; \pi/2</span> 时为正。浮点运算则不然。若 <span id="math-67" class="math inline">x</span> 充分接近 <span id="math-68" class="math inline">0</span>，则 <span id="math-69" class="math inline">\cos(x)</span> 与 <span id="math-70" class="math inline">1</span> 极为接近，以至于都表示为同一个浮点数 <code>1.0</code>，于是差为零：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="217"><code>1.0 - cos(1e-8)</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<h2 id="section-9">有理数<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>如果数值的精确性比浮点数的运算速度或较大的取值范围更重要，可以使用有理数。在 <code>Julia</code> 中，有理数由类型相同的两个整数分别作分子和分母，并约成最简分数。加、减、乘、除的结果仍为有理数，有理数的整数次幂也仍为有理数。</p>
+<p>如前所述，有理数用双斜杠构造：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="230"><code>1//2, 2//1, 6//4</code></pre><pre class="output"><samp>(1//2, 2//1, 3//2)</samp></pre></div>
+<p>有理数的表示是精确的，所以下列计算与数学结果完全一致：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="237"><code>1//10 + 2//10 == 3//10</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>结合律也成立：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="244"><code>(1//10 + 2//10) + 3//10 == 1//10 + (2//10 + 3//10)</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>可见，基本运算保持类型不变：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="251"><code>(1//2 + 1//3 * 1//4 / 1//5) ^ 6</code></pre><pre class="output"><samp>1771561//2985984</samp></pre></div>
+<p>乘方时，非整数指数会转换为浮点数，因此这种运算也有定义，但总是返回浮点数：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="258"><code>(1//2)^(1//2)   # the first parentheses are necessary as `^` will be evaluated before `//`.</code></pre><pre class="output"><samp>0.7071067811865476</samp></pre></div>
+<hr>
+<p><a href="#tbl-real-number-types">表 1</a> 比较了存储实数的不同数值类型。“封闭运算”列出结果与输入类型相同的运算。</p>
+<div id="tbl-real-number-types"><strong class="caption">表 1</strong>
+<table>
+<colgroup>
+<col>
+<col>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>性质</th>
+<th>整数</th>
+<th>有理数</th>
+<th>浮点数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构造方式</td>
+<td>1</td>
+<td>1//1</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>精确</td>
+<td>是</td>
+<td>是</td>
+<td>不一定</td>
+</tr>
+<tr>
+<td>范围广</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>有无穷大</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>有负零</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>运算快</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>封闭运算</td>
+<td><code>+</code>、<code>-</code>、<code>*</code>、<code>^</code>（指数非负）</td>
+<td><code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>（分母非零）、<code>^</code>（整数次幂）</td>
+<td><code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>（可能得到 <code>NaN</code>、<code>Inf</code>）、<code>^</code>（底数非负）</td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-real-number-types" aria-label="链接到 tbl-real-number-types">§</a></div>
+<h2 id="section-10">复数<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p><code>Julia</code> 用两个数存储复数，分别为实部和虚部，二者均为某种 <code>Real</code> 类型。特殊常量 <code>im</code> 表示 <span id="math-71" class="math inline">i=\sqrt{-1}</span>。因此，复数的构造方式与通常的写法很接近：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="287"><code>1 + 2im, 3 + 4.0im</code></pre><pre class="output"><samp>(1 + 2im, 3.0 + 4.0im)</samp></pre></div>
+<p>（二者并不完全相同。整数 <code>3</code> 会提升为浮点数，以匹配 <code>4.0</code> 的类型。两个分量必须具有相同的数值类型。）</p>
+<p>数学中引入复数，是为了使某些方程有解。例如 <span id="math-72" class="math inline">x^2 = -2</span> 在复数域中有解 <span id="math-73" class="math inline">-\sqrt{2}i</span> 和 <span id="math-74" class="math inline">\sqrt{2}i</span>。在 <code>Julia</code> 中求解时要注意，<code>sqrt(-2)</code> 和 <code>sqrt(-2.0)</code> 都会抛出 <code>DomainError</code>，因为 <code>sqrt</code> 要求实参数非负。不过，先构造复数再开平方就可以了：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="297"><code>sqrt(-2 + 0im)</code></pre><pre class="output"><samp>0.0 + 1.4142135623730951im</samp></pre></div>
+<p>参数为复数时，<code>sqrt</code> 函数返回复数（即使结果是实数）。</p>
+<p>因此，若想对任意实系数使用一元二次方程求根公式，计算中可能需要如下步骤：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="307"><code>a,b,c = 1,2,3  ## x^2 + 2x + 3
+discr = b^2 - 4a*c
+(-b + sqrt(discr + 0im))/(2a), (-b - sqrt(discr + 0im))/(2a)</code></pre><pre class="output"><samp>(-1.0 + 1.4142135623730951im, -1.0 - 1.4142135623730951im)</samp></pre></div>
+<p>学习微积分时，通常只在求多项式方程的根（即多项式的零点）时用到复数。不过，在后续运用微积分概念的研究中，复数非常重要。</p>
+<h2 id="section-11">无理数<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p><code>Julia</code> 用特殊类型 <code>Irrational</code> 存储几个数学常数，如 <code>pi</code>。<code>Base.MathConstants</code> 模块和外部包 <code>IrrationalConstants.jl</code> 还提供了其他常数。</p>
+<p>可以为 <code>Irrational</code> 类型的值定义专门的方法，这有时会导致细微的差异，例如：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="321"><code>sin(pi), sin(2pi)</code></pre><pre class="output"><samp>(0.0, -2.4492935982947064e-16)</samp></pre></div>
+<p>计算乘积 <code>2pi</code> 时，先将两个值提升为 <code>Float64</code> 再相乘，得到 <span id="math-75" class="math inline">2\pi</span> 的浮点近似值，供 <code>sin</code> 求值。</p>
+<h2 id="section-12">其他数据类型：字符串和符号<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>对于文本，<code>Julia</code> 提供了 <code>String</code> 类型。用双引号指定字符串时，解析器就会创建该类型的值：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="332"><code>x = "敏捷的棕色狐狸跳过了懒惰的狗"
+typeof(x)</code></pre><pre class="output"><samp>String</samp></pre></div>
+<p>使用美元符号可通过<em>字符串插值</em>（interpolation）将值插入字符串。</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="339"><code>animal = "狮子"
+x = "敏捷的棕色$(animal)跳过了懒惰的狗"</code></pre><pre class="output"><samp>"敏捷的棕色狮子跳过了懒惰的狗"</samp></pre></div>
+<p>加上圆括号就可以使用更复杂的表达式；有时也可省略括号。</p>
+<p>较长的字符串可以用<em>三重</em>引号构造：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="348"><code>lincoln = """
+Four score and seven years ago our fathers brought forth, upon this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.
+"""</code></pre><pre class="output"><samp>"Four score and seven years ago our fathers brought forth, upon this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.\n"</samp></pre></div>
+<p>字符串由<em>字符</em>组成，字符可直接用<em>单</em>引号构造：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="356"><code>'c'</code></pre><pre class="output"><samp>'c': ASCII/Unicode U+0063 (category Ll: Letter, lowercase)</samp></pre></div>
+<p>本书不使用字符类型。</p>
+<p>最后，<code>Julia</code> 还有<em>符号</em>（symbol），即用作标识符的<em>驻留字符串</em>（interned string）。符号用于高级编程技术，本书仅用它们简写绘图参数。</p>
+<h2 id="section-13">习题<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<div class="code-cell" id="cell-27"><details><summary>Julia 源码</summary><pre class="julia" data-line="370"><code>#| echo: false
+choices = ["整数", "有理数", "浮点数", "复数", "没有，会出现错误"]
+nothing</code></pre></details></div>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p><code>pi/2</code> 生成的数属于哪种类型？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="382"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p><code>2/2</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="395"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p><code>2//2</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="408"><code>#| hold: true
+#| echo: false
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p><code>1 + 1//2 + 1/3</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="421"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p><code>2^3</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="434"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p><code>sqrt(im)</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="447"><code>#| hold: true
+#| echo: false
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p><code>2^(-1)</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="460"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p><code>1/0</code> 生成的“数”属于哪种类型？</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="473"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p><code>(2 + 6) + 7</code> 与 <code>2 + (6 + 7)</code> 相等吗？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="486"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p><code>(2/10 + 6/10) + 7/10</code> 与 <code>2/10 + (6/10 + 7/10)</code> 相等吗？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="498"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>下列代码<em>应当</em>计算 <code>2^(-1)</code>，直接输入该表达式会返回 <code>0.5</code>。代码的结果也是如此吗？</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="510"><code>#| eval: false
+a, b = 2, -1
+a^b</code></pre></div>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="516"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>（这说明指数为字面量时，乘方运算会进行特殊处理。）</p>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p><a href="https://www.newscientist.com/article/2112537-smallest-sliver-of-time-yet-measured-sees-electrons-fleeing-atom/">《新科学家》</a> 报道：“物理学家首次测得原子在仄秒尺度上的变化。一仄秒为十亿分之一秒的万亿分之一，是迄今观测到的最短时间间隔。”</p>
+<p>即</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="531"><code>1e-9 / 1e12</code></pre><pre class="output"><samp>1.0000000000000001e-21</samp></pre></div>
+<p>用除法求这个值会引入浮点误差。下列哪个值能直接表示一仄秒？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="537"><code>#| echo: false
+as = ["1/10^21", "1e-21"]
+explanation = "科学记数法是正确的。由于整数溢出，`10^21` 与 `10.0^21` 不是同一个数。"
+buttonq(as, 2; explanation)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>计算机用特殊方式存储有符号整数。以 <code>Int8</code> 构造的 8 位整数为例。所谓 8 位，是指仅用 8 个 0 或 1 存储一个数。这种格式适合存储大量小整数；这里选用它，是因为便于追踪各位的变化。</p>
+<p>第一位是符号位。根据下面两项输出，能推断出它如何表示符号吗？</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="550"><code>bitstring(Int8(-1)), bitstring(Int8(1))</code></pre><pre class="output"><samp>("11111111", "00000001")</samp></pre></div>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="554"><code>#| echo: false
+choices = ["正数的第一位数字是 `1`，负数的第一位数字是 `0`",
+           "正数的第一位数字是 `0`，负数的第一位数字是 `1`"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>正数与负数的存储方式略有不同。正数直接用二进制表示：<span id="math-76" class="math inline">a_0 \cdot 2^0 + a_1 \cdot 2^1 + a_2 \cdot 2^2 + \cdots a_7 \cdot 2^7</span>。数 <span id="math-77" class="math inline">27</span> 等于 <span id="math-78" class="math inline">1 + 2 + 8 + 16</span>，故 <span id="math-79" class="math inline">a_0 = a_1 = a_3 = a_4 = 1</span>，其余各位均为 <span id="math-80" class="math inline">0</span>。位串如下：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="564"><code>bitstring(Int8(27))</code></pre><pre class="output"><samp>"00011011"</samp></pre></div>
+<p>使用了哪种位模式？</p>
+<div class="code-cell" id="cell-45"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="570"><code>#| echo: false
+choices = ["`符号位 | a₀ | a₁ | a₂ | a₃ | a₄ | a₅ | a₆ | a₇`",
+           "`符号位 | a₇ | a₆ | a₅ | a₄ | a₃ | a₂ | a₁ | a₀`"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>负数用<em>补码</em>（two’s complement）存储：</p>
+<ul>
+<li>写出对应正数的二进制表示；</li>
+<li>逐位取反，将 <code>0</code> 换成 <code>1</code>，将 <code>1</code> 换成 <code>0</code>；</li>
+<li>给所得的数加 <code>1</code>（按竖式加法进位）。</li>
+</ul>
+<p>以 <span id="math-81" class="math inline">-27</span> 为例：</p>
+<ul>
+<li>先写出 <span id="math-82" class="math inline">27</span>：<code>00011011</code>；</li>
+<li>再逐位取反：<code>11100100</code>；</li>
+<li>最后加 <span id="math-83" class="math inline">1</span>：<code>11100101</code>。</li>
+</ul>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="590"><code>bitstring(Int8(-27))</code></pre><pre class="output"><samp>"11100101"</samp></pre></div>
+<p>8 位有符号整数中最大的正数为 <span id="math-84" class="math inline">127</span>，表示为 <code>01111111</code>。<span id="math-85" class="math inline">-127</span> 的位模式是什么？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="596"><code>#| echo: false
+choices = ["`01111111 =&gt; 10000000 =&gt; 10000001`",
+           "`01111111 =&gt; 10000000 =&gt; 100000000`"]
+answer = 1
+explanation = "把 `1` 加在右侧，而不是左侧"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>最小的负数是 <span id="math-86" class="math inline">-128</span>。为什么？</p>
+<div class="code-cell" id="cell-48"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="607"><code>#| echo: false
+choices = ["从 `10000001` 中减去 1 得到 `10000000`，它是最小的负数",
+           "有迷惑性，最小的负数是 ``-127``"
+           ]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>为什么这么麻烦？有没有更简单的方法？</p>
+<p>这种存储方式对加法很有利。来看把 <span id="math-87" class="math inline">-5</span> 加到 <span id="math-88" class="math inline">6</span> 上的情形：</p>
+<pre><code>-5 =&gt; 11111011
+ 6 =&gt; 00000110
+      --------
+     100000001  =&gt; 00000001</code></pre>
+<p>加法中逐位向高位进 <code>1</code>，若进到第 9 位，就将该位<em>舍去</em>。余下各位表示哪个数？</p>
+<div class="code-cell" id="cell-49"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="629"><code>#| echo: false
+choices = ["`1`", "`-1`", "`0`"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>可表示的最大<em>正数</em>为 <span id="math-89" class="math inline">2^0 + 2^1 + 2^2 + \cdots + 2^7</span>，其中 <span id="math-90" class="math inline">7</span> 等于总位数减 <span id="math-91" class="math inline">1</span>。它表示为 <code>01111111</code>。若给这个数加 <code>1</code>，会发生什么？</p>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="640"><code>#| echo: false
+choices = ["进位后的值是 `100000000`。去掉第 9 位数字后，得到 `00000000`，即 0",
+           "进位后的值是 `10000000`，即 ``-128``"]
+answer = 2
+explanation = "加法从最大值环绕到最小值，并从这里继续。"
+buttonq(choices, answer)</code></pre></details></div>
+<p><code>typemax</code> 返回某类型能表示的最大数。对于 <code>Int64</code>（在多数系统上即 <code>Int</code>），这个数是多少？</p>
+<div class="code-cell" id="cell-51"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="651"><code>#| echo: false
+numericq(typemax(Int64))</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p><code>Float64</code> 类型用 <span id="math-92" class="math inline">11</span> 位存储指数（以 <span id="math-93" class="math inline">2</span> 为底），范围从 <span id="math-94" class="math inline">-1023</span> 到 <span id="math-95" class="math inline">1024</span>。可如下查看存储方式：</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="661"><code>bitstring(2.0^(-1023))[2:12], bitstring(2.0^(1024))[2:12]</code></pre><pre class="output"><samp>("00000000000", "11111111111")</samp></pre></div>
+<p>这就是全部取值范围。不过，这些值经过了<em>平移</em>，用 <span id="math-96" class="math inline">0</span> 表示 <span id="math-97" class="math inline">-1023</span>，用 <span id="math-98" class="math inline">x</span> 表示 <span id="math-99" class="math inline">1024</span>。可由下式求出 <span id="math-100" class="math inline">x</span>：</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="667"><code>#| eval: false
+2^0 + 2^1 + 2^2 + 2^3 + 2^4 + 2^5 + 2^6 + 2^7 + 2^8 + 2^9 + 2^10</code></pre></div>
+<p><span id="math-101" class="math inline">x</span> 的值是多少？</p>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="674"><code>#| echo: false
+val = sum(2^i for i in 0:10)
+numericq(val)</code></pre></details></div>
+<p>数值 <code>1023</code> 称为偏置量（bias）。将二进制编码视为正整数，再减去 <span id="math-102" class="math inline">1023</span>，就得到指数。采用偏置编码而不用补码，是因为这样乘以 <span id="math-103" class="math inline">2</span> 的幂就像移位一样简单。</p>
+<p>例如，要得到 <span id="math-104" class="math inline">2^4 + 2^2 + 2^0</span> 即 <code>00000010101</code> 的存储形式，需加上 <code>1023</code> 即 <code>01111111111</code>，得到：</p>
+<pre><code>  00000010101
++ 01111111111
+  -----------
+  10000010100</code></pre>
+<p>可验证如下：</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="693"><code>bitstring(2.0^(2^4 + 2^2 + 2^0))[2:12]</code></pre><pre class="output"><samp>"10000010100"</samp></pre></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p><code>bitstring</code> 的输出有 64 个字符。第一个是符号位，第 2 至第 12 个是指数位，其余为有效数位。用 <code>[13:end]</code> 只取有效数位，改用 <code>[2:12]</code> 则取指数位。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

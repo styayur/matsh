@@ -45,10 +45,15 @@ describe('chapter-coverage artifact (G05)', () => {
     expect(rows.filter((r) => r.scope === 'outside').length).toBe(cov._meta.outsideChapters);
   });
 
-  it('never claims a body is published (site is a chapter map, not full text)', () => {
-    expect(rows.every((r) => r.bodyPublished === false)).toBe(true);
-    expect(cov._meta.bodyPublished).toBe(0);
-    expect(/intentionally NOT imported/i.test(cov._meta.siteModel)).toBe(true);
+  it('only counts verified bilingual bodies and never counts unbuilt chapters', () => {
+    expect(rows.every(r=>r.bodyPublished===(r.scope==='active'))).toBe(true);
+    expect(cov._meta.bodyPublished).toBe(65);
+    expect(covRaw._meta.officialEntries).toBe(73);
+    expect(covRaw._meta.chaptersAndAppendices).toBe(64);
+    expect(covRaw.documents.filter(d=>d.kind==='chapter')).toHaveLength(59);
+    expect(covRaw.documents.filter(d=>d.kind==='appendix')).toHaveLength(5);
+    expect(covRaw._meta.totals.formulas).toBeGreaterThan(13000);
+    expect(covRaw._meta.siteModel).toContain('static reader');
   });
 
   it('every row carries an honest status + traceable provenance', () => {
@@ -58,8 +63,7 @@ describe('chapter-coverage artifact (G05)', () => {
       expect(r.provenance.license).toContain('MIT');
       expect(r.provenance.figuresExcluded, `${r.id} figures excluded`).toBe(true);
     }
-    // The translation is genuinely substantial for the vast majority of the book,
-    // but the artifact must not inflate this into "full text imported".
+    // Source availability and publication remain separate counts.
     expect(cov._meta.zhTranslated).toBeGreaterThanOrEqual(70);
     expect(rows.filter((r) => r.coverageStatus === 'mapped-no-source').length).toBe(0);
   });

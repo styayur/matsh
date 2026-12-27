@@ -1,0 +1,202 @@
+<h2 id="section-1">The problem-algorithm-solve interface<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+using MonteCarloMeasurements</code></pre></div>
+<hr>
+<p>The <a href="https://github.com/SciML">DifferentialEquations.jl</a> package is an entry point to a suite of <code>Julia</code> packages for numerically solving differential equations in <code>Julia</code> and other languages. A common interface is implemented that flexibly adjusts to the many different problems and algorithms covered by this suite of packages.</p>
+<p>In this section, we review a very informative <a href="https://discourse.julialang.org/t/function-depending-on-the-global-variable-inside-module/64322/10">post</a> by discourse user <code>@genkuroki</code> which very nicely demonstrates the usefulness of the problem-algorithm-solve approach used with <code>DifferentialEquations.jl</code>. We slightly modify the presentation below for our needs, but suggest a perusal of the original post.</p>
+<h5 id="example-1">Example: Free fall<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>The motion of an object under a uniform gravitational field is of interest.</p>
+<p>The parameters that govern the equation of motions are the gravitational constant, <code>g</code>; the initial height, <code>y0</code>; and the initial velocity, <code>v0</code>. The time span for which a solution is sought is <code>tspan</code>.</p>
+<p>A problem consists of these parameters. Typical <code>Julia</code> usage would be to create a structure to hold the parameters, which may be done as follows:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="35"><code>struct Problem{G, Y0, V0, TS}
+    g::G
+    y0::Y0
+    v0::V0
+    tspan::TS
+end
+
+Problem(;g=9.80665, y0=0.0, v0=30.0, tspan=(0.0,8.0)) = Problem(g, y0, v0, tspan)</code></pre><pre class="output"><samp>Problem</samp></pre></div>
+<p>The above creates a type, <code>Problem</code>, <em>and</em> a default constructor with default values. (The original uses a more sophisticated setup that allows the two things above to be combined.)</p>
+<p>Types, as used above, serve two purposes: they bundle together the parameters for later reference and they can be used to dispatch varying methods to solve problems. The <code>solve</code> generic in the <code>Julia</code> ecosystem dispatches on the type of problem it is given.</p>
+<p>In the above code, just calling <code>Problem()</code> will create a problem suitable for the earth, passing different values for <code>g</code> would be possible for other planets.</p>
+<p>To solve differential equations there are many different possible algorithms. Here is the construction of two types to indicate two algorithms:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="56"><code>struct EulerMethod{T}
+  dt::T
+end
+EulerMethod(; dt=0.1) = EulerMethod(dt)
+
+struct ExactFormula{T}
+  dt::T
+end
+ExactFormula(; dt=0.1) = ExactFormula(dt)</code></pre><pre class="output"><samp>ExactFormula</samp></pre></div>
+<p>The above just specifies a type for dispatch-–-the directions indicating what code to use to solve the problem and default constructors. As seen, each constructor specifies a default size for a time step of <code>0.1</code>.</p>
+<p>A type for solutions is useful for different <code>show</code> methods or other methods. One can be created through:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="74"><code>struct Solution{Y, V, T, P&lt;:Problem, A}
+    y::Y
+    v::V
+    t::T
+    prob::P
+    alg::A
+end</code></pre></div>
+<p>The different algorithms then can be implemented as part of a generic <code>solve</code> function. Following the post we have:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="87"><code>solve(prob::Problem) = solve(prob, default_algorithm(prob))
+default_algorithm(prob::Problem) = EulerMethod()
+
+function solve(prob::Problem, alg::ExactFormula)
+
+    (; g, y0, v0, tspan) = prob # property destructuring
+    dt = alg.dt                 # direct property access
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+
+    y(t) = y0 + v0*(t - t0) - g*(t - t0)^2/2
+    v(t) = v0 - g*(t - t0)
+
+    Solution(y.(ts), v.(ts), ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 2 methods)</samp></pre></div>
+<p>The exact formulas:</p>
+<p><span id="math-1" class="math display">
+\begin{align*}
+y(t) &amp;= y_0 + v_0\cdot(t - t_0) - g\cdot(t - t_0)^2/2\\
+v(t) &amp;= v_0 - g\cdot(t - t_0),
+\end{align*}
+</span></p>
+<p>are well-known physics formulas, discussed previously, for motion under a constant acceleration. The <code>ExactFormula</code> code broadcasts these functions over a range of values in <code>ts</code> and then wraps the output up in a <code>Solution</code> object so that the answers found can be easily extracted in a uniform manner.</p>
+<p>For the Euler method, a <code>for</code> loop is utilized to step through the algorithm, in preparation, the new command <code>fill(y0, n)</code> is technical. It sets up a storage vector of length <code>n</code> which is initially filled with <code>y0</code> but for which the second through last are overwritten. There are many other means to do a similar task, including creating an uninitialized vector with <code>Vector{typeof(y0)}(undef, n)</code> for which all entries would be subsequently filled in.</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="119"><code>function solve(prob::Problem, alg::EulerMethod)
+
+    (; g, y0, v0, tspan) = prob
+    dt = alg.dt
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+    n = length(ts)
+
+    ys = fill(y0, n)
+    vs = fill(v0, n)
+
+    for i in 1:n-1
+        vs[i+1] = vs[i] - g*dt      # F*h step of Euler
+        ys[i+1] = ys[i] + vs[i]*dt  # F*h step of Euler
+    end
+
+    Solution(ys, vs, ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 3 methods)</samp></pre></div>
+<p>Plots of solutions generated by the default values for each method are produced in <a href="#fig-projectile-motion-on-the-earth-dt-default">Figure 1</a>.</p>
+<div id="fig-projectile-motion-on-the-earth-dt-default"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="144"><code>earth = Problem()
+sol_euler = solve(earth)
+sol_exact = solve(earth, ExactFormula())
+
+plot(sol_euler.t, sol_euler.y;
+     label="Euler's method (dt = $(sol_euler.alg.dt))", linestyle=:auto)
+plot!(sol_exact.t, sol_exact.y;
+      label="exact solution", linestyle=:auto)
+
+title!("On the Earth"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>Plot of exact and approximate solutions, the latter using the default time step size</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-earth-dt-default" aria-label="Link to fig-projectile-motion-on-the-earth-dt-default">§</a></div>
+<p>Following the post, since the time step <code>dt = 0.1</code> is not small enough, the error of the Euler method is readily identified in <a href="#fig-projectile-motion-on-the-earth-dt-default">Figure 1</a>.</p>
+<p>Next we change the algorithm's default parameter for <code>dt</code> to be smaller. <a href="#fig-projectile-motion-on-the-earth-dt-modified">Figure 2</a> shows a much improved agreement between the exact answer and the approximate one found with <code>EulerMethod</code>.</p>
+<div id="fig-projectile-motion-on-the-earth-dt-modified"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="165"><code>earth₂ = Problem()
+sol_euler₂ = solve(earth₂, EulerMethod(dt = 0.01))
+sol_exact₂ = solve(earth₂, ExactFormula())
+
+plot(sol_euler₂.t, sol_euler₂.y;
+     label="Euler's method (dt = $(sol_euler₂.alg.dt))", linestyle=:auto)
+plot!(sol_exact₂.t, sol_exact₂.y;
+      label="exact solution", linestyle=:auto)
+
+title!("On the Earth"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>Model of projectile motion on the earth along with exact solution. This approximation used a modification from the default for the step size.</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-earth-dt-modified" aria-label="Link to fig-projectile-motion-on-the-earth-dt-modified">§</a></div>
+<p>The code is mostly a template. It is worth noting that only one line of code was modified, and in that line only the method required a modification.</p>
+<p>Were the moon to be considered, the gravitational constant would need adjustment. This parameter is a property of the problem, not the solution algorithm, as <code>dt</code> is.</p>
+<p>Such adjustments are made by passing different values to the <code>Problem</code> constructor. Again, just the one line needs modification.</p>
+<div id="fig-projectile-motion-on-the-moon"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="190"><code>moon = Problem(g = 1.62, tspan = (0.0, 40.0))
+
+sol_eulerₘ = solve(moon)
+sol_exactₘ = solve(moon, ExactFormula(dt = sol_euler.alg.dt))
+
+plot(sol_eulerₘ.t, sol_eulerₘ.y;
+     label="Euler's method (dt = $(sol_eulerₘ.alg.dt))", linestyle=:auto)
+plot!(sol_exactₘ.t, sol_exactₘ.y;
+      label="exact solution", linestyle=:auto)
+
+title!("On the Moon"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>Model for projectile motion on the moon. Only modest changes needed to be introduced from the model for the motion on oearth illustrated in <a href="#fig-projectile-motion-on-the-earth-dt-default">Figure 1</a>.</p>
+<a class="permalink" href="#fig-projectile-motion-on-the-moon" aria-label="Link to fig-projectile-motion-on-the-moon">§</a></div>
+<p>The code above also adjusts the time span in addition to the graviational constant. The algorithm for the exact formula is set to use the <code>dt</code> value used in the <code>euler</code> formula, for easier comparison. Otherwise, outside of the labels, the patterns are the same. Only those things that need changing are changed, the rest comes from defaults.</p>
+<p>The above shows the benefits of using a common interface---new problems can be approached through only minor adjustments to the parameters, yet the calling pattern remains the same.</p>
+<p>Next, the post illustrates how <em>other</em> authors <em>could</em> extend this code. The <code>solve</code> method dispatches on the problem type and the method type. Adding a new method to <code>solve</code> requires defining new method type and the algorithm for that type in the extension of <code>solve</code>.</p>
+<p>For example, the following adds a sympletic method which conserves a quantity, allowing the approximate solutions to track long-term evolution without drift.</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="217"><code>struct Symplectic2ndOrder{T}
+    dt::T
+end
+Symplectic2ndOrder(; dt=0.1) = Symplectic2ndOrder(dt)
+
+function solve(prob::Problem, alg::Symplectic2ndOrder)
+
+    g, y0, v0, tspan = prob.g, prob.y0, prob.v0, prob.tspan
+    dt = alg.dt
+    t0, t1 = tspan
+
+    ts = range(t0, t1 + dt/2; step = dt)
+    n = length(ts)
+
+    ys = fill(y0, n)
+    vs = fill(v0, n)
+
+    for i in 1:n-1
+        vs[i+1] = vs[i] - g*dt
+        ys[i+1] = ys[i] + (vs[i] + vs[i+1])/2 * dt
+    end
+
+    Solution(ys, vs, ts, prob, alg)
+end</code></pre><pre class="output"><samp>solve (generic function with 4 methods)</samp></pre></div>
+<p>Had the two prior methods been in a package, the other user could still extend the interface, as above, with just a slight standard modification.</p>
+<p>The exact same approach to solving a problem works for this new type:</p>
+<div id="fig-projectile-motion-symplectic-2-order"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="249"><code>earth₃ = Problem()
+sol_sympl₃ = solve(earth₃, Symplectic2ndOrder(dt = 2.0))
+sol_exact₃ = solve(earth₃, ExactFormula())
+
+plot(sol_sympl₃.t, sol_sympl₃.y;
+     label="2nd order symplectic (dt = $(sol_sympl₃.alg.dt))", linestyle=:auto)
+plot!(sol_exact₃.t, sol_exact₃.y;
+      label="exact solution", linestyle=:auto)
+
+title!("On the Earth"; xlabel="t", legend=:bottomleft)</code></pre></div>
+<p>Plot of exact solution and approximate solution using a <span id="math-2" class="math inline">2</span>nd-order symplectic method</p>
+<a class="permalink" href="#fig-projectile-motion-symplectic-2-order" aria-label="Link to fig-projectile-motion-symplectic-2-order">§</a></div>
+<p>Finally, the author of the post shows how the interface can compose with other packages in the <code>Julia</code> package ecosystem. This example uses the external package <code>MonteCarloMeasurements</code> which plots the behavior of the system for perturbations of the initial value, as seen in <a href="#fig-illustration-with-monte-carlo-measurements">Figure 5</a>.</p>
+<div id="fig-illustration-with-monte-carlo-measurements"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="268"><code>using MonteCarloMeasurements # introduces ± operation
+
+earth₄ = Problem(y0 = 0.0 ± 0.0, v0 = 30.0 ± 1.0)
+sol_euler₄ = solve(earth₄)
+sol_sympl₄ = solve(earth₄, Symplectic2ndOrder(dt = 2.0))
+sol_exact₄ = solve(earth₄, ExactFormula())
+
+
+P = plot(sol_euler₄.t, sol_euler₄.y;
+         label="Euler's method (dt = $(sol_euler₄.alg.dt))", linestyle=:auto)
+
+Q = plot(sol_sympl₄.t, sol_sympl₄.y;
+         label="2nd order symplectic (dt = $(sol_sympl₄.alg.dt))", linestyle=:auto)
+
+R = plot(sol_exact₄.t, sol_exact₄.y;
+         label="exact solution", linestyle=:auto)
+
+title!.((P,Q,R), "On the Earth"; xlabel="t", legend=:bottomleft, ylims=(-100, 60))
+
+plot(P, Q, R)</code></pre></div>
+<p>Figures showing solutions to a differential equation where the initial values have some specified uncertainty</p>
+<a class="permalink" href="#fig-illustration-with-monte-carlo-measurements" aria-label="Link to fig-illustration-with-monte-carlo-measurements">§</a></div>
+<p>The only change was in the problem, <code>Problem(y0 = 0.0 ± 0.0, v0 = 30.0 ± 1.0)</code>, where a different number type is used which accounts for uncertainty. The rest follows the same pattern.</p>
+<p>This example, shows the flexibility of the problem-algorithm-solve pattern while maintaining a consistent pattern for execution.</p>

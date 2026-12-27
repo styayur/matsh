@@ -1,0 +1,621 @@
+<h2 id="section-1">极限、极限不存在的情形与概念的推广<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy</code></pre></div>
+<hr>
+<div id="fig-buzz-lightyear-likely-not-AI-generated"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/buzz-infinity.jpg">查看原图 ↗</a></p>
+<p>飞向无穷，超越无穷</p>
+<a class="permalink" href="#fig-buzz-lightyear-likely-not-AI-generated" aria-label="链接到 fig-buzz-lightyear-likely-not-AI-generated">§</a></div>
+<p>函数在 <span id="math-1" class="math inline">c</span> 处的极限可能因种种原因不存在。其中有些情形可以通过推广极限概念来处理，有些则仍然无法用极限描述。本节分别举例说明。</p>
+<p>先看一个确实棘手的函数。考虑</p>
+<p><span id="math-2" class="math display">
+f(x) = \sin(\frac{1}{x})
+</span></p>
+<p>这个函数由性质良好的函数复合而成，除 <span id="math-3" class="math inline">x=0</span> 处外应处处有极限，因为此时 <span id="math-4" class="math inline">1/x</span> 可能没有极限。因此我们不讨论性质良好的部分，而来考察在 <span id="math-5" class="math inline">c=0</span> 处极限是否存在。</p>
+<p><a href="#fig-sin-1-over-x">图 2</a> 说明了问题所在：</p>
+<div id="fig-sin-1-over-x"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="41"><code>#| echo: false
+f(x) = sin(1/x)
+plot(f, range(-1, stop=1, length=1000))</code></pre></details></div>
+<p>函数 <span id="math-6" class="math inline">f(x) = \sin(1/x)</span> 在 <span id="math-7" class="math inline">0</span> 附近的图像。它在 <span id="math-8" class="math inline">0</span> 附近振荡无穷多次。</p>
+<a class="permalink" href="#fig-sin-1-over-x" aria-label="链接到 fig-sin-1-over-x">§</a></div>
+<p>在这个区间上，图像在 <span id="math-9" class="math inline">-1</span> 与 <span id="math-10" class="math inline">1</span> 之间振荡无穷多次，无论放大多少倍，屏幕都无法显示所有振荡。从图上看，函数并不趋近某个唯一的值 <span id="math-11" class="math inline">L</span>，因为它会取遍 <span id="math-12" class="math inline">[-1,1]</span> 内的一切值，哪怕 <span id="math-13" class="math inline">x</span> 已经很接近 <span id="math-14" class="math inline">0</span>。极限不存在的证明很简单：任取 <span id="math-15" class="math inline">\epsilon</span> 小于 <span id="math-16" class="math inline">1</span>，对任意 <span id="math-17" class="math inline">\delta &gt; 0</span>，都有无穷多个 <span id="math-18" class="math inline">x</span> 值使 <span id="math-19" class="math inline">f(x)=1</span>，又有无穷多个使 <span id="math-20" class="math inline">f(x) = -1</span>。也就是说，不存在这样的 <span id="math-21" class="math inline">L</span>，能使 <span id="math-22" class="math inline">|f(x) - L| &lt; \epsilon</span> 在 <span id="math-23" class="math inline">\epsilon</span> 小于 <span id="math-24" class="math inline">1</span> 时对所有 <span id="math-25" class="math inline">x</span>（充分靠近 <span id="math-26" class="math inline">0</span>）都成立。</p>
+<p>归根结底，这个函数趋近的值太多了。另一个常见的例子是这样一个函数：它取 <span id="math-27" class="math inline">0</span> 当且仅当 <span id="math-28" class="math inline">x</span> 是有理数，否则取 <span id="math-29" class="math inline">1</span>。这个函数不仅在 <span id="math-30" class="math inline">0</span> 处没有极限，而且处处没有极限，原因与上例基本相同。</p>
+<p>但问题并不在于振荡本身。例如，考虑函数 <span id="math-31" class="math inline">f(x) = x \cdot \sin(1/x)</span>。它也在除 <span id="math-32" class="math inline">0</span> 外的每一点都有极限。不过，这一次它在 <span id="math-33" class="math inline">0</span> 处也有极限，极限为 <span id="math-34" class="math inline">0</span>。这是因为有下列不等式：</p>
+<p><span id="math-35" class="math display">
+-|x| \leq x \sin(1/x) \leq |x|.
+</span></p>
+<p>见 <a href="#fig-squeze-x-sin-1-over-x-minus1-1">图 3</a>：</p>
+<div id="fig-squeze-x-sin-1-over-x-minus1-1"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="67"><code>#| echo: false
+f(x) = x * sin(1/x)
+plot(f, -1, 1; label="f")
+plot!(abs; label="|.|")
+plot!(x -&gt; -abs(x); label="-|.|")</code></pre></details></div>
+<p><span id="math-36" class="math inline">f(x) = x \sin(1/x)</span> 在 <span id="math-37" class="math inline">[-1,1]</span> 上的图像，另绘出 <span id="math-38" class="math inline">\lvert x\rvert</span> 和 <span id="math-39" class="math inline">-\lvert x \rvert</span> 的图像</p>
+<a class="permalink" href="#fig-squeze-x-sin-1-over-x-minus1-1" aria-label="链接到 fig-squeze-x-sin-1-over-x-minus1-1">§</a></div>
+<p>如上一节所述，微积分中的<a href="http://en.wikipedia.org/wiki/Squeeze_theorem">夹逼定理</a>给出了严格的依据：<span id="math-40" class="math inline">f</span> 在 <span id="math-41" class="math inline">0</span> 处有极限，是因为上界函数 <span id="math-42" class="math inline">|x|</span> 和下界函数 <span id="math-43" class="math inline">-|x|</span> 的极限都为 <span id="math-44" class="math inline">0</span>，这里考察的是 <span id="math-45" class="math inline">0</span> 处的极限。</p>
+<h2 id="section-2">右极限与左极限<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>再看一个 <span id="math-46" class="math inline">f(x)</span> 没有极限的例子：函数 <span id="math-47" class="math inline">f(x) = x /|x|, x \neq 0</span>。它取 <span id="math-48" class="math inline">-1</span> 当 <span id="math-49" class="math inline">x</span> 为负，取 <span id="math-50" class="math inline">1</span> 当 <span id="math-51" class="math inline">x</span> 为正。同样，除 <span id="math-52" class="math inline">x=0</span> 处可能出现以 <span id="math-53" class="math inline">0</span> 为除数的情形外，函数处处有极限。</p>
+<div id="fig-plot-abs-x-over-x-minus2-2"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="88"><code>#| echo: false
+f(x) = abs(x)/x
+plot(f, -2, 2)</code></pre></details></div>
+<p><span id="math-54" class="math inline">f(x) = \lvert x \rvert / x</span> 在 <span id="math-55" class="math inline">[-2,2]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-abs-x-over-x-minus2-2" aria-label="链接到 fig-plot-abs-x-over-x-minus2-2">§</a></div>
+<p><a href="#fig-plot-abs-x-over-x-minus2-2">图 4</a> 中 <span id="math-56" class="math inline">0</span> 处陡直的跳跃容易引起误解。绘图算法还是只把点连起来，无法妥善处理实际存在的间断。函数在 <span id="math-57" class="math inline">0</span> 处无定义，并在那里从 <span id="math-58" class="math inline">-1</span> 跳到 <span id="math-59" class="math inline">1</span>。与 <span id="math-60" class="math inline">\sin(1/x)</span> 的例子相似，在 <span id="math-61" class="math inline">0</span> 附近，函数既接近 <span id="math-62" class="math inline">1</span> 又接近 <span id="math-63" class="math inline">-1</span>，所以没有极限。（同样，只需取 <span id="math-64" class="math inline">\epsilon</span> 小于 <span id="math-65" class="math inline">1</span>。）</p>
+<p>但与上例 <span id="math-66" class="math inline">\sin(1/x)</span> 不同，如果定义中不要求同时考虑 <span id="math-67" class="math inline">x</span> 在 <span id="math-68" class="math inline">c</span> 两侧的取值，这个函数就 <em>有</em> 极限。右侧的极限为 <span id="math-69" class="math inline">1</span>，左侧的极限为 <span id="math-70" class="math inline">-1</span>。这种区分很有用，因此我们把极限概念推广到 <em>单侧极限</em>（one-sided limit）。</p>
+<p>先用较为宽泛的语言重述极限的定义：</p>
+<div id="definition-1" class="definition"><strong class="caption">极限定义的放宽</strong>
+<p>函数 <span id="math-71" class="math inline">f(x)</span> 在 <span id="math-72" class="math inline">x</span> 趋于 <span id="math-73" class="math inline">c</span> 时的极限为 <span id="math-74" class="math inline">L</span>，是指对任意 <em>邻域</em> <span id="math-75" class="math inline">V</span>（以 <span id="math-76" class="math inline">L</span> 为中心），都存在 <em>邻域</em> <span id="math-77" class="math inline">U</span>（以 <span id="math-78" class="math inline">c</span> 为中心），使得 <span id="math-79" class="math inline">f(x)</span> 属于 <span id="math-80" class="math inline">V</span>，其中 <span id="math-81" class="math inline">x</span> 可取 <span id="math-82" class="math inline">U</span> 中除 <span id="math-83" class="math inline">x=c</span> 外的任意一点。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>在 <span id="math-84" class="math inline">\epsilon-\delta</span> 定义中，<span id="math-85" class="math inline">V = (L-\epsilon, L + \epsilon)</span>，<span id="math-86" class="math inline">U=(c-\delta, c+\delta)</span>。这相当于把 <span id="math-87" class="math inline">L-\epsilon &lt; f(x) &lt; L + \epsilon</span> 改写为 <span id="math-88" class="math inline">|f(x) - L| &lt; \epsilon</span>。</p>
+<p>现在给出定义：</p>
+<div id="theorem-1" class="theorem"><strong class="caption">右（及左）极限的 epsilon-delta 定义</strong>
+<p>函数 <span id="math-89" class="math inline">f(x)</span> 在 <span id="math-90" class="math inline">c</span> 处有 <em>右极限</em>，记为 <span id="math-91" class="math inline">\lim_{x  \rightarrow c+}f(x) = L</span>，是指对每个 <span id="math-92" class="math inline">\epsilon &gt; 0</span>，都存在 <span id="math-93" class="math inline">\delta &gt; 0</span>，使得只要 <span id="math-94" class="math inline">0 &lt; x - c &lt; \delta</span>，就有 <span id="math-95" class="math inline">|f(x) - L| &lt; \epsilon</span>。即 <span id="math-96" class="math inline">U</span> 取为 <span id="math-97" class="math inline">(c, c+\delta)</span>。</p>
+<p>类似地，取 <span id="math-98" class="math inline">U=(c-\delta, c)</span> 即得到左极限的定义。</p>
+<p>（双侧）<em>极限</em> 存在，当且仅当左右极限都存在 <em>且</em> 相等。</p>
+<a class="permalink" href="#theorem-1" aria-label="链接到 theorem-1">§</a></div>
+<p><code>SymPy</code> 的 <code>limit</code> 函数可用关键字参数 <code>dir="+"</code> 或 <code>dir="-"</code> 指定求单侧极限。默认值为 <code>dir="+"</code>。传入 <code>dir="+-"</code> 会计算左右两个极限，若二者不等则报错，这与极限不存在相符。</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="131"><code>@syms x</code></pre><pre class="output"><samp>(x,)</samp></pre></div>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="135"><code>#| hold: true
+f(x) = abs(x)/x
+limit(f(x), x=&gt;0, dir="+"), limit(f(x), x=&gt;0, dir="-")</code></pre><pre class="output"><samp>(1, -1)</samp></pre></div>
+<section id="注意" class="callout-warning">
+<h2 id="section-3">注意<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>即使 <code>SymPy</code> 的 <code>limit</code> 返回了结果，数学意义上的极限也未必存在，因为 <code>SymPy</code> 默认只求单侧极限。要确认极限确实存在，需要显式传入 <code>dir="+-"</code>，或检验 <code>limit(ex, x=&gt;c)</code> 与 <code>limit(ex, x=&gt;c, dir="-")</code> 是否都存在且相等。</p>
+</section>
+<p>两种概念的关系是：函数在 <span id="math-99" class="math inline">c</span> 处有极限，当且仅当左右极限都存在且相等。这里的函数 <span id="math-100" class="math inline">f</span> 左右极限都存在，但不相等。</p>
+<p>还有其他发生跳跃的函数。一个常用的例子是向下取整函数，它把数向下舍入到最接近的整数。<a href="#fig-floor-function-over-minus5-5-without-care">图 5</a> 给出了图像的大致形状：</p>
+<div id="fig-floor-function-over-minus5-5-without-care"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="153"><code>#| echo: false
+plot(floor, -5,5)</code></pre></details></div>
+<p><code>floor</code> 在 <span id="math-101" class="math inline">[-5,5]</span> 上的图像。竖线是绘图造成的假象。</p>
+<a class="permalink" href="#fig-floor-function-over-minus5-5-without-care" aria-label="链接到 fig-floor-function-over-minus5-5-without-care">§</a></div>
+<p>同样，这些近乎竖直的线段是绘图算法造成的，上面的点并不都满足 <span id="math-102" class="math inline">y=f(x)</span>。向下取整函数在非整数处都有极限，在整数处左右极限不同。</p>
+<p>考察 <span id="math-103" class="math inline">c=0</span> 处的极限。例如，当 <span id="math-104" class="math inline">0 &lt; x &lt; 1/2</span> 时，由于向下取整，<span id="math-105" class="math inline">f(x) = 0</span>，所以右极限为 <span id="math-106" class="math inline">0</span>。但当 <span id="math-107" class="math inline">-1/2 &lt; x &lt; 0</span> 时，同样由于向下取整，<span id="math-108" class="math inline">f(x) = -1</span>，所以左极限为 <span id="math-109" class="math inline">-1</span>。本例中左右极限仍都存在，但在整数处不相等，两者相差 1。</p>
+<p>有些函数在 <span id="math-110" class="math inline">c</span> 周围的整个区间上并非处处有定义，因而只有单侧极限。这样的例子很多，这里取 <span id="math-111" class="math inline">f(x) = x^x</span>，考察 <span id="math-112" class="math inline">c=0</span> 的情形。这个函数并非对所有 <span id="math-113" class="math inline">x &lt; 0</span> 都有明确的定义，所以通常把定义域取为 <span id="math-114" class="math inline">x &gt; 0</span>。不过它仍有右极限 <span id="math-115" class="math inline">\lim_{x \rightarrow 0+} x^x = 1</span>。用 <code>SymPy</code> 可以验证：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="170"><code>limit(x^x, x=&gt;0, dir="+")</code></pre></div>
+<p>这与 IEEE 将 <code>0^0</code> 规定为 <code>1</code> 的约定一致。</p>
+<p>但并非所有呈 <span id="math-116" class="math inline">0^0</span> 型未定式的函数都有极限 <span id="math-117" class="math inline">1</span>。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考察 <a href="#fig-funny-shape-plot-for-limit-questions">图 6</a> 中这幅特别的图。</p>
+<div id="fig-funny-shape-plot-for-limit-questions"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-9"><details><summary>Julia 源码</summary><pre class="julia" data-line="186"><code>#| hold: true
+#| echo: false
+let
+	xs = range(0,stop=1, length=50)
+plot(; legend=false, aspect_ratio=true,
+	xticks = -4:4)
+	plot!([(-4, -1.5),(-2,4)]; line=(:black,1))
+	plot!(x-&gt;x^2, -2, -1; line=(:black,1))
+plot!(exp, -1,0; line=(:black,1))
+plot!(x -&gt; 1-2x, 0, 1; line=(:black,1))
+plot!(sqrt, 1, 2; line=(:black,1))
+plot!(x -&gt; 1-x, 2, 3; line=(:black,1))
+S = Plots.scale(Shape(:circle), 0.05)
+
+	plot!(Plots.translate(S, -4, -1.5); fill=(:black,))
+	plot!(Plots.translate(S, -1, (-1)^2); fill=(:white,))
+	plot!(Plots.translate(S, -1, exp(-1)); fill=(:black,))
+	plot!(Plots.translate(S, 1, 1 - 2(1)); fill=(:black,))
+	plot!(Plots.translate(S, 1, sqrt(1)); fill=(:white,))
+	plot!(Plots.translate(S, 2, sqrt(2)); fill=(:white,))
+	plot!(Plots.translate(S, 2, 1 - (2)); fill=(:black,))
+	plot!(Plots.translate(S, 3, 1 - (3)); fill=(:black,))
+
+end</code></pre></details></div>
+<p>一幅特殊的函数图像，不能总是从连续性直接看出极限</p>
+<a class="permalink" href="#fig-funny-shape-plot-for-limit-questions" aria-label="链接到 fig-funny-shape-plot-for-limit-questions">§</a></div>
+<p>说明函数在 <span id="math-118" class="math inline">-1</span>、<span id="math-119" class="math inline">0</span> 和 <span id="math-120" class="math inline">1</span> 处的极限情况。</p>
+<ul>
+<li><p>在 <span id="math-121" class="math inline">-1</span> 处有跳跃，故极限不存在，但左极限为 1，右极限约为 <span id="math-122" class="math inline">1/2</span>。</p></li>
+<li><p>在 <span id="math-123" class="math inline">0</span> 处，极限为 <span id="math-124" class="math inline">1</span>。</p></li>
+<li><p>最后，在 <span id="math-125" class="math inline">1</span> 处又有跳跃，故极限不存在。左极限为 <span id="math-126" class="math inline">-1</span>，右极限为 <span id="math-127" class="math inline">1</span>。</p></li>
+</ul>
+<h2 id="section-4">自变量趋于无穷时的极限<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>水平渐近线的直观定义是“一条直线，当曲线与直线向无穷远处延伸时，两者间的距离趋于 <span id="math-128" class="math inline">0</span>”。这似乎应该用极限来定义。问题在于，这里求的是自变量趋于 <span id="math-129" class="math inline">\pm\infty</span> 而非某个有限值 <span id="math-130" class="math inline">c</span> 时的极限。因此需要重新考虑 <span id="math-131" class="math inline">c</span> 的邻域 <span id="math-132" class="math inline">0 &lt; |x-c| &lt; \delta</span> 这一概念。</p>
+<p>自变量趋于 <span id="math-133" class="math inline">+\infty</span> 时的极限的基本思想是：对任意给定的 <span id="math-134" class="math inline">\epsilon</span>，存在 <span id="math-135" class="math inline">M</span>，使得只要 <span id="math-136" class="math inline">x &gt; M</span>，就一定有 <span id="math-137" class="math inline">|f(x) - L| &lt; \epsilon</span>。相应的水平渐近线就是 <span id="math-138" class="math inline">y=L</span>。类似地，定义自变量趋于 <span id="math-139" class="math inline">-\infty</span> 时的极限，只需把条件换为 <span id="math-140" class="math inline">x &lt; M</span>。</p>
+<p>下面分几种情形讨论。</p>
+<p>函数 <span id="math-141" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-142" class="math inline">+\infty</span> 处没有极限，其原因与 <span id="math-143" class="math inline">f(x) = \sin(1/x)</span> 在 <span id="math-144" class="math inline">c=0</span> 处没有极限完全一样：函数始终在 <span id="math-145" class="math inline">-1</span> 与 <span id="math-146" class="math inline">1</span> 之间振荡，无法最终趋近某个确定的值。</p>
+<p><code>SymPy</code> 给出了一个不寻常的答案，指出了取值范围：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="244"><code>limit(sin(x), x =&gt; oo)</code></pre></div>
+<p>（我们用 <code>SymPy</code> 的变量 <code>oo</code> 表示 <span id="math-147" class="math inline">\infty</span>，而不用 <code>Inf</code>，尽管也可以使用 <code>Inf</code>。）</p>
+<hr>
+<p>然而，阻尼振荡（damped oscillation），例如 <span id="math-148" class="math inline">f(x) = e^{-x} \sin(x)</span>，在 <span id="math-149" class="math inline">\infty</span> 处却有极限：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="257"><code>limit(exp(-x)*sin(x), x =&gt; oo)</code></pre></div>
+<hr>
+<p>对于有理函数，比较最高次项即可求得 <span id="math-150" class="math inline">\infty</span> 处的极限。本例中 <span id="math-151" class="math inline">m = n</span>，所以水平渐近线不是 <span id="math-152" class="math inline">y=0</span>，而是 <span id="math-153" class="math inline">y=1/4</span>：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="267"><code>limit((x^2 - 2x +2)/(4x^2 + 3x - 2), x=&gt;oo)</code></pre></div>
+<hr>
+<p>有理函数至多有一条水平渐近线，但并非所有函数都如此。考虑 <span id="math-154" class="math inline">f(x) = x / \sqrt{x^2 + 4}</span>。它的极限取决于 <span id="math-155" class="math inline">x</span> 是趋于 <span id="math-156" class="math inline">\infty</span> 还是负 <span id="math-157" class="math inline">\infty</span>：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="277"><code>#| hold: true
+f(x) = x / sqrt(x^2 + 4)
+limit(f(x), x=&gt;oo), limit(f(x), x=&gt;-oo)</code></pre><pre class="output"><samp>(1, -1)</samp></pre></div>
+<p>（更简单的例子是前面讨论过的函数 <span id="math-158" class="math inline">x/|x|</span>。）</p>
+<h5 id="example-2">例：无穷远处的极限与 <span id="math-159" class="math inline">0</span> 处的右极限<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>给定函数 <span id="math-160" class="math inline">f</span>，下列极限是否存在的问题：</p>
+<p><span id="math-161" class="math display">
+\lim_{x \rightarrow \infty} f(x)
+</span></p>
+<p>可以归结为下列极限是否存在的问题：</p>
+<p><span id="math-162" class="math display">
+\lim_{x \rightarrow 0+} f(1/x)
+</span></p>
+<p>因此，<span id="math-163" class="math inline">\lim_{x \rightarrow 0+} \sin(1/x)</span> 是否存在等价于 <span id="math-164" class="math inline">\lim_{x\rightarrow \infty} \sin(x)</span> 是否存在。由于 <span id="math-165" class="math inline">\sin(x)</span> 的振荡性，极限显然不存在。</p>
+<p>类似地，还可以作如下转化：</p>
+<p><span id="math-166" class="math display">
+\lim_{x \rightarrow c+} f(x) =
+\lim_{x \rightarrow 0+} f(c + x) =
+\lim_{x \rightarrow \infty} f(c + \frac{1}{x}).
+</span></p>
+<p>也就是说，为方便起见，可以把右极限转化为 <span id="math-167" class="math inline">\infty</span> 处的极限或 <span id="math-168" class="math inline">0</span> 处的右极限来研究。</p>
+<h2 id="section-5">无穷极限<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>当函数图像不断靠近某条竖直直线时，就很自然地得到铅直渐近线的概念。其思想与水平渐近线类似，但极限的严格定义有所不同。对于铅直渐近线，<span id="math-169" class="math inline">f(x)</span> 趋于正无穷或负无穷，而不是某个有限值 <span id="math-170" class="math inline">L</span>。因此，形如 <span id="math-171" class="math inline">(L-\epsilon, L+\epsilon)</span> 的邻域不再适用，要换成 <span id="math-172" class="math inline">(M, \infty)</span> 或 <span id="math-173" class="math inline">(-\infty, M)</span>。具体地说，<span id="math-174" class="math inline">f(x)</span> 在 <span id="math-175" class="math inline">x</span> 趋于 <span id="math-176" class="math inline">c</span> 时的极限为 <em>正无穷</em>，是指对每个 <span id="math-177" class="math inline">M &gt; 0</span>，都存在 <span id="math-178" class="math inline">\delta&gt;0</span>，使得若 <span id="math-179" class="math inline">0 &lt; |x-c| &lt; \delta</span>，则 <span id="math-180" class="math inline">f(x) &gt; M</span>。若趋于 <span id="math-181" class="math inline">-\infty</span>，则结论改为 <span id="math-182" class="math inline">f(x) &lt; -M</span>，其中 <span id="math-183" class="math inline">M&gt;0</span>。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>考虑函数 <span id="math-184" class="math inline">f(x) = 1/x^2</span>。除了 <span id="math-185" class="math inline">0</span> 处可能以 <span id="math-186" class="math inline">0</span> 为除数外，它在每一点都有极限。如 <a href="#fig-plot-1-over-xsquqred-showing-limit-at-0">图 7</a> 所示，这里有一条铅直渐近线。按照上述推广后的定义，在 <span id="math-187" class="math inline">0</span> 处极限为 <span id="math-188" class="math inline">\infty</span>。给定 <span id="math-189" class="math inline">M&gt;0</span>，可任取满足 <span id="math-190" class="math inline">0 &lt; \delta &lt; 1/\sqrt{M}</span> 的数。下图展示了 <span id="math-191" class="math inline">M=25</span> 的情形，函数值落在方框外，因为 <span id="math-192" class="math inline">f(x) &gt; M</span> 对所有满足以下条件的 <span id="math-193" class="math inline">x</span> 都成立：<span id="math-194" class="math inline">0 &lt; |x-0| &lt; 1/\sqrt{M}</span>。</p>
+<div id="fig-plot-1-over-xsquqred-showing-limit-at-0"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="331"><code>#| echo: false
+f(x) = 1/x^2
+M = 25
+delta = 1/sqrt(M)
+
+f(x) = 1/x^2 &gt; 50 ? NaN : 1/x^2
+plot(f, -1, 1; ylim=(-5, 50), framestyle=:origin, legend=false)
+plot!([-delta, delta],	[M,M], color=colorant"orange")
+plot!([-delta, -delta], [0,M], color=colorant"red")
+plot!([delta, delta], [0,M], color=colorant"red")
+annotate!([(1/sqrt(M), 0, text(L"\frac{1}{\sqrt{M}}", :top)),
+           (0, M, text(L"M", :right))
+           ])</code></pre></details></div>
+<p><span id="math-195" class="math inline">f(x) = 1/x^2</span> 在 <span id="math-196" class="math inline">[-1,1]</span> 上的图像，辅助线说明了如何确定 <span id="math-197" class="math inline">\delta</span> 以适应给定的 <span id="math-198" class="math inline">M</span>。</p>
+<a class="permalink" href="#fig-plot-1-over-xsquqred-showing-limit-at-0" aria-label="链接到 fig-plot-1-over-xsquqred-showing-limit-at-0">§</a></div>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>对于函数 <span id="math-199" class="math inline">f(x)=1/x</span>，需将定义自然地推广到单侧无穷极限。可以看出，它在 <span id="math-200" class="math inline">0</span> 处的左极限为 <span id="math-201" class="math inline">-\infty</span>，右极限为 <span id="math-202" class="math inline">\infty</span>：</p>
+<div id="fig-plot-1-over-x-avoiding-asymptote-at-0"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia 源码</summary><pre class="julia" data-line="357"><code>#| hold: true
+#| echo: false
+f(x) = 1/x
+plot(f, 1/50, 1,    color=:blue, legend=false)
+plot!(f, -1, -1/50, color=:blue)</code></pre></details></div>
+<p><span id="math-203" class="math inline">f(x) = 1/x</span> 在 <span id="math-204" class="math inline">[-1, 1]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-1-over-x-avoiding-asymptote-at-0" aria-label="链接到 fig-plot-1-over-x-avoiding-asymptote-at-0">§</a></div>
+<p><code>SymPy</code> 给出了相同的结果：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="370"><code>#| hold: true
+f(x) = 1/x
+limit(f(x), x=&gt;0, dir="-"), limit(f(x), x=&gt;0, dir="+")</code></pre><pre class="output"><samp>(-oo, oo)</samp></pre></div>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>考虑函数 <span id="math-205" class="math inline">g(x) = x^x(1 + \log(x)), x &gt; 0</span>，见 <a href="#fig-plot-x-to-x-times-1-plus-logx">图 9</a>。它在 <span id="math-206" class="math inline">0</span> 处有 <em>右极限</em> 吗？</p>
+<p>简单作图可见，极限可能为 <span id="math-207" class="math inline">-\infty</span>：</p>
+<div id="fig-plot-x-to-x-times-1-plus-logx"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="385"><code>g(x) = x^x * (1 + log(x))
+plot(g, 1/100, 1)</code></pre></div>
+<p><span id="math-208" class="math inline">x^x(1 + \log(x))</span> 在 <span id="math-209" class="math inline">(0,1)</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-x-to-x-times-1-plus-logx" aria-label="链接到 fig-plot-x-to-x-times-1-plus-logx">§</a></div>
+<p>可用 <code>SymPy</code> 检验：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="396"><code>limit(g(x), x=&gt;0, dir="+")</code></pre></div>
+<h2 id="section-6">数列的极限<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>讨论至此，我们仍无法严格表述极限导论中提出的基本问题：抛物线所围的面积是多少？为此我们曾构造一列和：<span id="math-210" class="math inline">s_n = 1/2 \cdot((1/4)^0 + (1/4)^1 + (1/4)^2 + \cdots + (1/4)^n)</span>。它不是实变量 <span id="math-211" class="math inline">x</span> 的函数，而只依赖于取非负整数值的 <span id="math-212" class="math inline">n</span>。不过，我们可以沿用无穷远处极限的思想来定义数列极限。</p>
+<blockquote>
+<p>设 <span id="math-213" class="math inline">a_0,a_1, a_2, \dots, a_n, \dots</span> 是以 <span id="math-214" class="math inline">n</span> 为下标的数列。称 <span id="math-215" class="math inline">\lim_{n \rightarrow \infty} a_n = L</span>，是指对任意 <span id="math-216" class="math inline">\epsilon &gt; 0</span>，都存在 <span id="math-217" class="math inline">M&gt;0</span>，使得若 <span id="math-218" class="math inline">n &gt; M</span>，则 <span id="math-219" class="math inline">|a_n - L| &lt; \epsilon</span>。</p>
+</blockquote>
+<p>通常，极限存在时称数列 <em>收敛</em>，否则称数列 <em>发散</em>。</p>
+<p>这与函数在 <em>无穷远处</em> 的极限本质上相同，只是这里函数的定义域仅为非负整数集。</p>
+<p><code>SymPy</code> 也能方便地计算数列极限。对于这个含有求和的数列，最好用 <code>summation</code> 函数定义：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="419"><code>@syms i::integer n::(integer, positive)
+s(n) = 1//2 * summation((1//4)^i, (i, 0, n))    # rationals make for an exact answer
+limit(s(n), n=&gt;oo)</code></pre></div>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>极限</p>
+<p><span id="math-220" class="math display">
+\lim_{x \rightarrow 0} \frac{e^x - 1}{x} = 1,
+</span></p>
+<p>是一个重要极限。下面从数学上推导这个极限，假定 <span id="math-221" class="math inline">e^x</span> 由下列无穷数列的极限定义：</p>
+<p><span id="math-222" class="math display">
+e^x = \lim_{n \rightarrow \infty} \left(1 + \frac{x}{n}\right)^n,
+</span></p>
+<p><code>SymPy</code> 能识别这个数列的极限：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="445"><code>@syms x n
+limit((1 + x/n)^n, n=&gt;oo)</code></pre></div>
+<p>我们利用这个定义和夹逼定理来求上述极限。先定义一个新数列：</p>
+<p><span id="math-223" class="math display">
+\begin{align*}
+A_n
+&amp;= \lvert \left(1 + \frac{x}{n}\right)^n - 1 - x\rvert \\
+&amp;= \lvert \sum_{k=0}^n {n \choose k}\left(\frac{x}{n}\right)^k - 1 - x\rvert \\
+&amp;= \lvert \sum_{k=2}^n {n \choose k}\left(\frac{x}{n}\right)^k\rvert,
+\end{align*}
+</span></p>
+<p>其中前两项抵消。上式第二行使用了整数次幂的二项式定理。又因 <span id="math-224" class="math inline">{n \choose k} \leq n^k</span>，所以有</p>
+<p><span id="math-225" class="math display">
+\begin{align*}
+A_n
+&amp;\leq \lvert \sum_{k=2}^n n^k\left(\frac{x}{n}\right)^k\rvert        \\
+&amp;= \sum_{k=2}^n \lvert x\rvert^k                                        \\
+&amp;= \lvert x\rvert^2 \frac{1 - \lvert x\rvert^{n+1}}{1 - \lvert x\rvert} \\
+&amp;\leq \frac{\lvert x\rvert^2}{1 - \lvert x\rvert}.
+\end{align*}
+</span></p>
+<p>第三行使用了下面的 <em>等比数列</em> 求和公式，其中 <span id="math-226" class="math inline">x \approx 0</span>（而非 <span id="math-227" class="math inline">1</span>）：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="479"><code>#| hold: true
+@syms r::positive n i
+summation(r^i, (i, 0, n))</code></pre></div>
+<p>上式对所有 <span id="math-228" class="math inline">n</span> 都成立，故令 <span id="math-229" class="math inline">n</span> 趋于 <span id="math-230" class="math inline">\infty</span>，得到：</p>
+<p><span id="math-231" class="math display">
+\lvert e^x - 1 - x\rvert \leq \frac{\lvert x\rvert^2}{1 - \lvert x\rvert}
+</span></p>
+<p>两边同除以 <span id="math-232" class="math inline">x</span>，注意到当 <span id="math-233" class="math inline">x \rightarrow 0</span> 时，由连续性知 <span id="math-234" class="math inline">\lvert x\rvert/(1-\lvert x\rvert)</span> 趋于 <span id="math-235" class="math inline">0</span>，再由夹逼定理得到极限：</p>
+<p><span id="math-236" class="math display">
+\lim_{x \rightarrow 0} \frac{e^x -1}{x} - 1 = 0.
+</span></p>
+<p>要理解 <span id="math-237" class="math inline">{n \choose k} \leq n^k</span>，可注意左边表示选取 <span id="math-238" class="math inline">k</span> 个元素的组合数，供选择的是 <span id="math-239" class="math inline">n</span> 个不同元素。组合数小于选取 <span id="math-240" class="math inline">k</span> 个元素的排列数，后者又小于依次选取 <span id="math-241" class="math inline">k</span> 个元素的方式数，这里从 <span id="math-242" class="math inline">n</span> 个不同元素中不放回地抽取，原式用 <span id="math-243" class="math inline">n^k</span> 表示这一数目。</p>
+<h2 id="section-7">小结<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p><a href="#tbl-various-modifications-to-limit-definition">表 1</a> 汇总了为适应不同情形而对极限定义所作的调整。<a href="https://doi.org/10.1007/978-1-4614-6271-2">Ross</a> 列举了 <span id="math-244" class="math inline">\lim_{x \rightarrow a} f(x) = L</span> 的 15 种 <em>相互关联</em> 的定义：<span id="math-245" class="math inline">L</span> 可取有限值、<span id="math-246" class="math inline">-\infty</span> 或 <span id="math-247" class="math inline">+\infty</span>，而 <span id="math-248" class="math inline">a</span> 可取 <span id="math-249" class="math inline">c</span>、<span id="math-250" class="math inline">c-</span>、<span id="math-251" class="math inline">c+</span>、<span id="math-252" class="math inline">-\infty</span> 或 <span id="math-253" class="math inline">+\infty</span>。</p>
+<div id="tbl-various-modifications-to-limit-definition" class="hover striped"><strong class="caption">表 1</strong>
+<table>
+<caption>为扩大适用范围而对极限基本定义所作的各种调整</caption>
+<colgroup>
+<col>
+<col>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>类型</th>
+<th>记号</th>
+<th>V</th>
+<th>U</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="math-254" class="math inline">c</span> 处的极限</td>
+<td><span id="math-255" class="math inline">\lim_{x\rightarrow c}f(x) = L</span></td>
+<td><span id="math-256" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-257" class="math inline">(c - \delta, c+\delta)</span></td>
+</tr>
+<tr>
+<td><span id="math-258" class="math inline">c</span> 处的右极限</td>
+<td><span id="math-259" class="math inline">\lim_{x\rightarrow c+}f(x) = L</span></td>
+<td><span id="math-260" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-261" class="math inline">(c, c+\delta)</span></td>
+</tr>
+<tr>
+<td><span id="math-262" class="math inline">c</span> 处的左极限</td>
+<td><span id="math-263" class="math inline">\lim_{x\rightarrow c-}f(x) = L</span></td>
+<td><span id="math-264" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-265" class="math inline">(c - \delta, c)</span></td>
+</tr>
+<tr>
+<td>自变量趋于 <span id="math-266" class="math inline">\infty</span> 时的极限</td>
+<td><span id="math-267" class="math inline">\lim_{x\rightarrow \infty}f(x) = L</span></td>
+<td><span id="math-268" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-269" class="math inline">(M, \infty)</span></td>
+</tr>
+<tr>
+<td>自变量趋于 <span id="math-270" class="math inline">-\infty</span> 时的极限</td>
+<td><span id="math-271" class="math inline">\lim_{x\rightarrow -\infty}f(x) = L</span></td>
+<td><span id="math-272" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-273" class="math inline">(-\infty, M)</span></td>
+</tr>
+<tr>
+<td>函数值趋于 <span id="math-274" class="math inline">\infty</span></td>
+<td><span id="math-275" class="math inline">\lim_{x\rightarrow c}f(x) = \infty</span></td>
+<td><span id="math-276" class="math inline">(M, \infty)</span></td>
+<td><span id="math-277" class="math inline">(c - \delta, c+\delta)</span></td>
+</tr>
+<tr>
+<td>函数值趋于 <span id="math-278" class="math inline">-\infty</span></td>
+<td><span id="math-279" class="math inline">\lim_{x\rightarrow c}f(x) = -\infty</span></td>
+<td><span id="math-280" class="math inline">(-\infty, M)</span></td>
+<td><span id="math-281" class="math inline">(c - \delta, c+\delta)</span></td>
+</tr>
+<tr>
+<td>数列极限</td>
+<td><span id="math-282" class="math inline">\lim_{n \rightarrow \infty} a_n = L</span></td>
+<td><span id="math-283" class="math inline">(L-\epsilon, L+\epsilon)</span></td>
+<td><span id="math-284" class="math inline">(M, \infty)</span></td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-various-modifications-to-limit-definition" aria-label="链接到 tbl-various-modifications-to-limit-definition">§</a></div>
+<h2 id="section-8">增长速度<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>若对两个函数 <span id="math-285" class="math inline">f</span> 和 <span id="math-286" class="math inline">g</span>，存在正整数 <span id="math-287" class="math inline">m</span> 和 <span id="math-288" class="math inline">n</span>，使以下两式 <em>同时</em> 成立，则称它们 <em>可比</em>（comparable）：</p>
+<p><span id="math-289" class="math display">
+\lim_{x \rightarrow \infty} \frac{f(x)^m}{g(x)} = \infty \quad\text{and }
+\lim_{x \rightarrow \infty} \frac{g(x)^n}{f(x)} = \infty.
+</span></p>
+<p>第一式表明，<span id="math-290" class="math inline">g</span> 最终以 <span id="math-291" class="math inline">f</span> 的某次幂为上界；第二式表明，<span id="math-292" class="math inline">f</span> 最终以 <span id="math-293" class="math inline">g</span> 的某次幂为上界。</p>
+<p>下面考察哪些函数族的增长速度 <em>可比</em>。</p>
+<p>先考虑 <span id="math-294" class="math inline">f(x) = x^3</span> 和 <span id="math-295" class="math inline">g(x) = x^4</span>。取 <span id="math-296" class="math inline">m=2</span> 和 <span id="math-297" class="math inline">n=1</span>，即可验证 <span id="math-298" class="math inline">f</span> 与 <span id="math-299" class="math inline">g</span> 可比：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="547"><code>fx, gx = x^3, x^4
+limit(fx^2/gx, x=&gt;oo), limit(gx^1 / fx, x=&gt;oo)</code></pre><pre class="output"><samp>(oo, oo)</samp></pre></div>
+<p>任意两个幂函数的情形类似，故 <span id="math-300" class="math inline">f(x) = x^n</span> 与 <span id="math-301" class="math inline">g(x) =x^m</span> 可比。（不过，容易看出，当 <span id="math-302" class="math inline">m</span> 和 <span id="math-303" class="math inline">n</span> 都是正整数时，<span id="math-304" class="math inline">\lim_{x \rightarrow \infty} x^{m+n}/x^m = \infty</span> 且 <span id="math-305" class="math inline">\lim_{x \rightarrow \infty} x^{m}/x^{m+n} = 0</span>。这与前面讨论有理函数时所得的结论一致：高次多项式比低次多项式增长得快。）</p>
+<p>现在考虑 <span id="math-306" class="math inline">f(x) = x</span> 和 <span id="math-307" class="math inline">g(x) = \log(x)</span>。它们不可比，因为无论 <span id="math-308" class="math inline">n</span> 多大都不能满足要求。我们可以说 <span id="math-309" class="math inline">x</span> 的增长快于 <span id="math-310" class="math inline">\log(x)</span>。</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="558"><code>limit(log(x)^n / x, x =&gt; oo)</code></pre></div>
+<p>由于 <span id="math-311" class="math inline">x</span> 可换成任意单项式 <span id="math-312" class="math inline">x^k</span>，所以可以说“幂函数”比“对数函数”增长得快。</p>
+<p>再考虑 <span id="math-313" class="math inline">f(x)=x</span> 和 <span id="math-314" class="math inline">g(x) = e^x</span>。它们不可比，因为无论 <span id="math-315" class="math inline">m</span> 多大都不能满足要求：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="568"><code>@syms m::(positive, integer)
+limit(x^m / exp(x), x =&gt; oo)</code></pre></div>
+<p>也就是说，<span id="math-316" class="math inline">e^x</span> 比 <span id="math-317" class="math inline">x</span> 的任意次幂增长得都快。</p>
+<p>若 <span id="math-318" class="math inline">a, b &gt; 1</span>，则 <span id="math-319" class="math inline">f(x) = a^x</span> 和 <span id="math-320" class="math inline">g(x) = b^x</span> 可比。取 <span id="math-321" class="math inline">m</span> 使 <span id="math-322" class="math inline">a^m &gt; b</span>，再取 <span id="math-323" class="math inline">n</span> 使 <span id="math-324" class="math inline">b^n &gt; a</span>。这是因为，例如，</p>
+<p><span id="math-325" class="math display">
+\frac{(a^x)^m}{b^x} = \frac{a^{xm}}{b^x} = \frac{(a^m)^x}{b^x} = (\frac{a^m}{b})^x,
+</span></p>
+<p>上式趋于 <span id="math-326" class="math inline">\infty</span>（当 <span id="math-327" class="math inline">x \rightarrow \infty</span> 时），因为 <span id="math-328" class="math inline">a^m/b &gt; 1</span>。</p>
+<p>最后，考虑 <span id="math-329" class="math inline">f(x) = \exp(x^2)</span> 和 <span id="math-330" class="math inline">g(x) = \exp(x)^2</span>。它们可比吗？不可比，因为无论 <span id="math-331" class="math inline">n</span> 多大都不够：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="589"><code>#| hold: true
+@syms x n::(positive, integer)
+fx, gx = exp(x^2), exp(x)^2
+limit(gx^n / fx, x =&gt; oo)</code></pre></div>
+<p>判断两个函数不可比的一个判据如下：若</p>
+<p><span id="math-332" class="math display">
+\lim_{x \rightarrow \infty} \frac{\log(\lvert f(x)\rvert)}{\log(\lvert g(x)\rvert)} = 0,
+</span></p>
+<p>则 <span id="math-333" class="math inline">f</span> 与 <span id="math-334" class="math inline">g</span> 不可比（且 <span id="math-335" class="math inline">g</span> 比 <span id="math-336" class="math inline">f</span> 增长得快）。将这一判据用于上一例中的 <span id="math-337" class="math inline">f</span> 和 <span id="math-338" class="math inline">g</span>，得到</p>
+<p><span id="math-339" class="math display">
+\lim_{x \rightarrow \infty}\frac{\log(\exp(x)^2)}{\log(\exp(x^2))} =
+\lim_{x \rightarrow \infty}\frac{2\log(\exp(x))}{x^2} =
+\lim_{x \rightarrow \infty}\frac{2x}{x^2} = 0,
+</span></p>
+<p>因此 <span id="math-340" class="math inline">f(x) = \exp(x^2)</span> 比 <span id="math-341" class="math inline">g(x) = \exp(x)^2</span> 增长得快。</p>
+<hr>
+<p>记住对数函数比幂函数增长得慢，幂函数又比指数函数（<span id="math-342" class="math inline">a &gt; 1</span>）增长得慢，有助于理解函数在 <span id="math-343" class="math inline">\infty</span> 处的增长情况，就像比较最高次项有助于研究有理函数一样。</p>
+<p>立刻就可以用这一结论计算 <span id="math-344" class="math inline">\lim_{x\rightarrow 0+} x^x</span>。先用 <span id="math-345" class="math inline">x^x = (\exp(\ln(x)))^x = e^{x\ln(x)}</span> 改写问题。作 <span id="math-346" class="math inline">u(x) = \exp(\ln(u(x)))</span> 这样的改写往往很有用，它只用到了指数函数与对数函数互为反函数这一基本关系。</p>
+<p>由于 <span id="math-347" class="math inline">f(x) = e^x</span> 性质良好（连续），可以通过内层函数 <span id="math-348" class="math inline">x\ln(x)</span> 的极限求复合函数的极限，所以只需求 <span id="math-349" class="math inline">\lim_{x\rightarrow 0+} x\ln(x)</span>。将它 <em>改写</em> 为 <span id="math-350" class="math inline">\infty</span> 处的极限：</p>
+<p><span id="math-351" class="math display">
+\lim_{x\rightarrow 0+} x\ln(x) = \lim_{x \rightarrow \infty} (1/x)\ln(1/x) =
+\lim_{x \rightarrow \infty} \frac{-\ln(x)}{x} = 0
+</span></p>
+<p>最后一个等号成立是因为函数 <span id="math-352" class="math inline">x</span> 比函数 <span id="math-353" class="math inline">\ln(x)</span> 增长得快。因此由复合函数的极限法则得 <span id="math-354" class="math inline">\lim_{x\rightarrow 0+} x^x = e^0 = 1</span>。</p>
+<h2 id="section-9">习题<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>从 <a href="#fig-select-graph-limit-at-at-infinite">图 10</a> 中选出在 <span id="math-355" class="math inline">a</span> 处极限为无穷大的图像。</p>
+<div id="fig-select-graph-limit-at-at-infinite"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-26"><details><summary>Julia 源码</summary><pre class="julia" data-line="645"><code>#| hold: true
+#| echo: false
+gr()
+
+p1 = plot(;axis=nothing, legend=false)
+title!(p1, "(a)")
+plot!(p1, x -&gt; x^2, 0, 2, color=:black)
+plot!(p1, zero, linestyle=:dash)
+annotate!(p1,[(1,0,"a")])
+
+p2 = plot(;axis=nothing, legend=false)
+title!(p2, "(b)")
+plot!(p2, x -&gt; 1/(1-x), 0, .95, color=:black)
+plot!(p2, x-&gt; -1/(1-x), 1.05, 2, color=:black)
+plot!(p2, zero, linestyle=:dash)
+annotate!(p2,[(1,0,"a")])
+
+p3 = plot(;axis=nothing, legend=false)
+title!(p3, "(c)")
+plot!(p3, sinpi, 0, 2, color=:black)
+plot!(p3, zero, linestyle=:dash)
+annotate!(p3,[(1,0,"a")])
+
+p4 = plot(;axis=nothing, legend=false)
+title!(p4, "(d)")
+plot!(p4, x -&gt; x^x, 0, 2, color=:black)
+plot!(p4, zero, linestyle=:dash)
+annotate!(p4,[(1,0,"a")])
+
+l = @layout[a b; c d]
+p = plot(p1, p2, p3, p4, layout=l)
+imgfile = tempname() * ".png"
+savefig(p, imgfile)
+plotly()
+hotspotq(imgfile, (1/2,1), (1/2,1))</code></pre></details></div>
+<p>选出在 <span id="math-356" class="math inline">a</span> 处极限为正无穷的图像</p>
+<a class="permalink" href="#fig-select-graph-limit-at-at-infinite" aria-label="链接到 fig-select-graph-limit-at-at-infinite">§</a></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>从 <a href="#fig-select-graph-limit-at-infty-exists">图 11</a> 中选出在 <span id="math-357" class="math inline">\infty</span> 处看起来有极限的图像。</p>
+<div id="fig-select-graph-limit-at-infty-exists"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia 源码</summary><pre class="julia" data-line="692"><code>#| hold: true
+#| echo: false
+gr()
+p1 = plot(;axis=nothing, legend=false)
+title!(p1, "(a)")
+plot!(p1, x -&gt; x^2, 0, 2, color=:black)
+plot!(p1, zero, linestyle=:dash)
+
+p2 = plot(;axis=nothing, legend=false)
+title!(p2, "(b)")
+plot!(p2, x -&gt; 1/(1-x), 0, .95, color=:black)
+plot!(p2, x-&gt; -1/(1-x), 1.05, 2, color=:black)
+plot!(p2, zero, linestyle=:dash)
+
+p3 = plot(;axis=nothing, legend=false)
+title!(p3, "(c)")
+plot!(p3, sinpi, 0, 2, color=:black)
+plot!(p3, zero, linestyle=:dash)
+
+p4 = plot(;axis=nothing, legend=false)
+title!(p4, "(d)")
+plot!(p4, x -&gt; x^x, 0, 2, color=:black)
+plot!(p4, zero, linestyle=:dash)
+
+l = @layout[a b; c d]
+p = plot(p1, p2, p3, p4, layout=l)
+imgfile = tempname() * ".png"
+savefig(p, imgfile)
+plotly()
+hotspotq(imgfile, (1/2,1), (1/2,1))</code></pre></details></div>
+<p>选出在 <span id="math-358" class="math inline">\infty</span> 处看起来有有限极限的图像</p>
+<a class="permalink" href="#fig-select-graph-limit-at-infty-exists" aria-label="链接到 fig-select-graph-limit-at-infty-exists">§</a></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>考虑函数 <span id="math-359" class="math inline">f(x) = \sqrt{x}</span>。</p>
+<p>这个函数在每个 <span id="math-360" class="math inline">c &gt; 0</span> 处都有极限吗？</p>
+<div class="code-cell" id="cell-28"><details><summary>Julia 源码</summary><pre class="julia" data-line="736"><code>#| hold: true
+#| echo: false
+booleanq(true, labels=["是", "否"])</code></pre></details></div>
+<p>这个函数在 <span id="math-361" class="math inline">c=0</span> 处有极限吗？</p>
+<div class="code-cell" id="cell-29"><details><summary>Julia 源码</summary><pre class="julia" data-line="745"><code>#| hold: true
+#| echo: false
+booleanq(false, labels=["是", "否"])</code></pre></details></div>
+<p>这个函数在 <span id="math-362" class="math inline">c=0</span> 处有右极限吗？</p>
+<div class="code-cell" id="cell-30"><details><summary>Julia 源码</summary><pre class="julia" data-line="754"><code>#| hold: true
+#| echo: false
+booleanq(true, labels=["是", "否"])</code></pre></details></div>
+<p>这个函数在 <span id="math-363" class="math inline">c=0</span> 处有左极限吗？</p>
+<div class="code-cell" id="cell-31"><details><summary>Julia 源码</summary><pre class="julia" data-line="763"><code>#| hold: true
+#| echo: false
+booleanq(false, labels=["是", "否"])</code></pre></details></div>
+<h5 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h5>
+<p>求 <span id="math-364" class="math inline">\lim_{x \rightarrow \infty} \sin(x)/x</span>。</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="775"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>求 <span id="math-365" class="math inline">\lim_{x \rightarrow \infty} (1-\cos(x))/x^2</span>。</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="787"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>求 <span id="math-366" class="math inline">\lim_{x \rightarrow \infty} \log(x)/x</span>。</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="799"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>求 <span id="math-367" class="math inline">\lim_{x \rightarrow 2+} (x-3)/(x-2)</span>。</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="811"><code>#| hold: true
+#| echo: false
+choices=["``L=-\\infty``", "``L=-1``", "``L=0``", "``L=\\infty``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>求 <span id="math-368" class="math inline">\lim_{x \rightarrow -3-} (x-3)/(x+3)</span>。</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+choices=["``L=-\\infty``", "``L=-1``", "``L=0``", "``L=\\infty``"]
+answer = 4
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>设 <span id="math-369" class="math inline">f(x) = \exp(x + \exp(-x^2))</span>，<span id="math-370" class="math inline">g(x) = \exp(-x^2)</span>。计算：</p>
+<p><span id="math-371" class="math display">
+\lim_{x \rightarrow \infty} \frac{\ln(f(x))}{\ln(g(x))}.
+</span></p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="840"><code>#| hold: true
+#| echo: false
+@syms x
+ex = log(exp(x + exp(-x^2))) / log(exp(-x^2))
+val = N(limit(ex, x =&gt; oo))
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>考虑下列表达式：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="855"><code>ex = 1/(exp(-x + exp(-x))) - exp(x)</code></pre></div>
+<p>我们要求极限 <span id="math-372" class="math inline">L</span>，其中 <span id="math-373" class="math inline">x \rightarrow \infty</span>，以下假定极限存在。</p>
+<p>先改写 <code>ex</code>，用 <code>w</code> 表示 <code>exp(-x)</code>：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="865"><code>@syms w
+ex1 = ex(exp(-x) =&gt; w)</code></pre></div>
+<p>当 <span id="math-374" class="math inline">x \rightarrow \infty</span> 时，<span id="math-375" class="math inline">w \rightarrow 0+</span>，故需考察 <span id="math-376" class="math inline">0+</span> 处 <code>ex1</code> 的极限。</p>
+<p>利用这一事实求 <span id="math-377" class="math inline">L</span>。</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="876"><code>limit(ex1 - (w/2 - 1), w=&gt;0; dir="+")</code></pre></div>
+<p><span id="math-378" class="math inline">L</span> 等于：</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="883"><code>#| hold: true
+#| echo: false
+numericq(-1)</code></pre></details></div>
+<p>（这种看似迂回的方法可以推广：把表达式在 <span id="math-379" class="math inline">w \rightarrow 0</span> 时的极限转化为关于 <code>w</code> 的多项式的极限，后者容易看出。）</p>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>如前所述，若极限依赖于参数的具体取值，<code>SymPy</code> 可能会遇到困难。例如，<code>SymPy</code> 难以处理下列极限，其结果取决于参数“<span id="math-380" class="math inline">k</span>”的值。</p>
+<p><span id="math-381" class="math display">
+\lim_{x \rightarrow 0+} \frac{\sin(\sin(x^2))}{x^k}.
+</span></p>
+<p>具体来说，以下使用符号参数 <code>k</code> 的计算会失败：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="905"><code>#| eval: false
+@syms x::real k::integer
+limit(sin(sin(x^2))/x^k, x=&gt;0)</code></pre></div>
+<p><span id="math-382" class="math inline">k</span> 取 <span id="math-383" class="math inline">1,2,3</span> 中的哪些值时，极限为 <span id="math-384" class="math inline">0</span>？（将上述计算重复 <span id="math-385" class="math inline">3</span> 次，每次给 <code>k</code> 指定一个具体值，而非数值。）</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="914"><code>#| hold: true
+#| echo: false
+choices = ["``1``", "``2``", "``3``", "``1,2``", "``1,3``", "``2,3``", "``1,2,3``"]
+explanation = "将 `k` 固定为一个整数（`1`、`2` 或 `3`），然后计算 `limit(sin(sin(x^2))/x^k, x=&gt;0)`"
+buttonq(choices, 1; explanation)</code></pre></details></div>
+<h6 id="question-11">问题：极限不存在<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>有些函数没有极限。画出 <span id="math-386" class="math inline">\sin(1/x)</span> 从 <span id="math-387" class="math inline">0.0001</span> 到 <span id="math-388" class="math inline">1</span> 的图像并观察结果。为什么极限不存在？</p>
+<div class="code-cell" id="cell-44"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="928"><code>#| hold: true
+#| echo: false
+choices=["极限确实存在——是 -1 到 1 之间的任意一个数",
+  "呃，极限确实存在，且等于 1",
+  "函数振荡得太剧烈，其 y 值不靠近任何一个特定的值",
+  "任何振荡的函数都没有极限。"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">问题：<span id="math-389" class="math inline">0^0</span> 并不 <em>总是</em> 等于 <span id="math-390" class="math inline">1</span><a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p><span id="math-391" class="math inline">0^0</span> 型确实是未定式吗？如前所述，<code>0^0</code> 的计算结果为 <code>1</code>。</p>
+<p>考虑下列极限：</p>
+<p><span id="math-392" class="math display">
+\lim_{x \rightarrow 0+} x^{k\cdot x} = L.
+</span></p>
+<p>取不同的 <span id="math-393" class="math inline">k</span> 值，观察极限是否依赖于 <span id="math-394" class="math inline">k</span>。<span id="math-395" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-45"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="955"><code>#| hold: true
+#| echo: false
+choices = ["``1``", "``k``", "``\\log(k)``", "极限不存在"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>再考虑下列极限：</p>
+<p><span id="math-396" class="math display">
+\lim_{x \rightarrow 0+} x^{1/\log_k(x)} = L.
+</span></p>
+<p>在 <code>Julia</code> 中，<span id="math-397" class="math inline">\log_k(x)</span> 用 <code>log(k,x)</code> 计算。默认形式 <code>log(x)</code> 取 <span id="math-398" class="math inline">k=e</span>，因而给出自然对数。因此，要定义函数 <code>h</code>，对于给定的 <code>k</code>，可以写成</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="973"><code>k = 10				# say. Replace with actual value
+h(x) = x^(1/log(k, x))</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p>取不同的 <span id="math-399" class="math inline">k</span> 值，观察极限是否依赖于 <span id="math-400" class="math inline">k</span>。<span id="math-401" class="math inline">L</span> 等于多少？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="981"><code>#| hold: true
+#| echo: false
+choices = ["``1``", "``k``", "``\\log(k)``", "极限不存在"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>自变量 <em>趋于无穷</em> 时的 <em>无穷极限</em>。把两个定义结合起来，就很容易定义这一概念。设已这样定义，下列哪些比值在自变量趋于无穷时极限为无穷大？</p>
+<p><span id="math-402" class="math display">
+x^4/x^3,\quad x^{100+1}/x^{100}, \quad x/\log(x), \quad 3^x / 2^x, \quad e^x/x^{100}
+</span></p>
+<div class="code-cell" id="cell-48"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="999"><code>#| hold: true
+#| echo: false
+choices=[
+"第一个",
+"第一个和第二个",
+"第一个、第二个和第三个",
+"第一个、第二个、第三个和第四个",
+"全部"]
+answer = 5
+explanation = L"把它们都试一遍，你会得到 $\infty$"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>斜渐近线（slant asymptote）是这样一条直线 <span id="math-403" class="math inline">mx + b</span>：函数 <span id="math-404" class="math inline">f(x)</span> 的图像随 <span id="math-405" class="math inline">x</span> 增大而逐渐靠近它。由于“<span id="math-406" class="math inline">L</span>”不是一个数，不能直接用极限表示这一性质。该如何表示？</p>
+<div class="code-cell" id="cell-49"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1019"><code>#| hold: true
+#| echo: false
+choices = [
+L"我们可以讨论 $f(x) - (mx + b)$ 在 $\infty$ 处的极限为 $0$",
+L"我们可以讨论 $f(x) - mx$ 在 $\infty$ 处的极限为 $b$",
+L"我们可以说 $f(x) - (mx+b)$ 有水平渐近线 $y=0$",
+L"我们可以说 $f(x) - mx$ 有水平渐近线 $y=b$",
+"以上任意一种"]
+answer = 5
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>设点列 <span id="math-407" class="math inline">x_n</span> 收敛于 <span id="math-408" class="math inline">a</span>。对于函数 <span id="math-409" class="math inline">f(x)</span>，点列 <span id="math-410" class="math inline">f(x_n)</span> 可能收敛，也可能不收敛。海涅（Heine）给出了<a href="https://en.wikipedia.org/wiki/Limit_of_a_function#In_terms_of_sequences">极限</a>的另一种定义：<span id="math-411" class="math inline">\lim_{x \rightarrow a}f(x) = L</span> 成立 <em>当且仅当</em> 对 <strong>所有</strong> 满足 <span id="math-412" class="math inline">x_n \rightarrow a</span> 的数列，都有 <span id="math-413" class="math inline">f(x_n) \rightarrow L</span>。</p>
+<p>考虑函数 <span id="math-414" class="math inline">f(x) = \sin(1/x)</span>，取 <span id="math-415" class="math inline">a=0</span>，并考虑由 <span id="math-416" class="math inline">1/x_n = \pi/2 + n \cdot (2\pi)</span> 和 <span id="math-417" class="math inline">1/y_n = 3\pi/2 + n \cdot(2\pi)</span> 隐式定义的两个数列，其中 <span id="math-418" class="math inline">n = 0, 1, 2, \dots</span>。</p>
+<p><span id="math-419" class="math inline">\lim_{x_n \rightarrow 0} f(x_n)</span> 等于多少？</p>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1044"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<p><span id="math-420" class="math inline">\lim_{y_n \rightarrow 0} f(y_n)</span> 等于多少？</p>
+<div class="code-cell" id="cell-51"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1053"><code>#| hold: true
+#| echo: false
+numericq(-1)</code></pre></details></div>
+<p>这说明</p>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1062"><code>#| hold: true
+#| echo: false
+choices = [L" 当 $x \rightarrow 0$ 时，$f(x)$ 的极限为 $1$",
+L" 当 $x \rightarrow 0$ 时，$f(x)$ 的极限为 $-1$",
+L" 当 $x \rightarrow 0$ 时，$f(x)$ 没有极限"
+]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>

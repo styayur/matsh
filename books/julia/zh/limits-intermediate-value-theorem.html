@@ -1,0 +1,901 @@
+<h2 id="section-1">连续性的推论<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy
+using Roots          # zero-finding algorithms</code></pre></div>
+<hr>
+<div id="fig-lhospitals-plot-of-ivt"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/ivt.jpg">查看原图 ↗</a></p>
+<p>对于连续曲线，两点 M 与 M 之间存在一点 F。出自<a href="https://ia801601.us.archive.org/26/items/infinimentpetits1716lhos00uoft/infinimentpetits1716lhos00uoft.pdf">洛必达著作</a>的图 55。</p>
+<a class="permalink" href="#fig-lhospitals-plot-of-ivt" aria-label="链接到 fig-lhospitals-plot-of-ivt">§</a></div>
+<p>连续性是函数的一项重要性质，可由此推出许多结论。本节讨论其中两个：介值定理和极值定理。这两个定理分别涉及微积分的两类基本应用：求函数的零点和求函数的极值。</p>
+<h2 id="section-2">介值定理<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<div id="theorem-1" class="theorem"><strong class="caption">介值定理</strong>
+<p>若 <span id="math-1" class="math inline">f</span> 在 <span id="math-2" class="math inline">[a,b]</span> 上连续，不妨设 <span id="math-3" class="math inline">f(a) &lt; f(b)</span>，则对任意 <span id="math-4" class="math inline">y</span>，只要满足 <span id="math-5" class="math inline">f(a) \leq y \leq f(b)</span>，都存在 <span id="math-6" class="math inline">c</span> 属于 <span id="math-7" class="math inline">[a,b]</span>，使 <span id="math-8" class="math inline">f(c) = y</span>。</p>
+<a class="permalink" href="#theorem-1" aria-label="链接到 theorem-1">§</a></div>
+<div id="fig-IVT"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="38"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{IVT}}}
+let
+    gr()
+	# IVT
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	f(x) = x + sinpi(3x) + 5sin(2x) + 3cospi(2x)
+	a, b = -1, 5
+	xs = range(a, b, 251)
+	ys = f.(xs)
+	y0, y1 = extrema(ys)
+
+	plot(; empty_style...)
+	plot!(f, a, b; fn_style...)
+
+	plot!([a-.2, b + .2],[0,0]; axis_style...)
+	plot!([a-.1, a-.1], [y0-2, y1+2]; axis_style...)
+
+	plot!([(a,0),(a,f(a))]; line=(:black, 1, :dash))
+	plot!([(b,0),(b,f(b))]; line=(:black, 1, :dash))
+
+	m = f(a/2 + b/2) + 1.5
+	plot!([a, b], [m,m]; line=(:black, 1, :dashdot))
+
+	δx = 0.03
+	plot!(Shape([a,b,b,a], 4*δx*[-1,-1,1,1]);
+		  domain_style...)
+	plot!(Shape((a-.1) .+ 2δx * [-1,1,1,-1], [f(a),f(a),f(b), f(b)]);
+		  range_style...)
+	plot!(Shape((a-.1) .+ 2δx/3 * [-1,1,1,-1], [y0,y0,y1,y1]);
+		  range_style...)
+
+    zs = find_zeros(x -&gt; f(x) - m, (a,b))
+    c = zs[2]
+    plot!([(c,0), (c,f(c))]; line=(:black, 1, :dashdot))
+
+	annotate!([
+		(a, 0, text(L"a", 12, :bottom)),
+		(b, 0, text(L"b", 12, :top)),
+        (c, 0, text(L"c", 12, :top)),
+		(a-.1, f(a), text(L"f(a)", 12, :right)),
+		(a-.1, f(b), text(L"f(b)", 12, :right)),
+        (a-0.2, m, text(L"y", 12, :right)),
+	])
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/bd35cb6db1a78d27419b1685fd3a91eb7c3226f39abbccbf5032d23b4cd872a0.png"></div>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="99"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>介值定理示意图。任取 <span id="math-9" class="math inline">y</span>，只要它介于 <span id="math-10" class="math inline">f(a)</span> 与 <span id="math-11" class="math inline">f(b)</span> 之间，由定理可知至少有一个 <span id="math-12" class="math inline">c</span> 属于 <span id="math-13" class="math inline">[a,b]</span>，使 <span id="math-14" class="math inline">f(c)=y</span>。图中只标出了给定 <span id="math-15" class="math inline">y</span> 时若干可能取值中的一个。</p>
+<a class="permalink" href="#fig-IVT" aria-label="链接到 fig-IVT">§</a></div>
+<p>在微积分发展的早期，介值定理与连续性的定义密切相关；如今，它是连续性的一个重要推论。</p>
+<p>证明的基本思路是先考虑 <span id="math-16" class="math inline">[a,b]</span> 中的点集 <span id="math-17" class="math inline">C = \{x \text{ in } [a,b] \text{ with } f(x) \leq y\}</span>。这个集合非空（因为 <span id="math-18" class="math inline">a</span> 属于 <span id="math-19" class="math inline">C</span>），所以它 <em>必有</em> 最大元，记为 <span id="math-20" class="math inline">c</span>（这看起来也许显而易见，但需要用到实数的完备性）。由 <span id="math-21" class="math inline">f</span> 的连续性可以证明 <span id="math-22" class="math inline">\lim_{x \rightarrow c-} f(x) = f(c) \leq y</span> 和 <span id="math-23" class="math inline">\lim_{x \rightarrow c+}f(x) =f(c) \geq y</span>，从而必有 <span id="math-24" class="math inline">f(c) = y</span>。</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+已改正右极限的变量。完备性给出上确界，连续性保证 <span id="math-note-1" class="math inline">C</span> 闭，故上确界属于 <span id="math-note-2" class="math inline">C</span>。等号在端点成立时直接取该端点即可。</p>
+</div>
+<h3 id="section-3">波尔查诺与二分法<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>设连续函数 <span id="math-25" class="math inline">f(x)</span> 在 <span id="math-26" class="math inline">[a,b]</span> 上满足 <span id="math-27" class="math inline">f(a) &lt; 0</span> 且 <span id="math-28" class="math inline">f(b) &gt; 0</span>。由于 <span id="math-29" class="math inline">f(a) &lt; 0 &lt; f(b)</span>，介值定理保证存在 <span id="math-30" class="math inline">c</span> 属于 <span id="math-31" class="math inline">[a,b]</span>，使 <span id="math-32" class="math inline">f(c) = 0</span>。这是介值定理的一个特例，最早由波尔查诺（Bolzano）证明。这样的 <span id="math-33" class="math inline">c</span> 称为函数 <span id="math-34" class="math inline">f</span> 的 <em>零点</em>。</p>
+<p>这里利用波尔查诺定理给出一种算法，即 <em>二分法</em>（bisection method），用来确定一个 <span id="math-35" class="math inline">c</span>，使其属于 <span id="math-36" class="math inline">[a,b]</span> 且满足 <span id="math-37" class="math inline">f(c) = 0</span>。假设如下：</p>
+<ul>
+<li><p><span id="math-38" class="math inline">f</span> 在 <span id="math-39" class="math inline">[a,b]</span> 上连续；</p></li>
+<li><p><span id="math-40" class="math inline">f(a)</span> 与 <span id="math-41" class="math inline">f(b)</span> 异号。</p></li>
+</ul>
+<section id="两点之间" class="callout-note">
+<h2 id="section-4">两点之间<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>二分法用于寻找零点 <span id="math-42" class="math inline">c</span>，即函数 <span id="math-43" class="math inline">f(x)</span> 在两点 <span id="math-44" class="math inline">a</span> 和 <span id="math-45" class="math inline">b</span> <em>之间</em> 的零点。只要函数连续，且在 <span id="math-46" class="math inline">a</span> 与 <span id="math-47" class="math inline">b</span> 处的函数值异号，就能保证该方法有效。</p>
+</section>
+<div id="fig-bisection-method-animation"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="135"><code>#| hold: true
+#| echo: false
+#| cache: true
+## {{{bisection_graph}}}
+gr()
+function bisecting_graph(n)
+    f(x) = x^2 - 2
+    a,b = [0,2]
+
+    err = 2.0^(1-n)
+    title="b - a = $err"
+    xs = range(a, stop=b, length=100)
+    plt = plot(f, a, b, legend=false, size=fig_size, title=title)
+
+    if n &gt;= 1
+        for i in 1:n
+            c = (a+b)/2
+            if f(a) * f(c) &lt; 0
+                a,b=a,c
+            else
+                a,b=c,b
+            end
+        end
+    end
+    plot!(plt, [a,b],[0,0], color=:orange, linewidth=3)
+    scatter!(plt, [a,b], [f(a), f(b)], color=:orange, markersize=5, markershape=:circle)
+
+    plt
+
+end
+
+
+n = 9
+anim = @animate for i=1:n
+    bisecting_graph(i-1)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = ""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 3" src="/matsh/cwj/46b01eb3c0204af494cf06c23e73c3bbb3233fa45a8a6808fe51aba2b18f96e3.gif"></div>
+<p>用二分法求函数零点的示意图。 每一步中，区间两端的函数值 <span id="math-48" class="math inline">f(a)</span> 和 <span id="math-49" class="math inline">f(b)</span> 都异号， 因而介值定理保证区间内存在零点。</p>
+<a class="permalink" href="#fig-bisection-method-animation" aria-label="链接到 fig-bisection-method-animation">§</a></div>
+<p>称 <span id="math-50" class="math inline">[a,b]</span> 为 <em>夹根区间</em>（bracketing interval），如果 <span id="math-51" class="math inline">f(a)</span> 和 <span id="math-52" class="math inline">f(b)</span> 异号。注意，异号可以用数学式 <span id="math-53" class="math inline">f(a) \cdot f(b) &lt; 0</span> 表示。</p>
+<p>按以下步骤可在 <span id="math-54" class="math inline">[a,b]</span> 内逐步缩小零点所在的范围：</p>
+<ul>
+<li><p>取区间中点，具体地说，令 <span id="math-55" class="math inline">c = (a+b)/2</span>。</p></li>
+<li><p>若 <span id="math-56" class="math inline">f(c) = 0</span>，就已在 <span id="math-57" class="math inline">[a,b]</span> 中找到零点，计算结束。</p></li>
+<li><p>否则必有 <span id="math-58" class="math inline">f(a)\cdot f(c) &lt; 0</span> 或 <span id="math-59" class="math inline">f(c) \cdot f(b) &lt; 0</span>。若 <span id="math-60" class="math inline">f(a) \cdot f(c) &lt; 0</span>，令 <span id="math-61" class="math inline">b=c</span>，重复上述步骤。否则令 <span id="math-62" class="math inline">a=c</span>，重复上述步骤。</p></li>
+</ul>
+<p>每一步要么缩小夹根区间（按上述定义，长度减半），要么找到零点。</p>
+<p>若用实数运算，除非恰好找到零点，否则算法永不停止。通过取极限可以说明，若过程不停止，它将收敛于某个值。</p>
+<p>使用浮点数时，情形与实数运算有所不同。由于浮点数近似实数的精度终究有限，夹根区间最终会小到无法再细分，即找不到浮点数 <span id="math-63" class="math inline">c</span> 满足 <span id="math-64" class="math inline">a &lt; c &lt; b</span>。因此自然得到以下停止准则：找到精确零点、夹根区间已无法细分，或区间已小到满足要求时，就停止计算。</p>
+<p>可以用一个相当简单的程序实现这一算法：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="213"><code>function simple_bisection(f, a, b)
+    f(a) == 0 &amp;&amp; return a
+    f(b) == 0 &amp;&amp; return b
+    f(a) * f(b) &gt; 0 &amp;&amp; error("[a,b] 不是一个夹根区间")
+
+    tol = 1e-14  # small number (but should depend on size of a, b)
+
+    c = a/2 + b/2
+
+    while abs(b-a) &gt; tol
+        f(c) == 0 &amp;&amp; return c
+
+        if f(a) * f(c) &lt; 0
+            a, b = a, c
+        else
+            a, b = c, b
+        end
+
+        c = a/2 + b/2
+
+    end
+    c
+end</code></pre><pre class="output"><samp>simple_bisection (generic function with 1 method)</samp></pre></div>
+<p>这个函数用 <code>while</code> 循环反复细分 <span id="math-65" class="math inline">[a,b]</span>。<code>while</code> 循环会一直执行，直到条件不再为 <code>true</code>。对于大小适中的浮点数（例如在 <span id="math-66" class="math inline">(-100, 100)</span> 内），上述程序会停止。不过，这种写法没有考虑到浮点数间距会随数值的大小而变化。</p>
+<p>返回值 <span id="math-67" class="math inline">c</span> <em>未必</em> 是精确零点。来看一个例子：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="245"><code>c = simple_bisection(sin, 3, 4)</code></pre><pre class="output"><samp>3.141592653589793</samp></pre></div>
+<p>这个 <span id="math-68" class="math inline">c</span> 值是 <span id="math-69" class="math inline">\pi</span> 的浮点近似值，但 <em>并非恰好</em> 是零点：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="252"><code>sin(c)</code></pre><pre class="output"><samp>1.2246467991473532e-16</samp></pre></div>
+<p>（由于浮点运算的误差，连 <code>1pi</code> 本身也不是“零点”。）</p>
+<h3 id="section-5">用 <code>find_zero</code> 函数求解 <code>f(x) = 0</code><a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p><code>Roots</code> 包提供了 <code>find_zero</code> 函数，以 <code>find_zero(f, (a,b))</code> 的形式调用时使用二分法，其中 <span id="math-70" class="math inline">[a,b]</span> 是连续函数 <span id="math-71" class="math inline">f</span> 的夹根区间。用法与上面的 <code>simple_bisection</code> 类似。该包包含在 <code>CalculusWithJulia</code> 包中。</p>
+<p>下面演示如何用 <code>find_zero</code> 数值求出 <span id="math-72" class="math inline">f(x) = \sin(x)</span> 在 <span id="math-73" class="math inline">[3,4]</span> 中的一个零点：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="266"><code>xstar = find_zero(sin, (3, 4))</code></pre><pre class="output"><samp>3.141592653589793</samp></pre></div>
+<section id="操作模板" class="callout-note">
+<h2 id="section-6">操作模板<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>注意，调用 <code>find_zero(sin, (3, 4))</code> 仍符合我们反复见到的模板 <code>action(function, args...)</code>。指定区间时不一定要用 <code>(3, 4)</code>，例如 <code>[3,4]</code> 也同样有效。（任何定义了 <code>extrema</code> 的对象都可以。）</p>
+</section>
+<p>该函数利用浮点数的一些性质，保证返回的结果要么是 <em>精确</em> 零点（本例并非如此），要么是在它与前一个或后一个浮点数之间出现符号变化的值。也就是说，前后两个相邻浮点数处的函数值异号：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="279"><code>prev, next = prevfloat(xstar), nextfloat(xstar)
+sign(sin(prev)), sign(sin(next))</code></pre><pre class="output"><samp>(1.0, -1.0)</samp></pre></div>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>多项式 <span id="math-74" class="math inline">p(x) = x^5 - x + 1</span> 在 <span id="math-75" class="math inline">-2</span> 与 <span id="math-76" class="math inline">-1</span> 之间有一个零点。求出这个零点。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="290"><code>p(x) = x^5 - x + 1
+c₀ = find_zero(p, (-2, -1))
+(c₀, p(c₀))</code></pre><pre class="output"><samp>(-1.1673039782614187, -6.661338147750939e-16)</samp></pre></div>
+<p>和前面一样，<span id="math-77" class="math inline">p(c)</span> 并不恰好等于 <span id="math-78" class="math inline">0</span>。但容易验证，<code>p</code> 在下一个浮点数处为正，而 <code>p</code> 在返回值处为负：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="299"><code>p(c₀), sign(p(prevfloat(c₀))), sign(p(nextfloat(c₀)))</code></pre><pre class="output"><samp>(-6.661338147750939e-16, -1.0, 1.0)</samp></pre></div>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>函数 <span id="math-79" class="math inline">q(x) = e^x - x^4</span> 在 <span id="math-80" class="math inline">5</span> 与 <span id="math-81" class="math inline">10</span> 之间有一个零点，如 <a href="#fig-plot-exp-x-minus-x-to-4-from-5-to-10">图 4</a> 所示。</p>
+<div id="fig-plot-exp-x-minus-x-to-4-from-5-to-10"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia 源码</summary><pre class="julia" data-line="309"><code>#| echo: false
+q(x) = exp(x) - x^4
+plot(q, 5, 10; legend=false)
+plot!(zero)</code></pre></details></div>
+<p><span id="math-82" class="math inline">e^x - x^4</span> 在 <span id="math-83" class="math inline">[5, 10]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-exp-x-minus-x-to-4-from-5-to-10" aria-label="链接到 fig-plot-exp-x-minus-x-to-4-from-5-to-10">§</a></div>
+<p>用数值方法求这个零点。图像表明 <span id="math-84" class="math inline">q(5) &lt; 0 &lt; q(10)</span>，所以 <span id="math-85" class="math inline">[5,10]</span> 是夹根区间。于是有：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="321"><code>find_zero(q, (5, 10))</code></pre><pre class="output"><samp>8.6131694564414</samp></pre></div>
+<section id="在两点之间未必靠近端点" class="callout-note">
+<h2 id="section-7">在两点之间未必靠近端点<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>后面将介绍更高效的算法，在给定初始估计值的 <em>附近</em> 寻找零点。二分法则寻找夹根区间两端点 <em>之间</em> 的零点。这个区间不一定很小，许多情况下甚至可以是无穷区间。对本题而言，形如 <code>(2,N)</code> 的区间都可以，只要 <code>N</code> 大于零点，又小到使 <code>q(N)</code> 为有限值 <em>或</em> 无穷大，<em>但不是</em> <code>NaN</code>。（实质上，<code>q</code> 必须算出一个有确定符号的数。这里 <code>q(Inf)</code> 的值是 <code>NaN</code>，因为计算时出现了未定式 <code>Inf - Inf</code>。不过，即使自变量很大，<code>q</code> 仍可能不是 <code>NaN</code>，例如取 <code>1e77</code>，因为 <code>x^4</code> 可以大到 <code>1e308</code>（准确地说是 <code>floatmax(Float64)</code>）而仍为有限值。）</p>
+</section>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>用二分法求 <span id="math-86" class="math inline">f(x) = x^3 -x + 1</span> 的所有实零点。</p>
+<p>下面说明，必要时也可以将符号值用于 <code>find_zero</code>。</p>
+<p>先在 <a href="#fig-plot-x-cubed-minus-x-plus-1-over-minus3-3">图 5</a> 中画出函数在 <span id="math-87" class="math inline">[-3,3]</span> 上的图像，以确定夹根区间。</p>
+<div id="fig-plot-x-cubed-minus-x-plus-1-over-minus3-3"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="344"><code>#| echo: false
+@syms x
+plot(x^3 - x + 1, -3, 3)</code></pre></details></div>
+<p><span id="math-88" class="math inline">x^3 - x + 1</span> 在 <span id="math-89" class="math inline">[-3,3]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-x-cubed-minus-x-plus-1-over-minus3-3" aria-label="链接到 fig-plot-x-cubed-minus-x-plus-1-over-minus3-3">§</a></div>
+<p>从图上看（在 <span id="math-90" class="math inline">[0,1]</span> 上作图可以验证），函数只有一个零点，位于 <span id="math-91" class="math inline">-2</span> 和 <span id="math-92" class="math inline">-1</span> 之间。求法如下：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="355"><code>@syms x
+find_zero(x^3 - x + 1, (-2,  -1))</code></pre><pre class="output"><samp>-1.324717957244746</samp></pre></div>
+<h3 id="section-8">用 <code>find_zero</code> 函数求解 <code>f(x) = c</code><a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>求解 <code>f(x) = c</code> 可归结为求解 <code>h(x) = 0</code>，其中 <code>h</code> 是一个相关函数。关键在于用等式两边之差构造新函数 <code>h(x) = f(x) - c</code>。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>求 <span id="math-93" class="math inline">x</span> 的值，使 <code>erfc(x)</code> 等于 <code>0.5</code>。</p>
+<p>这是形如 <span id="math-94" class="math inline">f(x) = c</span> 的方程，其中 <span id="math-95" class="math inline">c</span> 非零。为了将方程化成一边为 <span id="math-96" class="math inline">0</span> 的形式，把它改写为 <span id="math-97" class="math inline">f(x) - c = 0</span>。于是传给 <code>find_zero</code> 的函数就是 <code>h(x) = f(x) - c</code>。</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="370"><code>f(x) = erfc(x)
+c = 0.5
+h(x) = f(x) - c   # or just define f(x) = erfc(x) - 0.5</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p><code>erfc</code> 函数处处有定义，从 <span id="math-98" class="math inline">2</span> 单调递减到 <span id="math-99" class="math inline">0</span>，故与水平线 <span id="math-100" class="math inline">c = 0.5</span> 仅相交一次。由于只有一个零点，可以选取较宽的区间来求解：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="378"><code>find_zero(h, (-Inf, Inf))  # as wide as possible in this case</code></pre><pre class="output"><samp>0.4769362762044699</samp></pre></div>
+<h5 id="example-5">例：反函数<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>若 <span id="math-101" class="math inline">f(x)</span> 在区间 <span id="math-102" class="math inline">[a,b]</span> 上 <em>单调</em> 且 <em>连续</em>，则它有 <em>反函数</em>。也就是说，任取 <span id="math-103" class="math inline">y</span> 介于 <span id="math-104" class="math inline">f(a)</span> 与 <span id="math-105" class="math inline">f(b)</span> 之间，都能找到 <span id="math-106" class="math inline">x</span> 使 <span id="math-107" class="math inline">y = f(x)</span> 且 <span id="math-108" class="math inline">a \leq x \leq b</span>。这当然是介值定理（保证存在这样的 <span id="math-109" class="math inline">x</span>）与单调性（保证只有一个这样的 <span id="math-110" class="math inline">x</span>）共同作用的结果。</p>
+<p>为说明如何用 <code>find_zero</code> 以 <em>数值方法</em> 求反函数，定义以下函数：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="389"><code>function inverse_function(f, a, b, args...; kwargs...)
+    fa, fb = f(a), f(b)
+    m, M = fa &lt; fb ? (fa, fb) : (fb, fa)
+    y -&gt; begin
+        @assert m ≤ y ≤ M
+        find_zero(x -&gt;f(x) - y, (a,b), args...; kwargs...)
+    end
+end</code></pre><pre class="output"><samp>inverse_function (generic function with 1 method)</samp></pre></div>
+<p>检查 <code>fa &lt; fb</code> 是因为 <span id="math-111" class="math inline">f</span> 可能递增（此时 <code>fa &lt; fb</code>），也可能递减（此时 <code>fa &gt; fb</code>）。</p>
+<p>为演示其用法，考虑单调函数 <span id="math-112" class="math inline">f(x) = x - \sin(x)</span> 在 <span id="math-113" class="math inline">[0, 5\pi]</span> 上的情形。用下列命令绘制 <a href="#fig-plot-of-numerically-found-inverse-to-x-minus-sinx">图 6</a>。（这里在值域 <span id="math-114" class="math inline">[f(a), f(b)]</span> 上作图，因为可以猜到 <span id="math-115" class="math inline">f(x)</span> 是 <em>递增</em> 的。）</p>
+<div id="fig-plot-of-numerically-found-inverse-to-x-minus-sinx"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="405"><code>f(x) = x - sin(x)
+a, b = 0, 5pi
+plot(inverse_function(f, a, b), f(a), f(b); aspect_ratio=:equal, legend=false)</code></pre></div>
+<p>用数值方法求得的 <span id="math-116" class="math inline">f(x) = x - \sin(x)</span> 的反函数图像</p>
+<a class="permalink" href="#fig-plot-of-numerically-found-inverse-to-x-minus-sinx" aria-label="链接到 fig-plot-of-numerically-found-inverse-to-x-minus-sinx">§</a></div>
+<h3 id="section-9">用 <code>find_zero</code> 函数求解 <code>f(x) = g(x)</code><a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h3>
+<p>求解 <code>f(x) = g(x)</code> 与求解 <code>h(x) = 0</code> 是相关联的。关键在于利用两边的差构造一个新函数：<code>h(x) = f(x) - g(x)</code>。</p>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>方程 <span id="math-117" class="math inline">\cos(x) = x</span> 只有一个解，这可以从 <a href="#fig-plot-cosx-x-over-minus-pi-pi">图 7</a> 中看出，其中 <span id="math-118" class="math inline">y=\cos(x)</span> 和 <span id="math-119" class="math inline">y=x</span> 都在 <span id="math-120" class="math inline">[-\pi,\pi]</span> 上绘制了出来。求出这个解。</p>
+<div id="fig-plot-cosx-x-over-minus-pi-pi"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-20"><details><summary>Julia 源码</summary><pre class="julia" data-line="426"><code>#| echo: false
+f(x) = cos(x)
+g(x) = x
+plot(f, -pi, pi)
+plot!(g)</code></pre></details></div>
+<p><span id="math-121" class="math inline">f(x)=\cos(x)</span> 和 <span id="math-122" class="math inline">g(x) = x</span> 在 <span id="math-123" class="math inline">[-\pi, \pi]</span> 上的图像。</p>
+<a class="permalink" href="#fig-plot-cosx-x-over-minus-pi-pi" aria-label="链接到 fig-plot-cosx-x-over-minus-pi-pi">§</a></div>
+<p>从图像中我们可以看到，唯一的交点显然在 <span id="math-124" class="math inline">0</span> 和 <span id="math-125" class="math inline">2</span> 之间，因此我们只需要一个函数。（我们有两个。）技巧在于观察到求解 <span id="math-126" class="math inline">f(x) = g(x)</span> 与求解 <span id="math-127" class="math inline">x</span> 是同一个问题，其中 <span id="math-128" class="math inline">f(x) - g(x) = 0</span>。所以我们定义这个差函数并使用它：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="442"><code>h(x) = f(x) - g(x)
+find_zero(h, (0, 2))</code></pre><pre class="output"><samp>0.7390851332151607</samp></pre></div>
+<section id="求解-fx-gx-和-fx-c" class="callout-note">
+<h2 id="section-10">求解 <code>f(x) = g(x)</code> 和 <code>f(x) = c</code><a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>上述例子展示了一种将给定的方程转化为可以用 <code>find_zero</code> 求解的问题的方法。基本上，无论是求解函数等于非零常数（<code>f(x) = c</code>）的情况，还是求解函数等于另一个函数（<code>f(x) = g(x)</code>）的情况，都是构造两边的差并把它变成一个函数，在上面称为 <code>h</code>。</p>
+<p>因此，对于如下所示的符号表达式，为了方便起见，可以将一个方程（由 <code>~</code> 构成）传递给 <code>find_zero</code>：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="454"><code>@syms x
+find_zero(cos(x) ~ x, (0, 2))</code></pre><pre class="output"><samp>0.7390851332151607</samp></pre></div>
+</section>
+<div id="fig-intersection-of-two-curves-biennale"><strong class="caption">图 8</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/intersection-biennale.jpg">查看原图 ↗</a></p>
+<p>加拿大艺术家 <a href="https://www.gallery.ca/whats-on/touring-exhibitions-and-loans/around-the-world/canada-pavilion-at-the-venice-biennale/kapwani-kiwanga-trinket">Kapwani Kiwanga</a> 所展示的两条曲线的交点</p>
+<a class="permalink" href="#fig-intersection-of-two-curves-biennale" aria-label="链接到 fig-intersection-of-two-curves-biennale">§</a></div>
+<h5 id="example-7">例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>我们希望比较两种垃圾收集方案</p>
+<ul>
+<li><p>方案 1：你支付 <span id="math-129" class="math inline">47.49</span>，外加每袋 <span id="math-130" class="math inline">0.77</span>。</p></li>
+<li><p>方案 2：你支付 <span id="math-131" class="math inline">30.00</span>，外加每袋 <span id="math-132" class="math inline">2.00</span>。</p></li>
+</ul>
+<p>在某些情况下方案 1 更便宜，在另一些情况下方案 2 更便宜。请对它们进行分类。</p>
+<p>两种方案都是 <em>线性模型</em>，都可以用 <em>斜截式</em> 写出：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="483"><code>plan1(x) = 47.49 + 0.77x
+plan2(x) = 30.00 + 2.00x</code></pre><pre class="output"><samp>plan2 (generic function with 1 method)</samp></pre></div>
+<p>假设这是一个现实问题，一个普通美国家庭每月可能产生 <span id="math-133" class="math inline">10</span>-<span id="math-134" class="math inline">20</span> 袋垃圾（是的，这看起来太多了！）<a href="#fig-plot-two-trash-plans">图 9</a> 展示了该范围内的两条曲线图。</p>
+<div id="fig-plot-two-trash-plans"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-24"><details><summary>Julia 源码</summary><pre class="julia" data-line="491"><code>#| echo: false
+plot(plan1, 10, 20; label="方案 1")
+plot!(plan2; label="方案 2")</code></pre></details></div>
+<p>两种垃圾收集方案的关系图</p>
+<a class="permalink" href="#fig-plot-two-trash-plans" aria-label="链接到 fig-plot-two-trash-plans">§</a></div>
+<p>我们可以看到交点大约在 <span id="math-135" class="math inline">14</span> 附近，并且如果一个家庭每月产生 <span id="math-136" class="math inline">0</span>-<span id="math-137" class="math inline">14</span> 袋垃圾，那么方案 <span id="math-138" class="math inline">2</span> 会更便宜。</p>
+<p>我们来求一个数值。首先，构造一个返回差值的辅助函数：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="505"><code>h(x) = plan1(x) - plan2(x)
+find_zero(h, (10, 20))</code></pre><pre class="output"><samp>14.21951219512195</samp></pre></div>
+<h5 id="example-8">示例：箭的飞行<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>箭的飞行可以根据假设用不同的函数来建模。假设一支箭从距地面 <span id="math-139" class="math inline">0</span> 英尺的高度以 <span id="math-140" class="math inline">\theta = \pi/4</span> 的角度射向空中。选择合适的初速度后，在无风阻的情况下，箭在距离 <span id="math-141" class="math inline">x</span> 个单位处的高度模型可以表示为：</p>
+<p><span id="math-142" class="math display">
+j(x) = \tan(\theta) x - (1/2) \cdot g(\frac{x}{v_0 \cos\theta})^2.
+</span></p>
+<p>在 <code>julia</code> 中，取 <span id="math-143" class="math inline">v_0=200</span>，我们有：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="523"><code>j(x; theta=pi/4, g=32, v0=200) = tan(theta)*x - (1/2)*g*(x/(v0*cos(theta)))^2</code></pre><pre class="output"><samp>j (generic function with 1 method)</samp></pre></div>
+<p>考虑由 <span id="math-144" class="math inline">\gamma</span> 给出的依赖于速度的风阻（同样采用一定的单位），也可以构造出类似的方程。它呈现出不同的形式：</p>
+<p><span id="math-145" class="math display">
+d(x) = (\frac{g}{\gamma v_0 \cos(\theta)} + \tan(\theta)) \cdot x  +
+      \frac{g}{\gamma^2}\log(\frac{v_0\cos(\theta) - \gamma x}{v_0\cos(\theta)})
+</span></p>
+<p>同样，<span id="math-146" class="math inline">v_0</span> 是初速度，取值为 <span id="math-147" class="math inline">200</span>，<span id="math-148" class="math inline">\gamma</span> 是阻力，我们取为 <span id="math-149" class="math inline">1</span>。由此，我们得到以下 <code>julia</code> 定义（对 <span id="math-150" class="math inline">\gamma</span> 稍作改写）：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="538"><code>function d(x; theta=pi/4, g=32, v0=200, gamma=1)
+	 a = gamma * v0 * cos(theta)
+	 (g/a + tan(theta)) * x + g/gamma^2 * log((a-gamma^2 * x)/a)
+end</code></pre><pre class="output"><samp>d (generic function with 1 method)</samp></pre></div>
+<p>对于每个模型，我们都希望找到 <span id="math-151" class="math inline">x</span> 在发射后的取值，使得模型高度为 <span id="math-152" class="math inline">0</span>。也就是箭在落地前会飞行多远？</p>
+<p>对于无风阻的模型，我们可以很容易地画出函数图像。我们先猜测距离不超过 <span id="math-153" class="math inline">500</span> 英尺。</p>
+<div id="fig-plot-j-over-0-500-no-peak"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="551"><code>plot(j, 0, 500)</code></pre></div>
+<p>由 <code>j</code> 建模的抛体运动在 <span id="math-154" class="math inline">[0, 500]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-j-over-0-500-no-peak" aria-label="链接到 fig-plot-j-over-0-500-no-peak">§</a></div>
+<p>在 <a href="#fig-plot-j-over-0-500-no-peak">图 10</a> 中我们甚至还没看到最高点。最好先做一些准备工作。这是一个二次函数，所以我们可以使用 <code>solve</code>（来自 <code>SymPy</code>）来求根：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="560"><code>@syms x
+solve(j(x) ~ 0, x)</code></pre></div>
+<p>我们看到 <span id="math-155" class="math inline">1250</span> 是最大的根。在 <a href="#fig-plot-j-over-0-1250-found-by-solve">图 11</a> 中我们使用这个定义域来可视化飞行轨迹。</p>
+<div id="fig-plot-j-over-0-1250-found-by-solve"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-30"><details><summary>Julia 源码</summary><pre class="julia" data-line="568"><code>#| echo: false
+plot(j, 0, 1250)</code></pre></details></div>
+<p><code>j</code> 在 <span id="math-156" class="math inline">[0, 1250]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-j-over-0-1250-found-by-solve" aria-label="链接到 fig-plot-j-over-0-1250-found-by-solve">§</a></div>
+<p>至于有风阻的模型，在相同区间 <span id="math-157" class="math inline">[0, 1250]</span> 上快速绘图得到 <a href="#fig-plot-d-over-0-1250-wait-what">图 12</a>。该图像最终变为负值然后停止。这是由于模型中当 <code>(a - gamma^2*x)/a</code> 为零时出现渐近线。为了绘制轨迹直到它回到 <span id="math-158" class="math inline">0</span>，我们需要确定零点的值。这个模型是非线性的，我们没有使用 <code>roots</code> 求答案的简便方法，所以我们求解当 <span id="math-159" class="math inline">a-\gamma^2 x</span> 为 <span id="math-160" class="math inline">0</span> 时的情形：</p>
+<div id="fig-plot-d-over-0-1250-wait-what"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-31"><details><summary>Julia 源码</summary><pre class="julia" data-line="580"><code>#| echo: false
+plot(d, 0, 1250)</code></pre></details></div>
+<p>带风阻的模型 <code>d</code> 在 <span id="math-161" class="math inline">[0, 1250]</span> 上的图像。一旦 <span id="math-162" class="math inline">x</span> 值越过渐近线的值，就不再绘制图像。</p>
+<a class="permalink" href="#fig-plot-d-over-0-1250-wait-what" aria-label="链接到 fig-plot-d-over-0-1250-wait-what">§</a></div>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="589"><code>gamma = 1
+a = 200 * cos(pi/4)
+b = a/gamma^2</code></pre><pre class="output"><samp>141.4213562373095</samp></pre></div>
+<p>注意，函数在 <code>b</code> 处为无穷大，因为 <code>b</code> 是一条垂直渐近线：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="598"><code>d(b)</code></pre><pre class="output"><samp>-Inf</samp></pre></div>
+<p>从图中我们可以看到零点大约在 <code>b</code> 附近。由于 <code>d(b)</code> 是 <code>-Inf</code>，我们可以使用区间 <code>(b/2, b)</code></p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="605"><code>x1 = find_zero(d, (b/2, b))</code></pre><pre class="output"><samp>140.7792933802306</samp></pre></div>
+<p>答案约为 <span id="math-163" class="math inline">140.7</span></p>
+<p>（二分法只需要知道函数的符号。其他夹根方法在端点处函数值为无穷大时会遇到问题。要使用它们，需要取零点和 <code>b</code> 之间的某个值。）</p>
+<p>最后，我们在 <a href="#fig-plot-projectile-motion-motion-with-wind">图 13</a> 中同时绘制两条曲线，看看这一天的风确实非常大。</p>
+<div id="fig-plot-projectile-motion-motion-with-wind"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="618"><code>plot(j, 0, 1250, label="无风")
+plot!(d, 0, x1, label="风很大的日子")</code></pre></div>
+<p><code>j</code> 和 <code>d</code> 的图像对比，显示了风对轨迹造成的影响</p>
+<a class="permalink" href="#fig-plot-projectile-motion-motion-with-wind" aria-label="链接到 fig-plot-projectile-motion-motion-with-wind">§</a></div>
+<h5 id="example-9">示例：二分法与不连续性<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>波尔查诺定理假设函数 <span id="math-164" class="math inline">f</span> 是连续的，并且在适用时会给出一种寻找有保证零点的算法。</p>
+<p>然而，算法本身并不知道函数是连续的，只知道函数会变号。因此，当把它应用于不连续函数时，它可能会产生有用的答案，但这些答案并不是“零点”。</p>
+<p>一般来说，定义在浮点数上的函数可以被看作一张巨大的映射表：<span id="math-165" class="math inline">2^{64}</span> 个浮点数中的每一个都被赋予一个值。这是一种离散映射，计算机看不到任何与连续性相关的东西。</p>
+<div id="relationship-1" class="relationship"><strong class="caption">连续性需要验证</strong>
+<p>对于数值算法，如果需要连续性这一概念，必须由算法的用户来验证。浮点数归根结底是关于离散函数的。</p>
+</div>
+<p>我们在绘制有理函数或带垂直渐近线的函数的图像时提到过这种离散性。默认算法只是用线段连接各个点。用户必须处理不连续性（比如说，通过把某些值赋为 <code>NaN</code>）；而所使用的算法可能不会这样做。</p>
+<p>在这种特定情况下，即使函数不连续，二分算法仍然可以富有成效，因为算法会给出关于跨过 <span id="math-166" class="math inline">0</span> 的值的信息，而这些点可能是不连续点。但算法的用户必须意识到，只有当函数连续时，答案才保证是函数的零点，而算法并没有检查这一假设。</p>
+<p>作为例子，令 <span id="math-167" class="math inline">f(x) = 1/x</span>。显然区间 <span id="math-168" class="math inline">[-1,1]</span> 是一个“夹根”区间，因为 <span id="math-169" class="math inline">f(x)</span> 在 <span id="math-170" class="math inline">a</span> 和 <span id="math-171" class="math inline">b</span> 之间变号。算法会得出什么结果：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="653"><code>f(x) = 1/x
+x0 = find_zero(f, (-1, 1))</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<p>函数在答案处没有定义，但我们确实知道，就在答案的左侧（<code>prevfloat</code>）和答案的右侧（<code>nextfloat</code>），函数发生了变号：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="661"><code>sign(f(prevfloat(x0))), sign(f(nextfloat(x0)))</code></pre><pre class="output"><samp>(-1.0, 1.0)</samp></pre></div>
+<p>所以，应用在这里的“二分法”找到了函数跨过 <span id="math-172" class="math inline">0</span> 的点，无论是通过连续性还是通过跳过 <span id="math-173" class="math inline">0</span>。（所谓 <code>jump</code> 间断，即间断点为 <span id="math-174" class="math inline">x=c</span>，是指 <span id="math-175" class="math inline">f</span> 在 <span id="math-176" class="math inline">c</span> 处的左右极限都存在但不相等。）</p>
+<h3 id="section-11">将参数化函数（<code>f(x,p)</code>）与 <code>find_zero</code> 结合使用<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h3>
+<p>几何告诉我们：<span id="math-177" class="math inline">\cos(x) - x/p</span> 对于 <span id="math-178" class="math inline">x</span>（它是 <span id="math-179" class="math inline">[0, \pi/2]</span> 中的 <em>某一个</em> 值）在 <span id="math-180" class="math inline">p&gt;0</span> 时成立。对于给定的 <span id="math-181" class="math inline">p</span>，我们可以通过把 <span id="math-182" class="math inline">p</span> 作为函数定义的一部分来设置如何找到这个值，但作为传递参数的示例，我们把 <code>p</code> 留作参数（在本例中，作为默认值是 <span id="math-183" class="math inline">1</span> 的第二个值）：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="674"><code>#| hold: true
+f(x, p=1) = cos(x) - x/p
+I = (0, pi/2)
+find_zero(f, I), find_zero(f, I; p=2)</code></pre><pre class="output"><samp>(0.7390851332151607, 1.0298665293222589)</samp></pre></div>
+<p>第二个数字是当 <code>p=2</code> 时的解。</p>
+<p>上面使用了 <em>关键字</em> 参数来传入参数，但使用位置参数（最后一个）可以进行广播：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="685"><code>find_zero.(f, Ref(I), 1:5) # solutions for p=1,2,3,4,5</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 0.7390851332151607
+ 1.0298665293222589
+ 1.1701209500026262
+ 1.2523532340025887
+ 1.306440008369511</samp></pre></div>
+<p>（上面使用 <code>Ref</code> 是为了防止在指定的夹根区间上进行广播。）</p>
+<h3 id="section-12"><code>find_zero</code> 的另一种接口<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h3>
+<p><code>find_zero</code> 函数（在 <code>Roots</code> 包中）是几种方法之一的接口。目前我们关注 <em>夹根</em> 方法，稍后我们会看到其他方法。夹根方法除其他方法外还包括 <code>Roots.Bisection()</code>，即基本的二分法，不过它对“中点”的理解与 <span id="math-184" class="math inline">(a+b)/2</span> 不同，并且是上面默认使用的方法；<code>Roots.A42()</code>，它通常比简单二分法收敛得快得多；用于经典 Brent 方法的 <code>Roots.Brent()</code>；以及用于一族 <em>试位法</em>（regula falsi）方法的 <code>FalsePosition()</code>。在调用 <code>find_zero</code> 时通过指定方法，这些都可以使用。</p>
+<p>另一种方式是，<code>Roots</code> 实现了 <code>CommonSolve</code> 接口，该接口在 <code>DifferentialEquations.jl</code> 生态系统中流行开来，那是 <code>Julia</code> 取得巨大成功的领域。基本设置包括两个步骤：建立一个“问题”；求解这个问题。</p>
+<p>要建立一个问题，我们用函数和一个初始夹根区间调用 <code>ZeroProblem</code>，如下所示：</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="704"><code>f(x) = x^5 - x - 1
+prob = ZeroProblem(f, (1,2))</code></pre><pre class="output"><samp>ZeroProblem{typeof(f), Tuple{Int64, Int64}}(f, (1, 2))</samp></pre></div>
+<p>然后我们可以用 <code>solve</code> 来“求解”这个问题。例如：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="712"><code>solve(prob), solve(prob, Roots.Brent()), solve(prob, Roots.A42())</code></pre><pre class="output"><samp>(1.1673039782614187, 1.1673039782614187, 1.1673039782614187)</samp></pre></div>
+<p>虽然答案相同，但所采用的方法并不相同。第一次调用未指定方法，默认使用二分法。</p>
+<h3 id="section-13"><code>find_zeros</code> 函数<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>二分法启发了一种在区间 <span id="math-185" class="math inline">(a, b)</span> 内搜索所有零点的朴素方法：把区间分成许多小区间，并对每个构成夹根区间的小区间求零点。这个简单的描述有三个缺陷：它可能漏掉函数并未真正穿过 <span id="math-186" class="math inline">x</span> 轴的点；它可能漏掉函数只是短暂下探到另一侧的点；它还可能漏掉同一个小区间内的多个零点。</p>
+<p>不过，借助一些工程设计，这种方法尽管有上述注意事项，仍然可能很有用。这一思想在函数 <code>find_zeros</code> 中得到了实现，它属于 <code>Roots</code> 包。该函数通过 <code>find_zeros(f, (a, b))</code> 调用，但这里的区间 <span id="math-187" class="math inline">[a,b]</span> 不一定是夹根区间。</p>
+<p>例如，我们有：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="730"><code>#| hold: true
+f(x) = cos(10*pi*x)
+find_zeros(f, (0, 1))</code></pre><pre class="output"><samp>10-element Vector{Float64}:
+ 0.05
+ 0.15
+ 0.25
+ 0.35
+ 0.45
+ 0.5499999999999999
+ 0.6499999999999999
+ 0.75
+ 0.85
+ 0.95</samp></pre></div>
+<p>或者对于一个多项式：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="739"><code>#| hold: true
+f(x) = x^5 - x^4 + x^3 - x^2 + 1
+find_zeros(f, (-10, 10))</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ -0.6518234538234416</samp></pre></div>
+<p>（<span id="math-188" class="math inline">-10</span> 和 <span id="math-189" class="math inline">10</span> 的选择是任意的。可以使用柯西方法来做得更系统。）</p>
+<h5 id="example-10">示例：求解 f(x) = g(x)<a class="permalink" href="#example-10" aria-label="链接到 example-10">§</a></h5>
+<p>使用 <code>find_zeros</code> 找出 <span id="math-190" class="math inline">e^x = x^5</span> 在区间 <span id="math-191" class="math inline">[-20, 20]</span> 内何时成立。验证这些答案。</p>
+<p>为了继续使用 <code>find_zeros</code>，我们定义 <span id="math-192" class="math inline">f(x) = e^x - x^5</span>，因为 <span id="math-193" class="math inline">f(x) = 0</span> 当且仅当 <span id="math-194" class="math inline">e^x = x^5</span> 时成立。然后用以下方法求零点：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="757"><code>f(x) = exp(x) - x^5
+zs = find_zeros(f, (-20,20))</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+  1.2958555090953687
+ 12.713206788867632</samp></pre></div>
+<p><code>find_zeros</code> 的输出是一个值向量。要检查每个值是否都是近似零点，可以使用“.”（广播）语法：</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="765"><code>f.(zs)</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 0.0
+ 0.0</samp></pre></div>
+<p>（对于连续函数，由 <code>find_zeros</code> 返回的值应当是近似零点。请记住，如果 <span id="math-195" class="math inline">f</span> 不连续，算法可能会找到不是零点、甚至可能不在函数定义域内的跳跃点。）</p>
+<h2 id="section-14">极值定理<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>极值定理是连续性的另一个推论。</p>
+<p>为了讨论极值定理，我们定义 <em>绝对最大值</em>。</p>
+<div id="definition-1" class="definition"><strong class="caption">绝对最大值，绝对最小值</strong>
+<p><span id="math-196" class="math inline">f(x)</span> 在区间 <span id="math-197" class="math inline">I</span> 上的绝对最大值（当它存在时）是值 <span id="math-198" class="math inline">f(c)</span>，其中 <span id="math-199" class="math inline">c</span> 在 <span id="math-200" class="math inline">I</span> 中，并且 <span id="math-201" class="math inline">f(x) \leq f(c)</span> 对任意 <span id="math-202" class="math inline">x</span>（在 <span id="math-203" class="math inline">I</span> 内）都成立。</p>
+<p>类似地，<span id="math-204" class="math inline">f(x)</span> 在区间 <span id="math-205" class="math inline">I</span> 上的 <em>绝对最小值</em>（当它存在时）可以定义为值 <span id="math-206" class="math inline">f(c)</span>，其中 <span id="math-207" class="math inline">c</span> 在 <span id="math-208" class="math inline">I</span> 中，<em>并且</em> <span id="math-209" class="math inline">f(c) \leq f(x)</span> 对任意 <span id="math-210" class="math inline">x</span>（在 <span id="math-211" class="math inline">I</span> 内）都成立。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>与之相关但不同的是相对极值或 <em>局部极值</em> 的概念：</p>
+<div id="definition-2" class="definition"><strong class="caption">局部最大值，局部最小值，局部极值</strong>
+<p><span id="math-212" class="math inline">f</span> 的一个局部最大值是值 <span id="math-213" class="math inline">f(c)</span>，其中 <span id="math-214" class="math inline">c</span> 在 <strong>某个</strong> <em>开</em> 区间 <span id="math-215" class="math inline">I=(a,b),</span> <span id="math-216" class="math inline">I</span> 内，且该区间在 <span id="math-217" class="math inline">f</span> 的定义域内，并且 <span id="math-218" class="math inline">f(c)</span> 是 <span id="math-219" class="math inline">f</span> 在 <span id="math-220" class="math inline">I</span> 上的绝对最大值。</p>
+<p>类似地，<span id="math-221" class="math inline">f</span> 的一个局部最小值是值 <span id="math-222" class="math inline">f(c)</span>，其中 <span id="math-223" class="math inline">c</span> 在 <strong>某个</strong> <em>开</em> 区间 <span id="math-224" class="math inline">I=(a,b)</span>、<span id="math-225" class="math inline">I</span> 内，且该区间在 <span id="math-226" class="math inline">f</span> 的定义域内，并且 <span id="math-227" class="math inline">f(x)</span> 是 <span id="math-228" class="math inline">f</span> 在 <span id="math-229" class="math inline">I</span> 上的绝对最小值。</p>
+<p>术语 <em>局部极值</em> 用来描述局部最大值或局部最小值。</p>
+<a class="permalink" href="#definition-2" aria-label="链接到 definition-2">§</a></div>
+<p>关键在于，极值是 <em>值域</em> 中的值，它们由 <em>定义域</em> 中的某个值实现（可能有不止一个）。</p>
+<p>这张 <a href="http://hardrock100.com/">Hardrock 100</a> 的图表说明了这两个概念。</p>
+<div id="fig-hardrock-100-elevation-profile"><strong class="caption">图 14</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/hardrock-100.jpeg">查看原图 ↗</a></p>
+<p>Hardrock 100 超级马拉松的海拔剖面图（每年交替方向比赛）。把海拔剖面图看作一个函数，绝对最大值约为 14,000 英尺，绝对最小值约为 7600 英尺。跑步者出于不同的原因关注这些值。同样令人感兴趣的还有每个局部最大值和局部最小值——图表的峰和谷——以及累计爬升高度——后者如此重要/令人难忘，以至于它的数值被写进了图表的标题。</p>
+<a class="permalink" href="#fig-hardrock-100-elevation-profile" aria-label="链接到 fig-hardrock-100-elevation-profile">§</a></div>
+<p><a href="#fig-absolute-relative">图 15</a> 也说明了这两个概念。</p>
+<div id="fig-absolute-relative"><strong class="caption">图 15</strong>
+<div class="code-cell" id="cell-46"><details><summary>Julia 源码</summary><pre class="julia" data-line="815"><code>#| echo: false
+plt = let
+
+    gr()
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+
+
+	p(x) = (x-1)*(x-2)*(x-3)*(x-4) + x/2 + 2
+	a, b = 0.25, 4.5
+	z₁, z₂, z₃ = zs = find_zeros(x -&gt; ForwardDiff.derivative(p,x), (a, b))
+
+	a′ = -0.0
+	plot(; empty_style...)
+	plot!(p, a, b; line=(:black, 2))
+	plot!([a′,b+0.25], [0,0]; axis_style...)
+	plot!([a′,a′] .+ .1, [-1, p(0)]; axis_style...)
+
+	δ = .5
+	ts = range(0, 2pi, 100)
+
+	for z in zs
+		plot!([z-δ,z+δ],[p(z),p(z)]; line=(:black, 1))
+		C = Shape(z .+ 0.03 * sin.(ts), p(z) .+ 0.3 * cos.(ts))
+		plot!(C; fill=(:periwinkle, 1), line=(:black, 1))
+	end
+	for z in (a,b)
+		C = Shape(z .+ 0.03 * sin.(ts), p(z) .+ 0.3 * cos.(ts))
+		plot!(C; fill=(:black, 1), line=(:black, 1))
+	end
+
+	κ = 0.33
+	annotate!([
+		(a, 0,          text(L"a", :top)),
+		(b,0,           text(L"b", :top)),
+		(a + κ/5,  p(a),    text(raw"绝对最大值，端点", 10, :left)),
+		(z₁, p(z₁)-κ,       text(raw"绝对最小值，相对最小值", 10, :top)),
+		(z₂, p(z₂) + κ,     text(raw"相对最大值", 10, :bottom)),
+		(z₃, p(z₃) - κ,     text(raw"相对最小值", 10, :top)),
+		(b, p(b) + κ,       text(raw"端点", 10, :bottom, :right))
+
+	])
+
+	current()
+end
+plt</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 15" src="/matsh/cwj/c568f07e2f1a1455e6190dc1462d4cec52fe2779880e58652b080a385de143d3.png"></div>
+<div class="code-cell" id="cell-47"><details><summary>Julia 源码</summary><pre class="julia" data-line="867"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>说明函数 <span id="math-230" class="math inline">f(x)</span> 在 <span id="math-231" class="math inline">I=[a,b]</span> 上的绝对最小值和相对最小值的图。最左边的点的 <span id="math-232" class="math inline">y</span> 值为 <span id="math-233" class="math inline">f(a)</span>，它是 <span id="math-234" class="math inline">f(x)</span> 在 <span id="math-235" class="math inline">I</span> 上的绝对最大值。在 <span id="math-236" class="math inline">a</span> 和 <span id="math-237" class="math inline">b</span> 之间突出显示的三个点都是相对极值。第一个点 <em>也</em> 是 <span id="math-238" class="math inline">I</span> 上的绝对最小值。端点不被认为是相对最大值是出于技术上的原因——在 <span id="math-239" class="math inline">b</span> 周围不存在这样的区间，因为它位于 <span id="math-240" class="math inline">I</span> 的边界上。</p>
+<a class="permalink" href="#fig-absolute-relative" aria-label="链接到 fig-absolute-relative">§</a></div>
+<p>极值定理讨论的是确保绝对最大值和绝对最小值存在的假设条件。</p>
+<div id="theorem-2" class="theorem"><strong class="caption">极值定理</strong>
+<p>如果 <span id="math-241" class="math inline">f(x)</span> 在闭区间 <span id="math-242" class="math inline">[a,b]</span> 上连续，那么 <span id="math-243" class="math inline">f</span> 在 <span id="math-244" class="math inline">[a,b]</span> 上既有绝对最大值，也有绝对最小值。</p>
+<a class="permalink" href="#theorem-2" aria-label="链接到 theorem-2">§</a></div>
+<p>（所谓在 <span id="math-245" class="math inline">[a,b]</span> 上连续，我们是指在 <span id="math-246" class="math inline">(a,b)</span> 上连续，在 <span id="math-247" class="math inline">a</span> 处右连续，并在 <span id="math-248" class="math inline">b</span> 处左连续。）</p>
+<p><span id="math-249" class="math inline">[a,b]</span> 包含其端点（它是闭的）这一假设对于作出保证至关重要。有些函数在开区间上连续，但对这个结果并不成立。例如，<span id="math-250" class="math inline">f(x) = 1/x</span> 在 <span id="math-251" class="math inline">(0,1)</span> 上。如上所定义的，这个函数既没有最小值也没有最大值。</p>
+<p>极值定理是研究函数最大值和最小值的重要理论工具。</p>
+<h5 id="example-11">例<a class="permalink" href="#example-11" aria-label="链接到 example-11">§</a></h5>
+<p>函数 <span id="math-252" class="math inline">f(x) = \sqrt{1-x^2}</span> 在区间 <span id="math-253" class="math inline">[-1,1]</span> 上连续（按上述意义）。因此它有一个绝对最大值，我们可以看到它是 <span id="math-254" class="math inline">1</span>，出现在内点 <span id="math-255" class="math inline">0</span> 处。绝对最小值是 <span id="math-256" class="math inline">0</span>，它出现在每个端点处。</p>
+<h5 id="example-12">例<a class="permalink" href="#example-12" aria-label="链接到 example-12">§</a></h5>
+<p>函数 <span id="math-257" class="math inline">f(x) = x \cdot e^{-x}</span> 在闭区间 <span id="math-258" class="math inline">[0, 5]</span> 上连续。因此它有绝对最大值，图像显示它约为 <span id="math-259" class="math inline">0.4</span>，出现在 <span id="math-260" class="math inline">x=1</span> 附近。它有绝对最小值，显然就是出现在端点处的值 <span id="math-261" class="math inline">0</span>。</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="907"><code>#| hold: true
+plot(x -&gt; x * exp(-x), 0, 5)</code></pre></div>
+<h5 id="example-13">例<a class="permalink" href="#example-13" aria-label="链接到 example-13">§</a></h5>
+<p>正切函数在 <span id="math-262" class="math inline">(-\pi/2, \pi/2),</span> 上没有绝对最大值或最小值的 <em>保证</em>，因为它在端点处不 <em>连续</em>。事实上，两种极值它都没有——在这个区间的每个端点处它都有垂直渐近线。</p>
+<h5 id="example-14">例<a class="permalink" href="#example-14" aria-label="链接到 example-14">§</a></h5>
+<p>函数 <span id="math-263" class="math inline">f(x) = x^{2/3}</span> 在区间 <span id="math-264" class="math inline">[-2,2]</span> 上的 <span id="math-265" class="math inline">0</span> 处有一个尖点。然而，它在这个闭区间上连续，所以必定有绝对最大值和绝对最小值。从图中可以看出，它们分别出现在端点和 <span id="math-266" class="math inline">x=0</span> 处的尖点：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="924"><code>#| hold: true
+plot(x -&gt; (x^2)^(1/3), -2, 2)</code></pre></div>
+<p>（在上面只使用 <code>x^(2/3)</code> 会失败，你能猜出为什么吗？）</p>
+<h5 id="example-15">例<a class="permalink" href="#example-15" aria-label="链接到 example-15">§</a></h5>
+<p>《纽约时报》的一篇 <a href="https://www.nytimes.com/2016/07/30/world/europe/norway-considers-a-birthday-gift-for-finland-the-peak-of-an-arctic-mountain.html">文章</a> 讨论了挪威将其边界向北移动约 490 英尺、向东移动 650 英尺的想法，以便让哈尔蒂山（Mount Halti）的山峰成为芬兰的最高点，因为目前它将位于边界上。从数学上讲，这暗示了极值定理的高维版本。</p>
+<h2 id="section-15">连续性与闭集和开集<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<p>我们评述连续性的两个可以推广的推论。</p>
+<p>区间 <span id="math-267" class="math inline">(a,b)</span> 和 <span id="math-268" class="math inline">[a,b]</span> 的不同之处在于后者包含端点。极值定理表明，这种区别对于能够就这些区间的 <em>像</em> 说出什么会有很大影响。</p>
+<p>特别地，如果 <span id="math-269" class="math inline">f</span> 连续，且 <span id="math-270" class="math inline">I = [a,b]</span> 满足 <span id="math-271" class="math inline">a</span> 和 <span id="math-272" class="math inline">b</span> 有限（<span id="math-273" class="math inline">I</span> 是 <em>闭</em> 且有界的），那么 <span id="math-274" class="math inline">I</span> 的 <em>像</em>（有时记作 <span id="math-275" class="math inline">f(I) = \{y: y=f(x) \text{ for } x \in I\}</span>）具有这样的性质：它将是一个区间，并且包含其端点（也是闭且有界的）。</p>
+<p><span id="math-276" class="math inline">f(I)</span> 是一个区间是介值定理的推论。<span id="math-277" class="math inline">f(I)</span> 包含其端点则是极值定理的推论。</p>
+<p>在实直线上，闭且有界的集合是“紧致的”（compact），这个术语可以推广到其他情形。</p>
+<div id="relationship-2" class="relationship"><strong class="caption">像</strong>
+<p>连续性意味着紧致集的 <em>像</em> 是紧致的。</p>
+</div>
+<p>现在令 <span id="math-278" class="math inline">(c,d)</span> 是 <span id="math-279" class="math inline">f</span> 的值域中的一个 <em>开</em> 区间。开区间是一个开集。在实直线上，开集是指集合中的每个点 <span id="math-280" class="math inline">a</span> 都有某个 <span id="math-281" class="math inline">\delta</span>，使得如果 <span id="math-282" class="math inline">\lvert b-a \rvert &lt; \delta</span>，那么 <span id="math-283" class="math inline">b</span> 也在该集合中。</p>
+<div id="relationship-3" class="relationship"><strong class="caption">原像</strong>
+<p>连续性意味着开集的 <em>原像</em> 是开集。</p>
+</div>
+<p>开集 <span id="math-284" class="math inline">I</span> 的 <em>原像</em> 是 <span id="math-285" class="math inline">\{a: f(a) \in I\}</span>。（所有 <span id="math-286" class="math inline">a</span>，其在 <span id="math-287" class="math inline">I</span> 中有像。）取某对 <span id="math-288" class="math inline">(a,y)</span>，使得 <span id="math-289" class="math inline">y</span> 在 <span id="math-290" class="math inline">I</span> 中，而 <span id="math-291" class="math inline">a</span> 在原像中作为 <span id="math-292" class="math inline">f(a)=y</span>。令 <span id="math-293" class="math inline">\epsilon</span> 使得 <span id="math-294" class="math inline">\lvert x-y \rvert &lt; \epsilon</span> 蕴含 <span id="math-295" class="math inline">x</span> 在 <span id="math-296" class="math inline">I</span> 中。然后由于 <span id="math-297" class="math inline">f</span> 在 <span id="math-298" class="math inline">a</span> 处连续，给定 <span id="math-299" class="math inline">\epsilon</span>，存在 <span id="math-300" class="math inline">\delta</span> 使得 <span id="math-301" class="math inline">\lvert b-a \rvert &lt;\delta</span> 蕴含 <span id="math-302" class="math inline">\lvert f(b) - f(a) \rvert &lt; \epsilon</span> 或 <span id="math-303" class="math inline">\lvert f(b)-y \rvert &lt; \epsilon</span>，这意味着 <span id="math-304" class="math inline">f(b)</span> 在 <span id="math-305" class="math inline">I</span> 中，所以 <span id="math-306" class="math inline">b</span> 在原像中，从而原像是一个开集。</p>
+<h2 id="section-16">习题<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>考虑 <a href="#fig-plot-airy-over-minus5-5">图 16</a> 中的下图。</p>
+<div id="fig-plot-airy-over-minus5-5"><strong class="caption">图 16</strong>
+<div class="code-cell" id="cell-50"><details><summary>Julia 源码</summary><pre class="julia" data-line="978"><code>#| echo: false
+plot(airy, -5, 5; xticks=-5:5)</code></pre></details></div>
+<p><code>airy</code> 函数在 <span id="math-307" class="math inline">[-5, 5]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-airy-over-minus5-5" aria-label="链接到 fig-plot-airy-over-minus5-5">§</a></div>
+<p>在以下哪两者之间保证存在一个零点：</p>
+<div class="code-cell" id="cell-51"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="988"><code>#| echo: false
+choices = ["``-4`` 与 ``-3``",
+           "``-3`` 与 ``-2``",
+           "``-2`` 与 ``-1``",
+           "``-1`` 与 ``-0``"]
+answer = 2
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>考虑 <a href="#fig-plot-erf-from-minus5-to-5">图 17</a> 中 <code>erf</code> 函数的图像。</p>
+<div id="fig-plot-erf-from-minus5-to-5"><strong class="caption">图 17</strong>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="1004"><code>plot(erf, -5, 5; xticks=-5:5)</code></pre></div>
+<p><code>erf</code> 函数在 <span id="math-308" class="math inline">[-5, 5]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-erf-from-minus5-to-5" aria-label="链接到 fig-plot-erf-from-minus5-to-5">§</a></div>
+<p>保证 <code>erf(x) = 0.5</code> 存在一个零点的区间是</p>
+<div class="code-cell" id="cell-53"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1014"><code>#| echo: false
+choices = ["``-1`` 与 ``0``",
+           "``0`` 与 ``1``",
+           "``1`` 与 ``2``"]
+answer = 2
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>双曲正切函数的定义域是所有实数，值域在 <span id="math-309" class="math inline">-1</span> 和 <span id="math-310" class="math inline">1</span> 之间。它是一个严格递增函数。</p>
+<p>区间 <span id="math-311" class="math inline">(-\infty, \infty)</span> 是函数 <code>f(x) = tanh(x) - 1/2</code> 的 <em>夹根</em> 区间吗？</p>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1029"><code>#| echo: false
+choices = ["严格来说不行，因为不使用极限就无法在这些点处计算函数值；但实际上可以。由于双曲正切函数是单调的，在该区间内从 ``-1`` 递增到 ``1``，它必定穿过直线 ``y=1/2``。",
+           "不，函数有跳跃"]
+answer = 1
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>区间 <span id="math-312" class="math inline">[-10, 0]</span> 内有函数 <span id="math-313" class="math inline">f(x) = e^x - x^4</span> 的一个负零点。用数值方法求出它的值：</p>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1044"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4
+val = find_zero(f, (-10, 0));
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>区间 <span id="math-314" class="math inline">[0, 5]</span> 内有函数 <span id="math-315" class="math inline">f(x) = e^x - x^4</span> 的一个零点。用数值方法求出它的值：</p>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1058"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4
+val = find_zero(f, (0, 5));
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>令 <span id="math-316" class="math inline">f(x) = x^2 - 10 \cdot x \cdot \log(x)</span>。这个函数在正 <span id="math-317" class="math inline">x</span> 轴上有两个零点。请你找出最大的那个（先画图并确定夹根区间……）。</p>
+<div class="code-cell" id="cell-57"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1072"><code>#| hold: true
+#| echo: false
+b = 10
+f(x) =  x^2 - b * x * log(x)
+val = find_zero(f, (10, 500))
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p><code>airyai</code> 函数有无穷多个负根，因为函数在 <span id="math-318" class="math inline">x &lt; 0</span> 时振荡，并且 <em>没有</em> 正根。<a href="#fig-plot-airyai-over-minus10-10-find-second">图 18</a> 展示了在 <span id="math-319" class="math inline">[-10,10]</span> 上的图像。在这个区间内，用图像确定答案的夹根区间，然后 <em>用数值方法</em> 求出 <em>第二大的根</em>，再求解。</p>
+<div id="fig-plot-airyai-over-minus10-10-find-second"><strong class="caption">图 18</strong>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="1087"><code>plot(airyai, -10, 10)   # `airyai` loaded in `SpecialFunctions` by `CalculusWithJulia`</code></pre></div>
+<p><code>airyai</code> 函数在 <span id="math-320" class="math inline">[-10, 10]</span> 上的图像。</p>
+<a class="permalink" href="#fig-plot-airyai-over-minus10-10-find-second" aria-label="链接到 fig-plot-airyai-over-minus10-10-find-second">§</a></div>
+<p>第二大的根是：</p>
+<div class="code-cell" id="cell-59"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1097"><code>#| hold: true
+#| echo: false
+val = find_zero(airyai, (-5,  -4));
+numericq(val, 1e-3)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>（引自 <a href="http://ocw.mit.edu/ans7870/resources/Strang/Edited/Calculus/Calculus.pdf">Strang</a>，第 37 页）</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+对 Strang 题中的方程，令 <span id="math-note-3" class="math inline">g(x)=3\log x-x\log 3</span>。在 <span id="math-note-4" class="math inline">[3,\infty)</span> 上，<span id="math-note-5" class="math inline">g'(x)</span> 的符号能否排除 <span id="math-note-6" class="math inline">x^3=3^x</span> 在 3 右边还有解？</p>
+</div>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1113"><code>#| hold: true
+#| echo: false
+val = maximum(find_zeros(x -&gt; x^3 - 3^x, (0, 20)))
+numericq(val)</code></pre></details></div>
+<p>比较 <span id="math-321" class="math inline">x^2</span> 和 <span id="math-322" class="math inline">2^x</span>。它们在 <span id="math-323" class="math inline">2</span> 相交，它们还在哪里相交？</p>
+<div class="code-cell" id="cell-61"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1123"><code>#| hold: true
+#| echo: false
+choices = ["仅在 2 之前", "仅在 2 之后", "在 2 之前和之后"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<p>仅通过画图，找出 <span id="math-324" class="math inline">b</span> 中满足 <span id="math-325" class="math inline">2 &lt; b &lt; 3</span> 的一个数，使得对于小于 <span id="math-326" class="math inline">b</span> 的值，在 <span id="math-327" class="math inline">b</span> 之外存在 <span id="math-328" class="math inline">b^x - x^b</span> 的一个零点，而对于大于 <span id="math-329" class="math inline">b</span> 的值则不存在。</p>
+<div class="code-cell" id="cell-62"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1134"><code>#| hold: true
+#| echo: false
+choices=[
+"``b \\approx 2.2``",
+"``b \\approx 2.5``",
+"``b \\approx 2.7``",
+"``b \\approx 2.9``"]
+answ = 4
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题：上升的东西必定会落下……<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<div class="code-cell" id="cell-63"><details><summary>Julia 源码</summary><pre class="julia" data-line="1149"><code>#| hold: true
+#| echo: false
+### {{{cannonball_img}}}
+figure= "figures/cannonball.jpg"
+caption = """
+Trajectories of potential cannonball fires with air-resistance included. (http://ej.iop.org/images/0143-0807/33/1/149/Full/ejp405251f1_online.jpg)
+"""
+# ImageFile(:limits, figure, caption)
+nothing</code></pre></details></div>
+<div id="fig-woodcut-trajectories-air-resistance"><strong class="caption">图 19</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/cannonball.jpg">查看原图 ↗</a></p>
+<p>考虑空气阻力后炮弹潜在发射轨迹</p>
+<a class="permalink" href="#fig-woodcut-trajectories-air-resistance" aria-label="链接到 fig-woodcut-trajectories-air-resistance">§</a></div>
+<p>根据 Amir D. <a href="http://books.google.com/books?id=kvGt2OlUnQ4C&amp;pg=PA28&amp;lpg=PA28&amp;dq=mersenne+cannon+ball+tests&amp;source=bl&amp;ots=wEUd7e0jFk&amp;sig=LpFuPoUvODzJdaoug4CJsIGZZHw&amp;hl=en&amp;sa=X&amp;ei=KUGcU6OAKJCfyASnioCoBA&amp;ved=0CCEQ6AEwAA#v=onepage&amp;q=mersenne%20cannon%20ball%20tests&amp;f=false">Aczel</a> 的说法，1638 年在法国乡村进行了一项实验。修士马兰·梅森（Marin Mersenne）把一颗炮弹竖直向上发射到空中，试图帮助笛卡尔证明有关地球自转的事实。尽管实验没有成功，梅森后来观察到炮弹上升的时间少于下落的时间。<a href="https://doi.org/10.4169/amer.math.monthly.121.06.499">《有阻力介质中的竖直投射：对梅森观测的反思》</a>。</p>
+<p>对于简单的弹道运动，情况并非如此，其上升时间等于下落时间。我们可以用数值方法“证明”这一点。对于简单的弹道运动：</p>
+<p><span id="math-330" class="math display">
+f(t) = -\frac{1}{2} \cdot 32 t^2 + v_0t.
+</span></p>
+<p>上升和下落的时间由这个函数的两个零点给出。峰值时刻与由 <code>f'</code> 给出的函数的零点有关，目前我们把它当作一个神秘运算，但以后我们会知道它就是导数。（该记号假设已经加载了 <code>CalculusWithJulia</code>。）</p>
+<p>令 <span id="math-331" class="math inline">v_0= 390</span>。所讨论的三个时刻可以从 <code>f</code> 和 <code>f'</code> 的零点求出。它们分别是多少？</p>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1184"><code>#| hold: true
+#| echo: false
+choices = ["``(0.0, 12.1875, 24.375)``",
+	"``(-4.9731, 0.0, 4.9731)``",
+	"``(0.0, 625.0, 1250.0)``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-10">问题：上升的东西必定会落下……（再来一次）<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>对于简单的弹道运动，你会发现上升时间等于下落时间。对于在空气等阻力介质中的运动，情况并非如此。假设高度作为时间函数的模型由下式给出</p>
+<p><span id="math-332" class="math display">
+h(t) = (\frac{g}{\gamma^2} + \frac{v_0}{\gamma})(1 - e^{-\gamma t}) - \frac{gt}{\gamma}
+</span></p>
+<p>（<a href="http://www.researchgate.net/publication/230963032_On_the_trajectories_of_projectiles_depicted_in_early_ballistic_woodcuts">摘自《早期弹道木刻版画中描绘的抛射体轨迹》</a>）</p>
+<p>这里 <span id="math-333" class="math inline">g=32</span>，我们仍取 <span id="math-334" class="math inline">v_0=390</span>，而 <span id="math-335" class="math inline">\gamma</span> 是阻力系数，我们取为 <span id="math-336" class="math inline">1</span>。这在 <span id="math-337" class="math inline">h(t) \geq 0</span> 时有效。在 <code>Julia</code> 中，为了更灵活，而不是把参数值硬编码进去，我们可以把它们作为关键字参数传入：</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="1210"><code>h(t; g=32, v0=390, gamma=1) = (g/gamma^2 + v0/gamma)*(1 - exp(-gamma*t)) - g*t/gamma</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p>现在求三个时刻：<span id="math-338" class="math inline">t_0</span>，起始时刻；<span id="math-339" class="math inline">t_a</span>，飞行到达顶点的时刻；以及 <span id="math-340" class="math inline">t_f</span>，物体返回地面的时刻。</p>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1217"><code>#| hold: true
+#| echo: false
+t0 = 0.0
+tf = find_zero(h, (10, 20))
+ta = find_zero(D(h), (t0, tf))
+choices = ["``(0, 13.187, 30.0)``",
+	"``(0, 32.0, 390.0)``",
+	"``(0, 2.579, 13.187)``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>介值定理证明的一部分依赖于知道 <span id="math-341" class="math inline">f(x)</span> 在 <span id="math-342" class="math inline">f(x) &gt; y</span> 时的极限是什么，这对所有 <span id="math-343" class="math inline">x</span> 都成立。关于 <span id="math-344" class="math inline">L</span> 我们能说些什么，假设 <span id="math-345" class="math inline">L = \lim_{x \rightarrow c+}f(x)</span>，并基于对 <span id="math-346" class="math inline">f</span> 的这一假设？</p>
+<div class="code-cell" id="cell-67"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1236"><code>#| hold: true
+#| echo: false
+choices = [L"必定有 $L &gt; y$，因为每个 $f(x)$ 都如此。",
+L"必定有 $L \geq y$",
+L"可能出现 $L &lt; y$、$L=y$ 或 $L&gt;y$"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>极值定理有两个假设：连续函数和 <em>闭</em> 区间。以下哪个例子因为区间不是闭的而不满足极值定理的结论？（即使定理不适用，结论——绝对最大值和绝对最小值的存在——也可能成立。）</p>
+<div class="code-cell" id="cell-68"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1252"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x) = \\sin(x),~ I=(-2\\pi, 2\\pi)``",
+"``f(x) = \\sin(x),~ I=(-\\pi, \\pi)``",
+"``f(x) = \\sin(x),~ I=(-\\pi/2, \\pi/2)``",
+"以上皆非"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>极值定理有两个假设：连续函数和 <em>闭</em> 区间。以下哪个例子因为函数不连续而不满足极值定理的结论？</p>
+<div class="code-cell" id="cell-69"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1270"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x) = 1/x,~ I=[1,2]``",
+"``f(x) = 1/x,~ I=[-2, -1]``",
+"``f(x) = 1/x,~ I=[-1, 1]``",
+"以上皆非"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>极值定理有两个假设：连续函数和 <em>闭</em> 区间。以下哪个例子因为函数在 <span id="math-347" class="math inline">I</span> 上有定义但在 <span id="math-348" class="math inline">I</span> 上不连续而不满足极值定理的结论？</p>
+<div class="code-cell" id="cell-70"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1288"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x) = \\text{sign}(x),~  I=[-1, 1]``",
+"``f(x) = 1/x,~      I=[-4, -1]``",
+"``f(x) = \\text{floor}(x),~ I=[-1/2, 1/2]``",
+"以上皆非"]
+answer = 4
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>当 <span id="math-349" class="math inline">f</span> 是区间 <span id="math-350" class="math inline">I</span> 上的连续函数 <em>并且</em> <span id="math-351" class="math inline">I=[a,b]</span> 是 <em>闭</em> 区间时，极值定理成立。<a href="#fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem">图 20</a> 中的哪幅图说明了为什么定理不适用：<span id="math-352" class="math inline">f</span> 在 <span id="math-353" class="math inline">I</span> 上不连续，但在 <span id="math-354" class="math inline">I</span> 上处处有定义？</p>
+<div id="fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem"><strong class="caption">图 20</strong>
+<div class="code-cell" id="cell-71"><details><summary>Julia 源码</summary><pre class="julia" data-line="1305"><code>#| hold: true
+#| echo: false
+
+several_plots = let
+    gr()
+    empty_style = (xaxis=([], false),
+                   yaxis=([], false),
+                   framestyle=:origin,
+                   legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1, :dash))
+
+    ts = range(0, 2pi, 100)
+
+    # defined on I; not continuous on I
+    p1 = plot(;empty_style..., aspect_ratio=:equal)
+    title!(p1, "(a)")
+    plot!(p1, x -&gt; 2.1 - abs(2x), -1, 1, color=:black)
+    plot!(p1, zero; axis_style...)
+    C = Shape(0.04 .* sin.(ts), 2.1-0.025 .+ 0.04 .* cos.(ts))
+    plot!(p1, C, fill=(:white, 1), line=(:black,1))
+    C = Shape(0.04 .* sin.(ts),  1.25 .+ 0.04 .* cos.(ts))
+    plot!(p1, C, fill=(:black,1))
+    annotate!(p1, [
+		(-1,0,text(L"a", :top)),
+        (1,0,text(L"b", :top))
+	])
+
+    # not defined on I
+    p2 = plot(;empty_style...)
+    title!(p2, "(b)")
+    plot!(p2, x -&gt; 1/(1-x), 0, .95, color=:black)
+    plot!(p2, x-&gt; -1/(1-x), 1.05, 2, color=:black)
+    plot!(p2, zero; axis_style...)
+    annotate!(p2,[
+		(0,0,text(L"a", :top)),
+		(2, 0, text(L"b", :top))
+	])
+
+    # not continuous on I
+    p3 = plot(;empty_style...)
+    title!(p3, "(c)")
+    plot!(p3, x -&gt; 1/(1-x), 0, .95, color=:black)
+    ylims!((-1.2, 1/(1 - 0.96)))
+    plot!(p3, [0,1.05],[0,0]; axis_style...)
+	vline!(p3, [1]; line=(:black, 1, :dash))
+    annotate!(p3,[
+		(0,0,text(L"a", :top)),
+		(1, 0, text(L"b", :top))
+	])
+
+    # continuous
+     p4 = plot(;empty_style...)
+    title!(p4, "(d)")
+	f(x) = x^x
+	a, b = 0, 2
+    plot!(p4, f, a, b; line=(:black,1))
+    ylims!(p4, (-.25, f(b)))
+    plot!(p4, [a-.1, b+.1], [0,0]; axis_style...)
+	scatter!([0,2],[ f(0),f(2)]; marker=(:circle,:black))
+	annotate!([
+	(a, 0, text(L"a", :top)),
+		(b, 0, text(L"b", :top))
+
+	])
+
+    l = @layout[a b; c d]
+    p = plot(p1, p2, p3, p4, layout=l)
+end
+
+imgfile = tempname() * ".png"
+savefig(several_plots, imgfile)
+hotspotq(imgfile, (0,1/2), (1/2,1))
+</code></pre></details></div>
+<p>几幅图，选择一幅与问题匹配</p>
+<a class="permalink" href="#fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem" aria-label="链接到 fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem">§</a></div>
+<p>当 <span id="math-355" class="math inline">f</span> 是区间 <span id="math-356" class="math inline">I</span> 上的连续函数且 <span id="math-357" class="math inline">I=[a,b]</span> 是 <em>闭</em> 区间时，极值定理成立。<a href="#fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem-take-2">图 21</a> 中的哪幅图说明了定理的假设成立的情况？</p>
+<div id="fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem-take-2"><strong class="caption">图 21</strong>
+<div class="code-cell" id="cell-72"><details><summary>Julia 源码</summary><pre class="julia" data-line="1387"><code>#| hold: true
+#| echo: false
+## come on; save this figure...
+imgfile = tempname() * ".png"
+savefig(several_plots, imgfile)
+hotspotq(imgfile, (1/2,1), (0,1/2))</code></pre></details></div>
+<div class="code-cell" id="cell-73"><details><summary>Julia 源码</summary><pre class="julia" data-line="1396"><code>#| echo: false
+plotly();</code></pre></details></div>
+<p>几幅图，选择一幅与问题匹配</p>
+<a class="permalink" href="#fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem-take-2" aria-label="链接到 fig-examples-possibly-of-needed-conditions-in-extreme-value-theorem-take-2">§</a></div>
+<h6 id="question-16">问题<a class="permalink" href="#question-16" aria-label="链接到 question-16">§</a></h6>
+<p>函数 <span id="math-358" class="math inline">f(x) = x^3 - x</span> 在区间 <span id="math-359" class="math inline">I=[-2,2]</span> 上连续。求一个值 <span id="math-360" class="math inline">c</span>，使得 <span id="math-361" class="math inline">M=f(c)</span> 是 <span id="math-362" class="math inline">I</span> 上的绝对最大值。</p>
+<div class="code-cell" id="cell-74"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1410"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val)</code></pre></details></div>
+<h6 id="question-17">问题<a class="permalink" href="#question-17" aria-label="链接到 question-17">§</a></h6>
+<p>函数 <span id="math-363" class="math inline">f(x) = x^3 - x</span> 在区间 <span id="math-364" class="math inline">I=[-1,1]</span> 上连续。求一个值 <span id="math-365" class="math inline">c</span>，使得 <span id="math-366" class="math inline">M=f(c)</span> 是 <span id="math-367" class="math inline">I</span> 上的绝对最大值。</p>
+<div class="code-cell" id="cell-75"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1423"><code>#| hold: true
+#| echo: false
+val = -sqrt(3)/3
+numericq(val)</code></pre></details></div>
+<h6 id="question-18">问题<a class="permalink" href="#question-18" aria-label="链接到 question-18">§</a></h6>
+<p>考虑连续函数 <span id="math-368" class="math inline">f(x) = \sin(x)</span>（在闭区间 <span id="math-369" class="math inline">I=[0, 10\pi]</span> 上）。以下哪项是正确的？</p>
+<div class="code-cell" id="cell-76"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1436"><code>#| hold: true
+#| echo: false
+choices = [
+L"不存在使 $f(c)$ 成为 $I$ 上绝对最大值的 $c$ 值。",
+L"只有一个 $c$ 值能使 $f(c)$ 成为 $I$ 上的绝对最大值。",
+L"有许多 $c$ 值能使 $f(c)$ 成为 $I$ 上的绝对最大值。"
+]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-19">问题<a class="permalink" href="#question-19" aria-label="链接到 question-19">§</a></h6>
+<p>考虑连续函数 <span id="math-370" class="math inline">f(x) = \sin(x)</span>（在闭区间 <span id="math-371" class="math inline">I=[0, 10\pi]</span> 上）。以下哪项是正确的？</p>
+<div class="code-cell" id="cell-77"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1454"><code>#| hold: true
+#| echo: false
+choices = [
+L"不存在这样的 $M$ 值：$M=f(c)$（$c$ 在 $I$ 中），且 $M$ 是 $I$ 上的绝对最大值。",
+L"只有一个这样的 $M$ 值：$M=f(c)$（$c$ 在 $I$ 中），且 $M$ 是 $I$ 上的绝对最大值。",
+L"有许多这样的 $M$ 值：$M=f(c)$（$c$ 在 $I$ 中），且 $M$ 是 $I$ 上的绝对最大值。"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-20">问题<a class="permalink" href="#question-20" aria-label="链接到 question-20">§</a></h6>
+<p>极值定理指出，在闭区间上，连续函数有极值 <span id="math-372" class="math inline">M=f(c)</span>，它在某个 <span id="math-373" class="math inline">c</span> 处取得。它是否也说 <span id="math-374" class="math inline">c</span> 是唯一的？以下哪个例子可能有助于你回答这个问题？</p>
+<div class="code-cell" id="cell-78"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1472"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x) = \\sin(x),\\quad I=[-\\pi/2, \\pi/2]``",
+"``f(x) = \\sin(x),\\quad I=[0, 2\\pi]``",
+"``f(x) = \\sin(x),\\quad I=[-2\\pi, 2\\pi]``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-21">问题<a class="permalink" href="#question-21" aria-label="链接到 question-21">§</a></h6>
+<p>方程 <span id="math-375" class="math inline">\cos(x) \cdot \cosh(x) = 1</span> 的零点与杆的振动有关。使用 <code>find_zeros</code>，区间 <span id="math-376" class="math inline">[0, 6\pi]</span> 中最大的零点是多少？</p>
+<div class="code-cell" id="cell-79"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1489"><code>#| hold: true
+#| echo: false
+val = maximum(find_zeros(x -&gt; cos(x) * cosh(x) - 1, (0, 6pi)))
+numericq(val)</code></pre></details></div>
+<h5 id="question-22">问题<a class="permalink" href="#question-22" aria-label="链接到 question-22">§</a></h5>
+<p><code>find_zeros</code> 函数只是 <em>在大多数时候</em> 有效。这里有三个例子。</p>
+<p>考虑下面定义的函数：</p>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="1503"><code>f(x) = x &lt; -1 ? x + 1 :
+    x &lt; 1  ? 0 :
+    x - 1</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>这个函数在 <span id="math-377" class="math inline">[-1, 1]</span> 之间是平坦的。<code>find_zeros(f, -3, 3)</code> 能找到 <span id="math-378" class="math inline">f</span> 的 <em>所有</em> 零点吗？</p>
+<div class="code-cell" id="cell-81"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1511"><code>#| echo: false
+choices = ["是",
+           L"不能。它找到了很多，但有无穷多个"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>由以下式子定义的函数：</p>
+<div class="code-cell" id="cell-82"><pre class="julia" data-line="1521"><code>f(x) = x^7 - 16129x^2 + 254x - 1</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>在 <span id="math-379" class="math inline">[0,10]</span> 中有三个零点。<code>find_zeros</code> 能把它们全部找到吗？</p>
+<div class="code-cell" id="cell-83"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1527"><code>#| echo: false
+choices = ["是",
+           "不能。在 ``0.0078...`` 附近有两个零点挨得*非常*近，`find_zeros` 只找到了其中一个"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>由以下式子定义的函数</p>
+<div class="code-cell" id="cell-84"><pre class="julia" data-line="1538"><code>f(x) = iszero(x) ? 0.0 : x * sin(1/x)</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>在 <span id="math-380" class="math inline">[-1,1]</span> 中有无穷多个零点。<code>find_zeros</code> 能找到多少个？</p>
+<div class="code-cell" id="cell-85"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1544"><code>#| echo: false
+choices = ["0 到 10 个",
+           "11 到 50 个",
+           "50 到 100 个",
+           "超过 100 个"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>

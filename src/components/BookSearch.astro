@@ -1,0 +1,53 @@
+---
+import { localePath } from '@/i18n';
+import type { Lang } from '@/lib/types';
+const {lang}=Astro.props as {lang:Lang};
+const en=lang==='en';
+---
+<details class="book-search" data-root={localePath(lang)}>
+ <summary>{en?'Search the book and formulas':'检索全书正文与公式'}</summary>
+ <form role="search">
+  <input type="search" aria-label={en?'Search the book':'搜索全书'} required maxlength="160" placeholder={en?'Try squeeze theorem or \\sin':'输入夹逼定理或 \\sin'}/>
+  <label><input type="checkbox"/>{en?'TeX only':'仅公式'}</label>
+  <button type="submit">{en?'Find':'检索'}</button>
+ </form>
+ <span role="status"></span>
+ <ol></ol>
+</details>
+<script>
+ for(const panel of document.querySelectorAll<HTMLElement>('.book-search')){
+   const root=panel.dataset.root!;
+   const input=panel.querySelector('input')!;
+   const filter=panel.querySelector<HTMLInputElement>('[type=checkbox]')!;
+   const list=panel.querySelector('ol')!;
+   const status=panel.querySelector<HTMLElement>('[role=status]')!;
+   const en=document.documentElement.lang==='en';
+   let rows:string[][]|undefined;
+   panel.querySelector('form')!.onsubmit=async e=>{
+     e.preventDefault();
+     const tex=filter.checked;
+     const normalize=(s:string)=>tex?s.replace(/\s+/g,''):s.toLowerCase();
+     const q=normalize(input.value.trim());
+     list.replaceChildren();
+     if(!q)return;
+     status.textContent='…';
+     try{
+       if(!rows)rows=await (await fetch(root+'book-index.json')).json() as string[][];
+       list.replaceChildren();
+       let hits=0;
+       for(const [slug,title,id,kind,body] of rows){
+         if(tex!==Boolean(kind))continue;
+         const i=normalize(body).indexOf(q);
+         if(i<0)continue;
+         hits++;
+         if(hits>60)continue;
+         const a=document.createElement('a'),li=document.createElement('li');
+         a.href=root+'read/'+slug+'/#'+id;
+         a.textContent=title+' · '+(tex?body:body.slice(Math.max(0,i-32),i+q.length+65));
+         li.append(a);list.append(li);
+       }
+       status.textContent=hits+(en?' matching sections or formulas':' 个匹配小节或公式')+(hits>60?(en?' · first 60':' · 显示前 60 项'):'');
+     }catch{status.textContent=en?'Search failed. Try again.':'索引加载失败，请重试。'}
+   };
+ }
+</script>

@@ -1,0 +1,407 @@
+<h2 id="section-1">Symbolics.jl<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p>在 <code>Julia</code> 中做符号计算有几种选择，例如封装了 Python 库的 <code>SymPy</code> 包。本节介绍一组原生 <code>Julia</code> 包，它们提供丰富的符号计算功能。</p>
+<h2 id="section-2">简介<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Symbolics</code> 包自称是“为快速、现代的编程语言设计的快速、现代的计算机代数系统（CAS）”。它依赖 <code>SymbolicUtils</code> 包，而 <code>ModelingToolkit</code> 包又建立在它的基础上，后者这里不作介绍。</p>
+<p>首先加载 <code>Symbolics</code> 包。加载时，它还会重新导出 <code>SymbolicUtils</code> 包的功能。</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="16"><code>using Symbolics</code></pre></div>
+<h2 id="section-3">符号变量<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>符号计算的核心是符号变量，其实质是将求值推迟到需要时进行。这里讨论的两个包创建符号变量的方法不同。</p>
+<p><code>SymbolicUtils</code> 创建的变量带有 <code>Julia</code> 类型信息（如 <code>Int</code>、<code>Float64</code> 等）。涉及这些变量的运算会传递类型信息。可用 <code>@syms</code> 宏创建符号变量。例如：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="29"><code>@syms x y::Int f(x::Real)::Real</code></pre><pre class="output"><samp>(x, y, f)</samp></pre></div>
+<p>这就创建了符号值 <code>x</code>，其符号类型为 <code>Number</code>；取整数值的符号变量 <code>y</code>；以及以一个实数为自变量、取实数值的符号函数 <code>f</code>。</p>
+<p>未导出的函数 <code>symtype</code> 可显示底层类型：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="39"><code>import Symbolics.SymbolicUtils: symtype
+
+symtype(x), symtype(y)</code></pre><pre class="output"><samp>(Number, Int64)</samp></pre></div>
+<p>对于 <code>y</code>，符号类型为实数类型并不意味着 <code>y</code> 自身的类型是 <code>Real</code> 的子类型：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="48"><code>isa(y, Real)</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>可以看到，调用函数 <code>f</code> 并传入 <code>y</code> 时，返回值的符号类型为 <code>Real</code>：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="55"><code>f(y) |&gt; symtype</code></pre><pre class="output"><samp>Real</samp></pre></div>
+<p>由于 <code>x</code> 的符号类型是 <code>Number</code>，而它不是 <code>Real</code> 的子类型，所以下面的调用会报错：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="62"><code>#| error: true
+f(x)</code></pre></div>
+<section id="注意" class="callout-note">
+<h2 id="section-4">注意<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p><code>SymPy</code> 包也有创建变量的 <code>@syms</code> 宏。两个宏虽同名，功能却不同。同时使用两个包时，许多同名方法须用包名限定。在 <code>SymbolicUtils</code> 中，<code>@syms</code> 宏用 <code>Julia</code> 类型将变量参数化。在 <code>SymPy</code> 中可以对变量指定<em>假设</em>，但这与前者不同，若不另作处理，就不能用于方法分派（dispatch）。</p>
+</section>
+<p>在 <code>Symbolics</code> 中，符号变量由底层 <code>SymbolicUtils</code> 对象封装而成。封装类型 <code>Num</code> 是 <code>Real</code> 的子类型（底层 <code>SymbolicUtils</code> 对象的符号类型可以是 <code>Real</code>，但对象自身的类型不是 <code>Real</code> 的子类型）。</p>
+<p>用 <code>@variables</code> 宏创建符号值。例如：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="79"><code>@variables x y::Int z[1:3]::Int f(..)::Int</code></pre><pre class="output"><samp>4-element Vector{Any}:
+ x
+ y
+  z[1:3]
+  f⋆</samp></pre></div>
+<p>这样就创建了</p>
+<ul>
+<li>符号值 <code>x</code>，其 <code>symtype</code> 为 <code>Real</code>；</li>
+<li>符号值 <code>y</code>，其 <code>symtype</code> 为 <code>Int</code>；</li>
+<li>一个符号值向量，其中每个元素的 <code>symtype</code> 均为 <code>Int</code>；</li>
+<li>符号函数 <code>f</code>，返回对象的 <code>symtype</code> 为 <code>Int</code>。</li>
+</ul>
+<p>符号类型反映的是 <code>Num</code> 封装下的底层对象的类型：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="95"><code>typeof(x), symtype(x), typeof(Symbolics.value(x))</code></pre><pre class="output"><samp>(Num, Real, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal})</samp></pre></div>
+<p>（<code>value</code> 方法解除 <code>Num</code> 封装。）</p>
+<h2 id="section-5">符号表达式<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>用 <code>Julia</code> 的惯常写法就能从符号变量构造符号表达式。<code>SymbolicUtils</code> 对几种关键运算作专门处理：<code>Add</code>、<code>Mul</code>、<code>Pow</code> 和 <code>Div</code>。例如：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="108"><code>@syms x y
+typeof(x + y) # `Add`</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="113"><code>typeof(x * y) # `Mul`</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<p>而调用函数所得的类型则不同：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="120"><code>typeof(sin(x))</code></pre><pre class="output"><samp>SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}</samp></pre></div>
+<p>封装类型 <code>Term</code> 仅表示对实参调用函数这一操作，这里的函数是 <code>sin</code>，实参是 <code>x</code>。</p>
+<p>使用 <code>Symbolics</code> 的符号变量时，这些操作都在后台完成：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="130"><code>@variables x
+typeof(sin(x)), typeof(Symbolics.value(sin(x)))</code></pre><pre class="output"><samp>(Num, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal})</samp></pre></div>
+<h3 id="section-6">表达式的树形结构<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p><code>TermInterface</code> 包供 <code>SymbolicUtils</code> 用来考察表达式的树形结构。主要方法如下（参见 <a href="https://symbolicutils.juliasymbolics.org/#expression_interface">SymbolicUtils.jl</a>）：</p>
+<ul>
+<li><code>iscall(ex)</code>：返回 <code>true</code> 表示 <code>ex</code> 不是<em>叶节点</em>（如符号或数值字面量）。旧名为 <code>istree</code>。</li>
+<li><code>operation(ex)</code>：被调用的函数（当 <code>iscall</code> 返回 <code>true</code> 时）。</li>
+<li><code>arguments(ex)</code>：传给被调用函数的实参。</li>
+<li><code>symtype(ex)</code>：表达式的推断类型。</li>
+</ul>
+<p>此外，<code>issym</code> 函数判断 <code>x</code> 是否具有 <code>Sym</code> 类型，可用来区分不同的<em>叶节点</em>，下文将举例说明。</p>
+<p>用这些方法可以“遍历”表达式树：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="153"><code>@syms x y
+ex = 1 + x^2 + y
+operation(ex) # the outer function is `+`</code></pre><pre class="output"><samp>+ (generic function with 304 methods)</samp></pre></div>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="159"><code>arguments(ex) # `+` is n-ary, in this case with 3 arguments</code></pre><pre class="output"><samp>3-element ReadOnlyArrays.ReadOnlyVector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.SmallVec{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ 1
+ x^2
+ y</samp></pre></div>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="163"><code>ex1 = arguments(ex)[2] # terms have been reordered
+operation(ex1)  # operation for `x^2` is `^`</code></pre><pre class="output"><samp>^ (generic function with 106 methods)</samp></pre></div>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="168"><code>a, b = arguments(ex1)</code></pre><pre class="output"><samp>2-element ReadOnlyArrays.ReadOnlyVector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.SmallVec{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ x
+ 2</samp></pre></div>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="172"><code>iscall(ex1), iscall(a)</code></pre><pre class="output"><samp>(true, false)</samp></pre></div>
+<p>这里 <code>a</code> 不是函数调用，因为它既无运算也无实参，只是一个变量（即变量 <code>x</code>）。</p>
+<p><code>symtype</code> 的值是表达式的<em>推断</em>类型，未必与实际类型一致。例如：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="182"><code>@variables x::Int
+symtype(x), symtype(sin(x)), symtype(x/x), symtype(x / x^2)</code></pre><pre class="output"><samp>(Int64, Real, Int64, Real)</samp></pre></div>
+<p>最后一个结果不大可能是整数，但此处推断出的类型却是整数类型。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>例如，我们编写一个函数，找出由 <code>SymbolicUtils</code> 变量组成的符号表达式中的自由符号（free symbol）。（<code>Symbolics.get_variables</code> 也能完成此任务。）为此要遍历表达式树，每遇到一个叶节点，若满足 <code>issym</code>，就把它加入集合。</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="196"><code>import Symbolics.SymbolicUtils: issym
+free_symbols(ex) = (s=Set(); free_symbols!(s, ex); s)
+function free_symbols!(s, ex)
+    if iscall(ex)
+        for a ∈ arguments(ex)
+            free_symbols!(s, a)
+        end
+    else
+        issym(ex) &amp;&amp; push!(s, ex) # push new symbol onto set
+    end
+end</code></pre><pre class="output"><samp>free_symbols! (generic function with 1 method)</samp></pre></div>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="210"><code>@syms x y z
+ex = sin(x + 1)*cos(z)
+free_symbols(ex)</code></pre><pre class="output"><samp>Set{Any} with 2 elements:
+  x
+  z</samp></pre></div>
+<h2 id="section-7">表达式的操作<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<h3 id="section-8">代入<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p><code>substitute</code> 命令用于把一些值替换为另一些值。例如：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="225"><code>@variables x y z
+ex = 1 + x + x^2/2 + x^3/6
+substitute(ex, x=&gt;1)</code></pre><pre class="output"><samp>8//3</samp></pre></div>
+<p>这里先定义一个符号表达式，再将值 <code>1</code> 代入 <code>x</code>。作<em>一次</em>替换时，用 <code>Pair</code> 记法很方便。若要作多处替换，则使用字典：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="234"><code>w = x^3 + y^3 - 2z^3
+substitute(w, Dict(x=&gt;2, y=&gt;3))</code></pre><pre class="output"><samp>35 - 2(z^3)</samp></pre></div>
+<h3 id="section-9">化简<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h3>
+<p>对符号值进行代数运算时，项数可能按指数增长。因此，运算后会应用一些化简规则，以降低结果的复杂程度。</p>
+<p>例如，<code>0+x</code> 应化为 <code>x</code>，类似地，<code>1*x</code>、<code>x^0</code> 或 <code>x^1</code> 也应分别化为自然的结果。</p>
+<p><code>SymbolicUtils</code> 还会<a href="https://symbolicutils.juliasymbolics.org/#simplification">化简</a>其他一些表达式，包括：</p>
+<ul>
+<li><code>-x</code> 化为 <code>(-1)*x</code>。</li>
+<li><code>x * x</code> 化为 <code>x^2</code>（因子更多时化为 <code>x^n</code>）。这意味着表达式用幂而非乘积表示。</li>
+<li><code>x + x</code> 化为 <code>2*x</code>（项数更多时化为 <code>n*x</code>）。同样，这里用乘积而非和表示。</li>
+<li><code>p/q * x</code> 化为 <code>(p*x)/q)</code>，类似地，<code>p/q * x/y</code> 化为 <code>(p*x)/(q*y)</code>。（除法在乘法的外层。）</li>
+</ul>
+<p>在 <code>SymbolicUtils</code> 中，这样的<em>重写</em>通过<em>重写规则</em>（rewrite rule）完成。该包还便于应用用户自定义的重写规则。</p>
+<h3 id="section-10">重写<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p><code>simplify</code> 命令可完成许多代数化简。例如，应用基本三角恒等式：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="268"><code>@variables x
+ex = sin(x)^2 + cos(x)^2
+ex, simplify(ex)</code></pre><pre class="output"><samp>(cos(x)^2 + sin(x)^2, 1)</samp></pre></div>
+<p><code>simplify</code> 函数反复应用一系列重写规则，直到表达式不再变化。需要时，用户可自行编写规则。例如，刚用过的三角函数平方和恒等式可用以下规则实现：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="277"><code>r = @acrule(sin(~x)^2 + cos(~x)^2 =&gt; one(~x))
+ex |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>重写规则 <code>r</code> 由 <code>@acrule</code> 宏定义。<code>a</code> 代表结合律，<code>c</code> 代表交换律，宏假定这两条运算律成立。（<code>c</code> 意味着 <code>cos(x)^2 + sin(x)^2</code> 也会化简。）重写规则作用于底层 <code>SymbolicUtils</code> 表达式，故须先解除封装，处理后再封装。</p>
+<p>上面对 <code>r</code> 的定义很容易理解。各处的 <code>~x</code> 匹配同一个变量或表达式。因此，上述规则也能化简较复杂的表达式：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="288"><code>@variables y z
+ex1 = substitute(ex, x =&gt; sin(x + y + z))
+ex1 |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>应用重写规则时，若匹配成功，就返回重写后的表达式，否则返回 <code>nothing</code>。</p>
+<p>涉及两个值的规则也很容易创建。下面这条同样取自为化简三角函数和指数函数而定义的一组规则：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="300"><code>r = @rule(exp(~x)^(~y) =&gt; exp(~x * ~y))  # (e^x)^y -&gt; e^(x*y)
+ex = exp(-x+z)^y
+ex, ex |&gt; Symbolics.value |&gt; r |&gt; Num</code></pre><pre class="output"><samp>(exp(-x + z)^y, exp((-x + z)*y))</samp></pre></div>
+<p>这条规则不满足交换律或结合律，因为一般来说 <code>x^y</code> 不等于 <code>y^x</code>，而 <code>(x^y)^z</code> 也不等于 <code>x^(y^z)</code>。</p>
+<p>可以用限定条件的谓词（predicate）筛选规则的适用情形。下面这个特设的例子用到 <code>iseven</code>，它对偶数返回 <code>true</code>。若一个数不是偶数，就减去 <code>1</code>，否则保持不变。用两条规则即可实现：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="312"><code>reven = @rule ~x::iseven =&gt; ~x
+rodd = @rule ~x::(!iseven) =&gt; ~x - 1
+r = SymbolicUtils.Chain([rodd, reven])
+r(2), r(3)</code></pre><pre class="output"><samp>(2, 2)</samp></pre></div>
+<p>利用 <code>Chain</code> 函数可以方便地依次应用重写规则。</p>
+<p>记号 <code>~x</code> 在<a href="https://symbolicutils.juliasymbolics.org/rewrite/">文档</a>中称为“槽变量”（slot variable），这是 <code>SymbolicUtils</code> 的术语。它匹配单个表达式。若要匹配多个表达式，则用“段变量”（segment variable），以两个 <code>~</code> 表示。</p>
+<h3 id="section-11">创建函数<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h3>
+<p>利用符号表达式的树形结构，很容易由它构造 <code>Julia</code> 表达式。<code>Symbolics.toexpr</code> 函数正是为此而设：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="331"><code>ex = exp(-x + z)^y
+Symbolics.toexpr(ex)</code></pre><pre class="output"><samp>:((^)((exp)((+)((*)(-1, x), z)), y))</samp></pre></div>
+<p>输出给出了在不同输入下计算 <code>ex</code> 的各步骤的内部表示。（先将 <code>(-1)</code> 乘以 <code>x</code>，再加上 <code>z</code>，把结果传给 <code>exp</code>。然后将所得的值作为 <code>^</code> 的底数，指数为 <code>y</code>。）</p>
+<p>从这样的 <code>Julia</code> 表达式出发，只差一步就能构造出快速计算符号表达式值的 <code>Julia</code> 函数（不过还要处理“世界年龄”（world age）的一些技术细节）。调用 <code>build_function</code> 函数并传入参数 <code>expression=Val(false)</code>，就会编译出一个 <code>Julia</code> 函数：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="342"><code>h = build_function(ex, x, y, z; expression=Val(false))
+h(1, 2, 3)</code></pre><pre class="output"><samp>54.59815003314424</samp></pre></div>
+<p>上述操作与代入<em>类似</em>：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="350"><code>substitute(ex, Dict(x=&gt;1, y=&gt;2, z=&gt;3))</code></pre><pre class="output"><samp>exp(2)^2</samp></pre></div>
+<p>不过，<code>build_function</code> 的效率要高得<strong>多</strong>。需要反复调用函数时（如绘图），这一优势尤其明显。</p>
+<section id="注意-1" class="callout-note">
+<h2 id="section-12">注意<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>文档中有个生动的比喻：“<code>build_function</code> 就像吃了菠菜、力气大增的 <code>lambdify</code>（来自 <code>SymPy</code>）。”</p>
+</section>
+<p>上例在表达式后传入 <span id="math-1" class="math inline">3</span> 个变量，创建了一个 <span id="math-2" class="math inline">3</span> 元函数。若要创建以向量为输入的函数，只要把变量写成向量即可：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="366"><code>h1 = build_function(ex, [x, y, z]; expression=Val(false))
+h1([1, 2, 3])  # not h1(1,2,3)</code></pre><pre class="output"><samp>54.59815003314424</samp></pre></div>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>例如，下面用 <code>Roots</code> 包求一个以符号形式定义的函数的零点：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="377"><code>import Roots
+@variables x
+ex = x^5 - x - 1
+λ = build_function(ex, x; expression=Val(false))
+Roots.find_zero(λ, (1, 2))</code></pre><pre class="output"><samp>1.1673039782614187</samp></pre></div>
+<h2 id="section-13">绘图<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<p>使用 <code>Plots</code> 时，绘制符号表达式的图像与绘制函数图像类似，因为有一套绘图配方（plot recipe）会通过 <code>build_function</code> 将表达式转换成函数。</p>
+<p>例如：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="394"><code>using Plots
+@variables x
+plot(x^x^x, 0, 2)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia 绘图" src="/matsh/cwj/a7c4b237d548a5a3e0908b750e85fbe32719ef0f522aea70f9697106e7fc3fc3.png"></div>
+<p>参数曲线也很容易绘制：</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="403"><code>plot(sin(x), cos(x), 0, pi/4)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia 绘图" src="/matsh/cwj/2911e996f5378903cd689df6736ac97f534e5b21c4894f4dac60387a4f115a0b.png"></div>
+<p>待绘图的表达式也可以表示多元函数。</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="410"><code>@variables x y
+ex = 3*(1-x)^2*exp(-x^2 - (y+1)^2) - 10(x/5-x^3-y^5)*exp(-x^2-y^2) - 1/3*exp(-(x+1)^2-y^2)
+xs = ys = range(-5, 5, length=100)
+surface(xs, ys, ex)</code></pre><img loading="lazy" width="1290" height="920" alt="Julia 绘图" src="/matsh/cwj/8564881980a7ccdca153a6ca0c2f291b7675f2986aedbcf5792950ed0f68d4f4.png"></div>
+<p>变量的顺序由 <code>Symbolics.get_variables</code> 决定：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="420"><code>Symbolics.get_variables(ex)</code></pre><pre class="output"><samp>OrderedCollections.OrderedSet{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}} with 2 elements:
+  x
+  y</samp></pre></div>
+<h2 id="section-14">多项式运算<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p><code>Symbolics</code> 提供了一些处理多项式表达式的工具。数学上，多项式是含一个或多个符号的表达式，其系数取自至少定义了加法和乘法的集合。多项式的基本构件是<em>单项式</em>，即各符号的幂的乘积。数学上，单项式通常允许带系数，甚至可以只有系数（当各符号的指数均为 <span id="math-3" class="math inline">0</span> 时）。不过，这里只把形如 <span id="math-4" class="math inline">x_1^{a_1} \cdot x_2^{a_2} \cdots \cdot x_k^{a_k}</span> 且 <span id="math-5" class="math inline">a_i &gt; 0</span> 的表达式称为单项式。</p>
+<p>按此约定，表达式可分解为带系数（也可能就是 <span id="math-6" class="math inline">1</span>）的单项式<em>以及</em>不属于单项式的项（如常数或符号的较复杂函数）。这正是 <code>polynomial_coeffs</code> 函数返回的内容。</p>
+<p>例如：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="436"><code>@variables a b c x
+d, r = polynomial_coeffs(a*x^2 + b*x + c, (x,))</code></pre><pre class="output"><samp>(Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}(x^2 =&gt; a, 1 =&gt; c, x =&gt; b), 0)</samp></pre></div>
+<p>输出的第一项是字典，键为单项式，值为系数。第二项是余项，即表达式中其余的部分，本例中就是 <span id="math-7" class="math inline">0</span>。</p>
+<p>于是可如下重构表达式：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="447"><code>r + sum(v*k for (k,v) ∈ d)</code></pre><pre class="output"><samp>c + b*x + a*(x^2)</samp></pre></div>
+<p>上例把 <code>a,b,c</code> 视为参数，把 <code>x</code> 视为多项式的变元。要作此区分，须将所选变元组成一个可迭代对象，传给 <code>polynomial_coeff</code>。（上例用的是含 <span id="math-8" class="math inline">1</span> 个元素的元组。）</p>
+<p>较复杂的多项式也可以类似地分解：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="459"><code>@variables a b c x y z
+ex = a*x^2*y*z + b*x*y^2*z + c*x*y*z^2
+d, r = polynomial_coeffs(ex, (x, y, z))</code></pre><pre class="output"><samp>(Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}(x*y*(z^2) =&gt; c, (x^2)*y*z =&gt; a, x*(y^2)*z =&gt; b), 0)</samp></pre></div>
+<p>多项式的（稀疏）分解结果由 <code>d</code> 返回。用上述方法即可重构表达式。要提取某个单项式的系数，可以用下标。注意，像 <code>x^2*y*z</code> 这样的表达式与代数上相等的 <code>x*y*z*x</code> <em>可能</em>不会被判为相等，因为二者只有化简后才一致。不过，字典的键已采用规范形式，故不必担心：</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="468"><code>d[x*y*z*x], d[z*y*x^2]</code></pre><pre class="output"><samp>(a, a)</samp></pre></div>
+<p>余项会收纳所有非多项式项：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="475"><code>ex = sin(x) - x + x^3/6
+d, r = polynomial_coeffs(ex, (x,))
+r</code></pre><pre class="output"><samp>sin(x)</samp></pre></div>
+<p>可用 <code>degree</code> 函数求单项式的次数，不过该函数未导出。这里将它作用于 <code>d</code> 中的每个单项式：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="484"><code>import Symbolics: degree
+[degree(k) for (k,v) ∈ d]</code></pre><pre class="output"><samp>2-element Vector{Int64}:
+ 3
+ 1</samp></pre></div>
+<p><code>degree</code> 函数也能确定较复杂的项的次数：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="492"><code>degree(1 + x + x^2)</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>数学上，<span id="math-9" class="math inline">0</span> 多项式的次数有时约定为 <span id="math-10" class="math inline">-1</span>，有时不定义，但这里取 <span id="math-11" class="math inline">0</span>：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="499"><code>degree(0), degree(1), degree(x), degree(x^a)</code></pre><pre class="output"><samp>(0, 0, 1, a)</samp></pre></div>
+<p>系数作为字典的<em>值</em>返回，而字典是无序的。</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="506"><code>@variables x a0 as[1:10]
+p = a0 + sum(as[i]*x^i for i ∈ eachindex(collect(as)))
+d, r = polynomial_coeffs(p, (x,))
+d</code></pre><pre class="output"><samp>Dict{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}, SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}} with 11 entries:
+  x^9  =&gt; as[9]
+  x^4  =&gt; as[4]
+  x^8  =&gt; as[8]
+  x^7  =&gt; as[7]
+  x^10 =&gt; as[10]
+  x^2  =&gt; as[2]
+  x^3  =&gt; as[3]
+  1    =&gt; a0
+  x    =&gt; as[1]
+  x^5  =&gt; as[5]
+  x^6  =&gt; as[6]</samp></pre></div>
+<p>要在标准基下的一元多项式与向量之间建立自然对应，可按如下方式将这些值排序：</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="516"><code>vcat(r, [d[k] for k ∈ sort(collect(keys(d)), by=degree)])</code></pre><pre class="output"><samp>12-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ 0
+ a0
+ as[1]
+ as[2]
+ as[3]
+ as[4]
+ as[5]
+ as[6]
+ as[7]
+ as[8]
+ as[9]
+ as[10]</samp></pre></div>
+<p>作为应用，下面编写一个函数，判断表达式是否为关于给定变量的多项式。</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="523"><code>function is_poly(expr, vars)
+    all(Symbolics.SymbolicUtils.issym ∘ Symbolics.value, vars) || error("变量必须是由符号组成的可迭代对象")
+    p,r = polynomial_coeffs(expr, vars)
+    length(intersect(Symbolics.get_variables(r), vars)) == 0
+end
+
+is_poly(p, (x,))</code></pre><pre class="output"><samp>true</samp></pre></div>
+<hr>
+<p>可按下述惯用写法将有理式分解为分子和分母，这里假设最外层运算是除法（一种二元运算）：</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="540"><code>@variables x
+ex = (1 + x + x^2) / (1 + x + x^2 + x^3)
+function nd(ex)
+    ex1 = Symbolics.value(ex)
+    (operation(ex1) == /) || return (ex, one(ex))
+    Num.(arguments(ex1))
+end
+nd(ex)</code></pre><pre class="output"><samp>2-element Vector{Num}:
+       1 + x + x^2
+ 1 + x + x^2 + x^3</samp></pre></div>
+<p>据此，研究一元有理式的渐近性态时，可作如下考察：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="554"><code>m,n = degree.(nd(ex))
+m &gt; n ? "极限为无穷大" : m &lt; n ? "极限为 0" : "极限为常数"</code></pre><pre class="output"><samp>"极限为 0"</samp></pre></div>
+<h2 id="section-15">向量与矩阵<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<p>创建符号向量和矩阵时可指定大小：</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="565"><code>@variables v[1:3] M[1:2, 1:3] N[1:3, 1:3]</code></pre><pre class="output"><samp>3-element Vector{Symbolics.Arr{Num}}:
+ v[1:3]
+ M[1:2,1:3]
+ N[1:3,1:3]</samp></pre></div>
+<p>除非用 <code>collect</code> 收集各值，否则下面求行列式等计算采用惰性求值（lazy evaluation）：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="572"><code>using LinearAlgebra
+det(N)</code></pre><pre class="output"><samp>det(N)</samp></pre></div>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="577"><code>det(collect(N))</code></pre><pre class="output"><samp>N[1, 1]*(N[2, 2]*N[3, 3] - N[2, 3]*N[3, 2]) - N[1, 2]*(N[2, 1]*N[3, 3] - N[2, 3]*N[3, 1]) + N[1, 3]*(N[2, 1]*N[3, 2] - N[2, 2]*N[3, 1])</samp></pre></div>
+<p><code>norm</code> 也类似，若不收集各值，就会返回一个生成器：</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="584"><code>norm(collect(v))</code></pre><pre class="output"><samp>sqrt(abs2(v[1]) + abs2(v[2]) + abs2(v[3]))</samp></pre></div>
+<p>矩阵乘法同样推迟计算，但会立即检查矩阵与向量的维数是否相容：</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="591"><code>M*N, N*N, M*v</code></pre><pre class="output"><samp>(M*N, N^2, M*v)</samp></pre></div>
+<p>下面的运算会报错，因为矩阵的维数不满足乘法要求：</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="598"><code>#| error: true
+N*M</code></pre></div>
+<p>同样，线性方程组的解也可以用符号表示：</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="606"><code>@variables R[1:2, 1:2] b[1:2]
+R \ b</code></pre><pre class="output"><samp>(R \ b)[1:2]</samp></pre></div>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="611"><code>collect(R \ b)</code></pre><pre class="output"><samp>2-element Vector{Num}:
+ (R \ b)[1]
+ (R \ b)[2]</samp></pre></div>
+<h2 id="section-16">用代数方法解方程<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h2>
+<p>运算符 <code>~</code> 创建符号方程。例如：</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="621"><code>@variables x y
+x^5 - x ~ 1</code></pre><pre class="output"><samp>-x + x^5 ~ 1</samp></pre></div>
+<p>或者</p>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="629"><code>eqs = [5x + 2y, 6x + 3y] .~ [1, 2]</code></pre><pre class="output"><samp>2-element Vector{Equation}:
+ 5x + 2y ~ 1
+ 6x + 3y ~ 2</samp></pre></div>
+<p><code>Symbolics.symbolic_linear_solve</code> 函数能解<em>线性</em>方程。例如：</p>
+<div class="code-cell" id="cell-60"><pre class="julia" data-line="636"><code>Symbolics.symbolic_linear_solve(eqs, [x, y])</code></pre><pre class="output"><samp>2-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ (-1//3)
+ (4//3)</samp></pre></div>
+<p>系数也可以用符号表示。下面给出两个例子：</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="643"><code>@variables m b x y
+eq = y ~ m*x + b
+Symbolics.symbolic_linear_solve(eq, x)</code></pre><pre class="output"><samp>(-b + y) / m</samp></pre></div>
+<div class="code-cell" id="cell-62"><pre class="julia" data-line="649"><code>@variables a11 a12 a22 x y b1 b2
+R,X,b = [a11 a12; 0 a22], [x; y], [b1, b2]
+eqs = R*X .~ b</code></pre><pre class="output"><samp>2-element Vector{Equation}:
+ a11*x + a12*y ~ b1
+ a22*y ~ b2</samp></pre></div>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="655"><code>Symbolics.symbolic_linear_solve(eqs, [x,y])</code></pre><pre class="output"><samp>2-element Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}:
+ (-b1 + (a12*b2) / a22) / (-a11)
+ b2 / a22</samp></pre></div>
+<h2 id="section-17">极限<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h2>
+<p>对于许多含指数函数和对数函数的极限， 较新版本的 Symbolics 已能进行符号计算。它所依赖的底层包 是 <code>SymbolicLimits</code>。这个包仍在开发中。下例使用 未经封装的变量。我们把极限写成 <span id="math-12" class="math inline">x</span> 趋于 无穷大时的形式，这可以通过改写表达式来实现：</p>
+<div class="code-cell" id="cell-64"><pre class="julia" data-line="663"><code>@variables x
+𝑥 = x.val  # unwrapped
+F(x) = exp(x+exp(-x))-exp(x)
+limit(F(𝑥), 𝑥, Inf)</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<p>或者</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="672"><code>F(x) = log(log(x*exp(x*exp(x))+1))-exp(exp(log(log(x))+1/x))
+limit(F(𝑥), 𝑥, Inf)</code></pre><pre class="output"><samp>0</samp></pre></div>
+<h2 id="section-18">导数<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h2>
+<p><code>Symbolics</code> 提供 <code>derivative</code> 函数，用于计算函数对某个变量的导数：</p>
+<div class="code-cell" id="cell-66"><pre class="julia" data-line="684"><code>@variables a b c x
+y = a*x^2 + b*x + c
+yp = Symbolics.derivative(y, x)</code></pre><pre class="output"><samp>b + 2a*x</samp></pre></div>
+<p>也可用来求临界点：</p>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="693"><code>Symbolics.symbolic_linear_solve(yp ~ 0, x) # linear equation to solve</code></pre><pre class="output"><samp>b / (-2a)</samp></pre></div>
+<p>还可以把求导分成两步：先用表达式表示求导操作，再用函数应用求导法则：</p>
+<div class="code-cell" id="cell-68"><pre class="julia" data-line="700"><code>D = Differential(x)
+D(y)</code></pre><pre class="output"><samp>Differential(x, 1)(c + b*x + a*(x^2))</samp></pre></div>
+<p>然后</p>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="708"><code>expand_derivatives(D(y))</code></pre><pre class="output"><samp>b + 2a*x</samp></pre></div>
+<p>利用 <code>Differential</code> 可以表示微分方程。<a href="../odes-differential-equations/">常微分方程</a>一节给出了一个例子， 其中用到了 <code>ModelingToolkit</code>。</p>
+<p>通过复合可以求高阶导数：</p>
+<div class="code-cell" id="cell-70"><pre class="julia" data-line="719"><code>D(D(y)) |&gt; expand_derivatives</code></pre><pre class="output"><samp>2a</samp></pre></div>
+<p>也可以将微分算子相乘，构造求高阶导数的算子：</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="726"><code>@variables x y
+ex = (x - y^2)/(x^2 + y^2)
+Dx, Dy = Differential(x), Differential(y)
+Dxx, Dxy, Dyy = Dx*Dx, Dx*Dy, Dy*Dy
+[Dxx(ex) Dxy(ex); Dxy(ex) Dyy(ex)] .|&gt; expand_derivatives</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ (-2x) / ((x^2 + y^2)^2) + (-2x - 2(x - (y^2))) / ((x^2 + y^2)^2) + (8(x^2)*(x - (y^2))) / ((x^2 + y^2)^3)  …                                            (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)
+                 (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)     (4(y^2)) / ((x^2 + y^2)^2) + (-2(x - (y^2)) + 4(y^2)) / ((x^2 + y^2)^2) + (8(y^2)*(x - (y^2))) / ((x^2 + y^2)^3) + -2 / (x^2 + y^2)</samp></pre></div>
+<p>除 <code>Symbolics.derivative</code> 外，还有一些辅助函数。例如，<code>hessian</code> 就可完成上述运算：</p>
+<div class="code-cell" id="cell-72"><pre class="julia" data-line="737"><code>Symbolics.hessian(ex, [x,y])</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ (-2x) / ((x^2 + y^2)^2) + (-2x - 2(x - (y^2))) / ((x^2 + y^2)^2) + (8(x^2)*(x - (y^2))) / ((x^2 + y^2)^3)  …                                            (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)
+                 (-2y) / ((x^2 + y^2)^2) + (4x*y) / ((x^2 + y^2)^2) + (8x*y*(x - (y^2))) / ((x^2 + y^2)^3)     (4(y^2)) / ((x^2 + y^2)^2) + (-2(x - (y^2)) + 4(y^2)) / ((x^2 + y^2)^2) + (8(y^2)*(x - (y^2))) / ((x^2 + y^2)^3) + -2 / (x^2 + y^2)</samp></pre></div>
+<p>此外还定义了 <code>gradient</code> 函数：</p>
+<div class="code-cell" id="cell-73"><pre class="julia" data-line="744"><code>@variables x y z
+ex = x^2 - 2x*y + z*y
+Symbolics.gradient(ex, [x, y, z])</code></pre><pre class="output"><samp>3-element Vector{Num}:
+ 2x - 2y
+ -2x + z
+       y</samp></pre></div>
+<p><code>jacobian</code> 函数接受由表达式组成的数组：</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="753"><code>@variables x y
+eqs = [ x^2 - y^2, 2x*y]
+Symbolics.jacobian(eqs, [x,y])</code></pre><pre class="output"><samp>2×2 Matrix{Num}:
+ 2x  -2y
+ 2y   2x</samp></pre></div>
+<h2 id="section-19">积分<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h2>
+<p><code>SymbolicIntegration</code> 包提供两种求<em>一元</em>函数积分的方法：里施算法（Risch algorithm）和基于规则的方法。</p>
+<div class="code-cell" id="cell-75"><pre class="julia" data-line="763"><code>using SymbolicIntegration, Symbolics</code></pre></div>
+<p>主要入口是函数 <code>integrate</code>。</p>
+<p>下面测试换元积分法：</p>
+<div class="code-cell" id="cell-76"><pre class="julia" data-line="771"><code>@variables x a b
+integrate(x*exp(-x^2), x)</code></pre><pre class="output"><samp>(ℯ^(-(x^2))) / -2</samp></pre></div>
+<p>下面是分部积分法的例子：</p>
+<div class="code-cell" id="cell-77"><pre class="julia" data-line="778"><code>integrate(x * sin(x), x)</code></pre><pre class="output"><samp>sin(x) - cos(x)*x</samp></pre></div>
+<p>下面这个例子也是如此。</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="784"><code>integrate(a * log(b*x), x)</code></pre><pre class="output"><samp>a*(-x + log(b*x)*x)</samp></pre></div>
+<p>只要能完成所需的因式分解，就可以按算法求出有理函数（两个多项式之商）的积分。</p>
+<div class="code-cell" id="cell-79"><pre class="julia" data-line="792"><code>integrate((x-1)/((x-2)^3*(x-4)), x)</code></pre><pre class="output"><samp>-(3//8)*log(2 - x) + (3//8)*log(4 - x) + (-(5//4) + (3//4)*x) / (4 - 4x + x^2)</samp></pre></div>
+<h4 id="section-20">选择方法<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h4>
+<p>可用 <code>integrate</code> 的第三个参数指定方法，调用形式为 <code>integrate(expr, var, method)</code>。</p>
+<p>用里施算法求不出这个函数的积分：</p>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="802"><code>ex = cos(5x)*sin(x)
+integrate(ex, x, RischMethod())</code></pre><pre class="output"><samp>(1//6)*(sin((3//1)*x)^2) - (1//4)*(sin((2//1)*x)^2)</samp></pre></div>
+<p>但用基于规则的方法可以求出：</p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="809"><code>integrate(ex, x, RuleBasedMethod())</code></pre><pre class="output"><samp>-(1//12)*cos(6x) + (1//8)*cos(-4x)</samp></pre></div>
+<p>上面计算 <code>(x-1)/((x-2)^3*(x-4))</code> 的积分时，<code>RischMethod</code> 有效，而 <code>RuleBasedMethod</code> 无效。</p>
+<p>两种方法各有不同的关键字参数。对 <code>RuleBasedMethod</code> 而言，参数 <code>verbose=true</code> 会显示所用的规则。本例只用了一条：</p>
+<div class="code-cell" id="cell-82"><pre class="julia" data-line="819"><code>integrate(ex, x, RuleBasedMethod(verbose=true))</code></pre><pre class="output"><samp>┌-------Applied rule 4_7_4_3 on ∫(cos(5x)*sin(x), x)
+| ∫ sin(a + b * x) * cos(c + d * x) dx =&gt; if 
+|       !(contains_var(a, b, c, d, x)) &amp;&amp;
+|       b ^ 2 - d ^ 2 !== 0
+| -(cos((a - c) + (b - d) * x)) / (2 * (b - d)) - cos(a + c + (b + d) * x) / (2 * (b + d))
+└-------with result: -(1//12)*cos(6x) + (1//8)*cos(-4x)
+</samp></pre><pre class="output"><samp>-(1//12)*cos(6x) + (1//8)*cos(-4x)</samp></pre></div>
+<p>下例显示应用了两条规则：</p>
+<div class="code-cell" id="cell-83"><pre class="julia" data-line="825"><code>integrate(a * log(b*x), x, RuleBasedMethod(verbose=true))</code></pre><pre class="output"><samp>┌-------Applied rule 0_1_12 on ∫(a*log(b*x), x)
+| ∫ a*f(x) dx =&gt; a*∫ f(x) dx
+└-------with result: a*∫(log(b*x), x)
+┌-------Applied rule 3_1_1_1 on ∫(log(b*x), x)
+| ∫ log(c * x ^ n) dx =&gt; if 
+|       !(contains_var(c, n, x))
+| x * log(c * x ^ n) - n * x
+└-------with result: -x + log(b*x)*x
+</samp></pre><pre class="output"><samp>a*(-x + log(b*x)*x)</samp></pre></div>
+<p>读懂这些规则需要了解其中的各种谓词函数。常用的谓词 <code>contains_var</code> 通过模式匹配检查其余指定变量中是否有任何一个含有最后一个变量。对于模式 <code>c * x ^ n</code>，匹配结果为 <code>c</code> 对应 <code>b</code>，<code>n</code> 对应 <code>1</code>。二者都不依赖于 <code>x</code>，所以可用这条规则求 <code>log(b*x)</code> 的积分。</p>
+<p>上面的调用 <code>contains_var(c, n, x)</code> 检查常数 <code>b</code>（匹配模式中的 <code>c</code>）是否依赖于 <code>x</code>，以及 <code>1</code> 是否依赖于 <code>x</code>（该数匹配模式中的指数 <code>n</code>，取变量的默认值）。这些规则来自 <a href="https://rulebasedintegration.org/"><code>Rubi</code></a>，其中约有 7000 条规则，许多已在 <code>SymbolicIntegration</code> 中实现。</p>

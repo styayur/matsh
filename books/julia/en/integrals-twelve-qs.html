@@ -1,0 +1,361 @@
+<h2 id="section-1">A dozen minima for a parabola<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p>This section uses these packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="5"><code>using SymPy
+using Plots
+using Roots</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="11"><code>#| echo: false
+using LaTeXStrings
+gr();</code></pre></details></div>
+<hr>
+<p>In the March 2003 issue of the College Mathematics Journal, Leon M Hall posed 12 questions related to <a href="#fig-parabola-tangent-normal-CMJ">Figure 1</a>. The figure shows <span id="math-1" class="math inline">f(x) = x^2</span>, the tangent line at <span id="math-2" class="math inline">P = (a, f(a))</span> (for <span id="math-3" class="math inline">a &gt; 0</span>), and the <em>normal</em> line at <span id="math-4" class="math inline">(a, f(a))</span>. The questions all involve finding the value <span id="math-5" class="math inline">a</span> which minimizes a related quantity that has been previously discussed.</p>
+<div id="fig-parabola-tangent-normal-CMJ"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="24"><code>#| echo: false
+a₀ = 7/8
+q₀ = -a₀ - 1/(2a₀)
+f(x) = x^2
+fp(x) = 2x
+tangent(x) = f(a₀) + fp(a₀) * (x - a₀)
+normal(x) = f(a₀) - (1 / fp(a₀)) * (x - a₀)
+
+function make_plot()
+    empty_style = (xaxis=([], false),
+                   yaxis=([], false),
+                   framestyle=:origin,
+                   legend=false)
+    axis_style = (arrow=true, side=:head, line=(:gray, 1))
+
+    tangent(x) = f(a₀) + fp(a₀) * (x - a₀)
+    normal(x) = f(a₀) - (1 / fp(a₀)) * (x - a₀)
+
+    plt = plot(; empty_style...,
+               xlims=(-2,2), ylims=(-1, (1.5)^2))
+
+    f(x) = x^2
+    fp(x) = 2x
+
+    plot!(f, -1.5, 1.5, line=(2, :black))
+    plot!([-1.6, 1.6], [0,0]; axis_style...)
+
+    tl = x -&gt; f(a₀) + fp(a₀) * (x-a₀)
+    nl = x -&gt; f(a₀) - 1/(fp(a₀)) * (x-a₀)
+
+    plot!(tl, -0.02, 1.6; line=(1, :forestgreen))
+    plot!(nl, -1.6, 1;    line=(1, :forestgreen))
+
+    # add in right triangle
+    scatter!([a₀, q₀], f.([a₀, q₀]), markersize=5)
+    Δ = 0.01
+    annotate!([(a₀ + Δ, nl(a₀+Δ), text(L"P", :top)),
+               (q₀ - Δ, nl(q₀-Δ), text(L"Q", :bottom, :left))
+			  ])
+    current()
+end
+make_plot()</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 1" src="/matsh/cwj/56d7e622eadcb87b2d8183fc91127c26410732fbaa872e439b102c9dfab211d7.png"></div>
+<p>A parabola with tangent and normal line at point <span id="math-6" class="math inline">P</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ" aria-label="Link to fig-parabola-tangent-normal-CMJ">§</a></div>
+<p>The solutions are a bit of fun. To approach them, we set up some variables to work symbolically:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="75"><code>@syms a::positive x::real
+f(x) = x^2
+fp(x) = 2x
+m = fp(a)
+mᴵ = - 1/m
+tl = f(a) + m * (x - a)
+nl = f(a) + mᴵ * (x - a)
+zs = solve(f(x) ~ nl, x)
+q = only(filter(!=(a), zs))</code></pre></div>
+<hr>
+<p>The first question is simply:</p>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the ordinate of Q.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-y-coordinate"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-5"><details><summary>Julia source</summary><pre class="julia" data-line="94"><code>#| echo: false
+let
+    p = make_plot()
+    plot!(p, [q₀,q₀], [0,normal(q₀)], linewidth=5)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 2" src="/matsh/cwj/c6d52ec80557749f5fb0d9fd72c89c30b47a99ff6d7f65e4e5f7a9a18676887c.png"></div>
+<p>Emphasis of <span id="math-7" class="math inline">y</span> coordinate of <span id="math-8" class="math inline">Q</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-y-coordinate" aria-label="Link to fig-parabola-tangent-normal-CMJ-y-coordinate">§</a></div>
+<p>The value is <span id="math-9" class="math inline">f(q)</span></p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="107"><code>yvalue = f(q)</code></pre></div>
+<p>To minimize we solve for critical points:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="113"><code>cps = solve(diff(yvalue, a), a)</code></pre></div>
+<p>The lone critical point must be at a minimum. (Given the geometry of the problem, as <span id="math-10" class="math inline">a</span> goes to <span id="math-11" class="math inline">\infty</span> the height does too, and as <span id="math-12" class="math inline">a</span> goes to <span id="math-13" class="math inline">0</span> the height will also go to <span id="math-14" class="math inline">\infty</span>. This can also be seen analytically, as <span id="math-15" class="math inline">q = -a - 1/(2a)</span> which goes to <span id="math-16" class="math inline">-\infty</span> when <span id="math-17" class="math inline">a</span> heads to <span id="math-18" class="math inline">0</span> or <span id="math-19" class="math inline">\infty</span>.)</p>
+<section id="we-hide-the-code" class="callout-note">
+<h2 id="section-2">We hide the code<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>In the remaining examples we don't immediately show the code to describe the value to optimize; it is hidden in a collapsed block.</p>
+</section>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the distance PQ.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-PQ-line-segment"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-8"><details><summary>Julia source</summary><pre class="julia" data-line="131"><code>#| echo: false
+p = make_plot()
+plot!([q₀, a₀], [f(q₀), f(a₀)], linewidth=5)</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 3" src="/matsh/cwj/aa7a3c17a57fcbc1c0d16c92472f7444e16b92e0fb11f1e9f50ba6134bd71f0d.png"></div>
+<p>Emphasis of line segment connecting <span id="math-20" class="math inline">P</span> and <span id="math-21" class="math inline">Q</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-PQ-line-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-PQ-line-segment">§</a></div>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="140"><code>#| code-fold: true
+#| code-summary: "Show the code"
+lseg = sqrt((f(a) - f(q))^2 + (a - q)^2);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the horizontal span PQ.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-PQ-horizontal-distance-PQ"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-10"><details><summary>Julia source</summary><pre class="julia" data-line="153"><code>#| echo: false
+p = make_plot()
+plot!([q₀, a₀], [f(a₀), f(a₀)], linewidth=5)</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 4" src="/matsh/cwj/227780f8ad80d47ee4c4ee3f8d7fc3808e29165a6e92c7be7d0a2159fd755ba2.png"></div>
+<p>Emphasis of horizontal distance between <span id="math-22" class="math inline">P</span> and <span id="math-23" class="math inline">Q</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-PQ-horizontal-distance-PQ" aria-label="Link to fig-parabola-tangent-normal-CMJ-PQ-horizontal-distance-PQ">§</a></div>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="162"><code>#| code-fold: true
+#| code-summary: "Show the code"
+
+hd = a - q;</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the segment area.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-area-parabolic-segment"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia source</summary><pre class="julia" data-line="173"><code>#| echo: false
+p = make_plot()
+xs′ = range(q₀, a₀, 50)
+xs = vcat(xs′, reverse(xs′), first(xs′))
+ys = vcat(f.(xs′), normal.(reverse(xs′)), f(first(xs′)))
+plot!(xs, ys, fill=(:green, 0.25, 0))</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 5" src="/matsh/cwj/5b6d5dcfe63dc77b9fb7ec701cfc14589c2336085a2d62e3dda5b68193d73930.png"></div>
+<p>Emphasis of parabolic segment formed by the normal line</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-area-parabolic-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-area-parabolic-segment">§</a></div>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="185"><code>#| code-fold: true
+#| code-summary: "Show the code"
+A = simplify(integrate(nl - f(x), (x, q, a)));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the volume about a vertical line k units outside the segment, on either side, with k positive.</p>
+</div>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="197"><code>#| code-fold: true
+#| code-summary: "Show the code"
+@syms k::nonnegative
+V = simplify(integrate(2PI*(nl-f(x))*(a - x + k),(x, q, a)));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the centroid height.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-centroid-parabolic-segment"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia source</summary><pre class="julia" data-line="209"><code>#| echo: false
+p = make_plot()
+scatter!(p, [-1/(4a₀)], [1], marker=(10, :diamond))
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 6" src="/matsh/cwj/1aade97e3d8b13ba289856be0e5a1185dbba34f1ab1630ef0113f729239d37a9.png"></div>
+<p>Emphasis of centrood of the parabolic segment formed by the normal line</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-centroid-parabolic-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-centroid-parabolic-segment">§</a></div>
+<p>We warm up with the <span id="math-24" class="math inline">x</span> coordinate, given by:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="220"><code>xₘ = integrate(x * (nl - f(x)), (x, q, a)) / A
+simplify(xₘ)</code></pre></div>
+<p>a fact noted by the author.</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="227"><code>#| code-fold: true
+#| code-summary: "Show the code"
+yₘ = integrate( (1//2) * (nl^2 - f(x)^2), (x, q, a)) / A
+yₘ = simplify(yₘ);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the arc length PQ.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-arc-length-parabola"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-18"><details><summary>Julia source</summary><pre class="julia" data-line="239"><code>#| echo: false
+p = make_plot()
+xs = range(q₀, a₀, 100)
+plot!(xs, f.(xs), linewidth=5)
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 7" src="/matsh/cwj/7d15a6b1b50741a935cf34567cdef47c8e698ecc945fd5343c931a19527a025e.png"></div>
+<p>Emphasis of arc-length along parabola</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-arc-length-parabola" aria-label="Link to fig-parabola-tangent-normal-CMJ-arc-length-parabola">§</a></div>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="250"><code>#| code-fold: true
+#| code-summary: "Show the code"
+L = integrate(sqrt(1 + fp(x)^2), (x, q, a));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the mean endpoint height.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-y-coordinate-of-PQ"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-20"><details><summary>Julia source</summary><pre class="julia" data-line="261"><code>#| echo: false
+p = make_plot()
+mid = a₀/2 + q₀/2
+vline!([mid])
+scatter!([mid], [normal(mid)], markersize=5)
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 8" src="/matsh/cwj/7cd0249fe98d8feee24d768c50b57ecf0564547d98eebfe68f0d1e3b3af81af6.png"></div>
+<p>Emphasis of <span id="math-25" class="math inline">y</span> intercept for line <span id="math-26" class="math inline">PQ</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-y-coordinate-of-PQ" aria-label="Link to fig-parabola-tangent-normal-CMJ-y-coordinate-of-PQ">§</a></div>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="273"><code>#| code-fold: true
+#| code-summary: "Show the code"
+mp = nl(x =&gt; (a + q)/2);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the trapezoid area below the normal and above the axis between P and Q in x.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-trapezoid-normal-segment"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-22"><details><summary>Julia source</summary><pre class="julia" data-line="284"><code>#| echo: false
+p = make_plot()
+plot!([q₀, a₀, a₀, q₀, q₀],
+      [0,  0, f(a₀), f(q₀), 0]; fill=(:green, 0.25, 0))
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 9" src="/matsh/cwj/13eee28cee9d66cc5813b7b8900e5f9ae13c9ee46c59efd1eeb769252108d718.png"></div>
+<p>Emphasis of traapezoid bounded by the normal line</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-trapezoid-normal-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-trapezoid-normal-segment">§</a></div>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="296"><code>#| code-fold: true
+#| code-summary: "Show the code"
+trap = 1//2 * (f(q) + f(a)) * (a - q);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the integral of the parabola between the endpoint abscissas.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-area-under-parabola"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-24"><details><summary>Julia source</summary><pre class="julia" data-line="307"><code>#| echo: false
+p = make_plot()
+ts = range(q₀, a₀, 100)
+xs = vcat(ts, a₀, q₀, q₀)
+ys = vcat(f.(ts), 0, 0, f(q₀))
+plot!(xs, ys, fill=(:green, 0.25, 0))
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 10" src="/matsh/cwj/cb74ae332015b17327e7a94f6012b09de875a0329e59001957e15d8c7d5ec44b.png"></div>
+<p>Area under the parabola between <span id="math-27" class="math inline">P</span> and <span id="math-28" class="math inline">Q</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-area-under-parabola" aria-label="Link to fig-parabola-tangent-normal-CMJ-area-under-parabola">§</a></div>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="321"><code>#| code-fold: true
+#| code-summary: "Show the code"
+pa = integrate(x^2, (x, q, a));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the surface area swept around the vertical through P.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-surface-area-rotation"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-26"><details><summary>Julia source</summary><pre class="julia" data-line="332"><code>#| echo: false
+let
+    using SplitApplyCombine
+    S(x, θ) = (a₀ - (a₀-x)*cos(θ), (a₀-x)*sin(θ), f(x))
+    xs = range(q₀, a₀, 50)
+    θs = range(0, 2pi, 50)
+    surface(SplitApplyCombine.invert(S.(xs,θs'))...)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 11" src="/matsh/cwj/6eca68283ce4d95debd65b055a751e7e69dc5a6c222f645454734bafc66d692e.png"></div>
+<p>Surface area formed by revolving arc through <span id="math-29" class="math inline">P</span></p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-surface-area-rotation" aria-label="Link to fig-parabola-tangent-normal-CMJ-surface-area-rotation">§</a></div>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="347"><code>#| code-fold: true
+#| code-summary: "Show the code"
+# use parametric and  2π ∫ u(t) √(u'(t)^2 + v'(t)^2) dt
+uu(x) = a - x
+vv(x) = f(a - uu(x))
+SA = 2PI * integrate(uu(x) * sqrt(diff(uu(x),x)^2 + diff(vv(x),x)^2), (x, q, a));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the maximum perpendicular separation of the chord from the arc.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-height-parabolic-segment"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-28"><details><summary>Julia source</summary><pre class="julia" data-line="361"><code>#| echo: false
+# distance point to a line
+# &gt; solve(diff(x^2,x) ~ -1/fp(a), x) # mean value theorem
+#  -1/(4*a)
+
+b₀ = -1/(4a₀) # mean value approach
+# f(b0) + fp(a0)*(x-b0) = f(a0) - 1/fp(a0)*(x-a0)
+x₀ =  a₀/2 - 1/(8*a₀)
+make_plot()
+plot!(x -&gt; f(b₀) + (-1/fp(a₀))*(x - b₀), -1, 1/2)
+plot!([b₀,x₀], [f(b₀), normal(x₀)]; linewidth=5)</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 12" src="/matsh/cwj/3a6105b9c9fc3748cfd2ac253d78b49b793967def01d6a9452b1c889c7780f15.png"></div>
+<p>Emphasis of the height of the parabolic segment</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-height-parabolic-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-height-parabolic-segment">§</a></div>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="378"><code>#| code-fold: true
+#| code-summary: "Show the code"
+# find b through mean value theorem,
+# then solve for point of intersection
+b = only(solve(diff(f(x),x) ~ -1/fp(a), x))
+b′ = only(solve(f(b) + fp(a)*(x-b) ~ nl, x))
+segment_height = sqrt((b-b′)^2 + (f(b) - nl(x=&gt;b′))^2);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the volume swept around the horizontal axis.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-volume-formed-on-revolving-parabolic-segment"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-30"><details><summary>Julia source</summary><pre class="julia" data-line="394"><code>#| echo: false
+let
+    using SplitApplyCombine
+    S(x,θ) = (x, ((f(a₀) - 1/fp(a₀)*(x - a₀)) .* (sin(θ), cos(θ)))...)
+    xs = range(q₀, a₀, 50)
+    θs = range(0, 2pi, 50)
+    surface(SplitApplyCombine.invert(S.(xs,θs'))...)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 13" src="/matsh/cwj/494bf068b213a3d170e5a6be5e282c615a3600cbc01d8f696cbafd53914e398c.png"></div>
+<p>Volume formed by revolving parabolic segment around <span id="math-30" class="math inline">x</span> axis</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-volume-formed-on-revolving-parabolic-segment" aria-label="Link to fig-parabola-tangent-normal-CMJ-volume-formed-on-revolving-parabolic-segment">§</a></div>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="407"><code>#| code-fold: true
+#| code-summary: "Show the code"
+Vₓ = integrate(pi * (nl^2 - f(x)^2), (x, q, a));</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the area cut out by the normal, vertical through Q and horizontal axis.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-area-triangle-normal-line-x-axis"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-32"><details><summary>Julia source</summary><pre class="julia" data-line="418"><code>#| echo: false
+make_plot()
+# solve 0 = y0 + m * (x-x0) --&gt; x0 - y0/m
+p₀ = a₀ - f(a₀) / (-1/fp(a₀))
+xlims!((-2,  p₀ + 0.2))
+plot!([p₀,q₀,q₀,p₀], [0,f(q₀),0,0];
+      fill=(:green, 0.25,0))</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 14" src="/matsh/cwj/3fedc09854a5a0cd2b3f0f1a5838e2718cb5ebc62ffdad9ec682baff1e106c76.png"></div>
+<p>Emphasis of triangle formed along normal line</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-area-triangle-normal-line-x-axis" aria-label="Link to fig-parabola-tangent-normal-CMJ-area-triangle-normal-line-x-axis">§</a></div>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="429"><code>#| code-fold: true
+#| code-summary: "Show the code"
+
+triangle = 1/2 * f(q) * (a - f(a)/(-1/fp(a)) - q);</code></pre></div>
+<hr>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+Minimize the area enclosed by the horizontal axis, tangent, normal and vertical through Q.</p>
+</div>
+<div id="fig-parabola-tangent-normal-CMJ-quadrilateral-normal-line"><strong class="caption">Figure 15</strong>
+<div class="code-cell" id="cell-34"><details><summary>Julia source</summary><pre class="julia" data-line="441"><code>#| echo: false
+make_plot()
+plot!([a₀,q₀,q₀,a₀-f(a₀)/fp(a₀),a₀],
+      [f(a₀), f(q₀), 0, 0,f(a₀)], fill=(:green, 0.25, 0))</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 15" src="/matsh/cwj/83043291e10aeab925be419741bd6456a2a6a2de7541e822472d8f562f762a18.png"></div>
+<p>Emphasis of quadrilateral bounded by normal line and tangent line</p>
+<a class="permalink" href="#fig-parabola-tangent-normal-CMJ-quadrilateral-normal-line" aria-label="Link to fig-parabola-tangent-normal-CMJ-quadrilateral-normal-line">§</a></div>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="450"><code>#| code-fold: true
+#| code-summary: "Show the code"
+# use shoelace formula
+# (1/2) * (x₁⋅y₂-y₁⋅x₂ + x₂⋅y₃-y₂⋅x₃ + x₃⋅y₄-y₃⋅x₄ + x₄⋅y₁-y₄⋅x₁)
+tl₀ = a - f(a) / fp(a)
+x₁, x₂, x₃, x₄ = (a, q, q, tl₀)
+y₁, y₂, y₃, y₄ = (f(a), f(q), 0, 0)
+quadrilateral = (1/2) * (x₁*y₂ - y₁*x₂ + x₂*y₃ - y₂*x₃ + x₃*y₄ - y₃*x₄ + x₄*y₁ - y₄*x₁);</code></pre></div>
+<hr>
+<p>The answers appear here in sorted order, some given as approximate floating point values:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="466"><code>article_answers = (1/(2sqrt(2)), 1/2, sqrt(3/10), 0.558480, 0.564641,
+                   0.569723, 0.574646,
+                   1/sqrt(3), 1/8^(1/4), 1/6^(1/4), .644004, 1/sqrt(2))</code></pre><pre class="output"><samp>(0.35355339059327373, 0.5, 0.5477225575051661, 0.55848, 0.564641, 0.569723, 0.574646, 0.5773502691896258, 0.5946035575013605, 0.6389431042462724, 0.644004, 0.7071067811865475)</samp></pre></div>
+<div class="code-cell" id="cell-37"><details><summary>Julia source</summary><pre class="julia" data-line="472"><code>#| echo: false
+# check
+problems = ("1a"=&gt;yvalue, "1b"=&gt;lseg, "1c"=&gt;hd,
+            "2a" =&gt; A, "2b" =&gt; V(k=&gt;1),
+            "3" =&gt; yₘ,
+            "4" =&gt; L,
+            "5" =&gt; mp,
+            "6" =&gt; trap,
+            "7" =&gt; pa,
+            "8" =&gt; SA,
+            "9" =&gt; segment_height,
+            "10" =&gt; Vₓ,
+            "11" =&gt; triangle,
+            "12" =&gt; quadrilateral
+            )
+≈ₒ(a,b) = isapprox(a, b; atol=1e-5, rtol=sqrt(eps()))
+∂ = Differential(a)
+solutions = [k =&gt; (find_zero(∂(p), 0.5)) for (k,p) in problems]
+[(sol=k, correct=(any(isapprox.(s, article_answers; atol=1e-5)))) for (k,s) ∈ solutions]
+nothing</code></pre></details></div>

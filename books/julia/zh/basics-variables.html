@@ -1,0 +1,274 @@
+<h2 id="section-1">变量<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<h2 id="section-2">赋值<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="9"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<div id="fig-google-calculator-screenshot"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/calculator.png">查看原图 ↗</a></p>
+<p>Google 搜索引擎提供的计算器截图</p>
+<a class="permalink" href="#fig-google-calculator-screenshot" aria-label="链接到 fig-google-calculator-screenshot">§</a></div>
+<p>Google 计算器的 <code>Ans</code> 键可调出上一次计算的结果。这是一种记忆功能：上次的结果存放在指定的存储位置，按 <code>Ans</code> 即可取出。有些计算器还有更高级的记忆功能，例如把若干值依次压入栈（stack），以便以后调用。计算复杂表达式时，这很有用：可以把计算分解成几个简单步骤，再适当组合各步的结果。这个策略很好，只是用记忆键来实现略显烦琐。</p>
+<p>与其他编程语言一样，<code>Julia</code> 可以很方便地引用以往多次计算的结果。</p>
+<p>为此，可通过<em>赋值</em>将内存中存放的值与名称关联起来。这样的配对构成<em>变量</em>，通过变量名就能引用其值。变量名也称标识符，在内部以符号存储。Julia 是动态语言，这意味着配对可以更新，所引用的值也可以具有不同的存储类型。例如，内置的特殊变量 <code>ans</code> 指向交互会话中最近一次计算的值。</p>
+<p><code>Julia</code> 用等号赋值，一般形式为 <code>variable_name = value</code>。例如，下面给变量 <code>x</code> 和 <code>y</code> 赋值：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>x = sqrt(2)
+y = 42</code></pre><pre class="output"><samp>42</samp></pre></div>
+<p>赋值总是返回右端的值，因此看起来似乎什么也没发生。但值确实已保存，输入变量名即可验证：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="41"><code>x</code></pre><pre class="output"><samp>1.4142135623730951</samp></pre></div>
+<p>只输入变量名（末尾不加分号），就会显示赋给它的值。</p>
+<p>变量名可以重复使用（即重新赋值）<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>。例如，下面重新定义 <code>x</code>：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="51"><code>#| hold: true
+x = 2</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p><code>Julia</code> 称为“动态语言”，这意味着多数情况下可以给变量重新赋予不同类型的值。例如，上面的 <code>x</code> 先取浮点值，后取整数值。（不过也有例外，如涉及泛型函数时，<code>Julia</code> 可能不允许改变类型的重新赋值。）</p>
+<p>比显示数值更重要的是用变量构造更复杂的表达式。例如，要计算</p>
+<p><span id="math-1" class="math display">
+\frac{1 + 2 \cdot 3^4}{5 - 6/7}
+</span></p>
+<p>可以按数学记号所示的分组将它拆开：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="70"><code>top = 1 + 2*3^4
+bottom = 5 - 6/7
+top/bottom</code></pre><pre class="output"><samp>39.34482758620689</samp></pre></div>
+<h3 id="section-3">例题<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考虑下列与有空气阻力时<a href="http://www.researchgate.net/publication/230963032_On_the_trajectories_of_projectiles_depicted_in_early_ballistic_woodcuts">抛射体</a> 的轨迹有关的复杂表达式：</p>
+<p><span id="math-2" class="math display">
+	\left(\frac{g}{k v_0\cos(\theta)} + \tan(\theta) \right) t + \frac{g}{k^2}\ln\left(1 - \frac{k}{v_0\cos(\theta)} t \right)
+</span></p>
+<p>这里 <span id="math-3" class="math inline">g</span> 为重力加速度，取 <span id="math-4" class="math inline">9.8</span>；参数 <span id="math-5" class="math inline">v_0</span>、<span id="math-6" class="math inline">\theta</span> 和 <span id="math-7" class="math inline">k</span> 分别取 <span id="math-8" class="math inline">200</span>、<span id="math-9" class="math inline">45</span> 度和 <span id="math-10" class="math inline">1/2</span>。代入这些值，可计算 <span id="math-11" class="math inline">t=100</span> 时上式的值：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="92"><code>g = 9.8
+v0 = 200
+theta = 45
+k = 1/2
+t = 100
+a = v0 * cosd(theta)
+(g/(k*a) + tand(theta))* t + (g/k^2) * log(1 - (k/a)*t)</code></pre><pre class="output"><samp>96.75771791632161</samp></pre></div>
+<p>定义新变量 <code>a</code> 来表示式中多次出现的值，大大简化了最后一条命令，也使我们更容易对照原式检查计算是否正确。</p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>多项式是数学中常见的表达式，例如 <span id="math-12" class="math inline">-16s^2 + 32s - 12</span>。将它写成 <code>Julia</code> 表达式并在 <span id="math-13" class="math inline">s =3</span> 处求值，可写成：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="113"><code>s = 3
+-16*s^2 + 32*s - 12</code></pre><pre class="output"><samp>-60</samp></pre></div>
+<p>这与数学表达式几乎完全一样，只是在常数与变量之间插入了 <code>*</code> 表示乘法。实际上这一步并非必需，因为 Julia 允许在数值字面量后省略乘号：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="121"><code>-16s^2 + 32s - 12</code></pre><pre class="output"><samp>-60</samp></pre></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p><a href="https://stormwater.pca.state.mn.us/index.php?title=Design_criteria_for_dry_swale_(grass_swale)">植草沟（grass swale）</a> 是调控暴雨所致地表径流的设施。它能滞蓄、过滤径流并促进下渗，从而减轻侵蚀。</p>
+<figure>
+<a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/swale.png">植草沟横截面 ↗</a>
+<figcaption>植草沟横截面</figcaption>
+</figure>
+<p>描述植草沟特征的数学公式有以下几个：</p>
+<p>横截面积为：</p>
+<p><span id="math-14" class="math display">
+A = (b + d/\tan(\theta)) d
+</span></p>
+<p><em>湿周</em>（wetted perimeter）为</p>
+<p><span id="math-15" class="math display">
+P = b + 2 d/\sin(\theta)
+</span></p>
+<p><em>水力半径</em>（hydraulic radius）为</p>
+<p><span id="math-16" class="math display">
+R = \frac{b\cdot d \sin(\theta) + d^2 \cos(\theta)}{b\sin(\theta) + 2d}.
+</span></p>
+<p>最后，<em>流量</em>由<em>曼宁公式</em>（Manning’s formula）给出：</p>
+<p><span id="math-17" class="math display">
+Q = vA = \frac{R^{2/3} S^{1/2}}{n} A, \quad R = \frac{A}{P}.
+</span></p>
+<p>其中 <span id="math-18" class="math inline">n</span> 为曼宁系数，<span id="math-19" class="math inline">v</span> 为流速（米每秒），<span id="math-20" class="math inline">S</span> 为坡度。流速与坡度相关。</p>
+<p>曼宁系数取决于植草沟内的植被高度。当水深与植被高度相近时，该系数为 <span id="math-21" class="math inline">0.025</span>。</p>
+<p>根据以上资料，计算 <span id="math-22" class="math inline">S = 2/90</span>、<span id="math-23" class="math inline">n=0.025</span> 时，参数为 <span id="math-24" class="math inline">b=1</span>、<span id="math-25" class="math inline">\theta=\pi/4</span>、<span id="math-26" class="math inline">d=1</span> 的植草沟的流量。</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="163"><code>b, theta, d = 1, pi/4, 1
+n, S = 0.025, 2/90
+A = (b + d/tan(theta)) *  d
+P = b + 2d/sin(theta)
+R = A / P
+Q = R^(2/3) * S^(1/2) / n * A</code></pre><pre class="output"><samp>7.735531117524471</samp></pre></div>
+<h2 id="section-4">数学记号与计算机记号的区别<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>必须注意，<code>=</code> 在 <code>Julia</code> 中的用法不同于数学记号 <span id="math-27" class="math inline">=</span> 的用法。</p>
+<p>先把 <code>x</code> 设为 <span id="math-28" class="math inline">3</span>：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="179"><code>x = 3</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>下列 <code>Julia</code> 代码并不是方程：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="186"><code>x = x^2</code></pre><pre class="output"><samp>9</samp></pre></div>
+<p>实际上发生了什么？先计算右端的值（将 <code>x</code> 平方），存储结果并将它绑定到变量 <code>x</code>（于是 <code>x</code> 指向新值 <code>9</code>，而非原值 <code>3</code>）；最后返回右端算出的值。这里末尾没有分号来抑制输出，因此还会显示该值。</p>
+<p>这与数学方程 <span id="math-29" class="math inline">x = x^2</span> 完全不同。对于该方程，通常是要求出满足方程的 <span id="math-30" class="math inline">x</span> 值（<span id="math-31" class="math inline">0</span> 和 <span id="math-32" class="math inline">1</span>）。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>用 <code>=</code> 表示赋值，在模拟数列时很有用。例如，应用牛顿法时可能得到如下数学表达式：</p>
+<p><span id="math-33" class="math display">
+x_{i+1} = x_i - \frac{x_i^2 - 2}{2x_i}
+</span></p>
+<p>对每个 <span id="math-34" class="math inline">i</span>，该式用已知值定义新值 <span id="math-35" class="math inline">x_{i+1}</span>，所用的已知值是 <span id="math-36" class="math inline">x_i</span>。只要给定初值，例如 <span id="math-37" class="math inline">x_0 = 2</span>，就能递推生成数列。</p>
+<p>也可用赋值改写上式：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="212"><code>#| hold: true
+x = 2
+x = x - (x^2 - 2) / (2x)
+x = x - (x^2 - 2) / (2x)</code></pre><pre class="output"><samp>1.4166666666666667</samp></pre></div>
+<p>重复执行最后一行，就能根据前一个值生成 <code>x</code> 的新值，无须下标。这恰好实现了数学记号所规定的步骤。</p>
+<section id="等号的用法" class="callout-note">
+<h2 id="section-5">等号的用法<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>区分 <code>=</code> 和 <code>=</code> 很重要，这正是常用数学记号与计算机记号的区别之一。数学中的 <code>=</code> 表示<em>相等</em>，常用于方程，也用于赋值。后面介绍符号数学时，将用 <code>~</code> 表示方程；这只是一种约定，并非 <code>Julia</code> 基础语言的规定。计算机语法中的 <code>=</code> 用于<em>赋值</em>和<em>重新赋值</em>。检验相等用 <code>==</code>，检验是否完全相同用 <code>===</code>。</p>
+</section>
+<h2 id="section-6">上下文<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>值与变量名的绑定发生在特定的上下文中。为变量赋值或引用变量时，要考虑变量的作用域（scope），即能访问它的代码范围。</p>
+<p>在这些简单示例中，赋值就像在命令行输入一样，绑定保存在 <code>Main</code> 模块中。<code>Julia</code> 遇到表达式时，会在该模块中查找变量并代入其值。其他用法（如在函数内定义变量）涉及不同的上下文，其中的变量在 <code>Main</code> 模块中可能不可见。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-7">注意<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p><code>varinfo</code> 函数列出主工作区中当前已定义的变量。没有单独删除某个变量的机制。</p>
+</section>
+<section id="警告" class="callout-warning">
+<h2 id="section-8">警告<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p><strong>小心弄巧成拙。</strong> <code>Julia</code> 允许在局部重新定义内置变量，如 <code>pi</code> 的值或赋给 <code>sin</code> 的函数对象。这称为遮蔽（shadowing）。例如，<code>x + y = 3</code> 是完全合法的命令，但它并不表示方程，而是<em>重新定义</em>了加法。在终端中，<code>+</code> 的这一绑定发生在 <code>Main</code> 模块中，遮蔽了 <code>+</code> 在 <code>Base</code> 模块中绑定的值。即使在 <code>Main</code> 中重新定义过，仍可通过完整限定名使用基础模块中的值，如 <code>Base.:+(2, 3)</code>。这里用 <code>module_name.variable_name</code> 在模块中查找绑定。</p>
+</section>
+<h2 id="section-9">变量名<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p><code>Julia</code> 允许使用的<a href="https://docs.julialang.org/en/stable/manual/variables/#Allowed-Variable-Names-1">变量名</a> 范围很广。变量名区分大小写，可包含许多 <a href="http://en.wikipedia.org/wiki/List_of_Unicode_characters">Unicode</a> 字符。名称必须以字母或适当的 Unicode 字符开头，不能以数字开头。<code>try</code>、<code>else</code> 等保留字不能赋值。不过，许多内置名称可以在局部被覆盖（遮蔽）。</p>
+<p>按惯例，变量名采用小写字母。复合名称常直接连写、用下划线连接或采用小驼峰式（camelCase）写法。</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="256"><code>value_1 = 1
+a_long_winded_variable_name = 2
+sinOfX = sind(45)
+__private = 2     # a convention</code></pre><pre class="output"><samp>2</samp></pre></div>
+<h3 id="section-10">Unicode 名称<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p><code>Julia</code> 允许用 Unicode 标识符作变量名，使 <code>julia</code> 的记号接近许多数学教材的写法。例如微积分中常用变量 <span id="math-38" class="math inline">\epsilon</span> 表示某个小量。若要给形如 <span id="math-39" class="math inline">\epsilon</span> 的符号赋值，可使用 <code>Julia</code> 的 LaTeX 输入模式。输入 <code>\epsilon[tab]</code>，在 <code>IJulia</code> 或命令行中，这段文字就会换成相应的符号。</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="269"><code>ϵ = 1e-10</code></pre><pre class="output"><samp>1.0e-10</samp></pre></div>
+<p>输入 Unicode 名称的方式是“反斜杠”加 LaTeX 名称，再按 <code>[tab]</code> 键。其他常用的还有 <code>\delta[tab]</code>、<code>\alpha[tab]</code> 和 <code>\beta[tab]</code>，此外还定义了<a href="https://github.com/JuliaLang/julia/blob/master/stdlib/REPL/src/latex_symbols.jl">数百种</a> 输入序列。</p>
+<p>例如，可用 Unicode 定义 <code>theta</code>（<code>\theta[tab]</code>）和 <code>v0</code>（<code>v\_0[tab]</code>），使其更接近排版后的数学记号：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="279"><code>θ = 45; v₀ = 200</code></pre><pre class="output"><samp>200</samp></pre></div>
+<p>本书常用 Unicode 符号代替某些变量名。</p>
+<section id="表情符号" class="callout-note">
+<h2 id="section-11">表情符号<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p>甚至还支持用 Tab 键补全<a href="https://github.com/JuliaLang/julia/blob/master/stdlib/REPL/src/emoji_symbols.jl">表情符号</a>，例如 <code>\:snowman:[tab]</code> 或 <code>\:koala:[tab]</code>。</p>
+</section>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>如前所述，常数 <span id="math-40" class="math inline">e</span> 绑定到 Unicode 符号 <code>\euler[tab]</code> 而不是字母 <code>e</code>，因而似乎必须用 Unicode 输入才能访问。其实不尽如此。<code>MathConstants</code> 模块定义了 <code>e</code> 以及另外几个通过 Unicode 访问的值。加载本书常用的 <code>CalculusWithJulia</code> 包时，会将 <code>exp(1)</code> 的值赋给 <code>e</code>。</p>
+<h2 id="section-12">元组赋值<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>同时定义多个变量是常见的任务。可以在一行中用分号分隔多条命令，例如：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="303"><code>#| hold: true
+a = 1; b = 2; c=3</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>为方便起见，<code>Julia</code> 还允许用另一种方式一次定义多个变量。语法类似：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="311"><code>#| hold: true
+a, b, c = 1, 2, 3
+b</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>这正如所示，分别设置了 <code>a=1</code>、<code>b=2</code> 和 <code>c=3</code>。这种写法依赖于<em>元组解构</em>（tuple destructuring）。右端表达式构成一个元组。元组是能容纳不同类型的值的容器，这里的元组含 3 个值。若左端变量个数与右端容器中的值数相同，就按顺序逐一赋值。</p>
+<p>先计算右端，再进行赋值。下面利用这一点交换 <code>a</code> 和 <code>b</code> 的值：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="323"><code>#| hold: true
+a, b = 1, 2
+a, b = b, a</code></pre><pre class="output"><samp>(2, 1)</samp></pre></div>
+<h3 id="example-6">例：求斜率<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h3>
+<p>求过点 <span id="math-41" class="math inline">(1,2)</span> 和 <span id="math-42" class="math inline">(4,6)</span> 的直线的斜率。先定义各数值，再应用斜率公式：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="335"><code>x0, y0 = 1, 2
+x1, y1 = 4, 6
+m = (y1 - y0) / (x1 - x0)</code></pre><pre class="output"><samp>1.3333333333333333</samp></pre></div>
+<p>当然，也可直接计算 <code>(6-2) / (4-1)</code>，但给各值取熟悉的名称有助于确保公式使用正确。</p>
+<h2 id="section-13">习题<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>设 <span id="math-43" class="math inline">a=10</span>，<span id="math-44" class="math inline">b=2.3</span>，<span id="math-45" class="math inline">c=8</span>。求 <span id="math-46" class="math inline">(a-b)/(a-c)</span> 的值。</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="354"><code>#| hold: true
+#| echo: false
+a,b,c = 10, 2.3, 8;
+numericq((a-b)/(a-c))</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>设 <code>x = 4</code>。计算 <span id="math-47" class="math inline">y=100 - 2x - x^2</span>。结果是多少？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="367"><code>#| hold: true
+#| echo: false
+x = 4
+y = 100 - 2x - x^2
+numericq(y, 0.1)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>下面的计算结果是多少？</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="381"><code>#| eval: false
+a = 3.2; b=2.3
+a^b - b^a</code></pre></div>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="387"><code>#| hold: true
+#| echo: false
+a = 3.2; b=2.3;
+val = a^b - b^a;
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>较长的计算可以分步进行，这样更便于检查错误。</p>
+<p>例如，要计算</p>
+<p><span id="math-48" class="math display">
+\frac{p - q}{\sqrt{p(1-p)}}
+</span></p>
+<p>在 <span id="math-49" class="math inline">p=0.25</span>、<span id="math-50" class="math inline">q=0.2</span> 时的值，可写成：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="411"><code>#| eval: false
+p, q = 0.25, 0.2
+top = p - q
+bottom = sqrt(p*(1-p))
+ans = top/bottom</code></pre></div>
+<p>上述计算的结果是多少？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="422"><code>#| hold: true
+#| echo: false
+p, q = 0.25, 0.2;
+top = p - q;
+bottom = sqrt(p*(1-p));
+answ = top/bottom;
+numericq(answ)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>分别用变量存储分子和分母，计算 <span id="math-51" class="math inline">x=3</span> 时下式的值：</p>
+<p><span id="math-52" class="math display">
+y = \frac{x^2 - 2x - 8}{x^2 - 9x - 20}.
+</span></p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="442"><code>#| hold: true
+#| echo: false
+x = 3
+val = (x^2 - 2x - 8)/(x^2 - 9x - 20)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>下列哪个不是 <code>Julia</code> 中合法的变量名（标识符）？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = [
+q"5degreesbelowzero",
+q"some_really_long_name_that_is_no_fun_to_type",
+q"aMiXeDcAsEnAmE",
+q"fahrenheit451"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>下列哪个符号是 <code>Julia</code> 的内置数学常数？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="475"><code>#| hold: true
+#| echo: false
+choices = [q"pi", q"oo", q"E", q"I"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>按什么键可以输入以下赋值语句？</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="489"><code>#| eval: false
+δ = 1/10</code></pre></div>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="494"><code>#| hold: true
+#| echo: false
+choices=[
+q"\delta[tab] = 1/10",
+q"delta[tab] = 1/10",
+q"$\\delta$ = 1/10"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>下列三条语句中，哪一条<strong>不能</strong>合法地同时给三个变量赋值？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="511"><code>#| hold: true
+#| echo: false
+choices = [
+q"a=1, b=2, c=3",
+q"a,b,c = 1,2,3",
+q"a=1; b=2; c=3"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>赋值<em>总是</em>返回右端的值，<em>而且</em> <code>=</code> 按从右到左的顺序结合。因此，以下惯用写法：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="528"><code>#| eval: false
+x = y = z = 3</code></pre></div>
+<p>总会产生什么结果？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="536"><code>#| hold: true
+#| echo: false
+choices = ["同时把三个变量都赋值为 `3`",
+"创建 ``3`` 个相互关联的值，任意一个值改变时它们都会保持同步",
+"抛出错误"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p><code>Pluto</code> 这个用于 <code>Julia</code> 的界面较特殊，其中的变量具有<em>响应性</em>（reactivity）。对变量 <code>x</code> 的修改会传播到所有引用 <code>x</code> 的单元格。因此，每个笔记本中同一变量名只能赋值<em>一次</em>，<strong>除非</strong>该名称处在另一个命名空间中，例如把赋值放在函数或 <code>let</code> 块内。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

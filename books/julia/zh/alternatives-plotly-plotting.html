@@ -1,0 +1,441 @@
+<h2 id="section-1">基于 JavaScript 的绘图库<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using PlotlyLight</code></pre></div>
+<p>为避免依赖 <code>CalculusWithJulia</code> 包，我们加载两个工具包：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="16"><code>using PlotUtils
+using SplitApplyCombine</code></pre></div>
+<hr>
+<p><code>Julia</code> 为若干 JavaScript 绘图库提供了不同的接口。值得一提的是，<a href="https://vega.github.io/vega/">vega</a> 和 <a href="https://vega.github.io/vega-lite/">vega-lite</a> 可通过 <a href="https://github.com/queryverse/VegaLite.jl">VegaLite.jl</a> 包调用，而 <a href="https://plotly.com/javascript/">plotly</a> 则有 <code>Plots.jl</code>、<code>PlotlyJS.jl</code> 和 <code>PlotlyLight.jl</code> 等多种接口。它们生成的都是在浏览器中显示的网页图形。</p>
+<p><code>Plots.jl</code> 接口是常用的 <code>Plots</code> 包的一个后端，调用语法与本讲义其他各处相同。用 <code>plotly()</code> 命令（来自 <code>Plots</code>）即可切换到这一后端。</p>
+<p><code>PlotlyJS.jl</code> 接口可把 <code>Julia</code> 的数据结构直接转换成 plotly 所需的底层 <code>JSON</code> 结构，并提供回调机制，使 <code>Julia</code> 中的函数可从 <code>JavaScript</code> 调用。借此可以构建复杂的界面。</p>
+<p>这里讨论轻量级包 <code>PlotlyLight</code>。它能方便地把 <code>Julia</code> 的数据结构转换成所需的 <code>JSON</code> 结构，绘图迅速，避免了编译较复杂接口带来的延迟。只需略作改动，下面的例子也适用于 <code>PlotlyJS</code> 或 <code>PlotlyBase</code>。<code>JavaScript</code> <a href="https://plotly.com/javascript/">绘图库</a>的文档中有许多容易改写的例子。<a href="https://plotly.com/javascript/reference/">单页参考手册</a>列出了具体细节，下文有时会引用。</p>
+<p>本节只介绍微积分所需的绘图基础，不涉及统计中常用的分面（faceting）或商业和统计中常见的图表类型。<code>plotly</code> 库的功能远不止下文所述这些。</p>
+<h2 id="section-2">从 Julia 字典到 JSON<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>PlotlyLight</code> 使用 <code>JavaScript</code> 接口调用 <code>plotly</code> 库。与较成熟的接口（如 <code>Python</code> 接口）不同，<code>PlotlyLight</code> 只负责把 <code>Julia</code> 结构转换成 <code>JavaScript</code> 结构并显示结果。</p>
+<p>转换的关键在于建立从 <code>Julia</code> 字典到嵌套 <code>JSON</code> 结构的映射，后者是 <code>JavaScript</code> 库所要求的格式。</p>
+<p>例如，散点图的一个<a href="https://plotly.com/javascript/line-and-scatter/">入门示例</a>包含如下 <code>JSON</code> 结构：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="51"><code>#| eval: false
+var trace1 = {
+  x: [1, 2, 3, 4],
+  y: [10, 15, 13, 17],
+  mode: 'markers',
+  type: 'scatter'
+};</code></pre></div>
+<p><code>{}</code> 创建一个列表，<code>[]</code> 创建数组（或向量，与 <code>Julia</code> 类似），<code>name:</code> 表示键。上例可直接改写为：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="64"><code>Config(x = [1,2,3,4],
+       y = [10, 15, 13, 17],
+       mode = "markers",
+       type = "scatter"
+       )</code></pre><pre class="output"><samp>Config with 4 entries:
+  :x    =&gt; [1, 2, 3, 4]
+  :y    =&gt; [10, 15, 13, 17]
+  :mode =&gt; "markers"
+  :type =&gt; "scatter"</samp></pre></div>
+<p>构造函数 <code>Config</code>（来自 <code>EasyConfig</code> 包，该包随 <code>PlotlyLight</code> 加载）为键是符号的字典提供了接口。这些符号由传给 <code>Config</code> 的具名参数生成。嵌套使用 <code>Config</code> 语句即可构建嵌套的 <code>JavaScript</code> 结构。也可用 <code>.</code> 记法随时构建，例如：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="75"><code>cfg = Config()
+cfg.key1.key2.key3 = "value"
+cfg</code></pre><pre class="output"><samp>Config with 1 entry:
+  :key1 =&gt; Config(:key2=&gt;Config(:key3=&gt;"value"))</samp></pre></div>
+<p>因此，用 <code>PlotlyLight</code> 作图相当简单：先用 <code>Config</code> 创建数据和可选的布局，再传给 <code>Plot</code> 命令，生成一个 <code>Plot</code> 对象。该对象已定义相应的 <code>display</code> 方法。下面举例说明。</p>
+<h2 id="section-3">散点图<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>点 <span id="math-1" class="math inline">(x,y)</span> 的基本散点图可按如下方式绘制：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="90"><code>xs = 1:5
+ys = rand(5)
+data = Config(x = xs,
+              y = ys,
+              type="scatter",
+              mode="markers"
+              )
+Plot(data)</code></pre></div>
+<p>符号 <code>x</code>、<code>y</code>（以及后面用到的 <code>z</code>）指定传给 <code>plotly</code> 的数据。这里设置 <code>mode</code> 以显示标记。</p>
+<p>键 <code>type</code> 指定图表或数据系列（trace）的类型。<code>mode</code> 指定该系列的绘制模式，上例为“markers”。可选“lines”“markers”“text”中的任意组合，选用多项时用“+”连接。</p>
+<h2 id="section-4">折线图<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>折线图的画法非常相似，只是 <code>mode</code> 的设置不同：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="113"><code>xs = 1:5
+ys = rand(5)
+data = Config(x = xs,
+              y = ys,
+              type="scatter",
+              mode="lines"
+              )
+Plot(data)</code></pre></div>
+<p>唯一的区别在于 <code>mode</code> 的取值：折线图用“lines”，散点图用“markers”。将 <code>mode</code> 设为“lines+markers”则同时绘制线和点。“scatter”类型对小数据集默认使用“lines+markers”，对其他数据集默认使用“lines”，故本例可以省略 <code>mode</code>。</p>
+<h3 id="section-5">空值 nothing<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>折线图依次连接由成对的 <code>x</code> 和 <code>y</code> 值指定的点。<em>通常</em>，若 <code>x</code> 值为 <code>NaN</code>，就跳过该点。但 <code>NaN</code> 无法通过 JSON 转换，可改用 <code>nothing</code>。</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="133"><code>data = Config(
+    x=[0,1,nothing,3,4,5],
+	y = [0,1,2,3,4,5],
+    type="scatter", mode="markers+lines")
+Plot(data)</code></pre></div>
+<h2 id="section-6">绘制多组图形<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>一幅图中可以包含多个图形或图层。参数 <code>data</code> 可以是由多个 <code>Config</code> 值组成的向量，每个值描述一个图形。例如，这里同时绘制散点图和折线图：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="147"><code>data = [Config(x = 1:5,
+               y = rand(5),
+               type = "scatter",
+               mode = "markers",
+               name = "散点图"),
+        Config(x = 1:5,
+               y = rand(5),
+               type = "scatter",
+               mode = "lines",
+               name = "折线图")
+        ]
+Plot(data)</code></pre></div>
+<p>参数 <code>name</code> 设置图例中对应图形的名称。默认会自动生成图例。</p>
+<h3 id="section-7">添加图层<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>在 <code>PlotlyLight</code> 中，<code>Plot</code> 对象有一个 <code>data</code> 字段，用于存放上述配置向量。作图后还可向该字段追加元素，再次显示图形时便会绘出相应图层。</p>
+<p>例如，下面画出 <span id="math-2" class="math inline">\sin(x)</span> 和 <span id="math-3" class="math inline">\cos(x)</span> 在 <span id="math-4" class="math inline">[0,2\pi]</span> 上的图像。我们用工具函数 <code>PlotUtils.adapted_grid</code> 选取作图所需的点。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="174"><code>a, b = 0, 2pi
+
+xs, ys = PlotUtils.adapted_grid(sin, (a,b))
+p = Plot(Config(x=xs, y=ys, name="sin"))
+
+xs, ys = PlotUtils.adapted_grid(cos, (a,b))
+push!(p.data, Config(x=xs, y=ys, name="cos"))
+
+p   # to display the plot</code></pre></div>
+<p>由 <code>a</code> 和 <code>b</code> 的值生成 <span id="math-5" class="math inline">x</span> 坐标与 <span id="math-6" class="math inline">y</span> 坐标。这些端点值也可从已有的绘图对象中取得。一种做法是遍历含 <code>x</code> 键的各个数据系列，根据其最小值和最大值更新记录左右端点的列表。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="189"><code>xs, ys = PlotUtils.adapted_grid(x -&gt; x^5 - x - 1, (0, 2))  # answer is (0,2)
+p = Plot([Config(x=xs, y=ys, name="Polynomial"),
+         Config(x=xs, y=0 .* ys, name="x-axis", mode="lines", line=Config(width=5))]
+         )
+ds = filter(d -&gt; !isnothing(get(d, :x, nothing)), p.data)
+a=reduce(min, [minimum(d.x) for d ∈ ds]; init=Inf)
+b=reduce(max, [maximum(d.x) for d ∈ ds]; init=-Inf)
+(a, b)</code></pre><pre class="output"><samp>(0.0, 2.0)</samp></pre></div>
+<h2 id="section-8">交互操作<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>借助 <code>JavaScript</code>，可以在浏览器中与图形交互。（这并不是与生成数据或图形的 <code>Julia</code> 进程交互。若需后者，可用 <code>PlotlyJS</code>。）基本的<em>默认</em>功能如下：</p>
+<ul>
+<li>鼠标悬停时，浮动标签会显示绘图所用的数据。</li>
+<li>单击图例可切换相应图形的显示与隐藏状态。</li>
+<li>用鼠标框选可缩小观察区域。</li>
+<li>工具栏提供平移、缩放以及调整悬停提示信息等功能。</li>
+</ul>
+<p>后面还会看到，可以通过交互操作旋转 <span id="math-7" class="math inline">3</span> 维曲面图。</p>
+<h2 id="section-9">绘图属性<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>配置数据时可以调整标记和线条的属性。下面只列举一部分，完整列表请查阅参考手册。</p>
+<h3 id="section-10">标记属性<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p>传给 <code>marker</code> 键的值可调整标记属性。用 <code>text</code> 键指定各标记的标签，再将 <code>text</code> 加入 <code>mode</code> 键的取值即可。例如：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="227"><code>data = Config(x = 1:5,
+              y = rand(5),
+              mode="markers+text",
+              type="scatter",
+              name="散点图",
+              text = ["marker $i" for i in 1:5],
+              textposition = "top center",
+              marker = Config(size=12, color=:blue)
+              )
+Plot(data)</code></pre></div>
+<p>要让文字直接出现在图上，而不只在悬停时显示，必须指定 <code>text</code> 模式。<code>size</code> 和 <code>color</code> 属性可重复使用，也可用向量逐个指定标记的样式。这里用符号 <code>:blue</code> 指定颜色，也可用颜色名称，如 <code>"blue"</code>。</p>
+<h4 id="section-11">RGB 颜色<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h4>
+<p><code>ColorTypes</code> 是 <code>Julia</code> 中表示颜色的标准包，提供 <code>RGB</code> 等类型，以红、绿、蓝三分量指定颜色。要配合 <code>Config</code> 和 <code>JSON3</code> 使用，需要借助类型盗用（type piracy），即修改 <code>Base.string</code> 对 <code>RGB</code> 类型的方法，使得例如 <code>RGB(0.5, 0.5, 0.5)</code> 输出为 <code>"rgb(0.5, 0.5, 0.5)"</code>。（JavaScript 中的 RGB 分量可以是 <span id="math-8" class="math inline">0</span> 到 <span id="math-9" class="math inline">255</span> 之间的整数，或 <span id="math-10" class="math inline">0</span> 到 <span id="math-11" class="math inline">1</span> 之间的浮点数。）也可以直接指定包含上述内容的字符串。</p>
+<h4 id="section-12">标记符号<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h4>
+<p><code>marker_symbol</code> 键设置标记形状，基本取值有 <code>circle</code>、<code>square</code>、<code>diamond</code>、<code>cross</code>、<code>x</code>、<code>triangle</code>、<code>pentagon</code>、<code>hexagram</code>、<code>star</code>、<code>diamond</code>、<code>hourglass</code>、<code>bowtie</code>、<code>asterisk</code>、<code>hash</code>、<code>y</code> 和 <code>line</code>。加上 <code>-open</code> 或 <code>-open-dot</code> 可改变基本形状。</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="254"><code>markers = ["circle", "square", "diamond", "cross", "x", "triangle", "pentagon",
+           "hexagram", "star", "diamond", "hourglass", "bowtie", "asterisk",
+           "hash", "y", "line"]
+n = length(markers)
+data = [Config(x=1:n, y=1:n, mode="markers",
+               marker = Config(symbol=markers, size=10)),
+        Config(x=1:n, y=2 .+ (1:n), mode="markers",
+               marker = Config(symbol=markers .* "-open", size=10)),
+        Config(x=1:n, y=4 .+ (1:n), mode="markers",
+               marker = Config(symbol=markers .* "-open-dot", size=10))
+        ]
+Plot(data)</code></pre></div>
+<h3 id="section-13">线条属性<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>用 <code>line</code> 键指定线条属性，如 <code>width</code>（以像素为单位的线宽）、<code>color</code> 或 <code>dash</code>。</p>
+<p><code>width</code> 键指定线宽，单位为像素。</p>
+<p><code>color</code> 键指定所画线条的颜色。</p>
+<p><code>dash</code> 键指定线型。可以用字符串“solid”“dot”“dash”“longdash”“dashdot”或“longdashdot”，也可以用像素数指定虚实交替的模式，如“5px,10px,2px,2px”。</p>
+<p><code>shape</code> 属性决定各点的连接方式。默认值为 <code>linear</code>，也可选 <code>hv</code>、<code>vh</code>、<code>hvh</code>、<code>vhv</code>、<code>spline</code>，对应不同的连接方式。以下例子取自 plotly 文档，展示了它们的区别：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="287"><code>shapes = ["linear", "hv", "vh", "hvh", "vhv", "spline"]
+data = [Config(x = 1:5, y = 5*(i-1) .+ [1,3,2,3,1], mode="lines+markers", type="scatter",
+               name=shape,
+               line=Config(shape=shape)
+               ) for (i, shape) ∈ enumerate(shapes)]
+Plot(data)</code></pre></div>
+<h3 id="section-14">文字<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h3>
+<p>各点对应的文字可以直接绘在图上（在 <code>mode</code> 中包含“text”），也可在悬停时显示。</p>
+<p>图上显示的文字传给 <code>text</code> 属性。用 <a href="https://plotly.com/javascript/reference/scatter/#scatter-texttemplate"><code>texttemplate</code></a> 键可设置文字格式，详见链接。</p>
+<p>同样，<code>hovertext</code> 键指定悬停时显示的文字，<a href="https://plotly.com/javascript/reference/scatter/#scatter-hovertemplate"><code>hovertemplate</code></a> 用于设置其格式。</p>
+<h3 id="section-15">区域填充<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p><code>fill</code> 键用于指定 <code>line</code> 模式下图线周围区域的着色或填充方式。采用声明式设置，可选值为“none”“tozeroy”“tozerox”“tonexty”“tonextx”“toself”和“tonext”。除非使用堆叠的数据系列，否则默认值为“none”。</p>
+<p>下面为突出 <span id="math-12" class="math inline">f(x) = \cos(x)</span> 与 <span id="math-13" class="math inline">p(x) = 1 - x^2/2</span> 的差异，指定填充从 <span id="math-14" class="math inline">f</span> 到下一条曲线相应 <span id="math-15" class="math inline">y</span> 值之间的区域；对于 <span id="math-16" class="math inline">p</span>，则填充到 <span id="math-17" class="math inline">0</span> 为止。</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="317"><code>xs = range(-1, 1, 100)
+data = [
+    Config(
+		x=xs, y=[1 - x^2/2 for x ∈ xs ],
+		fill = "tozeroy",
+		fillcolor = "rgba(255,0,0,0.25)", # to get transparency
+		line = Config(color=:red)
+	  ),
+    Config(
+	    x=xs, y=cos.(xs),
+	    fill = "tonexty",
+	    fillcolor = "rgba(0,0,255,0.25)", # to get transparency
+	    line = Config(color=:blue)
+    )
+]
+Plot(data)</code></pre></div>
+<p>下面用 <code>toself</code> 指定填充多边形内部：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="339"><code>data = Config(
+	x=[-1,1,1,-1,-1], y = [-1,1,-1,1,-1],
+	fill="toself",
+	type="scatter")
+Plot(data)</code></pre></div>
+<h2 id="section-16">布局属性<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h2>
+<p><code>title</code> 键设置主标题；另一个 <code>title</code> 键位于 <code>xaxis</code> 配置中，用于设置 <span id="math-18" class="math inline">x</span> 轴标题（<span id="math-19" class="math inline">y</span> 轴同理）。</p>
+<p>指定 <span id="math-20" class="math inline">2</span> 个或更多图形时默认显示图例。如下所示，可用 <code>showlegend</code> 键调整。图例显示各图形对应的 <code>name</code>。</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="356"><code>data = Config(x=1:5, y=rand(5), type="scatter", mode="markers", name="图例标签")
+lyt = Config(title="主图标题",
+             xaxis = Config(title="x 轴标签"),
+             yaxis = Config(title="y 轴标签"),
+             showlegend=true
+             )
+Plot(data, lyt)</code></pre></div>
+<p><code>xaxis</code> 和 <code>yaxis</code> 键有许多可自定义的选项。例如，<code>nticks</code> 指定最大刻度数，<code>range</code> 设置坐标轴范围，<code>type</code> 指定轴的类型（“linear”“log”“date”“category”或“multicategory”），<code>visible</code> 控制是否可见。</p>
+<p>通过 <code>scaleanchor</code> 键指定参照的另一条坐标轴，可使两轴的单位长度相等。例如，下面用参数方程画圆：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="372"><code>ts = range(0, 2pi, length=100)
+data = Config(x = sin.(ts), y = cos.(ts), mode="lines", type="scatter")
+lyt = Config(title="A circle",
+             xaxis = Config(title="x"),
+             yaxis = Config(title="y",
+                            scaleanchor = "x")
+             )
+Plot(data, lyt)</code></pre></div>
+<h4 id="section-17">标注<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h4>
+<p>文字标注可以作为布局对象的一部分来指定，可带箭头，也可不带。下面是用标注向量作图的简单例子。</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="389"><code>data = Config(x = [0, 1], y = [0, 1], mode="markers", type="scatter")
+layout = Config(title="Annotations",
+                xaxis = Config(title="x",
+                               range = (-0.5, 1.5)),
+                yaxis = Config(title="y",
+                               range = (-0.5, 1.5)),
+                annotations = [
+                    Config(x=0, y=0, text = "(0,0)"),
+                    Config(x=1, y=1.2, text = "(1,1)", showarrow=false)
+                ]
+                )
+Plot(data, layout)</code></pre></div>
+<p>下例综合运用前述元素，稍为复杂。它仿照<a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities">维基百科</a>中说明三角恒等式的一幅图绘制。由于 <code>LaTeX</code> 似乎不受 <code>JavaScript</code> 接口支持，这里改用 Unicode 符号。用 <code>xanchor</code> 和 <code>yanchor</code> 键改变标注的默认位置，用 <code>textangle</code> 键按需旋转文字。</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="407"><code>alpha = pi/6
+beta = pi/5
+xₘ = cos(alpha)*cos(beta)
+yₘ = sin(alpha+beta)
+r₀ = 0.1
+
+data = [
+	Config(
+		x = [0,xₘ, xₘ, 0, 0],
+		y = [0, 0, yₘ, yₘ, 0],
+		type="scatter", mode="line"
+	),
+	Config(
+		x = [0, xₘ],
+		y = [0, sin(alpha)*cos(beta)],
+		fill = "tozeroy",
+		fillcolor = "rgba(100, 100, 100, 0.5)"
+	),
+	Config(
+		x = [0, cos(alpha+beta), xₘ],
+		y = [0, yₘ, sin(alpha)*cos(beta)],
+		fill = "tonexty",
+		fillcolor = "rgba(200, 0, 100, 0.5)",
+	),
+	Config(
+		x = [0, cos(alpha+beta)],
+		y = [0, yₘ],
+		line = Config(width=5, color=:black)
+	)
+]
+
+lyt = Config(
+	height=450,
+	showlegend=false,
+	xaxis=Config(visible=false),
+	yaxis = Config(visible=false, scaleanchor="x"),
+	annotations = [
+
+		Config(x = r₀*cos(alpha/2), y = r₀*sin(alpha/2),
+			   text="α", showarrow=false),
+		Config(x = r₀*cos(alpha+beta/2), y = r₀*sin(alpha+beta/2),
+			   text="β", showarrow=false),
+		Config(x = cos(alpha+beta) + r₀*cos(pi+(alpha+beta)/2),
+			   y = yₘ + r₀*sin(pi+(alpha+beta)/2),
+			   xanchor="center", yanchor="center",
+			   text="α+β", showarrow=false),
+		Config(x = xₘ + r₀*cos(pi/2+alpha/2),
+			   y = sin(alpha)*cos(beta) + r₀ * sin(pi/2 + alpha/2),
+			   text="α", showarrow=false),
+		Config(x = 1/2 * cos(alpha+beta),
+               y = 1/2 * sin(alpha+beta),
+			   text = "1"),
+		Config(x = xₘ/2*cos(alpha), y = xₘ/2*sin(alpha),
+			   xanchor="center", yanchor="bottom",
+			   text = "cos(β)",
+			   textangle=-rad2deg(alpha),
+			   showarrow=false),
+		Config(x = xₘ + sin(beta)/2*cos(pi/2 + alpha),
+			   y = sin(alpha)*cos(beta) + sin(beta)/2*sin(pi/2 + alpha),
+			   xanchor="center", yanchor="top",
+			   text = "sin(β)",
+			   textangle = rad2deg(pi/2-alpha),
+			   showarrow=false),
+
+		Config(x = xₘ/2,
+               y = 0,
+			   xanchor="center", yanchor="top",
+			   text = "cos(α)⋅cos(β)", showarrow=false),
+		Config(x = 0,
+               y = yₘ/2,
+			   xanchor="right", yanchor="center",
+			   text = "sin(α+β)",
+			   textangle=-90,
+			   showarrow=false),
+		Config(x = cos(alpha+beta)/2,
+               y = yₘ,
+			   xanchor="center", yanchor="bottom",
+			   text = "cos(α+β)", showarrow=false),
+		Config(x = cos(alpha+beta) + (xₘ - cos(alpha+beta))/2,
+               y = yₘ,
+			   xanchor="center", yanchor="bottom",
+			   text = "sin(α)⋅sin(β)", showarrow=false),
+		Config(x = xₘ, y=sin(alpha)*cos(beta) + (yₘ - sin(alpha)*cos(beta))/2,
+			   xanchor="left", yanchor="center",
+			   text = "cos(α)⋅sin(β)",
+			   textangle=90,
+			   showarrow=false),
+		Config(x = xₘ,
+               y = sin(alpha)*cos(beta)/2,
+			   xanchor="left", yanchor="center",
+			   text = "sin(α)⋅cos(β)",
+			   textangle=90,
+			   showarrow=false)
+	]
+)
+
+Plot(data, lyt)</code></pre></div>
+<h2 id="section-18">参数曲线<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h2>
+<p>在 <span id="math-21" class="math inline">2</span> 维平面上，画参数曲线与画函数图像相似。在 <span id="math-22" class="math inline">3</span> 维空间中则多一个 <span id="math-23" class="math inline">z</span> 坐标。</p>
+<p>为方便起见，定义函数 <code>unzip</code>，作为 <code>SplitApplyCombine</code> 包中 <code>invert</code> 函数的接口：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="516"><code>unzip(v) = SplitApplyCombine.invert(v)</code></pre><pre class="output"><samp>unzip (generic function with 1 method)</samp></pre></div>
+<p>前面画过平面上的圆，这里画与之相关的螺旋线。</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="523"><code>helix(t) = [cos(t), sin(t), t]
+
+ts = range(0, 4pi, length=200)
+
+xs, ys, zs = unzip(helix.(ts))
+
+data = Config(x=xs, y=ys, z=zs,
+              type = "scatter3d",  # &lt;&lt;- note the 3d
+              mode = "lines",
+              line=(width=2,
+                    color=:red)
+              )
+
+Plot(data)</code></pre></div>
+<p>主要区别在于图表类型。由于这是 <span id="math-24" class="math inline">3</span> 维图形，故使用“scatter3d”。</p>
+<h3 id="section-19">箭头图（quiver plot）<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h3>
+<p>JavaScript 接口没有提供 <code>quiver</code> 图，因而在 <code>plotly</code> 中要另想办法。在 <span id="math-25" class="math inline">2</span> 维平面上可使用不带文字的标注。在 <span id="math-26" class="math inline">3</span> 维空间中，一种变通方法如下（取自 <a href="https://stackoverflow.com/questions/43164909/plotlypython-how-to-plot-arrows-in-3d">stackoverflow.com</a>）：画一条线段，再在末端加一个小圆锥。下面用 <code>NamedTuple</code> 作为迭代器来生成数据的键，这种写法稍难理解：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="549"><code>helix(t) = [cos(t), sin(t), t]
+helix′(t) = [-sin(t), cos(t), 1]
+ts = range(0, 4pi, length=200)
+xs, ys, zs = unzip(helix.(ts))
+helix_trace = Config(; NamedTuple(zip((:x,:y,:z), unzip(helix.(ts))))...,
+                     type = "scatter3d",  # &lt;&lt;- note the 3d
+                     mode = "lines",
+                     line=(width=2,
+                           color=:red)
+                     )
+
+tss = pi/2:pi/2:7pi/2
+rs, r′s = helix.(tss), helix′.(tss)
+
+arrows = [
+	Config(x = [x[1], x[1]+x′[1]],
+		   y = [x[2], x[2]+x′[2]],
+		   z = [x[3], x[3]+x′[3]],
+		   mode="lines", type="scatter3d")
+	for (x, x′) ∈ zip(rs, r′s)
+]
+
+tips = rs .+ r′s
+lengths = 0.1 * r′s
+
+caps = Config(;
+		NamedTuple(zip([:x,:y,:z], unzip(tips)))...,
+		NamedTuple(zip([:u,:v,:w], unzip(lengths)))...,
+		type="cone", anchor="tail")
+
+data = vcat(helix_trace, arrows, caps)
+
+Plot(data)</code></pre></div>
+<p>若要画多个箭头，把多个值一起传给 <code>x</code>、<code>y</code> 等参数可能更高效。这些参数需要向量，上例中创建的向量都只有 <span id="math-27" class="math inline">1</span> 个元素。</p>
+<h2 id="section-20">等高线图<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h2>
+<p>用“contour”类型的数据系列绘制等高线图。数据须组织成以向量为元素的向量，而不是矩阵。下例中，每个内层向量对应于让 <span id="math-28" class="math inline">x</span> 变化而固定 <span id="math-29" class="math inline">y</span> 所得的一个截面。这样，用推导式就能直接构造数据：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="594"><code>f(x,y) = x^2 - 2y^2
+
+xs = range(0,2,length=25)
+ys = range(0,2, length=50)
+zs = [[f(x,y) for x in xs] for y in ys]
+
+data = Config(
+	x=xs, y=ys, z=zs,
+	type="contour"
+)
+
+Plot(data)</code></pre></div>
+<p>也可先广播再收集，得到同样的 <code>zs</code> 数据：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="612"><code>f(x,y) = x^2 - 2y^2
+
+xs = range(0,2,length=25)
+ys = range(0,2, length=50)
+zs = collect(eachrow(f.(xs', ys)))
+
+data = Config(
+	x=xs, y=ys, z=zs,
+	type="contour"
+)
+
+Plot(data)</code></pre></div>
+<p>不能像使用其他绘图包那样直接写 <code>f.(xs', ys)</code> 或 <code>f.(xs, ys')</code>，因为 <code>JSON3</code> 会按线性索引把矩阵写成向量。</p>
+<h2 id="section-21">曲面图<a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h2>
+<p>图表类型“surface”用于在 <span id="math-30" class="math inline">3</span> 维空间中绘制曲面。</p>
+<h3 id="section-22">由 <span id="math-31" class="math inline">z = f(x,y)</span> 定义的曲面<a class="permalink" href="#section-22" aria-label="链接到 section-22">§</a></h3>
+<p>绘制由标量值函数定义的曲面十分自然，只须注意高度数据（<span id="math-32" class="math inline">z</span> 轴）要用向量组成的向量表示，而不能用矩阵。</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="642"><code>peaks(x,y) = 3 * (1-x)^2 * exp(-(x^2) - (y+1)^2) -
+    10*(x/5 - x^3 - y^5) * exp(-x^2-y^2) - 1/3 * exp(-(x+1)^2 - y^2)
+
+xs = range(-3,3, length=50)
+ys = range(-3,3, length=50)
+zs = [[peaks(x,y) for x in xs] for y in  ys]
+
+data = Config(x=xs, y=ys, z=zs,
+              type="surface")
+
+Plot(data)</code></pre></div>
+<h3 id="section-23">由参数方程定义的曲面<a class="permalink" href="#section-23" aria-label="链接到 section-23">§</a></h3>
+<p>对于参数曲面，<span id="math-33" class="math inline">x</span> 和 <span id="math-34" class="math inline">y</span> 坐标也分别对应一个矩阵。下面以环面为例说明画法。<a href="https://plotly.com/javascript/reference/layout/scene/#layout-scene-aspectmode"><code>aspectmode</code></a> 指示按各坐标轴取值范围的比例绘制场景中的坐标轴。</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="662"><code>r, R = 1, 5
+X(theta,phi) = [(r*cos(theta)+R)*cos(phi),
+                (r*cos(theta)+R)*sin(phi),
+                r*sin(theta)]
+
+us = range(0, 2pi, length=25)
+vs = range(0, pi, length=25)
+
+xs = [[X(u,v)[1] for u in us] for v in vs]
+ys = [[X(u,v)[2] for u in us] for v in vs]
+zs = [[X(u,v)[3] for u in us] for v in vs]
+
+data = Config(
+	x = xs, y = ys, z = zs,
+	type="surface",
+	mode="scatter3d"
+)
+
+lyt = Config(scene=Config(aspectmode="data"))
+
+Plot(data, lyt)</code></pre></div>

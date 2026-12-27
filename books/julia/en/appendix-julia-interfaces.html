@@ -1,0 +1,63 @@
+<h2 id="section-1">Julia interfaces<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+using Plots
+nothing</code></pre></details></div>
+<p><code>Julia</code> can be used in many different manners. This page describes a few.</p>
+<h2 id="section-2">The <code>REPL</code><a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>Base <code>Julia</code> comes with a <code>REPL</code> package, which provides a means to interact with <code>Julia</code> at the command line.</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="23"><code>#| eval: false
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.12.0 (2025-10-07)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org release
+|__/                   |
+
+julia&gt; 2 + 2
+4</code></pre></div>
+<p>The <code>julia&gt;</code> prompt is where commands are typed. The <code>return</code> key will send a command to the interpreter and the results are displayed in the REPL terminal.</p>
+<p>The REPL has many features for editing, for interacting with the package manager, or interaction with the shell. However it is command-line based, which no support for mouse interaction. For that, other options are available.</p>
+<h2 id="section-3"><code>Pluto</code><a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The <code>Pluto</code> package provides a notebook interface for interacting with <code>Julia</code>, which has a few idiosyncrasies, as compared to other interfaces.</p>
+<p>Pluto is started from the REPL terminal with these two commands:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="53"><code>#| eval: false
+using Pluto
+Pluto.run()</code></pre></div>
+<p>Primarily, the variables in the notebook are <strong>reactive</strong>, meaning if a variable's value is modified, all references to that variables are also modified. This reactive nature makes it very easy to see the results of slight modifications and when coupled with HTML controls, allows easy user interfaces to be developed.</p>
+<p>As a result, a variable name may only be used once in the top-level scope. (Names can be reused inside functions, which create their own scope and in "<code>let</code>" blocks, a trick used within these notes.) In the notes, subscripting and unicode variants are used for symbols which are typically repurposed (e.g., <code>x</code> or <code>f</code>).</p>
+<p>Pluto cells may only contain one command, the result of which is displayed <em>above</em> the cell. This one command can be a <code>begin</code> or <code>let</code> block to join multiple statements.</p>
+<p>Pluto has a built-in package management system that manages the installation of packages on demand.</p>
+<p><code>Pluto</code> notebooks can be easily run locally using <code>Pluto</code>.</p>
+<p><code>Pluto</code> notebooks are just <code>.jl</code> scripts, so can easily be shared.</p>
+<h2 id="section-4"><code>IJulia</code><a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>"Project <a href="https://jupyter.org/">Jupyter</a> exists to develop open-source software, open-standards, and services for interactive computing across dozens of programming languages." The <code>IJulia</code> package allows <code>Julia</code> to be one of these programming languages. This package must be installed prior to use.</p>
+<p>The Jupyter Project provides two web-based interfaces to <code>Julia</code>: the Jupyter notebook and the newer JupyterLab. The <a href="https://mybinder.org/">binder</a> project use Jupyter notebooks for their primary interface to <code>Julia</code>. To use a binder notebook, follow this link:</p>
+<p><a href="https://mybinder.org/v2/gh/CalculusWithJulia/CwJScratchPad.git/master">launch binder</a></p>
+<p>To run locally, these interfaces are available once <code>IJulia</code> is installed. Since version 1.7, the following commands should do this:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="92"><code>#| eval: false
+using IJulia
+notebook()</code></pre></div>
+<p>Should that not work, then this should as well:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="101"><code>#| eval: false
+using Pkg
+Pkg.add("PyCall")
+Pkg.add("IJulia")</code></pre></div>
+<hr>
+<p>The notebook interface has "cells" where one or more commands can be entered.</p>
+<p>In <code>IJulia</code>, a block of commands is sent to the kernel (the <code>Julia</code> interpreter) by typing "shift+return" or clicking on a "run" button. The output is printed below a cell, including graphics.</p>
+<p>When a cell is evaluating, the leading <code>[]</code> has an asterisk (<code>[*]</code>) showing the notebook is awaiting the results of the calculation.</p>
+<p>Once a cell is evaluated, the leading <code>[]</code> has a number inserted (e.g., <code>[1]</code>, as in the figure). This number indicates the order of cell evaluation. Once a notebook is interacted with, the state of the namespace need not reflect the top-to-bottom order of the notebook, but rather reflects the order of cell evaluations.</p>
+<p>To be specific, a variable like <code>x</code> may be redefined in a cell above where the variable is initially defined and this redefinition will hold the current value known to the interpreter. As well, a notebook, when reloaded, may have unevaluated cells with output showing. These will not influence the state of the kernel until they are evaluated.</p>
+<p>When a cell's commands are evaluated, the last command executed is displayed. If it is desirable that multiple values be displayed, they can be packed into a tuple. This is done by using commas to separate values. <code>IJulia</code> will also display other means to print output (e.g., <code>@show</code>, <code>display</code>, <code>print</code>, ...).</p>
+<p>To run all cells in a notebook from top to bottom, the "run all" command under the "Cell" menu is available.</p>
+<p>If a calculation takes much longer than anticipated, the "kernel" can be interrupted through a menu item of "Kernel".</p>
+<p>If the kernel appears unresponsive, it can be restarted through a menu item of "Kernel".</p>
+<p>Notebooks can be saved (as <code>*.ipynb</code> files) for sharing or for reuse. Notebooks can be printed at HTML pages, and if the proper underlying software is available, as formatted pages.</p>
+<p>JupyterLab, a variant, has more features, commonly associated with an integrated development environment (IDE).</p>
+<h2 id="section-5">VSCode<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p><a href="https://www.julia-vscode.org/">Julia for Visual Studio Code</a> provides support for the julia programming language for <a href="https://code.visualstudio.com/">VS Code</a>. VS Code is an open-sourced code editor supported by Microsoft. VS Code provides a cross-platform interface to <code>Julia</code> geared towards programming within the language.</p>

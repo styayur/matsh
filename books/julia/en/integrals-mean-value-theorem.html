@@ -1,0 +1,240 @@
+<h2 id="section-1">Mean value theorem for integrals<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<div id="fig-ice-cream-shop"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/ice-cream.jpg">See illustration at source ↗</a></p>
+<p>How to compare which container has more ice cream at an ice cream shop?</p>
+<a class="permalink" href="#fig-ice-cream-shop" aria-label="Link to fig-ice-cream-shop">§</a></div>
+<p>At an ice cream shop, a container of vanilla and one of chocolate have been busy, leaving the containers with an uneven top due to areas where scoops have been taken out, and where not. Which container has more left? We could compare readily if we were willing to spread the ice cream around so that the top of the ice cream is a uniform level. Then the one with a height height has more volume. The uniform level is just the mean value theorem for integrals applied to volumes. The volume of ice cream in the container is equivalent to the area of the base times <em>some</em> height which reflects the amount of total ice cream.</p>
+<hr>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="18"><code>using CalculusWithJulia
+using Plots; plotly()
+using QuadGK</code></pre></div>
+<h2 id="section-2">Average value of a function<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>Let <span id="math-1" class="math inline">f(x)</span> be a continuous function over the interval <span id="math-2" class="math inline">[a,b]</span> with <span id="math-3" class="math inline">a &lt; b</span>.</p>
+<p>The average value of <span id="math-4" class="math inline">f</span> over <span id="math-5" class="math inline">[a,b]</span> is defined by:</p>
+<p><span id="math-6" class="math display">
+\frac{1}{b-a} \int_a^b f(x) dx.
+</span></p>
+<p>If <span id="math-7" class="math inline">f</span> is a constant, this is just the constant value, as would be expected. If <span id="math-8" class="math inline">f</span> is <em>piecewise</em> constant, then this is the weighted average of these constants.</p>
+<h4 id="section-3">Examples<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h4>
+<h5 id="example-1">Example: average velocity<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>The average velocity between times <span id="math-9" class="math inline">a &lt; b</span>, is simply the change in position during the time interval divided by the change in time. In notation, this would be <span id="math-10" class="math inline">(x(b) - x(a)) / (b-a)</span>. If <span id="math-11" class="math inline">v(t) = x'(t)</span> is the velocity, then by the second part of the fundamental theorem of calculus, we have, in agreement with the definition above, that:</p>
+<p><span id="math-12" class="math display">
+\text{average velocity} = \frac{x(b) - x(a)}{b-a} = \frac{1}{b-a} \int_a^b v(t) dt.
+</span></p>
+<p>The average speed is the change in <em>total</em> distance over time, which is given by</p>
+<p><span id="math-13" class="math display">
+\text{average speed} =  \frac{1}{b-a} \int_a^b \lvert v(t)\rvert dt.
+</span></p>
+<p>Let <span id="math-14" class="math inline">\bar{v}</span> be the average velocity. Then we have <span id="math-15" class="math inline">\bar{v} \cdot(b-a) = x(b) - x(a)</span>, or the change in position can be written as a constant (<span id="math-16" class="math inline">\bar{v}</span>) times the time, as though we had a constant velocity. This is an old intuition. <a href="http://www.math.harvard.edu/~knill/teaching/math1a_2011/exhibits/bressoud/">Bressoud</a> comments on the special case known to scholars at Merton College around <span id="math-17" class="math inline">1350</span> that the distance traveled by an object under uniformly increasing velocity starting at <span id="math-18" class="math inline">v_0</span> and ending at <span id="math-19" class="math inline">v_t</span> is equal to the distance traveled by an object with constant velocity of <span id="math-20" class="math inline">(v_0 + v_t)/2</span>.</p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>What is the average value of <span id="math-21" class="math inline">f(x)=\sin(x)</span> over <span id="math-22" class="math inline">[0, \pi]</span>?</p>
+<p><span id="math-23" class="math display">
+\text{average} = \frac{1}{\pi-0} \int_0^\pi \sin(x) dx = \frac{1}{\pi} (-\cos(x)) \Big|_0^\pi = \frac{2}{\pi}
+</span></p>
+<p><a href="#fig-integral-mean-value">Figure 2</a> illustrates.</p>
+<div id="fig-integral-mean-value"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="80"><code>#| echo: false
+plot(sin, 0, pi, legend=false, fill=(:forestgreen, 0.25, 0))
+plot!(x -&gt; 2/pi,               fill=(:royalblue,   0.25, 0))</code></pre></details></div>
+<p>Area under the sine curve over <span id="math-24" class="math inline">[0, \pi]</span> is equal to the area of a rectangle or the area under the constant function <span id="math-25" class="math inline">f(x) = 2/\pi</span></p>
+<a class="permalink" href="#fig-integral-mean-value" aria-label="Link to fig-integral-mean-value">§</a></div>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>What is the average value of the function <span id="math-26" class="math inline">f</span> which is <span id="math-27" class="math inline">3</span> between <span id="math-28" class="math inline">[0,3]</span>, <span id="math-29" class="math inline">2</span> between <span id="math-30" class="math inline">(3,5]</span> and <span id="math-31" class="math inline">1</span> between <span id="math-32" class="math inline">(5,6]</span>?</p>
+<p>Though not continuous, <span id="math-33" class="math inline">f(x)</span> is integrable as it contains only jumps. The integral from <span id="math-34" class="math inline">[0,6]</span> can be computed with geometry: <span id="math-35" class="math inline">3\cdot 3 + 2 \cdot 2 + 1 \cdot 1 = 14</span>. The average then is <span id="math-36" class="math inline">14/(6-0) = 7/3</span>. This can also be expressed as a weighted sum: <span id="math-37" class="math inline">3 \cdot 3/6 + 2 \cdot 2/6 + 1 \cdot 1/6</span>, the weights reflecting the respective interval lengths.</p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>What is the average value of the function <span id="math-38" class="math inline">e^{-x}</span> between <span id="math-39" class="math inline">0</span> and <span id="math-40" class="math inline">\log(2)</span>?</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+\text{average} &amp;= \frac{1}{\log(2) - 0} \int_0^{\log(2)} e^{-x} dx\\
+&amp;= \frac{1}{\log(2)} (-e^{-x}) \Big|_0^{\log(2)}\\
+&amp;= -\frac{1}{\log(2)} (\frac{1}{2} - 1)\\
+&amp;= \frac{1}{2\log(2)}.
+\end{align*}
+</span></p>
+<p>Visualizing, we have <a href="#fig-area-exp-x-0-log2-as-rectangle">Figure 3</a>.</p>
+<div id="fig-area-exp-x-0-log2-as-rectangle"><strong class="caption">Figure 3</strong>
+<p>#| echo: false</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="119"><code>plot(x -&gt; exp(-x), 0, log(2), legend=false, fill=(:forestgreen, 0.25, 0))
+plot!(x -&gt; 1/(2*log(2)),                    fill=(:royalblue, 0.25, 0))</code></pre></div>
+<p>Rectangle with same area as under <span id="math-42" class="math inline">f(x) = e^{-x}</span> over <span id="math-43" class="math inline">[0,\log(2)]</span></p>
+<a class="permalink" href="#fig-area-exp-x-0-log2-as-rectangle" aria-label="Link to fig-area-exp-x-0-log2-as-rectangle">§</a></div>
+<h2 id="section-4">The mean value theorem for integrals<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>If <span id="math-44" class="math inline">f(x)</span> is assumed integrable, the average value of <span id="math-45" class="math inline">f(x)</span> is defined, as above. Re-expressing gives that there exists a <span id="math-46" class="math inline">K</span> with</p>
+<p><span id="math-47" class="math display">
+K \cdot (b-a) = \int_a^b f(x) dx.
+</span></p>
+<p>When we assume that <span id="math-48" class="math inline">f(x)</span> is continuous, we can describe <span id="math-49" class="math inline">K</span> as a value in the range of <span id="math-50" class="math inline">f</span>:</p>
+<div id="theorem-1" class="theorem"><strong class="caption">The mean value theorem for integrals</strong>
+<p>Let <span id="math-51" class="math inline">f(x)</span> be a continuous function on <span id="math-52" class="math inline">[a,b]</span> with <span id="math-53" class="math inline">a &lt; b</span>. Then there exists <span id="math-54" class="math inline">c</span> with <span id="math-55" class="math inline">a \leq c \leq b</span> with</p>
+<p><span id="math-56" class="math display">
+f(c) \cdot (b-a) = \int_a^b f(x) dx.
+</span></p>
+<a class="permalink" href="#theorem-1" aria-label="Link to theorem-1">§</a></div>
+<p>The proof comes from the intermediate value theorem and the extreme value theorem. Since <span id="math-57" class="math inline">f</span> is continuous on a closed interval, there exists values <span id="math-58" class="math inline">m</span> and <span id="math-59" class="math inline">M</span> with <span id="math-60" class="math inline">f(c_m) = m \leq f(x) \leq M=f(c_M)</span>, for some <span id="math-61" class="math inline">c_m</span> and <span id="math-62" class="math inline">c_M</span> in the interval <span id="math-63" class="math inline">[a,b]</span>. Since <span id="math-64" class="math inline">m \leq f(x) \leq M</span>, we must have:</p>
+<p><span id="math-65" class="math display">
+m \cdot (b-a) \leq K\cdot(b-a) \leq M\cdot(b-a).
+</span></p>
+<p>So in particular <span id="math-66" class="math inline">K</span> is in <span id="math-67" class="math inline">[m, M]</span>. But <span id="math-68" class="math inline">m</span> and <span id="math-69" class="math inline">M</span> correspond to values of <span id="math-70" class="math inline">f(x)</span>, so by the intermediate value theorem, <span id="math-71" class="math inline">K=f(c)</span> for some <span id="math-72" class="math inline">c</span> that must lie in between <span id="math-73" class="math inline">c_m</span> and <span id="math-74" class="math inline">c_M</span>, which means as well that it must be in <span id="math-75" class="math inline">[a,b]</span>.</p>
+<h5 id="section-5">Proof of the second part of the Fundamental Theorem of Calculus<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h5>
+<p>The mean value theorem is exactly what is needed to formally prove the second part of the Fundamental Theorem of Calculus. Again, suppose <span id="math-76" class="math inline">f(x)</span> is continuous on <span id="math-77" class="math inline">[a,b]</span> with <span id="math-78" class="math inline">a &lt; b</span>. For any <span id="math-79" class="math inline">a &lt; x &lt; b</span>, we define <span id="math-80" class="math inline">F(x) = \int_a^x f(u) du</span>. Then the derivative of <span id="math-81" class="math inline">F</span> exists and is <span id="math-82" class="math inline">f</span>.</p>
+<p>Let <span id="math-83" class="math inline">h&gt;0</span>. Then consider the forward difference <span id="math-84" class="math inline">(F(x+h) - F(x))/h</span>. Rewriting gives:</p>
+<p><span id="math-85" class="math display">
+\frac{\int_a^{x+h} f(u) du - \int_a^x f(u) du}{h}  =\frac{\int_x^{x+h} f(u) du}{h} = f(\xi(h)).
+</span></p>
+<p>The value <span id="math-86" class="math inline">\xi(h)</span> is just the <span id="math-87" class="math inline">c</span> corresponding to a given value in <span id="math-88" class="math inline">[x, x+h]</span> guaranteed by the mean value theorem. We only know that <span id="math-89" class="math inline">x \leq \xi(h) \leq x+h</span>. But this is plenty---it says that <span id="math-90" class="math inline">\lim_{h \rightarrow 0+} \xi(h) = x</span>. Using the fact that <span id="math-91" class="math inline">f</span> is continuous and the known properties of limits of compositions of functions this gives <span id="math-92" class="math inline">\lim_{h \rightarrow 0+} f(\xi(h)) = f(x)</span>. But this means that the (right) limit of the secant line expression exists and is equal to <span id="math-93" class="math inline">f(x)</span>, which is what we want to prove. Repeating a similar argument when <span id="math-94" class="math inline">h &lt; 0</span>, finishes the proof.</p>
+<p>The basic notion used is simply that for small <span id="math-95" class="math inline">h</span>, this expression is well approximated by the left Riemann sum taken over <span id="math-96" class="math inline">[x, x+h]</span>:</p>
+<p><span id="math-97" class="math display">
+f(\xi(h)) \cdot h = \int_x^{x+h} f(u) du.
+</span></p>
+<h2 id="section-6">Questions<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Between <span id="math-98" class="math inline">0</span> and <span id="math-99" class="math inline">1</span> a function is constantly <span id="math-100" class="math inline">1</span>. Between <span id="math-101" class="math inline">1</span> and <span id="math-102" class="math inline">2</span> the function is constantly <span id="math-103" class="math inline">2</span>. What is the average value of the function over the interval <span id="math-104" class="math inline">[0,2]</span>?</p>
+<div class="code-cell" id="cell-4"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="192"><code>#| hold: true
+#| echo: false
+f(x) = x &lt; 1 ? 1.0 : 2.0
+a,b = 0, 2
+val, _ = quadgk(f, a, b)
+numericq(val/(b-a))</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Between <span id="math-105" class="math inline">0</span> and <span id="math-106" class="math inline">2</span> a function is constantly <span id="math-107" class="math inline">1</span>. Between <span id="math-108" class="math inline">2</span> and <span id="math-109" class="math inline">3</span> the function is constantly <span id="math-110" class="math inline">2</span>. What is the average value of the function over the interval <span id="math-111" class="math inline">[0,3]</span>?</p>
+<div class="code-cell" id="cell-5"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="207"><code>#| hold: true
+#| echo: false
+f(x) = x &lt; 2 ? 1.0 : 2.0
+a, b= 0, 3
+val, _ = quadgk(f, a, b)
+numericq(val/(b-a))</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>What integral will show the intuition of the Merton College scholars that the distance traveled by an object under uniformly increasing velocity starting at <span id="math-112" class="math inline">v_0</span> and ending at <span id="math-113" class="math inline">v_t</span> is equal to the distance traveled by an object with constant velocity of <span id="math-114" class="math inline">(v_0 + v_t)/2</span>.</p>
+<div class="code-cell" id="cell-6"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="222"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int_0^t (v_0 + au) du = (v_0 t + a\\cdot u^2/2)\\Big|_0^t``",
+"``\\int_0^t (v(0) + v(u))/2 du = v(0)/2\\cdot t + x(u)/2\\ \\Big|_0^t``",
+"``(v(0) + v(t))/2 \\cdot \\int_0^t du = (v(0) + v(t))/2 \\cdot t``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Find the average value of <span id="math-115" class="math inline">\cos(x)</span> over the interval <span id="math-116" class="math inline">[-\pi/2, \pi/2]</span>.</p>
+<div class="code-cell" id="cell-7"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="240"><code>#| hold: true
+#| echo: false
+f(x) = cos(x)
+a,b = -pi/2,pi/2
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Find the average value of <span id="math-117" class="math inline">\cos(x)</span> over the interval <span id="math-118" class="math inline">[0, \pi]</span>.</p>
+<div class="code-cell" id="cell-8"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="256"><code>#| hold: true
+#| echo: false
+f(x) = cos(x)
+a,b = 0, pi
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Find the average value of <span id="math-119" class="math inline">f(x) = e^{-2x}</span> between <span id="math-120" class="math inline">0</span> and <span id="math-121" class="math inline">2</span>.</p>
+<div class="code-cell" id="cell-9"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="272"><code>#| hold: true
+#| echo: false
+f(x) = exp(-2x)
+a, b = 0, 2
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Find the average value of <span id="math-122" class="math inline">f(x) = \sin(x)^2</span> over the <span id="math-123" class="math inline">0</span>, <span id="math-124" class="math inline">\pi</span>.</p>
+<div class="code-cell" id="cell-10"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="288"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)^2
+a, b = 0, pi
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Which is bigger? The average value of <span id="math-125" class="math inline">f(x) = x^{10}</span> or the average value of <span id="math-126" class="math inline">g(x) = \lvert x \rvert</span> over the interval <span id="math-127" class="math inline">[0,1]</span>?</p>
+<div class="code-cell" id="cell-11"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="304"><code>#| hold: true
+#| echo: false
+choices = [
+L"That of $f(x) = x^{10}$.",
+L"That of $g(x) = \lvert x \rvert$."]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Define a family of functions over the interval <span id="math-128" class="math inline">[0,1]</span> by <span id="math-129" class="math inline">f(x; a,b) = x^a \cdot (1-x)^b</span>. Which has a greater average, <span id="math-130" class="math inline">f(x; 2,3)</span> or <span id="math-131" class="math inline">f(x; 3,4)</span>?</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="320"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x; 2,3)``",
+"``f(x; 3,4)``"
+]
+n1, _ = quadgk(x -&gt; x^2 *(1-x)^3, 0, 1)
+n2, _ = quadgk(x -&gt; x^3 *(1-x)^4, 0, 1)
+answ = 1 + (n1 &lt; n2)
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Suppose the average value of <span id="math-132" class="math inline">f(x)</span> over <span id="math-133" class="math inline">[a,b]</span> is <span id="math-134" class="math inline">100</span>. What is the average value of <span id="math-135" class="math inline">100 f(x)</span> over <span id="math-136" class="math inline">[a,b]</span>?</p>
+<div class="code-cell" id="cell-13"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="339"><code>#| hold: true
+#| echo: false
+numericq(100 * 100)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Suppose <span id="math-137" class="math inline">f(x)</span> is continuous and positive on <span id="math-138" class="math inline">[a,b]</span>.</p>
+<ul>
+<li>Explain why for any <span id="math-139" class="math inline">x &gt; a</span> it must be that:</li>
+</ul>
+<p><span id="math-140" class="math display">
+F(x) = \int_a^x f(x) dx &gt; 0
+</span></p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="358"><code>#| hold: true
+#| echo: false
+choices = [
+L"Because the mean value theorem says this is $f(c) (x-a)$ for some $c$ and both terms are positive by the assumptions",
+"Because the definite integral is only defined for positive area, so it is always positive"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<ul>
+<li>Explain why <span id="math-141" class="math inline">F(x)</span> is increasing.</li>
+</ul>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="372"><code>#| hold: true
+#| echo: false
+choices = [
+L"By the extreme value theorem, $F(x)$ must reach its maximum, hence it must increase.",
+L"By the intermediate value theorem, as $F(x) &gt; 0$, it must be true that $F(x)$ is increasing",
+L"By the fundamental theorem of calculus, part I, $F'(x) = f(x) &gt; 0$, hence $F(x)$ is increasing"
+]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>For <span id="math-142" class="math inline">f(x) = x^2</span>, which is bigger: the average of the function <span id="math-143" class="math inline">f(x)</span> over <span id="math-144" class="math inline">[0,1]</span> or the geometric mean which is the exponential of the average of the logarithm of <span id="math-145" class="math inline">f</span> over the same interval?</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="390"><code>#| hold: true
+#| echo: false
+f(x) = x^2
+a,b = 0, 1
+val1 = quadgk(f, a, b)[1] / (b-a)
+val2 = exp(quadgk(x -&gt; log(f(x)), a, b)[1] / (b - a))
+
+choices = [
+L"The average of $f$",
+L"The exponential of the average of $\log(f)$"
+]
+answ = val1 &gt; val2 ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>Above we showed the mean value theorem for integrals is used to prove part of the fundamental theorem of calculus. Suppose by some other means you knew that the FTC was correct and <span id="math-146" class="math inline">f(x)</span> is continuous. Then we have</p>
+<p><span id="math-147" class="math display">
+F(b) - F(a) = \int_a^b f(x) dx
+</span></p>
+<p>Now if <span id="math-148" class="math inline">f(x)</span> is continuous, <span id="math-149" class="math inline">F(x)</span> is differentiable and satisfies the mean value theorem for derivatives. What does this say:</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="417"><code>#| echo: false
+choices = [L"F'(\xi) = f(\xi) = (F(b) - F(a))/(b-a)",
+           L"f'(\xi) = (F(b) - F(a))/(b-a)",
+           L"F'(\xi) = (f(b) - f(a))/(b-a)"
+           ]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Given the right answer, we can solve to get that <span id="math-150" class="math inline">\xi</span> exists in <span id="math-151" class="math inline">[a,b]</span> with:</p>
+<p><span id="math-152" class="math display">
+\int_a^b f(x) dx = f(\xi) \cdot (b-a)
+</span></p>

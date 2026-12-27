@@ -1,139 +1,58 @@
-// gen_coverage.mjs — machine-readable textbook coverage audit (gate G05).
-//
-// Reads the 78 mapped chapters from src/data/chapters.ts and, for each one,
-// inspects the ACTUAL local Quarto sources (English upstream + Simplified-Chinese
-// translation) to record an honest coverage status + traceable provenance. It
-// never asserts a body is "published" that the site does not actually render.
-//
-// The site today is a faithful CHAPTER MAP + curated interactive experiments:
-// every experiment's prose/derivations and the chapter map are published, but the
-// full book body text is NOT imported (Quarto executes code cells and figures we
-// deliberately exclude). This tool makes that distinction legible and testable.
-//
-// Run: node scripts/gen_coverage.mjs [output.json]
-//      default output: docs/chapter-coverage.json
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(here, '..');
-const SRC = 'D:/user/Documents/Calculus with Julia';
-const EN = path.join(SRC, 'upstream/quarto');
-const ZH = path.join(SRC, 'zh');
-const hasEn = existsSync(EN);
-const hasZh = existsSync(ZH);
-
-// --- parse chapters.ts (PARTS is JSON-ish; regex over the generated output) ---
-const chaptersSrc = readFileSync(path.join(ROOT, 'src/data/chapters.ts'), 'utf8');
-// split into part objects by their "scope": marker
-const chapters = [];
-const partRe = /"scope":\s*"(active|outside)"[\s\S]*?"chapters":\s*\[([\s\S]*?)\n\s{4}\]/g;
-let pm;
-while ((pm = partRe.exec(chaptersSrc))) {
-  const scope = pm[1];
-  const body = pm[2];
-  const entryRe = /"id":\s*"([^"]+)",\s*"file":\s*"([^"]+)",\s*"order":\s*(\d+)/g;
-  let em;
-  while ((em = entryRe.exec(body))) {
-    chapters.push({ id: em[1], file: em[2], order: Number(em[3]), scope });
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const read=f=>readFileSync(f,'utf8').replaceAll('\r\n','\n');
+const index=JSON.parse(read('books/julia/index.json'));
+const {active,sources,rev}=JSON.parse(read('docs/corpus/source.json'));
+const parts=JSON.parse(read('src/data/chapters.ts').split('PartEntry[] = ')[1].split(' as unknown')[0]);
+const mapped=parts.flatMap(p=>p.chapters.map(c=>({...c,scope:p.scope})));
+const experiments=new Set(readdirSync('src/data/exp').filter(f=>f.endsWith('.ts')).flatMap(f=>
+ [...read('src/data/exp/'+f).matchAll(/chapterId:\s*'([^']+)'/g)].map(m=>m[1])));
+const totals={formulas:0,display:0,cells:0,examples:0,questions:0,definitions:0,theorems:0};
+assert.deepEqual(index.filter(p=>p.kind!=='setup').map(p=>p.file),active);
+const docs=index.map(page=>{
+ let english;
+ for(const lang of ['en','zh']){
+  const html=read('books/julia/'+lang+'/'+page.slug+'.html');
+  const meta=page[lang];
+  assert.equal(createHash('sha256').update(html).digest('hex'),meta.sha256);
+  assert.equal((html.match(/class="julia"/g)||[]).length,meta.cells);
+  assert.equal((html.match(/class="math (?:inline|display)"/g)||[]).length,meta.formulas);
+  const body=html.replace(/<div class="editorial">[\s\S]*?<\/div>/g,'');
+  const formulas=Array.from(body.matchAll(/class="math (?:inline|display)">([\s\S]*?)<\/span>/g),m=>m[1]);
+  assert.equal(formulas.length,meta.formulas-meta.editorialFormulas);
+  if(lang==='en')english=formulas;
+  else assert.deepEqual(formulas,english,page.file);
+  if(page.kind==='chapter'||page.kind==='appendix'){
+    assert(body.replace(/<[^>]*>/g,'').length>300,page.file);
+    if(lang==='zh')assert(/[\u4e00-\u9fff]{2}/.test(body.replace(/<pre[\s\S]*?<\/pre>/g,'')),page.file);
   }
-}
-
-// --- experiment coverage (which chapters have a live interactive) ---
-const expDir = path.join(ROOT, 'src/data/exp');
-const coveredChapters = new Set();
-for (const f of (existsSync(expDir) ? readdirSync(expDir).sort() : [])) {
-  if (!f.endsWith('.ts')) continue;
-  const t = readFileSync(path.join(expDir, f), 'utf8');
-  for (const m of t.matchAll(/chapterId:\s*'([^']+)'/g)) coveredChapters.add(m[1]);
-}
-
-/** strip front matter + count lines + detect real CJK prose (not just headings) */
-function inspect(absPath) {
-  let data;
-  try {
-    data = readFileSync(absPath);
-  } catch (error) {
-    if (['ENOENT','EISDIR','ENOTDIR'].includes(error.code)) return null;
-    throw error;
-  }
-  const txt = data.toString('utf8');
-  const lines = txt.split(/\r?\n/).length;
-  const body = txt.replace(/^---[\s\S]*?---/, '');
-  const cjkRuns = (body.match(/[一-鿿]{2,}/g) || []).length;
-  const juliaCells = (body.match(/```\{julia\}/g) || []).length;
-  const figures = (body.match(/#fig-/g) || []).length;
-  return { lines, cjkRuns, juliaCells, figures, bytes: data.byteLength };
-}
-
-function statusFor(ch, en, zh) {
-  // honest ladder — reflects what the SITE publishes, not what exists upstream
-  if (!en && !zh) return 'mapped-no-source';
-  const zhTranslated = zh && zh.cjkRuns >= 20; // substantial Chinese prose present
-  const base = zhTranslated ? 'source-zh-en-present' : 'source-en-only';
-  return ch.scope === 'active' ? base : base + '(original-outside-build)';
-}
-
-const rows = chapters.map((ch) => {
-  const en = hasEn ? inspect(path.join(EN, ch.file)) : null;
-  const zh = hasZh ? inspect(path.join(ZH, ch.file)) : null;
-  return {
-    id: ch.id,
-    file: ch.file,
-    order: ch.order,
-    scope: ch.scope,
-    hasExperiment: coveredChapters.has(ch.id),
-    source: {
-      en: en ? { exists: true, lines: en.lines, juliaCells: en.juliaCells, figures: en.figures, bytes: en.bytes } : { exists: hasEn ? false : 'upstream-not-checked' },
-      zh: zh ? { exists: true, lines: zh.lines, cjkRuns: zh.cjkRuns, juliaCells: zh.juliaCells, figures: zh.figures, bytes: zh.bytes } : { exists: hasZh ? false : 'upstream-not-checked' },
-    },
-    bodyPublished: false, // the site renders a chapter MAP, not the full body — do not overstate
-    coverageStatus: statusFor(ch, en, zh),
-    provenance: {
-      upstream: 'Calculus with Julia (MIT, John Verzani), baseline 9916ae48',
-      translation: 'Simplified-Chinese community translation (MIT), non-official',
-      license: 'MIT — attribution retained per NOTICE',
-      figuresExcluded: true, // unverified generated images/assets are intentionally not shipped
-    },
-  };
+ }
+ const row={file:page.file,kind:page.kind,slug:page.slug,en:page.en.sha256,zh:page.zh.sha256};
+ for(const k of Object.keys(totals)){
+   row[k]=k==='formulas'?english.length:page.en[k];
+   if(page.kind!=='setup')totals[k]+=row[k];
+ }
+ return row;
 });
-
-const summarize = (key) => rows.reduce((acc, r) => ((acc[r[key]] = (acc[r[key]] || 0) + 1), acc), {});
-const count = (pred) => rows.filter(pred).length;
-
-const doc = {
-  _meta: {
-    artifact: 'Textbook chapter coverage audit — VisualCalculus v0.2.0 Veracity (gate G05)',
-    generated: new Date().toISOString(),
-    totalChapters: rows.length,
-    activeChapters: count((r) => r.scope === 'active'),
-    outsideChapters: count((r) => r.scope === 'outside'),
-    withExperiment: count((r) => r.hasExperiment),
-    zhTranslated: count((r) => r.source.zh.exists === true && r.source.zh.cjkRuns >= 20),
-    enPresent: count((r) => r.source.en.exists === true),
-    bodyPublished: count((r) => r.bodyPublished),
-    siteModel: 'chapter map + curated interactive experiments; full Quarto body (code-executed prose/figures) intentionally NOT imported — figures excluded as unverified assets',
-    upstreamChecked: hasEn && hasZh,
-    legend: {
-      'source-zh-en-present': 'English upstream and a substantial Chinese translation both exist on disk',
-      'source-en-only': 'English upstream present; Chinese translation thin/absent at the prose level',
-      'mapped-no-source': 'listed in the map but source file not found at the configured path',
-      '(original-outside-build)': 'belongs to the original book but is commented out of the current Quarto build',
-    },
-  },
-  chapters: rows,
-};
-
-const out = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'docs/chapter-coverage.json');
-writeFileSync(out, JSON.stringify(doc, null, 2) + '\n');
-
-console.log(`Chapter coverage audit → ${out}`);
-console.log(`  total chapters     : ${doc._meta.totalChapters}`);
-console.log(`  active / outside   : ${doc._meta.activeChapters} / ${doc._meta.outsideChapters}`);
-console.log(`  with experiment    : ${doc._meta.withExperiment}`);
-console.log(`  zh translated (≥20 CJK runs) : ${doc._meta.zhTranslated}`);
-console.log(`  en present         : ${doc._meta.enPresent}`);
-console.log(`  body published     : ${doc._meta.bodyPublished}`);
-console.log(`  upstream checked   : ${doc._meta.upstreamChecked}`);
-console.log(`  status histogram   : ${JSON.stringify(summarize('coverageStatus'))}`);
+const chapters=mapped.map(({id,file,order,scope})=>{
+ const page=docs.find(d=>d.file===file);
+ assert.equal(Boolean(page),scope==='active');
+ const source=sources[file];
+ assert(source?.en&&source?.zh&&source.reviewHashMatched);
+ return {id,file,order,scope,hasExperiment:experiments.has(id),source:{en:source.en,zh:source.zh},
+  bodyPublished:Boolean(page),coverageStatus:page?'paired-static-body':'outside-build-source-only',
+  provenance:{upstream:'Calculus with Julia 0.27 · John Verzani · '+rev,translation:'styayur · unofficial',license:'MIT with explicit external exclusions · NOTICE',figuresExcluded:true}};
+});
+const report={_meta:{
+ artifact:'Corpus · G05',totalChapters:chapters.length,activeChapters:chapters.filter(r=>r.scope==='active').length,
+ outsideChapters:chapters.filter(r=>r.scope==='outside').length,withExperiment:experiments.size,
+ zhTranslated:chapters.filter(c=>sources[c.file].reviewHashMatched).length,enPresent:chapters.length,
+ bodyPublished:chapters.filter(c=>c.bodyPublished).length,upstreamChecked:true,
+ siteModel:'bodyPublished denotes inclusion in the static reader. Production deployment is verified separately. Original independent images excluded. Generated Julia plots counted separately.',
+ officialEntries:active.length,chaptersAndAppendices:docs.filter(p=>['chapter','appendix'].includes(p.kind)).length,
+ counting:'English occurrence counts, excluding setup and formulas in editorial notes. Examples and questions count singular heading labels only. No claim of independently verified solutions.',
+ totals},chapters,documents:docs};
+writeFileSync(process.argv[2]||'docs/chapter-coverage.json',JSON.stringify(report,null,2)+'\n');
+console.log(report._meta);

@@ -1,0 +1,242 @@
+<h2 id="section-1">Computing derivatives in Julia<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using ForwardDiff
+using SymPy
+using Roots</code></pre></div>
+<hr>
+<p><code>SymPy</code> returns symbolic derivatives. Up to choices of simplification, these answers match those that would be derived by hand. This is useful when comparing with known answers and for seeing the structure of the answer. However, there are times we just want to work with the answer numerically. For that we have other options within <code>Julia</code>. We discuss approximate derivatives and automatic derivatives in this section. The latter will find wide usage in these notes.</p>
+<h2 id="section-2">Approximate derivatives<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>By approximating the limit of the secant line with a value for a small, but positive, <span id="math-1" class="math inline">h</span>, we get an approximation to the derivative. That is</p>
+<p><span id="math-2" class="math display">
+f'(x) \approx \frac{f(x+h) - f(x)}{h}.
+</span></p>
+<p>This is the <em>forward-difference approximation</em>. The <em>central difference approximation</em> looks to both sides of <span id="math-3" class="math inline">x</span>:</p>
+<p><span id="math-4" class="math display">
+f'(x) \approx \frac{f(x+h) - f(x-h)}{2h}.
+</span></p>
+<p>Though in general they are different, both are easy and fast to compute, useful approximations to the derivative. The central difference is usually more accurate for the same size <span id="math-5" class="math inline">h</span>. However, both are susceptible to round-off errors. The numerator is a subtraction of like-size numbers---a perfect opportunity to lose precision.</p>
+<p>Due to numeric issues there is a balancing act:</p>
+<ul>
+<li><p>if <span id="math-6" class="math inline">h</span> is too big the approximation to the limit is not good.</p></li>
+<li><p>if <span id="math-7" class="math inline">h</span> is too small the round-off errors are problematic,</p></li>
+</ul>
+<p>For the forward difference <span id="math-8" class="math inline">h</span> values around <span id="math-9" class="math inline">10^{-8}</span> are typically good, for the central difference, values around <span id="math-10" class="math inline">10^{-6}</span> are typically good, but these ranges aren't always the case.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Let's verify that the forward difference isn't too far off.</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="62"><code>f(x) = exp(-x^2/2)
+c = 1
+h = 1e-8
+fapprox = (f(c+h) - f(c)) / h</code></pre><pre class="output"><samp>-0.6065306479285937</samp></pre></div>
+<p>We can compare to the actual with:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="72"><code>@syms x
+df = diff(f(x), x)
+factual = convert(Float64, df(c))
+abs(factual - fapprox)</code></pre><pre class="output"><samp>1.1784039744000552e-8</samp></pre></div>
+<p>The error is about <span id="math-11" class="math inline">1</span> part in <span id="math-12" class="math inline">100</span> million.</p>
+<p>The central difference is better here, even with a bigger <span id="math-13" class="math inline">h</span>:<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="85"><code>#| hold: true
+h = 1e-6
+cdapprox = (f(c+h) - f(c-h)) / (2h)
+abs(factual - cdapprox)</code></pre><pre class="output"><samp>1.5675682973892435e-11</samp></pre></div>
+<h3 id="section-3">Automatic derivatives<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>Roughly speaking, symbolic derivatives are exact, but can be slow to compute, whereas approximate derivatives are not exact, but fast to compute. However, the widely used automatic derivatives are both exact and fast to compute.</p>
+<p>Automatic differentiation (AD) is the general name for a few different approaches. We utilize forward mode automatic differentiation. The <code>ForwardDiff</code> package provides one of <a href="https://juliadiff.org/">several</a> ways for <code>Julia</code> to compute automatic derivatives. <code>ForwardDiff</code> is well suited for functions encountered in these notes, which depend on at most a few variables and output no more than a few values at once.</p>
+<p>The <code>ForwardDiff</code> package was loaded in this section; in general its features are available when the <code>CalculusWithJulia</code> package is loaded, as that package provides a more convenient interface. The <code>derivative</code> function is not exported by <code>ForwardDiff</code>, so its usage requires qualification. To illustrate, to find the derivative of <span id="math-14" class="math inline">f(x)</span> at a <em>point</em> we have this syntax for <code>ForwardDiff</code>:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="102"><code>ForwardDiff.derivative(f, c)   # derivative is qualified by a module name</code></pre><pre class="output"><samp>-0.6065306597126334</samp></pre></div>
+<p>The <code>CalculusWithJulia</code> package defines a method for <code>'</code> (a postfix operator in <code>Julia</code>) so that when applied to a <code>Function</code> object a function for computing values of the derivative, as above, is returned.<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p>To be clear, this usage returns a function that computes the derivative of <code>f</code>:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="112"><code>f'</code></pre><pre class="output"><samp>#26 (generic function with 1 method)</samp></pre></div>
+<p>And this usage <em>calls</em> the derivative of <code>f</code> at the value stored by <code>c</code>:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="118"><code>f'(c)</code></pre><pre class="output"><samp>-0.6065306597126334</samp></pre></div>
+<p>This is the same mathematical notation that is commonly used.</p>
+<p>Here we see the error in estimating <span id="math-15" class="math inline">f'(1)</span>:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="127"><code>abs(factual - f'(c))</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<p>In this case, the automatic derivative is exact.</p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>For <span id="math-16" class="math inline">f(x) = \sqrt{1 + \sin(\cos(x))}</span> compare the difference between the forward derivative with <span id="math-17" class="math inline">h=1e-8</span> and that computed by automatic differentiation at <span id="math-18" class="math inline">x=\pi/4</span>.</p>
+<p>The forward derivative is found with:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="144"><code>f(x) = sqrt(1 + sin(cos(x)))
+c, h = pi/4, 1e-8
+fwd = (f(c+h) - f(c))/h</code></pre><pre class="output"><samp>-0.20927346522370271</samp></pre></div>
+<p>That given by automatic differentiation is:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="153"><code>ds_value = f'(c)
+ds_value, fwd, ds_value - fwd</code></pre><pre class="output"><samp>(-0.20927346371432803, -0.20927346522370271, 1.5093746807970376e-9)</samp></pre></div>
+<p>Finally, <code>SymPy</code> gives an exact value we use to compare:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="161"><code>fp = diff(f(x), x)</code></pre></div>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="165"><code>actual = float(fp(PI/4))
+actual - ds_value, actual - fwd</code></pre><pre class="output"><samp>(-5.551115123125783e-17, 1.5093746252858864e-9)</samp></pre></div>
+<p>As expected, the automatic derivative is nearly exact and accurate up to possibly accumulated floating point differences; the forward difference is just pretty close.</p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>Suppose our task is to find a zero of the second derivative of <span id="math-19" class="math inline">k(x) = e^{-x^2/2}</span> in <span id="math-20" class="math inline">[0, 10]</span>, a known bracket. The second derivative is found by <code>k''</code> below, with the derivative operation being applied twice behind the scenes. With this, we have:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="178"><code>#| hold: true
+k(x) = exp(-x^2/2)
+find_zero(k'', (0, 10))</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<p>As with plotting and other uses of functions as arguments, we pass in the function object, <code>k''</code>, and not the function evaluated at a point.</p>
+<h2 id="section-4">Recap on derivatives in Julia<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>A quick summary of the <span id="math-21" class="math inline">3</span> different ways for finding derivatives in <code>Julia</code> presented in these notes:</p>
+<ul>
+<li><p>Symbolic derivatives are found using <code>diff</code> from <code>SymPy</code></p></li>
+<li><p>Automatic derivatives are found using the notation <code>f'</code> which utilizes <code>ForwardDiff.derivative</code></p></li>
+<li><p>approximate derivatives at a point, <code>c</code>, for a given <code>h</code> are found with <code>(f(c+h)-f(c))/h</code>.</p></li>
+</ul>
+<p>For example, here all three are computed and compared:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="202"><code>#| hold: true
+f(x) = exp(-x) * sin(x)
+
+c = pi
+h = 1e-8
+
+fp = diff(f(x),x)
+
+Dict(:approximate=&gt;(f(c+h) - f(c))/h, :automatic=&gt;f'(c),
+     :symbolic=&gt;fp, :symbolic_evaluated =&gt; fp(x=&gt;c))</code></pre><pre class="output"><samp>Dict{Symbol, Number} with 4 entries:
+  :approximate        =&gt; -0.0432139
+  :automatic          =&gt; -0.0432139
+  :symbolic           =&gt; -exp(-x)*sin(x) + exp(-x)*cos(x)
+  :symbolic_evaluated =&gt; -exp(-pi)</samp></pre></div>
+<h2 id="section-5">Questions<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Find the derivative using a forward difference approximation of <span id="math-22" class="math inline">f(x) = x^x</span> at the point <span id="math-23" class="math inline">x=2</span> using <code>h=0.1</code>:</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="225"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+c, h = 2, 0.1
+val = (f(c+h) - f(c))/h
+numericq(val)</code></pre></details></div>
+<p>Use <code>f'</code> find the value using automatic differentiation</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="237"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+c = 2
+val = f'(c)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Let <span id="math-24" class="math inline">f(x) = x^x</span>. Using automatic differentiation, find <span id="math-25" class="math inline">f'(3)</span>.</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="253"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Let <span id="math-26" class="math inline">f(x) = \lvert 1 - \sqrt{1 + x}\rvert</span>. Using automatic differentation, find <span id="math-27" class="math inline">f'(3)</span>.</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="267"><code>#| hold: true
+#| echo: false
+f(x) = abs(1 - sqrt(1 + x))
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Let <span id="math-28" class="math inline">f(x) = e^{\sin(x)}</span>. Using automatic differentation, find <span id="math-29" class="math inline">f'(3)</span>.</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="281"><code>#| hold: true
+#| echo: false
+f(x) = exp(sin(x))
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>For <code>Julia</code>'s <code>airyai</code> function find a numeric derivative using the forward difference. For <span id="math-30" class="math inline">c=3</span> and <span id="math-31" class="math inline">h=10^{-8}</span> find the forward difference approximation to <span id="math-32" class="math inline">f'(3)</span> for the <code>airyai</code> function.</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="295"><code>#| hold: true
+#| echo: false
+h = 1e-8
+c = 3
+val = (airyai(c+h) - airyai(c))/h
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Find the rate of change with respect to time of the function <span id="math-33" class="math inline">f(t)= 64 - 16t^2</span> at <span id="math-34" class="math inline">t=1</span>.</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="310"><code>#| hold: true
+#| echo: false
+fp_(t) = -16*2*t
+c = 1
+numericq(fp_(c))</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Find the rate of change with respect to height, <span id="math-35" class="math inline">h</span>, of <span id="math-36" class="math inline">f(h) = 32h^3 - 62 h + 12</span> at <span id="math-37" class="math inline">h=2</span>.</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="324"><code>#| hold: true
+#| echo: false
+fp_(h) = 3*32h^2 - 62
+c = 2
+numericq(fp_(2))</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Mathematically, as the value of <code>h</code> in the forward difference gets smaller the forward difference approximation gets better. On the computer, this is thwarted by floating point representation issues (in particular the error in subtracting two like-sized numbers in forming <span id="math-38" class="math inline">f(x+h)-f(x)</span>.)</p>
+<p>For <code>1e-16</code> what is the error (in absolute value) in finding the forward difference approximation for the derivative of <span id="math-39" class="math inline">\sin(x)</span> at <span id="math-40" class="math inline">x=0</span>?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="342"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)
+h = 1e-16
+c = 0
+approx = (f(c+h)-f(c))/h
+val = abs(cos(c)  - approx)
+numericq(val)</code></pre></details></div>
+<p>Repeat for <span id="math-41" class="math inline">x=\pi/4</span>:</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="356"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)
+h = 1e-16
+c = pi/4
+approx = (f(c+h)-f(c))/h
+val = abs(cos(c)  - approx)
+numericq(val)</code></pre></details></div>
+<h5 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h5>
+<p>Let <span id="math-42" class="math inline">f(x) = e^{-x^2/2}</span>. At <span id="math-43" class="math inline">c=2</span> we can compare the exact answer for the derivative to the forward difference approximation for different values of <code>h</code>. For example:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="372"><code>f(x) = exp(-x^2/2)
+c = 2
+@syms x
+exact = float(diff(f(x), x)(x=&gt;2))</code></pre><pre class="output"><samp>-0.2706705664732254</samp></pre></div>
+<p>Whereas,</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="381"><code>hs = [1/10^i for i in 0:16]
+fdiffs = [(f(c+h) - f(c))/h for h in hs]
+error = fdiffs .- exact
+[hs error]</code></pre><pre class="output"><samp>17×2 Matrix{Float64}:
+ 1.0       0.146444
+ 0.1       0.019823
+ 0.01      0.00202549
+ 0.001     0.000202958
+ 0.0001    2.02998e-5
+ 1.0e-5    2.03002e-6
+ 1.0e-6    2.02962e-7
+ 1.0e-7    2.07743e-8
+ 1.0e-8    2.73314e-9
+ 1.0e-9   -3.05735e-8
+ 1.0e-10  -1.41596e-7
+ 1.0e-11  -1.80693e-6
+ 1.0e-12  -2.95625e-5
+ 1.0e-13   5.37042e-5
+ 1.0e-14  -0.00688519
+ 1.0e-15   0.0208704
+ 1.0e-16   0.270671</samp></pre></div>
+<p>Which value of <code>h</code> provided the smallest error? Write the exponent as <code>i</code> in <code>1/10^i</code>.</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="390"><code>#| echo: false
+numericq(8)</code></pre></details></div>
+<p>We repeat with the central difference approximation.</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="398"><code>hs = [1/10^i for i in 0:16]
+cdiffs = [(f(c+h) - f(c-h))/(2h) for h in hs]
+error = cdiffs .- exact
+[hs error]</code></pre><pre class="output"><samp>17×2 Matrix{Float64}:
+ 1.0      -0.0270403
+ 0.1      -0.00044909
+ 0.01     -4.51097e-6
+ 0.001    -4.51117e-8
+ 0.0001   -4.51394e-10
+ 1.0e-5   -6.33293e-12
+ 1.0e-6   -7.81819e-13
+ 1.0e-7    2.35141e-10
+ 1.0e-8    1.34536e-9
+ 1.0e-9   -1.66958e-8
+ 1.0e-10  -2.81797e-9
+ 1.0e-11  -4.19152e-7
+ 1.0e-12  -1.56847e-5
+ 1.0e-13   0.000192482
+ 1.0e-14  -0.00272185
+ 1.0e-15   0.0069926
+ 1.0e-16   0.270671</samp></pre></div>
+<p>Which value of <code>h</code> provided the smallest error? Write the exponent as <code>i</code> in <code>1/10^i</code>.</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="407"><code>#| echo: false
+numericq(6)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The <a href="https://github.com/JuliaDiff/FiniteDifferences.jl">FiniteDifferences</a> and <a href="https://github.com/JuliaDiff/FiniteDiff.jl">FiniteDiff</a> packages provide performant interfaces for differentiation based on finite differences.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>The <code>CalculusWithJulia</code> package defines a method for <code>Base.adjoint(f::Function)</code>. In <code>Julia</code> speak this is a form of <em>type piracy</em>, as the package modifies a method (<code>adjoint</code>) for a type (<code>Function</code>) neither of which belongs to the package. As well, the meaning given does not conform with the expected generic meaning of the operation elsewhere in the <code>Julia</code> ecosystem. Admittedly this is bad form, but a useful deviation from good practice for pedagogical reasons.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

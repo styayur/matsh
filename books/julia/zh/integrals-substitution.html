@@ -1,0 +1,538 @@
+<h2 id="section-1">换元积分法<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节讨论两种积分技巧：<span id="math-1" class="math inline">u</span> 换元法和三角换元法。</p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="11"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+</code></pre></div>
+<h2 id="section-2"><em>u</em> 换元积分法<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><span id="math-2" class="math inline">u</span> <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">换元法</a>源于链式法则的逆用。链式法则为 <span id="math-3" class="math inline">[f(g(x))]' = f'(g(x)) g'(x)</span>。</p>
+<div id="definition-1" class="definition"><strong class="caption">换元积分法</strong>
+<p>设 <span id="math-4" class="math inline">g</span> 连续，<span id="math-5" class="math inline">u(x)</span> 可微，且 <span id="math-6" class="math inline">u'(x)</span> 黎曼可积。则下列两个积分均存在且相等：</p>
+<p><span id="math-7" class="math display">
+\int_a^b g(u(t)) \cdot u'(t) dt = \quad \int_{u(a)}^{u(b)} g(x) dx
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>设 <span id="math-8" class="math inline">G</span> 是 <span id="math-9" class="math inline">g</span> 的一个原函数。由于 <span id="math-10" class="math inline">g</span> 连续，由微积分基本定理第一部分可知，这样的原函数存在且可微。考虑复合函数 <span id="math-11" class="math inline">G \circ u</span>。由链式法则得：</p>
+<p><span id="math-12" class="math display">
+[G \circ u]'(t) = G'(u(t)) \cdot u'(t) = g(u(t)) \cdot u'(t).
+</span></p>
+<p>因此，</p>
+<p><span id="math-13" class="math display">
+\begin{align*}
+\int_a^b g(u(t)) \cdot u'(t) dt &amp;= \int_a^b (G \circ u)'(t) dt\\
+&amp;= (G\circ u)(b) - (G\circ u)(a) \quad\text{(the FTC, part II)}\\
+&amp;= G(u(b)) - G(u(a)) \\
+&amp;= \int_{u(a)}^{u(b)} g(x) dx. \quad\text{(the FTC part II)}
+\end{align*}
+</span></p>
+<hr>
+<p>我们已经见过取 <span id="math-14" class="math inline">u(x) = x-c</span> 的换元特例，即公式 <span id="math-15" class="math inline">\int_{a-c}^{b-c} g(x) dx= \int_a^b g(x-c)dx</span>。</p>
+<p>换元法的主要用途是将函数 <span id="math-16" class="math inline">g</span> 中的复杂内层表达式（即 <span id="math-17" class="math inline">u(x)</span>）另记为新变量，并相应地调整积分的其余部分。</p>
+<p>下面举例说明。</p>
+<p>考虑积分：</p>
+<p><span id="math-18" class="math display">
+\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx.
+</span></p>
+<p>显然，难点在于指数中的 <span id="math-19" class="math inline">\sin(x)</span>。若令 <span id="math-20" class="math inline">u(x) = \sin(x)</span>，则 <span id="math-21" class="math inline">u'(x) = \cos(x)</span>，于是原积分化为</p>
+<p><span id="math-22" class="math display">
+\int_0^{\pi/2} u'(x) e^{u(x)} dx =
+\int_{u(0)}^{u(\pi/2)} e^x dx = e^x \Big|_{\sin(0)}^{\sin(\pi/2)} = e^1 - e^0.
+</span></p>
+<p>这里的计算很顺利，因为不难看出应如何选取 <span id="math-23" class="math inline">u</span> 和 <span id="math-24" class="math inline">G</span>。</p>
+<p>要从被积函数中认出链式法则的求导结果，并没有现成的程序可循，而是需要一些技巧。基本做法是尝试几种选择，看哪一种奏效。通常的教学方法是用一个新变量代替表达式的一部分（即 <span id="math-25" class="math inline">u(x)</span>），再看结果如何。</p>
+<p>在上例 <span id="math-26" class="math inline">\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx</span> 中，不妨将 <span id="math-27" class="math inline">\sin(x)</span> 简记为 <span id="math-28" class="math inline">u</span>（省略它对 <span id="math-29" class="math inline">x</span> 的依赖关系）。接下来还要改写积分中的 <span id="math-30" class="math inline">dx</span>。本例中 <span id="math-31" class="math inline">du/dx = \cos(x)</span>，写成微分形式即 <span id="math-32" class="math inline">du = \cos(x) dx</span>。这样就可以用 <span id="math-33" class="math inline">u</span> 和 <span id="math-34" class="math inline">du</span> 作如下代换：</p>
+<p><span id="math-35" class="math display">
+\int_0^{\pi/2} \cos(x) e^{\sin(x)} dx = \int_0^{\pi/2}  e^{\sin(x)} \cdot \cos(x) dx = \int_{u(0)}^{u(\pi/2)} e^u du.
+</span></p>
+<hr>
+<p>再看一例：<span id="math-36" class="math inline">\int_0^2 4x e^{x^2} dx</span>。</p>
+<p>同样，指数中的 <span id="math-37" class="math inline">x^2</span> 使计算变得复杂。令 <span id="math-38" class="math inline">u = x^2</span>，则 <span id="math-39" class="math inline">du = 2x dx</span>。原式中有 <span id="math-40" class="math inline">4xdx</span>，故换元后得到 <span id="math-41" class="math inline">2du</span>：</p>
+<p><span id="math-42" class="math display">
+\begin{align*}
+\int_0^2 4x e^{x^2} dx = 2\int_0^2 e^{x^2} \cdot 2x dx\\
+&amp; = 2\int_{u(0)}^{u(2)} e^u du\\
+&amp;= 2 \int_0^4 e^u du \\
+&amp;= 2 e^u\Big|_{u=0}^4 \\
+&amp;= 2(e^4 - 1).
+\end{align*}
+</span></p>
+<hr>
+<p>现在考虑 <span id="math-43" class="math inline">\int_0^1 2x^2 \sqrt{1 + x^3} dx</span>。根号下的 <span id="math-44" class="math inline">1 + x^3</span> 使计算变得复杂。若将其记为 <span id="math-45" class="math inline">u</span>，那么 <span id="math-46" class="math inline">du</span> 是什么？显然，<span id="math-47" class="math inline">du = 3x^2 dx</span>，即 <span id="math-48" class="math inline">(1/3)du = x^2 dx</span>，故原式可改写为：</p>
+<p><span id="math-49" class="math display">
+\begin{align*}
+\int_0^1 2x^2 \sqrt{1 + x^3} dx
+&amp;= \int_{u(0)}^{u(1)} 2 \sqrt{u} (1/3) du = 2/3 \cdot \frac{u^{3/2}}{3/2} \Big|_1^2\\
+&amp;= \frac{4}{9} \cdot(2^{3/2} - 1).
+\end{align*}
+</span></p>
+<hr>
+<p>考虑 <span id="math-50" class="math inline">\int_0^{\pi} \cos(x)^3 \sin(x) dx</span>。难点在于函数 <span id="math-51" class="math inline">\cos(x)</span> 与幂函数 <span id="math-52" class="math inline">x^3</span> 的复合。令 <span id="math-53" class="math inline">u(x) = \cos(x)</span>，则 <span id="math-54" class="math inline">du = -\sin(x) dx</span>，而原式中恰好含有相应的因子。于是有：</p>
+<p><span id="math-55" class="math display">
+\int_0^{\pi} \cos(x)^3 \sin(x) dx = \int_{u(0)}^{u(\pi)} -u^3 du= -\frac{u^4}{4}\Big|_1^{-1} = 0.
+</span></p>
+<p>换元后，原函数在新积分区间两端的值相同，故有向面积之和为 <span id="math-56" class="math inline">0</span>。从 <a href="#fig-plot-cos-cubed-times-sin-over-0-pi">图 1</a> 可见，函数图像以横轴上横坐标为 <span id="math-57" class="math inline">\pi/2</span> 的点为对称中心，这也印证了积分为 <span id="math-58" class="math inline">0</span>。</p>
+<div id="fig-plot-cos-cubed-times-sin-over-0-pi"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="141"><code>#| echo: false
+f(x) = cos(x)^3 * sin(x)
+plot(f, 0, pi; legend=false)</code></pre></details></div>
+<p>函数 <span id="math-59" class="math inline">f(x) = \cos(x)^3 \cdot \sin(x)</span> 在 <span id="math-60" class="math inline">[0, \pi]</span> 上的图像以横轴上 <span id="math-61" class="math inline">x=\pi/2</span> 处的点为对称中心</p>
+<a class="permalink" href="#fig-plot-cos-cubed-times-sin-over-0-pi" aria-label="链接到 fig-plot-cos-cubed-times-sin-over-0-pi">§</a></div>
+<hr>
+<p>考虑 <span id="math-62" class="math inline">\int_1^e (\log(x)/x) dx</span>。这里并没有明显的内层函数，只有一个不易处理的 <span id="math-63" class="math inline">\log(x)</span>。若令 <span id="math-64" class="math inline">u=\log(x)</span>，会怎样呢？此时 <span id="math-65" class="math inline">du = 1/x \cdot dx</span>，恰好出现在原式中。于是有：</p>
+<p><span id="math-66" class="math display">
+\int_1^e \frac{\log(x)}{x} dx = \int_{u(1)}^{u(e)} u du = \frac{u^2}{2}\Big|_0^1 = \frac{1}{2}.
+</span></p>
+<h5 id="example-1">例：函数变换<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>定积分 <span id="math-67" class="math inline">A=\int_a^b f(x-c) dx</span> 所表示的面积不因平移而改变，即 <span id="math-68" class="math inline">A = \int_{a-c}^{b-c} f(x) dx</span>。更一般的变换又如何呢？例如，设 <span id="math-69" class="math inline">g(x) = (1/h) \cdot f((x-c)/h)</span>，其中 <span id="math-70" class="math inline">c</span> 和 <span id="math-71" class="math inline">h</span> 为给定的参数。它从 <span id="math-72" class="math inline">a</span> 到 <span id="math-73" class="math inline">b</span> 的积分如何用函数 <span id="math-74" class="math inline">f(x)</span> 表示？</p>
+<p>设 <span id="math-75" class="math inline">A = \int_a^b (1/h) \cdot f((x-c)/h) dx</span>，令 <span id="math-76" class="math inline">u = (x-c)/h</span>。此时 <span id="math-77" class="math inline">du = 1/h \cdot dx</span>，直接代入得：</p>
+<p><span id="math-78" class="math display">
+A = \int_a^b \frac{1}{h} f(\frac{x-c}{h}) dx = \int_{(a-c)/h}^{(b-c)/h} f(u) du.
+</span></p>
+<p>因此，变换后的函数从 <span id="math-79" class="math inline">a</span> 到 <span id="math-80" class="math inline">b</span> 的曲线下面积，等于原函数在相应变换后的区间上的曲线下面积。</p>
+<p>例如，考虑如下定义的“帽形”函数：<span id="math-81" class="math inline">f(x) = 1 - \lvert x \rvert</span> 适用于 <span id="math-82" class="math inline">-1 \leq x \leq 1</span>，其余各处函数值为 <span id="math-83" class="math inline">0</span>。函数 <span id="math-84" class="math inline">f</span> 的曲线下面积恰为 <span id="math-85" class="math inline">1</span>，因为其图像围成一个底长为 <span id="math-86" class="math inline">2</span>、高为 <span id="math-87" class="math inline">1</span> 的三角形。任取 <span id="math-88" class="math inline">c</span> 和 <span id="math-89" class="math inline">h</span>，变换后的曲线下面积是多少？</p>
+<p>令 <span id="math-90" class="math inline">u(x) = (x-c)/h</span>，<span id="math-91" class="math inline">g(x) = (1/h) \cdot f(u(x))</span>。由于 <span id="math-92" class="math inline">du = 1/h dx</span>，有</p>
+<p><span id="math-93" class="math display">
+\begin{align*}
+\int_{c-h}^{c+h} g(x) dx
+&amp;= \int_{c-h}^{c+h} \frac{1}{h} f(u(x)) dx\\
+&amp;= \int_{u(c-h)}^{u(c+h)} f(u) du\\
+&amp;= \int_{-1}^1 f(u) du\\
+&amp;= 1.
+\end{align*}
+</span></p>
+<p>可见，变换后的面积仍为 <span id="math-94" class="math inline">1</span>。平移 <span id="math-95" class="math inline">c</span> 不改变面积；虽然以 <span id="math-96" class="math inline">h</span> 为参数在 <span id="math-97" class="math inline">f</span> 内部进行的尺度缩放会改变面积，但它恰好被乘以 <span id="math-98" class="math inline">1/h</span> 的操作（在 <span id="math-99" class="math inline">f</span> 外部）所抵消。</p>
+<h5 id="example-2">例：速率与速度<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>物体的“速度”既有大小，又有方向；“速率”只表示大小。速率总是非负的，而一维运动中的速度是带符号的量。</p>
+<p>前面提到过，对速度积分可以求出位置。确切地说，</p>
+<p><span id="math-100" class="math display">
+x(t) = \int_0^t v(u) du + x(0).
+</span></p>
+<p>那么，对速率积分得到什么呢？</p>
+<p>若 <span id="math-101" class="math inline">v(t)</span> 为速度，则 <span id="math-102" class="math inline">s(t) = \lvert v(t) \rvert</span> 为速率。对 <span id="math-103" class="math inline">s(t)</span> 和 <span id="math-104" class="math inline">v(t)</span> 积分，当 <span id="math-105" class="math inline">v(t) \geq 0</span> 时所得的结果相同。但当 <span id="math-106" class="math inline">v(t) \leq 0</span> 时，物体往回运动，位置坐标 <span id="math-107" class="math inline">x(t)</span> 减小，而 <span id="math-108" class="math inline">s(t)</span> 的累积积分只增不减。</p>
+<p>积分</p>
+<p><span id="math-109" class="math display">
+td(t) = \int_0^t s(u) du = \int_0^t \lvert v(u) \rvert du,
+</span></p>
+<p>给出物体运动的<em>总路程</em>。</p>
+<p>举一个简单的例子：一辆汽车以每小时 60 英里的速率向东行驶一小时，再以同样的速率向西行驶一小时。往返后，汽车的位置为 <span id="math-110" class="math inline">x(2) = x(0)</span>，位移为 <span id="math-111" class="math inline">x(2) - x(0) = 0</span>，而总路程为 <span id="math-112" class="math inline">120</span> 英里。（耗油量取决于总路程，而不是位移！）怎样写出速率和速度的表达式？显然，速率为常数 <span id="math-113" class="math inline">s(t) = 60</span>；速度则为 <span id="math-114" class="math inline">v(t) = 60</span>（当 <span id="math-115" class="math inline">0 \leq t \leq 1</span> 时）和 <span id="math-116" class="math inline">-60</span>（当 <span id="math-117" class="math inline">1 &lt; t \leq 2</span> 时）。</p>
+<p>设速度 <span id="math-118" class="math inline">v(t)</span> 由 <span id="math-119" class="math inline">v(t) = (t-2)^3/3 - 4(t-2)/3</span> 给出。若 <span id="math-120" class="math inline">x(0)=0</span>，求经过 3 个时间单位后物体的位置及其所走的总路程。</p>
+<p>令 <span id="math-121" class="math inline">u(t) = t - 2</span>，则 <span id="math-122" class="math inline">du=dt</span>。物体的位置为</p>
+<p><span id="math-123" class="math display">
+\begin{align*}
+\int_0^3  \left(\frac{(t-2)^3}{3} - \frac{4(t-2)}{3}\right) dt
+&amp;= \int_{u(0)}^{u(3)} \left(\frac{u^3}{3} - \frac{4u}{3} \right) du\\
+&amp;= \left(\frac{u^4}{12} - \frac{4}{3}\cdot\frac{u^2}{2}\right) \Big|_{-2}^1\\
+&amp;= \frac{3}{4}.
+\end{align*}
+</span></p>
+<p>对速率积分的方法类似，但计算稍繁：</p>
+<p><span id="math-124" class="math display">
+\begin{align*}
+\int_0^3 \lvert v(t) \rvert dt &amp;= \int_0^3  \lvert \left(\frac{(t-2)^3}{3} - \frac{4(t-2)}{3}\right) \rvert dt\\
+&amp;= \int_{-2}^1 \lvert \frac{u^3}{3} - \frac{4u}{3} \rvert du.
+\end{align*}
+</span></p>
+<p>因为 <span id="math-125" class="math inline">u^3/3 - 4u/3 = (1/3) \cdot u(u-2)(u+2)</span>，所以它在 <span id="math-126" class="math inline">-2</span> 与 <span id="math-127" class="math inline">0</span> 之间为正，在 <span id="math-128" class="math inline">0</span> 与 <span id="math-129" class="math inline">1</span> 之间为负。故上式等于：</p>
+<p><span id="math-130" class="math display">
+\begin{align*}
+\int_{-2}^0 \left(\frac{u^3}{3} - \frac{4u}{3} \right) du &amp;+ \int_{0}^1 -\left(\frac{u^3}{3} - \frac{4u}{3}\right) du\\
+&amp;= \left(\frac{u^4}{12} - \frac{4}{3}\frac{u^2}{2}\right) \Big|_{-2}^0 - \left(\frac{u^4}{12} - \frac{4}{3}\frac{u^2}{2}\right) \Big|_{0}^1\\
+&amp;= \frac{4}{3} - \left(-\frac{7}{12}\right)\\
+&amp;= \frac{23}{12}.
+\end{align*}
+</span></p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>正态分布在概率论中占有极其重要的地位。它由下列一族<em>密度函数</em>刻画：</p>
+<p><span id="math-131" class="math display">
+f(x; \mu, \sigma) = \frac{1}{\sqrt{2\pi}}\frac{1}{\sigma} \exp(-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2).
+</span></p>
+<p>含有这一函数的积分通常用换元法来变换。例如：</p>
+<p><span id="math-132" class="math display">
+\begin{align*}
+\int_a^b f(x; \mu, \sigma) dx
+&amp;= \int_a^b  \frac{1}{\sqrt{2\pi}}\frac{1}{\sigma} \exp(-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2) dx \\
+&amp;= \int_{u(a)}^{u(b)} \frac{1}{\sqrt{2\pi}} \exp(-\frac{1}{2}u^2) du \\
+&amp;= \int_{u(a)}^{u(b)} f(u; 0, 1) du,
+\end{align*}
+</span></p>
+<p>其中 <span id="math-133" class="math inline">u = (x-\mu)/\sigma</span>，故 <span id="math-134" class="math inline">du = (1/\sigma) dx</span>。</p>
+<p>由此可见，参数为 <span id="math-135" class="math inline">\mu</span> 和 <span id="math-136" class="math inline">\sigma</span> 的正态密度函数的积分，可借助 <span id="math-137" class="math inline">\mu=0</span> 和 <span id="math-138" class="math inline">\sigma=1</span> 时的<em>标准</em>正态密度函数来计算。遗憾的是，<span id="math-139" class="math inline">\exp(-u^2/2)</span> 没有初等原函数，因此标准正态密度函数的积分须用数值方法近似计算。</p>
+<p>函数 <code>erf</code> 由 <code>SpecialFunctions</code> 包提供（该包由 <code>CalculusWithJulia</code> 加载），定义如下：</p>
+<p><span id="math-140" class="math display">
+\text{erf}(x) = \frac{2}{\sqrt{\pi}}\int_0^x  \exp(-t^2) dt
+</span></p>
+<p>进一步令 <span id="math-141" class="math inline">t = u/\sqrt{2}</span>（此时 <span id="math-142" class="math inline">\sqrt{2}dt = du</span>），得：</p>
+<p><span id="math-143" class="math display">
+\begin{align*}
+\int_a^b f(x; \mu, \sigma) dx &amp;=
+\int_{t(u(a))}^{t(u(b))} \frac{\sqrt{2}}{\sqrt{2\pi}} \exp(-t^2) dt\\
+&amp;= \frac{1}{2} \int_{t(u(a))}^{t(u(b))} \frac{2}{\sqrt{\pi}} \exp(-t^2) dt
+\end{align*}
+</span></p>
+<p>除了因子 <span id="math-144" class="math inline">1/2</span> 外，这正是 <code>erf</code> 定义中的积分。</p>
+<p>例如，当 <span id="math-145" class="math inline">\mu=1</span>、<span id="math-146" class="math inline">\sigma=2</span>、<span id="math-147" class="math inline">a=1</span>、<span id="math-148" class="math inline">b=3</span> 时，有：</p>
+<p><span id="math-149" class="math display">
+\begin{align*}
+t(u(a)) &amp;= (1 - 1)/2/\sqrt{2} = 0\\
+t(u(b)) &amp;= (3 - 1)/2/\sqrt{2} = \frac{1}{\sqrt{2}}\\
+\int_1^3 f(x; 1, 2)
+&amp;= \frac{1}{2} \int_0^{1/\sqrt{2}} \frac{2}{\sqrt{\pi}} \exp(-t^2) dt.
+\end{align*}
+</span></p>
+<p>也可写成</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="334"><code>1/2 * erf(1/sqrt(2))</code></pre><pre class="output"><samp>0.3413447460685429</samp></pre></div>
+<section id="distributions-包" class="callout-note">
+<h2 id="section-3"><code>Distributions</code> 包<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>以上计算只是为了说明换元的过程。对于正态分布以及概率统计中的许多其他分布，使用扩展包 <code>Distributions</code> 可以更快地完成这类计算。</p>
+</section>
+<h3 id="section-4">SymPy 与 <em>u</em> 换元法<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>函数 <code>integrate</code> 是 <code>SymPy</code> 中的积分函数，能处理大多数换元积分问题。下面举几个例子：</p>
+<ul>
+<li>计算积分 <span id="math-150" class="math inline">\int_0^2 4x/\sqrt{x^2 +1}dx</span> 时，可将 <span id="math-151" class="math inline">x^2 + 1</span> 作为新变量：</li>
+</ul>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="353"><code>@syms x::real t::real
+integrate(4x / sqrt(x^2 + 1), (x, 0, 2))</code></pre></div>
+<ul>
+<li>计算积分 <span id="math-152" class="math inline">\int_e^{e^2} 1/(x\log(x)) dx</span> 时，令 <span id="math-153" class="math inline">u=\log(x)</span>。结果如下：</li>
+</ul>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="361"><code>#| hold: true
+E = sympy.E
+integrate(1/(x*log(x)), (x, E, E^2))</code></pre></div>
+<p>（这里使用 <code>sympy.E</code> 而不用 <code>e</code>，甚至也不用常数 <code>ℯ</code>，是为了避免在计算 <span id="math-154" class="math inline">e^2</span> 时转换为浮点数，导致结果不精确。）</p>
+<p>这里的原函数很有意思，它是一个<em>迭代</em>对数。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="373"><code>integrate(1/(x*log(x)), x)</code></pre></div>
+<h4 id="section-5">方法失效的情形<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h4>
+<p>并非所有积分都适合用换元法求解。例如，<span id="math-155" class="math inline">xe^{-x^2}</span> 的积分可以用换元法求出，而 <span id="math-156" class="math inline">e^{-x^2}</span> 和 <span id="math-157" class="math inline">x^2e^{-x^2}</span> 的积分却不能直接这样求。前者没有我们熟悉的原函数，后者则要用另一种方法计算。</p>
+<p>即使可以换元，<code>SymPy</code> 的算法也未必能找到合适的代换。它所用的主要算法可以判定含有有理函数、根式、对数函数和指数函数的表达式能否积出，但绝对值不在此列。</p>
+<p>对于某些这类问题，可以将积分区间分成若干段，使表达式在各段上的符号已知，从而帮助 <code>SymPy</code> 求解。</p>
+<p>在换元积分中也可以提供类似的帮助。例如，要求下面不定积分的一个原函数：</p>
+<p><span id="math-158" class="math display">
+\int(1 + \log(x)) \sqrt{1 + (x\log(x))^2} dx
+</span></p>
+<p>直接用 <code>SymPy</code> 尝试计算，得不到结果：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="399"><code>f(x) = (1 + log(x)) * sqrt(1 + (x*log(x))^2 )
+integrate(f(x), x)</code></pre></div>
+<p>但若试取 <span id="math-159" class="math inline">u=x\log(x)</span>，原式便化为 <span id="math-160" class="math inline">\int \sqrt{1 + u^2} du</span>，这时就有希望求出原函数了。</p>
+<p>可以通过换元帮助 <code>SymPy</code> 求解：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="410"><code>u(x) = x * log(x)
+@syms w dw
+ex = f(x)
+ex₁ = ex(u(x) =&gt; w, diff(u(x),x) =&gt; dw)</code></pre></div>
+<p>这验证了上述化简。现在能否对 <code>w</code> 积分呢？写出 <code>dw</code> 只是为了符合习惯，<code>SymPy</code> 并不使用它，所以先将其置为 1，再积分：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="420"><code>ex₂ = ex₁(dw =&gt; 1)
+ex₃ = integrate(ex₂, w)</code></pre></div>
+<p>最后，将 <code>u(x)</code> 代回，便得到一个原函数。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="428"><code>ex₃(w =&gt; u(x))</code></pre></div>
+<section id="注" class="callout-note">
+<h2 id="section-6">注<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>这个问题并非 <code>SymPy</code> 所独有。事实上，本例<a href="http://faculty.uml.edu/jpropp/142/Integration.pdf">取自</a>一个说明如何辅助 Mathematica 计算的例子。</p>
+</section>
+<h2 id="section-7">三角换元法<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>上一例中求出了 <span id="math-161" class="math inline">\sqrt{1 + u^2}</span> 的一个原函数。它是怎样求出的呢？这一点我们还没有讨论。</p>
+<p>可以用<em>三角换元法</em>来求。由恒等式，<span id="math-162" class="math inline">1 + \tan(\theta)^2</span> 可化为 <span id="math-163" class="math inline">\sec(\theta)^2</span>，因此不妨<em>试令</em> <span id="math-164" class="math inline">\tan(u)=x</span>。这样，<span id="math-165" class="math inline">\sqrt{1 + x^2}</span> 就化为 <span id="math-166" class="math inline">\sqrt{1 + \tan(u)^2} = \sqrt{\sec(u)^2}</span>，即 <span id="math-167" class="math inline">\lvert \sec(u) \rvert</span>。那么 <span id="math-168" class="math inline">du</span> 呢？由链式法则得 <span id="math-169" class="math inline">\sec(u)^2du = dx</span>。综上，有：</p>
+<p><span id="math-170" class="math display">
+\int \sqrt{1 + x^2} dx = \int \lvert \sec(u) \rvert \sec(u)^2  du = \int \sec(u)^3 du,
+</span></p>
+<p>其中最后一个等号要求 <span id="math-171" class="math inline">\sec(u) \geq 0</span>。</p>
+<p>现在还得计算 <span id="math-172" class="math inline">\sec(u)^3</span> 的积分。我们暂时还没有介绍相应的方法，但已可看出，这类换元能把积分改写成一种可能更易处理的形式。</p>
+<h4 id="section-8">例题<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p>下面看几个只需三角换元就能求解的例子。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>考虑 <span id="math-173" class="math inline">\int 1/(1+x^2) dx</span>。即使没有直接认出被积函数是哪个函数的导数，也可以注意到 <span id="math-174" class="math inline">1+x^2</span>，并设法将其化简。先试用 <span id="math-175" class="math inline">u</span> 换元法：</p>
+<p>令 <span id="math-176" class="math inline">u = 1+x^2</span>，则 <span id="math-177" class="math inline">du = 2xdx</span>，故得 <span id="math-178" class="math inline">\int (1/u) (1/2x) du</span>。其中的 <span id="math-179" class="math inline">2x</span> 不易消去，因此这次尝试没有奏效。</p>
+<p>现在利用恒等式 <span id="math-180" class="math inline">1+\tan(x)^2 = \sec(x)^2</span> 作三角换元。令 <span id="math-181" class="math inline">\tan(u) = x</span>，则 <span id="math-182" class="math inline">\sec(u)^2 du = dx</span>，于是有：</p>
+<p><span id="math-183" class="math display">
+\int \frac{1}{1+x^2} dx = \int \frac{1}{1 + \tan(u)^2} \sec(u)^2 du = \int 1 du = u.
+</span></p>
+<p>由于 <span id="math-184" class="math inline">\tan(u) = x</span>，用 <span id="math-185" class="math inline">x</span> 表示的一个原函数就是 <span id="math-186" class="math inline">\tan^{-1}(x)</span>，即反正切函数。下面用 <code>SymPy</code> 验证：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="482"><code>integrate(1/(1+x^2), x)</code></pre></div>
+<p>更一般地，分母可取为 <span id="math-187" class="math inline">a^2 + (bx)^2</span>（写成平方形式是为了使两项均取正值，结果也更简洁）：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="489"><code>#| hold: true
+@syms a::real, b::real, x::real
+integrate(1 / (a^2  + (b*x)^2), x)</code></pre></div>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>遇到 <span id="math-188" class="math inline">1-x^2</span> 时可令 <span id="math-189" class="math inline">\sin(u) =x</span>，因为此时 <span id="math-190" class="math inline">1-x^2 = 1-\sin(u)^2 = \cos(u)^2</span>。下例中，令 <span id="math-191" class="math inline">3\sin(u) = x</span>，则 <span id="math-192" class="math inline">3\cos(u)du = dx</span>，从而顺利求得：</p>
+<p><span id="math-193" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{9 - x^2}} dx &amp;= \int \frac{1}{\sqrt{9 - (3\sin(u))^2}} \cdot 3\cos(u) du\\
+&amp;=\int \frac{1}{3\sqrt{1 - \sin(u)^2}}\cdot3\cos(u) du \\
+&amp;= \int du \\
+&amp;= u \\
+&amp;= \sin^{-1}(\frac{x}{3}).
+\end{align*}
+</span></p>
+<p>再作换元，还可以求出下列积分的一个原函数：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="515"><code>#| hold: true
+@syms a::real, b::real
+integrate(1 / sqrt(a^2 - b^2*x^2), x)</code></pre></div>
+<p>以上推导默认被开方数非负，这对应于一般结果中给出的两种情形中的第二种。</p>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>表达式 <span id="math-194" class="math inline">x^2 - 1</span> 略有不同。此时宜令 <span id="math-195" class="math inline">\sec(u) = x</span>，因为 <span id="math-196" class="math inline">\sec(u)^2 - 1 = \tan(u)^2</span>。例如，试令 <span id="math-197" class="math inline">\sec(u) = x</span> 来计算下列积分：</p>
+<p><span id="math-198" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{x^2 - 1}} dx &amp;= \int \frac{1}{\sqrt{\sec(u)^2 - 1}} \cdot \sec(u)\tan(u) du\\
+&amp;=\int \frac{1}{\tan(u)}\sec(u)\tan(u) du\\
+&amp;= \int \sec(u) du.
+\end{align*}
+</span></p>
+<p>这似乎没有多大帮助，但 <span id="math-199" class="math inline">\sec(u)</span> 的一个原函数是 <span id="math-200" class="math inline">\log\lvert (\sec(u) + \tan(u))\rvert</span>，因此可继续计算，得到：</p>
+<p><span id="math-201" class="math display">
+\begin{align*}
+\int \frac{1}{\sqrt{x^2 - 1}} dx &amp;= \int \sec(u) du\\
+&amp;= \log\lvert (\sec(u) + \tan(u))\rvert\\
+&amp;= \log\lvert x + \sqrt{x^2-1} \rvert.
+\end{align*}
+</span></p>
+<p>更一般的情形，SymPy 也能轻松处理：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="553"><code>#| hold: true
+@syms a::positive, b::positive, x::real
+integrate(1 / sqrt(a^2*x^2 - b^2), x)</code></pre></div>
+<h5 id="example-7">例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>椭圆的方程为 <span id="math-202" class="math inline">x^2/a^2 + y^2/b^2 = 1</span>。设 <span id="math-203" class="math inline">a,b&gt;0</span>，则函数 <span id="math-204" class="math inline">b \sqrt{1 - x^2/a^2}</span> 从 <span id="math-205" class="math inline">-a</span> 到 <span id="math-206" class="math inline">a</span> 的曲线下面积等于椭圆面积的一半。求椭圆所围成的面积。</p>
+<p>需要计算：</p>
+<p><span id="math-207" class="math display">
+2\int_{-a}^a b \sqrt{1 - \frac{x^2}{a^2}} dx =
+4 b \int_0^a\sqrt{1 - \frac{x^2}{a^2}} dx.
+</span></p>
+<p>令 <span id="math-208" class="math inline">\sin(u) = x/a</span>，则 <span id="math-209" class="math inline">a\cos(u)du = dx</span>。为求原函数，先作如下变换：</p>
+<p><span id="math-210" class="math display">
+\begin{align*}
+4 b \int_0^a \sqrt{1 - \frac{x^2}{a^2}} dx &amp;= 4b \int_0^{\pi/2} \sqrt{1-\sin(u)^2} a \cos(u) du\\
+&amp;= 4ab \int_0^{\pi/2} \cos(u)^2 du.
+\end{align*}
+</span></p>
+<p>利用恒等式 <span id="math-211" class="math inline">\cos(u)^2 = (1 +  \cos(2u))/2</span>，即可算出积分：</p>
+<p><span id="math-212" class="math display">
+\begin{align*}
+4ab \int \cos(u)^2 du
+&amp;= 4ab\int_0^{\pi/2}(\frac{1}{2} + \frac{\cos(2u)}{2}) du\\
+&amp;= 4ab(\frac{1}{2}u + \frac{\sin(2u)}{4})\Big|_0^{\pi/2}\\
+&amp;= 4ab (\pi/4 + 0) = \pi ab.
+\end{align*}
+</span></p>
+<p>注意，半径为 <span id="math-213" class="math inline">a</span> 的圆就是 <span id="math-214" class="math inline">b=a</span> 时的椭圆。可见上式也给出了正确的圆面积公式。</p>
+<h2 id="section-9">习题<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<h6 id="question-1">习题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>在 <span id="math-215" class="math inline">\int \sin(x) \cos(x) dx</span> 中令 <span id="math-216" class="math inline">u=\sin(x)</span>，换元后得到什么积分？</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="608"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int u du``",
+"``\\int u (1 - u^2) du``",
+"``\\int u \\cos(x) du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">习题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>在 <span id="math-217" class="math inline">\int \tan(x)^4 \sec(x)^2 dx</span> 中，怎样选取 <span id="math-218" class="math inline">u</span> 可使计算简便？</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="626"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=\\tan(x)``",
+"``u=\\tan(x)^4``",
+"``u=\\sec(x)``",
+"``u=\\sec(x)^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">习题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>在 <span id="math-219" class="math inline">\int x \sqrt{x^2 - 1} dx</span> 中，怎样选取 <span id="math-220" class="math inline">u</span> 可使计算简便？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="645"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=x^2 - 1``",
+"``u=x^2``",
+"``u=\\sqrt{x^2 - 1}``",
+"``u=x``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">习题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>对于 <span id="math-221" class="math inline">\int x^2(1-x)^2 dx</span>，换元 <span id="math-222" class="math inline">u=1-x</span> 是否有效？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="664"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>若把已分解为因式的多项式展开为四次多项式，是否有效？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="673"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-5">习题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>在 <span id="math-223" class="math inline">\int (\log(x))^3/x \cdot dx</span> 中令 <span id="math-224" class="math inline">u=\log(x)</span>，原积分化为什么形式？</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="685"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int u^3 du``",
+"``\\int u du``",
+"``\\int u^3/x du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">习题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>对于 <span id="math-225" class="math inline">\int \tan(x) dx</span>，作怎样的换元有效？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="703"><code>#| hold: true
+#| echo: false
+choices = [
+"``u=\\cos(x)``",
+"``u=\\sin(x)``",
+"``u=\\tan(x)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">习题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>计算 <span id="math-226" class="math inline">\int_0^1 x \sqrt{1 - x^2} dx</span> 时，可用 <span id="math-227" class="math inline">u</span> 换元法，令 <span id="math-228" class="math inline">u=1-x^2</span>，得到积分</p>
+<p><span id="math-229" class="math display">
+\int_a^b \frac{-\sqrt{u}}{2} du.
+</span></p>
+<p><span id="math-230" class="math inline">a</span> 和 <span id="math-231" class="math inline">b</span> 分别是多少？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="728"><code>#| hold: true
+#| echo: false
+choices = [
+"``a=0,~ b=1``",
+"``a=1,~ b=0``",
+"``a=0,~ b=0``",
+"``a=1,~ b=1``"
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">习题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>有些积分问题需要用三角恒等式，而不是三角换元法。</p>
+<p>先考虑积分</p>
+<p><span id="math-232" class="math display">
+\int_0^\pi \cos(\theta) \sin(\theta) d\theta
+</span></p>
+<p>用换元法计算，或观察被积函数与二倍角公式 <span id="math-233" class="math inline">\sin(2\theta) = 2\sin(\theta)\cos(\theta)</span> 的关系来计算。</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="753"><code>#| echo: false
+let
+    @syms x
+    val = integrate(cos(x)*sin(x), (x, 0, PI))
+    numericq(float(val))
+end</code></pre></details></div>
+<p>现设 <span id="math-234" class="math inline">k &gt; 1</span> 为整数。要求积分</p>
+<p><span id="math-235" class="math display">
+I = \int_0^\pi \cos(k\theta) \cdot \sin(\theta) d\theta
+</span></p>
+<p>首先，将下列两式相加，</p>
+<p><span id="math-236" class="math display">
+\begin{align*}
+\sin(a + b) &amp;= \sin(a) \cos(b) + \cos(a) \sin(b)\\
+\sin(a - b) &amp;= \sin(a) \cos(b) - \cos(a) \sin(b)
+\end{align*}
+</span></p>
+<p>得</p>
+<p><span id="math-237" class="math display">
+\sin(a + b) + \sin(a-b) = 2 \sin(a) \cos(b)
+</span></p>
+<p>取 <span id="math-238" class="math inline">a=\theta</span>、<span id="math-239" class="math inline">b = k\theta</span>，被积函数 <span id="math-240" class="math inline">\cos(k\theta) \sin(\theta)</span> 可以改写成什么形式？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="785"><code>#| echo: false
+choices = [
+L"1/2 \cdot (\sin((1 + k)\theta)  + \sin((1-k)\theta))",
+L"1/2 \cdot (\cos((1 + k) \theta) + \cos((1-k)\theta))",
+L"\cos(\theta) \sin(k \theta)"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>用换元法（例如令 <span id="math-241" class="math inline">u=a\theta</span>）或其他方法求下列积分的值：</p>
+<p><span id="math-242" class="math display">
+\int_0^\pi \sin(a \theta) d\theta.
+</span></p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="803"><code>#| echo: false
+choices = [L"1/a - \cos(a\cdot \pi)/a",
+           L"1/a"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>当 <span id="math-243" class="math inline">a=k+1</span> 或 <span id="math-244" class="math inline">k-1</span> 时，需要计算 <span id="math-245" class="math inline">\cos((k+1)\pi)</span> 或 <span id="math-246" class="math inline">\cos((k-1)\pi)</span>。二者的值相同，例如写成 <span id="math-247" class="math inline">\cos((k +1)\pi) = \cos(k\pi + \pi)</span> 即可看出。这个值是多少？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="813"><code>#| echo: false
+choices = [L"-\cos(\pi)",
+           L"-\cos(k\pi)"]
+answer = 2
+explanation = L"多出的 $\pi$ 只是把角沿单位圆旋转半周，因此只改变 $\cos(k\pi)$ 的符号而不改变其大小"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>综合以上结果，得</p>
+<p><span id="math-248" class="math display">
+I = \frac{1 + \cos(k\pi)}{1 - k^2}.
+</span></p>
+<h6 id="question-9">习题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>积分 <span id="math-249" class="math inline">\int \sqrt{1 - x^2} dx</span> 宜作怎样的换元？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="837"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``",
+"``u = 1 - x^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-10">习题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>积分 <span id="math-250" class="math inline">\int x/(1+x^2) \cdot dx</span> 宜作怎样的换元？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="856"><code>#| hold: true
+#| echo: false
+choices = [
+"``u = 1 + x^2``",
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">习题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>积分 <span id="math-251" class="math inline">\int dx / \sqrt{1 - x^2}</span> 宜作怎样的换元？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="875"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\sin(u) = x``",
+"``\\tan(u) = x``",
+"``\\sec(u) = x``",
+"``u = 1 - x^2``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">习题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>积分 <span id="math-252" class="math inline">\int dx / \sqrt{x^2 - 16}</span> 宜作怎样的换元？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="894"><code>#| hold: true
+#| echo: false
+choices = [
+"``4\\sec(u) = x``",
+"``\\sec(u) = x``",
+"``4\\sin(u) = x``",
+"``\\sin(u) = x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">习题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>积分 <span id="math-253" class="math inline">\int dx / (a^2 + x^2)</span> 宜作怎样的换元？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="912"><code>#| hold: true
+#| echo: false
+choices = [
+"``a\\tan(u) = x``",
+"``\\tan(u) = x``",
+"``a\\sec(u) = x``",
+"``\\sec(u) = x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-14">习题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>计算积分 <span id="math-254" class="math inline">\int_{1/2}^1 \sqrt{1 - x^2}dx</span> 时，可令 <span id="math-255" class="math inline">\sin(u) = x</span>，得到：</p>
+<p><span id="math-256" class="math display">
+\int_a^b \cos(u)^2 du.
+</span></p>
+<p><span id="math-257" class="math inline">a</span> 和 <span id="math-258" class="math inline">b</span> 分别是多少？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="937"><code>#| hold: true
+#| echo: false
+choices =[
+"``a=\\pi/6,~ b=\\pi/2``",
+"``a=\\pi/4,~ b=\\pi/2``",
+"``a=\\pi/3,~ b=\\pi/2``",
+"``a=1/2,~ b= 1``"
+]
+answer =1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-15">习题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>如何验证 <span id="math-259" class="math inline">\log\lvert (\sec(u) + \tan(u))\rvert</span> 是 <span id="math-260" class="math inline">\sec(u)</span> 的一个原函数？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="956"><code>#| hold: true
+#| echo: false
+choices = [
+L"我们可以对 $\sec(u)$ 求导。",
+L"我们可以对 $\log\lvert (\sec(u) + \tan(u))\rvert$ 求导。"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>

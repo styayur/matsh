@@ -1,0 +1,353 @@
+<h2 id="section-1">Exponential and logarithmic functions<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses the following add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<hr>
+<p>The family of exponential functions is used to model growth and decay. The family of logarithmic functions is defined here as the inverse of the exponential functions, but have reach far outside of that.</p>
+<h2 id="section-2">Exponential functions<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The family of exponential functions is defined by <span id="math-1" class="math inline">f(x) = a^x, -\infty&lt; x &lt; \infty</span> and <span id="math-2" class="math inline">a &gt; 0</span>. For <span id="math-3" class="math inline">0 &lt; a &lt; 1</span> these functions decay or decrease, for <span id="math-4" class="math inline">a &gt; 1</span> these functions grow or increase, and if <span id="math-5" class="math inline">a=1</span> the function is constantly <span id="math-6" class="math inline">1</span>.</p>
+<p>For a given <span id="math-7" class="math inline">a</span>, defining <span id="math-8" class="math inline">a^n</span> for positive integers is straightforward, as it means multiplying <span id="math-9" class="math inline">n</span> copies of <span id="math-10" class="math inline">a.</span> From this, for <em>integer powers</em>, the key properties of exponents: <span id="math-11" class="math inline">a^x \cdot a^y = a^{x+y}</span>, and <span id="math-12" class="math inline">(a^x)^y = a^{x \cdot y}</span> are immediate consequences. For example with <span id="math-13" class="math inline">x=3</span> and <span id="math-14" class="math inline">y=2</span>:</p>
+<p><span id="math-15" class="math display">
+\begin{align*}
+a^3 \cdot a^2 &amp;= (a\cdot a \cdot a) \cdot (a \cdot a) \\
+              &amp;= (a \cdot a \cdot a \cdot a \cdot a) \\
+			  &amp;= a^5 = a^{3+2},\\
+(a^3)^2 &amp;= (a\cdot a \cdot a) \cdot (a\cdot a \cdot a)\\
+        &amp;= (a\cdot a \cdot a \cdot a\cdot a \cdot a) \\
+		&amp;= a^6 = a^{3\cdot 2}.
+\end{align*}
+</span></p>
+<p>For <span id="math-16" class="math inline">a \neq 0</span>, <span id="math-17" class="math inline">a^0</span> is defined to be <span id="math-18" class="math inline">1</span>.</p>
+<p>For positive, integer values of <span id="math-19" class="math inline">n</span>, we have by definition that <span id="math-20" class="math inline">a^{-n} = 1/a^n</span>.</p>
+<p>For <span id="math-21" class="math inline">n</span> a positive integer, we can define <span id="math-22" class="math inline">a^{1/n}</span> to be the unique, positive, real solution to <span id="math-23" class="math inline">x^n=a</span>.</p>
+<p>Using the key properties of exponents we can extend this to a definition of <span id="math-24" class="math inline">a^x</span> for any rational <span id="math-25" class="math inline">x</span>.</p>
+<p>Defining <span id="math-26" class="math inline">a^x</span> for any real number requires some more sophisticated mathematics.</p>
+<p>One method is to use a <a href="http://tinyurl.com/zk86c8r">theorem</a> that says a <em>bounded</em> monotonically increasing sequence will converge. (This uses the <a href="https://en.wikipedia.org/wiki/Completeness_of_the_real_numbers">Completeness Axiom</a>.) Then for <span id="math-27" class="math inline">a &gt; 1</span> we have if <span id="math-28" class="math inline">q_n</span> is a sequence of rational numbers increasing to <span id="math-29" class="math inline">x</span>, then <span id="math-30" class="math inline">a^{q_n}</span> will be a bounded sequence of increasing numbers, so will converge to a number defined to be <span id="math-31" class="math inline">a^x</span>. Something similar is possible for the <span id="math-32" class="math inline">0 &lt; a &lt; 1</span> case.</p>
+<p>This definition can be done to ensure the rules of exponents hold.</p>
+<div id="relationship-1" class="relationship"><strong class="caption">Rules of exponents</strong>
+<p>For <span id="math-33" class="math inline">a &gt; 0</span>:</p>
+<p><span id="math-34" class="math display">
+\begin{align*}
+a^{x + y} &amp;= a^x \cdot a^y,\\
+(a^x)^y &amp;= a^{x \cdot y}.
+\end{align*}
+</span></p>
+</div>
+<p>In <code>Julia</code> these functions are implemented using <code>^</code>. A special value of the base, <span id="math-35" class="math inline">e</span>, may be defined as well in terms of a limit. The exponential function <span id="math-36" class="math inline">e^x</span> is implemented in <code>exp</code>.</p>
+<div id="fig-family-of-exponential-functions"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="77"><code>#| echo: false
+plot(x -&gt; (1/2)^x, -2, 2, label="1/2")
+plot!(x -&gt; 1^x, label="1")
+plot!(x -&gt; 2^x, label="2")
+plot!(x -&gt; exp(x), label="e")</code></pre></details></div>
+<p>Plots of different exponential functions, when <span id="math-37" class="math inline">0 &lt; a &lt; 1</span> there is decay; when <span id="math-38" class="math inline">a=1</span> a constant; and when <span id="math-39" class="math inline">a &gt; 1</span> exponential growth.</p>
+<a class="permalink" href="#fig-family-of-exponential-functions" aria-label="Link to fig-family-of-exponential-functions">§</a></div>
+<p>We see examples of some general properties:</p>
+<ul>
+<li><p>The domain is all real <span id="math-40" class="math inline">x</span> and the range is all <em>positive</em> <span id="math-41" class="math inline">y</span> (provided <span id="math-42" class="math inline">a \neq 1</span>).</p></li>
+<li><p>For <span id="math-43" class="math inline">0 &lt; a &lt; 1</span> the functions are monotonically decreasing.</p></li>
+<li><p>For <span id="math-44" class="math inline">a &gt; 1</span> the functions are monotonically increasing.</p></li>
+<li><p>If <span id="math-45" class="math inline">1 &lt; a &lt; b</span> and <span id="math-46" class="math inline">x &gt; 0</span> we have <span id="math-47" class="math inline">a^x &lt; b^x</span>.</p></li>
+</ul>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p><a href="http://tinyurl.com/gsy939y">Continuously</a> compounded interest allows an initial amount <span id="math-48" class="math inline">P_0</span> to grow over time according to <span id="math-49" class="math inline">P(t)=P_0e^{rt}</span>. Investigate the difference between investing <span id="math-50" class="math inline">1,000</span> dollars in an account which earns <span id="math-51" class="math inline">2</span>% as opposed to an account which earns <span id="math-52" class="math inline">8</span>% over <span id="math-53" class="math inline">20</span> years.</p>
+<p>The <span id="math-54" class="math inline">r</span> in the formula is the interest rate, so <span id="math-55" class="math inline">r=0.02</span> or <span id="math-56" class="math inline">r=0.08</span>. To compare the differences we have:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="109"><code>r2, r8 = 0.02, 0.08
+P0 = 1000
+t = 20
+P0 * exp(r2*t), P0 * exp(r8*t)</code></pre><pre class="output"><samp>(1491.8246976412704, 4953.0324243951145)</samp></pre></div>
+<p>As can be seen, there is quite a bit of difference.</p>
+<h5 id="example-2">Example: Rule of 72<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>In <span id="math-57" class="math inline">1494</span>, <a href="http://tinyurl.com/gsy939y">Pacioli</a> gave the "Rule of <span id="math-58" class="math inline">72</span>", stating that to find the number of years it takes an investment to double when continuously compounded one should divide the interest rate into <span id="math-59" class="math inline">72</span>.</p>
+<p>This formula is not quite precise, but a rule of thumb, the number is closer to <span id="math-60" class="math inline">69</span>, but <span id="math-61" class="math inline">72</span> has many divisors which makes this an easy to compute approximation. Let's see how accurate it is:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="126"><code>t2, t8 = 72/2, 72/8
+exp(r2*t2), exp(r8*t8)</code></pre><pre class="output"><samp>(2.0544332106438876, 2.0544332106438876)</samp></pre></div>
+<p>So fairly close---after <span id="math-62" class="math inline">72/r</span> years the amount is <span id="math-63" class="math inline">2.05...</span> times more than the initial amount.</p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p><a href="https://en.wikipedia.org/wiki/Bacterial_growth">Bacterial growth</a> (according to Wikipedia) is the asexual reproduction, or cell division, of a bacterium into two daughter cells, in a process called binary fission. During the log phase "the number of new bacteria appearing per unit time is proportional to the present population." The article states that "Under controlled conditions, <em>cyanobacteria</em> can double their population four times a day..."</p>
+<p>Suppose an initial population of <span id="math-64" class="math inline">P_0</span> bacteria, a formula for the number after <span id="math-65" class="math inline">n</span> <em>hours</em> is <span id="math-66" class="math inline">P(n) = P_0 2^{n/6}</span> where <span id="math-67" class="math inline">6 = 24/4</span>.</p>
+<p>After two days what multiple of the initial amount is present if conditions are appropriate?</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="146"><code>#| hold: true
+n = 2 * 24
+2^(n/6)</code></pre><pre class="output"><samp>256.0</samp></pre></div>
+<p>That would be an enormous growth. Don't worry: "Exponential growth cannot continue indefinitely, however, because the medium is soon depleted of nutrients and enriched with wastes."</p>
+<section id="note" class="callout-note">
+<h2 id="section-3">Note<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The value of <code>2^n</code> and <code>2.0^n</code> is different in <code>Julia</code>. The former remains an integer and is subject to integer overflow for <code>n &gt; 62</code>. As used above, <code>2^(n/6)</code> will not overflow for larger <code>n</code>, as when the exponent is a floating point value, the base is promoted to a floating point value.</p>
+</section>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>The famous <a href="https://en.wikipedia.org/wiki/Fibonacci_number">Fibonacci</a> numbers are <span id="math-68" class="math inline">1,1,2,3,5,8,13,\dots</span>, where <span id="math-69" class="math inline">F_{n+1}=F_n+F_{n-1}</span>. These numbers increase. To see how fast, if we <em>guess</em> that the growth is eventually exponential and assume <span id="math-70" class="math inline">F_n \approx c \cdot a^n</span>, then our equation is approximately <span id="math-71" class="math inline">ca^{n+1} = ca^n + ca^{n-1}</span>. Factoring out common terms gives <span id="math-72" class="math inline">ca^{n-1} \cdot (a^2 - a - 1) = 0</span>. The term <span id="math-73" class="math inline">a^{n-1}</span> is always positive, so any solution would satisfy <span id="math-74" class="math inline">a^2 - a -1 = 0</span>. The positive solution is <span id="math-75" class="math inline">(1 + \sqrt{5})/2 \approx 1.618</span></p>
+<p>That is evidence that the <span id="math-76" class="math inline">F_n \approx c\cdot 1.618^n</span>. (See <a href="https://en.wikipedia.org/wiki/Fibonacci_number#Relation_to_the_golden_ratio">Relation to golden ratio</a> for a related, but more explicit exact formula.</p>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>In a previous example, the exponential family of functions is used to describe growth. Polynomial functions also increase. Could these be used instead? If so that would be great, as they are easy to reason about.</p>
+<p>The key fact is that exponential growth is much greater than polynomial growth. That is for large enough <span id="math-77" class="math inline">x</span> and for any fixed <span id="math-78" class="math inline">a&gt;1</span> and positive integer <span id="math-79" class="math inline">n</span> it is true that <span id="math-80" class="math inline">a^x \gg x^n</span>.</p>
+<p>Later we will see an easy way to certify this statement.</p>
+<h5 id="section-4">The mathematical constant <span id="math-81" class="math inline">e</span><a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h5>
+<p>Euler's number, <span id="math-82" class="math inline">e</span>, may be defined several ways. One way is to define <span id="math-83" class="math inline">e^x</span> by the limit as <span id="math-84" class="math inline">n</span> grows infinitely large of <span id="math-85" class="math inline">(1+x/n)^n</span>. Then <span id="math-86" class="math inline">e=e^1</span>. The value is an irrational number. This number turns up to be the natural base to use for many problems arising in calculus. In <code>Julia</code> there are a few mathematical constants that get special treatment, so that when needed, extra precision is available. The value <code>e</code> is not immediately assigned to this value, rather <code>ℯ</code> is. This is typed <code>\euler[tab]</code>. The label <code>e</code> is thought too important for other uses to reserve the name for representing a single number. However, users can issue the command <code>using Base.MathConstants</code> and <code>e</code> will be available to represent this number. When the <code>CalculusWithJulia</code> package is loaded, the value <code>e</code> is defined to be the floating point number returned by <code>exp(1)</code>. This loses the feature of arbitrary precision, but has other advantages.</p>
+<h5 id="example-6">Example: The limits to growth<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p>The <span id="math-87" class="math inline">1972</span> book <a href="https://donellameadows.org/wp-content/userfiles/Limits-to-Growth-digital-scan-version.pdf">The limits to growth</a> by Meadows et. al. discusses the implications of exponential growth. It begins stating their conclusion (emphasis added): "If the present <em>growth</em> trends in world population, industrialization, pollution, food production, and resource depletion continue <em>unchanged</em>, the limits to growth on this planet will be reached sometime in the next <em>one hundred</em> years." They note it is possible to alter these growth trends. We are now half way into this time period.</p>
+<p>Let's consider one of their examples, the concentration of carbon dioxide in the atmosphere. In their Figure <span id="math-88" class="math inline">15</span> they show data from <span id="math-89" class="math inline">1860</span> onward of CO<span id="math-90" class="math inline">_2</span> concentration extrapolated out to the year <span id="math-91" class="math inline">2000</span>. At <a href="https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide">climate.gov</a> we can see actual measurements from <span id="math-92" class="math inline">1960</span> to <span id="math-93" class="math inline">2020</span>. Numbers from each graph are read from the graphs, and plotted in the code below. See <a href="#fig-plot-of-climate-data-1960-2020">Figure 2</a>.</p>
+<div id="fig-plot-of-climate-data-1960-2020"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="198"><code>co2_1970 = [(1860, 293), (1870, 293), (1880, 294), (1890, 295),
+            (1900, 297), (1910, 298), (1920, 300), (1930, 303),
+            (1940, 305), (1950, 310), (1960, 313), (1970, 320),
+            (1980, 330), (1990, 350), (2000, 380)]
+co2_2021 = [(1960, 318), (1970, 325), (1980, 338), (1990, 358),
+            (2000, 370), (2010, 390), (2020, 415)]
+
+plot(co2_1970, legend=false)  # vector of points interface
+plot!(co2_2021)
+
+# add two exponential models
+r = 0.002
+x0, P0 = 1960, 313
+m1(x) = P0 * exp(r * (x - x0))
+plot!(m1, 1950, 1990, line=(:blue, 5, 0.25))
+
+r = 0.005
+x0, P0 = 2000,  370
+m2(x) = P0 * exp(r * (x - x0))
+plot!(m2, 1960, 2020, line=(:blue, 5, 0.25))</code></pre></div>
+<p>Plot of <span id="math-94" class="math inline">CO_2</span> concentration over time with two exponential models layered on</p>
+<a class="permalink" href="#fig-plot-of-climate-data-1960-2020" aria-label="Link to fig-plot-of-climate-data-1960-2020">§</a></div>
+<p>We can see that the projections from the year <span id="math-95" class="math inline">1970</span> hold up fairly well.</p>
+<p>On this plot we added two <em>exponential</em> models. at <span id="math-96" class="math inline">1960</span> we added a <em>roughly</em> <span id="math-97" class="math inline">0.2</span> percent per year growth (a rate mentioned in an accompanying caption) and at <span id="math-98" class="math inline">2000</span> a roughly <span id="math-99" class="math inline">0.5</span> percent per year growth. The former barely keeping up with the data.</p>
+<p>The word <em>roughly</em> above could be made exact. Suppose we knew that between <span id="math-100" class="math inline">1960</span> and <span id="math-101" class="math inline">1970</span> the rate went from <span id="math-102" class="math inline">313</span> to <span id="math-103" class="math inline">320</span>. If this followed an exponential model, then <span id="math-104" class="math inline">r</span> above would satisfy:</p>
+<p><span id="math-105" class="math display">
+P_{1970} = P_{1960} e^{r \cdot (1970 - 1960)}
+</span></p>
+<p>or on division <span id="math-106" class="math inline">320/313 = e^{r\cdot 10}</span>. Solving for <span id="math-107" class="math inline">r</span> can be done---as explained next---and yields <span id="math-108" class="math inline">0.002211\dots</span>.</p>
+<h2 id="section-5">Logarithmic functions<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>As the exponential functions are strictly <em>decreasing</em> when <span id="math-109" class="math inline">0 &lt; a &lt; 1</span> and strictly <em>increasing</em> when <span id="math-110" class="math inline">a&gt;1,</span> in both cases an inverse function will exist. (When <span id="math-111" class="math inline">a=1</span> the function is a constant and is not one-to-one.) The domain of an exponential function is all real <span id="math-112" class="math inline">x</span> and the range is all <em>positive</em> <span id="math-113" class="math inline">x</span>, so these are switched around for the inverse function. Explicitly: the inverse function to <span id="math-114" class="math inline">f(x)=a^x</span> will have domain <span id="math-115" class="math inline">(0,\infty)</span> and range <span id="math-116" class="math inline">(-\infty, \infty)</span> when <span id="math-117" class="math inline">a &gt; 0, a \neq 1</span>.</p>
+<p>The inverse function will solve for <span id="math-118" class="math inline">x</span> in the equation <span id="math-119" class="math inline">a^x = y</span>. The answer, formally, is the logarithm base <span id="math-120" class="math inline">a</span>, written <span id="math-121" class="math inline">\log_a(x)</span>.</p>
+<p>That is <span id="math-122" class="math inline">a^{\log_a(x)} = x</span> for <span id="math-123" class="math inline">x &gt; 0</span> and <span id="math-124" class="math inline">\log_a(a^x) = x</span> for all <span id="math-125" class="math inline">x</span>.</p>
+<p>To see how a logarithm is mathematically defined will have to wait, though the family of functions---one for each <span id="math-126" class="math inline">a&gt;0</span>---are implemented in <code>Julia</code> through the function <code>log(a,x)</code>. There are special cases requiring just one argument: <code>log(x)</code> will compute the natural log, base <span id="math-127" class="math inline">e</span>---the inverse of <span id="math-128" class="math inline">f(x) = e^x</span>; <code>log2(x)</code> will compute the log base <span id="math-129" class="math inline">2</span>---the inverse of <span id="math-130" class="math inline">f(x) = 2^x</span>; and <code>log10(x)</code> will compute the log base <span id="math-131" class="math inline">10</span>- the inverse of <span id="math-132" class="math inline">f(x)=10^x</span>. (Also <code>log1p</code> computes an accurate value of <span id="math-133" class="math inline">\log(1 + p)</span> when <span id="math-134" class="math inline">p \approx 0</span>.)</p>
+<p>To see this in an example, we plot for base <span id="math-135" class="math inline">2</span> the exponential function <span id="math-136" class="math inline">f(x)=2^x</span>, its inverse, and the logarithm function with base <span id="math-137" class="math inline">2</span>. Though we made three graphs, only two are seen in <a href="#fig-plot-2-to-x-inverse-log2">Figure 3</a>, as the graph of <code>log2</code> matches that of the inverse function.</p>
+<div id="fig-plot-2-to-x-inverse-log2"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="258"><code>#| hold: true
+f(x) = 2^x
+xs = range(-2, stop=2, length=100)
+ys = f.(xs)
+plot(xs, ys,  color=:blue, label="2ˣ")           # plot f
+plot!(ys, xs, color=:red, label="f⁻¹")           # plot f^(-1)
+
+xs = range(1/4, stop=4, length=100)
+plot!(xs, log2.(xs), color=:green, label="log₂") # plot log2</code></pre></div>
+<p>Plot of <span id="math-138" class="math inline">f(x) = 2^x</span>, its inverse function (e.g. <code>plot(ys,xs)</code>), and the function <span id="math-139" class="math inline">\log_2(x)</span>.</p>
+<a class="permalink" href="#fig-plot-2-to-x-inverse-log2" aria-label="Link to fig-plot-2-to-x-inverse-log2">§</a></div>
+<p>Note that we needed a bit of care to plot the inverse function directly, as the domain of <span id="math-140" class="math inline">f</span> is <em>not</em> the domain of <span id="math-141" class="math inline">f^{-1}</span>. Again, in this case the domain of <span id="math-142" class="math inline">f</span> is all <span id="math-143" class="math inline">x</span>, but the domain of <span id="math-144" class="math inline">f^{-1}</span> is only all <em>positive</em> <span id="math-145" class="math inline">x</span> values.</p>
+<p>Knowing that <code>log2</code> implements an inverse function allows us to solve many problems involving doubling.</p>
+<h5 id="example-7">Example<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>An <a href="https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem">old</a> story about doubling is couched in terms of doubling grains of wheat. To simplify the story, suppose each day an amount of grain is doubled. How many days of doubling will it take <span id="math-146" class="math inline">1</span> grain to become <span id="math-147" class="math inline">1</span> million grains?</p>
+<p>The number of grains after one day is <span id="math-148" class="math inline">2</span>, two days is <span id="math-149" class="math inline">4</span>, three days is <span id="math-150" class="math inline">8</span> and so after <span id="math-151" class="math inline">n</span> days the number of grains is <span id="math-152" class="math inline">2^n</span>. To answer the question, we need to solve <span id="math-153" class="math inline">2^x = 1,000,000</span>. The logarithm function yields <span id="math-154" class="math inline">20</span> days (after rounding up):</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="289"><code>log2(1_000_000)</code></pre><pre class="output"><samp>19.931568569324174</samp></pre></div>
+<h5 id="example-8">Example<a class="permalink" href="#example-8" aria-label="Link to example-8">§</a></h5>
+<p>The half-life of a radioactive material is the time it takes for half the material to decay. Different materials have quite different half lives with some quite long, and others quite short. See <a href="https://en.wikipedia.org/wiki/List_of_radioactive_isotopes_by_half-life">half lives</a> for some details.</p>
+<p>The carbon <span id="math-155" class="math inline">14</span> isotope is a naturally occurring isotope on Earth, appearing in trace amounts. Unlike Carbon <span id="math-156" class="math inline">12</span> and <span id="math-157" class="math inline">13</span> it decays, in this case with a half life of <span id="math-158" class="math inline">5730</span> years (plus or minus <span id="math-159" class="math inline">40</span> years). In a <a href="https://en.wikipedia.org/wiki/Radiocarbon_dating">technique</a> due to Libby, measuring the amount of Carbon 14 present in an organic item can indicate the time since death. The amount of Carbon <span id="math-160" class="math inline">14</span> at death is essentially that of the atmosphere, and this amount decays over time. So, for example, if roughly half the carbon <span id="math-161" class="math inline">14</span> remains, then the death occurred about <span id="math-162" class="math inline">5730</span> years ago.</p>
+<p>A formula for the expected amount of carbon <span id="math-163" class="math inline">14</span> remaining <span id="math-164" class="math inline">t</span> years after death would be <span id="math-165" class="math inline">P(t) = P_0 \cdot 2^{-t/5730}</span>.</p>
+<p>If <span id="math-166" class="math inline">1/10</span> of the original carbon <span id="math-167" class="math inline">14</span> remains, how old is the item? This amounts to solving <span id="math-168" class="math inline">2^{-t/5730} = 1/10</span>. We have after applying the inverse function: <span id="math-169" class="math inline">-t/5730 = \log_2(1/10)</span>, or:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="308"><code>-5730 * log2(1/10)</code></pre><pre class="output"><samp>19034.647983704584</samp></pre></div>
+<section id="note-1" class="callout-note">
+<h2 id="section-6">Note<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>(Historically) Libby and James Arnold proceeded to test the radiocarbon dating theory by analyzing samples with known ages. For example, two samples taken from the tombs of two Egyptian kings, Zoser and Sneferu, independently dated to <span id="math-170" class="math inline">2625</span> BC plus or minus <span id="math-171" class="math inline">75</span> years, were dated by radiocarbon measurement to an average of <span id="math-172" class="math inline">2800</span> BC plus or minus <span id="math-173" class="math inline">250</span> years. These results were published in Science in <span id="math-174" class="math inline">1949</span>. Within <span id="math-175" class="math inline">11</span> years of their announcement, more than <span id="math-176" class="math inline">20</span> radiocarbon dating laboratories had been set up worldwide. Source: <a href="http://tinyurl.com/p5msnh6">Wikipedia</a>.</p>
+</section>
+<h3 id="section-7">Properties of logarithms<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>The basic graphs of logarithms (<span id="math-177" class="math inline">a &gt; 1</span>) are all similar with growth from <span id="math-178" class="math inline">-\infty</span> to <span id="math-179" class="math inline">\infty</span> as <span id="math-180" class="math inline">x</span> goes from just bigger than <span id="math-181" class="math inline">0</span> towards <span id="math-182" class="math inline">\infty</span>. <a href="#fig-basic-logarithmic-graphs">Figure 4</a> shows larger bases lead to slower growing functions, though all satisfy <span id="math-183" class="math inline">\log_a(1) = 0</span>:</p>
+<div id="fig-basic-logarithmic-graphs"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-10"><details><summary>Julia source</summary><pre class="julia" data-line="324"><code>#| echo: false
+plot(log2, 1/5, 10, label="log2")           # base 2
+plot!(log, 1/5, 10, label="log")           # base e
+plot!(log10, 1/5, 10, label="log10")        # base 10</code></pre></details></div>
+<p>Graphs of <code>log2</code>, <code>log</code> and <code>log10</code></p>
+<a class="permalink" href="#fig-basic-logarithmic-graphs" aria-label="Link to fig-basic-logarithmic-graphs">§</a></div>
+<p>Now, what do the properties of exponents imply about logarithms?</p>
+<p>Consider the sum <span id="math-184" class="math inline">\log_a(u) + \log_a(v)</span>. If we raise <span id="math-185" class="math inline">a</span> to this power, we have using the powers of exponents and the inverse nature of <span id="math-186" class="math inline">a^x</span> and <span id="math-187" class="math inline">\log_a(x)</span> that:</p>
+<p><span id="math-188" class="math display">
+a^{\log_a(u) + \log_a(v)} = a^{\log_a(u)} \cdot a^{\log_a(v)} = u \cdot v.
+</span></p>
+<p>Taking <span id="math-189" class="math inline">\log_a</span> of <em>both</em> sides yields <span id="math-190" class="math inline">\log_a(u) + \log_a(v)=\log_a(u\cdot v)</span>. That is logarithms turn products into sums (of logs).</p>
+<p>Similarly, the relation <span id="math-191" class="math inline">(a^{x})^y =a^{x \cdot y}, a &gt; 0</span> can be used to see that <span id="math-192" class="math inline">\log_a(b^x) = x \cdot\log_a(b)</span>. This follows, as applying <span id="math-193" class="math inline">a^x</span> to each side yields the same answer.</p>
+<p>Due to inverse relationship between <span id="math-194" class="math inline">a^x</span> and <span id="math-195" class="math inline">\log_a(x)</span> we have:</p>
+<p><span id="math-196" class="math display">
+a^{\log_a(b^x)} = b^x.
+</span></p>
+<p>Due to the rules of exponents, we have:</p>
+<p><span id="math-197" class="math display">
+a^{x \log_a(b)} = a^{\log_a(b) \cdot x} = (a^{\log_a(b)})^x = b^x.
+</span></p>
+<p>Finally, since <span id="math-198" class="math inline">a^x</span> is one-to-one (when <span id="math-199" class="math inline">a&gt;0</span> and <span id="math-200" class="math inline">a \neq 1</span>), if <span id="math-201" class="math inline">a^{\log_a(b^x)}=a^{x \log_a(b)}</span> it must be that <span id="math-202" class="math inline">\log_a(b^x) = x \log_a(b)</span>. That is, logarithms turn powers into products.</p>
+<p>Finally, we use the inverse property of logarithms and powers to show that logarithms can be defined for any base. Say <span id="math-203" class="math inline">a, b &gt; 0</span>. Then <span id="math-204" class="math inline">\log_a(x) = \log_b(x)/\log_b(a)</span>. Again, to verify this we apply <span id="math-205" class="math inline">a^x</span> to both sides to see we get the same answer:</p>
+<p><span id="math-206" class="math display">
+a^{\log_a(x)} = x,
+</span></p>
+<p>this by the inverse property. Whereas, by expressing <span id="math-207" class="math inline">a=b^{\log_b(a)}</span> we have:</p>
+<p><span id="math-208" class="math display">
+a^{(\log_b(x)/\log_b(a))} = (b^{\log_b(a)})^{(\log_b(x)/\log_b(a))} =
+b^{\log_b(a) \cdot \log_b(x)/\log_b(a) } = b^{\log_b(x)} = x.
+</span></p>
+<p>In short, we have three properties of logarithmic functions.</p>
+<div id="relationship-2" class="relationship"><strong class="caption">Basic properties of logarithmic functions</strong>
+<p>If <span id="math-209" class="math inline">a, b</span> are positive bases; <span id="math-210" class="math inline">u,v</span> are positive numbers; and <span id="math-211" class="math inline">x</span> is any real number, then</p>
+<p><span id="math-212" class="math display">
+\begin{align*}
+\log_a(uv) &amp;= \log_a(u) + \log_a(v),    \\
+\log_a(u^x) &amp;= x \log_a(u), \text{ and} \\
+\log_a(u) &amp;= \log_b(u)/\log_b(a).
+\end{align*}
+</span></p>
+</div>
+<h5 id="example-9">Example<a class="permalink" href="#example-9" aria-label="Link to example-9">§</a></h5>
+<p>Before the ubiquity of electronic calculating devices, the need to compute was still present. Ancient civilizations had abacuses to make addition easier. For multiplication and powers a <a href="https://en.wikipedia.org/wiki/Slide_rule">slide rule</a> could be used. It is easy to represent addition physically with two straight pieces of wood---just represent a number with a distance and align the two pieces so that the distances are sequentially arranged. To multiply then was as easy: represent the logarithm of a number with a distance then add the logarithms. The sum of the logarithms is the logarithm of the <em>product</em> of the original two values. Converting back to a number answers the question. The conversion back and forth is done by simply labeling the wood using a logartithmic scale. The slide rule was <a href="http://tinyurl.com/qytxo3e">invented</a> soon after Napier's initial publication on the logarithm in 1614.</p>
+<h5 id="example-10">Example<a class="permalink" href="#example-10" aria-label="Link to example-10">§</a></h5>
+<p>Returning to the Rule of <span id="math-213" class="math inline">72</span>, what should the exact number be?</p>
+<p>The amount of time to double an investment that grows according to <span id="math-214" class="math inline">P_0 e^{rt}</span> solves <span id="math-215" class="math inline">P_0 e^{rt} = 2P_0</span> or <span id="math-216" class="math inline">rt = \log_e(2)</span>. So we get <span id="math-217" class="math inline">t=\log_e(2)/r</span>. As <span id="math-218" class="math inline">\log_e(2)</span> is</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="413"><code>log(e, 2)</code></pre><pre class="output"><samp>0.6931471805599453</samp></pre></div>
+<p>We get the actual rule should be the "Rule of <span id="math-219" class="math inline">69.314...</span>."</p>
+<h2 id="section-8">Questions<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Suppose every <span id="math-220" class="math inline">4</span> days, a population doubles. If the population starts with <span id="math-221" class="math inline">2</span> individuals, what is its size after <span id="math-222" class="math inline">4</span> weeks?</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="429"><code>#| hold: true
+#| echo: false
+n = 4*7/4
+val = 2 * 2^n
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>A bouncing ball rebounds to a height of <span id="math-223" class="math inline">5/6</span> of the previous peak height. If the ball is droppet at a height of <span id="math-224" class="math inline">3</span> feet, how high will it bounce after <span id="math-225" class="math inline">5</span> bounces?</p>
+<div class="code-cell" id="cell-13"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="443"><code>#| hold: true
+#| echo: false
+val = 3 * (5/6)^5
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Which is bigger <span id="math-226" class="math inline">e^2</span> or <span id="math-227" class="math inline">2^e</span>?</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = ["``e^2``", "``2^e``"]
+answ = e^2 - 2^e &gt; 0 ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Which is bigger <span id="math-228" class="math inline">\log_8(9)</span> or <span id="math-229" class="math inline">\log_9(10)</span>?</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="470"><code>#| hold: true
+#| echo: false
+choices = [raw"``\log_8(9)``", raw"``\log_9(10)``"]
+answ = log(8,9) &gt; log(9,10) ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>If <span id="math-230" class="math inline">x</span>, <span id="math-231" class="math inline">y</span>, and <span id="math-232" class="math inline">z</span> satisfy <span id="math-233" class="math inline">2^x = 3^y</span> and <span id="math-234" class="math inline">4^y = 5^z</span>, what is the ratio <span id="math-235" class="math inline">x/z</span>?</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="484"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``\frac{\log(3)\log(5)}{\log(2)\log(4)}``",
+raw"``2/5``",
+raw"``\frac{\log(5)\log(4)}{\log(3)\log(2)}``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Does <span id="math-236" class="math inline">12</span> satisfy <span id="math-237" class="math inline">\log_2(x) + \log_3(x) = \log_4(x)</span>?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="502"><code>#| hold: true
+#| echo: false
+answ = log(2,12) + log(3,12) == log(4, 12)
+yesnoq(answ)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>The <a href="https://en.wikipedia.org/wiki/Richter_magnitude_scale">Richter</a> magnitude is determined from the logarithm of the amplitude of waves recorded by seismographs (Wikipedia). The formula is <span id="math-238" class="math inline">M=\log_{10}(A) - \log_{10}(A_0)</span> where <span id="math-239" class="math inline">A_0</span> depends on the epicenter distance. Suppose an event has <span id="math-240" class="math inline">A=100</span> and <span id="math-241" class="math inline">A_0=1/100</span>. What is <span id="math-242" class="math inline">M</span>?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+A, A0 = 100, 1/100
+val = M = log10(A) - log10(A0)
+numericq(val)</code></pre></details></div>
+<p>If the magnitude of one earthquake is <span id="math-243" class="math inline">9</span> and the magnitude of another earthquake is <span id="math-244" class="math inline">7</span>, how many times stronger is <span id="math-245" class="math inline">A</span> if <span id="math-246" class="math inline">A_0</span> is the same for each?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="526"><code>#| hold: true
+#| echo: false
+choices = ["``1000`` times", "``100`` times", "``10`` times", "the same"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>The <a href="https://en.wikipedia.org/wiki/Loudest_band">Loudest band</a> can possibly quantified by measuring in <a href="https://en.wikipedia.org/wiki/Decibel">decibels</a>. In <span id="math-247" class="math inline">1976</span> the Who recorded <span id="math-248" class="math inline">126</span> db and in <span id="math-249" class="math inline">1986</span> Motorhead recorded <span id="math-250" class="math inline">130</span> db. Suppose both measurements record power through the formula <span id="math-251" class="math inline">db = 10 \log_{10}(P)</span>. What is the ratio of the Motorhead <span id="math-252" class="math inline">P</span> to the <span id="math-253" class="math inline">P</span> for the Who?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="540"><code>#| hold: true
+#| echo: false
+db_who, db_motorhead = 126, 130
+db2P(db) = 10^(db/10)
+P_who, P_motorhead = db2P.((db_who, db_motorhead))
+val = P_motorhead / P_who
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Based on this graph:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="556"><code>#| hold: true
+plot(log, 1/4, 4, label="log")
+f(x) = x - 1
+plot!(f, 1/4, 4, label="x-1")</code></pre></div>
+<p>Which statement appears to be true?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="566"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``x \geq 1 + \log(x)``",
+    raw"``x \leq 1 + \log(x)``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Consider this graph:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="583"><code>#| hold: true
+f(x) = log(1-x)
+g(x) = -x - x^2/2
+plot(f, -3, 3/4, label="f")
+plot!(g, -3, 3/4, label="g")</code></pre></div>
+<p>What statement appears to be true?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="594"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``\log(1-x) \geq -x - x^2/2, \text{ when }x \leq 0``",
+raw"``\log(1-x) \leq -x - x^2/2, \text{ when }x \leq 0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Suppose <span id="math-254" class="math inline">a &gt; 1</span>. If <span id="math-255" class="math inline">\log_a(x) = y</span> what is <span id="math-256" class="math inline">\log_{1/a}(x)</span>? (The reciprocal property of exponents, <span id="math-257" class="math inline">a^{-x} = (1/a)^x</span>, is at play here.)</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="611"><code>#| hold: true
+#| echo: false
+choices = ["``-y``", "``1/y``", "``-1/y``"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>Based on this, the graph of <span id="math-258" class="math inline">\log_{1/a}(x)</span> is the graph of <span id="math-259" class="math inline">\log_a(x)</span> under which transformation?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="622"><code>#| hold: true
+#| echo: false
+choices = [
+L"Flipped over the $x$ axis",
+L"Flipped over the $y$ axis",
+L"Flipped over the line $y=x$"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>Suppose <span id="math-260" class="math inline">x &lt; y</span>. Then for <span id="math-261" class="math inline">a &gt; 0</span>, <span id="math-262" class="math inline">a^y - a^x</span> is equal to:</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="640"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``a^x \cdot (a^{y-x} - 1)``",
+    raw"``a^{y-x}``",
+    raw"``a^{y-x} \cdot (a^x - 1)``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>Using <span id="math-263" class="math inline">a &gt; 1</span> we have:</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="655"><code>#| hold: true
+#| echo: false
+choices = [
+    L"as $a^{y-x} &gt; 1$ and $y-x &gt; 0$, $a^y &gt; a^x$",
+    L"as $a^x  &gt; 1$, $a^y &gt; a^x$",
+    "``a^{y-x} &gt; 0``"
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<p>If <span id="math-264" class="math inline">a &lt; 1</span> then:</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="670"><code>#| hold: true
+#| echo: false
+choices = [
+L"as $a^{y-x} &lt; 1$ as $y-x &gt; 0$, $a^y &lt; a^x$",
+L"as $a^x   &lt; 1$, $a^y &lt; a^x$",
+"``a^{y-x} &lt; 0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
