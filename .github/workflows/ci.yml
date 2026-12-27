@@ -69,7 +69,15 @@ jobs:
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
       - run: npm run test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install browsers and system dependencies
+        run: |
+          for attempt in 1 2; do
+            if timeout --kill-after=15s 180s npx playwright install --with-deps chromium firefox webkit; then
+              exit 0
+            fi
+            echo "Browser installation attempt $attempt failed or timed out"
+          done
+          exit 1
       - name: Chromium, Firefox, WebKit and mobile (G10)
         run: npx playwright test --workers=3
       - name: Anonymous route survey
