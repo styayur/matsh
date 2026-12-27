@@ -1,4 +1,5 @@
 ---
+import ReadingExperiment from '@/components/ReadingExperiment.astro';
 import Base from '@/layouts/Base.astro';
 import { pageTitle, pageURL, edition, reading, pages } from '@/lib/book';
 import { renderBody } from '@/lib/book-render';
@@ -50,7 +51,12 @@ const chapters=reading.filter(p=>p.kind==='part'||p.kind==='preface'||p.kind==='
    <button type="button" id="print">{en?'Print':'打印'}</button>
    <span role="status" id="reading-status"></span>
   </div>
-  {related.length>0&&<nav class="read-labs">{en?'Try an experiment':'配套实验'} {related.map(e=><a href={localePath(lang,'experiments/'+e.id)}>{e.title[edition(lang)]} ↗</a>)}</nav>}
+  <ReadingExperiment lang={lang} slug={page.slug}/>
+  {related.map(e=><details class="chapter-experiment" data-chapter-exp={e.id}>
+   <summary>Matsh · {e.title[edition(lang)]}</summary>
+   <div class="vc-plot"></div>
+   <a href={localePath(lang,'experiments/'+e.id)}>{en?'Open the full experiment':'单独打开实验'} ↗</a>
+  </details>)}
   {bi&&<a href="#original">阅读英文原文 ↓</a>}
   <article class="book-body" lang={en?'en':'zh-CN'} set:html={renderBody(page,edition(lang))}/>
   {bi&&<><h2 id="original">English · {page.en.title}</h2><article class="book-body" lang="en" set:html={renderBody(page,'en','en-')}/></>}

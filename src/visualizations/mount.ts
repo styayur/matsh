@@ -53,4 +53,12 @@ export function initVisualizations() {
   readoutBridge();
   const lang = (document.documentElement.dataset.lang as Lang) || 'zh-CN';
   document.querySelectorAll<HTMLElement>('[data-exp]').forEach((n) => mountOne(n, lang));
+  for(const panel of document.querySelectorAll<HTMLDetailsElement>('details[data-chapter-exp]')){
+    panel.addEventListener('toggle',()=>{
+      const plot=panel.querySelector<HTMLElement>('.vc-plot')!;
+      if(!panel.open||plot.dataset.exp)return;
+      plot.dataset.exp=panel.dataset.chapterExp;
+      void mountOne(plot,lang);
+    });
+  }
 }

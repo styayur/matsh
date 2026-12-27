@@ -1,0 +1,88 @@
+---
+import type { Lang } from '@/lib/types';
+import { localePath } from '@/i18n';
+import { lessons } from '@/math/chapters';
+import { edition, pageURL } from '@/lib/book';
+import Rich from '@/components/Rich.astro';
+import katex from 'katex';
+const {lang,slug}=Astro.props as {lang:Lang,slug:string};
+const en=lang==='en';
+const lesson=lessons.find(l=>l.slug===slug);
+const legend={
+ range:['圆点是各采样值。数表从区间左端排到右端。','Dots show samples, ordered from left to right in the table.'],
+ limit:['两个实心点为双侧采样，空心点是缺失的函数值。','Two samples straddle the open circle at the hole.'],
+ slope:['曲线旁的长直线为切线，短线段为右割线。','The long straight line is the tangent. The segment is the right secant.'],
+ area:['每个矩形在上边中点接触抛物线。数表选取首、中、末三个矩形，重复点只列一次。','Each top edge meets the curve at its midpoint. The table samples the first, middle and last panels, dropping duplicates.'],
+ series:['圆点给出前 n 项的部分和，横线表示极限。数表逐行列出相加的项。','Dots trace partial sums toward the horizontal limit. The table lists the individual terms.'],
+ field:['箭头仅表示梯度方向，长度固定为 0.5。水平线是数表对应的截线。','The arrow shows gradient direction with a fixed length of 0.5. The table samples the horizontal slice.'],
+ ode:['折线为欧拉法，光滑曲线和数表给出精确解。','The polygon shows Euler steps. The smooth curve and table show the exact solution.']
+};
+---
+{lesson&&<details class="study-insert" id="investigate" data-topic={lesson.topic}>
+ <summary>Matsh · {en?'Investigation':'随书实验'}　{lesson.goal[edition(lang)]}</summary>
+ <Rich loc={lesson.why} lang={lang}/>
+ <div class="identity" set:html={katex.renderToString(lesson.derivation,{displayMode:true})}></div>
+ <p><code>{lesson.topic==='field'?'T(x,1) = x²+1':lesson.variable+' ∈ '+lesson.domain+' · f('+lesson.variable+') = '+lesson.expression.replace(/\bx\b/g,lesson.variable)}</code></p>
+ <label>n = <output>8</output> <input aria-label={en?'Number of steps':'步数或项数'} type="range" min="1" max="64" value="8"/></label>
+ <svg data-plot viewBox="0 0 600 325" role="img" aria-label={lesson.goal[edition(lang)]} style="display:block;width:100%;max-width:620px;margin:auto"></svg>
+ <p>{legend[lesson.topic][en?1:0]}</p>
+ <div class="linked-data">
+  <table><thead><tr><th>{lesson.variable}</th><th>f({lesson.variable})</th></tr></thead><tbody></tbody></table>
+  <div><div class="values" role="status"></div>
+  <p>{en?'Undefined values are shown as —. The error is absolute.':'横线表示无定义。误差取绝对值。'}</p></div>
+ </div>
+ <p><strong>{en?'Check the assumption':'检查前提'}</strong></p>
+ <Rich loc={lesson.trap} lang={lang}/>
+ <nav>
+  <a data-lab href={localePath(lang,'lab')}>{en?'Open the function in the lab':'带入函数实验室'} ↗</a>
+  <a data-share href={pageURL(lang,slug)+'#investigate'}>{en?'Link to this state':'当前状态链接'}</a>
+  <a href={localePath(lang,'experiments/'+lesson.graphic)}>{en?'Related graph':'相关图像'} →</a>
+  <a href={localePath(lang,'learn')+'?goal='+(lesson.topic==='range'?'function':lesson.topic==='ode'?'evolution':lesson.topic)}>{en?'Practice':'练习'}</a>
+ </nav>
+ {lesson.topic==='field'&&<p><a href={localePath(lang,'experiments/surface-paraboloid-saddle')}>{en?'Compare with a saddle surface':'对照三维鞍面'}</a></p>}
+ <noscript>{en?'Enable JavaScript for computation.':'启用脚本可动态计算。'}</noscript>
+</details>}
+<style>
+.study-insert {padding:1rem 0;margin:1rem 0;border-block:1px solid var(--line);overflow-wrap:anywhere}
+.study-insert summary {font-weight:600;margin-bottom:.5rem}
+.study-insert .identity {overflow-x:auto}
+.study-insert label,.study-insert nav,.linked-data {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.study-insert input {accent-color:var(--accent);width:min(25rem,65%)}
+.study-insert nav {font-size:.92rem;margin-block:1rem}
+.linked-data {margin:1rem 0;max-height:21rem;overflow:auto;align-items:start; font-variant-numeric:tabular-nums}
+.linked-data table {border-collapse:collapse;min-width:12rem}
+.linked-data :global(td),.linked-data th {padding:.3rem .7rem;border-bottom:1px solid var(--line);text-align:right}
+.linked-data p {font-size:.85rem;color:var(--muted)}
+.values {white-space:pre-line}
+</style>
+<script>
+ import {drawInvestigation} from '@/visualizations/investigation';
+ import { investigate,type Topic } from '@/math/chapters';
+ for(const root of document.querySelectorAll<HTMLDetailsElement>('.study-insert')){
+   const en=document.documentElement.lang==='en';
+   const input=root.querySelector('input')!;
+   const lab=root.querySelector<HTMLAnchorElement>('[data-lab]')!;
+   const share=root.querySelector<HTMLAnchorElement>('[data-share]')!;
+   const url=new URL(location.href);
+   const n=Number(url.searchParams.get('steps'));
+   if(Number.isInteger(n)&&n>=1&&n<=64)input.value=String(n);
+   if(location.hash==='#investigate')root.open=true;
+   const fmt=(x:number)=>Number.isFinite(x)?String(Number(x.toPrecision(9))):'—';
+   function draw(){
+     const s=investigate(root.dataset.topic as Topic,input.valueAsNumber);
+     root.querySelector('output')!.value=String(s.n);
+     drawInvestigation(root.querySelector<SVGSVGElement>('svg[data-plot]')!,s);
+     const table=root.querySelector('tbody')!;
+     table.replaceChildren();
+     for(const {x,y} of s.rows){
+       const tr=table.insertRow();
+       for(const v of [x,y])tr.insertCell().textContent=fmt(v);
+     }
+     root.querySelector('.values')!.textContent=s.symbol+' = '+fmt(s.estimate)+'\n'+(en?'Reference ':'对照值 ')+fmt(s.reference)+'\n'+(en?'Error ':'误差 ')+fmt(s.error);
+     lab.search=new URLSearchParams({expression:s.lesson.expression,at:String(s.at),sourceTopic:s.lesson.topic}).toString();
+     share.search='steps='+s.n;
+   }
+   draw();
+   input.oninput=draw;
+ }
+</script>
