@@ -152,6 +152,18 @@ put("model.cool", "analytic", -0.1 * 10 * exp(-0.1), 1e-12)
 put("model.field", "analytic", 2 * 1, 1e-12)
 put("model.area", "analytic", 4 - 2 * 1, 1e-12)
 
+# Chapter investigations: closed forms versus the browser's finite computations.
+for (theme, f, tol) in [
+    ("range", n -> 1//(n*n), 1e-14),
+    ("limit", n -> Float64(sin(inv(BigFloat(n)))*n), 1e-14),
+    ("slope", n -> 2 + 1//n, 1e-12),
+    ("area", n -> 1//3 - 1//(12*n*n), 1e-13),
+    ("series", n -> 4*(1 - (big(3)//4)^n), 1e-13),
+    ("field", n -> 2*sqrt(1+1//(n*n)), 1e-10),
+    ("ode", n -> ((big(n)+1)//n)^n, 1e-13)]
+    put("chapter." * theme, "iterates", [Float64(f(i)) for i in 1:64], tol)
+end
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

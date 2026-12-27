@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+test('chapter step, numeric table, independent share and lab state',async({page})=>{
+ await page.goto('en/read/integrals-area/?steps=4#investigate');
+ const panel=page.locator('#investigate');
+ const slider=panel.locator('input');
+ await expect(slider).toHaveValue('4');
+ await expect(panel.locator('.values')).toContainText('0.328125');
+ await slider.press('ArrowRight');
+ await expect(panel.locator('output')).toHaveText('5');
+ await panel.locator('[data-share]').click();
+ await expect(page).toHaveURL(/steps=5#investigate/);
+ await page.reload();
+ await expect(slider).toHaveValue('5');
+ await panel.locator('[data-lab]').click();
+ await expect(page.locator('#expression')).toHaveValue('x^2');
+ await expect(page.locator('#at')).toHaveValue('0.1');
+ await page.goto('zh-CN/read/limits-limits/?steps=9999#investigate');
+ await expect(slider).toHaveValue('8');
+ await expect(panel.locator('tbody tr').nth(1)).toContainText('—');
+ const related=page.locator('[data-chapter-exp="lim-limit-intuitive"]');
+ await related.locator('summary').click();
+ await expect(related.locator('svg').first()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

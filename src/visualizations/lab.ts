@@ -52,6 +52,11 @@ export function mountLab(){
   const bench=workbench();
   const graph=el('graph'), expr=input('expression'), x=input('at'), zoom=input('zoom'), example=input('example');
   const initial=new URLSearchParams(location.search);
+  // A shared chapter point can be a fraction off the standard slider grid.
+  if(initial.has('sourceTopic')){
+    x.step='any';
+    if(initial.get('sourceTopic')==='series') x.max='63';
+  }
   for(const field of [expr,x,zoom,input('step')]) if(initial.has(field.id)) field.value=initial.get(field.id)!;
   let initializing=true;
   function render(){
