@@ -1,4 +1,5 @@
 ---
+import {textbooks} from '@/library/editions';
 import ReadingSettings from '@/components/ReadingSettings.astro';
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
@@ -99,6 +100,10 @@ const localeUrls: Record<Lang, string> = {
              ['investigation','随书实验','Investigations'],['experiment','实验目录','Experiments'],
              ['path','自学路径','Study paths']
             ].map(row=><option value={row[0]}>{row[lang==='en'?2:1]}</option>)}
+          </select></label>
+          <label hidden id="vc-volume-label">{lang==='en'?'Textbook':'教材'}　<select id="vc-volume">
+           <option value="">Calculus with Julia</option>
+           {textbooks.map(({manifest:m})=><option value={m.id} selected={rest.startsWith('texts/'+m.id+'/')}>{m.name}</option>)}
           </select></label>
           <span id="vc-search-status" role="status"></span>
         </div>

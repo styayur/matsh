@@ -1,5 +1,7 @@
 # Universalia 集成记录
 
+下表记录首轮开发基线。后续教材数据、授权范围和增量接入方法见[分语言版本](editions.md)。新增英文书无需等候中文译本。最终状态以发行门禁、主线与生产站点验收为准。
+
 起点为 [Lectio](https://github.com/styayur/matsh/releases/tag/v1.6.0) 的 d58507d0aae8b40d6cf968f28fa3b0fa149f2eca。[主线 CI](https://github.com/styayur/matsh/actions/runs/52119270081) 通过，开始时没有开放 PR，工作树干净。以英文版非编者公式 13,602 处、正文 Julia 3,006 处为固定分母，公共设置的 8 个单元另列。按来源位置计数，不叠加译本、重复采样和多种能力。
 
 本轮研发集中在 [PR #18](https://github.com/styayur/matsh/pull/18)。[来源与技术选型](sources.md)和[版本治理](versioning.md)分开维护。主线与 [Latest](https://github.com/styayur/matsh/releases/latest) 尚未切换。

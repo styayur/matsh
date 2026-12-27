@@ -147,7 +147,8 @@ export function initCells(){
    const details=pre.closest('details')!;
    details.classList.add('ms-cell');
    const summary=details.querySelector('summary')!;
-   if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   if(pre.dataset.program)summary.textContent=t('Julia 整单元 · 浏览器执行','Julia cell · run in browser');
+   else if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
    else if(pre.dataset.mode==='fragment')summary.textContent=t('Julia 源码 · 仅探索局部函数','Julia source · isolated function only');
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.
@@ -184,7 +185,23 @@ export function initCells(){
      const panel=element('div');
      panel.className='ms-editor';
      details.append(panel);
-     editor(panel,cell.id,pre);
+     if(pre.dataset.program){
+      const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
+      const program=pre.dataset.program;
+      let cancel:(()=>void)|undefined;
+      stop.disabled=true;
+      stop.onclick=()=>cancel?.();
+      go.onclick=()=>{
+       go.disabled=true;stop.disabled=false;out.textContent='…';
+       cancel=run({op:'kernel',target:'program',src:JSON.stringify([JSON.parse(program)]),x:0,a:0,b:0},r=>{
+        go.disabled=false;stop.disabled=true;
+        out.textContent=r.status==='ok'?r.value:r.status;
+       });
+      };
+      out.setAttribute('aria-live','polite');
+      panel.append(element('p',t('受限语法树 · 单元内作用域，双精度，显示末值。','Restricted AST · local scope, binary64, last value.')),
+       go,stop,out,element('p',t('Julia 独立核对值','Julia reference')+' · '+pre.dataset.reference));
+     }else editor(panel,cell.id,pre);
    };
    details.addEventListener('toggle',mount);
    mount();

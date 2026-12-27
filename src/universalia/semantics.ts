@@ -1,0 +1,106 @@
+import type {Tree,Context,Sort} from './ir.ts';
+type Inferred=Sort|'unknown';
+type Confidence='determined'|'inferred'|'ambiguous'|'structure'|'unsupported';
+export interface Semantics {
+ confidence:Confidence;sort:Inferred;risks:string[];
+ bindings:{name:string;path:number[];shadowing:boolean}[];
+ assumptions:string[];
+}
+export function semantics(tree:Tree|undefined,context:Context,status:string):Semantics{
+ const result:Semantics={confidence:status==='unsupported'?'unsupported':'structure',sort:'unknown',risks:[],bindings:[],assumptions:[]};
+ if(status!=='complete'||!tree)return result;
+ const risks=new Set<string>(),assumptions=new Set<string>();
+ let inferred=false,unknown=false;
+ function infer(n:Tree,path:number[],scope:Set<string>):Inferred{
+  const name=n.value??'';
+  if(n.op==='Symbol'){
+   if(scope.has(name))return 'scalar';
+   const entry=context[name];
+   if(!entry){inferred=true;return 'unknown'}
+   for(const test of entry.assumptions??[])assumptions.add(name+': '+test);
+   if(entry.domain)assumptions.add(name+' ∈ '+entry.domain);
+   return entry.sort;
+  }
+  const body=new Set(scope);
+  if(n.bind){
+   result.bindings.push({name:n.bind,path,shadowing:scope.has(n.bind)||Object.hasOwn(context,n.bind)});
+   body.add(n.bind);
+  }
+  const args=n.args.map((child,i)=>infer(child,[...path,i],i===n.args.length-1?body:scope));
+  const scalar=args.every(a=>a==='scalar');
+  const complex=args.includes('complex')&&args.every(a=>a==='scalar'||a==='complex');
+  if(n.op==='Multiply'&&n.implicit&&n.args[0].op==='Symbol'&&n.grouped&&!context[n.args[0].value!])risks.add('call-or-product');
+  switch(n.op){
+   case 'Number':return 'scalar';
+   case 'Constant':if(name==='\\infty')return 'unknown';if(name==='e')inferred=true;return 'scalar';
+   case 'Set':return 'set';
+   case 'ClosedInterval':risks.add('interval-or-vector');return 'set';
+   case 'Blackboard':if(name!=='E')return 'set';break;
+   case 'Function':return 'function';
+   case 'Matrix':return 'matrix';
+   case 'Vector':return 'vector';
+   case 'Row':if(!scalar)inferred=true;return 'unknown';
+   case 'Prime':risks.add('prime-notation');break;
+   case 'Subscript':risks.add('index-or-label');break;
+   case 'Apply':{
+    const fn=n.args[0];
+    if(fn.op==='Symbol'&&(!context[fn.value!]||scope.has(fn.value!)))risks.add('call-or-product');
+    if(fn.op!=='Function'){inferred=true;return 'unknown'}
+    if(args.length!==2||fn.args.length||fn.value==='\\det')break;
+    if(args[1]==='complex'){risks.add('complex-branch');return 'complex'}
+    if(args[1]==='scalar')return 'scalar';
+    break;
+   }
+   case 'Sqrt':
+    if(args[0]==='complex'){risks.add('complex-branch');return 'complex'}
+    if(scalar)return 'scalar';
+    break;
+   case 'Abs':if(scalar||complex)return 'scalar';break;
+   case 'Power':
+    if(args[0]==='matrix')risks.add('matrix-power-requires-square');
+    if(complex)risks.add('complex-branch');
+    if(scalar)return 'scalar';
+    break;
+   case 'Multiply':
+    if(args.includes('matrix')&&args.every(a=>a==='matrix'||a==='scalar')){
+     if(args[0]==='matrix'&&args[1]==='matrix')assumptions.add('ordered product, compatible matrix dimensions');
+     return 'matrix';
+    }
+    if(scalar)return 'scalar';
+    if(complex)return 'complex';
+    break;
+   case 'Add':case 'Subtract':
+    if(args[0]===args[1]&&['vector','matrix','tensor'].includes(args[0])){
+     assumptions.add('equal shapes');return args[0];
+    }
+    if(scalar)return 'scalar';
+    if(complex)return 'complex';
+    break;
+   case 'Divide':case 'Positive':case 'Negate':
+    if(scalar)return 'scalar';
+    if(complex)return 'complex';
+    break;
+   case 'Dot':case 'Times':risks.add('product-type');break;
+   case 'Equal':case 'NotEqual':case 'In':case 'Chain':inferred=true;return 'boolean';
+   case 'Less':case 'Greater':case 'LessEqual':case 'GreaterEqual':
+    if(args.includes('complex'))risks.add('unordered-complex');
+    if(!scalar)inferred=true;
+    return 'boolean';
+   case 'Expectation':case 'Variance':
+    if(args[0]==='random-variable'){assumptions.add('finite required moments');return 'scalar'}
+    break;
+   case 'Sum':case 'Product':case 'Limit':case 'Integral':case 'Derivative':
+    inferred=true;
+    return args.at(-1)??'unknown';
+  }
+  if(args.length&&args.every(a=>a!=='unknown')&&['Multiply','Divide','Subtract','Add'].includes(n.op))risks.add('incompatible-types');
+  unknown=true;
+  return 'unknown';
+ }
+ result.sort=infer(tree,[],new Set());
+ result.risks=[...risks];
+ result.assumptions=[...assumptions];
+ result.confidence=risks.size?'ambiguous':unknown||result.sort==='unknown'?'structure':
+  inferred||assumptions.size?'inferred':'determined';
+ return result;
+}

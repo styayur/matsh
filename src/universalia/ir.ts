@@ -1,9 +1,9 @@
-/** MathIR 1. Source notation is retained even when binding or type inference fails. */
+import {semantics,type Semantics} from './semantics.ts';
 export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable';
 export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;assumptions?:string[]}>;
-export type Tree={op:string;args:Tree[];value?:string;bind?:string};
+export type Tree={op:string;args:Tree[];value?:string;bind?:string;implicit?:boolean;grouped?:boolean};
 export interface MathIR{
- schema:1; source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
+ schema:2; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
  constraints?:{test:'nonzero'|'nonnegative'|'positive';argument:Tree}[];
  status:'complete'|'partial'|'unsupported';diagnostic?:string; assumptions:string[];
 }
@@ -154,7 +154,10 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
    if(priority===1&&a.op==='Chain')a.args.push(node(op),b);
    else if(priority===1&&[...ops].some(([key,v])=>relation(key)&&a.op===v)){
     a=node('Chain',[a.args[0],node(a.op),a.args[1],node(op),b]);
-   }else a=node(op,[a,b]);
+   }else {
+    a=node(op,[a,b]);
+    if(implicit){a.implicit=true;if(s==='(')a.grouped=true}
+   }
   }
   return a;
  }
@@ -162,8 +165,8 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
  if(i!==tokens.length)throw Error('trailing '+cur());
  return t;
 }
-export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
- const ir:MathIR={schema:1,source,anchor,context,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
+function structural(source:string,anchor:string,context:Context):Omit<MathIR,'semantics'>{
+ const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
  const accepted:Tree[]=[];
  try{
   if(source.length>2048)throw Error('budget');
@@ -183,8 +186,9 @@ export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
   function visit(n:Tree,bound:string[]){
    if(n.op==='Constant'&&n.value==='e'&&!ir.assumptions.includes('e as exponential base'))ir.assumptions.push('e as exponential base');
    if(n.op==='Divide')constraints.push({test:'nonzero',argument:n.args[1]});
-   if(n.op==='Sqrt'&&Object.keys(context).length===0)constraints.push({test:'nonnegative',argument:n.args[0]});
-   if(n.op==='Apply'&&n.args[0].value==='\\ln'&&Object.keys(context).length===0)constraints.push({test:'positive',argument:n.args[1]});
+   const real=Object.values(context).every(s=>s.sort==='scalar');
+   if(n.op==='Sqrt'&&real)constraints.push({test:'nonnegative',argument:n.args[0]});
+   if(n.op==='Apply'&&n.args[0].value==='\\ln'&&real)constraints.push({test:'positive',argument:n.args[1]});
    if(n.op==='Tuple'&&n.args.length===2)throw Error('pair or open interval');
    if(n.op==='Symbol'&&!bound.includes(n.value!))free.add(n.value!);
    n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound));
@@ -196,6 +200,14 @@ export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
   if(accepted.length){ir.status='partial';ir.tree=node('Fragments',accepted)}
  }
  return ir;
+}
+export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
+ const ir=structural(source,anchor,context);
+ return {...ir,semantics:semantics(ir.tree,context,ir.status)};
+}
+export function migrateIR(old:{schema:number;source:string;anchor:string;context?:Context}){
+ if(![1,2].includes(old.schema))throw Error('Unknown MathIR version');
+ return mathIR(old.source,old.anchor,old.context);
 }
 export function operators(tree:Tree):string[]{
  return [tree.op,...tree.args.flatMap(operators)];

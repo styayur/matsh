@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {releaseGates} from './gates.mjs';
 export function parse(value){
  const m=/^([1-9]\d{3})\.(0[1-9]|1[0-2])\.(0|[1-9]\d*)$/.exec(value);
  if(!m||!Number.isSafeInteger(+m[3]))throw Error('Invalid CalVer');
@@ -33,6 +34,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(mode==='--next')process.exit(0);
   if(mode==='--prepare')record.calver=next;
   if(mode==='--preflight'){
+   releaseGates();
    assert.equal(record.calver,next,'Month or tag changed. Prepare and verify a new candidate.');
    const rev=read('dist/revision.json');
    assert.equal(rev.sha,execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());

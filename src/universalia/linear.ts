@@ -45,7 +45,50 @@ export function qr(a:Matrix,target?:number[]){
  if(target&&(!Array.isArray(target)||target.length!==a.length||!target.every(Number.isFinite)))throw RangeError('target');
  const Q=columns(q);
  const y=target&&q.map(u=>dot(u,target));
- return {Q,R:r,projection:y&&Q.map(row=>dot(row,y))};
+ const projection=y&&Q.map(row=>dot(row,y));
+ const leastSquares=y&&backward(r,y);
+ const residual=projection&&target&&Math.hypot(...projection.map((p,i)=>p-target[i]));
+ return {Q,R:r,projection,leastSquares,residual};
+}
+function backward(r:Matrix,b:number[]){
+ const x=b.slice();
+ for(let i=r.length-1;i>=0;i--){
+  for(let j=i+1;j<x.length;j++)x[i]-=r[i][j]*x[j];
+  x[i]/=r[i][i];
+  if(!Number.isFinite(x[i]))throw RangeError('nonfinite solution');
+ }
+ return x;
+}
+// Partial pivoting with a relative cutoff. The permutation indexes rows of A.
+export function lu(a:Matrix,b?:number[]){
+ check(a);
+ const n=a.length;
+ if(a[0].length!==n)throw RangeError('square matrix required');
+ if(b!==undefined&&(!Array.isArray(b)||b.length!==n||!b.every(Number.isFinite)))throw RangeError('right-hand side');
+ const u=a.map(row=>row.slice()),l=identity(n),p=a.map((_,i)=>i);
+ const scale=Math.max(...a.flat().map(Math.abs));
+ const threshold=scale*1e-12;
+ for(let i=0;i<n;i++){
+  let best=i;
+  for(let j=i+1;j<n;j++)if(Math.abs(u[j][i])>Math.abs(u[best][i]))best=j;
+  if(Math.abs(u[best][i])<=threshold)throw RangeError('singular or ill-conditioned');
+  [u[i],u[best]]=[u[best],u[i]];
+  [p[i],p[best]]=[p[best],p[i]];
+  for(let j=0;j<i;j++)[l[i][j],l[best][j]]=[l[best][j],l[i][j]];
+  for(let j=i+1;j<n;j++){
+   l[j][i]=u[j][i]/u[i][i];
+   for(let k=i+1;k<n;k++)u[j][k]-=l[j][i]*u[i][k];
+   u[j][i]=0;
+  }
+ }
+ const factors={permutation:p,L:l,U:u,threshold,growth:Math.max(...u.flat().map(Math.abs))/scale};
+ if(!b)return factors;
+ const y=p.map(i=>b[i]);
+ for(let i=0;i<n;i++)for(let j=0;j<i;j++)y[i]-=l[i][j]*y[j];
+ const x=backward(u,y);
+ const residual=Math.max(...a.map((row,i)=>Math.abs(dot(row,x)-b[i])));
+ if(!Number.isFinite(residual))throw RangeError('residual overflow');
+ return {...factors,x,residual};
 }
 // One-sided Jacobi rotations, never forming A^T A. Return compact factors.
 export function svd(a:Matrix){

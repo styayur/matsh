@@ -6,6 +6,7 @@ import {guards} from '@/symbolic/derive';
 import replay from './replay.json';
 import translations from '../universalia/translations.json';
 import keys from '../universalia/keys.json';
+import programs from '../universalia/programs.json';
 import {mathIR,scalarSource,type MathIR} from '../universalia/ir';
 import source from '../../docs/corpus/source.json';
 
@@ -22,6 +23,7 @@ export interface Unit {
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
   grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
   converted?:string; fragment?:string; references?:number[];
+  program?:{ast:unknown;ref:unknown};
   answerKey?:[string,number,number];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
@@ -73,6 +75,10 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
   return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
  }
  const entry=translations[digest(src) as keyof typeof translations];
+ const program=programs[digest(src) as keyof typeof programs];
+ if(program){
+  return {...base,grade:'translated',program,capabilities:['browser','verified'],reason:'program'};
+ }
  if(entry&&entry[2]==='whole'){
   const [converted,references]=entry as [string,number[],string];
   return {...base,grade:'translated',converted,references,capabilities:['browser','verified'],reason:'restricted'};

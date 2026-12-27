@@ -1,4 +1,5 @@
-import {elimination,qr,svd,eigen2} from './linear.ts';
+import {elimination,qr,svd,eigen2,lu} from './linear.ts';
+import {executeProgram} from './program.ts';
 export const protocol=1;
 function range(ok:boolean,message='domain or budget'):asserts ok{if(!ok)throw RangeError(message)}
 const finite=(x:number)=>Number.isFinite(x)&&Math.abs(x)<=1e9;
@@ -104,7 +105,7 @@ export function exponential(x:number,y:number,n:number){
  for(let i=1;i<=n;i++){v=product(v,[x/i,y/i]);sum=[sum[0]+v[0],sum[1]+v[1]]}
  return {sum,order:n,assumption:'Maclaurin polynomial for exp(x+iy)'};
 }
-const methods={elimination,qr,svd,eigen2,distribution,sampleStats,simulate,mapping,contour,ode,interpolate,exponential};
+const methods={program:executeProgram,elimination,qr,lu,svd,eigen2,distribution,sampleStats,simulate,mapping,contour,ode,interpolate,exponential};
 export function calculate(op:string,input:string){
  range(input.length<=16384&&Object.hasOwn(methods,op));
  const args:unknown=JSON.parse(input);

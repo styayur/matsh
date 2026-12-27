@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {executeProgram,agrees} from '../../src/universalia/program.ts';
 const rows=[];
 for(const lang of ['en','zh'])for(const p of JSON.parse(readFileSync('books/julia/index.json'))){
  const html=readFileSync('books/julia/'+lang+'/'+p.slug+'.html','utf8');
@@ -52,3 +53,24 @@ else{
  }
 }
 console.log('Distinct restricted translations',Object.keys(records).length);
+execFileSync('julia',['--startup=no','scripts/universalia/programs.jl',input,out],{timeout:120000});
+const programs={};
+for(const line of readFileSync(out,'utf8').trim().split(/\r?\n/)){
+ const [id,program,value]=line.split('\t');
+ const src=rows[Number(id)-1];
+ const key=createHash('sha256').update(src).digest('hex');
+ const ast=JSON.parse(program),ref=JSON.parse(value);
+ assert(agrees(executeProgram(ast),ref),'Julia comparison failed '+id);
+ programs[key]={ast,ref};
+}
+const programFile='src/universalia/programs.json';
+if(process.argv.includes('--write-programs'))writeFileSync(programFile,JSON.stringify(programs,null,1)+'\n');
+else{
+ const saved=JSON.parse(readFileSync(programFile));
+ assert.deepEqual(Object.keys(programs),Object.keys(saved));
+ for(const [key,{ast,ref}] of Object.entries(saved)){
+  assert.deepEqual(ast,programs[key].ast);
+  assert(agrees(ref,programs[key].ref));
+ }
+}
+console.log('Verified distinct mathematical programs',Object.keys(programs).length);

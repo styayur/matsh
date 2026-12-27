@@ -85,10 +85,14 @@ export function mount(root:HTMLDetailsElement){
    }
    finish(Math.abs(Number(s)-expected)<=1e-7);
   }else{
+   cancel?.();
+   feedback.textContent=t('正在检查…','Checking…');
    cancel=run({op:'check',src:field.value,target:expected,x:0,a:0,b:1},r=>{
     if(r.status==='ok'&&r.value==='exact')finish(true);
     else if(r.value==='conditional')feedback.textContent=t('仅在共同定义域成立，请检查被约掉的因子。','Only valid on the common domain. Check cancelled factors.');
     else if(r.status==='ok'){feedback.textContent=t('未能证明等价。请用多项式并检查展开。','Equivalence unproved. Check the expansion using a polynomial.');trap.hidden=false}
+    else if(r.status==='timeout')feedback.textContent=t('核验超时，请重试。','Verification timed out. Try again.');
+    else if(r.status==='cancelled')feedback.textContent='';
     else feedback.textContent=t('请检查语法和次数。','Check syntax and degree.');
    });
   }

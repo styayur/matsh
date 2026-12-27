@@ -1,0 +1,143 @@
+// Data-only Julia subset. No object property access, dynamic imports, or host callbacks.
+type Scalar=number|boolean;
+type Value=Scalar|Scalar[];
+type Scope=Map<string,Value>;
+type Definition={params:string[];body:unknown};
+function requireValue(condition:unknown):asserts condition{
+ if(!condition)throw RangeError('Unsupported Julia operation or budget');
+}
+function checked(n:number){
+ requireValue(Number.isFinite(n)&&Math.abs(n)<=2**52);
+ return n;
+}
+function numeric(a:Value){
+ requireValue(typeof a==='number');return checked(a);
+}
+const unary=new Map<string,(x:number)=>number>([
+ ['abs',Math.abs],['sqrt',Math.sqrt],['sin',Math.sin],['cos',Math.cos],['tan',Math.tan],['exp',Math.exp],
+ ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
+ ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
+]);
+function apply(op:string,args:Value[]):Scalar{
+ if(op==='!'){requireValue(args.length===1&&typeof args[0]==='boolean');return !args[0]}
+ if((op==='+'||op==='*')&&args.some(x=>typeof x==='boolean'))return apply(op,args.map(x=>typeof x==='boolean'?Number(x):x));
+ const nums=args.map(numeric);
+ const [a,b]=nums;
+ if(op==='+')return nums.reduce((x,y)=>checked(x+y));
+ if(op==='*')return nums.reduce((x,y)=>checked(x*y));
+ if(op==='max')return Math.max(...nums);
+ if(op==='min')return Math.min(...nums);
+ if(nums.length===1){
+  if(op==='-')return -a;
+  const fn=unary.get(op);requireValue(fn);return checked(fn(a));
+ }
+ requireValue(nums.length===2);
+ switch(op){
+  case 'log':requireValue(a>0&&a!==1&&b>0);return checked(Math.log(b)/Math.log(a));
+  case '-':return checked(a-b);
+  case '/':return checked(a/b);
+  case '^':requireValue(Math.abs(b)<=16&&(a!==0||b>0));return checked(a**b);
+  case '==':return a===b;
+  case '!=':return a!==b;
+  case '<':return a<b;
+  case '>':return a>b;
+  case '<=':return a<=b;
+  case '>=':return a>=b;
+  default:throw RangeError('Unknown operator');
+ }
+}
+export function executeProgram(program:unknown):Value{
+ let budget=4096;
+ const defs=new Map<string,Definition>();
+ const scope:Scope=new Map([['π',Math.PI],['pi',Math.PI],['ℯ',Math.E]]);
+ function evaluate(node:unknown,env:Scope,depth:number):Value|undefined{
+  requireValue(--budget>0&&depth<36);
+  if(typeof node==='number')return checked(node);
+  if(typeof node==='boolean')return node;
+  if(typeof node==='string'){
+   const value=env.get(node);requireValue(value!==undefined);return value;
+  }
+  requireValue(Array.isArray(node)&&node.length>=2&&node.length<=128);
+  const [head,...args]=node;
+  const value=(n:unknown):Value=>{
+   const v=evaluate(n,env,depth+1);requireValue(v!==undefined);return v;
+  };
+  const [lhs,rhs]=args;
+  if(head==='block'||head==='toplevel'){
+   let last;
+   for(const child of args)last=evaluate(child,env,depth+1);
+   return last;
+  }
+  if(head==='='){
+   requireValue(args.length===2);
+   if(Array.isArray(lhs)&&lhs[0]==='call'){
+    const [,name,...params]=lhs;
+    requireValue(env===scope&&typeof name==='string'&&params.every(p=>typeof p==='string')&&!defs.has(name));
+    defs.set(name,{params,body:rhs});return;
+   }
+   const v=value(rhs);
+   if(typeof lhs==='string')env.set(lhs,v);
+   else{
+    requireValue(Array.isArray(lhs)&&lhs[0]==='tuple'&&Array.isArray(v)&&lhs.length===v.length+1);
+    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string');env.set(k,x)});
+   }
+   return v;
+  }
+  if(head==='if'){
+   const test=value(lhs);requireValue(typeof test==='boolean'&&args.length===3);
+   return value(test?rhs:args[2]);
+  }
+  if(head==='tuple'||head==='vect'){
+   const result=args.map(value);requireValue(result.every(x=>!Array.isArray(x)));
+   return result as Scalar[];
+  }
+  if(head==='ref'){
+   const list=value(lhs),i=numeric(value(rhs));
+   requireValue(args.length===2&&Array.isArray(list)&&Number.isInteger(i)&&i>=1&&i<=list.length);
+   return list[i-1];
+  }
+  requireValue((head==='call'||head==='.')&&typeof lhs==='string');
+  if(head==='.')requireValue(args.length===2&&Array.isArray(rhs)&&rhs[0]==='tuple');
+  const operands:Value[]=(head==='.'?rhs.slice(1):args.slice(1)).map(value);
+  requireValue(operands.length>0&&operands.length<=16);
+  if(lhs===':'){
+   const start=numeric(operands[0]),end=numeric(operands.at(-1)!),step=operands.length===3?numeric(operands[1]):1;
+   const size=Math.floor((end-start)/step)+1;
+   requireValue([2,3].includes(operands.length)&&[start,step,end].every(Number.isSafeInteger)&&size>0&&size<=256);
+   return Array.from({length:size},(_,i)=>checked(start+step*i));
+  }
+  const def=defs.get(lhs);
+  if(def){
+   requireValue(def.params.length===operands.length&&head==='call');
+   const local=new Map(scope);
+   def.params.forEach((name,i)=>local.set(name,operands[i]));
+   return evaluate(def.body,local,depth+1);
+  }
+  if(head==='.'||lhs.startsWith('.')){
+   const size=Math.max(1,...operands.map(v=>Array.isArray(v)?v.length:1));
+   requireValue((budget-=size)>0);
+   const each=(i:number)=>apply(lhs.replace(/^\./,''),operands.map(v=>{
+    if(!Array.isArray(v))return v;
+    requireValue(v.length===size||v.length===1);
+    return v.length===1?v[0]:v[i];
+   }));
+   return operands.some(Array.isArray)?Array.from({length:size},(_,i)=>each(i)):each(0);
+  }
+  if(operands.length===1&&Array.isArray(operands[0])){
+   const list=operands[0];
+   if(lhs==='length')return list.length;
+   const op=new Map([['sum','+'],['prod','*'],['maximum','max'],['minimum','min']]).get(lhs);
+   requireValue(op);
+   return apply(op,list);
+  }
+  return apply(lhs,operands);
+ }
+ const answer=evaluate(program,scope,0);
+ requireValue(answer!==undefined);
+ return answer;
+}
+export function agrees(actual:ReturnType<typeof executeProgram>,reference:unknown):boolean{
+ if(Array.isArray(actual))return Array.isArray(reference)&&actual.length===reference.length&&actual.every((v,i)=>agrees(v,reference[i]));
+ if(typeof actual==='boolean')return actual===reference;
+ return typeof reference==='number'&&Number.isFinite(reference)&&Math.abs(actual-reference)<=1e-12*Math.max(1,Math.abs(reference));
+}

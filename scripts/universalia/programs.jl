@@ -1,0 +1,138 @@
+# Closed interpreter for mathematical values. Parsed Exprs are data only.
+# No dynamic function resolution, macro expansion, source execution or package loading.
+using Base64
+const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=>sqrt,
+    "sin"=>sin,"cos"=>cos,"tan"=>tan,"exp"=>exp,"log"=>log,"log10"=>log10,
+    "asin"=>asin,"acos"=>acos,"atan"=>atan,"sinh"=>sinh,"cosh"=>cosh,"tanh"=>tanh,
+    "floor"=>floor,"ceil"=>ceil,"max"=>max,"min"=>min,"sign"=>sign,"!"=>!,
+    "<"=>(<),">"=>(>),"<="=>(<=),">="=>(>=),"=="=>(==),"!="=>(!=))
+const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimum,"maximum"=>maximum)
+const Env=Dict{Symbol,Any}
+check(x::Union{Int,Float64,Bool})=isfinite(x)&&abs(big(x))<=2^52 ? x : error("value")
+check(x::Union{Tuple,AbstractVector})=1<=length(x)<=256 ? (foreach(check,x);x) : error("size")
+function encode(x)
+    x isa Symbol && return "\"$(string(x))\""
+    x isa Expr && return "[\"$(x.head)\","*join(encode.(x.args),",")*"]"
+    x isa Union{Tuple,AbstractVector} && return "["*join(encode.(x),",")*"]"
+    return string(check(x))
+end
+function clean(x,d=0)
+    d<24 || error("depth")
+    if x isa Expr
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.)||error("grammar")
+        args=[clean(a,d+1) for a in x.args if !(a isa LineNumberNode)]
+        isempty(args)&&error("empty")
+        return Expr(x.head,args...)
+    elseif x isa Symbol
+        occursin(r"^[\p{L}\p{N}_.:+*/^=!<>-]{1,40}$",string(x))||error("symbol")
+        return x
+    end
+    return check(x)
+end
+function primitive(op,args)
+    all(x->x isa Union{Float64,Int,Bool},args)||error("scalar")
+    if op=="^"
+        a,b=args
+        abs(b)<=16 && !(a==0 && b<=0) || error("power")
+        if a isa Int && b isa Int
+            b>=0 && abs(big(a)^b)<=2^52 || error("integer power")
+        end
+    end
+    if op in ("+","-","*") && all(x->x isa Int,args)
+        abs(functions[op](big.(args)...))<=2^52||error("overflow")
+    end
+    return check(functions[op](args...))
+end
+function interpret(e,vars,defs,budget,depth=0)
+    (budget[]-=1)>0 && depth<36 || error("budget")
+    f(x)=interpret(x,vars,defs,budget,depth+1)
+    e isa Symbol && return vars[e]
+    e isa Expr || return check(e)
+    head,args=e.head,e.args
+    if head in (:block,:toplevel)
+        value=nothing
+        for a in args
+            value=f(a)
+        end
+        return value
+    elseif head===:(=)
+        lhs,rhs=args
+        if lhs isa Expr && lhs.head===:call
+            all(x->x isa Symbol,lhs.args)||error("signature")
+            name=first(lhs.args)
+            haskey(functions,string(name))||haskey(reductions,string(name))||haskey(vars,name)||haskey(defs,name) ? error("collision") : nothing
+            defs[name]=(lhs.args[2:end],rhs,Ref(false))
+            return nothing
+        end
+        v=check(f(rhs))
+        targets=lhs isa Symbol ? [lhs] : lhs.head===:tuple&&v isa Tuple ? lhs.args : error("target")
+        values=lhs isa Symbol ? (v,) : v
+        length(targets)==length(values)||error("unpack")
+        for (key,val) in zip(targets,values)
+            key isa Symbol && key ∉ (:pi,:π,:ℯ) && !haskey(defs,key) && !haskey(functions,string(key)) && !haskey(reductions,string(key)) || error("binding")
+            vars[key]=val
+        end
+        return v
+    elseif head===:if
+        length(args)==3||error("branch")
+        return f(args[1]) ? f(args[2]) : f(args[3])
+    elseif head in (:tuple,:vect)
+        length(args)<=64||error("length")
+        any(x->x isa Expr && x.head===:(=),args)&&error("named tuple")
+        v=map(f,args)
+        all(x->x isa Number,v)||error("flat")
+        return check(head===:tuple ? tuple(v...) : v)
+    elseif head===:ref
+        length(args)==2||error("index")
+        a,i=map(f,args)
+        i isa Int&&a isa Union{Tuple,AbstractVector}||error("index")
+        return a[i]
+    end
+    fn=first(args)
+    fn isa Symbol||error("indirect")
+    name=string(fn)
+    rest=head===:. ? args[2].args : args[2:end]
+    1<=length(rest)<=16 || error("arity")
+    v=map(f,rest)
+    if name==":"
+        length(v) in (2,3)&&all(x->x isa Int&&abs(x)<=10^6,v)||error("range")
+        r=(:)(v...)
+        1<=length(r)<=256||error("range")
+        return collect(r)
+    elseif haskey(defs,fn)
+        head===:call||error("function broadcast")
+        params,body,called=defs[fn]
+        called[]=true
+        length(params)==length(v)||error("arguments")
+        localvars=merge(copy(vars),Env(zip(params,v)))
+        return interpret(body,localvars,copy(defs),budget,depth+1)
+    elseif haskey(reductions,name)
+        a=only(v)
+        a isa Union{Tuple,AbstractVector}||error("reduction")
+        if name in ("sum","prod") && all(x->x isa Int,a)
+            abs(reductions[name](big.(a)))<=2^52||error("reduction overflow")
+        end
+        return check(reductions[name](a))
+    elseif head===:. || startswith(name,".")
+        op=lstrip(name,'.')
+        any(x->x isa Tuple,v)&&error("tuple broadcast")
+        return check(broadcast((a...)->primitive(op,a),v...))
+    end
+    return primitive(name,v)
+end
+open(ARGS[2],"w") do dest
+    for (i,line) in enumerate(eachline(ARGS[1]))
+        try
+            src=String(base64decode(line))
+            ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||continue
+            ast=clean(Meta.parseall(src))
+            vars=Env(:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
+            defs=Env()
+            value=check(interpret(ast,vars,defs,Ref(1024)))
+            all(d->d[3][],values(defs))||continue
+            println(dest,i,'\t',encode(ast),'\t',encode(value))
+        catch ex
+            ex isa InterruptException && rethrow()
+        end
+    end
+end

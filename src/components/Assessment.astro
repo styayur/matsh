@@ -1,0 +1,54 @@
+---
+import {tasks} from '@/universalia/assessment';
+const {en}=Astro.props;
+const fields:Record<string,[string,string]>={
+ calculus:['微积分','Calculus'],linear:['线性代数','Linear algebra'],probability:['概率','Probability'],
+ complex:['复变函数','Complex analysis'],ode:['常微分方程','Differential equations'],numerical:['数值分析','Numerical analysis']
+};
+const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}',interval:'(a,b), [a,b], …',real:en?'Decimal':'小数'};
+---
+<section id="structured">
+ <h2 class="vc-h2">{en?'Six-subject practice':'六科练习'}</h2>
+ <p>{en?'Use decimals for numbers and array entries. Tolerance is 10⁻¹⁰ × max(1, |answer|). Polynomial identities require a domain check.':'数值和数组元素用小数表示，容差为 10⁻¹⁰ × max(1, |答案|)。多项式恒等式同时检查定义域。'}</p>
+ {tasks.map(task=><details id={task.id}>
+  <summary>{fields[task.field][en?1:0]} · {en?'Level':'难度'} {task.level} · {en?task.en:task.zh}</summary>
+  <form data-task={task.id}>
+   <label>{formats[task.kind]} <input type="text" required maxlength="160" autocomplete="off"/></label>
+   <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
+   <span role="status"></span>
+  </form>
+  <details><summary>{en?'Reasoning':'参考解法'}</summary>{task.why[en?1:0]} <code>{task.answer}</code></details>
+ </details>)}
+</section>
+<script>
+ import {assess,tasks} from '@/universalia/assessment';
+ const en=document.documentElement.lang==='en';
+ function showTask(){
+  const task=document.getElementById(location.hash.slice(1));
+  if(task instanceof HTMLDetailsElement&&task.closest('#structured'))task.open=true;
+ }
+ showTask();
+ addEventListener('hashchange',showTask);
+ const messages={
+  correct:en?'Correct.':'正确。',
+  retry:en?'Check the values, order and boundaries.':'请核对数值、顺序和边界。',
+  invalid:en?'Check the input format.':'请核对填写格式。',
+  unknown:en?'Identity unproved. Check the solution.':'未能证明等价，请核对解法。',
+  domain:en?'Equivalent on the common domain. Check excluded points.':'在公共定义域上等价，请检查被排除的点。'
+ };
+ for(const form of document.querySelectorAll<HTMLFormElement>('form[data-task]')){
+  const task=tasks.find(t=>t.id===form.dataset.task)!;
+  const out=form.querySelector<HTMLElement>('[role=status]')!;
+  form.oninput=()=>out.textContent='';
+  form.onsubmit=e=>{
+   e.preventDefault();
+   out.textContent=messages[assess(task,form.querySelector('input')!.value)];
+  };
+ }
+</script>
+<style>
+summary{cursor:pointer}
+details{margin:.9em 0}
+form{margin:.5em 0}
+input{background:var(--paper);color:var(--ink);max-width:100%;font:inherit;padding:.4em;border:1px solid var(--control)}
+</style>

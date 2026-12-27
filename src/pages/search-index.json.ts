@@ -8,11 +8,17 @@ import { cases } from '@/cognition/cases';
 import { studies } from '@/library/studies';
 import {fields,notes,terms} from '../universalia/books';
 import diffy from '../../books/diffyqs/selection.json';
+import {textbooks} from '@/library/editions';
+import {tasks} from '@/universalia/assessment';
 
 export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
 export function GET():Response{
  const rows:Row[]=[];
+ for(const {zh,en,id,field,kind} of tasks)rows.push({zh,en,kind:'practice',href:'practice/#'+id,tags:field+' '+kind});
+ for(const {manifest,sections} of textbooks)for(const s of sections){
+  rows.push({...s.title,kind:'book',href:s.route,tags:manifest.name+' '+manifest.author+' '+s.file});
+ }
  for(const b of reading)rows.push({en:b.en.title,zh:b.zh.title,kind:'book',href:'read/'+b.slug+'/',tags:b.file+' '+b.id});
  for(const s of studies)rows.push({...s.title,kind:'study',href:'library/#'+s.id,tags:[s.field.en,s.field.zh,s.question.en,s.question.zh,s.tex,s.id].join(' ')});
  for(const p of problems)rows.push({...p.ask,kind:'practice',href:'practice/#'+p.id,tags:[p.concept,p.kind.en,p.kind.zh,units[p.concept].title.zh,units[p.concept].title.en].join(' ')});

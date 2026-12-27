@@ -1,8 +1,22 @@
 import {expect,it} from 'vitest';
-import {svd,elimination,qr,eigen2} from '../src/universalia/linear';
+import {svd,elimination,qr,eigen2,lu} from '../src/universalia/linear';
 import {contour,distribution,mapping,ode,exponential,interpolate,calculate,sampleStats,simulate} from '../src/universalia/kernel';
 import ref from './fixtures/universalia.json';
 import {multiply,compute} from '../src/mathesis/compute';
+it('reconstructs PA after late pivoting and checks least squares via the normal equations',()=>{
+ const A=[[3,1,1],[1,0,1],[2,4,1]],b=[8,4,13];
+ const result=lu(A,b);
+ expect(result.permutation).toEqual([0,2,1]);
+ multiply(result.L,result.U).forEach((row,i)=>row.forEach((x,j)=>expect(x).toBeCloseTo(A[result.permutation[i]][j],12)));
+ if(!('x' in result))throw Error('no solution');
+ result.x.forEach((x,i)=>expect(x).toBeCloseTo(i+1,12));
+ expect(result.residual).toBeLessThan(1e-12);
+ expect(()=>lu([[1,2],[2,4]],[1,2])).toThrow();
+ const fit=qr([[1,0],[1,1],[1,2]],[2,3,7]);
+ const [a,c]=fit.leastSquares!;
+ expect(3*a+3*c).toBeCloseTo(12,12);
+ expect(3*a+5*c).toBeCloseTo(17,12);
+});
 it('distinguishes a finite limit at a hole from expansion at a point of the original domain',()=>{
  const calc=(src:string,op:'rationalLimit'|'taylor',x:number)=>compute({src,x,op,a:0,b:1});
  expect(calc('(x^2-1)/(x-1)','rationalLimit',1).value).toBe('lim (x → 1) = 2');

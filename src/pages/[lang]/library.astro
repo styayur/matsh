@@ -20,7 +20,11 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
  <h1 class="vc-h1">{t('数学书架','Math library')}</h1>
  <p>{t('从正文开始，沿先修概念进入专题。每个点对应一个可选参数，可用方向键逐点核对。','Start with the text and follow prerequisites into a study. Each dot represents a selectable value. Use arrow keys to inspect the samples.')}</p>
  <h2 class="vc-h2">{t('完整教材','Full texts')}</h2>
- {books.map(b=><section><h3><a href={localePath(lang,'chapters')}>{b.name} {b.version} →</a></h3>
+ {books.map(b=><section id={'volume-'+b.id}><h3><a href={b.id==='cwj'?localePath(lang,'chapters'):localePath(lang)+b.sections[0].route}>{b.name} {b.version} →</a></h3>
+  <p class="availability">{(['en','zh'] as const).filter(l=>b.coverage?.[l]).map(l=>{
+   const count=b.coverage![l];
+   return (l==='en'?t('英文','English'):t('简体中文','Simplified Chinese'))+(count===b.sections.length?'':' ('+count+'/'+b.sections.length+')');
+  }).join(' · ')}</p>
   <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
   <details><summary>{t('展开全部篇目','Browse all sections')} · {b.sections.length}</summary>
   <ol>{b.sections.map(c=><li><a href={localePath(lang)+c.route}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
@@ -63,7 +67,7 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
  </section>
  <section id="sources">
   <h2 class="vc-h2">{t('外部阅读与授权','Further reading and rights')}</h2>
-  <p>{t('仅链接外部读物。下列授权指对应版本的正文，插图与第三方材料可能采用其他条款。','These works are linked only. The listed terms refer to specific text editions. Images and third-party material can carry separate terms.')}</p>
+  <p>{t('以下为上游来源与延伸阅读。授权指对应版本的正文，插图与第三方材料可能采用其他条款。','Sources and further reading. The listed terms cover specific text editions. Images and third-party material can carry separate terms.')}</p>
   <ul>{references.map(r=><li id={'ref-'+r.id}><a href={r.url}>{r.name} ↗</a> · {r.version} · {r.rights}</li>)}</ul>
   <a href="https://github.com/styayur/matsh/blob/main/docs/research/textbooks.md">{t('逐项审计','Source review')}</a>
  </section>

@@ -2,6 +2,10 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {operators} from '../../src/universalia/ir.ts';
+import {executeProgram,agrees} from '../../src/universalia/program.ts';
+import {references} from './assessment-refs.mjs';
+const evidence=[];
+const explorations=[];
 const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
 const localized=[];
 const index=[];
@@ -16,12 +20,15 @@ for(const {metadata,chapters} of subjects)for(const c of chapters){
  if(metadata.id==='diffyqs')graph.push([c.route,'example','fields/ode/#linear']);
 }
 data.isolatedFunctions=0;
+data.confidence={};
+data.risks={};
 data.answerChecks={};
 const inc=(obj,k)=>obj[k]=(obj[k]??0)+1;
 const pages=JSON.parse(readFileSync('books/julia/index.json'));
 assert.equal(readdirSync('dist/documents').filter(f=>f.endsWith('.json')).length,pages.length);
 for(const page of pages){
- const {en,zh}=JSON.parse(readFileSync('dist/documents/'+page.slug+'.json'));
+ const {en,zh,lesson}=JSON.parse(readFileSync('dist/documents/'+page.slug+'.json'));
+ if(lesson)explorations.push('read/'+page.slug+'/#explore');
  const aligned=new Map(zh.units.map(u=>[u.id,u]));
  const location='read/'+page.slug+'/';
  const anchors=new Set(en.units.map(u=>u.id));
@@ -34,12 +41,17 @@ for(const page of pages){
    const {status,source,tree,diagnostic,dependencies}=u.ir;
    assert.equal(aligned.get(u.id)?.ir?.source,source);
    data[status]++;
+   inc(data.confidence,u.ir.semantics?.confidence??'legacy');
+   for(const risk of u.ir.semantics?.risks??[])inc(data.risks,risk);
    if(diagnostic)inc(data.diagnostics,diagnostic.split(' ')[0]);
    if(['computable','parameter','experiment'].includes(u.formula.level)&&status==='complete')data.executable++;
    if(status==='complete')index.push([page.slug,u.id,source,operators(tree).join(' '),dependencies]);
   }
   if(u.code){
    if(page.kind==='setup'){data.setup++;continue}
+    if(u.code.program)assert(agrees(executeProgram(u.code.program.ast),u.code.program.ref),page.slug+'#'+u.id);
+    evidence.push({source:page.file,anchor:u.id,sha256:u.digest,line:u.code.line,grade:u.code.grade,
+      method:u.code.reason,program:u.code.program,expression:u.code.converted??u.code.expression,references:u.code.references??u.code.outputs.filter(o=>o.status==='verified')});
    assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
    if(u.code.fragment)data.isolatedFunctions++;
@@ -63,4 +75,22 @@ writeFileSync('dist/structures.json',JSON.stringify(index));
 data.graphEdges=graph.length;
 writeFileSync('dist/relations.json',JSON.stringify({schema:1,edges:graph}));
 writeFileSync('dist/semantics.json',JSON.stringify(data,null,2)+'\n');
+writeFileSync('dist/cells.json',JSON.stringify({schema:1,tolerance:'1e-12 max(1, abs(reference))',cells:evidence}));
+const lessons=subjects.find(b=>b.metadata.id==='fields').chapters;
+const fields=[...new Set(lessons.map(l=>l.id.split('/')[0]))];
+const tasks=JSON.parse(readFileSync('dist/search-index.json')).filter(t=>t.kind==='practice');
+const prompts=new Map(),similar=[];
+for(const t of [...tasks,...lessons.map(l=>({...l.task,href:l.route}))]){
+ const normalized=t.en.toLowerCase().replace(/[\d.]+/g,'#').replace(/\s+/g,' ').trim();
+ if(prompts.has(normalized))similar.push([prompts.get(normalized),t.href]);
+ else prompts.set(normalized,t.href);
+}
+const unique=route=>!similar.some(pair=>pair.includes(route));
+const checked=Object.keys(references).map(id=>'practice/#'+id)
+ .filter(route=>unique(route)&&tasks.some(task=>task.href===route));
+writeFileSync('dist/assessment-audit.json',JSON.stringify({
+ schema:1,fields,explorations:[...explorations,...lessons.map(l=>l.route)],
+ verified:[...lessons.filter(l=>unique(l.route)).map(l=>l.id),...checked],
+ evidence:['tests/concepts.test.ts','tests/assessment.test.ts'],pending:tasks.map(t=>t.href).filter(r=>!checked.includes(r)),similar
+},null,2));
 console.log(data);

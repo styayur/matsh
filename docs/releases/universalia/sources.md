@@ -8,8 +8,8 @@
 |[Notes on Diffy Qs](https://www.jirka.org/diffyqs/) · Jiří Lebl，6.12，提交 3c01c315|[双许可](https://raw.githubusercontent.com/jirilebl/diffyqs/v6.12/LICENSE.md)中选择 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，译改署名、标变更、同许可、链接原作和条款。|只导入第一章四个带标签公式，移除版式宏及结尾标点。新增导读随选段同许可。没有搬运图片、源程序和附件。导读双语，未宣称译本。|
 |[Matsh 原创课程](../../../books/fields) · 1.0|MIT。中英配对模型、问答及说明，保留许可。|独立编制，图形由本站运行时生成。按同一 ID 配对标题、解说、题目，形成可复用的[术语表](../../../books/fields/glossary.json)与句对。未完成独立译审。|
 |[Linear Algebra](https://hefferon.net/linearalgebra/) · Jim Hefferon，在线发行页，版号待锁定|[许可页](https://hefferon.net/source.html)为 GNU FDL 或 CC BY-SA 3.0 US。若选后者需署名、同许可、保留变更和链接。|未逐一核验图、答案册和代码。仅研究。|
-|[Introduction to Modern Statistics](https://openintrostat.github.io/ims/index.html) · Çetinkaya-Rundel、Hardin，第 2 版，2024|书页列 CC BY-SA 3.0，改编需保留署名、来源、变更和相同许可。|上游衍生链、照片、代码和数据需单列。外链。|
-|[Random](https://www.randomservices.org/random/Credits.html) · Kyle Siegrist，在线版|原站要求署名、链接首页，允许衍生。原书架记录 CC BY 2.0。|具体版本以对应宿主条款为准，图像、历史材料、交互程序与外部数据未纳入。外链。|
+|[Introduction to Modern Statistics](https://openintrostat.github.io/ims/index.html) · Çetinkaya-Rundel、Hardin，第二版，2026-03-31|原书及本次改编 CC BY-SA 3.0。保留来源与衍生链。|[英文书及资源记录](../../../books/ims/manifest.json)，照片单列。|
+|[Random](https://www.randomservices.org/random/Credits.html) · Kyle Siegrist，2026 网页|[首页](https://www.randomservices.org/random/)链接 CC BY 2.0，致谢页链接 CC BY 1.0。保留两处声明和作者署名。|[英文书及资源记录](../../../books/random/manifest.json)，单列外部图像，原站附属应用与数据集仅链接。|
 |[Complex Analysis](https://complex-analysis.com/content/license.html) · Juan Carlos Ponce Campuzano，2019–2026 网页|正文、示例、问题、应用标为 CC BY-NC-SA。译改须非商业、同许可并署名。|具体许可版次、第三方脚本及图片尚未锁定。仅研究。|
 |[MIT OCW 18.03](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/) · MIT，2010 春|按[条款](https://ocw.mit.edu/pages/privacy-and-terms-of-use/)核对 CC BY-NC-SA 4.0，要求非商业、署名、同许可并说明改编。|教材、外部图片、视频与代码另核，外链。|
 |[Fundamentals of Numerical Computation](https://fncbook.com/) · Driscoll、Braun，书架锁定 Julia 2022|未确认 SIAM 版本的整书译改与再分发授权。|在线代码与印刷版权分开，未复制任何附件、正文和插图。外链。|

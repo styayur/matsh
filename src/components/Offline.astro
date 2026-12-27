@@ -19,7 +19,7 @@ const {en}=Astro.props;
     const scope=base();
     await navigator.serviceWorker.register(scope+'reader-sw.js',{scope});
     const registration=await navigator.serviceWorker.ready;
-    const images=Array.from(document.images,img=>new URL(img.src).pathname).filter(p=>p.startsWith(scope+'cwj/')).map(p=>p.slice(scope.length));
+    const images=Array.from(document.images,img=>new URL(img.src).pathname).filter(p=>p.startsWith(scope+'cwj/')||p.startsWith(scope+'texts/')).map(p=>p.slice(scope.length));
     const channel=new MessageChannel();
     const saved=await new Promise<boolean>(resolve=>{
      const timer=setTimeout(()=>resolve(false),60000);

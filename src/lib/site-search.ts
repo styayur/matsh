@@ -6,6 +6,7 @@ type Segment=[string,string,string,string,string];
 export function initSearch(){
  const input=document.querySelector<HTMLInputElement>('#vc-search-input')!;
  const scope=document.querySelector<HTMLSelectElement>('#vc-search-scope')!;
+ const volume=document.querySelector<HTMLSelectElement>('#vc-volume')!;
  const list=document.getElementById('vc-search-results')!;
  const status=document.getElementById('vc-search-status')!;
  const lang=document.documentElement.dataset.lang!;
@@ -34,6 +35,8 @@ export function initSearch(){
  }
  async function search(){
    const n=++current,kind=scope.value;
+   document.getElementById('vc-volume-label')!.hidden=!['text','tex','symbol','structure'].includes(kind);
+   const path=(slug:string)=>volume.value?slug:'read/'+slug+'/';
    const tex=kind==='tex';
    const normalize=(s:string)=>tex?s.replace(/\s+/g,''):s.toLowerCase();
    const q=normalize(input.value.trim());
@@ -43,14 +46,14 @@ export function initSearch(){
    let count=0;
    try{
     if(kind==='symbol'||kind==='structure'){
-     const rows=await (structures??=load<[string,string,string,string,string[]][]>(base()+'structures.json'));
+     const rows=await (structures??=load<[string,string,string,string,string[]][]>(base()+(volume.value?volume.value+'-':'')+'structures.json'));
      if(n!==current)return;
      for(const [slug,id,src,shape,free] of rows){
       if(kind==='symbol'?!free.includes(input.value.trim()):!(' '+shape.toLowerCase()+' ').includes(' '+q+' '))continue;
-      if(++count<=40)link('read/'+slug+'/#'+id,src,slug+' · '+shape);
+      if(++count<=40)link(path(slug)+'#'+id,src,slug+' · '+shape);
      }
     }else if(kind==='text'||tex){
-     const sections=await (book??=load<Segment[]>(root+'book-index.json'));
+     const sections=await (book??=load<Segment[]>(volume.value?base()+volume.value+'-search.json':root+'book-index.json'));
      if(n!==current)return;
      for(const [slug,title,id,type,content] of sections){
        if(tex!==(type==='tex'))continue;
@@ -58,7 +61,7 @@ export function initSearch(){
        if(i===-1)continue;
        if(++count<=40){
         const start=tex?0:Math.max(0,i-32);
-        link('read/'+slug+'/#'+id,title,content.slice(start,Math.max(start+120,i+q.length+35)));
+        link(path(slug)+'#'+id,title,content.slice(start,Math.max(start+120,i+q.length+35)));
        }
      }
     }else{
@@ -80,6 +83,7 @@ export function initSearch(){
    }
  }
  scope.onchange=()=>{input.focus();void search()};
+ volume.onchange=()=>{book=undefined;structures=undefined;input.focus();void search()};
  input.oninput=search;
  input.onkeydown=async e=>{
   if(e.key!=='Enter'||e.isComposing)return;

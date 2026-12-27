@@ -1,0 +1,115 @@
+---
+import Base from '@/layouts/Base.astro';
+import Offline from '@/components/Offline.astro';
+import {LANGS,base,localePath} from '@/i18n';
+import {textbooks,selectEditions} from '@/library/editions';
+import {renderEdition} from '@/library/render-edition';
+
+export function getStaticPaths(){
+ return textbooks.flatMap(({manifest,sections},b)=>sections.flatMap((section,i)=>LANGS.map(lang=>({
+  params:{lang,book:manifest.id,chapter:section.id},props:{b,i,lang}
+ }))));
+}
+const {b,i,lang}=Astro.props;
+const book=textbooks[b];
+const {manifest:m,sections}=book;
+const section=sections[i];
+const chosen=selectEditions(section.editions,lang);
+const en=lang==='en';
+const t=(zh:string,english:string)=>en?english:zh;
+const rest=section.route.slice(0,-1);
+const label=(index:number)=>sections[index].title[en?'en':'zh'];
+const link=(index:number)=>localePath(lang)+sections[index].route;
+const title=label(i)+' · '+m.name;
+---
+<Base lang={lang} title={title} rest={rest}>
+ <div class="textbook" data-pair={section.editions.zh&&section.editions.en?"true":undefined}>
+  <nav aria-label={t('教材导航','Book navigation')}>
+   <a href={localePath(lang,'library')+'#volume-'+m.id}>{t('书架','Library')}</a> /
+   <a href={link(0)}>{m.name}</a> · {i+1} / {sections.length}
+  </nav>
+  <details class="contents"><summary>{t('目录','Contents')} · {label(i)}</summary>
+   <ol>{sections.map((s,j)=><li><a href={link(j)} aria-current={i===j?'page':undefined}>{label(j)}</a>
+    {s.editions.en&&s.editions.zh?' · 中 / EN':s.editions.en?' · EN':' · 中文'}</li>)}</ol>
+  </details>
+  <p class="meta">{m.version} · {m.author} · <a href={m.url}>{t('原书','Original')}</a> · <a href={m.terms}>{m.license}</a></p>
+  {chosen.length===1&&<p class="availability">{chosen[0]==='en'?t('本章提供英文原文，暂无中文译文。','English only for this chapter.'):t('本章仅提供中文。','Chinese only for this chapter.')}</p>}
+  {chosen.map((language,j)=>{
+   const content=renderEdition(book,i,language,lang,base(),j>0);
+   const edition=section.editions[language]!;
+   return <>
+    {language!==m.original&&<p>{t('译者','Translation')} · {edition.author} · {edition.version} · {edition.license}</p>}
+    <article lang={language==='zh'?'zh-CN':'en'} data-edition={language} set:html={content.html}/>
+    {content.changes.length>0&&<details><summary>{t('原文排版修订记录','Source corrections')}</summary>
+     <ul>{content.changes.map(([before,after])=><li><del>{before}</del> → <ins>{after}</ins></li>)}</ul>
+    </details>}
+   </>;
+  })}
+  <nav class="turn" aria-label={t('翻页','Page navigation')}>
+   {i>0&&<a rel="prev" href={link(i-1)}>← {label(i-1)}</a>}
+   {i+1<sections.length&&<a rel="next" href={link(i+1)}>{label(i+1)} →</a>}
+  </nav>
+  <Offline en={en}/>
+  <footer class="meta">
+   <p>{m.notice}</p>
+   <p>{t('Matsh 改编了排版、公式标记和引用。带 ↗ 的图片和原站附属材料需要联网。','Matsh adapted layout, math markup and links. Images marked ↗ and publisher supplements require a connection.')}</p>
+   <a href={m.url+section.file}>{t('核对原页','Compare with source')}</a> · <a href={base()+'volumes.json'}>{t('版本、资源及授权','Editions, assets and rights')}</a>
+  </footer>
+ </div>
+</Base>
+<script>
+ const links=document.querySelectorAll<HTMLAnchorElement>('.vc-lang a');
+ function keepPosition(){
+  const visible=Array.from(document.querySelectorAll<HTMLElement>('[data-edition] [id]')).find(el=>{
+   const box=el.getBoundingClientRect();
+   return box.height>0&&box.top>=60&&box.top<innerHeight;
+  });
+  if(!visible)return;
+  const anchor=visible.id.replace(/^alt-/,'');
+  for(const a of links){
+   const paired=a.pathname.includes('/bilingual/');
+   const english=visible.closest('[data-edition]')?.getAttribute('data-edition')==='en';
+   a.hash=paired&&english&&document.querySelector('[data-pair]')?'alt-'+anchor:anchor;
+  }
+ }
+ for(const a of links){
+  a.addEventListener('focus',keepPosition);
+  a.addEventListener('pointerdown',keepPosition);
+ }
+ function reveal(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target?.closest('[data-edition]'))return;
+  for(let p=target.parentElement;p;p=p.parentElement)if(p instanceof HTMLDetailsElement)p.open=true;
+  target.scrollIntoView();
+ }
+ window.addEventListener('hashchange',reveal);
+ if(location.hash)requestAnimationFrame(reveal);
+</script>
+<style>
+.textbook{max-width:46rem;margin:auto;line-height:1.8;overflow-wrap:anywhere}
+.contents{margin-block:1rem;border-block:1px solid var(--line);padding:.7rem 0}
+.contents ol{max-height:50vh;overflow:auto}
+.contents [aria-current]{font-weight:bold}
+.meta,.availability{font-size:.92rem;color:var(--muted)}
+.turn{display:flex;justify-content:space-between;gap:1rem;border-block:1px solid var(--line);padding:1rem 0;margin-top:2rem}
+.turn [rel=next]{margin-left:auto;text-align:right}
+.textbook :global(summary){cursor:pointer;font-weight:600}
+article{font-family:Georgia,"Noto Serif SC",serif;font-size:1.09rem}
+article+article{margin-top:3rem;border-top:1px solid var(--line)}
+article :global([id]){scroll-margin-top:5rem}
+article :global(:target){outline:2px solid currentColor;outline-offset:3px}
+article :global(:is(h1,h2,h3,h4)){line-height:1.35;margin:1.6em 0 .7em}
+article :global(h1){font-size:1.75em}
+article :global([data-kind=unit]){margin:1.25em 0;padding-left:1em;border-left:2px solid var(--line)}
+article :global(.ordinal){float:left;margin-right:.6em;color:var(--muted);font-variant-numeric:tabular-nums}
+article :global(details){margin:.7rem 0}
+article :global(figure){margin:1.25rem 0}
+article :global(img){display:block;max-width:100%;height:auto;margin:.8rem auto;background:white}
+article :global(figcaption){color:var(--muted);font-size:.94em}
+article :global(:is(pre,table,.display)){display:block;overflow:auto;max-width:100%;padding-block:.5em}
+article :global(:is(td,th)){padding:.35em .6em;border-bottom:1px solid var(--line);overflow-wrap:normal}
+article :global(.formula:not(.display)){display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden}
+article :global(math){font-size:1.06em}
+article :global(.display math){margin:.5rem auto;width:max-content}
+@media(max-width:550px){article{font-size:1rem}article :global(:is(ol,ul)){padding-left:1.2rem}}
+</style>

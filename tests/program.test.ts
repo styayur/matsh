@@ -1,0 +1,39 @@
+import {it,expect} from 'vitest';
+import programs from '../src/universalia/programs.json';
+import {executeProgram,agrees} from '../src/universalia/program';
+import {calculate} from '../src/universalia/kernel';
+import {mathIR,migrateIR} from '../src/universalia/ir';
+import {toMathJSON} from '../src/universalia/convert';
+
+it('executes every accepted AST and compares its value with the Julia interpreter',()=>{
+ for(const {ast,ref} of Object.values(programs)){
+  const result=JSON.parse(calculate('program',JSON.stringify([ast])));
+  expect(agrees(result,ref),JSON.stringify(ast)).toBe(true);
+ }
+});
+it('isolates locals, evaluates tuple swaps and broadcasts, and only takes the selected branch',()=>{
+ const run=(...args:unknown[])=>executeProgram(['toplevel',...args]);
+ expect(run(['=', ['tuple','a','b'],['tuple',1,2]],['=',['tuple','a','b'],['tuple','b','a']],['tuple','a','b'])).toEqual([2,1]);
+ expect(run(['=',['call','f','x'],['block',['call','^','x',2]]],['=','x',9],['call','f',2],['tuple','x',['call','f',3]])).toEqual([9,9]);
+ expect(run(['call','.+',['call',':',1,3],2])).toEqual([3,4,5]);
+ expect(run(['if',true,1,['call','/',0,0]])).toBe(1);
+ for(const node of ['a',['call','eval',1],['call','include',1],['call','constructor',1],['macrocall','@time',1],
+  ['call','/',1,0],['call',':',0,1e9],['call','^',10,1000],['ref',['vect',5],0]])expect(()=>run(node)).toThrow();
+ expect(()=>run(['=',['call','f','x'],['call','f','x']],['call','f',1])).toThrow();
+});
+it('distinguishes syntax, ambiguity, scoped assumptions and ordered matrix products',()=>{
+ expect(migrateIR({schema:1,source:'f(x)',anchor:'sec#a'}).semantics.confidence).toBe('ambiguous');
+ expect(mathIR('2+3','a').semantics).toMatchObject({confidence:'determined',sort:'scalar'});
+ expect(mathIR('x_i','a').semantics.risks).toContain('index-or-label');
+ const m={role:'variable',sort:'matrix'} as const;
+ const ab=mathIR('AB','a',{A:m,B:m}),ba=mathIR('BA','a',{A:m,B:m});
+ expect(ab.tree).not.toEqual(ba.tree);
+ expect(toMathJSON(ab)).toEqual(['Multiply','A','B']);
+ expect(toMathJSON(mathIR('x^2+1','a'))).toEqual(['Add',['Power','x',2],1]);
+ expect(()=>toMathJSON(mathIR('f(x)','a'))).toThrow();
+ expect(ab.semantics).toMatchObject({sort:'matrix',confidence:'inferred'});
+ expect(mathIR('\\sqrt{z}','a',{z:{role:'variable',sort:'complex'}}).semantics.risks).toContain('complex-branch');
+ const scoped=mathIR('\\sum_{i=1}^n i','a',{i:m});
+ expect(scoped.dependencies).toEqual(['n']);
+ expect(scoped.semantics.bindings[0].shadowing).toBe(true);
+});
