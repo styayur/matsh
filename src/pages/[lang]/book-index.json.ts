@@ -40,3 +40,5 @@ export function GET({props:{lang}}:{props:{lang:Lang}}){
    }
    index(parseFragment(sourceHTML(page,code)));flush();
  }
+ return Response.json(rows);
+}
