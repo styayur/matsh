@@ -51,6 +51,11 @@ for(const lang of ['en','zh-CN','bilingual']){
   }
   report.push(row);
  }
+ const practice=read(lang+'/practice/index.html');
+ const targets=Array.from(practice.matchAll(/href="([^"]+\/read\/[^"]+)#(question-\d+)"/g));
+ assert.equal(targets.length,pages.reduce((n,p)=>n+p.en.questions,0));
+ assert.equal(new Set(targets.map(match=>match[0])).size,targets.length);
+ for(const [,route,id] of targets)local.push(['practice',route,id]);
  for(const [slug,,id] of search)local.push(['index','/matsh/'+lang+'/read/'+slug+'/',id]);
  for(const [from,to,id] of local)if(!routes.has(to)||(id&&!routes.get(to).has(id)))missing.push({from,to,id});
 }
