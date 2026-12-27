@@ -7,11 +7,67 @@ const reviewed=[
  'Symbol Symbol NotEqual Equal Equal Symbol Equal Number Integral Dot Symbol Symbol Symbol Greater Equal ClosedInterval Symbol Apply Symbol Symbol Equal Symbol Equal Equal Equal Symbol Negate Apply Apply Equal Symbol Power Number ClosedInterval Equal Equal Equal Number Equal Subscript Equal Symbol Symbol Equal Symbol Symbol Symbol Symbol Equal Equal'.split(' '),
  'P y a px fx \\epsilon xy - d fhnx f x L c fx ab k tv I R y x x fnx fx x b Fx y fx x nx - - ghx \\gamma knx - fx u xy p L t h a x x x fx'.split(' ')
 ];
-let seed=217;
+// Seed 217 on the 11,359 complete rows in 3f1a12c. Retain the same
+// anchors when support for previously partial formulas changes ordering.
+const anchors=[
+ "integrals-ftc#math-416",
+ "derivatives-derivatives#math-247",
+ "precalc-exp-log-functions#math-16",
+ "precalc-polynomial#math-169",
+ "limits-limits-extensions#math-369",
+ "limits-limits-extensions#math-23",
+ "integrals-volumes-slice#math-202",
+ "integrals-volumes-slice#math-205",
+ "integrals-area-between-curves#math-102",
+ "odes-euler#math-51",
+ "integrals-area#math-250",
+ "integrals-surface-area#math-119",
+ "limits-limits#math-174",
+ "basics-logical-expressions#math-18",
+ "precalc-transformations#math-23",
+ "integrals-arc-length#math-229",
+ "derivatives-derivatives#math-48",
+ "odes-odes#math-16",
+ "limits-continuity#math-125",
+ "integrals-volumes-slice#math-116",
+ "integrals-center-of-mass#math-128",
+ "precalc-plotting#math-272",
+ "derivatives-linearization#math-256",
+ "derivatives-derivatives#math-111",
+ "derivatives-newtons-method#math-310",
+ "precalc-rational-functions#math-153",
+ "basics-logical-expressions#math-29",
+ "integrals-ftc#math-213",
+ "odes-odes#math-267",
+ "derivatives-mean-value-theorem#math-270",
+ "precalc-transformations#math-26",
+ "precalc-polynomial#math-73",
+ "precalc-exp-log-functions#math-150",
+ "derivatives-taylor-series-polynomials#math-401",
+ "derivatives-derivatives#math-257",
+ "odes-differential-equations#math-104",
+ "integrals-orthogonal-polynomials#math-188",
+ "limits-intermediate-value-theorem#math-137",
+ "precalc-plotting#math-24",
+ "odes-differential-equations#math-40",
+ "odes-euler#math-116",
+ "precalc-polynomials-package#math-10",
+ "limits-limits-extensions#math-76",
+ "derivatives-mean-value-theorem#math-234",
+ "derivatives-optimization#math-12",
+ "derivatives-implicit-differentiation#math-185",
+ "limits-continuity#math-116",
+ "derivatives-first-second-derivatives#math-193",
+ "integrals-arc-length#math-86",
+ "precalc-plotting#math-26"
+];
+const byAnchor=new Map(rows.map(row=>[row[0]+'#'+row[1],row]));
 const samples=reviewed[0].map((source,i)=>{
- seed=(Math.imul(seed,1664525)+1013904223)>>>0;
- const [slug,id,tex,ops,vars]=rows[seed%rows.length];
+ const row=byAnchor.get(anchors[i]);
+ assert(row,'missing reviewed anchor '+anchors[i]);
+ const [slug,id,tex,ops,vars]=row;
  const ir=read(slug).en.units.find(u=>u.id===id).ir;
+ assert.equal(ir.anchor,anchors[i]);
  assert.equal(tex,source);
  assert.equal(ops.split(' ')[0],reviewed[1][i]);
  assert.equal(vars.join('')||'-',reviewed[2][i]);

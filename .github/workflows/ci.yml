@@ -75,6 +75,8 @@ jobs:
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
       - run: npm run test -- --exclude tests/refs.test.ts --exclude tests/mathesis.test.ts
       - run: npm run build
+      - name: Check reviewed MathIR anchors and dependencies
+        run: node scripts/universalia/review.mjs "$RUNNER_TEMP/review.json"
       - name: Install browsers and system dependencies
         run: |
           for attempt in 1 2; do

@@ -18,8 +18,10 @@
 
 使用 Node 24、Julia 1.10 和锁文件安装的工具。按现有 CI 运行类型、内容、单元、Julia、构建和 Playwright 检查。运行 `node scripts/universalia/translate.mjs` 重新解析中英文单元。参考数据可由 `python scripts/universalia/reference.py` 在 NumPy 2.5.5、SciPy 1.18.1、SymPy 1.14.0 下生成。选段重导见[来源说明](../../../books/diffyqs/README.md)。
 
-构建后的 semantics.json、structures.json、relations.json、volumes.json 与 documents/ 分别提供固定口径、结构索引、关系、书目、单元和源码散列。在已有 .cache 目录下，运行 `node scripts/universalia/review.mjs` 检查已复核的 50 条顶层算子和自由符号，`node scripts/universalia/bench.mjs` 测量内核，`node scripts/universalia/visual.mjs --port 4391` 检查三个阅读场景。抽样使用完整结构序列、固定种子 217，语料改动必须再审并重新记录。它不足以代表全书语义正确率。
+构建后的 semantics.json、structures.json、relations.json、volumes.json 与 documents/ 分别提供固定口径、结构索引、关系、书目、单元和源码散列。在已有 .cache 目录下，运行 `node scripts/universalia/review.mjs` 检查已复核的 50 条顶层算子和自由符号，`node scripts/universalia/bench.mjs` 测量内核，`node scripts/universalia/visual.mjs --port 4391` 检查三个阅读场景。抽样使用 3f1a12c 的完整结构序列和固定种子 217，随后按原始锚点追踪。旧样本原文改动必须再审并重新记录。它不足以代表全书语义正确率。
 
 首轮安全检查发现离线消息缺少来源校验，修复后 [3f1a12c 的安全、Julia 和验证作业](https://github.com/styayur/matsh/actions/runs/52131726193) 全部通过。该版本逐一打开中英文 186 个计算或重绘入口，20 次停止后计算恢复。复核发现指数底数 e 的自由符号识别错误，后续修正为默认常量，显式上下文可覆盖。
+
+[2441a36 产品构建](https://github.com/styayur/matsh/actions/runs/52132721104) 统计 11,360 个完整结构、1,786 个部分结构、456 个未支持、2,766 个完整且能转换为计算表达式的公式。分母 13,602。整单元转换 73，独立绘图 20，静态输出 1,021，仅源码 1,420，未支持 472，原生与参数化预计算均为 0。另可单独提取 283 个局部函数，594 处支持对照原书答案。此两类不增加整单元执行计数。SymPy 对照网页读取和判定共 882 组参数、2,646 次数值提交，均通过。
 
 规模目标为 80% 完整解析、1,000 个可计算单元、150 个探索、500 道练习、6 个学科。记录差距，禁止用重绘代替执行或用换参增加题数。发行必须满足[既有门禁](../gates.md)、正确性、安全、来源和授权、核心功能与适用审查。直至主线验证、正式标签、Latest 和生产匿名复验全部一致，状态均为 BLOCKED。
