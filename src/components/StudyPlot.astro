@@ -1,0 +1,50 @@
+---
+import {pick} from '@/i18n';
+import type {Lang} from '@/lib/types';
+import {readStudy,stable,type Study} from '@/library/studies';
+const {s,lang}=Astro.props as {s:Study;lang:Lang};
+const values=Array.from({length:s.max-s.min+1},(_,i)=>readStudy(s,i+s.min));
+const min=Math.min(0,...values),max=Math.max(0,...values);
+const y=(v:number)=>155-140*(v-min)/(max-min);
+const x=(k:number)=>60+360*(k-s.min)/(s.max-s.min);
+const fmt=(v:number)=>Number(v.toPrecision(7));
+const label=(k:number,v:number)=>k+' → '+fmt(v)+(s.id==='cancellation'?' · '+(lang==='en'?'Stable':'稳定式')+' '+fmt(stable(k)):'');
+---
+<figure data-study={s.id}>
+ <figcaption>{pick(s.knob,lang)} → {pick(s.result,lang)}</figcaption>
+ <svg viewBox="0 0 440 184" role="img" aria-label={pick(s.result,lang)}>
+   <path d={'M60 15V155 M60 '+y(0)+'H420'} stroke="currentColor" fill="none"/>
+   <text x="54" y="19" text-anchor="end">{Number(max.toPrecision(3))}</text>
+   <text x="54" y="159" text-anchor="end">{Number(min.toPrecision(3))}</text>
+   <text x="60" y="176">{s.min}</text>
+   <text x="420" y="176" text-anchor="end">{s.max}</text>
+   {values.map((v,i)=><circle data-label={label(s.min+i,v)} cx={x(s.min+i)} cy={y(v)} r="2.6" fill="currentColor"/>)}
+   <circle data-focus cx={x(s.start)} cy={y(values[s.start-s.min])} r="6" fill="none" stroke="var(--accent)" stroke-width="3"/>
+ </svg>
+ <label>{pick(s.knob,lang)} <input type="range" min={s.min} max={s.max} value={s.start}/></label>
+ <output aria-live="polite">{label(s.start,values[s.start-s.min])}</output>
+ <details><summary>{lang==='en'?'All samples':'全部取值'}</summary>
+  <ol start={s.min}>{values.map((v,i)=><li>{label(s.min+i,v)}</li>)}</ol>
+ </details>
+</figure>
+<script>
+ for(const plot of document.querySelectorAll<HTMLElement>('[data-study]')){
+  const slider=plot.querySelector('input')!;
+  const dots=plot.querySelectorAll<SVGCircleElement>('[data-label]');
+  const focus=plot.querySelector<SVGCircleElement>('[data-focus]')!;
+  const update=()=>{
+   const dot=dots[slider.valueAsNumber-Number(slider.min)];
+   for(const key of ['cx','cy'])focus.setAttribute(key,dot.getAttribute(key)!);
+   plot.querySelector('output')!.value=dot.dataset.label!;
+  };
+  slider.oninput=update;update();
+ }
+</script>
+<style>
+figure{margin:1.2rem 0;padding:.9rem 0;border-block:1px solid var(--line)}
+svg{display:block;width:100%;max-width:34rem;margin:1rem auto;font-size:12px;fill:currentColor}
+input{width:min(18rem,95%);vertical-align:middle;accent-color:var(--accent)}
+output{display:block;font:1rem/2 var(--mono)}
+summary{cursor:pointer}
+ol{columns:2;list-style:none;padding-left:0;font-variant-numeric:tabular-nums}
+</style>

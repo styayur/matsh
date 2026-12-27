@@ -1,0 +1,69 @@
+---
+import Base from '@/layouts/Base.astro';
+import {LANGS,localePath,pick,base} from '@/i18n';
+import {catalog,topics,volumes,references} from '@/library/library';
+import {topological} from '@/cognition/graph';
+import {studies} from '@/library/studies';
+import StudyPlot from '@/components/StudyPlot.astro';
+import katex from 'katex';
+export function getStaticPaths(){return LANGS.map(lang=>({params:{lang},props:{lang}}))}
+const {lang}=Astro.props;
+const t=(zh:string,en:string)=>lang==='en'?en:zh;
+const toTopic=(k:string)=>studies.some(s=>s.id===k)?'#'+k:localePath(lang,'learn')+'?goal='+k;
+const books=volumes.filter(v=>v.status==='book');
+const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
+---
+<Base lang={lang} rest="library" title={t('数学书架','Math library')+' · Matsh'}>
+<article class="library">
+ <h1 class="vc-h1">{t('数学书架','Math library')}</h1>
+ <p>{t('从正文开始，沿先修概念进入专题。每个点对应一个可选参数，可用方向键逐点核对。','Start with the text and follow prerequisites into a study. Each dot represents a selectable value. Use arrow keys to inspect the samples.')}</p>
+ <h2 class="vc-h2">{t('完整教材','Full texts')}</h2>
+ {books.map(b=><section><h3><a href={localePath(lang,'chapters')}>{b.name} {b.version} →</a></h3>
+  <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
+  <details><summary>{t('展开全部篇目','Browse all sections')} · {b.sections.length}</summary>
+  <ol>{b.sections.map(c=><li><a href={localePath(lang)+c.route}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
+ <h2 class="vc-h2">{t('跨学科实验专题','Experimental studies')}</h2>
+ <p>{t('下列六节由 Matsh 独立编写，采用 MIT 许可。仅提供专题研读，不计为完整课程或教材。','Six independent lessons by Matsh under MIT. These experimental studies are excluded from book and full course counts.')}</p>
+ <ol>{studies.map(s=><li><a href={'#'+s.id}>{pick(s.field,lang)} · {pick(s.title,lang)}</a></li>)}</ol>
+ <nav><a href="#concepts">{t('概念索引','Concept index')}</a> · <a href="#sources">{t('外部阅读与授权','Further reading and rights')}</a></nav>
+ {studies.map(s=><section id={s.id}>
+  <p class="credit">Matsh · {pick(s.field,lang)} · {t('实验性','Experimental')}</p>
+  <h2 class="vc-h2">{pick(s.title,lang)}</h2>
+  <nav>{t('先修','Prerequisites')}　{topological(s.id,topics).slice(0,-1).map(k=><a href={toTopic(k)}>{pick(topics[k].title,lang)}</a>)}</nav>
+  <p>{pick(s.question,lang)}</p>
+  <div class="math" set:html={katex.renderToString(s.tex,{displayMode:true})}></div>
+  <p>{pick(s.argument,lang)}</p>
+  <StudyPlot s={s} lang={lang}/>
+  <p>{pick(s.caution,lang)}</p>
+  <h3>{t('试一试','Your turn')}</h3>
+  <p>{pick(s.task,lang)}</p>
+  <details><summary>{t('展开解答','Show solution')}</summary><p>{pick(s.solution,lang)}</p></details>
+  <nav>{t('延伸阅读','Further reading')}　{s.sources.map(id=><a href={'#ref-'+id}>{references.find(r=>r.id===id)!.name}</a>)}</nav>
+  <p><a href="#concepts">{t('查相关章节','Find related sections')} →</a></p>
+ </section>)}
+ <section id="concepts">
+  <h2 class="vc-h2">{t('概念索引','Concept index')}</h2>
+  {catalog.index.map(item=><details><summary>{pick(item.title,lang)} · {item.sections.length}</summary>
+   <ul>{item.sections.map(id=><li><a href={localePath(lang)+byId.get(id)!.route}>{id.startsWith('cwj/')?'Calculus with Julia':'Matsh'} · {pick(byId.get(id)!.title,lang)}</a></li>)}
+   {[...new Set(item.references)].map(id=><li><a href={'#ref-'+id}>↗ {references.find(r=>r.id===id)!.name}</a></li>)}</ul>
+  </details>)}
+  <a href={base()+'library.json'}>{t('下载索引','Download index')} · JSON</a>
+ </section>
+ <section id="sources">
+  <h2 class="vc-h2">{t('外部阅读与授权','Further reading and rights')}</h2>
+  <p>{t('仅链接外部读物。下列授权指对应版本的正文，插图与第三方材料可能采用其他条款。','These works are linked only. The listed terms refer to specific text editions. Images and third-party material can carry separate terms.')}</p>
+  <ul>{references.map(r=><li id={'ref-'+r.id}><a href={r.url}>{r.name} ↗</a> · {r.version} · {r.rights}</li>)}</ul>
+  <a href="https://github.com/styayur/matsh/blob/main/docs/research/textbooks.md">{t('逐项审计','Source review')}</a>
+ </section>
+</article>
+</Base>
+<style>
+.library{max-width:45rem;margin:auto;line-height:1.8;overflow-wrap:anywhere}
+.library section{border-top:1px solid var(--line);padding:1rem 0;margin:1.6rem auto}
+.library nav a{margin-inline-end:.9rem}
+.library details{margin:.7rem 0}
+.library summary{font-weight:600;cursor:pointer}
+.credit{color:var(--muted);font-size:.92rem}
+.math{overflow:auto}
+.library :target{scroll-margin-top:6rem}
+</style>

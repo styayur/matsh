@@ -172,6 +172,17 @@ put("practice.rc", "iterates", [5-5*exp(-BigFloat(i)) for i in 0:8], 1e-12)
 put("practice.draft", "iterates", [5*i//41 for i in 0:50], 1e-12)
 put("practice.numerics", "iterates", [1//(6*i*i) for i in 1:64], 1e-12)
 
+put("study.projection", "iterates", [5(t-1)^2+5 for t in -3:5], 1e-12)
+put("study.flux", "iterates", [3a^2 for a in 1:12], 1e-12)
+put("study.forcing", "iterates", [12-12*exp(-BigFloat(t)/2) for t in 0:16], 1e-12)
+put("study.sampling", "iterates", [sqrt(BigFloat(3)/n)/4 for n in 1:64], 1e-12)
+put("study.rotation", "iterates", [real((1+im)*complex(sqrt(big(3))/2,big(0.5))^k) for k in 0:24], 1e-12)
+# Deliberately rounded at each binary64 operation, then compared with a high-precision quotient.
+let steps = [BigFloat(10)^(-k) for k in 1:18]
+ put("study.cancellation", "iterates", [(Float64(sqrt(BigFloat(Float64(1+h))))-1)/Float64(h) for h in steps], 1e-12)
+ put("study.stable", "iterates", [(sqrt(1+h)-1)/h for h in steps], 1e-12)
+end
+
 # ---- serialize JSON (Base only) ----
 function jnum(x)
     isinteger(x) && abs(x) < 1e15 && return string(Int(x))

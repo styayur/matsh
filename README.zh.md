@@ -7,7 +7,7 @@
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **0.9.0 — Praxis**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **0.10.0 — Universalis**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 双语阅读器收录原书正式构建的 73 项内容。可检索全文与 TeX、收藏小节、恢复进度和打印。原书未启用的向量分析条目另列。详见[统计与复现](docs/releases/corpus/README.md)。
 
