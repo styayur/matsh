@@ -81,6 +81,15 @@ for (const theme of ['paper','warm','dark']) {
     }
     await audit('plot','#explore svg');
     expect(samples.plot.minima.chart).toBeGreaterThanOrEqual(4.5);
+    for(const path of ['en/read/derivatives-derivatives/','zh-CN/read/integrals-orthogonal-polynomials/']){
+      await page.goto(path);
+      const terms=page.locator('math [mathcolor]');
+      await expect(terms.first()).toBeVisible();
+      const colors=await terms.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color));
+      if(path.startsWith('en/'))expect(new Set(colors).size).toBe(2);
+      await terms.first().evaluate(node=>location.hash=node.closest('a')!.id);
+      await audit(path);
+    }
     await page.goto('en/read/integrals-area/#investigate');
     await page.locator('#investigate input').press('ArrowRight');
     await expect(page.locator('#investigate tbody tr').first()).toBeVisible();
