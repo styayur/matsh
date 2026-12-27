@@ -4,6 +4,7 @@ import probability from '../../books/fields/probability.json';
 import complex from '../../books/fields/complex.json';
 import ode from '../../books/fields/ode.json';
 import numerical from '../../books/fields/numerical.json';
+import glossary from '../../books/fields/glossary.json';
 import diffy from '../../books/diffyqs/selection.json';
 import julia from '../../books/julia/index.json';
 import source from '../../docs/corpus/source.json';
@@ -64,4 +65,9 @@ const original:BookAdapter<typeof fields>={
  chapters:subjects=>subjects.flatMap(s=>s.lessons.map(l=>({...l,id:s.id+'/'+l.id})))
 };
 export const volumes=[importBook(cwj,julia),importBook(selection,diffy),importBook(original,fields)];
-export const catalog={schema:1,volumes};
+export const terms=glossary.map(([en,zh,lesson,symbol])=>{
+ const chapter=volumes[2].chapters.find(c=>c.id===lesson);
+ if(!chapter)throw Error('missing glossary reference '+lesson);
+ return {en,zh,symbol,route:chapter.route};
+});
+export const catalog={schema:1,volumes,terms};

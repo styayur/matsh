@@ -4,6 +4,7 @@ export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'funct
 export type Tree={op:string;args:Tree[];value?:string;bind?:string};
 export interface MathIR{
  schema:1; source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
+ constraints?:{test:'nonzero'|'nonnegative'|'positive';argument:Tree}[];
  status:'complete'|'partial'|'unsupported';diagnostic?:string; assumptions:string[];
 }
 const node=(op:string,args:Tree[]=[],value?:string):Tree=>({op,args,value});
@@ -130,6 +131,7 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
   }
   if(cur()==='^'){
    take();
+   if(a.op==='Symbol'&&a.value==='e'&&!context.e)a=node('Constant',[],'e');
    if((a.op==='Symbol'||a.op==='Subscript')&&cur()==='{'&&tokens[i+1]==='(')throw Error('derivative or exponent');
    a=node('Power',[a,argument()]);
    if(cur()==='('&&a.args[1].op==='Negate')throw Error('inverse or reciprocal');
@@ -177,12 +179,18 @@ export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
   }
   const tree=parse(source,context,accepted);
   const free=new Set<string>();
+  const constraints:NonNullable<MathIR['constraints']>=[];
   function visit(n:Tree,bound:string[]){
+   if(n.op==='Constant'&&n.value==='e'&&!ir.assumptions.includes('e as exponential base'))ir.assumptions.push('e as exponential base');
+   if(n.op==='Divide')constraints.push({test:'nonzero',argument:n.args[1]});
+   if(n.op==='Sqrt'&&Object.keys(context).length===0)constraints.push({test:'nonnegative',argument:n.args[0]});
+   if(n.op==='Apply'&&n.args[0].value==='\\ln'&&Object.keys(context).length===0)constraints.push({test:'positive',argument:n.args[1]});
    if(n.op==='Tuple'&&n.args.length===2)throw Error('pair or open interval');
    if(n.op==='Symbol'&&!bound.includes(n.value!))free.add(n.value!);
    n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound));
   }
   visit(tree,[]);ir.tree=tree;ir.dependencies=[...free].sort();ir.status='complete';
+  if(constraints.length){ir.constraints=constraints;ir.assumptions.push('local domain tests for real scalar operations only')}
  }catch(e){
   ir.diagnostic=e instanceof Error?e.message:'syntax';
   if(accepted.length){ir.status='partial';ir.tree=node('Fragments',accepted)}
@@ -200,6 +208,7 @@ export function scalarSource(ir:MathIR):string|undefined{
  function emit(n:Tree):string{
   if(n.op==='Number')return n.value!;
   if(n.op==='Constant'&&n.value==='\\pi')return 'pi';
+  if(n.op==='Constant'&&n.value==='e')return 'e';
   if(n.op==='Symbol'&&n.value==='x')return 'x';
   if(n.op==='Negate')return '(-'+emit(n.args[0])+')';
   if(n.op==='Sqrt'||n.op==='Abs')return n.op.toLowerCase()+'('+emit(n.args[0])+')';

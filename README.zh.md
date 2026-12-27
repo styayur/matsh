@@ -1,5 +1,7 @@
 # Matsh · 可视化微积分
 
+**Universalia 研发分支** · 在数学书架进入六科 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。通过 Ctrl 或 Cmd 加 K 按自由符号和算子序列搜索。可主动保存单章供断网阅读。原书答案比对、局部函数转换和图像重绘独立标识。
+
 [试读《反常积分》](https://styayur.github.io/matsh/zh-CN/read/integrals-improper-integrals/#math-1) · [最新发行版](https://github.com/styayur/matsh/releases/latest)
 
 Lectio 默认使用纸白。打开 **Aa** 可选暖白、深色、字号、行距和栏宽，或在章节中开启专注阅读。双语版的小节标题旁可跳转到对应译文。
@@ -19,7 +21,7 @@ Mathesis 在正文中加入 25 个探索主题。点选带点线的公式，或�
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **1.6.0 — Lectio**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+查看[集成报告](docs/releases/universalia/README.md)、[CalVer 治理](docs/releases/universalia/versioning.md)与[验收要求](docs/releases/gates.md)。应用代码采用 MIT 许可，[Lebl 选段与导读](books/diffyqs/README.md)采用 CC BY-SA 4.0。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 双语阅读器收录原书正式构建的 73 项内容。可检索全文与 TeX、收藏小节、恢复进度和打印。原书未启用的向量分析条目另列。详见[统计与复现](docs/releases/corpus/README.md)。
 

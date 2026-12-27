@@ -6,6 +6,9 @@ it('only lowers scalar operations and refuses ambiguous inverse notation',()=>{
  expect(emit('f(x)')).toBeUndefined();
  expect(mathIR('f^{-1}(x)','a').status).not.toBe('complete');
  expect(mathIR('x(1-x)','a').status).not.toBe('complete');
+ expect(mathIR('e^{-x^2}','a').dependencies).toEqual(['x']);
+ expect(mathIR('e^x','a',{e:{role:'parameter',sort:'scalar'}}).dependencies).toEqual(['e','x']);
+ expect(mathIR('\\sqrt{x}/x','a').constraints?.map(c=>c.test)).toEqual(['nonzero','nonnegative']);
 });
 import {toMathML,fromMathML,toLatex} from '../src/universalia/convert';
 import translations from '../src/universalia/translations.json';

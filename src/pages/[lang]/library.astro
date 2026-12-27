@@ -5,7 +5,7 @@ import {catalog,topics,volumes,references} from '@/library/library';
 import {topological} from '@/cognition/graph';
 import {studies} from '@/library/studies';
 import StudyPlot from '@/components/StudyPlot.astro';
-import {fields} from '../../universalia/books';
+import {fields,terms} from '../../universalia/books';
 import Kernel from '../../components/Kernel.astro';
 import katex from 'katex';
 export function getStaticPaths(){return LANGS.map(lang=>({params:{lang},props:{lang}}))}
@@ -29,7 +29,11 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
  <ol>{fields.map(f=><li><a href={localePath(lang,'fields/'+f.id)}>{pick(f.title,lang)} →</a></li>)}</ol>
  <p><a href={localePath(lang,'fields/ode')+'#ias:inteq'}>Notes on Diffy Qs · 6.12</a> · {t('四式选读','Four selected equations')} · Jiří Lebl · CC BY-SA 4.0</p>
  <a href={base()+'volumes.json'}>{t('篇目与许可清单','Sections and licenses')} · JSON</a>
+ · <a href={base()+'relations.json'}>{t('先修关系与正文锚点','Prerequisites and content anchors')} · JSON</a>
  <Kernel en={lang==='en'}/>
+ <details><summary>{t('双语术语与符号','Bilingual terms and symbols')}</summary>
+ <ul>{terms.map(term=><li><a href={localePath(lang)+term.route}>{term.zh} · {term.en}</a>　{term.symbol}</li>)}</ul>
+ </details>
  <h2 class="vc-h2">{t('跨学科实验专题','Experimental studies')}</h2>
  <p>{t('下列六节由 Matsh 独立编写，采用 MIT 许可。仅提供专题研读，不计为完整课程或教材。','Six independent lessons by Matsh under MIT. These experimental studies are excluded from book and full course counts.')}</p>
  <ol>{studies.map(s=><li><a href={'#'+s.id}>{pick(s.field,lang)} · {pick(s.title,lang)}</a></li>)}</ol>

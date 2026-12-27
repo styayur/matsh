@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const entries=JSON.parse(read('dist/search-index.json'));
 const catalog=JSON.parse(read('dist/library.json'));
+const volumes=JSON.parse(read('dist/volumes.json'));
 const report={terms:entries.length,topics:catalog.index.length,links:0,byKind:{}};
 for(const item of entries)report.byKind[item.kind]=(report.byKind[item.kind]??0)+1;
 for(const lang of ['zh-CN','en','bilingual']){
@@ -18,6 +19,10 @@ for(const lang of ['zh-CN','en','bilingual']){
  }
  for(const item of entries)check(item.href);
  for(const b of catalog.books)for(const section of b.sections)check(section.route);
+ for(const b of volumes.volumes)for(const chapter of b.chapters){
+  check(chapter.route);
+  if(chapter.prerequisite)check(chapter.prerequisite);
+ }
  for(const page of ['','practice/','library/','learn/','chapters/']){
   const html=read('dist/'+lang+'/'+page+'index.html','utf8');
   assert(!html.includes('class="katex-error"'));

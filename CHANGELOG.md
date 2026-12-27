@@ -1,5 +1,12 @@
 # Matsh
 
+## Universalia · Unreleased
+
+- Added versioned MathIR, free-symbol and structural search, constrained Julia translation and source-key comparison.
+- Added finite rational limits and fourth-order Taylor expansions, numerical linear algebra, probability, complex analysis and dynamical systems in a bounded worker.
+- Added six bilingual model courses, linked exercises, local progress, offline chapters and an attributed CC BY-SA 4.0 equation selection.
+- [CalVer](docs/releases/universalia/versioning.md) will be assigned on release. The internal 2.0.0 milestone has no separate stable tag.
+
 ## v1.6.0 — Lectio
 
 - White paper is the default on every device. Choose warm paper or dark mode from Aa. Math, Julia highlighting, tables, navigation and controls share the same palette.
