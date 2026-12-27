@@ -2,12 +2,16 @@
 
 [在线学习](https://styayur.github.io/matsh/) · [函数实验室](https://styayur.github.io/matsh/zh-CN/lab/) · [自学路径](https://styayur.github.io/matsh/zh-CN/learn/)
 
-从一条切线开始，移动观察点，对照函数值、自动微分、差分与有条件的推导。三个阅读模式覆盖 78 章地图、37 个原有实验、8 个原创学习单元、16 道诊断题和 6 个工程模型。章节映射源自 John Verzani 的 Calculus with Julia 和简中译本。学习建议默认关闭，启用后记录保存在本机，可查看、导出和清除。
+[阅读《Julia 微积分》](https://styayur.github.io/matsh/zh-CN/chapters/) · [数学书架](https://styayur.github.io/matsh/zh-CN/library/) · [练习与工程案例](https://styayur.github.io/matsh/zh-CN/practice/)
+
+中英文收录 Calculus with Julia 0.27 正式构建的全部 73 项。沿教材、随书实验、解题提示和工程模型学习。六个跨学科实验专题由 Matsh 编写，外部读物保留各自的许可条件。使用 Ctrl 或 Cmd 加 K 搜索全站、教材或公式。无需注册。练习和阅读数据保存在设备上。自学档案有独立的导出与清除入口。
+
+[统计与边界](docs/releases/mathematica/README.md) · [逐章报告](docs/chapter-coverage.json) · [外部教材审计](docs/research/textbooks.md)
 
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **0.10.0 — Universalis**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **1.0.0 — Mathematica**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 双语阅读器收录原书正式构建的 73 项内容。可检索全文与 TeX、收藏小节、恢复进度和打印。原书未启用的向量分析条目另列。详见[统计与复现](docs/releases/corpus/README.md)。
 

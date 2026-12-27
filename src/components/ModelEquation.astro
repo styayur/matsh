@@ -1,0 +1,19 @@
+---
+import katex from 'katex';
+const equations:Record<string,string[]> = {
+ bar:[String.raw`\sigma=\frac FA,\quad \varepsilon=\frac{\sigma}{E}`,String.raw`\Delta L=\frac{FL}{AE}=0.05\,F_{\rm kN}\;\mathrm{mm}`],
+ water:[String.raw`A=\pi(r/100)^2\,\mathrm{m}^2`,String.raw`v=\frac QA=\frac{10}{\pi r^2}\,\mathrm{m/s}`],
+ heat:[String.raw`\theta=T-20,\quad \theta'=-0.1\theta`,String.raw`T=20+60e^{-0.1t}`],
+ spring:[String.raw`2x''+8x=0,\quad\omega=2\,\mathrm{rad/s}`,String.raw`x=30\cos(2t)\,\mathrm{mm}`],
+ rc:[String.raw`RC=1\,\mathrm s,\quad RC\,U'=5-U`,String.raw`U=5(1-e^{-t})\,\mathrm V`],
+ draft:[String.raw`\Delta m\,g=\rho g A\,\Delta T`,String.raw`\Delta T=\frac{100\cdot 1000\,m_{\rm t}}{1025\cdot800}\,\mathrm{cm}`],
+ numerics:[String.raw`T_n=\frac1n\left[\frac12+\sum_{k=1}^{n-1}(k/n)^2\right]`,String.raw`\Delta=T_n-\tfrac13`]
+};
+const {id}=Astro.props as {id:string};
+---
+<div class="equations">
+ {equations[id].map(tex=><div set:html={katex.renderToString(tex,{displayMode:true})}/>)}
+</div>
+<style>
+.equations{overflow-x:auto;font-size:clamp(.85rem,3.7vw,1rem)}
+</style>

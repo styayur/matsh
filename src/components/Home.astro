@@ -21,7 +21,12 @@ const representative = EXPERIMENTS.slice(0, 12);
      <a style="margin-inline-start:1rem" href={base()+lang+'/read/limits-limits/'}>{lang==='en'?'Explore limits':'试读极限一章'}</a></p>
   </section>
 
-  <p><a href={base()+lang+'/library/'}>{lang==='en'?'Library and six experimental studies':'数学书架和六个实验专题'} →</a></p>
+  <nav class="departments" aria-label={lang==='en'?'Learning resources':'学习资源'}>
+    <a href={base()+lang+'/library/'}>{lang==='en'?'Library and six studies':'书架与六个专题'}</a>
+    <a href={base()+lang+'/practice/#original'}>{lang==='en'?'Textbook exercises':'教材习题'}</a>
+    <a href={base()+lang+'/practice/#cases'}>{lang==='en'?'Engineering models':'工程数学实验'}</a>
+    <a href={base()+lang+'/learn/'}>{lang==='en'?'Plan your study':'制定自学路径'}</a>
+  </nav>
   <section>
     <h2 class="vc-h2">{pick({ en: 'Start here', zh: '从这里开始' }, lang)}</h2>
     <div class="vc-featured" style="margin-bottom:8px">
@@ -55,9 +60,10 @@ const representative = EXPERIMENTS.slice(0, 12);
 
   <section>
     <h2 class="vc-h2">{t('chapters', lang)}</h2>
-    <p class="vc-p">{bl
-      ? `完整覆盖原书 ${CHAPTER_COUNT} 章（中英对照）。Full map of ${CHAPTER_COUNT} chapters.`
-      : pick({ en: `Full map of ${CHAPTER_COUNT} chapters of the original text.`, zh: `覆盖原书 ${CHAPTER_COUNT} 章的完整映射。` }, lang)}</p>
+    <p class="vc-p">{pick({
+      en:'The book contains 59 chapters and five appendices. The earlier '+CHAPTER_COUNT+'-entry map also includes references and 13 extension topics.',
+      zh:'正文含 59 章和 5 篇附录。旧版目录的 '+CHAPTER_COUNT+' 个条目还包括参考文献和 13 个扩展主题。'
+    },lang)}</p>
     <ul class="vc-chlist">
       {PARTS.filter((p) => p.scope === 'active').map((p) => (
         <li>
