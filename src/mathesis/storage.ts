@@ -41,7 +41,7 @@ export function stateTools(){
  }
  addEventListener('pagehide',()=>{
   if(replacing)return;
-  const at=[...document.querySelectorAll<HTMLElement>('article :is(p,h2,h3,h4,h5,h6)[id]')].filter(p=>p.getBoundingClientRect().top<=165).at(-1);
+  const at=[...document.querySelectorAll<HTMLElement>('article :is(p,h2,h3,h4,h5,h6)[id]')].filter(p=>p.getClientRects().length && p.getBoundingClientRect().top<=165).at(-1);
   if(at)save(id,at.id+':'+(document.querySelector('progress')?.value??0));
  });
  const file=document.querySelector<HTMLInputElement>('#ms-file')!;

@@ -140,11 +140,29 @@ export function initCells(){
   }
   for(const pre of article.querySelectorAll<HTMLElement>('pre.julia')){
    const cell=pre.closest<HTMLElement>('.code-cell')!;
-   const details=element('details');details.className='ms-cell';
-   const label=pre.dataset.range?t('探索图像 · Matsh','Explore graph · Matsh'):pre.dataset.expression?t('运行表达式 · Matsh','Run expression · Matsh'):t('ⓘ 源码与草稿','ⓘ Source & draft');
-   details.append(element('summary',label));
-   details.ontoggle=()=>{if(details.open&&details.childElementCount===1)editor(details,cell.id,pre)};
-   cell.append(details);
+   // The static disclosure keeps source, editor and provenance together.
+   const details=pre.closest('details')!;
+   details.classList.add('ms-cell');
+   const summary=details.querySelector('summary')!;
+   if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
+   // A single expression is part of the example. Keep it beside its result.
+   const line=pre.querySelector('code')!.textContent.trim();
+   if(cell.querySelector(':scope > pre.output') && !line.includes('\n') && line.length<=64){
+     const preview=element('code',line);
+     preview.className='ms-preview';
+     summary.prepend(preview);
+   }
+   const mount=()=>{
+     if(!details.open)return;
+     details.removeEventListener('toggle',mount);
+     const panel=element('div');
+     panel.className='ms-editor';
+     details.append(panel);
+     editor(panel,cell.id,pre);
+   };
+   details.addEventListener('toggle',mount);
+   mount();
   }
   for(const h of article.querySelectorAll<HTMLElement>('h6[id*="question-"],h5[id*="question-"],h4[id*="question-"],h3[id*="question-"],h2[id*="question-"]')){
    const details=element('details'),id=key('note',h.id);details.className='ms-cell';

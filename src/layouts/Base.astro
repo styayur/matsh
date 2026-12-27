@@ -1,4 +1,5 @@
 ---
+import ReadingSettings from '@/components/ReadingSettings.astro';
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import { base, localePath, t, LANGS, VERSION, CODENAME } from '@/i18n';
@@ -29,6 +30,15 @@ const localeUrls: Record<Lang, string> = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <script is:inline>
+      // Apply the saved paper before the browser paints. Storage is optional.
+      try {
+        const prefs = JSON.parse(localStorage.getItem('matsh:reading') || '{}');
+        for (const key of ['theme','size','spacing','width','focus']) {
+          if (typeof prefs[key] === 'string') document.documentElement.dataset[key] = prefs[key];
+        }
+      } catch {}
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={base() + 'favicon.svg'} />
@@ -38,7 +48,7 @@ const localeUrls: Record<Lang, string> = {
     <meta property="og:type" content="website" />
     <script is:inline>(function(){try{var m=location.pathname.match(/\/(zh-CN|en|bilingual)(?:\/|\.|$)/);if(m){localStorage.setItem('visualcalculus.lang',m[1]);}}catch(e){}})();</script>
   </head>
-  <body>
+  <body class:list={{'reading-page':rest.startsWith('read/')}}>
     <a class="skip-content" href="#main" tabindex="0">{lang==='en'?'Skip to content':'跳至正文'}</a>
     <header class="vc-top">
       <a class="vc-brand" href={localePath(lang)}>
@@ -47,6 +57,7 @@ const localeUrls: Record<Lang, string> = {
       </a>
       <div class="vc-top__spacer"></div>
       <nav class="vc-top__links" aria-label="Primary">
+        {rest.startsWith('read/') && <button type="button" id="reader-menu" class="vc-iconbtn" aria-expanded="false" hidden>{lang==='en'?'Menu':'菜单'}</button>}
         <a class="vc-navlink" href={localePath(lang,'library')} aria-current={rest==='library'?'page':undefined}>{lang==='en'?'Library':'书架'}</a>
         <a class="vc-navlink" href={localePath(lang,'practice')} aria-current={rest==='practice'?'page':undefined}>{lang==='en'?'Practice':'练习'}</a>
         <a class="vc-navlink" href={localePath(lang, 'learn')} aria-current={rest==='learn'?'page':undefined}>{lang==='en'?'Study':'自学'}</a>
@@ -56,6 +67,7 @@ const localeUrls: Record<Lang, string> = {
         <button class="vc-iconbtn" type="button" id="vc-search-btn" aria-label={t('search', lang)}>{t('search', lang)}</button>
         <button class="vc-iconbtn" type="button" id="vc-info-btn" aria-label={t('info', lang)}>i</button>
         <a class="vc-iconbtn" href="https://github.com/styayur/matsh" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
+        <ReadingSettings en={lang==='en'} reader={rest.startsWith('read/')} />
         <div class="vc-lang" role="group" aria-label={t('langLabel', lang)}>
           {LANGS.map((L) => (
             <a href={localeUrls[L]} aria-current={L === lang ? 'page' : undefined} style="text-decoration:none">{L === 'bilingual' ? '中英' : L === 'en' ? 'EN' : '中'}</a>
@@ -143,12 +155,22 @@ const localeUrls: Record<Lang, string> = {
       function updateLanguageLinks() {
         document.querySelectorAll<HTMLAnchorElement>('.vc-lang a').forEach(a => {
           a.search = location.search;
-          a.hash = location.hash;
+          const bilingual = document.documentElement.dataset.lang === 'bilingual';
+          const toPair = a.pathname.includes('/bilingual/read/') && document.documentElement.dataset.lang === 'en';
+          const id = location.hash.slice(1);
+          const english = document.getElementById(id)?.closest('article[lang=en]');
+          a.hash = bilingual && !a.pathname.includes('/bilingual/') ? id.replace(/^en-/, '') :
+            toPair && english ? 'en-' + id : id;
         });
       }
       updateLanguageLinks();
       for (const event of ['hashchange', 'popstate', 'pageshow', 'vc:state']) {
         addEventListener(event, updateLanguageLinks);
+      }
+      const menu = document.querySelector<HTMLButtonElement>('#reader-menu');
+      if (menu) {
+        menu.hidden = false;
+        menu.onclick = () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
       }
       initVisualizations();
 
@@ -191,8 +213,7 @@ const localeUrls: Record<Lang, string> = {
         }));
         const a = document.createElement('a');
         a.className = 'vc-btn vc-btn--ghost';
-        a.textContent = '下载 .jl';
-        a.style.cssText = 'position:absolute;top:8px;right:96px';
+        a.textContent = document.documentElement.lang === 'en' ? 'Download .jl' : '下载 .jl';
         a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('# From Calculus with Julia (MIT) — VisualCalculus\n' + code);
         a.download = block.dataset.filename || 'snippet.jl';
         block.appendChild(a);

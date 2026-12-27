@@ -9,7 +9,7 @@ export function drawInvestigation(svg:SVGSVGElement,{lesson,n,at}:State){
  const topic=lesson.topic;
  const f=compile(lesson.expression).fn;
  svg.replaceChildren();
- const green='#255f51',orange='#994820',gray='#97a9a1';
+ const green='#255f51',orange='#994820',gray='var(--figure-axis)';
  const [xmin,xmax,ymin,ymax]={
    range:[-.1,1.1,-.1,1.15],limit:[-1.1,1.1,.78,1.06],slope:[-.1,2.1,-1.2,4.3],
    area:[-.05,1.05,-.1,1.15],series:[-1,n+1,-.25,4.35],field:[-4,4,-2,2],ode:[-.05,1.05,.8,2.9],

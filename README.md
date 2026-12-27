@@ -1,5 +1,9 @@
 # Matsh · VisualCalculus
 
+[Read Improper Integrals](https://styayur.github.io/matsh/en/read/integrals-improper-integrals/#math-1) · [Latest release](https://github.com/styayur/matsh/releases/latest)
+
+Lectio opens on white paper. Open **Aa** to select warm paper or dark mode, change the type size, spacing and column width, or focus on the chapter. In bilingual chapters, follow the small language links beside matching section titles.
+
 [Explore secants and tangents](https://styayur.github.io/matsh/en/read/derivatives-derivatives/#explore) · [Edit a browser expression](https://styayur.github.io/matsh/en/read/basics-calculator/#cell-3)
 
 Mathesis adds 25 guided explorations in the reader. Choose a dotted formula or expand an eligible code cell. Matsh evaluates a restricted expression locally. Julia source, independent references and reconstructed graphs are identified separately.
@@ -10,12 +14,12 @@ Mathesis adds 25 guided explorations in the reader. Choose a dotted formula or e
 
 Read all 73 formal entries of Calculus with Julia 0.27 in English and Simplified Chinese. Navigate between explanations, experiments, engineering applications and worked problems. The six experimental studies are original lessons. External readings have their own terms. Search with Ctrl or Cmd + K. No sign-up is needed. Practice records stay on the device. The study profile has separate export and clear controls.
 
-[Release scope](docs/releases/mathesis/README.md) · [Chapter evidence](docs/chapter-coverage.json) · [Source review](docs/research/textbooks.md)
+[Release scope](docs/releases/lectio/README.md) · [Chapter evidence](docs/chapter-coverage.json) · [Source review](docs/research/textbooks.md)
 
 [Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
 ## Status
-Source version **1.0.0 — Mathematica**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+Source version **1.6.0 — Lectio**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 The [bilingual textbook](https://styayur.github.io/matsh/en/chapters/) includes all 73 active entries, with full-text and TeX search, local bookmarks, progress and print support. See [scope and reproduction](docs/releases/corpus/README.md).
@@ -39,7 +43,7 @@ src/
   components/    Rich, CodeBlock, Experiment (the canonical 8-part layout)
   layouts/       Base (nav, TOC, search, info, language, persistence)
   pages/         [lang]/home, experiments, chapters; search-index endpoint; 404
-  styles/        global.css (Pearlite-inspired light design tokens)
+  styles/        global.css (paper, warm and dark reading themes)
 public/julia/    reproducible Julia reference environment
 scripts/         gen_chapters.mjs · gen_coverage.mjs · validate_content.mjs · gen_refs.jl · assert_refs_match.mjs
 tests/           math.test.ts · content.test.ts · audit.test.ts · coverage.test.ts · refs.test.ts · expr.test.ts · teaching.test.ts · e2e/ (Playwright)

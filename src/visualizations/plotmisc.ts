@@ -96,8 +96,8 @@ function frame(svg: SVGSVGElement, w: number, h: number, pad: number, xLo: numbe
     svgEl('line', { x1: pad, y1: ys(t), x2: w - pad, y2: ys(t), stroke: '#eef1f4' }, svg);
     svgEl('text', { x: pad - 5, y: ys(t) + 3, 'text-anchor': 'end', class: 'vc-tick' }, svg).textContent = fmt(t, 3);
   }
-  svgEl('line', { x1: pad, y1: ys(0), x2: w - pad, y2: ys(0), stroke: '#9aa3ad' }, svg);
-  svgEl('line', { x1: xs(0), y1: pad, x2: xs(0), y2: h - pad, stroke: '#9aa3ad' }, svg);
+  svgEl('line', { x1: pad, y1: ys(0), x2: w - pad, y2: ys(0), stroke: 'var(--figure-axis)' }, svg);
+  svgEl('line', { x1: xs(0), y1: pad, x2: xs(0), y2: h - pad, stroke: 'var(--figure-axis)' }, svg);
   return { xs, ys };
 }
 

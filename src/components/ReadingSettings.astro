@@ -1,0 +1,59 @@
+---
+const { en, reader } = Astro.props;
+const t = (zh: string, english: string) => en ? english : zh;
+const controls = [
+  ['theme', t('纸面','Theme'), ['paper',t('纸白','Paper')], ['warm',t('暖白','Warm')], ['dark',t('深色','Dark')]],
+  ['size', t('字号','Text size'), ['small','16'], ['normal','18'], ['large','21']],
+  ['spacing', t('行距','Line spacing'), ['compact','1.6'], ['normal','1.85'], ['open','2.1']],
+  ['width', t('栏宽','Measure'), ['narrow',t('窄','Narrow')], ['normal',t('适中','Regular')], ['wide',t('宽','Wide')]]
+] as const;
+---
+<button class="vc-iconbtn" id="reading-btn" popovertarget="reading-settings" aria-label={t('阅读设置','Reading settings')} title={t('阅读设置','Reading settings')}><span aria-hidden="true">Aa</span></button>
+<form popover id="reading-settings" aria-labelledby="settings-title">
+  <div>
+    <strong id="settings-title">{t('阅读设置','Reading settings')}</strong>
+    <button type="button" class="vc-iconbtn" popovertarget="reading-settings" popovertargetaction="hide" aria-label={t('关闭','Close')}>✕</button>
+  </div>
+  {controls.map(([key,label,...options]) =>
+    <label>{label}
+      <select name={key}>{options.map(([value,name])=><option value={value} selected={value==='normal'||value==='paper'}>{name}</option>)}</select>
+    </label>
+  )}
+  {reader && <label>{t('专注阅读','Focus mode')} <input name="focus" type="checkbox" /></label>}
+  <button type="reset" class="vc-btn">{t('恢复默认','Reset')}</button>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#reading-settings')!;
+  const root = document.documentElement;
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input,select');
+  for (const field of fields) {
+    const value = root.dataset[field.name];
+    if (field instanceof HTMLInputElement) field.checked = value === 'on';
+    else if (value && [...field.options].some(o => o.value === value)) field.value = value;
+  }
+  function apply() {
+    const anchor = document.elementsFromPoint(innerWidth / 2, innerHeight / 3)
+      .find(el => el.matches('.book-body [id]'));
+    const top = anchor?.getBoundingClientRect().top;
+    for (const field of fields) {
+      root.dataset[field.name] = field instanceof HTMLInputElement ? (field.checked ? 'on' : 'off') : field.value;
+    }
+    if (anchor && top !== undefined) scrollBy(0,anchor.getBoundingClientRect().top - top);
+    const {theme,size,spacing,width,focus} = root.dataset;
+    try { localStorage.setItem('matsh:reading', JSON.stringify({theme,size,spacing,width,focus})); } catch {}
+  }
+  form.onchange = apply;
+  form.onreset = () => { delete root.dataset.focus; requestAnimationFrame(apply); };
+</script>
+<style>
+  #reading-btn span { font:600 1.1rem var(--serif); color:var(--accent) }
+  #reading-settings {
+    inset:3.6rem 1rem auto auto; margin:0; width:min(18rem,100% - 2rem);
+    overflow:auto; max-height:calc(100dvh - 5rem); padding:1rem 1.3rem;
+    background:var(--paper); color:var(--ink); border:1px solid var(--control); font-size:.93rem;
+  }
+  #reading-settings :is(div,label) { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.8rem }
+  select { font:inherit; border:1px solid var(--control); border-radius:var(--radius); padding:.4rem; min-width:7rem }
+  input { inline-size:1.3rem; block-size:1.3rem }
+  @media print { #reading-settings { display:none } }
+</style>
