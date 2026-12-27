@@ -16,7 +16,14 @@ export function sourceHTML(page: BookPage, lang: 'zh'|'en') {
 // Keep TeX available for copy/search and ship accessible, static MathML.
 export function renderBody(page: BookPage, lang: 'zh'|'en', prefix='') {
   let count = 0;
-  let html = annotate(sourceHTML(page,lang));
+  const label = lang === 'en' ? 'Julia source' : 'Julia 源码';
+  // Keep results and illustrations in the text, including with scripting disabled.
+  let html = annotate(sourceHTML(page,lang)).replace(
+    /(<div class="code-cell" id="cell-\d+">)(<pre class="julia" [^>]+>[\s\S]*?<\/pre>)/g,
+    '$1<details><summary>'+label+'</summary>$2</details>');
+  html = html.replace(/(<p id="para-1"><a href="\.\.\/common-code\/">[^<]+<\/a><\/p>)\s*(<p id="para-2">(?:本节使用以下附加包：|This section uses these add-on packages:)<\/p>)\s*(<div class="code-cell" id="cell-1"><details><summary>[^<]+<\/summary>)/,
+    (_,link,description,cell)=>cell.replace(/<summary>.*<\/summary>/,
+      '<summary>'+(lang==='en'?'Julia setup':'Julia 环境与依赖')+'</summary>')+link+description);
   // Two source badges became empty anchors when the artwork was replaced by attribution links.
   html=html.replace(/<a href="(https:\/\/mybinder\.org\/v2\/[^"]+)"><\/a>/g,
     '<a href="$1">'+(lang==='en'?'Open Binder':'打开 Binder')+' ↗</a> · ');

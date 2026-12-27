@@ -450,7 +450,7 @@ export class Plot2D {
   private drawAxes() {
     const xs = this.xs();
     const ys = this.ys();
-    const axisColor = '#9aa3ad';
+    const axisColor = 'var(--figure-axis)';
     const gridColor = '#eef1f4';
     const xt = niceTicks(this.spec.xMin, this.spec.xMax, 8);
     const yt = niceTicks(this.spec.yMin, this.spec.yMax, 6);

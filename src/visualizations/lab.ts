@@ -74,7 +74,7 @@ export function mountLab(){
       if([x1,y1,x2,y2].every(v=>Number.isFinite(v)&&Math.abs(v)<1e8))
         graph.append(svgEl('line',{x1,y1,x2,y2,stroke,'stroke-width':width}));
     }
-    line(0,py(0),680,py(0),'#9eaea8');line(px(0),0,px(0),340,'#9eaea8');
+    line(0,py(0),680,py(0),'var(--figure-axis)');line(px(0),0,px(0),340,'var(--figure-axis)');
     for(const path of curve.paths){
       const data=path.map(([u,v],i)=>(i?'L':'M')+px(u).toFixed(2)+' '+Math.max(-700,Math.min(1040,py(v))).toFixed(2)).join(' ');
       graph.append(svgEl('path',{d:data,fill:'none',stroke:'#275f54','stroke-width':3}));

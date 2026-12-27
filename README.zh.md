@@ -1,5 +1,9 @@
 # Matsh · 可视化微积分
 
+[试读《反常积分》](https://styayur.github.io/matsh/zh-CN/read/integrals-improper-integrals/#math-1) · [最新发行版](https://github.com/styayur/matsh/releases/latest)
+
+Lectio 默认使用纸白。打开 **Aa** 可选暖白、深色、字号、行距和栏宽，或在章节中开启专注阅读。双语版的小节标题旁可跳转到对应译文。
+
 [比较割线与切线](https://styayur.github.io/matsh/zh-CN/read/derivatives-derivatives/#explore) · [编辑并计算表达式](https://styayur.github.io/matsh/zh-CN/read/basics-calculator/#cell-3)
 
 Mathesis 在正文中加入 25 个探索主题。点选带点线的公式，或展开支持计算的代码单元，即可在本机计算受限表达式。Julia 源码、独立参考和重绘图形各有标注。
@@ -10,12 +14,12 @@ Mathesis 在正文中加入 25 个探索主题。点选带点线的公式，或�
 
 中英文收录 Calculus with Julia 0.27 正式构建的全部 73 项。沿教材、随书实验、解题提示和工程模型学习。六个跨学科实验专题由 Matsh 编写，外部读物保留各自的许可条件。使用 Ctrl 或 Cmd 加 K 搜索全站、教材或公式。无需注册。练习和阅读数据保存在设备上。自学档案有独立的导出与清除入口。
 
-[统计与边界](docs/releases/mathesis/README.md) · [逐章报告](docs/chapter-coverage.json) · [外部教材审计](docs/research/textbooks.md)
+[统计与边界](docs/releases/lectio/README.md) · [逐章报告](docs/chapter-coverage.json) · [外部教材审计](docs/research/textbooks.md)
 
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **1.0.0 — Mathematica**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **1.6.0 — Lectio**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 双语阅读器收录原书正式构建的 73 项内容。可检索全文与 TeX、收藏小节、恢复进度和打印。原书未启用的向量分析条目另列。详见[统计与复现](docs/releases/corpus/README.md)。
 

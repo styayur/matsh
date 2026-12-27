@@ -19,7 +19,7 @@ const visit=async path=>{
 const get=async path=>{const r=await page.request.get(base+path);assert.equal(r.status(),200);return r.json()};
 try{
  report.revision=await get('revision.json');
- assert.equal(report.revision.version,'1.5.0');
+ assert.equal(report.revision.version,JSON.parse(readFileSync('package.json')).version);
  if(online)assert.equal(report.revision.sha,process.argv[3]);
  const slugs=JSON.parse(readFileSync('books/julia/index.json')).filter(p=>p.kind!=='setup').map(p=>p.slug);
  if(!online&&process.argv[2]==='soak'){

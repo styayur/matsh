@@ -1,5 +1,11 @@
 # Matsh
 
+## v1.6.0 — Lectio
+
+- White paper is the default on every device. Choose warm paper or dark mode from Aa. Math, Julia highlighting, tables, navigation and controls share the same palette.
+- Adjust the reading column, type size and line spacing. Follow the active section, jump between matching bilingual headings and expand Julia source beside results.
+- [Reading guide and verification](docs/releases/lectio/README.md).
+
 ## v1.5.0 — Mathesis
 
 - Executio adds versioned bilingual chapter manifests, highlighted Julia sources, explicit capabilities, local drafts and reproducible reference data.
