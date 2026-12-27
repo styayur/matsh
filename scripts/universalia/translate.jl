@@ -62,7 +62,11 @@ function selectrow(src)
     ast=Meta.parseall(src)
     stmts=filter(x->!(x isa LineNumberNode),ast.args)
     if length(stmts)==1
-        return "whole\t"*convertcell(only(stmts))
+        stmt=only(stmts)
+        # convertcell discards the binding on the left. Only the separate
+        # program interpreter preserves and executes an assignment.
+        mode=stmt isa Expr && stmt.head===:(=) ? "binding" : "whole"
+        return mode*"\t"*convertcell(stmt)
     end
     any(x->x isa Expr && x.head in (:error,:incomplete),stmts) && error("syntax")
     for expr in stmts

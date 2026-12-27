@@ -24,6 +24,9 @@ it('isolates locals, evaluates tuple swaps and broadcasts, and only takes the se
 it('scopes bounded generators and pins cross-cell dependencies to the previous source',async()=>{
  const {classify}=await import('../src/mathesis/document');
  const code=classify('x = x^2',1,'cell','x = 3');
+ const body=classify('height(w) = (20  - 2*w)/2',1,'cell');
+ expect(body.reason).toBe('value-only');
+ expect(body.grade).not.toBe('translated');
  expect(code.program?.previous).toMatch(/^[a-f0-9]{64}$/);
  expect(executeProgram(code.program!.ast)).toBe(9);
  for(const prev of [undefined,'x = 4','x = 3\ninclude("local")'])expect(classify('x = x^2',1,'cell',prev).program).toBeUndefined();

@@ -18,6 +18,10 @@
 
 ## 复验
 
+导入版在 [教材核对说明](editions.md) 中单独登记。Julia 整单元包含经独立参考比对的纯表达式和受限 AST 程序。仅求赋值右式或从复合单元中抽取函数分别列为 valueOnly 和 isolatedFunctions。跨单元支持限于同章紧邻的完整赋值或函数定义，先按源码散列重算，再计算当前单元。推导式只支持有界的一维向量，可配合 enumerate、zip、sum 或 prod。程序在浏览器工作线程中执行，不能访问外部包、文件和网络。
+
+运行静态构建后，可用 `npm run test:e2e -- run-all.spec.ts verify-all.spec.ts --project=chromium-desktop` 在 Chromium 中逐项核对结果并通过键盘操作每个探索界面。此检查覆盖实际运行、图形更新和数值显示。数学建模与题意独立性仍须单独审查。
+
 使用 Node 24、Julia 1.10 和锁文件安装的工具。按现有 CI 运行类型、内容、单元、Julia、构建和 Playwright 检查。运行 `node scripts/universalia/translate.mjs` 重新解析中英文单元。参考数据可由 `python scripts/universalia/reference.py` 在 NumPy 2.5.5、SciPy 1.18.1、SymPy 1.14.0 下生成。选段重导见[来源说明](../../../books/diffyqs/README.md)。
 
 构建后的 semantics.json、structures.json、relations.json、volumes.json 与 documents/ 分别提供固定口径、结构索引、关系、书目、单元和源码散列。在已有 .cache 目录下，运行 `node scripts/universalia/review.mjs` 检查已复核的 50 条顶层算子和自由符号，`node scripts/universalia/bench.mjs` 测量内核，`node scripts/universalia/visual.mjs --port 4391` 检查三个阅读场景。抽样使用 3f1a12c 的完整结构序列和固定种子 217，随后按原始锚点追踪。旧样本原文改动必须再审并重新记录。它不足以代表全书语义正确率。

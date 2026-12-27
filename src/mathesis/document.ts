@@ -84,6 +84,10 @@ export function classify(src:string,line:number,id:string,previous?:string):NonN
   const [converted,references]=entry as [string,number[],string];
   return {...base,grade:'translated',converted,references,capabilities:['browser','verified'],reason:'restricted'};
  }
+ if(entry&&entry[2]==='binding'){
+  const [converted,references]=entry as [string,number[],string];
+  return {...base,grade:'source',converted,references,capabilities:['browser','verified'],reason:'value-only'};
+ }
  const external=requires.length||/\b(plot|plotly|scatter|surface|SymPy|Pkg|download|include|savefig)/.test(body);
  const reading=!body||/#\|\s*eval:\s*false|\b(?:numericq|buttonq|yesnoq|radioq|multiplechoiceq|stringq|checkboxq)\s*\(/.test(src);
  const fragment=entry?{fragment:entry[0] as string,references:entry[1] as number[]}:{};

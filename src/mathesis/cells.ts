@@ -25,7 +25,8 @@ export function initCells(){
   const reason=(pre:HTMLElement)=>({
    'Julia Base':t('Julia Base · 可在本机复算','Julia Base · local replay available'),
    'fragment':t('只转换一个独立函数的右式，形参记为 x。忽略同单元的其他语句，原单元未执行。参考点 x = 0.5, 1, 2。','One isolated function body with parameter x. Other statements are omitted. The cell is not executed. Reference points x = 0.5, 1, 2.'),
-   'restricted':t('受限转换 · 仅计算右式，形参记为 x，不改变 Julia 状态。参考点 x = 0.5, 1, 2。','Restricted translation of the value only. The argument is x. No Julia state changes. Reference samples at x = 0.5, 1, 2.'),
+   'restricted':t('受限算术表达式，已与 Julia 参考值核对。','Restricted arithmetic expression checked against Julia.'),
+   'value-only':t('仅计算右式，未执行赋值或函数定义。形参记为 x，参考点为 0.5、1、2。','Evaluates the right side only. The assignment or definition is omitted. Reference samples use x = 0.5, 1, 2.'),
    'Matsh SVG':t('由 Julia 采样核对的 Matsh 重绘，原图依赖 Plots','Matsh reconstruction checked at Julia samples. The original needs Plots.'),
    'unverified-context':t('前置定义或运行环境未经验证，仅供阅读和编辑。','Context or environment unverified. Read and edit only.'),
    'package-or-io':t('依赖外部包或 I/O，网页不运行。','Package or I/O required. Execution unavailable.'),
@@ -149,6 +150,7 @@ export function initCells(){
    const summary=details.querySelector('summary')!;
    if(pre.dataset.program)summary.textContent=t('Julia 整单元 · 浏览器执行','Julia cell · run in browser');
    else if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   else if(pre.dataset.mode==='value-only')summary.textContent=t('Julia 源码 · 仅计算右式','Julia source · right side only');
    else if(pre.dataset.mode==='fragment')summary.textContent=t('Julia 源码 · 仅探索局部函数','Julia source · isolated function only');
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.

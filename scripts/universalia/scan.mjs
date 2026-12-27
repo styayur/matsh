@@ -20,6 +20,7 @@ for(const {metadata,chapters} of subjects)for(const c of chapters){
  if(metadata.id==='diffyqs')graph.push([c.route,'example','fields/ode/#linear']);
 }
 data.isolatedFunctions=0;
+data.valueOnly=0;
 data.confidence={};
 data.risks={};
 data.answerChecks={};
@@ -62,6 +63,10 @@ for(const page of pages){
    assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
    if(u.code.fragment)data.isolatedFunctions++;
+   if(u.code.reason==='value-only'){
+    assert(!['native','translated'].includes(u.code.grade));
+    data.valueOnly++;
+   }
    if(u.code.answerKey)inc(data.answerChecks,u.code.answerKey[0]);
    const partner=aligned.get(u.id);
    assert(partner?.digest);
