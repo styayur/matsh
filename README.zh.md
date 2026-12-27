@@ -1,4 +1,8 @@
-# VisualCalculus（可视化微积分）
+# Matsh · 可视化微积分
+
+[比较割线与切线](https://styayur.github.io/matsh/zh-CN/read/derivatives-derivatives/#explore) · [编辑并计算表达式](https://styayur.github.io/matsh/zh-CN/read/basics-calculator/#cell-3)
+
+Mathesis 在正文中加入 25 个探索主题。点选带点线的公式，或展开支持计算的代码单元，即可在本机计算受限表达式。Julia 源码、独立参考和重绘图形各有标注。
 
 [在线学习](https://styayur.github.io/matsh/) · [函数实验室](https://styayur.github.io/matsh/zh-CN/lab/) · [自学路径](https://styayur.github.io/matsh/zh-CN/learn/)
 
@@ -6,7 +10,7 @@
 
 中英文收录 Calculus with Julia 0.27 正式构建的全部 73 项。沿教材、随书实验、解题提示和工程模型学习。六个跨学科实验专题由 Matsh 编写，外部读物保留各自的许可条件。使用 Ctrl 或 Cmd 加 K 搜索全站、教材或公式。无需注册。练习和阅读数据保存在设备上。自学档案有独立的导出与清除入口。
 
-[统计与边界](docs/releases/mathematica/README.md) · [逐章报告](docs/chapter-coverage.json) · [外部教材审计](docs/research/textbooks.md)
+[统计与边界](docs/releases/mathesis/README.md) · [逐章报告](docs/chapter-coverage.json) · [外部教材审计](docs/research/textbooks.md)
 
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 

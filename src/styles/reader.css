@@ -1,3 +1,34 @@
+.ms-tools {font-size:.9rem;color:var(--muted);margin:.8rem 0}
+.ms-tools input,.ms-row label {max-width:100%}
+.ms-cell,.ms-lesson {font:var(--font);color:var(--ink);margin:.6rem 0 1.25rem;overflow-wrap:anywhere}
+.ms-cell[open],div.ms-cell,.ms-lesson[open] {padding:1rem 0;border-block:1px solid var(--line)}
+.ms-cell summary,.ms-lesson summary {font:500 .93rem/1.65 system-ui}
+.ms-cell summary {color:var(--muted)}
+.ms-lesson {margin:1.4rem 0;border-left:3px solid var(--accent);padding-left:1rem}
+.ms-lesson[open] {padding-left:1rem}
+.ms-eq,.ms-steps {font:1.05rem/1.8 var(--serif);font-variant-numeric:tabular-nums}
+.ms-eq {text-align:center;padding-block:.45rem}
+.ms-lesson svg path {vector-effect:non-scaling-stroke}
+.ms-lesson summary {font-weight:650;font-size:1rem}
+.ms-row {display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+.ms-row input[type=number] {width:6.8rem}
+.ms-row input,.ms-row select,.ms-cell textarea,.ms-lesson input {font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.36rem;max-width:100%;accent-color:var(--accent)}
+.ms-cell textarea {display:block;width:100%;font:.94rem/1.6 var(--mono);margin-top:.5rem}
+.ms-result {display:block;white-space:pre-line;font:1rem/1.6 var(--mono);color:var(--output)}
+.reader button:disabled {opacity:.55;cursor:default}
+.ms-cell svg,.ms-lesson svg {display:block;width:100%;max-width:600px;margin:.8rem auto;fill:var(--muted);font:14px var(--mono);touch-action:pan-y}
+.ms-cell table {font: .94rem var(--mono);margin:.6rem 0}
+.book-body a.formula[data-expression] {border-bottom:1px dotted var(--muted)}
+.jl-kw,.jl-fn {color:#804458}.jl-num,.jl-str {color:#1b5886}.jl-note {color:var(--muted);font-style:italic}
+@media (prefers-color-scheme:dark) {
+ :root:has(.reader){color-scheme:dark;--ink:#e6efe9;--paper:#16211e;--surface:#1e302a;--muted:#b3c7be;--line:#446057;--accent:#9cdac3;--accent-soft:#243e35;--output:#ffb087}
+ :root:has(.reader) .vc-lang a[aria-current=page] {color:var(--paper)}
+ .book-body,.book-body pre.output,.book-body .editorial {color:var(--ink)}
+ .book-body pre,.book-body pre.output,.book-body :not(pre)>code,.book-body .editorial {background:var(--surface)}
+ .book-body :target {background:var(--accent-soft)}
+ .jl-kw,.jl-fn {color:#ffb5cb}.jl-num,.jl-str {color:#94d2ff}
+}
+@media print {.ms-cell,.ms-tools {display:none!important}}
 .reader { max-width: 49rem; margin: 0 auto; }
 .chapter-experiment {margin-block:1rem}
 .chapter-experiment .vc-plot {grid-template-columns:1fr}

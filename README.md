@@ -1,4 +1,8 @@
-# VisualCalculus
+# Matsh · VisualCalculus
+
+[Explore secants and tangents](https://styayur.github.io/matsh/en/read/derivatives-derivatives/#explore) · [Edit a browser expression](https://styayur.github.io/matsh/en/read/basics-calculator/#cell-3)
+
+Mathesis adds 25 guided explorations in the reader. Choose a dotted formula or expand an eligible code cell. Matsh evaluates a restricted expression locally. Julia source, independent references and reconstructed graphs are identified separately.
 
 [Explore](https://styayur.github.io/matsh/en/) · [Function lab](https://styayur.github.io/matsh/en/lab/) · [Guided study](https://styayur.github.io/matsh/en/learn/)
 
@@ -6,7 +10,7 @@
 
 Read all 73 formal entries of Calculus with Julia 0.27 in English and Simplified Chinese. Navigate between explanations, experiments, engineering applications and worked problems. The six experimental studies are original lessons. External readings have their own terms. Search with Ctrl or Cmd + K. No sign-up is needed. Practice records stay on the device. The study profile has separate export and clear controls.
 
-[Release scope](docs/releases/mathematica/README.md) · [Chapter evidence](docs/chapter-coverage.json) · [Source review](docs/research/textbooks.md)
+[Release scope](docs/releases/mathesis/README.md) · [Chapter evidence](docs/chapter-coverage.json) · [Source review](docs/research/textbooks.md)
 
 [Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
