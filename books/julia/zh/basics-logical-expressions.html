@@ -1,0 +1,324 @@
+<h2 id="section-1">不等式与逻辑表达式<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia    # loads the `SpecialFunctions` package</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="13"><code>#| echo: false
+#| results: "hidden"
+using Plots
+plotly()
+nothing</code></pre></details></div>
+<h2 id="section-2">布尔值与比较运算符<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>数学中常要判断一个命题的真假。例如，点 <span id="math-1" class="math inline">(1,2)</span> 是否在圆盘 <span id="math-2" class="math inline">x^2 + y^2 \leq 1</span> 内？将 <span id="math-3" class="math inline">1</span> 代入 <span id="math-4" class="math inline">x</span>，将 <span id="math-5" class="math inline">2</span> 代入 <span id="math-6" class="math inline">y</span>，分别计算不等式两端的值，再判断关系是否成立。这里得到 <span id="math-7" class="math inline">5 \leq 1</span>，显然不成立。</p>
+<p><code>Julia</code> 提供数值比较运算，写法可以与数学记号完全一致：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="30"><code>#| hold: true
+x, y = 1, 2
+x^2 + y^2 &lt;= 1</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>结果果然为 <code>false</code>。<code>Julia</code> 用<a href="http://en.wikipedia.org/wiki/Boolean_data_type">布尔值（Boolean）</a> <code>true</code> 和 <code>false</code> 回答这类问题。计算过程与上述数学步骤相同。</p>
+<p>比较运算符与数学符号几乎相同：<code>&lt;</code>、<code>&lt;=</code>、<code>==</code>、<code>&gt;=</code>、<code>&gt;</code>。小于等于也可用 Unicode 字符 <code>≤</code>（输入 <code>\le[tab]</code>）表示。类似地，大于等于可输入 <code>\ge[tab]</code>。</p>
+<section id="警告" class="callout-warning">
+<h2 id="section-3">警告<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>必须用 <code>==</code> 判断相等，因为 <code>=</code> 用于赋值和修改，<code>===</code> 则从硬件表示的角度判断是否<em>完全相同</em>。</p>
+</section>
+<p><code>!</code> 运算符对布尔值取反，采用前缀记法：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="51"><code>!true</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>为方便起见，可以用 <code>a != b</code> 代替 <code>!(a == b)</code>。</p>
+<hr>
+<p>函数 <code>isapprox</code> 有对应的 Unicode 写法 <code>≈</code>（输入 <code>\approx[tab]</code>），用于在给定容差内比较数值。比较浮点值时需要这种运算。例如，由于浮点数不能精确表示下列各数，第一项比较的结果为假：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="61"><code>1/10 + 2/10 == 3/10, 1/10 + 2/10 ≈ 3/10</code></pre><pre class="output"><samp>(false, true)</samp></pre></div>
+<h2 id="section-4">不等式的运算法则<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>下面举例考察表达式的运算是否符合预期。</p>
+<p>例如，若 <span id="math-8" class="math inline">a &lt; b</span>，则对任意 <span id="math-9" class="math inline">c</span>，也有 <span id="math-10" class="math inline">a + c &lt; b + c</span>。</p>
+<p>举例不能“证明”这一点，但可以为 <span id="math-11" class="math inline">a</span>、<span id="math-12" class="math inline">b</span> 和 <span id="math-13" class="math inline">c</span> 选取不同的值加以考察。例如：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="77"><code>#| hold: true
+a,b,c = 1,2,3
+a &lt; b, a + c &lt; b + c</code></pre><pre class="output"><samp>(true, true)</samp></pre></div>
+<p>或者反过来：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="86"><code>#| hold: true
+a,b,c = 3,2,1
+a &lt; b, a + c &lt; b + c</code></pre><pre class="output"><samp>(false, false)</samp></pre></div>
+<p>试取其他值会发现，两个结果要么同为 <code>false</code>，要么同为 <code>true</code>。</p>
+<section id="警告-1" class="callout-warning">
+<h2 id="section-5">警告<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>不过也有例外。涉及 <code>Inf</code> 或 <code>NaN</code> 时，上述结论可能不成立，例如 <code>1 + Inf &lt; 2 + Inf</code> 的结果其实是 <code>false</code>。<code>1 + (typemax(1)-1) &lt; 2 + (typemax(1)-1)</code> 的结果也一样。</p>
+</section>
+<p>因此，与等式类似，在不等式两边同时加上或减去几乎任意一个有限数，不等关系保持不变。</p>
+<p>乘法又如何呢？</p>
+<p>考虑 <span id="math-14" class="math inline">a &lt; b</span> 且 <span id="math-15" class="math inline">c &gt; 0</span> 的情形。此时 <span id="math-16" class="math inline">ca &lt; cb</span>。下面用 <span id="math-17" class="math inline">3</span> 个随机数（取正值）来考察：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="110"><code>#| hold: true
+a,b,c = rand(3)   # 3 random numbers in [0,1)
+a &lt; b, c*a &lt; c*b</code></pre><pre class="output"><samp>(false, false)</samp></pre></div>
+<p>每次运行这两条命令，虽然 <code>a</code>、<code>b</code> 和 <code>c</code> 的具体值会变化，但两个逻辑值应当相同。</p>
+<p>条件 <span id="math-18" class="math inline">c &gt; 0</span> 是必要的。例如，若 <span id="math-19" class="math inline">c = -1</span>，则 <span id="math-20" class="math inline">a &lt; b</span> 当且仅当 <span id="math-21" class="math inline">-a &gt; -b</span>，即不等号方向反转。</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="122"><code>#| hold: true
+a,b = rand(2)
+a &lt; b, -a &gt; -b</code></pre><pre class="output"><samp>(true, true)</samp></pre></div>
+<p>同样，每次运行时两个逻辑值应当相同。<span id="math-22" class="math inline">a</span> 与 <span id="math-23" class="math inline">-a</span> 到 <span id="math-24" class="math inline">0</span> 的距离相等，但分居两侧。因此若 <span id="math-25" class="math inline">0 &lt; a &lt; b</span>，则 <span id="math-26" class="math inline">b</span> 到 <span id="math-27" class="math inline">0</span> 的距离比 <span id="math-28" class="math inline">a</span> 远，故 <span id="math-29" class="math inline">-b</span> 到 <span id="math-30" class="math inline">0</span> 的距离也比 <span id="math-31" class="math inline">-a</span> 远。在这里，这就意味着 <span id="math-32" class="math inline">-b &lt; -a</span>，符合预期。</p>
+<p>最后看除法。<span id="math-33" class="math inline">x</span> 与 <span id="math-34" class="math inline">1/x</span> 的关系（<span id="math-35" class="math inline">x &gt; 0</span>）是：<span id="math-36" class="math inline">x</span> 离 <span id="math-37" class="math inline">0</span> 越远，<span id="math-38" class="math inline">1/x</span> 就离 <span id="math-39" class="math inline">0</span> 越近。因此 <span id="math-40" class="math inline">x</span> 越大，<span id="math-41" class="math inline">1/x</span> 越小。由此得到：当 <span id="math-42" class="math inline">a,b &gt; 0</span> 时，<span id="math-43" class="math inline">a &lt; b</span> 当且仅当 <span id="math-44" class="math inline">1/a &gt; 1/b</span>。</p>
+<p>再用随机值检验：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="137"><code>#| hold: true
+a,b = rand(2)
+a &lt; b, 1/a &gt; 1/b</code></pre><pre class="output"><samp>(false, false)</samp></pre></div>
+<p>综上，通过数值试验考察了以下关系：</p>
+<ul>
+<li><p><code>a &lt; b</code> 当且仅当 <code>a + c &lt; b + c</code>，其中有限数 <code>a</code>、<code>b</code> 和 <code>c</code> 均在 <span id="math-45" class="math inline">[0,1]</span> 内。</p></li>
+<li><p><code>a &lt; b</code> 当且仅当 <code>c*a &lt; c*b</code>，其中 <code>a</code>、<code>b</code> 为有限数，<code>c</code> 为有限正数，三者均在 <span id="math-46" class="math inline">[0,1]</span> 内。</p></li>
+<li><p><code>a &lt; b</code> 当且仅当 <code>-a &gt; -b</code>，其中有限数 <code>a</code> 和 <code>b</code> 均在 <span id="math-47" class="math inline">[0,1]</span> 内。</p></li>
+<li><p><code>a &lt; b</code> 当且仅当 <code>1/a &gt; 1/b</code>，其中有限正数 <code>a</code> 和 <code>b</code> 均在 <span id="math-48" class="math inline">[0,1]</span> 内。</p></li>
+</ul>
+<h3 id="section-6">例题<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>下面介绍<a href="http://en.wikipedia.org/wiki/Inequality_%28mathematics%29">维基百科</a> 这一页列举的几个不等式。</p>
+<p>用数值方法考察 <span id="math-49" class="math inline">e^x \geq 1 + x</span>，验证它对三个不同的 <span id="math-50" class="math inline">x</span> 值成立。取 <span id="math-51" class="math inline">x=-1</span>、<span id="math-52" class="math inline">0</span> 和 <span id="math-53" class="math inline">1</span>：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="164"><code>#| hold: true
+x = -1; exp(x) &gt;= 1 + x
+x =  0; exp(x) &gt;= 1 + x
+x =  1; exp(x) &gt;= 1 + x</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>下面考察对任意两个不同的实数 <span id="math-54" class="math inline">a</span> 和 <span id="math-55" class="math inline">b</span> 是否有</p>
+<p><span id="math-56" class="math display">
+\frac{e^b - e^a}{b - a} &gt; e^{(a+b)/2}
+</span></p>
+<p>为此，用 <code>rand(2)</code> 在 <span id="math-57" class="math inline">[0,1)</span> 中生成两个随机数：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="181"><code>#| hold: true
+a, b = rand(2)
+(exp(b) - exp(a)) / (b-a) &gt; exp((a+b)/2)</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>结果应为 <code>true</code>，无论 <code>a</code> 和 <code>b</code> 是 <code>rand(2)</code> 返回的哪两个随机值。</p>
+<p>最后随机选取两个数，考察调和平均数 <span id="math-58" class="math inline">2/(1/a + 1/b)</span> 不大于几何平均数 <span id="math-59" class="math inline">\sqrt{ab}</span>，而几何平均数又不大于平方平均数（quadratic mean）<span id="math-60" class="math inline">\sqrt{a^2 + b^2}/\sqrt{2}</span> 这一事实：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="193"><code>#| hold: true
+let
+    a, b = rand(2)
+    h = 2 / (1/a + 1/b)
+    g = (a * b) ^ (1 / 2)
+    q = sqrt((a^2 + b^2) / 2)
+    h &lt;= g, g &lt;= q
+end</code></pre><pre class="output"><samp>(true, true)</samp></pre></div>
+<h2 id="section-7">比较的连写与组合：绝对值<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>绝对值可分段定义如下：</p>
+<p><span id="math-61" class="math display">
+\lvert x\rvert = \begin{cases}
+x &amp; x \geq 0\\
+-x &amp; \text{otherwise}.
+\end{cases}
+</span></p>
+<p>将 <span id="math-62" class="math inline">\lvert x\rvert</span> 解释为数轴上 <span id="math-63" class="math inline">x</span> 到 <span id="math-64" class="math inline">0</span> 的距离，就能自然地用绝对值表示许多关系。例如，作简单平移后，<span id="math-65" class="math inline">\lvert x -c\rvert</span> 表示 <span id="math-66" class="math inline">x</span> 到数 <span id="math-67" class="math inline">c</span> 的距离。绝对值虽常见，但与不等式结合时仍可能令人困惑。</p>
+<p>例如，不等式 <span id="math-68" class="math inline">\lvert x - 5\rvert &lt; 7</span> 的解是所有这样的 <span id="math-69" class="math inline">x</span>：以 <span id="math-70" class="math inline">7</span> 为距离上限（不含端点），到 <span id="math-71" class="math inline">5</span> 的距离小于该上限。也就是 <span id="math-72" class="math inline">-2&lt; x &lt; 12</span>。若直观上不易看出，可从形式上把 <span id="math-73" class="math inline">\lvert x - 5\rvert &lt;7</span> 看成连不等式 <span id="math-74" class="math inline">-7 &lt; x-5 &lt; 7</span> 的简写（实际是两个不等式的组合：<span id="math-75" class="math inline">-7 &lt; x-5</span> <em>且</em> <span id="math-76" class="math inline">x-5 &lt; 7</span>）。在各项上同加 <span id="math-77" class="math inline">5</span>，得到 <span id="math-78" class="math inline">-2 &lt; x &lt; 12</span>，因为加上同一有限数不改变不等号方向。</p>
+<p>Julia 中逻辑表达式的优先级使我们能照数学记号书写：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="226"><code>x = 18
+abs(x - 5) &lt; 7</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>结果符合预期，也可以写成：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="234"><code>-7 &lt; x - 5 &lt; 7</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>读作“负 <span id="math-79" class="math inline">7</span> 小于 <span id="math-80" class="math inline">x</span> 减 <span id="math-81" class="math inline">5</span>，<strong>且</strong> <span id="math-82" class="math inline">x</span> 减 <span id="math-83" class="math inline">5</span> 小于 <span id="math-84" class="math inline">7</span>”。</p>
+<section id="比较表达式的连写" class="callout-note">
+<h2 id="section-8">比较表达式的连写<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>上式（<code>-7 &lt; x - 5 &lt; 7</code>）连用了两个逻辑比较，称为链式比较（chaining）。其解析方式可能与直觉不同，并不会读成 <code>(-7 &lt; x - 5) &lt; 7</code>，否则就成了布尔值与 <code>7</code> 的比较。链式比较既非左结合，也非右结合。</p>
+</section>
+<h2 id="section-9">短路运算符<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>用“且”连接的关系可以像上面那样自然地连写。但像 <span id="math-85" class="math inline">\lvert x - 5\rvert &gt; 7</span> 这样的不等式强调的是<strong>或</strong>，即“<span id="math-86" class="math inline">x</span> 减 <span id="math-87" class="math inline">5</span> 小于负 <span id="math-88" class="math inline">7</span>，<strong>或</strong> <span id="math-89" class="math inline">x</span> 减 <span id="math-90" class="math inline">5</span> 大于 <span id="math-91" class="math inline">7</span>”。为此需要新的记号。</p>
+<p><em>布尔短路运算符</em>（short-circuiting operator）<code>&amp;&amp;</code> 和 <code>||</code> 分别实现“且”与“或”。</p>
+<p>因此，可将 <span id="math-92" class="math inline">-7 &lt; x-5 &lt; 7</span> 写成</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="257"><code>(-7 &lt; x - 5) &amp;&amp; (x - 5 &lt; 7)    # and</code></pre><pre class="output"><samp>false</samp></pre></div>
+<p>也可将 <span id="math-93" class="math inline">\lvert x-5\rvert &gt; 7</span> 写成</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="264"><code>(x - 5 &lt; -7) || (x - 5 &gt; 7)    # or</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>第一个表达式在 <span id="math-94" class="math inline">x=18</span> 时为假，第二个为真，所以“且”的结果为 <code>false</code>，“或”的结果为 <code>true</code>。</p>
+<p>这些运算符称为<em>短路</em>运算符。</p>
+<p>运算 <code>x &amp;&amp; y</code> 先计算 <code>x</code>，若为真，则计算并返回 <code>y</code> 的值。若 <code>x</code> 为假，就不再计算 <code>y</code>（即发生短路）。</p>
+<p>运算 <code>x || y</code> 先计算 <code>x</code>，若为真则返回 <code>true</code>，若为假则计算并返回 <code>y</code> 的值。</p>
+<p>二者常用于控制流程（若 <code>x</code> 则执行 <code>y</code>，或若<em>非</em> <code>x</code> 则执行 <code>y</code>）。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p><a href="http://en.wikipedia.org/wiki/De_Morgan%27s_laws">德摩根律</a> 之一指出，“非（A 且 B）”等价于“（非 A）或（非 B）”。这类似于“非”的分配律，但注意“且”变成了“或”。可以系统地验证这一规律。例如，下面验证了 <span id="math-95" class="math inline">1</span> 种情形；全部 <span id="math-96" class="math inline">4</span> 种情形来自 <code>A</code>、<code>B</code> 的不同取值组合。</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="284"><code>A,B = true, false  ## also true, true; false, true; and false, false
+!(A &amp;&amp; B) == !A || !B</code></pre><pre class="output"><samp>true</samp></pre></div>
+<section id="按位运算符-和" class="callout-note">
+<h2 id="section-10">按位运算符 <code>&amp;</code> 和 <code>|</code><a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>短路运算符和按位运算符都能用来计算真值表（比较布尔值），但短路运算符<em>不要求</em>第二个参数的求值结果为布尔值。按位运算符的优先级也不同，与 <code>*</code> 和 <code>/</code> 同级，并非低于算术运算。</p>
+</section>
+<h2 id="section-11">优先级<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p>何时需要括号，何时可以省略，取决于所采用的<a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/#Operator-Precedence-and-Associativity">优先级</a> 规则。前面写过</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="302"><code>(x - 5 &lt; -7) || (x - 5 &gt; 7)</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>用来表示 <span id="math-97" class="math inline">\lvert x-5\rvert &gt; 7</span>。括号是否必要？检验一下：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="309"><code>x - 5 &lt; -7 || x - 5 &gt; 7</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>可见，在此处并不需要括号。</p>
+<p>每个运算符（如上面的 <code>&lt;</code>、<code>&gt;</code>、<code>||</code>）都有结合性和优先级。结合性决定 <code>a - b - c</code> 应理解为 <code>(a-b) - c</code> 还是 <code>a - (b-c)</code>。前者为左结合，后者为右结合。这里要讨论的是<em>优先级</em>，即遇到两种或更多不同运算时，哪一种先算，哪一种后算，<span id="math-98" class="math inline">\dots</span>。</p>
+<p>手册中<a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/#Operator-Precedence-and-Associativity">运算符优先级与结合性</a> 表显示，“控制流”（上面的 <code>&amp;&amp;</code>）的优先级低于“比较”（<code>&lt;</code>、<code>&gt;</code>），而“比较”又低于“加法”（上面的 <code>-</code>）。因此，不加括号的表达式等价于：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="321"><code>((x-5) &lt; -7) || ((x-5) &gt; 7)</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>（按位布尔运算符则不同，<code>&amp;</code> 与“乘法”同级，<code>|</code> 与“加法”同级，所以 <code>x-5 &lt; 7 | x - 5 &gt; 7</code> 需要加括号。）</p>
+<p>熟悉优先级规则有助于省去多余的括号；若没有把握，加上即可。</p>
+<h2 id="section-12">布尔值的算术运算<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>为方便起见，布尔值也能参与基本算术运算，<code>false</code> 视为 <span id="math-99" class="math inline">0</span>，真值视为 <span id="math-100" class="math inline">1</span>。例如，下列两式都有意义：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="337"><code>true + true + false, false * 1000</code></pre><pre class="output"><samp>(2, 0)</samp></pre></div>
+<p>第一个例子展示了统计一组布尔值中 <code>true</code> 个数的常用方法：直接求和。</p>
+<p>可以巧妙利用这一点。例如，下式返回 <code>x</code> 本身（若其为正），否则返回 <span id="math-101" class="math inline">0</span>：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="347"><code>(x &gt; 0) * x</code></pre><pre class="output"><samp>18</samp></pre></div>
+<p>内置函数 <code>max</code> 也可完成此任务：<code>max(0, x)</code>。</p>
+<p>下式返回 <code>x</code> 本身（若其在 <span id="math-102" class="math inline">-10</span> 与 <span id="math-103" class="math inline">10</span> 之间），否则返回 <span id="math-104" class="math inline">-10</span> 或 <span id="math-105" class="math inline">10</span>，取决于 <span id="math-106" class="math inline">x</span> 为负还是为正。</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="357"><code>(x &lt; -10)*(-10) + (x &gt;= -10)*(x &lt; 10) * x + (x&gt;=10)*10</code></pre><pre class="output"><samp>10</samp></pre></div>
+<p><code>clamp(x, a, b)</code> 可更一般地完成此任务。</p>
+<h3 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h3>
+<p>常量 <code>im</code> 表示虚数单位 <span id="math-107" class="math inline">i</span>，满足 <span id="math-108" class="math inline">i^2 = -1</span>。在内部，它用布尔值 <code>false</code> 作复数的实部，用 <code>true</code> 作虚部。</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="367"><code>dump(im)</code></pre><pre class="output"><samp>Complex{Bool}
+  re: Bool false
+  im: Bool true</samp></pre></div>
+<h2 id="section-13">习题<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p><code>e^pi</code> 和 <code>pi^e</code> 哪个更大？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="381"><code>#| hold: true
+#| echo: false
+choices = [
+"`e^pi` 大于 `pi^e`",
+"`e^pi` 等于 `pi^e`",
+"`e^pi` 小于 `pi^e`"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p><span id="math-109" class="math inline">\sin(1000)</span> 为正吗？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="399"><code>#| hold: true
+#| echo: false
+answ = (sin(1000) &gt; 0)
+yesnoq(answ)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>已知 <span id="math-110" class="math inline">0 &lt; a &lt; b</span>，能确定 <span id="math-111" class="math inline">-1/a</span> 与 <span id="math-112" class="math inline">-1/b</span> 的大小关系吗？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="412"><code>#| hold: true
+#| echo: false
+choices = [
+"``-1/a &lt; -1/b``",
+"``-1/a &gt; -1/b``",
+raw"``-1/a \geq -1/b``"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>已知 <span id="math-113" class="math inline">a &lt; 0 &lt; b</span>，是否有 <span id="math-114" class="math inline">1/a &gt; 1/b</span>？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="429"><code>#| hold: true
+#| echo: false
+choices = ["是的，它恒成立。",
+           "有时成立，但并非总是成立。",
+	   L"它从不成立，因为 $1/a$ 为负而 $1/b$ 为正"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>计算下式：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="443"><code>#| eval: false
+u = typemax(1)
+u &lt; u + 1</code></pre></div>
+<p>输出符合预期吗？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="451"><code>#| echo: false
+explanation = """
+不，在数学的整数中恒有 `u &lt; u + 1`，但对这个特定的 `u` 不存在*更大*的整数，因此 `u+1` 会回绕成负数，比较时小于 `u`。
+"""
+buttonq(["是", "否"], 2; explanation)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p><code>airyai</code> <a href="http://en.wikipedia.org/wiki/Airy_function">函数</a> 以一位英国天文学家的名字命名，他在研究彩虹时认识到该函数的价值。使用此函数须加载 <code>SpecialFunctions</code> 包，加载配套包 <code>CalculusWithJulia</code> 时会一并加载它。</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="466"><code>airyai(0)</code></pre><pre class="output"><samp>0.3550280538878172</samp></pre></div>
+<p>已知该函数在 <span id="math-115" class="math inline">x &gt; 0</span> 时恒正，但当 <span id="math-116" class="math inline">x</span> 取负值时并非如此。下列哪一项首次出现负函数值：<code>airyai(-1) &lt;0</code>、<code>airyai(-2) &lt; 0</code>、……、<code>airyai(-5) &lt; 0</code>？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="473"><code>#| hold: true
+#| echo: false
+choices = ["`airyai($i) &lt; 0`" for i in -1:-1:-5]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>对 <span id="math-117" class="math inline">x &gt; 0</span> 试取三个不同的值，判断下列哪个关系可能恒成立。</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="487"><code>#| hold: true
+#| echo: false
+choices = ["`x^x &lt;= (1/e)^(1/e)`",
+           "`x^x == (1/e)^(1/e)`",
+           "`x^x &gt;= (1/e)^(1/e)`"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>学生常误以为 <span id="math-118" class="math inline">(x+y)^p = x^p + y^p</span>。当然，这并非对所有 <span id="math-119" class="math inline">p</span> 和 <span id="math-120" class="math inline">x</span> 都成立。试取几个点，判断当 <span id="math-121" class="math inline">x,y &gt; 0</span> 且 <span id="math-122" class="math inline">0 &lt; p &lt; 1</span> 时下列哪个关系成立。</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="503"><code>#| hold: true
+#| echo: false
+choices = ["`(x+y)^p &lt; x^p + y^p`",
+           "`(x+y)^p == x^p + y^p`",
+           "`(x+y)^p &gt; x^p + y^p`"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>据维基百科记载，当 <span id="math-123" class="math inline">a, b &gt; 0</span> 时，下列不等式中有一个恒成立（I. Ilani 的证明见 JSTOR，AMM，第 97 卷第 1 期，1990 年）。是哪一个？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="519"><code>#| hold: true
+#| echo: false
+choices = ["`a^a + b^b &lt;= a^b + b^a`",
+           "`a^a + b^b &gt;= a^b + b^a`",
+	   "`a^b + b^a &lt;= 1`"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p><span id="math-124" class="math inline">3</span> 是否属于由 <span id="math-125" class="math inline">\lvert x - 2\rvert &lt; 1/2</span> 确定的集合？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="535"><code>#| hold: true
+#| echo: false
+val = abs(3-2) &lt; 1/2
+yesnoq(val)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>下列哪个条件与 <span id="math-126" class="math inline">\lvert x - a\rvert &gt; b</span> 等价？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="548"><code>#| hold: true
+#| echo: false
+choices = [raw"``-b &lt; x - a &lt; b``",
+           raw"`` -b &lt; x-a \text{ and } x - a &lt; b``",
+           raw"``x - a &lt; -b \text{ or } x - a &gt; b``"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>若 <span id="math-127" class="math inline">\lvert x - \pi\rvert &lt; 1/10</span>，是否有 <span id="math-128" class="math inline">\lvert \sin(x) - \sin(\pi)\rvert &lt; 1/10</span>？</p>
+<p>多次运行以下代码，据此猜测答案：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="567"><code>#| hold: true
+#| eval: false
+x = pi + 1/10 * (2rand()-1)
+abs(x - pi) &lt; 1/10, abs(sin(x) - sin(pi)) &lt; 1/10</code></pre></div>
+<div class="code-cell" id="cell-40"><details><summary>Julia 源码</summary><pre class="julia" data-line="574"><code>#| hold: true
+#| echo: false
+booleanq(true)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p><code>12</code> 是否满足 <span id="math-129" class="math inline">\lvert x - 3\rvert + \lvert x-9\rvert &gt; 12</span>？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="586"><code>#| hold: true
+#| echo: false
+x = 12
+val = (abs(x -3) + abs(x-9) &gt; 12)
+yesnoq(val)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>两个值均为 <code>false</code> 时，下列哪一项能验证德摩根律？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="600"><code>#| hold: true
+#| echo: false
+choices = ["`!(false &amp;&amp; false) == (!false &amp;&amp; !false)`",
+           "`!(false &amp;&amp; false) == (false || false)`",
+	   "`!(false &amp;&amp; false) == (!false || !false)`"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>浮点数有两个特殊值 <code>Inf</code> 和 <code>NaN</code>。下列哪一项的结果总是 <code>false</code>？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="616"><code>#| hold: true
+#| echo: false
+choices = ["`Inf &lt; 3.0` 且 `3.0 &lt;= Inf`",
+           "`NaN &lt; 3.0` 且 `3.0 &lt;= NaN`"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-16">问题<a class="permalink" href="#question-16" aria-label="链接到 question-16">§</a></h6>
+<p>IEEE 754 是浮点数标准，其中规定了特殊值 <code>Inf</code>、<code>-Inf</code>、<code>NaN</code>，还有出人意料的 <code>-0.0</code>（这是浮点数，而非整数 <code>-0</code>）。以下四条陈述看似合理：</p>
+<ul>
+<li>正零等于负零，但不大于负零。</li>
+<li><code>Inf</code> 等于自身，且大于除 <code>NaN</code> 和自身以外的所有值。</li>
+<li><code>-Inf</code> 等于自身，且小于除 <code>NaN</code> 和自身以外的所有值。</li>
+<li><code>NaN</code> 与任何值（包括自身）相比，都不相等、不小于也不大于对方。</li>
+</ul>
+<p>这四条在 <code>Julia</code> 中都成立吗？试验并给出答案。</p>
+<div class="code-cell" id="cell-44"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="640"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-17">问题<a class="permalink" href="#question-17" aria-label="链接到 question-17">§</a></h6>
+<p><code>NaN</code> 用于标记计算错误。<code>Julia</code> 另有一个值表示数据缺失或不可用，即 <code>missing</code>。对 <code>missing</code> 可进行如下计算：</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="652"><code>true &amp;&amp; missing, true || missing</code></pre><pre class="output"><samp>(missing, true)</samp></pre></div>
+<p>可见 <code>true || missing</code> 的值是 <code>true</code>。为什么？</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="659"><code>#| hold: true
+#| echo: false
+choices = ["""
+手册中指出：“在表达式 `a || b` 中，只有当 `a` 的求值结果为 false 时，子表达式 `b` 才会被求值。”本例中 `a` 为 `true`，因此返回 `a`。
+""",
+"第二个值是 `missing`，因此只使用第一个值。所以 `false || missing` 也是 `false`"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p><code>true &amp;&amp; missing</code> 的值为 <code>missing</code>，不是布尔值。这是怎么回事？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="673"><code>#| hold: true
+#| echo: false
+choices = ["""
+手册中指出：“在表达式 `a &amp;&amp; b` 中，只有当 `a` 的求值结果为 true 时，子表达式 `b` 才会被求值。”本例中 `a` 为 `true`，因此会对 `b` 求值并返回；而 `b` 恰好是 `missing`，所以返回值就是 `missing`。
+""",
+"因为第二个值是 `missing`，所有这类答案都会是 `missing`。"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

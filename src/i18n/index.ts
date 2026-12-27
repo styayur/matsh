@@ -3,8 +3,8 @@ import type { Lang, Loc } from '@/lib/types';
 export const LANGS: Lang[] = ['zh-CN', 'en', 'bilingual'];
 export const DEFAULT_LANG: Lang = 'zh-CN';
 export const STORAGE_KEY = 'visualcalculus.lang';
-export const VERSION = 'v0.6.0';
-export const CODENAME = 'Synthesis';
+export const VERSION = 'v0.7.0';
+export const CODENAME = 'Corpus';
 
 export function isLang(v: string | undefined | null): v is Lang {
   return v === 'zh-CN' || v === 'en' || v === 'bilingual';
@@ -55,7 +55,7 @@ export const UI: Record<string, Loc> = {
     zh: '基于《Julia 微积分》构建的交互式可视化微积分教材',
   },
   experiments: { en: 'Experiments', zh: '可视化实验' },
-  chapters: { en: 'Chapters', zh: '章节' },
+  chapters: { en: 'Textbook', zh: '教材' },
   home: { en: 'Home', zh: '首页' },
   search: { en: 'Search', zh: '搜索' },
   info: { en: 'About', zh: '信息' },

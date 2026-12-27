@@ -7,9 +7,9 @@
 [算法清单](lab/catalog.json) · [测量范围与复现方法](docs/releases/synthesis/README.md) · [可选引用接口](docs/research/integrations.md)
 
 ## 状态
-源码 **0.6.0 — Synthesis**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+源码 **0.7.0 — Corpus**。静态首页、三语深链、依赖与 Pages 产物的[验收要求](docs/releases/gates.md)。MIT 许可。上游署名与第三方声明见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
-关于教材的诚实说明：本站是一张交互式的**章节地图**，配以原创、以可视化驱动的讲解，并非原书全文的重新排版。78 章均以真实来源标注映射，未逐张核验的上游插图有意**不予发布**（见 `docs/chapter-coverage.json`）。
+双语阅读器收录原书正式构建的 73 项内容。可检索全文与 TeX、收藏小节、恢复进度和打印。原书未启用的向量分析条目另列。详见[统计与复现](docs/releases/corpus/README.md)。
 
 ## 技术栈
 Astro 7（静态、islands）· TypeScript（严格模式）· KaTeX（构建期渲染、字体自托管）·

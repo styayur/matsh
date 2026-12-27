@@ -1,0 +1,39 @@
+<h2 id="section-1">Julia 入门<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<p>Julia 是一种面向科学技术计算的免费开源编程语言。</p>
+<p>Julia 开放源代码，采用宽松的 MIT 许可证，可免费安装在多种计算机上（但不包括手机和平板电脑）。</p>
+<h2 id="section-2">在网页上运行 Julia<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>有几种服务可以在网页上运行 <code>Julia</code>。这里介绍的 <a href="https://mybinder.org">Binder</a> 以 Jupyter 为基础，为 <code>Julia</code> 提供网页界面。<code>Jupyter</code> 是一个极为成功的平台，多种不同的开源软件程序都可以借助 <code>Jupyter</code> 与用户交互。</p>
+<p><a href="https://mybinder.org/v2/gh/CalculusWithJulia/CwJScratchPad.git/master">启动 Binder</a></p>
+<p>单击上面的启动链接即可打开一个网页，其中的笔记本除本讲义所用的一个包外一片空白。不过，<code>Binder</code> 远不如本地安装可靠，可能超时，内存有限，加载也可能较慢。对于免费服务来说，这些都在意料之中。</p>
+<h2 id="section-3">在本地安装 Julia<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>在本地安装 <code>Julia</code> 并不比安装其他软件困难。</p>
+<p><code>Julia</code> 的二进制安装包可从 <a href="http://julialang.org/downloads/">julialang.org</a> 下载。Julia 有正式版和开发版。除非有充分理由，否则建议下载安装最新正式版。</p>
+<p>Windows 用户可用 <code>juliaup</code> 程序管理 Julia 的安装。</p>
+<p>基础版 <code>Julia</code> 提供<em>命令行界面</em>，即 REPL（读取、求值、打印循环）。</p>
+<h2 id="section-4">基本交互操作<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>安装后，启动 <code>Julia</code> 可以通过单击图标或在命令行输入 <code>julia</code> 来实现。两种方式都会打开<em>命令行界面</em>，供用户与 <code>Julia</code> 进程交互。基本步骤很简单：键入命令，写完一个完整的表达式后按回车键，将其发送给 <code>Julia</code> 进程，随后便会显示输出。</p>
+<p>从命令行启动 <code>Julia</code> 时会出现 REPL，其欢迎信息如下：</p>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="55"><code>#| echo: false
+using REPL
+REPL.banner()</code></pre></details></div>
+<p>在 REPL 中，命令输入在<em>提示符</em>之后。提示符的形式为 <code>julia&gt;</code>。</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="65"><code>#| eval: false
+julia&gt; 2 + 2
+4</code></pre></div>
+<p>上例中，按回车键便将命令（<code>2+2</code>）发送给 <code>Julia</code> 解释器。解释器随后解析完整的表达式并求值（执行），一次可处理一个或多个表达式。若表达式不完整，<code>julia</code> 的提示符会继续接受输入，直至补全表达式。不妨输入 <code>2 +</code> 试一试。（表达式 <code>2 +</code> 不完整，因为中缀运算符 <code>+</code> 需要两个操作数，左右各一个。）</p>
+<p>为方便复制粘贴，本讲义省略提示符。输入与输出单元格的外观相似，但配色不同。例如：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="76"><code>2 + 2</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>虽然许多人喜欢在命令行中使用 <code>Julia</code>，但初学时建议采用笔记本界面。（有编程经验的读者可能更喜欢 <a href="https://www.julia-vscode.org/">Julia for Visual Studio Code</a> 这样的集成开发环境。）<a href="../appendix-julia-interfaces/">Julia 的交互界面</a> 一节介绍了通过扩展包提供的两种笔记本界面。</p>
+<h2 id="section-5">扩展包<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p><code>Julia</code> 的外部扩展包数量正稳步迈向一万个，丰富了基础版 <code>Julia</code> 的功能。其中的 <code>CalculusWithJulia</code> 专为本讲义设计，参见<a href="../appendix-calculus-with-julia/">安装说明</a>。</p>
+<p><code>Julia</code> 没有内置绘图功能，绘图完全依靠扩展包。无论使用 <code>Pluto</code>、<code>Jupyter</code> 还是命令行，都是如此。</p>
+<p>本讲义采用 <code>Plots</code> 包及其默认后端（backend）。<code>Plots</code> 包为多种后端提供统一接口，切换起来很方便。本讲义使用 <code>gr</code> 后端；若需交互操作，<code>Plotly</code> 更有优势；绘制较复杂的图形时，<code>pyplot</code> 有其长处；制作出版用图时，<code>PGFPlotsX</code> 则更为合适。</p>
+<p>安装后，像加载其他包一样加载该包：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="98"><code>using Plots</code></pre></div>
+<p>准备就绪后，即可按如下方式画出函数在给定区间上的图像：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="105"><code>plot(sin, 0, 2pi)</code></pre></div>

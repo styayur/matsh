@@ -1,0 +1,578 @@
+<h2 id="section-1">Euler's method<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<div id="fig-euler-publication"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/euler.png">See illustration at source ↗</a></p>
+<p>Figure from first publication of Euler's method. From <a href="http://www.unige.ch/~gander/Preprints/Ritz.pdf">Gander and Wanner</a>.</p>
+<a class="permalink" href="#fig-euler-publication" aria-label="Link to fig-euler-publication">§</a></div>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="16"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+using Roots</code></pre></div>
+<hr>
+<p>The following section takes up the task of numerically approximating solutions to some ordinary differential equations. <code>Julia</code> has a huge set of state-of-the-art tools for this task starting with the <a href="https://github.com/SciML/DifferentialEquations.jl">DifferentialEquations</a> package. We don't use that package in this section, focusing on simpler methods and implementations for pedagogical purposes, but any further exploration should utilize the tools provided therein. A brief introduction to the package follows in an upcoming <a href="../odes-differential-equations/">section</a>.</p>
+<hr>
+<p>Consider the differential equation:</p>
+<p><span id="math-1" class="math display">
+y'(x) = y(x) \cdot  x, \quad y(1)=1,
+</span></p>
+<p>which can be solved with <code>SymPy</code>:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="43"><code>@syms x, y, u()
+D = Differential(x)
+x0, y0 = 1, 1
+F(y,x) = y*x
+
+dsolve(D(u)(x) - F(u(x), x))</code></pre></div>
+<p>With the given initial condition, the solution becomes:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="55"><code>out = dsolve(D(u)(x) - F(u(x),x), u(x), ics=Dict(u(x0) =&gt; y0))</code></pre></div>
+<p>Plotting this solution over the slope field, as in <a href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">Figure 2</a> we see that the vectors that are drawn seem to be tangent to the graph of the solution. This is no coincidence, the tangent lines to integral curves are in the direction of the slope field.</p>
+<div id="fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="63"><code>p = plot(legend=false)
+vectorfieldplot!((x,y) -&gt; [1, F(x,y)], xlims=(0, 2.5), ylims=(0, 10))
+plot!(rhs(out),  linewidth=5)</code></pre></div>
+<p>Plot of a vector field for <span id="math-2" class="math inline">F(y,x)</span> and a solution to <span id="math-3" class="math inline">y'=F(y,x)</span>.</p>
+<a class="permalink" href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve" aria-label="Link to fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">§</a></div>
+<p>What if the graph of the solution were not in <a href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">Figure 2</a>, could we use this fact about tangency to <em>approximately</em> reconstruct the solution?</p>
+<p>That is, if we stitched together pieces of the slope field, would we get a curve that was close to the actual answer?</p>
+<div id="fig-animation-of-stitching-together-tangents"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-5"><details><summary>Julia source</summary><pre class="julia" data-line="77"><code>#| hold: true
+#| echo: false
+## {{{euler_graph}}}
+function make_euler_graph(n)
+    x, y = symbols("x, y")
+    F(y,x) = y*x
+    x0, y0 = 1, 1
+
+    h = (2-1)/5
+    xs = zeros(n+1)
+    ys = zeros(n+1)
+    xs[1] = x0   # index is off by 1
+    ys[1] = y0
+    for i in 1:n
+        xs[i + 1] = xs[i] + h
+        ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+    end
+
+	p = plot(legend=false)
+    vectorfieldplot!((x,y) -&gt; [1, F(y,x)], xlims=(1,2), ylims=(0,6))
+
+    ## Add Euler soln
+    plot!(p, xs, ys, linewidth=5)
+    scatter!(p, xs, ys)
+
+    ## add function
+    out = dsolve(D(u)(x) - F(u(x), x), u(x), ics=Dict(u(x0) =&gt; y0))
+    plot!(p, rhs(out), x0, xs[end], linewidth=5)
+
+    p
+end
+
+
+
+
+n = 5
+anim = @animate for i=1:n
+    make_euler_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = ""
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="700" height="500" alt="Figure 3" src="/matsh/cwj/845f85a1d7b8b821343196642e07cfe6b20bc88501cbc670c2e0fddb6de15b42.gif"></div>
+<p>Illustration of a function stitching together slope field lines to approximate the answer to an initial-value problem. The other function drawn is the actual solution.</p>
+<a class="permalink" href="#fig-animation-of-stitching-together-tangents" aria-label="Link to fig-animation-of-stitching-together-tangents">§</a></div>
+<p>The animation in <a href="#fig-animation-of-stitching-together-tangents">Figure 3</a> The suggests the answer is yes, let's see. The solution is drawn over <span id="math-4" class="math inline">x</span> values <span id="math-5" class="math inline">1</span> to <span id="math-6" class="math inline">2</span>. Let's try piecing together <span id="math-7" class="math inline">5</span> pieces between <span id="math-8" class="math inline">1</span> and <span id="math-9" class="math inline">2</span> and see what we have.</p>
+<p>The slope-field vectors are <em>scaled</em> versions of the vector <code>[1, F(y,x)]</code>. The <code>1</code> is the part in the direction of the <span id="math-10" class="math inline">x</span> axis, so here we would like that to be <span id="math-11" class="math inline">0.2</span> (which is <span id="math-12" class="math inline">(2-1)/5</span>. So our vectors would be <code>0.2 * [1, F(y,x)]</code>. To allow for generality, we use <code>h</code> in place of the specific value <span id="math-13" class="math inline">0.2</span>.</p>
+<p>Then our first pieces would be the line connecting <span id="math-14" class="math inline">(x_0,y_0)</span> to</p>
+<p><span id="math-15" class="math display">
+\langle x_0, y_0 \rangle + h \cdot \langle 1, F(y_0, x_0) \rangle.
+</span></p>
+<p>The above uses vector notation to add the piece scaled by <span id="math-16" class="math inline">h</span> to the starting point. Rather than continue with that notation, we will use subscripts. Let <span id="math-17" class="math inline">x_1</span>, <span id="math-18" class="math inline">y_1</span> be the position of the tip of the vector. Then we have:</p>
+<p><span id="math-19" class="math display">
+x_1 = x_0 + h, \quad y_1 = y_0 + h F(y_0, x_0).
+</span></p>
+<p>With this notation, it is easy to see what comes next:</p>
+<p><span id="math-20" class="math display">
+x_2 = x_1 + h, \quad y_2 = y_1 + h F(y_1, x_1).
+</span></p>
+<p>We just shifted the indices forward by <span id="math-21" class="math inline">1</span>. But graphically what is this? It takes the tip of the first part of our "stitched" together solution, finds the slope field there (<code>[1, F(y,x)]</code>) and then uses this direction to stitch together one more piece.</p>
+<p>Clearly, we can repeat. The <span id="math-22" class="math inline">n+1</span>st piece will end at:</p>
+<p><span id="math-23" class="math display">
+x_{n+1} = x_n + h, \quad y_{n+1} = y_n + h F(y_n, x_n).
+</span></p>
+<p>For our example, we can do some numerics. We want <span id="math-24" class="math inline">h=0.2</span> and <span id="math-25" class="math inline">5</span> pieces, so values of <span id="math-26" class="math inline">y</span> at <span id="math-27" class="math inline">x_0=1, x_1=1.2, x_2=1.4, x_3=1.6, x_4=1.8,</span> and <span id="math-28" class="math inline">x_5=2</span>.</p>
+<p>Below we do this in a loop. We have to be a bit careful, as in <code>Julia</code> the vector of zeros we create to store our answers begins indexing at <span id="math-29" class="math inline">1</span>, and not <span id="math-30" class="math inline">0</span>.</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="174"><code>n=5
+h = (2-1)/n
+xs = zeros(n+1)
+ys = zeros(n+1)
+xs[1] = x0   # index is off by 1
+ys[1] = y0
+for i in 1:n
+  xs[i + 1] = xs[i] + h
+  ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+end</code></pre></div>
+<p>So how did we do? <a href="#fig-euler-yp-yx-n-5">Figure 4</a> shows the graph of the exact answer and the stitched-together answer.</p>
+<div id="fig-euler-yp-yx-n-5"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="191"><code>plot(exp(-1/2)*exp(x^2/2), x0, 2; label="Exact")
+plot!(xs, ys; label="euler, n=5")</code></pre></div>
+<p>Plot of an exact solution and an approximate solution using <span id="math-31" class="math inline">5</span> steps to the differential equationss <span id="math-32" class="math inline">y'=y\cdot x</span>.</p>
+<a class="permalink" href="#fig-euler-yp-yx-n-5" aria-label="Link to fig-euler-yp-yx-n-5">§</a></div>
+<p>Not bad. We wouldn't expect this to be exact---due to the concavity of the solution, each step is an underestimate. However, we see it is an okay approximation and would likely be better with a smaller <span id="math-33" class="math inline">h</span>. A topic we pursue in just a bit.</p>
+<p>Rather than type in the above command each time, we wrap it all up in a function. The inputs are <span id="math-34" class="math inline">n</span>, <span id="math-35" class="math inline">a=x_0</span>, <span id="math-36" class="math inline">b=x_n</span>, <span id="math-37" class="math inline">y_0</span>, and, most importantly, <span id="math-38" class="math inline">F</span>. The output is massaged into a function through a call to <code>linterp</code>, rather than two vectors. The <code>linterp</code> function<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> we define below just finds a function that linearly interpolates between the points and is <code>NaN</code> outside of the range of the <span id="math-39" class="math inline">x</span> values:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="206"><code>function linterp(xs, ys)
+    function(x)
+        ((x &lt; xs[1]) || (x &gt; xs[end])) &amp;&amp; return NaN
+        for i in 1:(length(xs) - 1)
+            if xs[i] &lt;= x &lt; xs[i+1]
+                l = (x-xs[i]) / (xs[i+1] - xs[i])
+                return (1-l) * ys[i] + l * ys[i+1]
+            end
+        end
+        ys[end]
+    end
+end</code></pre><pre class="output"><samp>linterp (generic function with 1 method)</samp></pre></div>
+<p>With that, here is our function to find an approximate solution to <span id="math-40" class="math inline">y'=F(y,x)</span> with initial condition:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="224"><code>function euler(F, x0, xn, y0, n)
+  h = (xn - x0)/n
+  xs = zeros(n+1)
+  ys = zeros(n+1)
+  xs[1] = x0
+  ys[1] = y0
+  for i in 1:n
+    xs[i + 1] = xs[i] + h
+    ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+  end
+  xs[end] = xn
+  linterp(xs, ys)
+end</code></pre><pre class="output"><samp>euler (generic function with 1 method)</samp></pre></div>
+<p>With <code>euler</code>, it becomes easy to explore different values.</p>
+<p>For example, we thought the solution would look better with a smaller <span id="math-41" class="math inline">h</span> (or larger <span id="math-42" class="math inline">n</span>). Instead of <span id="math-43" class="math inline">n=5</span>, let's try <span id="math-44" class="math inline">n=50</span>:</p>
+<div id="fig-euler-yp-yx-n-50"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="247"><code>u12 = euler(F, 1, 2, 1, 50)
+plot(exp(-1/2)*exp(x^2/2), x0, 2; label="Exact")
+plot!(u12, x0, 2; label="euler, n=50")</code></pre></div>
+<p>Plot of an exact solution and an approximate solution using <span id="math-45" class="math inline">50</span> steps to the differential equation <span id="math-46" class="math inline">y'=y\cdot x</span>.</p>
+<a class="permalink" href="#fig-euler-yp-yx-n-50" aria-label="Link to fig-euler-yp-yx-n-50">§</a></div>
+<p>It is more work for the computer, but not for us, and clearly a much better approximation to the actual answer is found.</p>
+<h2 id="section-2">The Euler method<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The name of our function reflects the <a href="https://en.wikipedia.org/wiki/Leonhard_Euler">mathematician</a> associated with the iteration:</p>
+<p><span id="math-47" class="math display">
+x_{n+1} = x_n + h, \quad y_{n+1} = y_n + h \cdot F(y_n, x_n),
+</span></p>
+<p>to approximate a solution to the first-order, ordinary differential equation with initial values: <span id="math-48" class="math inline">y'(x) = F(y,x)</span>.</p>
+<p><a href="https://en.wikipedia.org/wiki/Euler_method">The Euler method</a> uses linearization. Each "step" is just an approximation of the function value <span id="math-49" class="math inline">y(x_{n+1})</span> with the value from the tangent line tangent to the point <span id="math-50" class="math inline">(x_n, y_n)</span>.</p>
+<p>Each step introduces an error. The error in one step is known as the <em>local truncation error</em> and can be shown to be about equal to <span id="math-51" class="math inline">1/2 \cdot h^2 \cdot f''(x_{n})</span> assuming <span id="math-52" class="math inline">y</span> has <span id="math-53" class="math inline">3</span> or more derivatives.</p>
+<p>The total error, or more commonly, <em>global truncation error</em>, is the error between the actual answer and the approximate answer at the end of the process. It reflects an accumulation of these local errors. This error is <em>bounded</em> by a constant times <span id="math-54" class="math inline">h</span>. Since it gets smaller as <span id="math-55" class="math inline">h</span> gets smaller in direct proportion, the Euler method is called <em>first order</em>.</p>
+<p>Other, somewhat more complicated, methods have global truncation errors that involve higher powers of <span id="math-56" class="math inline">h</span>---that is for the same size <span id="math-57" class="math inline">h</span>, the error is smaller. In analogy is the fact that Riemann sums have error that depends on <span id="math-58" class="math inline">h</span>, whereas other methods of approximating the integral have smaller errors. For example, Simpson's rule had error related to <span id="math-59" class="math inline">h^4</span>. So, the Euler method may not be employed if there is concern about total resources (time, computer, ...), it is important for theoretical purposes in a manner similar to the role of the Riemann integral.</p>
+<p>In the examples, we will see that for many problems the simple Euler method is satisfactory, but not always so. The task of numerically solving differential equations is not a one-size-fits-all one. In the following, a few different modifications are presented to the basic Euler method, but what is presented just scratches the surface of the topic.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Consider the initial value problem <span id="math-60" class="math inline">y'(x) = x + y(x)</span> with initial condition <span id="math-61" class="math inline">y(0)=1</span>. This problem can be solved exactly. Here we approximate over <span id="math-62" class="math inline">[0,2]</span> using Euler's method.</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="290"><code>F(y,x) = x + y
+x0, xn, y0 = 0, 2, 1
+f = euler(F, x0, xn, y0, 25)
+f(xn)</code></pre><pre class="output"><samp>10.696950392438632</samp></pre></div>
+<p>We graphically compare our approximate answer with the exact one:</p>
+<div id="fig-euler-yp-x-plus-y"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="300"><code>out = dsolve(D(u)(x) - F(u(x),x), u(x), ics = Dict(u(x0) =&gt; y0))
+plot(rhs(out), x0, xn; label="Exact")
+plot!(f, x0, xn; label="euler, n=25")</code></pre></div>
+<p>Plot of an exact solution to <span id="math-63" class="math inline">y'=x + y</span> and an approximate one using <code>euler</code> with <span id="math-64" class="math inline">n=25</span></p>
+<a class="permalink" href="#fig-euler-yp-x-plus-y" aria-label="Link to fig-euler-yp-x-plus-y">§</a></div>
+<p>From <a href="#fig-euler-yp-x-plus-y">Figure 6</a> it appears our value for <code>f(xn)</code> will underestimate the actual value of the solution slightly.</p>
+<h5 id="example-2">Example: the power series method and Euler<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>The equation <span id="math-65" class="math inline">y'(x) = \sin(x \cdot y)</span> is not separable, so need not have an easy solution. The default method will fail. Looking at the available methods with <code>sympy.classify_ode(𝐞qn, u(x))</code> shows a power series method which can return a power series <em>approximation</em> (a polynomial). Let's look at comparing an approximate answer given by the Euler method to that one returned by <code>SymPy</code>.</p>
+<p>First, the <code>SymPy</code> solution:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="321"><code>F(y,x) = sin(x*y)
+eqn = D(u)(x) - F(u(x), x)
+out = dsolve(eqn, hint="1st_power_series")</code></pre></div>
+<p>If we assume <span id="math-66" class="math inline">y(0) = 1</span>, we can continue:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="330"><code>out1 = dsolve(eqn, u(x), ics=Dict(u(0) =&gt; 1), hint="1st_power_series")</code></pre></div>
+<p>The approximate value given by the Euler method is</p>
+<div id="fig-approx-soln-to-yp-sin-x-y"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="337"><code>x0, xn, y0 = 0, 2, 1
+
+plot()
+vectorfieldplot!((x,y) -&gt; [1, F(y,x)], xlims=(x0, xn), ylims=(0,5))
+plot!(rhs(out1).removeO();  line=(5, :dash), label="SymPy power series")
+
+u = euler(F, x0, xn, y0, 10)
+plot!(u; line=(5, :dot), label="euler, n=10")</code></pre></div>
+<p>Plot of a power-series solution to <span id="math-67" class="math inline">y'=\sin(y,x)</span> returned by <code>SymPy</code> and an approximate one using <code>euler</code> with <span id="math-68" class="math inline">n=25</span></p>
+<a class="permalink" href="#fig-approx-soln-to-yp-sin-x-y" aria-label="Link to fig-approx-soln-to-yp-sin-x-y">§</a></div>
+<p>We see that the answer found from using a polynomial series matches that of Euler's method for a bit, but as time evolves, the approximate solution given by Euler's method more closely tracks the slope field.</p>
+<hr>
+<p>The <a href="https://en.wikipedia.org/wiki/Power_series_solution_of_differential_equations">power series method</a> to solve a differential equation starts with an assumption that the solution can be represented as a power series with some positive radius of convergence. This is formally substituted into the differential equation and derivatives are taken term by term. The resulting coefficients are equated for like powers giving a system of equations to be solved.</p>
+<p>An example of the method applied to the ODE <span id="math-69" class="math inline">f''(x) - 2xf'(x) + \lambda f(x)=0</span> is given in the reference above and follows below. Assume <span id="math-70" class="math inline">f(x) = \sum_{n=0}^\infty a_n x^n</span>. Then</p>
+<p><span id="math-71" class="math display">
+\begin{align*}
+f(x) &amp;= \sum_{n=0} a_n x^n\\
+f'(x) &amp;= \sum_{n=1} a_n nx^{n-1}\\
+f''(x) &amp;= \sum_{n=2} a_n n (n-1) x^{n-2}\\
+\end{align*}
+</span></p>
+<p>Putting these into the differential equation gives</p>
+<p><span id="math-72" class="math display">
+\begin{align*}
+0 &amp;=\sum_{n=2} a_n n (n-1) x^{n-2}
+- 2x \cdot \sum_{n=1} a_n n x^{n-1}
++ \lambda \sum_{n=0} a_n x^n\\
+&amp;=\sum_{n=0} a_{n+2} (n+2) (n+1) x^{n}
+- \sum_{n=1} 2 n a_n  x^{n}
++ \sum_{n=0} \lambda a_n x^n\\
+&amp;= a_2 (1)(2) + \sum_{n=1} a_{n+2} (n+2) (n+1) x^{n}
+- \sum_{n=1} 2 a_n n x^n
++ \lambda a_0 + \sum_{n=1} \lambda a_n x^n\\
+&amp;= (\lambda a_0 + 2a_2)\cdot x^0
++ \sum_{n=1} \left((n+2)(n+1)a_{n+2} + (-2n+\lambda)a_n\right) x^n
+\end{align*}
+</span></p>
+<p>For a power series to be <span id="math-73" class="math inline">0</span> all its coefficients must be zero. This mandates:</p>
+<p><span id="math-74" class="math display">
+\begin{align*}
+0 &amp;= \lambda a_0 + 2a_2,\quad \text{and} \\
+0 &amp;= ((n+2)(n+1)a_{n+2} + (-2n+\lambda)a_n), \quad \text{for } n \geq 1
+\end{align*}
+</span></p>
+<p>The last equation allows one to compute <span id="math-75" class="math inline">a_{n+2}</span> based on <span id="math-76" class="math inline">a_n</span>. With <span id="math-77" class="math inline">a_0</span> and <span id="math-78" class="math inline">a_1</span> parameters we can create the first few values for the terms in the series for the solution:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="395"><code>@syms a_0::real a_1::real λ::real
+a_2 = -λ/2 * a_0
+recurse(n) = (2n-λ)/((n+2)*(n+1))
+a_3 = expand(recurse(1)*a_1)
+a_4 = expand(recurse(2)*a_2)
+[a_2, a_3, a_4]</code></pre></div>
+<p>We can see these terms in the <code>SymPy</code> solution which uses the power series method for this differential equation:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="406"><code>@syms x::real u()
+D = Differential(x)
+eqn = (D∘D)(u(x)) - 2*x*D(u(x)) + λ*u(x) ~ 0
+inits = Dict(u(0) =&gt; a_0, D(u(x))(0) =&gt; a_1)
+dsolve(eqn, u(x); ics=inits)</code></pre></div>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>The <a href="http://www.unige.ch/~gander/Preprints/Ritz.pdf">Brachistochrone problem</a> was posed by Johann Bernoulli in 1696. It asked for the curve between two points for which an object will fall faster along that curve than any other. For an example, a bead sliding on a wire will take a certain amount of time to get from point <span id="math-79" class="math inline">A</span> to point <span id="math-80" class="math inline">B</span>, the time depending on the shape of the wire. Which shape will take the least amount of time?</p>
+<div id="fig-bead-game"><strong class="caption">Figure 8</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/bead-game.jpg">See illustration at source ↗</a></p>
+<p>A child's bead game. What shape wire will produce the shortest time for a bead to slide from a top to the bottom?</p>
+<a class="permalink" href="#fig-bead-game" aria-label="Link to fig-bead-game">§</a></div>
+<p>Restrict our attention to the <span id="math-81" class="math inline">x</span>-<span id="math-82" class="math inline">y</span> plane, and consider a path, between the point <span id="math-83" class="math inline">(0,A)</span> and <span id="math-84" class="math inline">(B,0)</span>. Let <span id="math-85" class="math inline">y(x)</span> be the distance from <span id="math-86" class="math inline">A</span>, so <span id="math-87" class="math inline">y(0)=0</span> and at the end <span id="math-88" class="math inline">y</span> will be <span id="math-89" class="math inline">A</span>.</p>
+<p><a href="http://www-history.mcs.st-and.ac.uk/HistTopics/Brachistochrone.html">Galileo</a> knew the straight line was not the curve, but incorrectly thought the answer was a part of a circle.</p>
+<div id="fig-galileo-result-history-of-math"><strong class="caption">Figure 9</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/galileo.png">See illustration at source ↗</a></p>
+<p>As early as 1638, Galileo showed that an object falling along <code>AC</code> and then <code>CB</code> will fall faster than one traveling along <code>AB</code>, where <code>C</code> is on the arc of a circle. Low-res image from the <a href="http://www-history.mcs.st-and.ac.uk/HistTopics/Brachistochrone.html">History of Math Archive</a>.</p>
+<a class="permalink" href="#fig-galileo-result-history-of-math" aria-label="Link to fig-galileo-result-history-of-math">§</a></div>
+<p>This simulation in <a href="#fig-brachistochrone-animation">Figure 10</a> also suggests that a curved path is better than the shorter straight one:</p>
+<div id="fig-brachistochrone-animation"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-18"><details><summary>Julia source</summary><pre class="julia" data-line="447"><code>#| hold: true
+#| echo: false
+##{{{brach_graph}}}
+let
+    gr()
+function brach(f, x0, vx0, y0, vy0, dt, n)
+    m = 1
+    g = 9.8
+
+    axs = Float64[0]
+    ays = Float64[-g]
+    vxs = Float64[vx0]
+    vys = Float64[vy0]
+    xs = Float64[x0]
+    ys = Float64[y0]
+
+    for i in 1:n
+        x = xs[end]
+        vx = vxs[end]
+
+        ax = -f'(x) * (f''(x) * vx^2 + g) / (1 + f'(x)^2)
+        ay = f''(x) * vx^2 + f'(x) * ax
+
+        push!(axs, ax)
+        push!(ays, ay)
+
+        push!(vxs, vx + ax * dt)
+        push!(vys, vys[end] + ay * dt)
+        push!(xs, x       + vxs[end] * dt)# + (1/2) * ax * dt^2)
+        push!(ys, ys[end] + vys[end] * dt)# + (1/2) * ay * dt^2)
+    end
+
+    [xs ys vxs vys axs ays]
+
+end
+
+
+fs = [x -&gt; 1 - x,
+      x -&gt; (x-1)^2,
+      x -&gt; 1 - sqrt(1 - (x-1)^2),
+      x -&gt;  - (x-1)*(x+1),
+      x -&gt; 3*(x-1)*(x-1/3)
+      ]
+
+
+MS = [brach(f, 1/100, 0, 1, 0, 1/100, 100) for f in fs]
+
+
+function make_brach_graph(n)
+
+    p = plot(xlim=(0,1), ylim=(-1/3, 1), legend=false)
+    for (i,f) in enumerate(fs)
+        plot!(f, 0, 1)
+        U = MS[i]
+        x = min(1.0, U[n,1])
+        scatter!(p, [x], [f(x)])
+    end
+    p
+
+end
+
+
+
+n = 4
+anim = @animate for i in 1:2:60 #[1,5,10,15,20,25,30,35,40,45,50,55,60]
+    make_brach_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 8)
+
+
+    caption = ""
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 10" src="/matsh/cwj/f2938a37215021ed5006e354633bd366f72c94cde3d8166b8c05f53d21ed2e8a.gif"></div>
+<p>The race is on. An illustration of beads falling along a path, as can be seen, some paths are faster than others. The fastest path would follow a cycloid. See <a href="https://pdfs.semanticscholar.org/66c1/4d8da6f2f5f2b93faf4deb77aafc7febb43a.pdf">Bensky and Moelter</a> for details on simulating a bead on a wire.</p>
+<a class="permalink" href="#fig-brachistochrone-animation" aria-label="Link to fig-brachistochrone-animation">§</a></div>
+<p>Now, the natural question is which path is best? The solution can be <a href="http://mathworld.wolfram.com/BrachistochroneProblem.html">reduced</a> to solving this equation for a positive <span id="math-90" class="math inline">C</span>:</p>
+<p><span id="math-91" class="math display">
+1 + (y'(x))^2  = \frac{C}{y}, \quad C &gt; 0.
+</span></p>
+<p>Reexpressing, this becomes:</p>
+<p><span id="math-92" class="math display">
+\frac{dy}{dx} = \sqrt{\frac{C-y}{y}}.
+</span></p>
+<p>This is a separable equation and can be solved, but even <code>SymPy</code> has trouble with this integral. However, the result has been known to be a piece of a cycloid since the insightful Jacob Bernoulli used an analogy from light bending to approach the problem. The answer is best described parametrically through:</p>
+<p><span id="math-93" class="math display">
+x(u) = C\cdot u - \frac{C}{2}\sin(2u), \quad y(u) = \frac{C}{2}( 1- \cos(2u)), \quad 0 \leq u \leq U.
+</span></p>
+<p>The values of <span id="math-94" class="math inline">U</span> and <span id="math-95" class="math inline">c</span> must satisfy <span id="math-96" class="math inline">(x(U), y(U)) = (B, A)</span>.</p>
+<p>Rather than pursue this, we will solve it numerically for a fixed value of <span id="math-97" class="math inline">C</span> over a fixed interval to see the shape.</p>
+<p>The equation can be written in terms of <span id="math-98" class="math inline">y'=F(y,x)</span>, where</p>
+<p><span id="math-99" class="math display">
+F(y,x) = \sqrt{\frac{C-y}{y}}.
+</span></p>
+<p>But as <span id="math-100" class="math inline">y_0 = 0</span>, we immediately would have a problem with the first step, as there would be division by <span id="math-101" class="math inline">0</span>.</p>
+<p>This says that for the optimal solution, the bead picks up speed by first sliding straight down before heading off towards <span id="math-102" class="math inline">B</span>. That's great for the physics, but runs roughshod over our Euler method, as the first step has an infinity.</p>
+<p>For this, we can try the <em>backwards Euler</em> method which uses the slope at <span id="math-103" class="math inline">(x_{n+1}, y_{n+1})</span>, rather than <span id="math-104" class="math inline">(x_n, y_n)</span>. The update step becomes:</p>
+<p><span id="math-105" class="math display">
+y_{n+1} = y_n + h \cdot F(y_{n+1}, x_{n+1}).
+</span></p>
+<p>Seems innocuous, but the value we are trying to find, <span id="math-106" class="math inline">y_{n+1}</span>, is now on both sides of the equation, so is only <em>implicitly</em> defined. In this code, we lazily use the <code>find_zero</code> function from the <code>Roots</code> package. The caveat is, this is non-performant and this function needs a good initial guess; the one we use below need not be widely applicable.</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="579"><code>function back_euler(F, x0, xn, y0, n)
+    h = (xn - x0)/n
+    xs = zeros(n+1)
+    ys = zeros(n+1)
+    xs[1] = x0
+    ys[1] = y0
+    for i in 1:n
+        xs[i + 1] = xs[i] + h
+        ## solve y[i+1] = y[i] + h * F(y[i+1], x[i+1])
+        ys[i + 1] = find_zero(y -&gt; ys[i] + h * F(y, xs[i + 1]) - y, ys[i]+h)
+    end
+  linterp(xs, ys)
+end</code></pre><pre class="output"><samp>back_euler (generic function with 1 method)</samp></pre></div>
+<p>We then have with <span id="math-107" class="math inline">C=1</span> over the interval <span id="math-108" class="math inline">[0,1.2]</span> the graph in <a href="#fig-back-euler-solution-to-brachistochrone">Figure 11</a>.</p>
+<div id="fig-back-euler-solution-to-brachistochrone"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="599"><code>F(y, x; C=1) = sqrt(C/y - 1)
+x0, xn, y0 = 0, 1.2, 0
+cycloid = back_euler(F, x0, xn, y0, 50)
+plot(x -&gt; 1 - cycloid(x), x0, xn; legend=false)</code></pre></div>
+<p>Remember, <span id="math-109" class="math inline">y</span> is the displacement from the top, so it is non-negative. #fig-back-euler-solution-to-brachistochrone flips the graph to make it look more like expectation. In general, the trajectory may actually dip below the ending point and come back up. The above won't see this, for as written <span id="math-110" class="math inline">dy/dx \geq 0</span>, which need not be the case, as the defining equation is in terms of <span id="math-111" class="math inline">(dy/dx)^2</span>, so the derivative could have any sign.</p>
+<a class="permalink" href="#fig-back-euler-solution-to-brachistochrone" aria-label="Link to fig-back-euler-solution-to-brachistochrone">§</a></div>
+<h5 id="example-4">Example: stiff equations<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>The Euler method is <em>convergent</em>, in that as <span id="math-112" class="math inline">h</span> goes to <span id="math-113" class="math inline">0</span>, the approximate solution will converge to the actual answer. However, this does not say that for a fixed size <span id="math-114" class="math inline">h</span>, the approximate value will be good. For example, consider the differential equation <span id="math-115" class="math inline">y'(x) = -5y</span>. This has solution <span id="math-116" class="math inline">y(x)=y_0 e^{-5x}</span>. However, if we try the Euler method to get an answer over <span id="math-117" class="math inline">[0,2]</span> with <span id="math-118" class="math inline">h=0.5</span> we don't see this, as seen in <a href="#fig-too-stiff-this-equation">Figure 12</a>.</p>
+<div id="fig-too-stiff-this-equation"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="615"><code>F(y,x) = -5y
+x0, xn, y0 = 0, 2, 1
+u = euler(F, x0, xn, y0, 4)     # n =4 =&gt; h = 2/4
+vectorfieldplot((x,y) -&gt; [1, F(y,x)], xlims=(0, 2), ylims=(-5, 5))
+plot!(x -&gt; y0 * exp(-5x), 0, 2; linewidth=5, label="Exact")
+plot!(u, 0, 2; linewidth=5, label="euler, n=4")</code></pre></div>
+<p>For this rapidly decaying vector field, the Euler method overshoots with big step sizes</p>
+<a class="permalink" href="#fig-too-stiff-this-equation" aria-label="Link to fig-too-stiff-this-equation">§</a></div>
+<p>What we see is that the value of <span id="math-119" class="math inline">h</span> is too big to capture the decay scale of the solution. A smaller <span id="math-120" class="math inline">h</span>, can do much better:</p>
+<div id="fig-too-stiff-this-equation-but-n-50"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="631"><code>u₁ = euler(F, x0, xn, y0, 50)    # n=50 =&gt; h = 2/50
+plot(x -&gt; y0 * exp(-5x), 0, 2; label="Exact")
+plot!(u₁, 0, 2; label="euler, n=50")</code></pre></div>
+<p>For the same rapidly decaying vector field, the Euler method tracks better with smaller step sizes</p>
+<a class="permalink" href="#fig-too-stiff-this-equation-but-n-50" aria-label="Link to fig-too-stiff-this-equation-but-n-50">§</a></div>
+<p>This is an example of a <a href="https://en.wikipedia.org/wiki/Stiff_equation">stiff equation</a>. Such equations cause explicit methods like the Euler one problems, as small <span id="math-121" class="math inline">h</span>s are needed to good results.</p>
+<p>The implicit, backward Euler method does not have this issue, as we can see here:</p>
+<div id="fig-too-stiff-this-equation-but-back-euler-n-4"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="646"><code>u₂ = back_euler(F, x0, xn, y0, 4)     # n =4 =&gt; h = 2/4
+vectorfieldplot((x,y) -&gt; [1, F(y,x)],  xlims=(0, 2), ylims=(-1, 1))
+plot!(x -&gt; y0 * exp(-5x), 0, 2; linewidth=5, label="Exact")
+plot!(u₂, 0, 2; linewidth=5, label="back_euler, n=4")</code></pre></div>
+<p>For the same rapidly decaying vector field, the backwards Euler method tracks better even with larger step sizes</p>
+<a class="permalink" href="#fig-too-stiff-this-equation-but-back-euler-n-4" aria-label="Link to fig-too-stiff-this-equation-but-back-euler-n-4">§</a></div>
+<h5 id="example-5">Example: The pendulum<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>The differential equation describing the simple pendulum is</p>
+<p><span id="math-122" class="math display">
+\theta''(t) = - \frac{g}{l}\sin(\theta(t)).
+</span></p>
+<p>The typical approach to solving for <span id="math-123" class="math inline">\theta(t)</span> is to use the small-angle approximation that <span id="math-124" class="math inline">\sin(x) \approx x</span>, and then the differential equation simplifies to: <span id="math-125" class="math inline">\theta''(t) = -g/l \cdot \theta(t)</span>, which is easily solved.</p>
+<p>Here we try to get an answer numerically. However, the problem, as stated, is not a first order equation due to the <span id="math-126" class="math inline">\theta''(t)</span> term. If we let <span id="math-127" class="math inline">u(t) = \theta(t)</span> and <span id="math-128" class="math inline">v(t) = \theta'(t)</span>, then we get <em>two</em> coupled first order equations:</p>
+<p><span id="math-129" class="math display">
+v'(t) = -g/l \cdot \sin(u(t)), \quad u'(t) = v(t).
+</span></p>
+<p>We can try the Euler method here. A simple approach might be this iteration scheme:</p>
+<p><span id="math-130" class="math display">
+\begin{align*}
+x_{n+1} &amp;= x_n + h,\\
+u_{n+1} &amp;= u_n + h v_n,\\
+v_{n+1} &amp;= v_n - h \cdot g/l \cdot \sin(u_n).
+\end{align*}
+</span></p>
+<p>Here we need <em>two</em> initial conditions: one for the initial value <span id="math-131" class="math inline">u(t_0)</span> and the initial value of <span id="math-132" class="math inline">u'(t_0)</span>. We have seen if we start at an angle <span id="math-133" class="math inline">a</span> and release the bob from rest, so <span id="math-134" class="math inline">u'(0)=0</span> we get a sinusoidal answer to the linearized model. What happens here? We let <span id="math-135" class="math inline">a=1</span>, <span id="math-136" class="math inline">l=5</span> and <span id="math-137" class="math inline">g=9.8</span>:</p>
+<p>We write a function to solve this equation for the pendulum starting from <span id="math-138" class="math inline">(x_0, y_0)</span> and ending at <span id="math-139" class="math inline">x_n</span>:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="692"><code>function euler_p(x0, xn, y0, yp0, n; g=9.8, l = 5)
+  xs, us, vs = zeros(n+1), zeros(n+1), zeros(n+1)
+  xs[1], us[1], vs[1] = x0, y0, yp0
+  h = (xn - x0)/n
+  for i = 1:n
+    xs[i+1] = xs[i] + h
+	us[i+1] = us[i] + h * vs[i]
+	vs[i+1] = vs[i] + h * (-g / l) * sin(us[i])
+  end
+  linterp(xs, us)
+end</code></pre><pre class="output"><samp>euler_p (generic function with 1 method)</samp></pre></div>
+<p>Let's take <span id="math-140" class="math inline">a = \pi/4</span> as the initial angle, then the approximate solution should be <span id="math-141" class="math inline">\pi/4\cos(\sqrt{g/l}x)</span> with period <span id="math-142" class="math inline">T = 2\pi\sqrt{l/g}</span>. We try first to plot them over 4 periods:</p>
+<div id="fig-euler-2-but-amiss"><strong class="caption">Figure 15</strong>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="709"><code>l, g = 5, 9.8
+T = 2pi * sqrt(l/g)
+x0, xn, y0, yp0 = 0, 4T, pi/4, 0
+plot(euler_p(x0, xn, y0, yp0, 20), 0, 4T)</code></pre></div>
+<p>Possible solution to pendulum, but doesn't capture behavior at all</p>
+<a class="permalink" href="#fig-euler-2-but-amiss" aria-label="Link to fig-euler-2-but-amiss">§</a></div>
+<p>Something looks terribly amiss in <a href="#fig-euler-2-but-amiss">Figure 15</a>. The issue is the step size, <span id="math-143" class="math inline">h</span>, is too large to capture the oscillations. There are basically only <span id="math-144" class="math inline">5</span> steps to capture a full up and down motion. Instead, we try to get <span id="math-145" class="math inline">20</span> steps per period so <span id="math-146" class="math inline">n</span> must be not <span id="math-147" class="math inline">20</span>, but <span id="math-148" class="math inline">4 \cdot 20 \cdot T \approx 360</span>. To the graph in <a href="#fig-euler-2-more-steps">Figure 16</a>, we add the solution to the linearized equations</p>
+<div id="fig-euler-2-more-steps"><strong class="caption">Figure 16</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="722"><code>plot(euler_p(x0, xn, y0, yp0, 360), 0, 4T; label="euler_p, n=360")
+plot!(x -&gt; pi/4*cos(sqrt(g/l)*x), 0, 4T; label="Approximate")</code></pre></div>
+<p>Plot of possible solution to the linearized pendulum problem. The approximation is better than <a href="#fig-euler-2-but-amiss">Figure 15</a>, as it captures the oscillatory behavior, but the approximation could still be improved..</p>
+<a class="permalink" href="#fig-euler-2-more-steps" aria-label="Link to fig-euler-2-more-steps">§</a></div>
+<p>Even now, <a href="#fig-euler-2-more-steps">Figure 16</a> shows something still seems amiss, though the issue is not as dramatic as before. The oscillatory nature of the pendulum is seen, but in the Euler solution, the amplitude grows, which would necessarily mean energy is being put into the system. A familiar instance of a pendulum would be a child on a swing. Without pumping the legs---putting energy in the system---the height of the swing's arc will not grow. Though we now have oscillatory motion, this growth indicates the solution is still not quite right. The issue is likely due to each step mildly overcorrecting and resulting in an overall growth. One of the questions pursues this a bit further.</p>
+<h2 id="section-3">Questions<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<h5 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h5>
+<p>Use Euler's method with <span id="math-149" class="math inline">n=5</span> to approximate <span id="math-150" class="math inline">u(1)</span> where</p>
+<p><span id="math-151" class="math display">
+u'(x) = x - u(x), \quad u(0) = 1
+</span></p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="747"><code>#| hold: true
+#| echo: false
+F(y,x) = x - y
+x0, xn, y0 = 0, 1, 1
+val = euler(F, x0, xn, y0, 5)(1)
+numericq(val)</code></pre></details></div>
+<h5 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h5>
+<p>Consider the equation</p>
+<p><span id="math-152" class="math display">
+y' = x \cdot \sin(y), \quad y(0) = 1.
+</span></p>
+<p>Use Euler's method with <span id="math-153" class="math inline">n=50</span> to find the value of <span id="math-154" class="math inline">y(5)</span>.</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="769"><code>#| hold: true
+#| echo: false
+F(y, x) = x * sin(y)
+x0, xn, y0 = 0, 5, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h5>
+<p>Consider the ordinary differential equation</p>
+<p><span id="math-155" class="math display">
+\frac{dy}{dx} = 1 - 2\frac{y}{x}, \quad y(1) = 0.
+</span></p>
+<p>Use Euler's method to solve for <span id="math-156" class="math inline">y(2)</span> when <span id="math-157" class="math inline">n=50</span>.</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="792"><code>#| hold: true
+#| echo: false
+F(y, x) = 1 - 2y/x
+x0, xn, y0 = 1, 2, 0
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h5>
+<p>Consider the ordinary differential equation</p>
+<p><span id="math-158" class="math display">
+\frac{dy}{dx} = \frac{y \cdot \log(y)}{x}, \quad y(2) = e.
+</span></p>
+<p>Use Euler's method to solve for <span id="math-159" class="math inline">y(3)</span> when <span id="math-160" class="math inline">n=25</span>.</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="815"><code>#| hold: true
+#| echo: false
+F(y, x) = y*log(y)/x
+x0, xn, y0 = 2, 3, exp(1)
+n = 25
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h5>
+<p>Consider the first-order non-linear ODE</p>
+<p><span id="math-161" class="math display">
+y' = y \cdot (1-2x), \quad y(0) = 1.
+</span></p>
+<p>Use Euler's method with <span id="math-162" class="math inline">n=50</span> to approximate the solution <span id="math-163" class="math inline">y</span> over <span id="math-164" class="math inline">[0,2]</span>.</p>
+<p>What is the value at <span id="math-165" class="math inline">x=1/2</span>?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="841"><code>#| hold: true
+#| echo: false
+F(y, x) = y * (1-2x)
+x0, xn, y0 = 0, 2, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(1/2))</code></pre></details></div>
+<p>What is the value at <span id="math-166" class="math inline">x=3/2</span>?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="854"><code>#| hold: true
+#| echo: false
+F(y, x) = y * (1-2x)
+x0, xn, y0 = 0, 2, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(3/2))</code></pre></details></div>
+<h5 id="question-6">Question: The pendulum revisited.<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h5>
+<p>The issue with the pendulum's solution growing in amplitude can be addressed using a modification to the Euler method attributed to <a href="http://astro.physics.ncsu.edu/urca/course_files/Lesson14/index.html">Cromer</a>. The fix is to replace the term <code>sin(us[i])</code> in the line <code>vs[i+1] = vs[i] + h * (-g / l) * sin(us[i])</code> of the <code>euler_p</code> function with <code>sin(us[i+1])</code>, which uses the updated angular velocity in the <span id="math-167" class="math inline">2</span>nd step in place of the value before the step.</p>
+<p>Modify the <code>euler_p</code> function to implement the Euler-Cromer method. What do you see?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="873"><code>#| hold: true
+#| echo: false
+choices = [
+"The same as before---the amplitude grows",
+"The solution is identical to that of the approximation found by linearization of the sine term",
+"The solution has a constant amplitude, but its period is slightly *shorter* than that of the approximate solution found by linearization",
+"The solution has a constant amplitude, but its period is slightly *longer* than that of the approximate solution found by linearization"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>In the above, we noted that a power series that is always zero must have zero coefficients. Why?</p>
+<p>Suppose we have a series <span id="math-168" class="math inline">u(x) = \sum_{n=0} a_n x^n</span> with a radius of convergence <span id="math-169" class="math inline">r &gt; 0</span> such that <span id="math-170" class="math inline">u(x) = 0</span> for <span id="math-171" class="math inline">|x| &lt; r</span>.</p>
+<p>Why is <span id="math-172" class="math inline">u^{n}(x) = 0</span> for any <span id="math-173" class="math inline">n \geq 0</span> and <span id="math-174" class="math inline">|x| &lt; r</span>?</p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="893"><code>#| echo: false
+choices = ["A constant function has derivatives which are constantly zero.",
+           "A power series is just a number, hence has derivatives which are always zero."]
+radioq(choices, 1)</code></pre></details></div>
+<p>Answer the following as specifically as possible.</p>
+<p>What is the value of <span id="math-175" class="math inline">u(0)</span>?</p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="906"><code>#| echo: false
+choices = [L"0", L"a_0", L"both $0$ and $a_0$"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p>What is the value of <span id="math-176" class="math inline">u'(0)</span>?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="915"><code>#| echo: false
+choices = [L"0", L"a_1", L"both $0$ and $a_1$"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p>What is the value of <span id="math-177" class="math inline">u''(0)</span>?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="925"><code>#| echo: false
+choices = [L"0", L"2a_2", L"both $0$ and $2a_2$"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p>What is the value of <span id="math-178" class="math inline">u^{n}(0)</span>?</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="933"><code>#| echo: false
+choices = [L"0", L"n!\cdot a_n", L"both $0$ and $n!\cdot a_n$"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The <code>Interpolations</code> package handles linear interpolation and much more in an easy to use manner with "exceptional" performance. The <code>linterp</code> function is for pedagogical purposes only.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

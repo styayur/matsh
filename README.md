@@ -7,13 +7,10 @@ Move a point and compare nearby samples, derivatives, error estimates and symbol
 [Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
 ## Status
-Source version **0.6.0 — Synthesis**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+Source version **0.7.0 — Corpus**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
-Honesty about the book: this site is an interactive **chapter map** with original
-visualization-driven explanations, not a full re-typesetting of the source text.
-The 78 chapters are mapped with their real provenance, and unverified upstream
-figures are intentionally **not** published (see `docs/chapter-coverage.json`).
+The [bilingual textbook](https://styayur.github.io/matsh/en/chapters/) includes all 73 active entries, with full-text and TeX search, local bookmarks, progress and print support. See [scope and reproduction](docs/releases/corpus/README.md).
 
 ## Stack
 Astro 7 (static, islands) · TypeScript (strict) · KaTeX (build-time, self-hosted

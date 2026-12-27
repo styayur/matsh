@@ -1,0 +1,738 @@
+<h2 id="section-1">Calculus plots with Makie<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p>The <a href="https://github.com/JuliaPlots/Makie.jl">Makie.jl webpage</a> says</p>
+<div class="editorial">
+<p><strong>Matsh · Editorial note</strong><br>
+The name alludes to Japanese maki-e lacquer decoration.</p>
+</div>
+<p><code>Makie</code> itself is a metapackage for a rich ecosystem. We show how to use the interface provided by the <code>CairoMakie</code> backend to produce the familiar graphics of calculus.</p>
+<section id="examples-and-tutorials" class="callout-note">
+<h2 id="section-2">Examples and tutorials<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p><code>Makie</code> is a sophisticated plotting package, and capable of an enormous range of plots (cf. <a href="https://makie.juliaplots.org/stable/examples/plotting_functions/">examples</a>.) <code>Makie</code> also has numerous <a href="https://makie.juliaplots.org/stable/tutorials/">tutorials</a> to learn from. These are far more extensive than what is described herein, as this section focuses just on the graphics from calculus.</p>
+</section>
+<h2 id="section-3">Figures<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>Makie draws graphics onto a canvas termed a "scene" in the Makie documentation. A scene is an implementation detail, the basic (non-mutating) plotting commands described below return a <code>FigureAxisPlot</code> object, a compound object that combines a figure, an axes, and a plot object. We also briefly show the details of constructing a separate figure and axis. The <code>show</code> method for figures displays the resulting graphic.</p>
+<p>For <code>Makie</code> there are the different backends for different types of canvases. In the following, we have used <code>CairoMakie</code>.</p>
+<p>We begin by loading the main package and the <code>norm</code> function from the standard <code>LinearAlgebra</code> package:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="31"><code>using CairoMakie
+import LinearAlgebra: norm</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="36"><code>#| echo: false
+set_theme!(Figure = (size = (width, height),))
+nothing</code></pre></details></div>
+<p>The package load time as of recent version of <code>Makie</code> is quite reasonable for a complicated project. (The time to first plot is around five seconds on a typical machine.)</p>
+<h2 id="section-4">Points (<code>scatter</code>)<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The task of plotting the points, say <span id="math-1" class="math inline">(1,2)</span>, <span id="math-2" class="math inline">(2,3)</span>, <span id="math-3" class="math inline">(3,2)</span> can be done different ways.</p>
+<ul>
+<li>We can plot two vectors holding the <code>x</code> and <code>y</code> coordinates, e.g. <code>[1,2,3]</code> and <code>[2,3,2]</code>.</li>
+<li>Using a tuple to represent a point, we can plot a vector of tuples, e.g. <code>[(1,2), (2,3), (3,2)]</code>.</li>
+<li>More idiomatically, using a <code>Point2</code> object to represent a point, a vector of point objects can be plotted, e.g. <code>[Point2(1,2), Point2(2,3), Point2(3,2)]</code>.</li>
+</ul>
+<p>The <code>Point2</code> function also accepts a vector or tuple for input to describe the point. There is also <code>Point3</code> for 3-d plotting. <code>Makie</code> uses a GPU, when present, to accelerate the graphic rendering. GPUs employ 32-bit numbers. Julia uses an <code>f0</code> to indicate 32-bit floating points. Hence the alternate types <code>Point2f0</code> to store 2D points as 32-bit numbers and <code>Points3f0</code> to store 3D points as 32-bit numbers are seen in the documentation for Makie.</p>
+<p>It is not so difficult to convert between these storage formats. For example starting with</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="57"><code>xs = [1, 2, 3]
+ys = [2, 3, 2]</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 2
+ 3
+ 2</samp></pre></div>
+<p>We can convert to a vector of tuples using broadcasting or <code>zip</code>:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="64"><code>tuple.(xs, ys), collect(zip(xs, ys))</code></pre><pre class="output"><samp>([(1, 2), (2, 3), (3, 2)], [(1, 2), (2, 3), (3, 2)])</samp></pre></div>
+<p>A vector of points can be generated similarly:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="70"><code>Point2.(xs, ys), Point2.(zip(xs, ys))</code></pre><pre class="output"><samp>(Point{2, Int64}[[1, 2], [2, 3], [3, 2]], Point{2, Int64}[[1, 2], [2, 3], [3, 2]])</samp></pre></div>
+<p>The <code>unzip</code> function from the <code>CalculusWithJulia</code> package can reverse this direction:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="76"><code>using CalculusWithJulia: unzip # just SplitApplyCombine.invert
+unzip(Point2.(xs, ys))</code></pre><pre class="output"><samp>([1, 2, 3], [2, 3, 2])</samp></pre></div>
+<p>We illustrate in <a href="#fig-makie-plot-of-points-in-2-and-3">Figure 1</a> where we generate a vector of points using these two functions:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="83"><code>r(t) = [cos(t), sin(t)]
+h(t) = (cos(t), sin(t), t)
+ts = range(0, 2pi, 25)</code></pre><pre class="output"><samp>0.0:0.2617993877991494:6.283185307179586</samp></pre></div>
+<div id="fig-makie-plot-of-points-in-2-and-3"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="90"><code>scatter(Point2.(r.(ts)))</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 1" src="/matsh/cwj/d6fdf02c30dce60fa55c5b9d1bbe73b386e2bd27bbb8382d9c2a6d03f8e344a8.png"></div>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="94"><code>scatter(Point3.(h.(ts)))</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 1" src="/matsh/cwj/1400a6641c25c1971e10bf59dd91e6e60c40e0021ef4f804976513628d89035d.png"></div>
+<p>A scatter plot in 2d and 3d generated by broadscasting <code>Point2</code> over a vector of 2 component vectors and <code>Point3</code> over a vector of 3 component tuples.</p>
+<a class="permalink" href="#fig-makie-plot-of-points-in-2-and-3" aria-label="Link to fig-makie-plot-of-points-in-2-and-3">§</a></div>
+<h3 id="section-5">Attributes of a marker<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>A point is drawn with a "marker" with a certain size and color. These attributes can be adjusted, as in <a href="#fig-makie-scatter-with-marker-attributes">Figure 2</a>.</p>
+<div id="fig-makie-scatter-with-marker-attributes"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="109"><code>scatter(xs, ys;
+        marker=[:x,:cross, :circle],
+        markersize=25,
+        color=:blue)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 2" src="/matsh/cwj/e0e21fd7a3c5b83ce707312fef6181b62155b6a19fc4f97bf2f6bd4341835700.png"></div>
+<p>Different marker attributes</p>
+<a class="permalink" href="#fig-makie-scatter-with-marker-attributes" aria-label="Link to fig-makie-scatter-with-marker-attributes">§</a></div>
+<p>Marker attributes include</p>
+<ul>
+<li><code>marker</code> a symbol, shape</li>
+<li><code>markersize</code> size (radius pixels) of marker</li>
+<li><code>marker_offset</code> offset coordinates</li>
+<li><code>color</code> to adjust color</li>
+</ul>
+<p>A single value will be repeated. A vector of values of a matching size will specify the attribute on a per point basis.</p>
+<h2 id="section-6">Curves<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>A visualized curve in calculus is comprised of line segments. The <code>lines</code> command of <code>Makie</code> will render a curve by connecting a series of points with straight-line segments. By taking a sufficient number of points the connect-the-dot figure can appear curved.</p>
+<h3 id="section-7">Plots of univariate functions<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>The basic plot of univariate calculus is the graph of a function <span id="math-4" class="math inline">f</span> over an interval <span id="math-5" class="math inline">[a,b]</span>. This is implemented using a familiar strategy: produce a series of representative values between <span id="math-6" class="math inline">a</span> and <span id="math-7" class="math inline">b</span>; produce the corresponding <span id="math-8" class="math inline">f(x)</span> values; plot these as points and connect the points with straight lines.</p>
+<p>To create regular values between <code>a</code> and <code>b</code> typically the <code>range</code> function or the range operator (<code>a:h:b</code>) are employed. The related <code>LinRange</code> function is also an option.</p>
+<p>For example:</p>
+<div id="fig-makie-basic-f-a-b-plot"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="146"><code>f(x) = sin(x)
+a, b = 0, 2pi
+xs = range(a, b, length=250)
+lines(xs, f.(xs))</code></pre></div>
+<p>Use of <code>lines</code> to generate a curve</p>
+<a class="permalink" href="#fig-makie-basic-f-a-b-plot" aria-label="Link to fig-makie-basic-f-a-b-plot">§</a></div>
+<p>Makie has a recipe that allows the <code>y</code> position to be just the function---<code>lines(xs, f)</code> would have generated <a href="#fig-makie-basic-f-a-b-plot">Figure 3</a> as well.</p>
+<p><code>Makie</code> also will read the interval notation of <code>IntervalSets</code> and select its own set of intermediate points, so this command would also render the same plot as that of <a href="#fig-makie-basic-f-a-b-plot">Figure 3</a>: <code>lines(a..b, f)</code>.</p>
+<p>As with <code>scatter</code>, <code>lines</code> can also be drawn using a vector of points. (Though the advantage isn't clear here, this will be useful when the points are generated in different manners.) In this case, this approach would involve a command like <code>lines(Point2.(xs, f.(xs)))</code>.</p>
+<p>As with <code>scatter</code>, <code>lines</code> returns an object that produces a graphic when displayed.</p>
+<p>When a <code>y</code> value is <code>NaN</code> or infinite, the connecting lines are not drawn:</p>
+<div id="fig-makie-nan-disrupts-plotting"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="169"><code>xs = 1:5
+ys = [1,2,NaN, 4, 5]
+lines(xs, ys)</code></pre></div>
+<p>An <code>NaN</code> value in the <code>y</code> vector has no connecting line segment</p>
+<a class="permalink" href="#fig-makie-nan-disrupts-plotting" aria-label="Link to fig-makie-nan-disrupts-plotting">§</a></div>
+<p>As with other plotting packages, this is useful to represent discontinuous functions, such as what occurs at a vertical asymptote or a step function.</p>
+<h4 id="section-8">Adding to a figure (<code>lines!</code>, <code>scatter!</code>, ...)<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h4>
+<p>To <em>add</em> or <em>modify</em> a figure can be done using a mutating version of a plotting primitive, such as <code>lines!</code> or <code>scatter!</code>. The names follow <code>Julia</code>'s convention of using an <code>!</code> to indicate that a function modifies an argument, in this case the underlying figure.</p>
+<p>Here is one way to show two plots at once:</p>
+<div id="fig-makie-example-adding-a-layer"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="188"><code>xs = range(0, 2pi, length=100)
+lines(xs, sin)       # use function, not values from sin.(xs)
+lines!(xs, cos)
+current_figure()</code></pre></div>
+<p>Using <code>lines!</code> to add a layer</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer" aria-label="Link to fig-makie-example-adding-a-layer">§</a></div>
+<section id="current-figure" class="callout-note">
+<h2 id="section-9">Current figure<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>The <code>current_figure</code> call is needed to have the figure display, as the returned value of <code>lines!</code> is not a figure object. (Figure objects display when shown as the output of a cell.)</p>
+</section>
+<p>We will see soon how to modify the line attributes so that the curves can be distinguished.</p>
+<p><a href="#fig-makie-example-adding-a-layer-scatter">Figure 6</a> shows the construction details to produce the graphic.</p>
+<div id="fig-makie-example-adding-a-layer-scatter"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="210"><code>xs = range(0, 2pi, length=10)
+lines(xs, sin)
+scatter!(xs, sin;
+         markersize=10)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 6" src="/matsh/cwj/f8375c191c9364c09d11584f3cae4e6e65d0e8b164b20e3d048d1c7be73a166e.png"></div>
+<p>Using <code>scatter!</code> to show the points used when creating a dot-to-dot plot</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-scatter" aria-label="Link to fig-makie-example-adding-a-layer-scatter">§</a></div>
+<p>As an example, <a href="#fig-makie-example-adding-a-layer-tangent-line">Figure 7</a> shows how to add the tangent line to a graph. The slope of the tangent line being computed by <code>ForwardDiff.derivative</code>.</p>
+<div id="fig-makie-example-adding-a-layer-tangent-line"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="224"><code>using ForwardDiff: derivative
+f(x) = x^x
+a, b= 0, 2
+c = 0.5
+xs = range(a, b, length=200)
+
+tl(x) = f(c) + derivative(f, c) * (x-c)
+
+lines(xs, f)
+lines!(xs, tl, color=:blue)
+current_figure()</code></pre></div>
+<p>Adding a tangent line to a curve at a point</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-tangent-line" aria-label="Link to fig-makie-example-adding-a-layer-tangent-line">§</a></div>
+<p>This example<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> shows how to plot a step function (<code>floor</code>) using <code>NaN</code>s to create line breaks. The marker colors set for <code>scatter!</code> use <code>:white</code> to match the background color.</p>
+<div id="fig-makie-example-adding-a-layer-step-function"><strong class="caption">Figure 8</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/alternatives/makie_plotting.qmd#L244">View external example at source</a></p>
+<p>Using layers to plot a step function</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-step-function" aria-label="Link to fig-makie-example-adding-a-layer-step-function">§</a></div>
+<h3 id="section-10">Text (<code>annotations</code>)<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p>Text can be placed at a point, as a marker is. To place text, the desired text and a position need to be specified along with any adjustments to the default attributes.</p>
+<p>For example <a href="#fig-makie-example-adding-a-layer-annotations">Figure 9</a> show an annotation and the use of <code>fontsize</code> to adjust the displayed text size.</p>
+<div id="fig-makie-example-adding-a-layer-annotations"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="269"><code>xs = 1:5
+pts = Point2.(xs, xs)
+scatter(pts)
+annotation!(pts;
+            text = "Point " .* string.(xs),
+            fontsize = 30 .- 5*xs)
+
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 9" src="/matsh/cwj/166bf6b44d528e0a3ca55afa74e8cbab79091c1012cc3d17ecef493a64835507.png"></div>
+<p>Using <code>annotation!</code> to add text within a graphic</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-annotations" aria-label="Link to fig-makie-example-adding-a-layer-annotations">§</a></div>
+<p>Attributes for <code>text</code>, among many others, include:</p>
+<ul>
+<li><p><code>align</code> Specify the text alignment through <code>(:pos, :pos)</code>, where <code>:pos</code> can be <code>:left</code>, <code>:center</code>, or <code>:right</code>.</p></li>
+<li><p><code>fontsize</code> the font point size for the text</p></li>
+<li><p><code>font</code> to indicate the desired font</p></li>
+</ul>
+<p>Annotations with an arrow can be useful to highlight a feature of a graph. The code to produce <a href="#fig-makie-example-adding-a-layer-annotations-arrows">Figure 10</a> is modified from the documentation of Makie; it utilizes some interval functions to draw an arrow with an arc.<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<div id="fig-makie-example-adding-a-layer-annotations-arrows"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="297"><code>g(x) = cos(6x) * exp(x)
+xs = 0:0.01:4
+
+# this next line gets the Axis object from the FigureAxisPlot object
+_, ax, _ = lines(xs, g;
+                 axis = (; xgridvisible = false, ygridvisible = false))
+
+annotation!(ax, 1, 20, 2.1, g(2.1), # annotate an Axis object
+    text = "A relative maximum",
+    path = Ann.Paths.Arc(0.3),
+    style = Ann.Styles.LineArrow(),
+    labelspace = :data
+)
+
+current_figure()</code></pre></div>
+<p>Use of <code>path</code> and <code>style</code> attributes of <code>annotation!</code> to draw an arrow</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-annotations-arrows" aria-label="Link to fig-makie-example-adding-a-layer-annotations-arrows">§</a></div>
+<h4 id="section-11">Line attributes<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h4>
+<p>In a previous example, we added the argument <code>color=:blue</code> to the <code>lines!</code> call. This was to set an attribute for the line being drawn. Lines have other attributes that allow different ones to be distinguished, as above where colors indicate the different graphs.</p>
+<p>Other attributes can be seen from the help page for <code>lines</code>, and include:</p>
+<ul>
+<li><p><code>color</code> set with a symbol, as above, or a string</p></li>
+<li><p><code>label</code> a label for the line to display in a legend</p></li>
+<li><p><code>linestyle</code> available styles are set by a symbol, one of <code>:dash</code>, <code>:dot</code>, <code>:dashdot</code>, or <code>:dashdotdot</code>.</p></li>
+<li><p><code>linewidth</code> width of line</p></li>
+<li><p><code>transparency</code> the <code>alpha</code> value, a number between <span id="math-9" class="math inline">0</span> and <span id="math-10" class="math inline">1</span>, smaller numbers for more transparent.</p></li>
+</ul>
+<h4 id="section-12">Simple legends<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h4>
+<p>A simple legend displaying labels given to each curve can be produced by <code>axislegend</code>. For example:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="342"><code>xs = 0..pi
+lines(xs, x -&gt; sin(x^2), label="sin(x^2)")
+lines!(xs, x -&gt; sin(x)^2, label = "sin(x)^2")
+axislegend()
+
+current_figure()</code></pre></div>
+<p>Later, we will see how to control the placement of a legend within a figure.</p>
+<h4 id="section-13">Titles, axis labels, axis ticks<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h4>
+<p>The basic plots we have seen are of type <code>FigureAxisPlot</code>. The "axis" part controls attributes of the plot such as titles, labels, tick positions, etc. These values can be set in different manners. On construction we can pass values to a named argument <code>axis</code> using a named tuple.</p>
+<p>For example:</p>
+<div id="fig-makie-title-axis-label-xlabel-ylabel"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="363"><code>xs = 0..2pi
+lines(xs, sin;
+      axis=(title="Plot of sin(x)", xlabel="x", ylabel="sin(x)")
+      )</code></pre></div>
+<p>Passing <code>title</code>, <code>xlabel</code>, and <code>ylabel</code> values to the underlying axis</p>
+<a class="permalink" href="#fig-makie-title-axis-label-xlabel-ylabel" aria-label="Link to fig-makie-title-axis-label-xlabel-ylabel">§</a></div>
+<p>To access the <code>axis</code> element of a plot <strong>after</strong> the plot is constructed, values can be assigned to the <code>axis</code> property of the <code>FigureAxisPlot</code> object. For example:</p>
+<div id="fig-makie-title-axis-label-xlabel-ylabel-after-construction"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="378"><code>xs = 0..2pi
+p = lines(xs, sin;
+          axis=(title="Plot of sin(x)", xlabel="x", ylabel="sin(x)")
+          )
+p.axis.xticks = MultiplesTicks(5, pi, "π") # label 5 times using `pi`
+
+current_figure()</code></pre></div>
+<p>One way to access the underlying axis after construction. (The more systematic way is to produce a <code>Figure</code> and construct an <code>Axis</code> object to modify.)</p>
+<a class="permalink" href="#fig-makie-title-axis-label-xlabel-ylabel-after-construction" aria-label="Link to fig-makie-title-axis-label-xlabel-ylabel-after-construction">§</a></div>
+<p>The ticks are most easily set as a collection of values. Above, the <code>MultiplesTicks</code> function was used to label with multiples of <span id="math-11" class="math inline">\pi</span>.</p>
+<p>Later we will discuss how <code>Makie</code> allows for subsequent modification of several parts of the plot (not just the ticks) including the data.</p>
+<h4 id="section-14">Figure size, <span id="math-12" class="math inline">x</span> and <span id="math-13" class="math inline">y</span> limits<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h4>
+<p>As just mentioned, the basic plots we have seen are of type <code>FigureAxisPlot</code>. The "figure" part can be used to adjust the background color or the size. As with attributes for the axis, these too can be passed to a simple constructor:</p>
+<div id="fig-makie-title-axis-figure-size"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="400"><code>lines(xs, sin;
+      axis=(title="Plot of sin(x)", xlabel="x", ylabel="sin(x)"),
+      figure=(;size=(300, 300))
+      )</code></pre></div>
+<p>Adjust <code>size</code> value for the enclosing <code>Figure</code> object</p>
+<a class="permalink" href="#fig-makie-title-axis-figure-size" aria-label="Link to fig-makie-title-axis-figure-size">§</a></div>
+<p>The <code>;</code> in the tuple passed to <code>figure</code> is one way to create a <em>named</em> tuple with a single element.</p>
+<p>To set the limits of the graph there are shorthand functions <code>xlims!</code>, <code>ylims!</code>, and <code>zlims!</code>. This might prove useful if vertical asymptotes are encountered, as in the code to produce <a href="#fig-makie-xlims-ylims">Figure 14</a>.</p>
+<div id="fig-makie-xlims-ylims"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="417"><code>f(x) = 1/x
+a,b = -1, 1
+xs = range(-1, 1, length=200)
+lines(xs, f)
+ylims!(-10, 10)
+
+current_figure()</code></pre></div>
+<p>Adjusting the range of possible <code>y</code> values with <code>ylims!</code></p>
+<a class="permalink" href="#fig-makie-xlims-ylims" aria-label="Link to fig-makie-xlims-ylims">§</a></div>
+<p>Adjusting the <code>y</code> limits still leaves an artifact due to the vertical asymptote at <span id="math-14" class="math inline">0</span> having different values from the left and the right.</p>
+<h3 id="section-15">Plots of parametric functions<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>A space curve is a plot of a function <span id="math-15" class="math inline">f:R^2 \rightarrow R</span> or <span id="math-16" class="math inline">f:R^3 \rightarrow R</span>.</p>
+<p>To construct a curve from a set of points, we have a similar pattern in both <span id="math-17" class="math inline">2</span> and <span id="math-18" class="math inline">3</span> dimensions:</p>
+<div id="fig-makie-parametric-plot-examples"><strong class="caption">Figure 15</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="441"><code>r(t) = [sin(2t), cos(3t)]
+ts = range(0, 2pi, length=200)
+pts = Point2.(r.(ts))  # or (Point2∘r).(ts)
+lines(pts)</code></pre></div>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="448"><code>r(t) = [sin(2t), cos(3t), t]
+ts = range(0, 2pi, length=200)
+pts = Point3.(r.(ts))
+lines(pts)</code></pre></div>
+<p>Two and three dimensional parametric plots</p>
+<a class="permalink" href="#fig-makie-parametric-plot-examples" aria-label="Link to fig-makie-parametric-plot-examples">§</a></div>
+<p>Alternatively, vectors of the <span id="math-19" class="math inline">x</span>, <span id="math-20" class="math inline">y</span>, and <span id="math-21" class="math inline">z</span> components can be produced and then plotted using the pattern <code>lines(xs, ys)</code> or <code>lines(xs, ys, zs)</code>. For example, using <code>unzip</code>, as above, we might have done the prior example with <code>lines(unzip(r.(ts))...)</code>.</p>
+<h4 id="section-16">Aspect ratio<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h4>
+<p>A simple plot of a parametrically defined circle will show an ellipse, as the aspect ratio of the <span id="math-22" class="math inline">x</span> and <span id="math-23" class="math inline">y</span> axis is not <span id="math-24" class="math inline">1</span>. To enforce this, we can pass a value of <code>aspect=1</code> to the underlying "Axis" object. <a href="#fig-makie-aspect-ratio-1">Figure 16</a> provides an example.</p>
+<div id="fig-makie-aspect-ratio-1"><strong class="caption">Figure 16</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="466"><code>ts = range(0, 2pi, length=100)
+lines(sin.(ts), cos.(ts);
+      axis=(; aspect = 1))</code></pre></div>
+<p>Passing <code>aspect=1</code> to the axis make the <code>x</code> and <code>y</code>-axis scales equal</p>
+<a class="permalink" href="#fig-makie-aspect-ratio-1" aria-label="Link to fig-makie-aspect-ratio-1">§</a></div>
+<h4 id="section-17">Tangent vectors (<code>arrows</code>)<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h4>
+<p>A tangent vector along a curve can be drawn quite easily using the <code>arrows</code> function. There are different interfaces for <code>arrows</code>, but we show the one which uses a vector of positions and a vector of "vectors". For the latter, we utilize the <code>derivative</code> function from <code>ForwardDiff</code>. In 3 dimensions the differences are minor, as seen in the code to produce <a href="#fig-makie-parametric-plot-tangent-vectors">Figure 17</a>.</p>
+<div id="fig-makie-parametric-plot-tangent-vectors"><strong class="caption">Figure 17</strong>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="483"><code>r(t) = [sin(t), cos(t)] # vector, not tuple
+ts = range(0, 4pi, length=200)
+lines(Point2.(r.(ts)))
+
+nts = 0:pi/4:2pi
+us = r.(nts)
+dus = derivative.(r, nts)
+
+arrows2d!(Point2.(us), Point2.(dus))
+
+current_figure()</code></pre></div>
+<p>and</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="499"><code>r(t) = [sin(t), cos(t), t] # vector, not tuple
+ts = range(0, 4pi, length=200)
+lines(Point3.(r.(ts)))
+
+nts = 0:pi/2:(4pi-pi/2)
+us = r.(nts)
+dus = derivative.(r, nts)
+
+arrows3d!(Point3.(us), Point3.(dus))
+
+current_figure()</code></pre></div>
+<p>Plot of tangent lines in both two and three dimensions</p>
+<a class="permalink" href="#fig-makie-parametric-plot-tangent-vectors" aria-label="Link to fig-makie-parametric-plot-tangent-vectors">§</a></div>
+<h4 id="section-18">Arrow attributes<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h4>
+<p>Attributes for <code>arrows</code> include</p>
+<ul>
+<li><p><code>arrowsize</code> to adjust the size</p></li>
+<li><p><code>lengthscale</code> to scale the size</p></li>
+<li><p><code>arrowcolor</code> to set the color</p></li>
+<li><p><code>arrowhead</code> to adjust the head</p></li>
+<li><p><code>arrowtail</code> to adjust the tail</p></li>
+</ul>
+<h2 id="section-19">Surfaces<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h2>
+<p>Plots of surfaces in <span id="math-25" class="math inline">3</span> dimensions are useful to help understand the behavior of multivariate functions. There are a few common visualizations.</p>
+<h4 id="section-20">Surfaces defined through <span id="math-26" class="math inline">z=f(x,y)</span><a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h4>
+<p>The "<code>peaks</code>" function defined below has a few prominent peaks:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="540"><code>function peaks(x, y)
+    p = 3*(1-x)^2*exp(-x^2 - (y+1)^2)
+    p -= 10(x/5-x^3-y^5)*exp(-x^2-y^2)
+    p -= 1/3*exp(-(x+1)^2-y^2)
+    p
+end</code></pre><pre class="output"><samp>peaks (generic function with 1 method)</samp></pre></div>
+<p><a href="#fig-makie-surface-peaks">Figure 18</a> shows how <code>peaks</code> can be visualized over the region <span id="math-27" class="math inline">[-5,5]\times[-5,5]</span>:</p>
+<div id="fig-makie-surface-peaks"><strong class="caption">Figure 18</strong>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="552"><code>xs = ys = range(-5, 5, length=25)
+surface(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 18" src="/matsh/cwj/541ce74f3468747af8c27d82a8c863960e30f6118942ff584e81f2c7e7350349.png"></div>
+<p>Surface plot produced by <code>surface(xs, ys, f)</code></p>
+<a class="permalink" href="#fig-makie-surface-peaks" aria-label="Link to fig-makie-surface-peaks">§</a></div>
+<p>The calling pattern <code>surface(xs, ys, f)</code> implies a rectangular grid over the <span id="math-28" class="math inline">x</span>-<span id="math-29" class="math inline">y</span> plane defined by <code>xs</code> and <code>ys</code> with <span id="math-30" class="math inline">z</span> values given by <span id="math-31" class="math inline">f(x,y)</span>.</p>
+<p>Alternatively a "matrix" of <span id="math-32" class="math inline">z</span> values can be specified. For a function <code>f</code>, this is conveniently generated by the pattern <code>f.(xs, ys')</code>, the <code>'</code> being important to get a matrix of all <span id="math-33" class="math inline">x</span>-<span id="math-34" class="math inline">y</span> pairs through <code>Julia</code>'s broadcasting syntax.</p>
+<div id="fig-makie-surface-using-broadcasting"><strong class="caption">Figure 19</strong>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="566"><code>zs = peaks.(xs, ys')
+surface(xs, ys, zs);</code></pre></div>
+<p>Surface generated by <code>surface(xs, ys, zs)</code> where <code>zs</code> is a matrix of values</p>
+<a class="permalink" href="#fig-makie-surface-using-broadcasting" aria-label="Link to fig-makie-surface-using-broadcasting">§</a></div>
+<h5 id="example-1">Example: surface graph construction<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>To see how a surface graph is constructed, the points <span id="math-35" class="math inline">(x,y,f(x,y))</span> are plotted over the grid and displayed.</p>
+<p>In this examplpe, we downsample to illustrate.</p>
+<div id="fig-makie-surface-plot-scatter"><strong class="caption">Figure 20</strong>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="583"><code>xs = ys = range(-5, 5, length=5)
+pts = [Point3(x, y, peaks(x,y)) for x in xs for y in ys]
+scatter(pts, markersize=25)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 20" src="/matsh/cwj/2e0667ca710aa631d1e2defe0fe6117e4a9aeb1a52537d824ded8a2227327fee.png"></div>
+<p>Points used in downsampled graphic</p>
+<a class="permalink" href="#fig-makie-surface-plot-scatter" aria-label="Link to fig-makie-surface-plot-scatter">§</a></div>
+<p>The points in <a href="#fig-makie-surface-plot-scatter">Figure 20</a> are then connected. The <code>wireframe</code> function illustrates just the frame in <a href="#fig-makie-surface-plot-wireframe">Figure 21</a>.</p>
+<div id="fig-makie-surface-plot-wireframe"><strong class="caption">Figure 21</strong>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="596"><code>wireframe(xs, ys, peaks.(xs, ys'); linewidth=5)</code></pre></div>
+<p>Wireframe used in downsampled graphic</p>
+<a class="permalink" href="#fig-makie-surface-plot-wireframe" aria-label="Link to fig-makie-surface-plot-wireframe">§</a></div>
+<p>The <code>surface</code> call triangulates the frame and fills in the shading.</p>
+<div id="fig-makie-surface-plot-surface"><strong class="caption">Figure 22</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="607"><code>surface!(xs, ys, peaks.(xs, ys'))
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 22" src="/matsh/cwj/a3544f71bc60319b8370cea00c694d7993df8070ff6026e94ff0113818f4ae70.png"></div>
+<p>The <code>surface</code> shading used in the downsampled graphic</p>
+<a class="permalink" href="#fig-makie-surface-plot-surface" aria-label="Link to fig-makie-surface-plot-surface">§</a></div>
+<h4 id="section-21">Parametrically defined surfaces<a class="permalink" href="#section-21" aria-label="Link to section-21">§</a></h4>
+<p>A surface may be parametrically defined through a function <span id="math-36" class="math inline">r(u,v) = (x(u,v), y(u,v), z(u,v))</span>. For example, the surface generated by <span id="math-37" class="math inline">z=f(x,y)</span> is of the form with <span id="math-38" class="math inline">r(u,v) = (u,v,f(u,v))</span>.</p>
+<p>The <code>surface</code> function and the <code>wireframe</code> function can be used to display such surfaces. In previous usages, the <code>x</code> and <code>y</code> values were vectors from which a 2-dimensional grid is formed. For parametric surfaces, a grid for the <code>x</code> and <code>y</code> values must be generated. This function will do so:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="624"><code>function parametric_grid(us, vs, r)
+    n,m = length(us), length(vs)
+    xs, ys, zs = zeros(n,m), zeros(n,m), zeros(n,m)
+    for (i, uᵢ) in pairs(us)
+        for (j, vⱼ) in pairs(vs)
+            x,y,z = r(uᵢ, vⱼ)
+            xs[i,j] = x
+            ys[i,j] = y
+            zs[i,j] = z
+        end
+    end
+    (xs, ys, zs)
+end</code></pre><pre class="output"><samp>parametric_grid (generic function with 1 method)</samp></pre></div>
+<p>With the data suitably massaged, we can directly plot either a <code>surface</code> or <code>wireframe</code> plot.</p>
+<hr>
+<p>As an aside, The above can be done more campactly with nested list comprehensions:</p>
+<pre><code>xs, ys, zs = [[pt[i] for pt in r.(us, vs')] for i in 1:3]</code></pre>
+<p>Or using the <code>unzip</code> function directly after broadcasting:</p>
+<pre><code>xs, ys, zs = unzip(r.(us, vs'))</code></pre>
+<hr>
+<p>For example, a sphere can be parameterized by <span id="math-39" class="math inline">r(u,v) = (\sin(u)\cos(v), \sin(u)\sin(v), \cos(u))</span> and visualized through these commands to produce <a href="#fig-makie-parametric-sphere">Figure 23</a>.</p>
+<div id="fig-makie-parametric-sphere"><strong class="caption">Figure 23</strong>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="664"><code>r(u,v) = [sin(u)*cos(v), sin(u)*sin(v), cos(u)]
+
+us = range(0, pi, length=25)
+vs = range(0, pi/2, length=25)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 23" src="/matsh/cwj/c303aea6d4913dcb1b5e8eb20de864d7bcbd49597c51fe015237aca1f9ea451d.png"></div>
+<p>Part of sphere plotted using a parametric description of the data</p>
+<a class="permalink" href="#fig-makie-parametric-sphere" aria-label="Link to fig-makie-parametric-sphere">§</a></div>
+<p>A surface of revolution for <span id="math-40" class="math inline">g(u)</span> revolved about the <span id="math-41" class="math inline">z</span> axis can be visualized through the commands to produce <a href="#fig-makie-parametric-surface-revolution">Figure 24</a>.</p>
+<div id="fig-makie-parametric-surface-revolution"><strong class="caption">Figure 24</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="683"><code>g(u) = u^2 * exp(-u)
+r(u,v) = (g(u)*sin(v), g(u)*cos(v), u)
+
+us = range(0, 3, length=10)
+vs = range(0, 2pi, length=10)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 24" src="/matsh/cwj/e282bc1bba7a2e46477a5f5bb2323caec42478cd92b951c2aa37eec171b377e9.png"></div>
+<p>Surface of revolution formed by revolving <code>g</code> around the <code>z</code> axis.</p>
+<a class="permalink" href="#fig-makie-parametric-surface-revolution" aria-label="Link to fig-makie-parametric-surface-revolution">§</a></div>
+<p>A torus with big radius <span id="math-42" class="math inline">2</span> and inner radius <span id="math-43" class="math inline">1/2</span> is visualized in <a href="#fig-makie-parametric-surface-torus">Figure 25</a>.</p>
+<div id="fig-makie-parametric-surface-torus"><strong class="caption">Figure 25</strong>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="702"><code>r1, r2 = 2, 1/2
+r(u,v) = ((r1 + r2*cos(v))*cos(u), (r1 + r2*cos(v))*sin(u), r2*sin(v))
+
+us = vs = range(0, 2pi, length=25)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 25" src="/matsh/cwj/461b3b9f71a4c3adbcea8820b303800a1b638333ad3654e730216822ef35fdc7.png"></div>
+<p>Surface of torus plotted as a parametrically defined surface</p>
+<a class="permalink" href="#fig-makie-parametric-surface-torus" aria-label="Link to fig-makie-parametric-surface-torus">§</a></div>
+<p>A Möbius strip is produced in <a href="#fig-makie-parametric-surface-mobius-strip">Figure 26</a>.</p>
+<div id="fig-makie-parametric-surface-mobius-strip"><strong class="caption">Figure 26</strong>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="719"><code>r(w, θ) = ((1+w*cos(θ/2))*cos(θ), (1+w*cos(θ/2))*sin(θ), w*sin(θ/2))
+
+ws = range(-1/4, 1/4, length=8)
+thetas = range(0, 2pi, length=30)
+xs, ys, zs = parametric_grid(ws, thetas, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 26" src="/matsh/cwj/3811a43cddc6eb28555636956561fe952a8768111e4c075c2efab3f04601919b.png"></div>
+<p>A Möbius strip can be parameterized and displayed</p>
+<a class="permalink" href="#fig-makie-parametric-surface-mobius-strip" aria-label="Link to fig-makie-parametric-surface-mobius-strip">§</a></div>
+<h2 id="section-22">Contour plots (<code>contour</code>, <code>contourf</code>, <code>heatmap</code>)<a class="permalink" href="#section-22" aria-label="Link to section-22">§</a></h2>
+<p>For a function <span id="math-44" class="math inline">z = f(x,y)</span> an alternative to a surface plot, is a contour plot. That is, for different values of <span id="math-45" class="math inline">c</span> the level curves <span id="math-46" class="math inline">f(x,y)=c</span> are drawn.</p>
+<p>For a function <span id="math-47" class="math inline">f(x,y)</span>, the syntax for generating a contour plot follows that for <code>surface</code>.</p>
+<p>For example, using the <code>peaks</code> function, previously defined, we have a contour plot over the region <span id="math-48" class="math inline">[-5,5]\times[-5,5]</span> is generated through <code>contour(xs, ys, peaks)</code>. A figure is shown in <a href="#fig-makie-contour-peaks">Figure 27</a>`.</p>
+<div id="fig-makie-contour-peaks"><strong class="caption">Figure 27</strong>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="747"><code>xs = ys = range(-5, 5, length=100)
+contour(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 27" src="/matsh/cwj/a2d12ee1e99003e77a683c12f57537584299885ea6e4bdd2af1210fe69cddd9a.png"></div>
+<p>Contour plot of <code>peaks</code></p>
+<a class="permalink" href="#fig-makie-contour-peaks" aria-label="Link to fig-makie-contour-peaks">§</a></div>
+<p>The default of <span id="math-49" class="math inline">5</span> levels can be adjusted using the contour function's <code>levels</code> keyword. <a href="#fig-makie-contour-peaks-levels">Figure 28</a> show the <code>peaks</code> function with <code>levels = 20</code>. The <code>levels</code> argument can also specify precisely what levels are to be drawn.</p>
+<div id="fig-makie-contour-peaks-levels"><strong class="caption">Figure 28</strong>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="760"><code>contour(xs, ys, peaks; levels = 20)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 28" src="/matsh/cwj/78eec7e75a08308d0a782bb54c5fd3573b5e64b29bf78d181233419559b2339a.png"></div>
+<p>Contour plot of <code>peaks</code> with the display of 20 levels specified</p>
+<a class="permalink" href="#fig-makie-contour-peaks-levels" aria-label="Link to fig-makie-contour-peaks-levels">§</a></div>
+<p>The contour graph makes identification of peaks and valleys easy as the limits of patterns of nested contour lines.</p>
+<p>A <em>filled</em> contour plot is produced by <code>contourf</code>, as seen in <a href="#fig-makie-contour-peaks-filled">Figure 29</a>.</p>
+<div id="fig-makie-contour-peaks-filled"><strong class="caption">Figure 29</strong>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="773"><code>contourf(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 29" src="/matsh/cwj/ac39dca95c0d7541d8df47ebb70d16b4f3c0c9ff09f42560cadfaa5d750c33a0.png"></div>
+<p>The <code>contourf</code> command produces filled contour plots</p>
+<a class="permalink" href="#fig-makie-contour-peaks-filled" aria-label="Link to fig-makie-contour-peaks-filled">§</a></div>
+<p>A related, but alternative visualization, using color to represent magnitude is a heatmap, produced by the <code>heatmap</code> function. The calling syntax is similar to <code>contour</code> and <code>surface</code>. <a href="#fig-makie-heatmatp-peaks">Figure 30</a> shows peaks and valleys through "hotspots" on the graph.</p>
+<div id="fig-makie-heatmatp-peaks"><strong class="caption">Figure 30</strong>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="784"><code>heatmap(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 30" src="/matsh/cwj/aeb1ed7215c3c7ae6ef3243428aedf4f7849d1eb64ad99148ce464cd895019da.png"></div>
+<p>Heatmap of <code>peaks</code> function</p>
+<a class="permalink" href="#fig-makie-heatmatp-peaks" aria-label="Link to fig-makie-heatmatp-peaks">§</a></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>The <code>MakieGallery</code> package includes an example of a surface plot with both a wireframe and 2D contour graph added. It is replicated here using the <code>peaks</code> function scaled by <span id="math-50" class="math inline">5</span>.</p>
+<p>The function and domain to plot are described by:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="799"><code>xs = ys = range(-5, 5, length=51)
+zs = peaks.(xs, ys') / 5;</code></pre></div>
+<p>The <code>zs</code> were generated, as <code>wireframe</code> does not provide the interface for passing a function.</p>
+<p>The <code>surface</code> and <code>wireframe</code> graphics are produced as follows. In the following we manually create the figure and axis object (using <code>Figure</code> and <code>Axis</code> as shown). We do this to set the viewing angle through the <code>elevation</code> argument to the axis object. We plot onto this axis in producing <a href="#fig-makie-peaks-surface-wireframe">Figure 31</a> and then display the <code>Figure</code> object.</p>
+<div id="fig-makie-peaks-surface-wireframe"><strong class="caption">Figure 31</strong>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="810"><code>fig = Figure()
+ax3 = Axis3(fig[1,1];   # upper left of `fig`
+            elevation=pi/9, azimuth=pi/16)
+
+surface!(ax3, xs, ys, zs)
+wireframe!(ax3, xs, ys, zs;
+           overdraw = true, transparency = true,
+           color = (:black, 0.1))
+
+fig                    # Figure object displays graphic</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 31" src="/matsh/cwj/a0a52bb1e68541f0c1f216f71a7cd07637f313a7272f6d4b924369fde8408245.png"></div>
+<p>Surface and wireframe for the <code>peaks</code> function</p>
+<a class="permalink" href="#fig-makie-peaks-surface-wireframe" aria-label="Link to fig-makie-peaks-surface-wireframe">§</a></div>
+<p>Next, we add a contour graph to <a href="#fig-makie-peaks-surface-wireframe">Figure 31</a> to produce <a href="#fig-makie-peaks-surface-wireframe-contour">Figure 32</a>. A simple call via <code>contour!(scene, xs, ys, zs)</code> will place the contour at the <span id="math-51" class="math inline">z=0</span> level which will make it hard to read. Rather, placing at the "bottom" of the figure is desirable.</p>
+<p>To identify that the minimum value, is identified (and rounded) and the argument <code>transformation = (:xy, zmin)</code> is passed to <code>contour!</code>:</p>
+<div id="fig-makie-peaks-surface-wireframe-contour"><strong class="caption">Figure 32</strong>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="831"><code>zmin, zmax = extrema(zs)
+zmin, zmax = floor(zmin), ceil(zmax) # round down/up
+contour!(ax3, xs, ys, zs;
+         levels = 15, linewidth = 2,
+         transformation = (:xy, zmin))
+zlims!(ax3, zmin, zmax)
+
+fig</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 32" src="/matsh/cwj/d70420c8e48430d811913e08fd6cc2c16ab33de8817298601d6414e6394aff88.png"></div>
+<p>Surface, wireframe, and contour for the <code>peaks</code> function</p>
+<a class="permalink" href="#fig-makie-peaks-surface-wireframe-contour" aria-label="Link to fig-makie-peaks-surface-wireframe-contour">§</a></div>
+<p>The <code>transformation</code> plot attribute sets the "plane" (one of <code>:xy</code>, <code>:yz</code>, or <code>:xz</code>) at a location, in this example <code>zmin</code>.</p>
+<p>The manual construction of a figure and an axis object will be further discussed later.</p>
+<h3 id="section-23">Three dimensional contour plots<a class="permalink" href="#section-23" aria-label="Link to section-23">§</a></h3>
+<p>The <code>contour</code> function can also plot <span id="math-52" class="math inline">3</span>-dimensional contour plots. Concentric spheres, contours of <span id="math-53" class="math inline">x^2 + y^2 + z^2 = c</span> for <span id="math-54" class="math inline">c &gt; 0</span> are presented in <a href="#fig-makie-contour-three-d">Figure 33</a>.</p>
+<div id="fig-makie-contour-three-d"><strong class="caption">Figure 33</strong>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="857"><code>f(x,y,z) = x^2 + y^2 + z^2
+xs = ys = zs = range(-3, 3, length=100)
+
+contour(xs, ys, zs, f)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 33" src="/matsh/cwj/da6898105fc94b73f0ce169462f098adaba989e1c709dd725a3cb29e303cb85b.png"></div>
+<p>Three dimensional contour plot</p>
+<a class="permalink" href="#fig-makie-contour-three-d" aria-label="Link to fig-makie-contour-three-d">§</a></div>
+<h3 id="section-24">Implicitly defined curves and surfaces<a class="permalink" href="#section-24" aria-label="Link to section-24">§</a></h3>
+<p>Suppose <span id="math-55" class="math inline">f</span> is a scalar-valued function. If <code>f</code> takes two variables for its input, then the equation <span id="math-56" class="math inline">f(x,y) = 0</span> implicitly defines <span id="math-57" class="math inline">y</span> as a function of <span id="math-58" class="math inline">x</span>; <span id="math-59" class="math inline">y</span> can be visualized <em>locally</em> with a curve. If <span id="math-60" class="math inline">f</span> takes three variables for its input, then the equation <span id="math-61" class="math inline">f(x,y,z)=0</span> implicitly defines <span id="math-62" class="math inline">z</span> as a function of <span id="math-63" class="math inline">x</span> and <span id="math-64" class="math inline">y</span>; <span id="math-65" class="math inline">z</span> can be visualized <em>locally</em> with a surface.</p>
+<h4 id="section-25">Implicitly defined curves<a class="permalink" href="#section-25" aria-label="Link to section-25">§</a></h4>
+<p>The graph of an equation is the collection of all <span id="math-66" class="math inline">(x,y)</span> values satisfying the equation. This is more general than the graph of a function, which can be viewed as the graph of the equation <span id="math-67" class="math inline">y=f(x)</span>. An equation in <span id="math-68" class="math inline">x</span>-<span id="math-69" class="math inline">y</span> can be graphed if the set of solutions to a related equation <span id="math-70" class="math inline">f(x,y)=0</span> can be identified, as one can move all terms to one side of an equation and define <span id="math-71" class="math inline">f</span> as the rule of the side with the terms. The implicit function theorem ensures that under some conditions, <em>locally</em> near a point <span id="math-72" class="math inline">(x, y)</span>, the value <span id="math-73" class="math inline">y</span> can be represented as a function of <span id="math-74" class="math inline">x</span>. So, the graph of the equation <span id="math-75" class="math inline">f(x,y)=0</span> can be produced by stitching together these local function representations.</p>
+<p>The contour graph can produce these graphs by setting the <code>levels</code> argument to <code>[0]</code>.</p>
+<div id="fig-makie-implicit-plot"><strong class="caption">Figure 34</strong>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="882"><code>f(x,y) = x^3 + x^2 + x + 1 - x*y        # solve x^3 + x^2 + x + 1 = x*y
+xs = range(-5, 5, length=100)
+ys = range(-10, 10, length=100)
+
+contour(xs, ys, f; levels=[0])</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 34" src="/matsh/cwj/83f44573aad77f77623b117595bbe66aab3c71459ce5698665462cacfe3de91c.png"></div>
+<p>Using <code>contour</code> to graph an implicitly defined function</p>
+<a class="permalink" href="#fig-makie-implicit-plot" aria-label="Link to fig-makie-implicit-plot">§</a></div>
+<p>The <code>implicitPlots.jl</code> function uses the <code>Contour</code> package along with a <code>Plots</code> recipe to plot such graphs. Here we see how to use <code>Makie</code> in a similar manner:</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="895"><code>#| eval: false
+import Contour
+
+function implicit_plot(xs, ys, f; kwargs...)
+    fig = Figure()
+    ax = Axis(fig[1,1])
+    implicit_plot!(ax, xs, ys, f; kwargs...)
+    fig
+end
+
+function implicit_plot!(ax, xs, ys, f; kwargs...)
+    z = [f(x, y) for x in xs, y in ys]
+    cs = Contour.contour(collect(xs), collect(ys), z, 0.0)
+    ls = Contour.lines(cs)
+
+    isempty(ls) &amp;&amp; error("empty")
+
+    for l ∈ ls
+        us, vs = Contour.coordinates(l)
+        lines!(ax, us, vs; kwargs...)
+    end
+
+end</code></pre></div>
+<h4 id="section-26">Implicitly defined surfaces, <span id="math-76" class="math inline">F(x,y,z)=0</span><a class="permalink" href="#section-26" aria-label="Link to section-26">§</a></h4>
+<p>To plot the equation <span id="math-77" class="math inline">F(x,y,z)=0</span>, for <span id="math-78" class="math inline">F</span> a scalar-valued function, again the implicit function theorem says that, under conditions, near any solution <span id="math-79" class="math inline">(x,y,z)</span>, <span id="math-80" class="math inline">z</span> can be represented as a function of <span id="math-81" class="math inline">x</span> and <span id="math-82" class="math inline">y</span>, so the graph will look like surfaces stitched together.</p>
+<p>With <code>Makie</code>, many implicitly defined surfaces can be adequately represented using <code>contour</code> with the attribute <code>levels=[0]</code>. We will illustrate this technique.</p>
+<section id="glmakie" class="callout-note">
+<h2 id="section-27">GLMakie<a class="permalink" href="#section-27" aria-label="Link to section-27">§</a></h2>
+<p>The <code>CairoMakie</code> backend does not handle these next few plots, so we use <code>GLMakie.contour</code> in the following after importing with:</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="933"><code>import GLMakie</code></pre></div>
+</section>
+<p>To begin, we plot a sphere implicitly as a solution to <span id="math-83" class="math inline">F(x,y,z) = x^2 + y^2 + z^2 - 1 = 0</span> in <a href="#fig-makie-implicit-plot-3d">Figure 35</a>.</p>
+<div id="fig-makie-implicit-plot-3d"><strong class="caption">Figure 35</strong>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="941"><code>f(x) = norm(x)^2 - 1
+ϕ(x,y,z) = (x,y,z)
+xs = ys = zs = range(-3/2, 3/2, 100)
+GLMakie.contour(xs, ys, zs, f∘ϕ; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 35" src="/matsh/cwj/b395aefe78ff07b11781766ae6225c13c2d3dd80545415be1e29fa802c3395de.png"></div>
+<p>Three dimensional implicitly defined surface plotted with <code>contour</code></p>
+<a class="permalink" href="#fig-makie-implicit-plot-3d" aria-label="Link to fig-makie-implicit-plot-3d">§</a></div>
+<p><a href="#fig-makie-implicit-plot-3d-intersection">Figure 36</a> visualizes an intersection of a sphere with another figure. To show the different surfaces, different colormaps are chosen.</p>
+<div id="fig-makie-implicit-plot-3d-intersection"><strong class="caption">Figure 36</strong>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="955"><code>r₂(x) = sum(x.^2) - 2 # a sphere
+r₄(x) = sum(x.^4) - 1
+ϕ(x,y,z) = (x,y,z)
+
+xs = ys = zs = range(-2, 2, 100)
+GLMakie.contour(xs, ys, zs, r₂∘ϕ; levels = [0], colormap=:RdBu)
+GLMakie.contour!(xs, ys, zs, r₄∘ϕ; levels = [0], colormap=:viridis)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 36" src="/matsh/cwj/8f67cc0af67862ab8492384399757e1bbcf339501d7bc731c37b4051dddb35ec.png"></div>
+<p>Two implicitly defined surfaces in three dimensions disambiguated through different colormaps</p>
+<a class="permalink" href="#fig-makie-implicit-plot-3d-intersection" aria-label="Link to fig-makie-implicit-plot-3d-intersection">§</a></div>
+<p><a href="#fig-makie-implicit-genus-2-function">Figure 37</a> presents an example from <a href="https://en.wikipedia.org/wiki/Implicit_surface">Wikipedia</a> showing an implicit surface of genus <span id="math-84" class="math inline">2</span>.</p>
+<div id="fig-makie-implicit-genus-2-function"><strong class="caption">Figure 37</strong>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="972"><code>f(x,y,z) = 2y*(y^2 -3x^2)*(1-z^2) + (x^2 +y^2)^2 - (9z^2-1)*(1-z^2)
+xs = ys = zs = range(-5/2, 5/2, 100)
+GLMakie.contour(xs, ys, zs, f; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 37" src="/matsh/cwj/b31f055be0edec843d3a12102f3623826c2756f5de2e175cd61f69143e7839d3.png"></div>
+<p>Implicit surface of a genus 2 function. This figure does not render well though, as the hole is not displayed.</p>
+<a class="permalink" href="#fig-makie-implicit-genus-2-function" aria-label="Link to fig-makie-implicit-genus-2-function">§</a></div>
+<p>The <code>Implicit3DPlotting</code> package takes an approach like <code>ImplicitPlots</code> to represent these surfaces. It replaces the <code>Contour</code> package computation with a <span id="math-85" class="math inline">3</span>-dimensional alternative provided through the <code>Meshing</code> and <code>GeometryBasics</code> packages. This package has a <code>plot_implicit_surface</code> function that does something similar as just illustrated, but handles the "hole" not shown in <a href="#fig-makie-implicit-genus-2-function">Figure 37</a>.</p>
+<p>The <code>plot_implicit_surface</code> takes a function of a single argument, so we wrap <code>f</code> within <code>splat</code> which takes that single argument and "splats" them so <code>f</code> can be used. The result appears in <a href="#fig-makie-implicit-genus-2-function-Implicit3DPlotting">Figure 38</a>.</p>
+<div id="fig-makie-implicit-genus-2-function-Implicit3DPlotting"><strong class="caption">Figure 38</strong>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="987"><code>using Implicit3DPlotting
+plot_implicit_surface(splat(f); xlims=(-5/2, 5/2), ylims=(-5/2, 5/2))</code></pre><img loading="lazy" width="1600" height="1600" alt="Figure 38" src="/matsh/cwj/7a2a49a9e194b18a9955fb2f796b63606e051b458d31d705758a28e774eb5287.png"></div>
+<p>Implicit surface of a genus 2 function. This surface, rendered with the <code>Implicit3DPlotting</code> package, shows the holes present in the surface.</p>
+<a class="permalink" href="#fig-makie-implicit-genus-2-function-Implicit3DPlotting" aria-label="Link to fig-makie-implicit-genus-2-function-Implicit3DPlotting">§</a></div>
+<p>For one last example from Wikipedia, we have the Cassini oval which "can be defined as the point set for which the <em>product</em> of the distances to <span id="math-86" class="math inline">n</span> given points is constant."</p>
+<div id="fig-makie-implicit-cassini-oval"><strong class="caption">Figure 39</strong>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="1001"><code>function cassini(λ, ps = ((1,0,0), (-1, 0, 0))) # cassini returns a function
+    n = length(ps)
+    x -&gt; prod(norm(x .- p) for p ∈ ps) - λ^n
+end
+xs = ys = zs = range(-3/2, 3/2, 100)
+GLMakie.contour(xs, ys, zs, cassini(0.80) ∘ ϕ; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 39" src="/matsh/cwj/81c00fb7ab190e471d12120370151ede21cd6228cd170ed556dd4c1c93d15b40.png"></div>
+<p>Cassini oval implicitly defined</p>
+<a class="permalink" href="#fig-makie-implicit-cassini-oval" aria-label="Link to fig-makie-implicit-cassini-oval">§</a></div>
+<h2 id="section-28">Vector fields. Visualizations of <span id="math-87" class="math inline">f:R^2 \rightarrow R^2</span><a class="permalink" href="#section-28" aria-label="Link to section-28">§</a></h2>
+<p>The vector field <span id="math-88" class="math inline">f(x,y) = \langle y, -x \rangle</span> can be visualized as a set of vectors, <span id="math-89" class="math inline">f(x,y)</span>, positioned at a grid. These arrows can be visualized with the <code>arrows</code> function. The <code>arrows</code> function is passed a vector of points for the anchors and a vector of points representing the vectors.</p>
+<p>We can generate these on a regular grid through:</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="1022"><code>f(x, y) = [y, -x]
+xs = ys = -5:5
+pts = vec(Point2.(xs, ys'))
+dus = vec(Point2.(f.(xs, ys')));
+first(pts), first(dus)  # show an example</code></pre><pre class="output"><samp>([-5, -5], [-5, 5])</samp></pre></div>
+<p>Broadcasting over <code>(xs, ys')</code> ensures each pair of possible values is encountered. The <code>vec</code> call reshapes an array into a vector.</p>
+<p>Calling <code>arrows</code> on the prepared data produces the graphic:</p>
+<div id="fig-makie-arrows-vector-field"><strong class="caption">Figure 40</strong>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="1036"><code>arrows2d(pts, dus)</code></pre></div>
+<p>Vectorfield plot generated by <code>arrows2d</code>. Modification is needed.</p>
+<a class="permalink" href="#fig-makie-arrows-vector-field" aria-label="Link to fig-makie-arrows-vector-field">§</a></div>
+<p>The grid seems rotated at first glance; but is also confusing. This is due to the length of the vectors as the <span id="math-90" class="math inline">(x,y)</span> values get farther from the origin. Plotting the <em>normalized</em> values (each will have length <span id="math-91" class="math inline">1</span>) can be done easily using <code>norm</code> (which is found in the standard <code>LinearAlgebra</code> library):</p>
+<div id="fig-makie-arrows-vector-field-modified"><strong class="caption">Figure 41</strong>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="1046"><code>dvs = dus ./ norm.(dus)
+arrows2d(pts, dvs)</code></pre></div>
+<p>Vectorfield plot generated by <code>arrows2d</code> after modification</p>
+<a class="permalink" href="#fig-makie-arrows-vector-field-modified" aria-label="Link to fig-makie-arrows-vector-field-modified">§</a></div>
+<p>The rotational pattern in <a href="#fig-makie-arrows-vector-field-modified">Figure 41</a> is much clearer than from <a href="#fig-makie-arrows-vector-field">Figure 40</a>.</p>
+<p>The <code>streamplot</code> function also illustrates this phenomenon. This implements an "algorithm [that] puts an arrow somewhere and extends the streamline in both directions from there. Then, it chooses a new position (from the remaining ones), repeating the exercise until the streamline gets blocked, from which on a new starting point, the process repeats."</p>
+<p>The <code>streamplot</code> function expects a <code>Point</code> not a pair of values, so we adjust <code>f</code> slightly and call the function using the pattern <code>streamplot(g, xs, ys)</code>:</p>
+<div id="fig-makie-arrows-vector-field-streamplot"><strong class="caption">Figure 42</strong>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="1063"><code>f(x, y) = [y, -x]
+g(xs) = Point2(f(xs...))
+
+streamplot(g, -5..5, -5..5)</code></pre><img loading="lazy" width="1200" height="900" alt="Figure 42" src="/matsh/cwj/6a35dc3390d026120b9065ed9d6ad681dc150683b1a66553995e0e67e034f0b7.png"></div>
+<p>Graph produced by <code>streamplot</code></p>
+<a class="permalink" href="#fig-makie-arrows-vector-field-streamplot" aria-label="Link to fig-makie-arrows-vector-field-streamplot">§</a></div>
+<p>(We used interval notation to set the viewing range, a range could also be used.)</p>
+<section id="note" class="callout-note">
+<h2 id="section-29">Note<a class="permalink" href="#section-29" aria-label="Link to section-29">§</a></h2>
+<p>The calling pattern of <code>streamplot</code> is different than other functions, such as <code>surface</code>, in that the function comes first.</p>
+</section>
+<h2 id="section-30">Layoutables<a class="permalink" href="#section-30" aria-label="Link to section-30">§</a></h2>
+<p>The <code>FigureAxisPlot</code> comprises an enclosing figure and one or more axes. These can be constructed directly through a pattern like the following:</p>
+<div id="fig-makie-figure-axis"><strong class="caption">Figure 43</strong>
+<div class="code-cell" id="cell-60"><pre class="julia" data-line="1087"><code>F = Figure()        # can pass size=(w,h)
+ax = Axis(F[1,1])   # can pass title, xlabel, ylabel, ...
+ylims!(ax, (-5, 5)) # can limit viewing window size for an axis
+
+xs = range(-8, 8, 100)
+ys = xs .+ sin.(xs)
+lines!(ax, xs, ys)  # layer on the axis, not the figure
+
+F                   # display figure</code></pre></div>
+<p>Basic pattern to construct a figure and an axis to layer on</p>
+<a class="permalink" href="#fig-makie-figure-axis" aria-label="Link to fig-makie-figure-axis">§</a></div>
+<p><code>Makie</code> makes it really easy to piece together figures from individual plots. To illustrate, we create a graphic consisting of a plot of a function, its derivative, and its second derivative. In our graphic, we also leave space for a label.</p>
+<section id="note-1" class="callout-note">
+<h2 id="section-31">Note<a class="permalink" href="#section-31" aria-label="Link to section-31">§</a></h2>
+<p>The Layout <a href="https://makie.juliaplots.org/stable/tutorials/layout-tutorial/">Tutorial</a> has <em>much</em> more detail on this subject.</p>
+</section>
+<p>For laying out our own composite graphic, we manage the figure and axes manually. The commands below create a figure, then assign axes to certain portions of the figure:</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="1115"><code>F = Figure()
+#af   = F[2,1:2]   = Axis(F)
+#afp  = F[3,1:end] = Axis(F)
+#afpp = F[4,:]     = Axis(F)
+af   = Axis(F[2,1:2])
+afp  = Axis(F[3,1:end])
+afpp = Axis(F[4,:])</code></pre><pre class="output"><samp>Makie.Axis with 0 plots:</samp></pre></div>
+<p>The axes are named <code>af</code>, <code>afp</code> and <code>afpp</code>, as they will hold the respective graphs. The key here is the use of matrix notation to layout the graphic in a grid. The first one is row 2 and columns 1 through 2; the second row 3 and again all columns, the third is row 4 and all columns.</p>
+<p>In this figure, we want the <span id="math-92" class="math inline">x</span>-axis for each of the three graphics to be linked. This command ensures that:</p>
+<div class="code-cell" id="cell-62"><pre class="julia" data-line="1131"><code>linkxaxes!(af, afp, afpp);</code></pre></div>
+<p>By linking axes, if one is updated, say through <code>xlims!</code>, the others will be as well.</p>
+<p>We now plot our functions. The key here is the mutating form of <code>lines!</code> takes an axis object to mutate as its first argument:</p>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="1141"><code>f(x) = 8x^4 - 8x^2 + 1
+fp(x) = 32x^3 - 16x
+fpp(x) = 96x^2 - 16
+
+xs = -1..1
+lines!(af,   xs, f)
+lines!(afp,  xs, fp)
+lines!(afp,  xs, zero, color=:blue)
+lines!(afpp, xs, fpp)
+lines!(afpp, xs, zero, color=:blue);</code></pre></div>
+<p>We can give title information to each axis on construction or after construction, through commands like:</p>
+<div class="code-cell" id="cell-64"><pre class="julia" data-line="1157"><code>af.title="f"
+afp.title="fp"
+afpp.title="fpp";</code></pre></div>
+<p>Finally, we add a label in the first row, but for illustration purposes, only use the first column.</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="1166"><code>Label(F[1,1], """
+Plots of f and its first and second derivatives.
+When the first derivative is zero, the function
+f has relative extrema. When the second derivative
+is zero, the function f has an inflection point.
+""");</code></pre></div>
+<p>We display the figure in <a href="#fig-makie-layoutables">Figure 44</a></p>
+<div id="fig-makie-layoutables"><strong class="caption">Figure 44</strong>
+<div class="code-cell" id="cell-66"><pre class="julia" data-line="1178"><code>F</code></pre></div>
+<p>Figure containing multiple axes</p>
+<a class="permalink" href="#fig-makie-layoutables" aria-label="Link to fig-makie-layoutables">§</a></div>
+<h2 id="section-32">Observables<a class="permalink" href="#section-32" aria-label="Link to section-32">§</a></h2>
+<section id="this-needs-updating" class="callout-note">
+<h2 id="section-33">This needs updating<a class="permalink" href="#section-33" aria-label="Link to section-33">§</a></h2>
+<p>As over <code>v"0.24"</code> of Makie, there is an alternative to using <code>Observables</code>. These notes need updating to reflect that change.</p>
+</section>
+<p>The basic components of a plot in <code>Makie</code> can be updated <a href="https://makie.juliaplots.org/stable/documentation/nodes/index.html#observables_interaction">interactively</a>. Historically <code>Makie</code> used the <code>Observables</code> package which allows complicated interactions to be modeled quite naturally. In the following we give a simple example, though newer versions of <code>Makie</code> rely on a different mechanism.</p>
+<p>In Makie, an <code>Observable</code> is a structure that allows its value to be updated, similar to an array. When changed, observables can trigger an event. Observables can rely on other observables, so events can be cascaded.</p>
+<p>This simple example shows how an observable <code>h</code> can be used to create a collection of points representing a secant line. The figure shows the value for <code>h=3/2</code>.</p>
+<div id="fig-makie-observable"><strong class="caption">Figure 45</strong>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="1204"><code>begin
+f(x) = sqrt(x)
+c = 1
+xs = 0..3
+h′ = Observable(3/2)
+
+points = lift(h′) do h
+    xs = [0,c,c+h,3]
+    tl = x -&gt; f(c) + (f(c+h)-f(c))/h * (x-c)
+    [Point2(x, tl(x)) for x ∈ xs]
+end
+
+lines(xs, f)
+lines!(points)
+current_figure()
+end</code></pre></div>
+<p>Illustration of using an <code>Observable</code></p>
+<a class="permalink" href="#fig-makie-observable" aria-label="Link to fig-makie-observable">§</a></div>
+<p>We can update the value of <code>h</code> using <code>setindex!</code> notation (square brackets). For example, to see that the secant line is a good approximation to the tangent line as <span id="math-93" class="math inline">h \rightarrow 0</span> we can set <code>h</code> to be <code>1/4</code> and replot in <a href="#fig-makie-observable-updated">Figure 46</a>.</p>
+<div id="fig-makie-observable-updated"><strong class="caption">Figure 46</strong>
+<div class="code-cell" id="cell-68"><pre class="julia" data-line="1229"><code>h′[] = 1/4
+current_figure()</code></pre></div>
+<p>Same plot as in <a href="#fig-makie-observable">Figure 45</a> with <code>h'</code> value updated</p>
+<a class="permalink" href="#fig-makie-observable-updated" aria-label="Link to fig-makie-observable-updated">§</a></div>
+<p>The line <code>h[] = 1/4</code> updated <code>h</code> which then updated <code>points</code> (a points is lifted up from <code>h</code>) which updated the graphic. (In these notes, we replot to see the change, but in an interactive session, the current <em>displayed</em> figure would be updated; no replotting would be necessary.)</p>
+<p>Finally, this example shows how to add a slider to adjust the value of <code>h</code> with a mouse. The slider object is positioned along with a label using the grid reference, as before.</p>
+<div id="fig-makie-slider-added"><strong class="caption">Figure 47</strong>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="1243"><code>let
+f(x) = sqrt(x)
+c = 1
+xs = 0..3
+
+F = Figure()
+ax = Axis(F[1,1:2])
+h = Slider(F[2,2], range = 0.01:0.01:1.5, startvalue = 1.5)
+Label(F[2,1], "Adjust slider to change `h`";
+      justification = :left)
+
+points = lift(h.value) do h
+    xs = [0,c,c+h,3]
+    tl = x-&gt; f(c) + (f(c+h)-f(c))/h * (x-c)
+    [Point2(x, tl(x)) for x ∈ xs]
+end
+
+lines!(ax, xs, f)
+lines!(ax, points)
+scatter!(ax, points; markersize=10)
+    current_figure()
+end</code></pre></div>
+<p>A slider added in position <code>F[2,2]</code> and connected through <code>lift</code></p>
+<a class="permalink" href="#fig-makie-slider-added" aria-label="Link to fig-makie-slider-added">§</a></div>
+<p>The slider value is "lifted" by its <code>value</code> component, as shown. Otherwise, the above is fairly similar to just using an observable for <code>h</code>.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>This example is modified from a <a href="https://discourse.julialang.org/t/how-to-plot-step-functions-x-correctly-in-julia/84087/5">discourse</a> post by user <code>@rafael.guerra</code>.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>This example annotates the underlying <code>Axis</code> object, extracted using tuple destructuring. A more direct approach of creating a <code>Figure</code> object and then an <code>Axis</code> object will be illustrated later.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

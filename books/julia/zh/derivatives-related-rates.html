@@ -1,0 +1,512 @@
+<h2 id="section-1">相关变化率<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using Roots
+using SymPy</code></pre></div>
+<hr>
+<p>相关变化率（related rates）问题涉及由方程联系起来的两个或多个未知量。由于变量相互依赖，它们相对于某一变量（通常是时间）的变化率也彼此相关。具体关系有待求出，“相关变化率”一名由此而来。</p>
+<h4 id="section-2">例<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h4>
+<p>下面是一道典型的教科书习题：</p>
+<blockquote>
+<p>一款<em>老式</em>屏幕保护程序显示一个 <span id="math-1" class="math inline">3</span> 厘米乘 <span id="math-2" class="math inline">2</span> 厘米的矩形轮廓，然后将矩形放大，使原长 <span id="math-3" class="math inline">2</span> 厘米的边以每秒 <span id="math-4" class="math inline">4</span> 厘米的速率伸长，长宽比始终不变。当矩形的尺寸为 <span id="math-5" class="math inline">12</span> 厘米乘 <span id="math-6" class="math inline">8</span> 厘米时，面积增长得多快？<a href="http://oregonstate.edu/instruct/mth251/cq/Stage9/Practice/ratesProblems.html">来源</a></p>
+</blockquote>
+<div id="fig-growing-rects-graph"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="34"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{growing_rects}}}
+## Secant line approaches tangent line...
+let
+    gr()
+    function growing_rects_graph(n)
+        w = (t) -&gt; 2 + 4t
+        h = (t) -&gt; 3/2 * w(t)
+        t = n - 1
+
+        w_2 = w(t)/2
+        h_2 = h(t)/2
+
+        w_n = w(5)/2
+        h_n = h(5)/2
+
+        plt = plot(w_2 * [-1, -1, 1, 1, -1], h_2 * [-1, 1, 1, -1, -1], xlim=(-17,17), ylim=(-17,17),
+                   legend=false, size=fig_size)
+        area = round(Int, 4*w_2*h_2)
+        annotate!(plt, [(-1.5, 1, text(latexstring(L"Area = \$$area\$", :center)))])
+        plt
+    end
+    caption = ""
+    n=6
+
+    anim = @animate for i=1:n
+        growing_rects_graph(i)
+    end
+
+    imgfile = tempname() * ".gif"
+    gif(anim, imgfile, fps = 1)
+
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 1" src="/matsh/cwj/0e474a08c3e77a4d8146453506570335daab06c92b01e449b7c305e90ceb6149.gif"></div>
+<p>随着 <span id="math-7" class="math inline">t</span> 增大，矩形变大，宽高比不变。已知宽和高对时间的变化率分别为 <span id="math-8" class="math inline">dw/dt</span> 和 <span id="math-9" class="math inline">dh/dt</span>，能否求出<em>面积</em>对时间的变化率 <span id="math-10" class="math inline">dA/dt</span>？</p>
+<a class="permalink" href="#fig-growing-rects-graph" aria-label="链接到 fig-growing-rects-graph">§</a></div>
+<p>已知 <span id="math-11" class="math inline">A = w \cdot h</span>，还知道 <span id="math-12" class="math inline">w</span> 与 <span id="math-13" class="math inline">h</span> 的部分关系，<em>以及</em> <span id="math-14" class="math inline">w</span> 和 <span id="math-15" class="math inline">h</span> 随时间 <span id="math-16" class="math inline">t</span> 增长的速率信息。因此可以用函数 <span id="math-17" class="math inline">w(t)</span> 和 <span id="math-18" class="math inline">h(t)</span> 表示这种增长，进而将面积表示为 <span id="math-19" class="math inline">t</span> 的函数：</p>
+<p><span id="math-20" class="math display">
+A(t) = w(t) \cdot h(t).
+</span></p>
+<p>由积的求导法则，面积对时间的<em>变化率</em> <span id="math-21" class="math inline">A'(t)</span> 就是：</p>
+<p><span id="math-22" class="math display">
+A'(t) = w'(t) h(t) + w(t) h'(t).
+</span></p>
+<p>顺便指出，通常省略 <span id="math-23" class="math inline">(t)</span> 这一部分（在记号 <span id="math-24" class="math inline">A=wh</span> 中），并用莱布尼茨记号表示导数：</p>
+<p><span id="math-25" class="math display">
+\frac{dA}{dt} = \frac{dw}{dt} h + w \frac{dh}{dt}.
+</span></p>
+<p>这一关系对所有 <span id="math-26" class="math inline">t</span> 成立，但题目关心的是特定的 <span id="math-27" class="math inline">t</span> 值，即 <span id="math-28" class="math inline">w(t)=8</span> 且 <span id="math-29" class="math inline">h(t) = 12</span> 的时刻。在同一个 <span id="math-30" class="math inline">t</span> 值处，有 <span id="math-31" class="math inline">w'(t) = 4</span>，因而 <span id="math-32" class="math inline">h'(t) = 6</span>。将这四个值代入公式中相应的四个未知量，就得到 <span id="math-33" class="math inline">A'(t)</span> 的值：</p>
+<p><span id="math-34" class="math display">
+A'(t) = 4 \cdot 12 + 8 \cdot 6 = 96.
+</span></p>
+<p>总之，从 <span id="math-35" class="math inline">A</span>、<span id="math-36" class="math inline">w</span> 和 <span id="math-37" class="math inline">t</span> 之间的关系可以推出它们对时间变量 <span id="math-38" class="math inline">t</span> 的增长率之间的关系。结合已知值即可计算。本例的结果是 <span id="math-39" class="math inline">A'</span>，对应于指定的 <span id="math-40" class="math inline">t</span>。</p>
+<p>还可以换一种解法。注意到：</p>
+<ul>
+<li>矩形的面积就是：</li>
+</ul>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="114"><code>A(w,h) = w * h</code></pre><pre class="output"><samp>A (generic function with 1 method)</samp></pre></div>
+<ul>
+<li>宽以 <span id="math-41" class="math inline">4t</span> 的速率从初值 <span id="math-42" class="math inline">2</span> 开始增长，故必满足：</li>
+</ul>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="121"><code>w(t) = 2 + 4*t</code></pre><pre class="output"><samp>w (generic function with 1 method)</samp></pre></div>
+<ul>
+<li>高与宽之比为常数：</li>
+</ul>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="128"><code>h(t) = 3 * w(t) / 2</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p>这同样说明面积依赖于 <span id="math-43" class="math inline">t</span>，公式如下：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="135"><code>A(t) = A(w(t), h(t))</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>这就解释了为什么变化率彼此相关：当 <span id="math-44" class="math inline">w</span> 和 <span id="math-45" class="math inline">h</span> 随时间变化时，由于它们与 <span id="math-46" class="math inline">A</span> 存在函数关系，<span id="math-47" class="math inline">A</span> 也随时间变化。</p>
+<p>现在来解题。宽为 8 时，<span id="math-48" class="math inline">t</span> 必为：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="145"><code>tstar = find_zero(x -&gt; w(x) - 8, [0, 4])  # or solve by hand to get 3/2</code></pre><pre class="output"><samp>1.5</samp></pre></div>
+<p>题目要求指定时刻 <span id="math-49" class="math inline">t</span> 的面积增长率，即 <span id="math-50" class="math inline">A'(t)</span> 或 <span id="math-51" class="math inline">dA/dt</span>。先求导再代入相应的值即可。</p>
+<p>本题很容易手算，不过这里借助 <code>Julia</code> 来解。</p>
+<p>已通过函数复合将 <span id="math-52" class="math inline">A</span> 表示为 <span id="math-53" class="math inline">t</span> 的函数，因此可以求导：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="158"><code>A'(tstar)</code></pre><pre class="output"><samp>96.0</samp></pre></div>
+<hr>
+<p>接下来呢？为什么要关心 <span id="math-54" class="math inline">96</span>？若需要某一时刻的值，这当然有意义。不过更一般地说，或许更值得研究的是图中的一列数有何规律。这些数是 <span id="math-55" class="math inline">6, 54, 150, 294, 486, 726</span>，相邻两数之差就是<em>平均</em>变化率：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="168"><code>xs = [6, 54, 150, 294, 486, 726]
+ds = diff(xs)</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+  48
+  96
+ 144
+ 192
+ 240</samp></pre></div>
+<p>这些变化率似乎每次都增加一个固定量，再应用一次 <code>diff</code> 即可看出：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="176"><code>diff(ds)</code></pre><pre class="output"><samp>4-element Vector{Int64}:
+ 48
+ 48
+ 48
+ 48</samp></pre></div>
+<p>如何概括这一关系？回到已知条件，这次用符号运算：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="183"><code>@syms t
+diff(A(t), t)</code></pre></div>
+<p>现在很清楚，变化率 <span id="math-56" class="math inline">dA/dt</span> 线性增长，因而二阶导数 <span id="math-57" class="math inline">d^2A/dt^2</span> 为常数，与观察到的平均变化率的规律一致。</p>
+<p>因此本题中，宽和高以恒定速率变化，面积的变化率便线性增长。换言之，宽和高都线性增长，面积就按二次函数增长。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>一架长为 <span id="math-58" class="math inline">l</span> 的梯子斜靠在墙上。用坐标描述问题，设梯顶在 <span id="math-59" class="math inline">(0,h)</span>，梯脚在 <span id="math-60" class="math inline">(b, 0)</span>，则 <span id="math-61" class="math inline">l^2 = h^2 + b^2</span> 为常数。</p>
+<p>若梯脚开始向外滑动，梯顶仍与墙接触，试将 <span id="math-62" class="math inline">h</span> 对 <span id="math-63" class="math inline">t</span> 的变化率用 <span id="math-64" class="math inline">db/dt</span> 表示。</p>
+<div id="fig-ladder-along-wall-slipping-away"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia 源码</summary><pre class="julia" data-line="203"><code>#| echo: false
+let
+    gr()
+	l = 12
+	b = 6
+	h = sqrt(l^2 - b^2)
+
+	plot(;
+		axis=([],false),
+		legend=false,
+		aspect_ratio=:equal)
+	P,Q = (0,h),(b,0)
+	w = 0.2
+	S = Shape([-w,0,0,-w],[0,0,h+1,h+1])
+	plot!(S; fillstyle=:/, fillcolor=:gray80, fillalpha=0.5)
+	R = Shape([-w,b+2,b+2,-w],[-w,-w,0,0])
+	plot!(R, fill=(:gray, 0.25))
+
+	plot!([P,Q]; line=(:black, 2))
+	scatter!([P,Q])
+	b′ = b + 3/2
+	h′ = sqrt(l^2 - b′^2)
+
+	plot!([b,b′],[0,0]; arrow=true, side=:head, line=(:blue, 3))
+	plot!([0,0], [h,h′]; arrow=true, side=:head, line=(:blue, 3))
+
+	annotate!([
+	(b,-w,text(L"(b(t),0)",:top)),
+		(-w, h, text(L"(0,h(t))", :bottom, rotation=90)),
+		(b/2, h/2, text(L"L", rotation = -atand(h,b), :bottom))
+
+	])
+    plotly()
+    current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/ff3b88c20c5c24b66d62972480f6a7b4d39102e87c8ef2cc51172fdb6b56f66d.png"></div>
+<p>靠墙的梯子，梯脚正向外滑动</p>
+<a class="permalink" href="#fig-ladder-along-wall-slipping-away" aria-label="链接到 fig-ladder-along-wall-slipping-away">§</a></div>
+<p>对 <span id="math-65" class="math inline">t</span> 作隐式求导，所用方程为 <span id="math-66" class="math inline">l^2 = h^2 + b^2</span>。注意 <span id="math-67" class="math inline">l</span> 为常数，得：</p>
+<p><span id="math-68" class="math display">
+0 = 2h \frac{dh}{dt} + 2b \frac{db}{dt}.
+</span></p>
+<p>解得：</p>
+<p><span id="math-69" class="math display">
+\frac{dh}{dt} = -\frac{b}{h} \cdot \frac{db}{dt}.
+</span></p>
+<ul>
+<li>设 <span id="math-70" class="math inline">l = 12</span>，已知 <span id="math-71" class="math inline">db/dt = 2</span>（此时 <span id="math-72" class="math inline">b=4</span>），求 <span id="math-73" class="math inline">dh/dt</span>。</li>
+</ul>
+<p>只需求出 <span id="math-74" class="math inline">h</span> 在这个 <span id="math-75" class="math inline">b</span> 值处的取值，因为上式中的另外两个量已知。</p>
+<p>由于 <span id="math-76" class="math inline">h = \sqrt{l^2 - b^2}</span>，答案为：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="268"><code>length, bottom, dbdt = 12, 4, 2
+height = sqrt(length^2 - bottom^2)
+-bottom/height * dbdt</code></pre><pre class="output"><samp>-0.7071067811865475</samp></pre></div>
+<ul>
+<li>当 <span id="math-77" class="math inline">b</span> 趋于 <span id="math-78" class="math inline">l</span> 时，变化率如何变化？</li>
+</ul>
+<p>当 <span id="math-79" class="math inline">b</span> 趋于 <span id="math-80" class="math inline">l</span> 时，<span id="math-81" class="math inline">h</span> 趋于 <span id="math-82" class="math inline">0</span>，所以 <span id="math-83" class="math inline">b/h</span> 无界增大。除非 <span id="math-84" class="math inline">db/dt</span> 趋于 <span id="math-85" class="math inline">0</span>，否则表达式将趋于 <span id="math-86" class="math inline">-\infty</span>。</p>
+<section id="注" class="callout-note">
+<h2 id="section-3">注<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>这道题通常假定 <span id="math-87" class="math inline">db/dt</span> 为常数（梯脚以恒定速率向外滑动）。此时梯子模型违背物理规律，因为 <span id="math-88" class="math inline">dh/dt</span> 最终会超过光速（当 <span id="math-89" class="math inline">h \rightarrow 0+</span> 时）。实际上，若保持 <span id="math-90" class="math inline">db/dt</span> 不变，梯顶必然会脱离墙面。</p>
+</section>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="290"><code>#| hold: true
+#| echo: false
+#| eval: false
+caption = "一男一女朝灯光走去。"
+
+imgfile = "figures/long-shadow-noir.png"
+ImageFile(:derivatives, imgfile, caption)</code></pre></details></div>
+<div id="fig-film-noir"><strong class="caption">图 3</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/derivatives/figures/long-shadow-noir.png">查看原图 ↗</a></p>
+<p>一男一女朝路灯走去</p>
+<a class="permalink" href="#fig-film-noir" aria-label="链接到 fig-film-noir">§</a></div>
+<p>阴影是黑色电影的常见元素。在 <a href="#fig-film-noir">图 3</a> 中，假设一男一女正向路灯走去。随着他们走近路灯，影长随之变化。</p>
+<p>只看身高 <span id="math-91" class="math inline">5</span> 英尺的女子。她的影子由高 <span id="math-92" class="math inline">12</span> 英尺的路灯照出。她以每秒 <span id="math-93" class="math inline">3</span> 英尺的速度走向路灯。影长的变化率是多少？</p>
+<p>先画一个直角三角形，高为 <span id="math-94" class="math inline">12</span>，底边长为女子到路灯的距离 <span id="math-95" class="math inline">x</span> <em>加上</em>影长 <span id="math-96" class="math inline">l</span>。另一个相似三角形以女子身高为高，底边长为 <span id="math-97" class="math inline">l</span>。令对应边的比相等，得：</p>
+<p><span id="math-98" class="math display">
+\frac{5}{l} = \frac{12}{x + l}
+</span></p>
+<p>由于要做求导运算，改用两边的倒数：</p>
+<p><span id="math-99" class="math display">
+\frac{l}{5} = \frac{x + l}{12}
+</span></p>
+<p>对 <span id="math-100" class="math inline">t</span> 求导得：</p>
+<p><span id="math-101" class="math display">
+\frac{l'}{5} = \frac{x' + l'}{12}
+</span></p>
+<p>即</p>
+<p><span id="math-102" class="math display">
+l' \cdot (\frac{1}{5} - \frac{1}{12}) =  \frac{x'}{12}
+</span></p>
+<p>解出 <span id="math-103" class="math inline">l'</span>，所得答案用女子行走的速度 <span id="math-104" class="math inline">x'</span> 表示。这里 <span id="math-105" class="math inline">x</span> 在缩短，所以 <span id="math-106" class="math inline">x'</span> 应为每秒 <span id="math-107" class="math inline">-3</span> 英尺，影长减小的速率与步速成正比。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<div id="fig-sun-setting-casts-a-shadow"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia 源码</summary><pre class="julia" data-line="347"><code>#| hold: true
+#| echo: false
+p = plot(; axis=nothing, border=:none, legend=false, aspect_ratio=:equal)
+scatter!(p, [0],[50], color=:yellow, markersize=50)
+plot!(p, [0, 50], [0,0], linestyle=:dash)
+plot!(p, [0,50], [50,0], linestyle=:dot)
+plot!(p, [25,25],[25,0], linewidth=5, color=:black)
+plot!(p, [25,50], [0,0], linewidth=2, color=:black)</code></pre></details></div>
+<p>日落时影长发生变化</p>
+<a class="permalink" href="#fig-sun-setting-casts-a-shadow" aria-label="链接到 fig-sun-setting-casts-a-shadow">§</a></div>
+<p>如图所示，太阳以每分钟 <span id="math-108" class="math inline">1/20</span> 弧度的角速度下落，方向看似垂直于地平线。一堵高 <span id="math-109" class="math inline">25</span> 米的墙在影长为 <span id="math-110" class="math inline">25</span> 米的瞬间，影子伸长得多快？</p>
+<p>记影长为 <span id="math-111" class="math inline">x</span>，如上图 <span id="math-112" class="math inline">x</span> 轴所示。由直角三角形的三角函数关系得：</p>
+<p><span id="math-113" class="math display">
+\tan(\theta) = \frac{25}{x}
+</span></p>
+<p>即 <span id="math-114" class="math inline">x\tan(\theta) = 25</span>。</p>
+<p>随着 <span id="math-115" class="math inline">t</span> 变化，已知 <span id="math-116" class="math inline">d\theta/dt</span>，那么 <span id="math-117" class="math inline">dx/dt</span> 是多少？用隐函数求导法得：</p>
+<p><span id="math-118" class="math display">
+\frac{dx}{dt} \cdot \tan(\theta) + x \cdot (\sec^2(\theta)\cdot \frac{d\theta}{dt}) = 0
+</span></p>
+<p>代入已知值，并确定 <span id="math-119" class="math inline">\theta=\pi/4</span> 在影长 <span id="math-120" class="math inline">x</span> 为 <span id="math-121" class="math inline">25</span> 时的值，得到：</p>
+<p><span id="math-122" class="math display">
+\frac{dx}{dt} \cdot \tan(\pi/4) + 25 \cdot(4/2) \cdot \frac{-1}{20} = 0
+</span></p>
+<p>由此解得未知量：<span id="math-123" class="math inline">dx/dt = 50/20</span>。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>击球手将球以每秒 <span id="math-124" class="math inline">75</span> 英尺的速度击向三垒，同时以每秒 <span id="math-125" class="math inline">24</span> 英尺的速度跑向一垒。经过 <span id="math-126" class="math inline">2</span> 秒时，球与击球手之间距离的变化率是多少？</p>
+<p>用符号运算求解。先为球向三垒的位移 <code>b(t)</code>、跑垒员向一垒的位移 <code>r(t)</code> 以及两者的速度创建符号。由于要对时间求导，位移采用符号函数表示：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="401"><code>@syms b() r() v_b v_r
+d = sqrt(b(t)^2 + r(t)^2)</code></pre></div>
+<p>由距离公式得 <span id="math-127" class="math inline">d</span>。球与跑垒员的运动方向垂直，因此很容易应用这一公式。</p>
+<p>可以将 <code>d</code> 对 <code>t</code> 求导，同时也求出 <code>b</code> 和 <code>r</code> 的导数：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="412"><code>db, dr = diff(b(t),t), diff(r(t),t) # b(t), r(t) -- symbolic functions
+dd = diff(d,t)                      # d -- not d(t) -- an expression</code></pre></div>
+<p>命令略有不同，是因为 <code>b</code> 和 <code>r</code> 是符号函数，而 <code>d</code> 是符号表达式。现在开始代入。由题意，<code>db</code> 就是球沿运动方向的速度，即 <code>v_b</code>。对 <code>v_r</code> 也一样：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="420"><code>ddt = subs(dd, db =&gt; v_b, dr =&gt; v_r)</code></pre></div>
+<p>现在可将 <code>b(t)</code> 换为 <code>v_b*t</code>，其余类似：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="427"><code>ddt₁ = subs(ddt, b(t) =&gt; v_b * t, r(t) =&gt; v_r * t)</code></pre></div>
+<p>这就用速度的符号值求出了任意时刻 <code>t</code> 对应的距离变化率。（结果实际上与 <span id="math-128" class="math inline">t</span> 无关。）最后再代入一次就得到答案：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="434"><code>ddt₁(t =&gt; 2, v_b =&gt; 75, v_r =&gt; 24)</code></pre></div>
+<p>若用手算，最好考虑距离的平方，避免根式使计算复杂化。即用隐函数求导法：</p>
+<p><span id="math-129" class="math display">
+\begin{align*}
+d^2 &amp;= b^2 + r^2\\
+2d\cdot d' &amp;= 2b\cdot b' + 2r\cdot r'\\
+d' &amp;= (b\cdot b' + r \cdot r')/d\\
+d' &amp;= (tb'\cdot b' + tr' \cdot r')/d\\
+d' &amp;= \left((b')^2 + (r')^2\right) \cdot \frac{t}{d}.
+\end{align*}
+</span></p>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<div id="fig-baseball-been-berry-good-graph"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-21"><details><summary>Julia 源码</summary><pre class="julia" data-line="455"><code>#| hold: true
+#| echo: false
+#| cache: true
+###{{{baseball_been_berry_good}}}
+## Secant line approaches tangent line...
+gr()
+function baseball_been_berry_good_graph(n)
+
+    v0 = 15
+    x = (t) -&gt; 50t
+    y = (t) -&gt; v0*t - 5 * t^2
+
+
+    ns = range(.25, stop=3, length=8)
+
+    t = ns[n]
+    ts = range(0, stop=t, length=50)
+    xs = map(x, ts)
+    ys = map(y, ts)
+
+    degrees = atand(y(t)/(100-x(t)))
+    degrees = degrees &lt; 0 ? 180 + degrees : degrees
+
+    plt = plot(xs, ys, legend=false, size=fig_size, xlim=(0,150), ylim=(0,15))
+    plot!(plt, [x(t), 100], [y(t), 0.0], color=:orange)
+    degs = round(Int, degrees)
+    xts, yts = round(Int, x(t)), round(Int, y(t))
+    annotate!(plt, [(55, 4, text(latexstring("\$\\theta = $degs\$ degrees"))),
+                     (x(t), y(t), text(latexstring("($xts, $yts)")))])
+
+end
+caption = ""
+n = 8
+
+
+anim = @animate for i=1:n
+    baseball_been_berry_good_graph(i)
+end
+
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 5" src="/matsh/cwj/d2bdcc33cc3da5dde8473258a820c1f6561d8c45f5844b98b8f647dff19164de.gif"></div>
+<p>静止的外野手注视着飞行的球。球将越过球员头顶。球员从量 <span id="math-130" class="math inline">d\theta/dt</span> 能判断出什么？</p>
+<a class="permalink" href="#fig-baseball-been-berry-good-graph" aria-label="链接到 fig-baseball-been-berry-good-graph">§</a></div>
+<p>一名棒球运动员站在离本垒 <span id="math-131" class="math inline">100</span> 米处。击球手将球正对着他击出，球到本垒的水平距离为 <span id="math-132" class="math inline">x(t)</span>，高度为 <span id="math-133" class="math inline">y(t)</span>。</p>
+<p>球员通过观察球的仰角 <span id="math-134" class="math inline">\theta</span> 来跟踪球的飞行。该角满足：</p>
+<p><span id="math-135" class="math display">
+\tan(\theta) = \frac{y(t)}{100 - x(t)}.
+</span></p>
+<p>如何将 <span id="math-136" class="math inline">\theta</span> 对 <span id="math-137" class="math inline">t</span> 的变化率用 <span id="math-138" class="math inline">x</span> 和 <span id="math-139" class="math inline">y</span> 的变化率表示？</p>
+<p>由链式法则和商的求导法则得：</p>
+<p><span id="math-140" class="math display">
+\sec^2(\theta) \theta'(t) = \frac{y'(t) \cdot (100 - x(t)) - y(t) \cdot (-x'(t))}{(100 - x(t))^2}.
+</span></p>
+<p>若 <span id="math-141" class="math inline">x(t) = 50t</span> 且 <span id="math-142" class="math inline">y(t)=v_{0y} t - 5 t^2</span>，何时仰角变化最快？</p>
+<p><span id="math-143" class="math inline">\theta'(t)</span> 的公式为</p>
+<p><span id="math-144" class="math display">
+\theta'(t) = \cos^2(\theta) \cdot \frac{y'(t) \cdot (100 - x(t)) - y(t) \cdot (-x'(t))}{(100 - x(t))^2}.
+</span></p>
+<p>为回答这个问题，须对 <span id="math-145" class="math inline">t</span> <em>再</em>求一次导。由于 <span id="math-146" class="math inline">x</span> 和 <span id="math-147" class="math inline">y</span> 的函数表达式相当明确，我们用 <code>SymPy</code> 计算。</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="538"><code>@syms theta()
+
+v0 = 5
+x(t) = 50t
+y(t) = v0*t - 5 * t^2
+eqn = tan(theta(t)) - y(t) / (100 - x(t))</code></pre></div>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="547"><code>thetap = diff(theta(t),t)
+dtheta = solve(diff(eqn, t), thetap)[1]</code></pre></div>
+<p>可以直接计算：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="555"><code>d2theta = diff(dtheta, t)(thetap =&gt; dtheta)</code></pre></div>
+<p>不过，这个式子不太容易处理。</p>
+<p>利用直角三角形的基本三角函数关系化简 <span id="math-148" class="math inline">\cos^2(\theta(t))</span> 会方便些。回忆一下，<span id="math-149" class="math inline">\theta</span> 所在的直角三角形高为 <span id="math-150" class="math inline">y(t)</span>，底边长为 <span id="math-151" class="math inline">(100 - x(t))</span>。该角的余弦为 <span id="math-152" class="math inline">100 - x(t)</span> 除以斜边长。因此可作代换：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="565"><code>dtheta₁ = dtheta(cos(theta(t))^2 =&gt; (100 -x(t))^2/(y(t)^2 + (100-x(t))^2))</code></pre></div>
+<p>绘图可以发现一些有趣的现象。取 <span id="math-153" class="math inline">v_{0y} &lt; 10</span>，得到如下图形：</p>
+<div id="fig-dtheta-small-v"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="573"><code>plot(dtheta₁, 0, v0/5)</code></pre></div>
+<p>速度较小时 <code>dtheta</code> 的图形</p>
+<a class="permalink" href="#fig-dtheta-small-v" aria-label="链接到 fig-dtheta-small-v">§</a></div>
+<p>球将落在球员前方，<span id="math-154" class="math inline">d\theta/dt</span> 的变化是单调的。</p>
+<p>现在取 <span id="math-155" class="math inline">v_{0y} &gt; 10</span>，重新运行代码：</p>
+<div id="fig-dtheta-larger-v"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="586"><code>#| hold: true
+v0 = 15
+x(t) = 50t
+y(t) = v0*t - 5 * t^2
+eqn = tan(theta(t)) - y(t) / (100 - x(t))
+thetap = diff(theta(t),t)
+dtheta = solve(diff(eqn, t), thetap)[1]
+dtheta₁ = subs(dtheta, cos(theta(t))^2, (100 - x(t))^2/(y(t)^2 + (100 - x(t))^2))
+plot(dtheta₁, 0, v0/5)</code></pre></div>
+<p>速度较大时 <code>dtheta</code> 的图形</p>
+<a class="permalink" href="#fig-dtheta-larger-v" aria-label="链接到 fig-dtheta-larger-v">§</a></div>
+<p>第二种情形下图形不同。曲线不再单调，在峰值之前有一个拐点。不难看出，球恰在头顶上方时仰角变化最快（此时 <span id="math-156" class="math inline">t=2</span> 满足 <span id="math-157" class="math inline">x(t)=100</span>）。</p>
+<p>两幅图的差异表明，球员只要留意视线跟随球移动的方式，就有可能判断球是否会越过头顶。</p>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>时下流行的手冲咖啡用锥形滤杯冲泡。滤杯实际上是一个<a href="http://en.wikipedia.org/wiki/Frustum">圆台（frustum）</a>，即把圆锥的小端截去，截口直径设为 <span id="math-158" class="math inline">r_0</span>。用参数 <span id="math-159" class="math inline">h \geq 0</span>（在 <span id="math-160" class="math inline">y</span> 轴上）及母线与坐标轴的夹角 <span id="math-161" class="math inline">\theta</span>（所取的轴为 <span id="math-162" class="math inline">y</span> 轴）描述圆锥。滤杯就是圆锥上介于某个 <span id="math-163" class="math inline">h_0</span>（与 <span id="math-164" class="math inline">r_0=h_0 \tan(\theta)</span> 有关）和 <span id="math-165" class="math inline">h</span> 之间的部分。</p>
+<p>高为 <span id="math-166" class="math inline">h</span> 的圆锥的体积为 <span id="math-167" class="math inline">V(h) = \pi/3 h \cdot R^2</span>。由几何关系，<span id="math-168" class="math inline">R = h\tan(\theta)</span>。于是滤杯的容积为：</p>
+<p><span id="math-169" class="math display">
+V = V(h) - V(h_0).
+</span></p>
+<p>如何用后一量表示前一量：<span id="math-170" class="math inline">dV/dh</span> 与 <span id="math-171" class="math inline">dR/dh</span>？</p>
+<p>隐式求导得：</p>
+<p><span id="math-172" class="math display">
+\frac{dV}{dh} = \frac{\pi}{3} ( R(h)^2 + h \cdot 2 R \frac{dR}{dh}).
+</span></p>
+<p>可见结果取决于 <span id="math-173" class="math inline">R</span> 以及 <span id="math-174" class="math inline">R</span> 对 <span id="math-175" class="math inline">h</span> 的变化率。不过，直观上看到的是 <span id="math-176" class="math inline">h</span>，即高度，因此最好换一种表示。显然 <span id="math-177" class="math inline">dR/dh = \tan\theta</span>，再利用 <span id="math-178" class="math inline">R(h) = h \tan(\theta)</span> 得：</p>
+<p><span id="math-179" class="math display">
+\frac{dV}{dh} = \pi h^2 \tan^2(\theta).
+</span></p>
+<p>当 <span id="math-180" class="math inline">h</span> 减小（<span id="math-181" class="math inline">h \geq h_0</span>）时，变化率减小；当 <span id="math-182" class="math inline">\theta</span> 增大时，变化率增大。</p>
+<p>这些量如何随时间变化？</p>
+<p>对不可压缩流体，由流出体积与流量的平衡关系，<span id="math-183" class="math inline">dh/dt</span> 等于底部截面积与液面高度 <span id="math-184" class="math inline">(\pi \cdot (h_0\tan(\theta))^2) / (\pi \cdot ((h\tan\theta))^2)</span> 处截面积之比乘以流出速度。</p>
+<p>即 <span id="math-185" class="math inline">dh/dt = (h_0/h)^2 \cdot v</span>。这合乎直觉：开口越大（<span id="math-186" class="math inline">h_0</span>），单位时间流出的液体越多，高度变化也越快；液面越高（<span id="math-187" class="math inline">h</span>），等厚薄层的体积越大，高度变化就越慢。</p>
+<p>由<a href="http://en.wikipedia.org/wiki/Torricelli's_law">托里拆利（Torricelli）</a>定律，流出速度满足 <span id="math-188" class="math inline">v = \sqrt{2g(h-h_0)}</span>。于是得：</p>
+<p><span id="math-189" class="math display">
+\frac{dh}{dt} = \frac{h_0^2}{h^2} \cdot v = \frac{h_0^2}{h^2} \sqrt{2g(h-h_0)}.
+</span></p>
+<p>若 <span id="math-190" class="math inline">h &gt;&gt; h_0</span>，则 <span id="math-191" class="math inline">\sqrt{h-h_0} = \sqrt{h}\sqrt{(1 - h_0/h)} \approx \sqrt{h}(1 - (1/2)(h_0/h)) \approx \sqrt{h}</span>。所以高度对时间的变化率与 <span id="math-192" class="math inline">1/h^{3/2}</span> 成比例。</p>
+<p>再由链式法则，体积对时间的变化率 <span id="math-193" class="math inline">dV/dt</span> 为：</p>
+<p><span id="math-194" class="math display">
+\begin{align*}
+\frac{dV}{dt} &amp;=
+\frac{dV}{dh} \cdot \frac{dh}{dt}\\
+&amp;= \pi h^2 \tan^2(\theta) \cdot \frac{h_0^2}{h^2} \sqrt{2g(h-h_0)}  \\
+&amp;= \pi \sqrt{2g} \cdot (r_0)^2 \cdot \sqrt{h-h_0} \\
+&amp;\approx \pi \sqrt{2g} \cdot r_0^2 \cdot \sqrt{h}.
+\end{align*}
+</span></p>
+<p>这一速率取决于开口尺寸的平方（<span id="math-195" class="math inline">r_0^2</span>）和高度的平方根（<span id="math-196" class="math inline">h</span>），与圆锥的角度无关。</p>
+<h2 id="section-4">习题<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>供给与需求。设产品 <span id="math-197" class="math inline">XYZ</span> 的需求量为 <span id="math-198" class="math inline">d(x)</span>，供给量为 <span id="math-199" class="math inline">s(x)</span>。超额需求为 <span id="math-200" class="math inline">d(x) - s(x)</span>。假设它为正，这对价格有何影响？猜猜适用的是哪条经济学“规律”：</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="685"><code>#| hold: true
+#| echo: false
+choices = [
+"价格的变化率将为 ``0``",
+"价格的变化率将增加",
+"价格的变化率将为正，并取决于超额需求的变化率。"
+]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p>（理论上，供不应求时价格上涨。）</p>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>从经济学角度看，哪一种说法更合理？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="706"><code>#| hold: true
+#| echo: false
+choices = [
+"如果失业率的变化率为负，工资的变化率将为负。",
+"如果失业率的变化率为负，工资的变化率将为正。"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p>（通俗地说，“失业率的变化率为负”就是失业率正在下降，因而可填补新增岗位的劳动者减少了。）</p>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>化学中，压强（<span id="math-201" class="math inline">P</span>）、温度（<span id="math-202" class="math inline">T)</span>）和体积（<span id="math-203" class="math inline">V</span>）满足基本关系 <span id="math-204" class="math inline">PV=cT</span>，其中 <span id="math-205" class="math inline">c</span> 是常数。关于它们随时间的变化，下列哪一项正确？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="726"><code>#| hold: true
+#| echo: false
+choices = [
+L"压力的变化率始终以 $c$ 的速率增长",
+"如果体积不变，压力的变化率与温度成正比",
+"如果体积不变，压力的变化率与温度的变化率成正比",
+"如果压力保持不变，压力的变化率与温度的变化率成正比"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>一颗小石子投入湖中，激起一圈圈向外扩展的圆形波纹。若其中一圈的半径以每秒 <span id="math-206" class="math inline">1</span> 英尺的速率增长，当半径为 <span id="math-207" class="math inline">10</span> 英尺时，圆所围面积的变化率是多少？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="744"><code>#| hold: true
+#| echo: false
+# a = pi*r^2
+# da/dt = pi * 2r * drdt
+r = 10; drdt = 1
+val = pi * 2r * drdt
+numericq(val, units=L"feet^2/second")</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>披萨师傅把面团抛到空中。面饼呈半径为 <span id="math-208" class="math inline">10</span> 的圆形。旋转时，面积以每秒 <span id="math-209" class="math inline">1</span> 英寸<span id="math-210" class="math inline">^2</span> 的速率增加。半径的变化率是多少？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="760"><code>#| hold: true
+#| echo: false
+# a = pi*r^2
+# da/dt = pi * 2r * drdt
+r = 10; dadt = 1
+val =  dadt /( pi * 2r)
+numericq(val, units="inches/second")</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>一名联邦调查局探员在距岸 400 米的锚泊船上用高倍望远镜监视一名沿岸驾车的歹徒。设岸线为直线，歹徒距岸上离船最近的点 1 千米。若跟踪歹徒时望远镜须以每分钟 <span id="math-211" class="math inline">\pi/4</span> 弧度的角速度转动，歹徒的车速是多少（千米/分）？<a href="http://oregonstate.edu/instruct/mth251/cq/Stage9/Practice/ratesProblems.html">来源</a></p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="776"><code>#| hold: true
+#| echo: false
+## tan(theta) = x/y
+## sec^2(theta) dtheta/dt = 1/y dx/dt (y is constant)
+## dxdt = y sec^2(theta) dtheta/dt
+dthetadt = pi/4
+y0 = .4; x0 = 1.0
+theta = atan(x0/y0)
+val = y0 * sec(theta)^2 * dthetadt
+numericq(val, units="kilometers/minute")</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>在距铅直墙面 200 英尺的地面上安装一盏泛光灯。一名身高 6 英尺的男子以每秒 4 英尺的速度走向墙壁。当他距墙 50 英尺时，影子的顶端沿墙向下移动得多快？<a href="http://oregonstate.edu/instruct/mth251/cq/Stage9/Practice/ratesProblems.html">来源</a>（按题目问法，答案应为正值。）</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="795"><code>#| hold: true
+#| echo: false
+## y/200 = 6/x
+## dydt = 200 * 6 * -1/x^2 dxdt
+x0 = 200 - 50
+dxdt = 4
+val = 200 * 6 * (1/x0^2) * dxdt
+numericq(val, units="feet/second")</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>将双曲线 <span id="math-212" class="math inline">y = 1/x</span> 看作滑道。一个质点沿双曲线滑动，其横坐标以每秒 <span id="math-213" class="math inline">f(x)</span> 个单位的速率增加。若其 <span id="math-214" class="math inline">y</span> 坐标以每秒 <span id="math-215" class="math inline">1</span> 个单位的恒定速率减小，求 <span id="math-216" class="math inline">f(x)</span>。<a href="http://oregonstate.edu/instruct/mth251/cq/Stage9/Practice/ratesProblems.html">来源</a></p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="812"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x) = 1/x``",
+"``f(x) = x^0``",
+"``f(x) = x``",
+"``f(x) = x^2``"
+]
+answer = 4
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>气球呈球形，因此可以使用已知的体积公式 <span id="math-217" class="math inline">V=4/3 \pi r^3</span>。给气球充气时，若单位时间内体积的变化率为 <span id="math-218" class="math inline">2</span>，半径为 <span id="math-219" class="math inline">3</span>，则半径对时间的变化率是多少？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="831"><code>#| hold: true
+#| echo: false
+r, dVdt = 3, 2
+drdt = dVdt / (4 * pi * r^2)
+numericq(drdt, units="单位/单位时间")</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>考虑曲线 <span id="math-220" class="math inline">f(x) = x^2 - \log(x)</span>。给定 <span id="math-221" class="math inline">x</span>，相应的切线与 <span id="math-222" class="math inline">y</span> 轴交于何处？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="845"><code>#| hold: true
+#| echo: false
+choices = [
+"``y = 1 - x^2 - \\log(x)``",
+"``y = 1 - x^2``",
+"``y = 1 - \\log(x)``",
+"``y = x(2x - 1/x)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>若 <span id="math-223" class="math inline">dx/dt = -1</span>，求 <span id="math-224" class="math inline">dy/dt</span>。</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="861"><code>#| hold: true
+#| echo: false
+choices = [
+"``dy/dt = 2x + 1/x``",
+"``dy/dt = 1 - x^2 - \\log(x)``",
+"``dy/dt = -2x - 1/x``",
+"``dy/dt = 1``"
+]
+answer=1
+radioq(choices, answer)</code></pre></details></div>

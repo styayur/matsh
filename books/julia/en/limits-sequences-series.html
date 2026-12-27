@@ -1,0 +1,747 @@
+<h2 id="section-1">Sequences and series<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses the following add-on package:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using SymPy</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="13"><code>#| echo: false
+#| results: "hidden"
+using Plots
+using LaTeXStrings
+plotly()
+nothing</code></pre></details></div>
+<hr>
+<div id="fig-mona-mona-mona-lisa"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/mona-lisa-recursive.png">See illustration at source ↗</a></p>
+<p>Smaller and smaller and smaller..., the <a href="https://en.wikipedia.org/wiki/Droste_effect">Droste effect</a></p>
+<a class="permalink" href="#fig-mona-mona-mona-lisa" aria-label="Link to fig-mona-mona-mona-lisa">§</a></div>
+<p>This section expands on limits of infinite sequences and their sums. The material is typically part of the second semester of calculus, but doesn't rely on any new material beyond that on limits already introduced.</p>
+<h2 id="section-2">Definitions<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>An infinite sequence is simply an infinite, ordered set of terms <span id="math-1" class="math inline">a_1, a_2, a_3, \dots</span>; the initial term may be indexed by any fixed integer, not just <span id="math-2" class="math inline">1</span>. We may refer to the individual terms, <span id="math-3" class="math inline">a_n</span>, or the whole sequence <span id="math-4" class="math inline">\{a_n\}</span>.</p>
+<p>The <em>partial sum</em> is the sequence <span id="math-5" class="math inline">s_n = a_1 + a_2 + \cdots + a_n = \sum_{i=1}^na_i</span>. Again, the starting index need not be <span id="math-6" class="math inline">1</span>.</p>
+<p>A series is a sum of an infinite sequence <span id="math-7" class="math inline">\sum_{i=1}^\infty a_i = a_1 + a_2 + a_3 + \cdots</span>.</p>
+<p>As mentioned, a sequence converges to <span id="math-8" class="math inline">L</span> if for any <span id="math-9" class="math inline">\epsilon</span> we can find an <span id="math-10" class="math inline">M</span> such that if <span id="math-11" class="math inline">n &gt; M</span> then <span id="math-12" class="math inline">|a_n - L| &lt; \epsilon</span>. A non-convergent sequence is called <em>divergent</em>. Series too may be convergent of divergent, with details to come.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Some examples of sequences are:</p>
+<ul>
+<li>A constant sequence <span id="math-13" class="math inline">a_n = c</span> will converge to <span id="math-14" class="math inline">c</span>.</li>
+<li>The sequence <span id="math-15" class="math inline">a_n = 1/n</span> clearly converges to <span id="math-16" class="math inline">0</span>.</li>
+<li>Similarly, <span id="math-17" class="math inline">a_n = n^k</span> diverges if <span id="math-18" class="math inline">k \geq 0</span> and converges (to <span id="math-19" class="math inline">0</span>) when <span id="math-20" class="math inline">k &lt; 0</span>.</li>
+<li>The sequence <span id="math-21" class="math inline">(1 + 1/n)^n</span> has a limit of <span id="math-22" class="math inline">e</span>, which comes up in compound interest calculations and numerous other places. This limit can be used to define the value of <span id="math-23" class="math inline">e</span>.</li>
+<li>The sequence <span id="math-24" class="math inline">a_n = r^n</span> will converge to <span id="math-25" class="math inline">0</span> if <span id="math-26" class="math inline">|r| &lt; 1</span>; converge to <span id="math-27" class="math inline">1</span> when <span id="math-28" class="math inline">r=1</span> and diverge otherwise.</li>
+<li>The sequence <span id="math-29" class="math inline">a_n = \cos(n \pi)</span>, <span id="math-30" class="math inline">n\geq 1</span> diverges. It is said to oscillate. (It is <span id="math-31" class="math inline">-1,1,-1,1,-1,\dots</span>.)</li>
+</ul>
+<h3 id="section-3">Some limit theorems for sequences<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>The limit theorems apply to limits of sequences as well, including the following:</p>
+<div id="theorem-1" class="theorem"><strong class="caption">The squeeze theorem</strong>
+<p>If <span id="math-32" class="math inline">l_n &lt; a_n &lt; r_n</span> and <em>both</em> <span id="math-33" class="math inline">l_n</span> and <span id="math-34" class="math inline">r_n</span> converge to <span id="math-35" class="math inline">L</span> then <span id="math-36" class="math inline">a_n</span> converges to <span id="math-37" class="math inline">L</span>.</p>
+<a class="permalink" href="#theorem-1" aria-label="Link to theorem-1">§</a></div>
+<div id="theorem-2" class="theorem"><strong class="caption">Linear combinations</strong>
+<p>If <span id="math-38" class="math inline">a_n \rightarrow L</span> and <span id="math-39" class="math inline">b_n \rightarrow M</span> then for constants <span id="math-40" class="math inline">c</span> and <span id="math-41" class="math inline">d</span>: <span id="math-42" class="math inline">c\cdot a_n + d \cdot b_n \rightarrow c\cdot L + d\cdot M</span>.</p>
+<a class="permalink" href="#theorem-2" aria-label="Link to theorem-2">§</a></div>
+<div id="theorem-3" class="theorem"><strong class="caption">Products and ratios</strong>
+<p>If <span id="math-43" class="math inline">a_n \rightarrow L</span> and <span id="math-44" class="math inline">b_n \rightarrow M</span> then <span id="math-45" class="math inline">a_n \cdot b_n \rightarrow LM</span>.</p>
+<p>Further, if <span id="math-46" class="math inline">M \neq 0</span> then <span id="math-47" class="math inline">a_n / b_n \rightarrow L/M</span>.</p>
+<a class="permalink" href="#theorem-3" aria-label="Link to theorem-3">§</a></div>
+<div id="theorem-4" class="theorem"><strong class="caption">Composition</strong>
+<p>If the function <span id="math-48" class="math inline">f(x)</span> has a limit of <span id="math-49" class="math inline">L</span> at <span id="math-50" class="math inline">b</span> and <span id="math-51" class="math inline">a_n</span> converges to <span id="math-52" class="math inline">b</span> <em>and</em> <span id="math-53" class="math inline">a_n \neq b</span> for large <span id="math-54" class="math inline">n</span> then</p>
+<p><span id="math-55" class="math display">
+\lim_{n \rightarrow \infty} f(a_n) = L.
+</span></p>
+<a class="permalink" href="#theorem-4" aria-label="Link to theorem-4">§</a></div>
+<h4 id="section-4">Other limit theorems<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h4>
+<p>We mention a few other limit theorems for sequences.</p>
+<p>One fact about convergent series is:</p>
+<div id="relationship-1" class="relationship"><strong class="caption">Bounded</strong>
+<p>Convergent series are bounded.</p>
+</div>
+<p>(That is, there exists an <span id="math-56" class="math inline">M&gt;0</span> with <span id="math-57" class="math inline">-M \leq a_n \leq M</span> for all <span id="math-58" class="math inline">n</span>.)</p>
+<p>Not all bounded sequences converge; however:</p>
+<div id="relationship-2" class="relationship"><strong class="caption">Bounded and monotone</strong>
+<p>If <span id="math-59" class="math inline">a_n</span> is monotone increasing (<span id="math-60" class="math inline">a_n \leq a_{n+1}</span> for all <span id="math-61" class="math inline">n</span>) and <em>bounded</em> then <span id="math-62" class="math inline">a_n</span> converges.</p>
+<p>This is a <a href="https://en.wikipedia.org/wiki/Monotone_convergence_theorem">monotone convergence theorem</a>. It's proof shows the least upper bound is the limit. A similar statement holds for bounded, monotone decreasing sequences.</p>
+</div>
+<p>The sequence <span id="math-63" class="math inline">a_n = (1 + 1/n)^n</span> is both monotone increasing and bounded, hence convergent. As mentioned, it converges to <span id="math-64" class="math inline">e</span>. That this limit has a known value is not a result of the theorem, which only says some value exists.</p>
+<p>A <em>subsequence</em> of an infinite sequence is an infinite sequence chosen by taking only some of the terms (along the same order). A simple example would be <span id="math-65" class="math inline">b_n = a_{2n}</span>, which would take every other term of the sequence <span id="math-66" class="math inline">\{a_n\}</span>. More generally if <span id="math-67" class="math inline">\phi(n)</span> is an increasing function with integer values, then <span id="math-68" class="math inline">b_n = a_{\phi(n)}</span> would be a formal way to define a subsequence.</p>
+<div id="theorem-5" class="theorem"><strong class="caption">Bolzano-Weierstrass theorem</strong>
+<p>Every bounded sequence has a convergent subsequence.</p>
+<a class="permalink" href="#theorem-5" aria-label="Link to theorem-5">§</a></div>
+<p>A sketch is to consider the interval <span id="math-69" class="math inline">I_1 = [-M,M]</span>. It has infinitely many values of the sequence in it when <span id="math-70" class="math inline">M</span> is a bound. Divide this interval in half. There is a choice of <span id="math-71" class="math inline">I_2</span> so that it also contains infinitely many points of the sequence. (Maybe both do, in which case either choice can be made.) This splitting and choosing can be repeated to create an infinite sequence of <em>nested</em> intervals <span id="math-72" class="math inline">\{I_n\}</span> each containing infinitely many points of <span id="math-73" class="math inline">\{a_n\}</span> and each of length <span id="math-74" class="math inline">M/2^{n-2}</span>. As these intervals are nested the values closest to the left-hand endpoints are bounded and increasing, hence convergent.</p>
+<p>There may be many different convergent subsequences, this sketch just identified one.</p>
+<p>Finally, this following fact can be used to reverse the pedagogical approach of defining limits by starting with limits restricted to sequences.</p>
+<div id="relationship-3" class="relationship"><strong class="caption">Limits of functions</strong>
+<p>The limit of <span id="math-75" class="math inline">f(x)</span> at <span id="math-76" class="math inline">c</span> exists and equals <span id="math-77" class="math inline">L</span> if and only if for <em>every</em> sequence <span id="math-78" class="math inline">x_n</span> in the domain of <span id="math-79" class="math inline">f</span> converging to <span id="math-80" class="math inline">c</span> the sequence <span id="math-81" class="math inline">s_n = f(x_n)</span> converges to <span id="math-82" class="math inline">L</span>.</p>
+</div>
+<h2 id="section-5">Series<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>As defined, a series is an <em>infinite</em> sum of a sequence: <span id="math-83" class="math inline">a_1 + a_2 + \cdots</span>. The partial sums of a sequence are <span id="math-84" class="math inline">s_n = a_1 + a_2 + \cdots + a_n</span>. The series is <em>convergent</em> (<em>divergent</em>) if the sequence of partial sums, <span id="math-85" class="math inline">\{ s_n \}</span>, is convergent (<em>divergent</em>).</p>
+<h5 id="example-2">Example: the geometric series<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>A ubiquitous series is the <em>geometric series</em> for a value of <span id="math-86" class="math inline">r</span>. This is the sum <span id="math-87" class="math inline">s = \sum_{i=0}^\infty r^i</span>. The partial sums satisfy</p>
+<p><span id="math-88" class="math display">
+s_n = \sum_{i=0}^n r^i = 1 + r + r^2 + \cdots + r^n
+= \frac{1 - r^{n+1}}{1 - r},
+</span></p>
+<p>a formula that comes from multiplying out the sum by <span id="math-89" class="math inline">1-r</span>.</p>
+<p>If <span id="math-90" class="math inline">|r| &lt; 1</span> then <span id="math-91" class="math inline">s</span> is convergent and <span id="math-92" class="math inline">s_n \rightarrow (1 - r)^{-1}</span>. If <span id="math-93" class="math inline">|r| \geq 1</span> the series is divergent.</p>
+<h5 id="example-3">Example: geometric series adjacent<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>Consider now a related sum <span id="math-94" class="math inline">s =  \sum_{i=0}^\infty i \cdot r^i = \sum_{i=1}^\infty i \cdot r^i</span>, assuming <span id="math-95" class="math inline">|r| &lt; 1</span>. What does this converge to?</p>
+<p>The partial sums also have a (lesser) known formula:</p>
+<p><span id="math-96" class="math display">
+\sum_{i=1}^n i\cdot r^i =
+r \frac{1 - (n+1)r^n + nr^{n+1}}{(1 - r)^2}.
+</span></p>
+<p>We verify this with <code>SymPy</code></p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="162"><code>@syms r::positive n::integer i::integer
+proposed = r * (1 - (n+1)*r^n + n*r^(n+1))/(1-r)^2
+out = summation(i*r^i, (i, 1, n)) - proposed
+simplify(out)</code></pre></div>
+<p>We can't set a <em>value</em> for <code>r</code> symbolically and were <code>r=1</code> this sum is different, but we have <span id="math-97" class="math inline">|r| &lt; 1</span> so the proposed is indeed the partial sum.</p>
+<p>As <span id="math-98" class="math inline">n \rightarrow \infty</span> for <span id="math-99" class="math inline">|r| &lt; 1</span> this expression goes to <span id="math-100" class="math inline">s = r / (1-r)^2</span>. It would diverge otherwise.<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<h5 id="example-4">Example: sum of inverse factorials<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Consider these two sequences:</p>
+<p><span id="math-101" class="math display">
+s_n = \sum_{k=0}^n \frac{1}{k!}, \quad
+p_n = \left(1 + \frac{1}{n}\right)^n
+</span></p>
+<p>We know <span id="math-102" class="math inline">p_n \rightarrow e</span>. With a fair amount of effort, we will see that it also follows that <span id="math-103" class="math inline">s_n \rightarrow e</span>. That is the series for the sequence <span id="math-104" class="math inline">a_k = 1/k!</span> converges to <span id="math-105" class="math inline">e</span>.</p>
+<p>First we confirm that <span id="math-106" class="math inline">e</span> is in the ballpark.</p>
+<p>For <span id="math-107" class="math inline">k \geq 2</span> bound each term of <span id="math-108" class="math inline">s_n</span> with:</p>
+<p><span id="math-109" class="math display">
+a_k = \frac{1}{k!} \leq \frac{1}{k\cdot(k-1)} = \frac{1}{k-1} - \frac{1}{k},
+</span></p>
+<p>With this, we can identify a telescoping sum:</p>
+<p><span id="math-110" class="math display">
+\begin{align*}
+s_n &amp;= \sum_{k=0}^n a_k\\
+&amp;= a_0 + a_1 + \sum_{k=2}^n a_k\\
+&amp;\leq 2 + \sum_{k=2}^n \left(\frac{1}{k-1} - \frac{1}{k}\right) \\
+&amp;= 2 + \left(\frac{1}{1} - \frac{1}{n}\right) = 3 - \frac{1}{n} &lt; 3.
+\end{align*}
+</span></p>
+<p>With this bound the sequence <span id="math-111" class="math inline">s_n</span> is bounded and monotone, hence convergent. To identify the value it converges to is <span id="math-112" class="math inline">e</span> takes more effort and different bounds.</p>
+<p>The binomial theorem applied to <span id="math-113" class="math inline">p_n</span> gives:</p>
+<p><span id="math-114" class="math display">
+\begin{align*}
+p_n &amp;= \left(1 + \frac{1}{n}\right)^n\\
+&amp;= \sum_{k=0}^n {n \choose k} \frac{1}{n^k} 1^{n-k}\\
+&amp;= \sum_{k=0}^n \frac{n!}{k!(n-k)!}\frac{1}{n^k}\\
+&amp;= \sum_{k=0}^n \frac{1}{k!}\frac{n!}{(n-k)!}\frac{1}{n^k}\\
+&amp;= \sum_{k=0}^n \frac{1}{k!} \cdot \left(1 - \frac{1}{n}\right) \cdot \left(1-\frac{2}{n}\right) \cdot \cdots \cdot \left(1 - \frac{k-1}{n}\right)\\
+&amp;= \sum_{k=0}^n \frac{1}{k!} b_{n,k}.
+\end{align*}
+</span></p>
+<p>We see that <span id="math-115" class="math inline">p_n \leq s_n</span> by noting <span id="math-116" class="math inline">b_{n,k} \leq 1</span> as each term in it is.</p>
+<p>Next, <a href="https://faculty.curgus.wwu.edu/Courses/226_202040/two_sequences_cmj.pdf">following</a> a reference, we establish the bound <span id="math-117" class="math inline">s_n - 3/(2n) \leq p_n</span>.</p>
+<p>We have by multiplying out:</p>
+<p><span id="math-118" class="math display">
+\left(1 - \frac{1}{n}\right) \left(1 - \frac{2}{n}\right) =
+1 - \frac{1 + 2}{n} + \frac{1\cdot 2}{n} &gt;
+1 - \frac{1 + 2}{n}.
+</span></p>
+<p>Assume this pattern holds for some <span id="math-119" class="math inline">k</span>, then we have the induction step</p>
+<p><span id="math-120" class="math display">
+\begin{align*}
+\left(1 - \frac{1}{n}\right) &amp;\left(1 - \frac{2}{n}\right)\cdot\left(1 - \frac{k}{n}\right)\cdot\left(1 - \frac{k+1}{n}\right)\\
+&amp;&gt; \left(1 - \frac{1 + 2 + \cdots + k}{n}\right)\left(1 + \frac{k+1}{n}\right)\\
+&amp;= 1 - \frac{1 + 2 + \cdots + k + (k+1)}{n} + \frac{(1+2+\cdots+k)(k+1)}{n}\\
+&amp;&gt; 1 - \frac{1 + 2 + \cdots + k + (k+1)}{n}.
+\end{align*}
+</span></p>
+<p>So the inequality holds for any <span id="math-121" class="math inline">k</span> by induction. In our bound for <span id="math-122" class="math inline">b_{n,k}</span> we have this sum <span id="math-123" class="math inline">1 + 2 + \cdots + (k-1) = (k-1)k/2</span>. Together this gives:</p>
+<p><span id="math-124" class="math display">
+\begin{align*}
+p_n &amp;= \sum_{k=0}^n \frac{1}{k!}b_{n,l}\\
+&amp;&gt; \sum_{k=0}^n \frac{1}{k!} \cdot \left(1 - \frac{(k-1)k}{2n}\right)\\
+&amp;= s_n - \sum_{k=0}^n \frac{1}{k!}\frac{(k-1)k}{2n}\\
+&amp;= s_n - \frac{1}{2n} \sum_{k=2}^n \frac{1}{(k-2)!}\\
+&amp;= s_n - \frac{1}{2n} s_{n-2}\\
+&amp;&gt; s_n - \frac{3}{2n}.
+\end{align*}
+</span></p>
+<p>The last inequality using the earlier bound on <span id="math-125" class="math inline">s_n</span>.</p>
+<p>Together these observations give the bounds:</p>
+<p><span id="math-126" class="math display">
+s_n - 3/(2n) \leq p_n \leq s_n \leq p_n + 3/(2n).
+</span></p>
+<p>If we know <span id="math-127" class="math inline">p_n \rightarrow e</span>, then by the squeeze theorem, we get <span id="math-128" class="math inline">s_n \rightarrow e</span>.</p>
+<h3 id="section-6">Non-negative terms<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>The examples above required a bit of problem-specific work to get a value for a series.</p>
+<p>Sometimes the value isn't important---just the question of convergence is. There are some general things that are the case for series to understand convergence.</p>
+<p>First we consider only sequences with non-negative terms.</p>
+<div id="relationship-4" class="relationship"><strong class="caption">Necessary condition for convergence</strong>
+<p>If <span id="math-129" class="math inline">a_n \geq 0</span> for each <span id="math-130" class="math inline">n</span> then a necessary condition that <span id="math-131" class="math inline">s_n \rightarrow s</span> is that <span id="math-132" class="math inline">a_n \rightarrow 0</span>.</p>
+</div>
+<p>This says if <span id="math-133" class="math inline">a_n</span> does not converge to <span id="math-134" class="math inline">0</span> then <span id="math-135" class="math inline">s_n</span> diverges. It is definitely not the case that a sequence that converges to <span id="math-136" class="math inline">0</span> will lend itself to a convergent series. An important example is the series known as the harmonic series:</p>
+<p><span id="math-137" class="math display">
+s_n = 1 + \frac{1}{2} + \frac{1}{3} + \cdots + \frac{1}{n} = \sum_{i=1}^n \frac{1}{i}.
+</span></p>
+<p>This series has <span id="math-138" class="math inline">1/n \rightarrow 0</span>, but <span id="math-139" class="math inline">s_n \rightarrow \infty</span>. It is <a href="https://en.wikipedia.org/wiki/Euler%27s_constant">known</a> that</p>
+<p><span id="math-140" class="math display">
+\lim_{n \rightarrow \infty} \left( \sum_{i=1}^n \frac{1}{i} - \ln(i) \right) = \gamma = 0.57721\cdots
+</span></p>
+<div id="relationship-5" class="relationship"><strong class="caption">Only the tail terms determine convergence</strong>
+<p>Convergence of <span id="math-141" class="math inline">\sum_n a_n</span> only depends on the terms for <span id="math-142" class="math inline">n &gt; N</span> for any fixed <span id="math-143" class="math inline">N</span>.</p>
+<p>Only the tail terms determine convergence, but every term determines the value of the series when it converges.</p>
+</div>
+<p>Fix any <span id="math-144" class="math inline">N &gt; 0</span>, the partial sums with <span id="math-145" class="math inline">n&gt;N</span> satisfy:</p>
+<p><span id="math-146" class="math display">
+s_n = \sum_{i=1}^n a_i
+=\sum_{i=1}^N a_i + \sum_{i=N}^n a_i
+= s_N + (s_n - s_N)
+</span></p>
+<p>The limit as <span id="math-147" class="math inline">n \rightarrow \infty</span> does not depend on the constant <span id="math-148" class="math inline">s_N</span>.</p>
+<div id="theorem-6" class="theorem"><strong class="caption">Comparison test</strong>
+<p>If <span id="math-149" class="math inline">0 \leq c_n \leq a_n \leq b_n</span> for each <span id="math-150" class="math inline">n</span> then:</p>
+<ul>
+<li><p>if <span id="math-151" class="math inline">\sum_{i=1}^n b_i</span> converges then <span id="math-152" class="math inline">\sum_{i=1}^n a_i</span> converges;</p></li>
+<li><p>if <span id="math-153" class="math inline">\sum_{i=1}^n c_i</span> diverges then <span id="math-154" class="math inline">\sum_{i=1}^n a_i</span> diverges.</p></li>
+</ul>
+<a class="permalink" href="#theorem-6" aria-label="Link to theorem-6">§</a></div>
+<p>This can be used to prove, for example, that if a series based on a non-negative sequence converges, any series based on a subsequence will also converge.</p>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>Does the following sequence of partial sums converge of diverge:</p>
+<p><span id="math-155" class="math display">
+s_n = \sum_{i=1}^n \frac{i}{i^2 - i^{-3}}?
+</span></p>
+<p>Diverge. We can see that the <span id="math-156" class="math inline">i</span>th term is bounded below:</p>
+<p><span id="math-157" class="math display">
+\frac{i}{i^2 - i^{-3}} = \frac{1}{i^1 - i^{-4}}
+&gt; \frac{1}{i}
+</span></p>
+<p>As each term is bounded below by a sequence whose series diverges, the partial sums in question must diverge. This follows as <span id="math-158" class="math inline">i^{-4} &gt; 0</span> for any positive <span id="math-159" class="math inline">i</span> so <span id="math-160" class="math inline">i - i^{-4} &lt; i</span>; the reciprocal reverses the bound.</p>
+<h5 id="example-6">Example<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p>Does the following sequence of partial sums converge or diverge?</p>
+<p><span id="math-161" class="math display">
+s_n = \sum_{i=1}^n \sqrt{i} \cdot r^i, \quad 0 &lt; r &lt; 1?
+</span></p>
+<p>As <span id="math-162" class="math inline">\sqrt{i} \leq i</span> for <span id="math-163" class="math inline">i\geq 1</span>, so <span id="math-164" class="math inline">\sqrt{i} \cdot r^i \leq i r^i</span>. We can use the comparison test to say <span id="math-165" class="math inline">s_n</span> converges, as we earlier saw the bounding series does.</p>
+<hr>
+<p>There are other tests that, when applicable, are more direct and avoid needing to identify a bound.</p>
+<div id="theorem-7" class="theorem"><strong class="caption">Ratio test</strong>
+<p>Consider the series formed from the sequence <span id="math-166" class="math inline">\{a_n\}</span> with <span id="math-167" class="math inline">a_n \geq 0</span>. The ratios <span id="math-168" class="math inline">a_{n+1}/a_n</span> can determine if the series converges or diverges:</p>
+<ul>
+<li>if <span id="math-169" class="math inline">a_{n+1}/a_n \rightarrow L</span> and <span id="math-170" class="math inline">L &lt; 1</span> then the series converges;</li>
+<li>if <span id="math-171" class="math inline">a_{n+1}/a_n \rightarrow L</span> and <span id="math-172" class="math inline">L &gt; 1</span> then the series diverges; and</li>
+<li>if <span id="math-173" class="math inline">a_{n+1}/a_n \rightarrow L</span> and <span id="math-174" class="math inline">L = 1</span> then the series may or may not converge.</li>
+</ul>
+<a class="permalink" href="#theorem-7" aria-label="Link to theorem-7">§</a></div>
+<p>For the first case, identify an <span id="math-175" class="math inline">r</span> with <span id="math-176" class="math inline">|L| &lt; r &lt; 1</span>. Then for some <span id="math-177" class="math inline">M &gt; 0</span> and any <span id="math-178" class="math inline">n &gt; M</span> it follows that <span id="math-179" class="math inline">a_{n+1} \leq a_n r</span>. For any <span id="math-180" class="math inline">n&gt;0</span> the convergence only depends on values after <span id="math-181" class="math inline">n</span>. As such, we shift things to assume for all <span id="math-182" class="math inline">n</span> that <span id="math-183" class="math inline">a_{n+1} \leq a_n r</span>. Iterating, we get</p>
+<p><span id="math-184" class="math display">
+a_{n+1} \leq a_n r \leq a_{n-1}r^2 \leq \cdots \leq a_1 r^n
+</span></p>
+<p>By the comparison test, the series <span id="math-185" class="math inline">\sum a_i</span> converges, since <span id="math-186" class="math inline">0 &lt; r &lt; 1</span>.</p>
+<p>The case for <span id="math-187" class="math inline">L &gt; 1</span> is similar, only we find a lower bound on each term.</p>
+<p>For the case <span id="math-188" class="math inline">L=1</span>---which is where most hard problems fall---we have examples where the series converges or diverges. The harmonic series is a divergent example, the series of the sequence <span id="math-189" class="math inline">\{1/n^2\}</span> is convergent (with limit <span id="math-190" class="math inline">\pi^2/6</span>), though we haven't proved that (cf. <a href="https://en.wikipedia.org/wiki/Basel_problem">Basel problem</a>).</p>
+<p>A similar type of theorem involves powers of the terms in the sequence</p>
+<div id="theorem-8" class="theorem"><strong class="caption">Root test</strong>
+<p>Consider the series formed from the sequence <span id="math-191" class="math inline">\{a_n\}</span> with <span id="math-192" class="math inline">a_n \geq 1</span>. The values of <span id="math-193" class="math inline">(a_n)^{1/n}</span> can determine if the series converges or diverges:</p>
+<ul>
+<li>if <span id="math-194" class="math inline">(a_n)^{1/n} \rightarrow L</span> and <span id="math-195" class="math inline">L &lt; 1</span> then the series converges</li>
+<li>if <span id="math-196" class="math inline">(a_n)^{1/n} \rightarrow L</span> and <span id="math-197" class="math inline">L &gt; 1</span> then the series diverges</li>
+<li>if <span id="math-198" class="math inline">(a_n)^{1/n} \rightarrow L</span> and <span id="math-199" class="math inline">L = 1</span> then the series may or may not converge.</li>
+</ul>
+<a class="permalink" href="#theorem-8" aria-label="Link to theorem-8">§</a></div>
+<p>The proof is similar. Consider the first case with <span id="math-200" class="math inline">L &lt; r &lt; 1</span>. Then <span id="math-201" class="math inline">(a_n)^{1/n} &lt; r</span> implies <span id="math-202" class="math inline">a_n &lt; r^n</span> so the partial sums (possibly after ignoring initial terms and some shifting) satisfy <span id="math-203" class="math inline">a_0 + a_1 + a_2 + \cdots + a_n &lt; r^0 + r^1 + r^2 + \cdots + r^n</span>. The geometric series converges under the assumptions. By the comparison test so must the series in question.</p>
+<p>The same two examples (<span id="math-204" class="math inline">a_n = 1/n</span> and <span id="math-205" class="math inline">a_n = 1/n^2</span>) give examples of divergent and convergent series when <span id="math-206" class="math inline">L = 1</span>.</p>
+<div id="theorem-9" class="theorem"><strong class="caption">The p-series test</strong>
+<p>Fix <span id="math-207" class="math inline">p&gt;0</span>. Consider the series <span id="math-208" class="math display">
+s = \sum_{i=1}^\infty \frac{1}{i^p}.
+</span></p>
+<ul>
+<li>if <span id="math-209" class="math inline">p &gt; 1</span> this series is convergent;</li>
+<li>if <span id="math-210" class="math inline">0 &lt; p \leq 1</span> the series is divergent.</li>
+</ul>
+<a class="permalink" href="#theorem-9" aria-label="Link to theorem-9">§</a></div>
+<p>This test is a consequence of a more general integral test which will be discussed later, below we offer a specific proof.</p>
+<p>When <span id="math-211" class="math inline">p = 1</span> this diverges, it being the harmonic series. A short <a href="https://web.williams.edu/Mathematics/lg5/harmonic.pdf">proof</a> is to assign the answer a value, say <span id="math-212" class="math inline">H</span> and then:</p>
+<p><span id="math-213" class="math display">
+\begin{array}{lllllllllllllll}
+H  &amp;=&amp; 1 &amp;+&amp; \frac{1}{2} &amp;+&amp; \frac{1}{3} &amp;+&amp; \frac{1}{4} &amp;+&amp; \frac{1}{5} &amp;+&amp; \frac{1}{6} &amp;+&amp; \cdots\\
+&amp;\geq&amp; 1 &amp;+&amp; \frac{1}{2} &amp;+&amp; \frac{1}{4} &amp;+&amp; \frac{1}{4} &amp;+&amp; \frac{1}{6} &amp;+&amp; \frac{1}{6} &amp;+&amp; \cdots\\
+&amp;=&amp;    1 &amp;+&amp; \frac{1}{2} &amp;+&amp; \frac{1}{2} &amp; &amp;             &amp;+&amp; \frac{1}{3} &amp; &amp;             &amp;+&amp; \cdots\\
+&amp;=&amp; \frac{1}{2} &amp;+&amp; H    &amp; &amp;             &amp; &amp;             &amp; &amp;             &amp; &amp;             &amp; &amp;
+\end{array}
+</span></p>
+<p>The second line comes by replacing denominators of the form <span id="math-214" class="math inline">2n-1</span> by the larger value <span id="math-215" class="math inline">2n</span> and then adding <span id="math-216" class="math inline">1/(2n)</span> to itself to get <span id="math-217" class="math inline">1/n</span>. Rearranging leaves <span id="math-218" class="math inline">H</span> and an extra <span id="math-219" class="math inline">1/2</span>. No finite <span id="math-220" class="math inline">H</span> can satisfy <span id="math-221" class="math inline">H \geq 1/2 + H</span>, so <span id="math-222" class="math inline">H</span> must be infinite.</p>
+<p>When <span id="math-223" class="math inline">p &lt; 1</span>, we have for <span id="math-224" class="math inline">i \geq 1</span> that <span id="math-225" class="math inline">i^p &lt; i</span> so <span id="math-226" class="math inline">1/i^p &gt; 1/i</span>. By the comparison test (to the harmonic series) the series <span id="math-227" class="math inline">s</span> will diverge.</p>
+<p>To prove this series converges when <span id="math-228" class="math inline">p &gt; 1</span>, we split the sum up into different pieces from <span id="math-229" class="math inline">2^k</span> to <span id="math-230" class="math inline">2^{k+1}-1</span>. Call this sum <span id="math-231" class="math inline">t_k</span> then <span id="math-232" class="math inline">s = \sum_k t_k</span> with</p>
+<p><span id="math-233" class="math display">
+t_k = \sum_{i=2^k}^{2^{k+1}-1} \frac{1}{n^p}
+\leq 2^k \cdot \frac{1}{(2^{k})^p}
+\leq \left(\frac{2}{2^p}\right)^k
+</span></p>
+<p>The above replaces each term with the smallest value over <span id="math-234" class="math inline">2^k</span> to <span id="math-235" class="math inline">2^{k+1}-1</span> and then multiplies by the number of terms.</p>
+<p>For <span id="math-236" class="math inline">p &gt; 1</span>, the value of <span id="math-237" class="math inline">2/2^p &lt; 1</span>. That is, <span id="math-238" class="math inline">s</span> is bounded by a geometric series hence convergent.</p>
+<h5 id="example-7">Example<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>Consider the series</p>
+<p><span id="math-239" class="math display">
+\sum_{n=1}^\infty \frac{n^k}{5^n},
+</span></p>
+<p>for some positive integer <span id="math-240" class="math inline">k</span>.</p>
+<p>Will this series converge?</p>
+<p>The ratio of <span id="math-241" class="math inline">a_{n+1}</span> to <span id="math-242" class="math inline">a_n</span> is:</p>
+<p><span id="math-243" class="math display">
+\frac{a_{n+1}}{a_n}
+= \frac{(n+1)^k}{5^{n+1}} \frac{5^n}{n^k}
+= \left(\frac{n+1}{n}\right)^k \frac{1}{5}
+\rightarrow \frac{1}{5}
+</span></p>
+<p>As the limit of this ratio is less than <span id="math-244" class="math inline">1</span>, the series converges.</p>
+<h5 id="example-8">Example<a class="permalink" href="#example-8" aria-label="Link to example-8">§</a></h5>
+<p>Let <span id="math-245" class="math inline">a</span> be a positive number and consider this series:</p>
+<p><span id="math-246" class="math display">
+\sum_{n=1}^\infty \frac{a^n}{n^n}.
+</span></p>
+<p>Does this converge?</p>
+<p>The root test is easy to apply given the two powers of <span id="math-247" class="math inline">n</span>:</p>
+<p><span id="math-248" class="math display">
+(a_n)^{1/n}
+= \left(\frac{a^n}{n^n}\right)^{1/n}
+= \frac{a}{n}
+\rightarrow 0
+</span></p>
+<p>That this is less than <span id="math-249" class="math inline">1</span> says the series converges.</p>
+<h5 id="example-9">Example<a class="permalink" href="#example-9" aria-label="Link to example-9">§</a></h5>
+<p>Consider this series:</p>
+<p><span id="math-250" class="math display">
+\sum_{n=3}^\infty \frac{1}{n^{3/2} \log(n)}.
+</span></p>
+<p>This isn't exactly in the format for the <span id="math-251" class="math inline">p</span>-series test, but we note that <span id="math-252" class="math inline">\log(n) \geq 1</span> for <span id="math-253" class="math inline">n\geq 3</span>. So</p>
+<p><span id="math-254" class="math display">
+a_n = \frac{1}{n^{3/2} \log(n)}
+\leq  \frac{1}{n^{3/2}}.
+</span></p>
+<p>The series <span id="math-255" class="math inline">\sum n^{-3/2}</span> converges by the <span id="math-256" class="math inline">p</span>-series test, hence the series in question must also converge.</p>
+<h3 id="section-7">General series<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>If there is no assumption that <span id="math-257" class="math inline">a_n</span> is non-negative, then some different behaviours are possible.</p>
+<p>First, we say that a series is <em>absolutely convergent</em> if <span id="math-258" class="math inline">\sum |a_n|</span> converges.</p>
+<p>A series which is convergent but not absolutely convergent is termed <em>conditionally convergent</em>.</p>
+<div id="theorem-10" class="theorem"><strong class="caption">Absolute convergence implies convergence</strong>
+<p>If the series <span id="math-259" class="math inline">\sum a_k</span> is <em>absolutely convergent</em> then it is convergent.</p>
+<a class="permalink" href="#theorem-10" aria-label="Link to theorem-10">§</a></div>
+<h5 id="example-10">Example<a class="permalink" href="#example-10" aria-label="Link to example-10">§</a></h5>
+<p>Is this series convergent?</p>
+<p><span id="math-260" class="math display">
+s = \sum_{k=1}^\infty \frac{\sin(n)}{n^4}
+</span></p>
+<p>We show that the series is absolutely convergent by the comparison theorem.</p>
+<p>We have</p>
+<p><span id="math-261" class="math display">
+|a_n| = \frac{|\sin(n)|}{n^4} \leq \frac{1}{n^4}
+</span></p>
+<p>Since <span id="math-262" class="math inline">p=4 &gt; 1</span> the series is absolutely convergent by the <span id="math-263" class="math inline">p</span>-series test:</p>
+<hr>
+<p>However, not all convergent series are also absolutely convergent. A key example is the alternating harmonic series:</p>
+<p><span id="math-264" class="math display">
+s = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \cdots
+</span></p>
+<p>This series is conditionally convergent---not absolutely convergent.</p>
+<p>Why follows immediately from a more general statement.</p>
+<div id="theorem-11" class="theorem"><strong class="caption">Alternating series test</strong>
+<p>If <span id="math-265" class="math inline">a_n</span> and <span id="math-266" class="math inline">a_{n+1}</span> have different signs for each <span id="math-267" class="math inline">n</span> <em>and</em> <span id="math-268" class="math inline">|a_n| \rightarrow 0</span> <em>monotonically</em> then <span id="math-269" class="math display">
+s = \sum_{k=1}^\infty a_k = a_1 + a_2 + a_3 + \cdots
+</span> converges.</p>
+<a class="permalink" href="#theorem-11" aria-label="Link to theorem-11">§</a></div>
+<p>To visually see this, consider <a href="#fig-strang-alternating-series">Figure 2</a>.</p>
+<div id="fig-strang-alternating-series"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia source</summary><pre class="julia" data-line="553"><code>#| echo: false
+gr()
+let
+    n = 6
+    as = [(-1)^(i+1)*1/i for i in 1:n]
+    p = plot(; xaxis=([], false),
+             yaxis=([], false),
+             framestyle=:origin,
+             legend=false
+             )
+    plot!([0,1],[0,0]; line=(:gray, 1))
+    annotate!(0,0, text(L"0", :top))
+
+    sn = 0;
+    for (i,a) ∈ enumerate(as)
+        plot!([sn, sn+a], [i,i]; arrow=true, side=:head, line=(:black, 2))
+        sn = sn + a
+        plot!([sn, sn], [0,i]; line=(:gray, 1, :dash))
+        annotate!(sn, 0, text(LaTeXStrings.latexstring("s_{$i}"), :top))
+    end
+
+    current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 2" src="/matsh/cwj/355c60479bcbd9a3f4b92e2bca7bc494dd04246963b67315ab7a2853a844a393.png"></div>
+<div class="code-cell" id="cell-5"><details><summary>Julia source</summary><pre class="julia" data-line="579"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>The partial sums of an alternating series converge provided the magnitude of each summand goes to <span id="math-270" class="math inline">0</span> monotonically. In the figure the arrows represent <span id="math-271" class="math inline">a_i</span> and get shorter for increasing <span id="math-272" class="math inline">i</span>. As the <span id="math-273" class="math inline">a_i</span> alternate in sign and get shorter in length, as indexed, the values of <span id="math-274" class="math inline">\{s_{2n}\}</span> are monotonic increasing and bounded; the values of <span id="math-275" class="math inline">\{s_{2n+1}\}</span> are monotonic decreasing and bounded. Hence both series converge. As <span id="math-276" class="math inline">|s_{2n} - s_{2n+1}| = |a_{2n+1}| \rightarrow 0</span>, they must converge to the same value and the series is convergent by the squeeze theorem.</p>
+<a class="permalink" href="#fig-strang-alternating-series" aria-label="Link to fig-strang-alternating-series">§</a></div>
+<h5 id="example-11">Example: reordering<a class="permalink" href="#example-11" aria-label="Link to example-11">§</a></h5>
+<p>Take the sequence <span id="math-277" class="math inline">\{ a_n \}</span>. This is simply a list of values with some indicated order. Let a reordering be any sequence formed by traversing the values in a different order. There are two key facts:</p>
+<ul>
+<li><p>If the series based on the sequence is <em>absolutely convergent</em>, then a series based on any reordering will be absolutely convergent.</p></li>
+<li><p>If the series is <em>conditionally convergent</em> but not <em>absolutely convergent</em> then a reordering may converge (conditionally) to a different value or even diverge.</p></li>
+</ul>
+<p>The case of the latter is the alternating harmonic series. to see it diverges, we note that the subsequences of both negative and positive terms diverge. Call these <span id="math-278" class="math inline">\{b_n\}</span> and <span id="math-279" class="math inline">\{c_n\}</span>. To see that we can make these diverge, we note that for any <span id="math-280" class="math inline">N&gt;0</span> and <span id="math-281" class="math inline">L</span> we can find <span id="math-282" class="math inline">k</span> so that <span id="math-283" class="math inline">b_N + b_{N+1} + \cdots + b_{N+k} &gt; L</span>. Now for each <span id="math-284" class="math inline">i</span>, we take a consecutive subsequence of values of <span id="math-285" class="math inline">b_n</span> which sum to <span id="math-286" class="math inline">i + \lvert c_i\rvert</span>. Then the subsequence formed by a group of <span id="math-287" class="math inline">b</span>s followed by <span id="math-288" class="math inline">c_i</span> will have partial sums always bigger than <span id="math-289" class="math inline">i</span>, hence divergent.</p>
+<h2 id="section-8">Power series<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>A polynomial of degree <span id="math-290" class="math inline">n</span> is defined by its coefficients through: <span id="math-291" class="math inline">p(x) = a_0 + a_1\cdot x + a_2 \cdot x^2 + \cdots + a_n \cdot x^n</span> where <span id="math-292" class="math inline">a_n</span> is non zero. The polynomial as a function of <span id="math-293" class="math inline">x</span> may be shifted through <span id="math-294" class="math inline">p(x-c) = a_0 + a_1\cdot (x-c) + a_2 \cdot (x-c)^2 + \cdots + a_n \cdot (x-c)^n</span>.</p>
+<p>Pushing this, let <span id="math-295" class="math inline">\{a_n\}</span> be a sequence. We define a <em>power series</em> around <span id="math-296" class="math inline">c</span> by:</p>
+<p><span id="math-297" class="math display">
+\sum_{n=0}^\infty a_n (x - c)^n.
+</span></p>
+<p>A typical case is <span id="math-298" class="math inline">c=0</span>. For any fixed <span id="math-299" class="math inline">x</span> this is simply a series. Convergence is seen to depend on the value of <span id="math-300" class="math inline">x</span>.</p>
+<p>Suppose the series <span id="math-301" class="math inline">\sum a_n</span> is absolutely convergent. Then there are some values around <span id="math-302" class="math inline">c</span> for which the series converges (<span id="math-303" class="math inline">x=c</span> is one). The <em>radius of convergence</em> is a value <span id="math-304" class="math inline">r</span> for which</p>
+<ul>
+<li>if <span id="math-305" class="math inline">\lvert x-c\rvert &lt; r</span> then the power series converges absolutely; and</li>
+<li>if <span id="math-306" class="math inline">\lvert x-c\rvert &gt; r</span> the power series <em>diverges</em>.</li>
+</ul>
+<p>The root test indicates why such a value exists.</p>
+<p>Suppose we consider the term <span id="math-307" class="math inline">b_n = a_n (x-c)^n</span>. Then</p>
+<p><span id="math-308" class="math display">
+\lvert b_n\rvert^{1/n} = \lvert a_n\rvert^{1/n} \lvert x-c \rvert
+</span></p>
+<p>If <span id="math-309" class="math inline">\lvert a_n \rvert^{1/n} \rightarrow L</span> then the root test indicates if the power series converges absolutely or not. In particular. If <span id="math-310" class="math inline">L\lvert x-c \rvert &lt; 1</span> it converges and if <span id="math-311" class="math inline">L\lvert x-c \rvert &gt; 1</span> it diverges. That is if <span id="math-312" class="math inline">\lvert x-c \rvert &lt; 1/L</span> or <span id="math-313" class="math inline">\lvert x-c \rvert &gt; 1/L</span>. Taking <span id="math-314" class="math inline">r=1/L</span> yields the radius of convergence. (For cases where the limit does not exist, a relaxed version of the root test with the <em>limit inferior</em> is applicable.)</p>
+<p>The ratio test can also be used to establish the radius of convergence provided:</p>
+<p><span id="math-315" class="math display">
+\frac{\lvert a_{n+1} \rvert\lvert (x-c)^{n+1} \rvert}{\lvert a_n \rvert\lvert (x-c)^n \rvert} =
+\frac{\lvert a_{n+1} \rvert}{\lvert a_n \rvert} \lvert x-c \rvert \rightarrow L \lvert x-c \rvert.
+</span></p>
+<p>Again, <span id="math-316" class="math inline">r=1/L</span>.</p>
+<h5 id="section-9">Examples<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h5>
+<p>Consider the power series</p>
+<p><span id="math-317" class="math display">
+1 + \frac{x}{1} + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots
+</span></p>
+<p>This has <span id="math-318" class="math inline">c=0</span> and <span id="math-319" class="math inline">a_n = 1/n!</span>. The ratio test simplifies to</p>
+<p><span id="math-320" class="math display">
+\frac{\lvert x-c \rvert^{n+1}}{(n+1)!} \cdot
+\frac{n!}{\lvert x-c \rvert^n} =
+\frac{\lvert x-c \rvert}{n} \rightarrow 0
+</span></p>
+<p>Hence <span id="math-321" class="math inline">r=\infty</span> and the power series is always absolutely convergent.</p>
+<p>Consider the power series</p>
+<p><span id="math-322" class="math display">
+x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + \cdots
+</span></p>
+<p>This has term <span id="math-323" class="math inline">a_n = (-1)^{n} x^{2n+1}/(2n+1)</span>, <span id="math-324" class="math inline">n\geq 0</span>. The root test for absolute convergence has</p>
+<p><span id="math-325" class="math display">
+(\lvert a_n \rvert)^{1/n} = \frac{x^{2 + 1/n}}{(2n+1)^{1/n}} \rightarrow x^2
+</span></p>
+<p>Provided <span id="math-326" class="math inline">\lvert x \rvert &lt; 1</span> the power series will converge.</p>
+<p>Both these examples are related to <em>Taylor series</em> for some function.</p>
+<h2 id="section-10">Questions<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Which of these sequences <em>converge</em>? (The options define the <span id="math-327" class="math inline">i</span>th element in the sequence.)</p>
+<div class="code-cell" id="cell-6"><details><summary>Julia source</summary><pre class="julia" data-line="682"><code>#| echo: false
+choices = [
+    L"a_i = 1/i",
+    L"a_i = i/(i+2)",
+    L"a_i = (i^2 + 2i)/(i^3 - 1)",
+    L"a_i = \frac{i!}{(2i)!}"
+]
+answers = (1, 2, 3, 4)
+multiq(choices, answers)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Which of these sequences <em>diverge</em>?</p>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="697"><code>#| echo: false
+choices = [
+    L"a_i = i",
+    L"a_i = i^p, \quad p &lt; 0",
+    L"a_i = i^p, \quad p &gt; 0",
+    L"a_i = (2i)/(3i + 4)"
+]
+answers = (1,3)
+multiq(choices, answers)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Which of these series <em>converge</em>?</p>
+<div class="code-cell" id="cell-8"><details><summary>Julia source</summary><pre class="julia" data-line="713"><code>#| echo: false
+choices = [
+    L"\sum_{i=1}^\infty (\frac{\pi}{4})^i",
+    L"\sum_{i=1}^\infty (\frac{\pi}{2})^i",
+    L"\sum_{i=1}^\infty \frac{1}{i^{\pi/4}}",
+    L"\sum_{i=1}^\infty \frac{1}{i^{4/\pi}}",
+
+]
+answers = (1,4)
+multiq(choices, answers)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Which of these series <em>diverge</em>?</p>
+<div class="code-cell" id="cell-9"><details><summary>Julia source</summary><pre class="julia" data-line="729"><code>#| echo: false
+choices = [
+    L"\sum_{i=1}^\infty (\frac{\pi}{3})^i",
+    L"\sum_{i=1}^\infty \frac{i}{i + 2}",
+    L"\sum_{i=1}^\infty \frac{1}{i^{1.23}}",
+    L"\sum_{i=1}^\infty \frac{1}{1.23^i}",
+
+]
+answers = (1,2)
+multiq(choices, answers; keep_order=true)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Some terms grow faster than others. For example, it is well known that exponential growth is greater than polynomial growth. Here we look at a few forms.</p>
+<p>A polynomial term is like <span id="math-328" class="math inline">n^k</span> for some power <span id="math-329" class="math inline">k&gt;0</span>. We know from discussion on horizontal asymptotes that <span id="math-330" class="math inline">n^k</span> grows faster than <span id="math-331" class="math inline">n^j</span> if <span id="math-332" class="math inline">k &gt; j</span>.</p>
+<p>What about comparing a polynomial term to an exponential term? Let's use <code>SymPy</code> to do an example. Suppose <span id="math-333" class="math inline">r &gt; 1</span></p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="756"><code>@syms x::positive
+r = 1 + x
+@syms n::(integer, positive) k::(integer, positive)
+a_n = r^n
+b_n = n^k
+limit(a_n/b_n, n=&gt;oo)</code></pre></div>
+<p>That this is <span id="math-334" class="math inline">\infty</span> indicates that the exponential term <span id="math-335" class="math inline">r^n</span> grows faster than any "polynomial" term <span id="math-336" class="math inline">n^k</span>.</p>
+<p>Compare the exponential term <span id="math-337" class="math inline">r^n</span> to a factorial term <span id="math-338" class="math inline">n!</span> using <code>SymPy</code>.</p>
+<p>What do you conclude?</p>
+<div class="code-cell" id="cell-11"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="774"><code>#| echo: false
+choices = [
+raw"The factorial term `factorial(n)` grows faster than the exponential term `r^n`",
+raw"The factorial term `factorial(n)` grows slower than the exponential term `r^n`"
+]
+radioq(choices, 1)</code></pre></details></div>
+<p>Compare the growth of a term like <span id="math-339" class="math inline">n^n</span> to <span id="math-340" class="math inline">n!</span> using <code>SymPy</code>. What do you conclude.</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="786"><code>#| echo: false
+choices = [
+    raw"The  term `n^n` grows faster than `factorial(n)`",
+    raw"The  term `n^n` grows slower than `factorial(n)`",
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Consider the sequence defined by</p>
+<p><span id="math-341" class="math display">
+a_n = \frac{n!}{n^n}, \quad n \geq 0.
+</span></p>
+<p>We have</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="809"><code>@syms n::(integer, positive)
+an = factorial(n)/n^n  # aₙ
+an_1 = an(n =&gt; n+1)    # aₙ₊₁
+limit(an_1/an, n =&gt; oo)</code></pre></div>
+<p>Based on this output, does the sequence converge?</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="818"><code>#| echo: false
+choices =  [
+raw"Yes, the ratio is eventually less then $1$ implying the sequence is monotone decreasing and bounded (below) by 0. Hence convergent",
+raw"No, the limit above must be $0$ for $a_n$ to converge"
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Compute</p>
+<p><span id="math-342" class="math display">
+\sum_{n=0}^\infty \frac{2}{3^n} + \frac{4}{5^n}
+</span></p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="837"><code>#| echo: false
+answer = 2 * 1/(1-1/3) + 4 * 1/(1 - 1/5)
+numericq(answer)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Compute</p>
+<p><span id="math-343" class="math display">
+\sum_{n=2}^\infty \left(\frac{1}{2}\right)^n
+</span></p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="851"><code>#| echo: false
+r = 1/2
+answer = 1/(1-r) - r^(0) - r^(1)
+numericq(answer)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Consider the series</p>
+<p><span id="math-344" class="math display">
+\sum_{n=1}^\infty \frac{n}{e^n}
+</span></p>
+<p>This series</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="868"><code>#| echo: false
+choices = [
+"converges",
+"diverges"
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Consider the series</p>
+<p><span id="math-345" class="math display">
+\sum_{n=1}^\infty (-1)^n \cdot \frac{n}{2n - 3}
+</span></p>
+<p>This series</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="887"><code>#| echo: false
+choices = [
+"converges",
+"diverges"
+]
+radioq(choices, 2)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Consider the power series about <span id="math-346" class="math inline">c=0</span> formed from the sequence</p>
+<p><span id="math-347" class="math display">
+a_n = (-1)^{n+1}\frac{x^{2n+1}}{(2n+1)!}
+</span></p>
+<p>That is, <span id="math-348" class="math inline">s = x - x^3/3! + x^5/5! - \cdots</span>. Find the radius of convergence.</p>
+<p>This computation might prove useful:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="908"><code>@syms x::real n::(positive,integer)
+an =x^(2n+1)/factorial(2n+1)
+an_1 = an(n =&gt; n+1)
+limit(an_1/an, n=&gt;oo)</code></pre></div>
+<p>The radius of convergence is:</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="917"><code>#| echo: false
+choices=[
+L"0",
+L"1",
+L"\infty"
+]
+radioq(choices, 3)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>Consider the series based on the terms</p>
+<p><span id="math-349" class="math display">
+a_n = (-1)^{n}\frac{1}{n}(x-1)^n
+</span></p>
+<p>Find the radius of convergence.</p>
+<p>This computation might prove useful</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="939"><code>@syms x::real n::(positive,integer)
+an = (x-1)^n / n
+an_1 = an(n =&gt; n+1)
+limit(an_1/an, n=&gt;oo)</code></pre></div>
+<p>The radius of convergence is:</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="948"><code>#| echo: false
+choices=[
+L"0",
+L"1",
+L"\infty"
+]
+radioq(choices, 2)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>Consider the series</p>
+<p><span id="math-350" class="math display">
+\sum_{k=1}^\infty k\cdot x^k = x + 2x^2 + 3x^3 + \cdots
+</span></p>
+<p>We can show directly, without needing a formula for the partial sums as before, that this series converges whenever <span id="math-351" class="math inline">|x| &lt; 1</span>.</p>
+<p>What does this computation with <code>SymPy</code> show for positive <span id="math-352" class="math inline">x</span>?</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="973"><code>@syms delta::positive n::integer
+r = 1 + delta
+limit(r^n - n, n=&gt;oo)</code></pre></div>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="979"><code>#| echo: false
+choices = [
+raw"It shows $r^n &gt; n$ for all $n$",
+raw"It shows $r^n &gt; n$ for large enough $n$"
+]
+radioq(choices, 2)</code></pre></details></div>
+<p>Suppose <span id="math-353" class="math inline">r^n &gt; n</span>, then <span id="math-354" class="math inline">nx^n \leq n|x|^n &lt; r^n |x|^n &lt; (r|x|)^n</span>. If <span id="math-355" class="math inline">|x| &lt; 1</span> why can we find <span id="math-356" class="math inline">r&gt;1</span> with <span id="math-357" class="math inline">r|x| &lt; 1</span>?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="990"><code>#| echo: false
+choices = [
+raw"We can take $r  = 1/|x|$",
+raw"We can take $r = 1/\sqrt{|x|}$"
+]
+radioq(choices, 2)</code></pre></details></div>
+<p>If <span id="math-358" class="math inline">r</span> is so chosen, then by the comparison theorem the sum is eventually bounded by a geometric series.</p>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>Let <span id="math-359" class="math inline">s(x) = \sum_{i=1}^\infty i^2 x^i</span> be a power series. The ratio test for convergence considers:</p>
+<p><span id="math-360" class="math display">
+|\frac{a_{n_+1}}{a_n}| = \frac{(n+1)^2 x^{n+1}}{n^2x^n} =
+\frac{(n+1)^2}{n^2} |x|.
+</span></p>
+<p>This has a limit as <span id="math-361" class="math inline">n \rightarrow \infty</span>. Use this limit to find the <em>radius</em> of convergence. What is the value?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1014"><code>#| echo: false
+numericq(1)</code></pre></details></div>
+<p>Now for fixed integer <span id="math-362" class="math inline">k &gt; 2</span> let <span id="math-363" class="math inline">s(x) = \sum_{i=1}^\infty i^k x^i</span> be a power series. The ratio test again can be used to find the radius of convergence. What does it find?</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1021"><code>#| echo: false
+numericq(1)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>Absolutely convergent series have some properties</p>
+<ul>
+<li><p>If <span id="math-364" class="math inline">\sum a_n</span> and <span id="math-365" class="math inline">\sum b_n</span> are absolute convergent then <span id="math-366" class="math inline">\sum (a_n + b_n)</span> will be absolutely convergent.</p></li>
+<li><p>if <span id="math-367" class="math inline">\sum a_n</span> and <span id="math-368" class="math inline">\sum b_n</span> are absolute convergent then <span id="math-369" class="math inline">\sum (a_n \cdot b_n)</span> will be absolutely convergent.</p></li>
+</ul>
+<p>To see the first we could use the triangle inequality:</p>
+<p><span id="math-370" class="math display">
+|a_n + b_n| \leq |a_n| + |b_n|
+</span></p>
+<p>So that the partial sum</p>
+<p><span id="math-371" class="math display">
+\sum_{k=1}^n |a_n + b_n| \leq
+\sum_{k=1}^n |a_n| + \sum_{k=1}^n |b_n|
+</span></p>
+<p>Why do each of these sums converge?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1051"><code>#| echo: false
+choices = [
+raw"The two series are absolutely convergent so their partial sums have a limit",
+raw"The two series are are divergent so their partial sums diverge"
+]
+radioq(choices, 1)</code></pre></details></div>
+<p>For the second one, if <span id="math-372" class="math inline">\sum b_n</span> is absolutely convergent, then we can assume <span id="math-373" class="math inline">|b_n| &lt; 1</span> eventually. Hence, eventually</p>
+<p><span id="math-374" class="math display">
+|a_n b_n| \leq |a_n| \cdot 1
+</span></p>
+<p>Since <span id="math-375" class="math inline">\sum a_n</span> is absolutely convergent by the comparison theorem so will be <span id="math-376" class="math inline">\sum a_n b_n</span>.</p>
+<p>Why is <span id="math-377" class="math inline">|b_n| &lt; 1</span> eventually?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1070"><code>#| echo: false
+choices = [
+raw"The series $\sum b_n$ is absolutely convergent, hence if must be $|b_n| \rightarrow 0$",
+raw"The series $\sum b_n$ is absolutely convergent, hence $\sum b_n &lt; 1$"
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-16">Question<a class="permalink" href="#question-16" aria-label="Link to question-16">§</a></h6>
+<p>The Cauchy criteria for convergence of a series <span id="math-378" class="math inline">s = \sum a_k</span> is that <span id="math-379" class="math inline">s</span> converges if for any <span id="math-380" class="math inline">\epsilon &gt; 0</span> there exists an <span id="math-381" class="math inline">N</span> such that if <span id="math-382" class="math inline">n,m \geq N</span> then <span id="math-383" class="math inline">|s_n - s_m| &lt; \epsilon</span> and vice versa. This basically says the terms at the end eventually contribute a negligible amount to the sum when convergent.</p>
+<p>Why might this be useful?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1085"><code>#| echo: false
+choices = [
+    raw"The Cauchy criteria is actually harder to compute as it requires two sums to be known, not just one.",
+    raw"The definition of convergence depends on a known limit, but this may in practice be unknown. The Cauchy criteria only involves the partial sums, not the limit."]
+radioq(choices, 2)</code></pre></details></div>
+<h6 id="question-17">Question<a class="permalink" href="#question-17" aria-label="Link to question-17">§</a></h6>
+<p>The following extends the comparison test:</p>
+<div id="theorem-12" class="theorem"><strong class="caption">Limit comparison test</strong>
+<p>Take two series with <em>positive</em> terms <span id="math-384" class="math inline">\sum a_n</span> and <span id="math-385" class="math inline">\sum b_n</span>.</p>
+<p>If <span id="math-386" class="math inline">\lim_{n\rightarrow \infty} a_n/b_n = c</span> with <span id="math-387" class="math inline">0 &lt; c &lt; \infty</span> then either both series converge of both series diverge.</p>
+<a class="permalink" href="#theorem-12" aria-label="Link to theorem-12">§</a></div>
+<p>Basically the limit says both sequences <span id="math-388" class="math inline">\{a_n\}</span> and <span id="math-389" class="math inline">\{b_n\}</span> go to <span id="math-390" class="math inline">0</span> at the same rate so their series are somewhat comparable.</p>
+<p>To prove this, fix an <span id="math-391" class="math inline">\epsilon</span> so <span id="math-392" class="math inline">c-\epsilon &gt; 0</span>. Then eventually</p>
+<p><span id="math-393" class="math display">
+\left| \frac{a_n}{b_n} - c \right| &lt; \epsilon
+</span></p>
+<p>Rearranging gives <span id="math-394" class="math inline">a_n &lt; (c+\epsilon) b_n</span>.</p>
+<p>If <span id="math-395" class="math inline">\sum a_n</span> <em>diverges</em> why must <span id="math-396" class="math inline">\sum b_n</span> diverge?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1116"><code>#| echo: false
+choices = [
+raw"If $\sum a_n$ diverges, then so must $\sum a_n/(c+\epsilon)$. By the comparison test, so must $\sum b_n$ diverge",
+raw"If $\sum a_n$ diverges, then by the ratio test $a_{n+1}/a_n \rightarrow d &gt; 1$ hence $b_{n+1}/b_n \rightarrow d (c + \epsilon) &gt; 1$."
+]
+radioq(choices, 1)</code></pre></details></div>
+<p>Another rearrangement gives <span id="math-397" class="math inline">b_n &lt; a_n / (c - \epsilon)</span>. If <span id="math-398" class="math inline">\sum a_n</span> is <em>convergent</em> why must <span id="math-399" class="math inline">\sum b_n</span> be convergent?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1128"><code>#| echo: false
+choices = [
+raw"If $\sum a_n$ converges, then so must $\sum a_n/(c-\epsilon)$. By the comparison test, so must $\sum b_n$ converge",
+raw"If $\sum a_n$ converges, then by the ratio test $a_{n+1}/a_n \rightarrow d &lt; 1$ hence $b_{n+1}/b_n \rightarrow d (c - \epsilon) &lt; 1$."
+]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-18">Question<a class="permalink" href="#question-18" aria-label="Link to question-18">§</a></h6>
+<p>Let <span id="math-400" class="math inline">s = \sum_{n=0}^\infty a_n \cdot (x-c)^n</span> and <span id="math-401" class="math inline">t = \sum_{n=0}^\infty b_n \cdot (x-c)^n</span>.</p>
+<p>Guess what this power series is:</p>
+<p><span id="math-402" class="math display">
+\sum_{n=0}^\infty (a_n + b_n) \cdot (x-c)^n
+</span></p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1149"><code>#| echo: false
+choices = [
+L"s + t",
+L"s - t",
+L"s \cdot t",
+L"s / t"
+]
+radioq(choices, 1; keep_order=true)</code></pre></details></div>
+<p>Guess what this power series is:</p>
+<p><span id="math-403" class="math display">
+\sum_{n=0}^\infty \left(\sum_{i=0}^n (a_i \cdot b_{n-i})\right) \cdot (x-c)^n
+</span></p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1166"><code>#| echo: false
+choices = [
+L"s + t",
+L"s - t",
+L"s \cdot t",
+L"s / t"
+]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p>For completeness, <a href="https://en.wikipedia.org/wiki/Power_series#Multiplication_and_division">Wikipedia</a> gives this formula for division <span id="math-404" class="math inline">s/t = \sum_{n=0}^\infty d_n \cdot (x-c)^n</span> where</p>
+<p><span id="math-405" class="math display">
+d_0 = \frac{a_0}{b_0}
+</span></p>
+<p>and</p>
+<p><span id="math-406" class="math display">
+d_n = \frac{1}{b_0^{n+1}} \cdot
+\det\left(
+\begin{array}{ccccc}
+a_n     &amp; b_1    &amp; b_2    &amp; \cdots &amp; b_n\\
+a_{n-1} &amp; b_0    &amp; b_1    &amp; \cdots &amp; b_{n-1}\\
+a_{n-2} &amp; 0      &amp; b_0    &amp; \cdots &amp; b_{n-1}\\
+\vdots  &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+a_0     &amp; 0      &amp;0 &amp; \cdots &amp; b_0\\
+\end{array}
+\right)
+</span></p>
+<p>The last operation, <span id="math-407" class="math inline">\det</span>, is called the <em>determinant</em> and will be discussed later on.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>This fact has other derivations which don't require knowing the special formula.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

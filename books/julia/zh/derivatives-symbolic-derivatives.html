@@ -1,0 +1,122 @@
+<h2 id="section-1">符号求导<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用扩展包 <code>TermInterface</code>。</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using TermInterface</code></pre></div>
+<hr>
+<p>应用求导法则时，必须能把表达式分解为运算及其参数。法则由外向内应用。求导的关键往往在于正确识别最外层函数。</p>
+<p>本节专门讨论这一点。<strong>本节可以跳过，后文不依赖本节内容。</strong></p>
+<hr>
+<p>下面举例勾勒出一个对表达式按指定符号求导的框架，说明外层函数如何决定求导步骤、如何将这些步骤自动化，以及如何利用 <code>Julia</code> 的多重分派（multiple dispatch）处理各种不同情形。</p>
+<p><code>Symbolics</code> 包为 <code>Julia</code> 提供原生的符号运算功能，与 <code>SymPy</code> 类似，但不依赖 <code>Python</code>。<code>TermInterface</code> 包供 <code>Symbolics</code> 使用，为该包提供操作表达式的通用接口；<code>Julia</code> 的表达式和符号<em>也</em>实现了这一接口。</p>
+<p>表达式是一段尚未求值的代码。下文的表达式包含其他表达式、符号和数值字面量（numeric literal），用 <code>Expr</code> 类型存储。符号（如 <code>:x</code>）不同于字符串（如 <code>"x"</code>），便于程序员区分变量指向的内容和变量名。符号是 <code>Julia</code> 元编程（metaprogramming）的基础。表达式规定了要执行的一组语句。数值字面量就是一个数。</p>
+<p>我们主要使用 <code>TermInterface</code> 中的三个函数：<code>isexpr</code>、<code>operation</code> 和 <code>arguments</code>。函数 <code>operation</code> 返回表达式的最外层函数。例如：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>operation(:(sin(x)))</code></pre><pre class="output"><samp>:sin</samp></pre></div>
+<p>这里的 <code>sin</code> 函数由符号（<code>:sin</code>）指代。上面的 <code>:(...)</code> 将参数<em>引用</em>起来而不求值，所以不必事先定义 <code>x</code>。（<code>:</code> 记法既可创建符号，也可创建表达式。）</p>
+<p>参数是传给外层函数的各项。这里参数可以有 <span id="math-1" class="math inline">1</span> 个（<em>一元</em>）、<span id="math-2" class="math inline">2</span> 个（<em>二元</em>）或多于 <span id="math-3" class="math inline">2</span> 个（<em>多元</em>）。（不考虑无参数函数。）例如：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="43"><code>arguments(:(-x)), arguments(:(pi^2)), arguments(:(1 + x + x^2))</code></pre><pre class="output"><samp>(Any[:x], Any[:pi, 2], Any[1, :x, :(x ^ 2)])</samp></pre></div>
+<p>（最后一例也许出人意料，但三个参数确实都传给了 <code>+</code> 函数。）</p>
+<p><code>TermInterface</code> 中有一个 <code>arity</code> 函数，由 <code>length(arguments(ex))</code> 定义，下面将用它进行分派。</p>
+<p>求导时须区分表达式、变量和数。从数学上看，表达式有外层函数，而变量和数可以直接求导。函数 <code>isexpr</code> 在 <code>TermInterface</code> 中接收表达式时返回 <code>true</code>，接收符号或数值字面量时返回 <code>false</code>。后两者可用 <code>isa(..., Symbol)</code> 区分。</p>
+<p>下面定义函数 <code>D</code>：遇到表达式时，根据外层运算和元数（arity）<em>分派</em>给 <code>D</code> 的特定方法；遇到符号或数值字面量时则直接求导：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="58"><code>function D(ex, var=:x)
+	if isexpr(ex)
+		op, args = operation(ex), arguments(ex)
+		D(Val(op), Val(arity(ex)), args, var)
+	elseif isa(ex, Symbol) &amp;&amp; ex == var
+		1
+	else
+		0
+	end
+end</code></pre><pre class="output"><samp>D (generic function with 2 methods)</samp></pre></div>
+<p>使用 <code>Val</code> 是 <code>Julia</code> 的一种惯用写法，便于按函数名、数等特定值进行分派。</p>
+<p>现在为 <code>D</code> 编写适用于不同外层函数和元数的方法。先实现和、积与商的求导法则。</p>
+<p>加法可以是一元运算（<code>:(+x)</code> 是合法的引用形式，即使求值时可能化简为符号 <code>:x</code>），也可以是<em>二元</em>或<em>多元</em>运算。下面实现<em>和的求导法则</em>：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="79"><code>D(::Val{:+}, ::Val{1}, args, var) = D(first(args), var)
+
+function D(::Val{:+}, ::Val{2}, args, var)
+	a′, b′ = D.(args, var)
+	:($a′ + $b′)
+end
+
+function D(::Val{:+}, ::Any, args, var)
+	a′s = D.(args, var)
+	:(+($a′s...))
+end</code></pre><pre class="output"><samp>D (generic function with 5 methods)</samp></pre></div>
+<p><code>args</code> 总是存放在容器中，所以一元方法须取出第一项。二元情形的含义是：分别对两个参数应用 <code>D</code>，再构造一个表示两结果之和的新表达式。美元符号用于在引用中插值。（这里的撇号是用 <code>\prime[tab]</code> 输入的 Unicode 字符，不是运算符。）<em>多元</em>方法（匹配除 <code>1</code> 和 <code>2</code> 以外的<em>所有</em>元数）与此类似，只是通过参数展开（splatting）构造和式。</p>
+<p>减法的实现类似，但没有<em>多元</em>情形，因为减法不满足结合律：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="99"><code>function D(::Val{:-}, ::Val{1}, args, var)
+	a′ = D(first(args), var)
+	:(-$a′)
+end
+
+function D(::Val{:-}, ::Val{2}, args, var)
+	a′, b′ = D.(args, var)
+	:($a′ - $b′)
+end</code></pre><pre class="output"><samp>D (generic function with 7 methods)</samp></pre></div>
+<p><em>积的求导法则</em>与加法类似，也分 <span id="math-4" class="math inline">3</span> 种情形：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="114"><code>D(op::Val{:*}, ::Val{1}, args, var) = D(first(args), var)
+
+function D(::Val{:*}, ::Val{2}, args, var)
+    a, b = args
+    a′, b′ = D.(args, var)
+    :($a′ * $b + $a * $b′)
+end
+
+function D(op::Val{:*}, ::Any, args, var)
+    a, bs... = args
+    b = :(*($(bs...)))
+	a′ = D(a, var)
+    b′ = D(b, var)
+	:($a′ * $b + $a * $b′)
+end</code></pre><pre class="output"><samp>D (generic function with 10 methods)</samp></pre></div>
+<p>上述<em>多元</em>情形只需先分离出第一个因子，再递归应用积的求导法则求出 <code>b′</code>。</p>
+<p>除法只能是二元运算：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="138"><code>function D(::Val{:/}, ::Val{2}, args, var)
+	u,v = args
+	u′, v′ = D(u, var), D(v, var)
+	:(($u′*$v - $u*$v′)/$v^2)
+end</code></pre><pre class="output"><samp>D (generic function with 11 methods)</samp></pre></div>
+<p>乘方的处理略有不同。应用幂函数求导法则须检验指数是否不含求导变量；对指数函数求导则须检验底数是否不含求导变量。分别实现这两种法则很繁琐，因此利用恒等式 <span id="math-5" class="math inline">x = \exp(\log(x))</span>（其中 <code>x</code> 属于 <code>log</code> 的定义域，若 <code>x</code> 为负则须格外小心）求导：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="149"><code>function D(::Val{:^}, ::Val{2}, args, var)
+	a, b = args
+    D(:(exp($b*log($a))), var)  # a &gt; 0 assumed here
+end</code></pre><pre class="output"><samp>D (generic function with 12 methods)</samp></pre></div>
+<p>于是还须为 <code>exp</code> 和 <code>log</code> 定义求导法则。我们用<em>一元</em>方法实现，并在下面一并实现 <code>sin</code> 和 <code>cos</code> 的求导法则：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="159"><code>function D(::Val{:exp}, ::Val{1}, args, var)
+	a = only(args)
+	a′ = D(a, var)
+	:(exp($a) * $a′)
+end
+
+function D(::Val{:log}, ::Val{1}, args, var)
+	a = only(args)
+	a′ = D(a, var)
+	:(1/$a * $a′)
+end
+
+function D(::Val{:sin}, ::Val{1}, args, var)
+	a = only(args)
+	a′ = D(a, var)
+	:(cos($a) * $a′)
+end
+
+function D(::Val{:cos}, ::Val{1}, args, var)
+	a = only(args)
+	a′ = D(a, var)
+	:(-sin($a) * $a′)
+end</code></pre><pre class="output"><samp>D (generic function with 16 methods)</samp></pre></div>
+<p>各种情形的模式相似。根据<em>链式法则</em>，必须乘上因子 <code>$a′</code>。以上例子展示了为函数添加求导法则的简单模式。</p>
+<div class="callout-note">
+<p>若干自动微分包使用按 <code>ChainRules.jl</code> 包所规定的接口定义的一组法则。借助多元函数的导数，在和、积、商的求导法则及链式法则中，只需保留链式法则。</p>
+</div>
+<p>还可以加入更多函数，但就本例而言，已有的函数足够了。现在可以试用这个系统了。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="196"><code>ex = :(x + 2/x)
+D(ex, :x)</code></pre><pre class="output"><samp>:(1 + (0 * x - 2 * 1) / x ^ 2)</samp></pre></div>
+<p>输出没有化简，因此要费些工夫才能看出答案是 <code>1 - 2/x^2</code>。</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="204"><code>ex = :( (x + sin(x))/sin(x))
+D(ex, :x)</code></pre><pre class="output"><samp>:(((1 + cos(x) * 1) * sin(x) - (x + sin(x)) * (cos(x) * 1)) / sin(x) ^ 2)</samp></pre></div>
+<p>这里同样没有化简。</p>
+<p>最后，下面求一个二阶导数：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="215"><code>ex = :(sin(x) - x - x^3/6)
+D(D(ex, :x), :x)</code></pre><pre class="output"><samp>:((((-(sin(x)) * 1) * 1 + cos(x) * 0) - 0) - (((((exp(3 * log(x)) * (0 * log(x) + 3 * ((1 / x) * 1))) * (0 * log(x) + 3 * ((1 / x) * 1)) + exp(3 * log(x)) * ((0 * log(x) + 0 * ((1 / x) * 1)) + (0 * ((1 / x) * 1) + 3 * (((0 * x - 1 * 1) / x ^ 2) * 1 + (1 / x) * 0)))) * 6 + (exp(3 * log(x)) * (0 * log(x) + 3 * ((1 / x) * 1))) * 0) - ((exp(3 * log(x)) * (0 * log(x) + 3 * ((1 / x) * 1))) * 0 + x ^ 3 * 0)) * 6 ^ 2 - ((exp(3 * log(x)) * (0 * log(x) + 3 * ((1 / x) * 1))) * 6 - x ^ 3 * 0) * (exp(2 * log(6)) * (0 * log(6) + 2 * ((1 / 6) * 0)))) / (6 ^ 2) ^ 2)</samp></pre></div>
+<p>看看表达式的长度，就更能体会手算时随时化简的好处了。</p>

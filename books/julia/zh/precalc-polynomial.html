@@ -1,0 +1,439 @@
+<h2 id="section-1">多项式<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p>讨论了函数的基本性质之后，我们接下来介绍几类相关的函数，首先从多项式函数开始。</p>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="11"><code>using SymPy
+using Plots
+plotly();</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="17"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<hr>
+<p>多项式是一类特殊的表达式，形式足够简单，因而具有许多可供分析的性质。特别地，微积分的基本概念——极限、连续性、导数和积分——对于多项式函数都相对容易处理。然而，多项式又足够灵活，可以用来逼近各种各样的函数。事实上，尽管本书不作深入探讨，我们仍要指出 <code>Julia</code> 的 <code>ApproxFun</code> 包正是充分利用了这一优势。</p>
+<p>这里我们讨论与多项式有关的一些术语和基本事实，并展示如何使用扩展包 <code>SymPy</code> 在 <code>SymPy</code> 中对多项式表达式建模。<code>SymPy</code> 为 <code>Julia</code> 提供了一个计算机代数系统（CAS）。在本例中，它借助了成熟的 <code>Python</code> 包 <a href="https://www.sympy.org/">SymPy</a>。下一节我们将讨论用于表示多项式的 <code>Polynomials</code> 包。</p>
+<p>就本书的目的而言，<em>单项式</em>就是 <span id="math-1" class="math inline">x</span>（或某个其他未定元符号）的非负整数次幂，可能再乘以一个标量常数。例如，<span id="math-2" class="math inline">5x^4</span> 是单项式，常数也是单项式，如 <span id="math-3" class="math inline">-2</span>（它是 <span id="math-4" class="math inline">-2x^0</span>）以及符号 <span id="math-5" class="math inline">x</span> 本身（它是 <span id="math-6" class="math inline">x^1</span>）。一般地，可以对常数的取值范围加以限制，也可以考虑多个符号，但这里我们不作展开，只限于单个变量和实系数的情形。</p>
+<p><em>多项式</em>是单项式的和。合并同次幂的项之后，一个非零多项式可以唯一地写成：</p>
+<p><span id="math-7" class="math display">
+a_n x^n + a_{n-1}x^{n-1} + \cdots + a_1 x + a_0, \quad a_n \neq 0
+</span></p>
+<p>零多项式就是 <span id="math-8" class="math inline">0</span>。</p>
+<div id="fig-various-even-degree-monic-monomials"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="47"><code>#| hold: true
+#| echo: false
+#| cache: true
+##{{{ different_poly_graph }}}
+
+gr()
+anim = @animate for m in  2:2:10
+    fn = x -&gt; x^m
+    title = L"$x^{%$m}$ 的图象"
+    plot(fn, -1, 1;
+         size = fig_size,
+         legend=false,
+         title=title,
+         xlims=(-1,1), ylims=(-.1,1))
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = ""
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 1" src="/matsh/cwj/4a35442988da36264f9baed10ef877debb3b9822c6eb231a1ecdbf68a51ceff6.gif"></div>
+<p><span id="math-9" class="math inline">[-1,1]</span> 上不同偶次的多项式</p>
+<a class="permalink" href="#fig-various-even-degree-monic-monomials" aria-label="链接到 fig-various-even-degree-monic-monomials">§</a></div>
+<p>数 <span id="math-10" class="math inline">a_0, a_1, \dots, a_n</span> 称为多项式在标准基下的<em>系数</em>。在 <span id="math-11" class="math inline">x=x^1</span> 和 <span id="math-12" class="math inline">1 = x^0</span> 的约定下，上述单项式的幂次与其系数下标一致，例如 <span id="math-13" class="math inline">a_ix^i</span>。除了系数 <span id="math-14" class="math inline">a_n</span> 之外，其余系数可以为负、为正，<em>或者</em>为 <span id="math-15" class="math inline">0</span>。除了零多项式，最高次幂 <span id="math-16" class="math inline">n</span> 称为<a href="https://en.wikipedia.org/wiki/Degree_of_a_polynomial">次数</a>。<a href="http://tinyurl.com/he6eg6s">零</a>多项式的次数通常不定义，或定义为 <span id="math-17" class="math inline">-1</span>，以便更简洁地表述某些命题。项 <span id="math-18" class="math inline">a_n</span> 称为<em>首项系数</em>。当首项系数为 <span id="math-19" class="math inline">1</span> 时，该多项式称为<em>首一多项式</em>。单项式 <span id="math-20" class="math inline">a_n x^n</span> 称为<em>首项</em>。</p>
+<p>例如，多项式 <span id="math-21" class="math inline">-16x^2 - 32x + 100</span> 的次数为 <span id="math-22" class="math inline">2</span>，首项系数为 <span id="math-23" class="math inline">-16</span>，首项为 <span id="math-24" class="math inline">-16x^2</span>。它不是首一多项式，因为首项系数不是 <span id="math-25" class="math inline">1</span>。</p>
+<p>低次多项式有专门的名称：<span id="math-26" class="math inline">0</span> 次多项式（<span id="math-27" class="math inline">a_0</span>）是非零常数，<span id="math-28" class="math inline">1</span> 次多项式（<span id="math-29" class="math inline">a_0+a_1x</span>）称为一次多项式（线性），<span id="math-30" class="math inline">2</span> 次多项式称为二次多项式，<span id="math-31" class="math inline">3</span> 次多项式称为三次多项式。</p>
+<h2 id="section-2">一次多项式<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>次数为 <span id="math-32" class="math inline">1</span> 的多项式有特殊地位。它们是线性的，因为其图像是直线。一般形式</p>
+<p><span id="math-33" class="math display">
+a_1 x + a_0, \quad a_1 \neq 0,
+</span></p>
+<p>常写成 <span id="math-34" class="math inline">mx + b</span>，称为<em>斜截式</em>。直线的斜率决定它上升的快慢。<span id="math-35" class="math inline">m</span> 的值可以由两点通过熟知的公式求得：</p>
+<p><span id="math-36" class="math display">
+m = \frac{y_1 - y_0}{x_1 - x_0} = \frac{\text{rise}}{\text{run}}
+</span></p>
+<div id="fig-graph-linear-polynomial-different-m"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="102"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ lines_m_graph }}}
+gr()
+anim = @animate for m in  [-5, -2, -1, 1, 2, 5, 10, 20]
+    fn = x -&gt; m * x
+    title = L"m = %$m"
+    plot(fn, -1, 1;
+         size = fig_size,
+         legend=false,
+         title=title,
+         xlims=(-1,1), ylims=(-20, 20))
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = ""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 2" src="/matsh/cwj/9871f8de4b384a7366b1ae611698ab55f0c61aad7e3ab413d55a20e99d870815.gif"></div>
+<p>不同 m 值下 y = mx 的图像</p>
+<a class="permalink" href="#fig-graph-linear-polynomial-different-m" aria-label="链接到 fig-graph-linear-polynomial-different-m">§</a></div>
+<p>截距 <span id="math-37" class="math inline">b</span> 的来源是当 <span id="math-38" class="math inline">x=0</span> 时表达式取值为 <span id="math-39" class="math inline">b</span>。也就是说，函数 <span id="math-40" class="math inline">f(x) = mx + b</span> 的图像上有 <span id="math-41" class="math inline">(0,b)</span> 这个点。</p>
+<p>更一般地，我们还有直线的<em>点斜式</em>，写成多项式形式即</p>
+<p><span id="math-42" class="math display">
+y_0 + m \cdot (x - x_0).
+</span></p>
+<p>斜率为 <span id="math-43" class="math inline">m</span>，且过点 <span id="math-44" class="math inline">(x_0, y_0)</span>。同样，以 <span id="math-45" class="math inline">x</span> 为自变量绘制该直线图像时，图像经过点 <span id="math-46" class="math inline">(x_0,y_0)</span> 且具有斜率 <span id="math-47" class="math inline">m</span>。这种形式在微积分中更有用，因为我们手头方便获得的信息更可能与 <span id="math-48" class="math inline">x</span> 的某个特定值有关，而不是特殊值 <span id="math-49" class="math inline">x=0</span>。</p>
+<p>从图像变换的角度来看，这相当于把函数 <span id="math-50" class="math inline">f(x) = x</span>（其图像是斜率为 <span id="math-51" class="math inline">1</span> 的直线）在 <span id="math-52" class="math inline">y</span> 方向上拉伸 <span id="math-53" class="math inline">m</span> 倍，再向右平移 <span id="math-54" class="math inline">x_0</span> 个单位，然后向上平移 <span id="math-55" class="math inline">y_0</span> 个单位。当 <span id="math-56" class="math inline">m&gt;1</span> 时，直线增长得更快；当 <span id="math-57" class="math inline">m&lt; 0</span> 时，直线 <span id="math-58" class="math inline">f(x)=x</span> 关于 <span id="math-59" class="math inline">x</span> 轴翻转，因此会向下延伸，而不是像 <span id="math-60" class="math inline">f(x) = x</span> 那样向上。</p>
+<h2 id="section-3">Julia 中的符号数学<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>多项式中的未定值 <code>x</code>（或其他符号）类似于函数中的变量，而不同于 <code>Julia</code> 中的变量。<code>Julia</code> 中的变量是标识符，只是用来查找某个已经确定的特定值。而符号 <code>x</code> 尚未确定，本质上是未来取值的一个占位符。虽然我们已看到 <code>Julia</code> 处理数学函数非常方便，但基础 <code>Julia</code> 处理代数符号表达式却并不轻松。这是有道理的，<code>Julia</code> 主要是为技术计算而设计的，数值方法在其中占主导地位。不过，通过扩展包也可以在 <code>Julia</code> 中使用符号数学。</p>
+<p>符号数学软件包括知名的商业软件 Mathematica 和 Maple。Mathematica 为广受欢迎的 <a href="https://www.wolframalpha.com">WolframAlpha</a> 网站提供支持，该网站能把“自然”语言转换成编程语言的具体指令。开源项目 <a href="https://www.sagemath.org/">Sage</a> 是这两个商业巨头的替代选择，它在其统一框架下汇集了范围广泛的开源数学项目。一个更专注于符号数学的项目是 Python 库 <a href="https://www.sympy.org">SymPy</a>，Sage 内部也使用 SymPy。不过，SymPy 提供了一个独立的库，可以在 Python 会话中单独使用。</p>
+<p><a href="https://github.com/JuliaSymbolics/Symbolics.jl">Symbolics</a> 包为 <code>Julia</code> 提供了一个“面向快速现代语言的快速现代计算机代数系统（CAS）”。在 <a href="../alternatives-symbolics/">Symbolics.jl</a> 中有更详细的介绍。<a href="https://github.com/s-celles/Giac.jl/">Giac.jl</a> 包是另一个替代选择。</p>
+<p>由于 <code>SymPy</code> 有一些功能尚未在 <code>Symbolics</code> 中实现，本书使用 <code>SymPy</code>。<code>PyCall</code> 和 <code>PythonCall</code> 包可以无缝地把 <code>Julia</code> 与 Python 连接起来。它们使得 <code>Julia</code> 包 <code>SymPy</code>（或 <code>SymPyPythonCall</code>）能够在 <code>Julia</code> 中提供 SymPy 的功能。（<code>Giac</code> 调用 <code>C++</code> 库，是另一种替代方案，但安装起来未必更容易。）</p>
+<section id="注意" class="callout-note">
+<h2 id="section-4">注意<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>当通过包管理器安装 <code>SymPy</code> 时，底层的 <code>Python</code> 库也会一并安装。</p>
+</section>
+<section id="替代方案" class="callout-note">
+<h2 id="section-5">替代方案<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p><a href="../alternatives-symbolics/">Symbolics</a> 包是一个快速发展的纯 <code>Julia</code> 包，提供符号数学功能。<a href="https://github.com/s-celles/Giac.jl/">Giac 包</a> 是 <code>SymPy</code> 的另一个不错的替代选择。在讨论替代包时会对这两个包作更详细的介绍。</p>
+</section>
+<hr>
+<p>要使用 <code>SymPy</code>，我们先创建符号对象作为未定元符号。<code>symbols</code> 函数可以完成这一点。不过，我们将使用更方便的 <code>@syms</code> 宏作为 <code>symbols</code> 的前端。</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="173"><code>@syms a, b, c, x::real, zs[1:10]</code></pre><pre class="output"><samp>(a, b, c, x, Sym{PyCall.PyObject}[zs₁, zs₂, zs₃, zs₄, zs₅, zs₆, zs₇, zs₈, zs₉, zs₁₀])</samp></pre></div>
+<p>上面展示了可以同时定义多个符号。注解 <code>x::real</code> 指示 <code>SymPy</code> 假定 <code>x</code> 为实数，否则它会假定可能是复数。还可以作许多其他<a href="http://docs.sympy.org/dev/modules/core.html#module-sympy.core.assumptions">假设</a>，<code>@syms</code> 宏的文档中列出了这些假设。<code>zs[1:10]</code> 的“张量记法”会创建一个包含 <span id="math-61" class="math inline">10</span> 个不同符号的容器。宏 <code>@syms</code> 不需要赋值，因为变量是由宏在后台创建的。</p>
+<section id="注意-1" class="callout-note">
+<h2 id="section-6">注意<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p><code>Julia</code> 中的宏只是把语法转换成另一种语法。开头的 <code>@</code> 表示它们的行为与普通函数调用不同。</p>
+</section>
+<p><code>SymPy</code> 包主要做三件事：</p>
+<ul>
+<li><p>它导入 <code>SymPy</code> 提供的一部分功能，包括创建符号变量的能力。</p></li>
+<li><p>它为许多 <code>Julia</code> 函数添加方法，使其能与符号表达式无缝协作。这使得多项式的处理相当自然。</p></li>
+<li><p>它通过 <code>sympy</code> 对象提供对 SymPy 大量功能的访问。</p></li>
+</ul>
+<p>举例来说，用刚才定义的 <code>x</code>，可以按如下方式创建多项式 <span id="math-62" class="math inline">-16x^2 + 100</span>：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="199"><code>p = -16x^2 + 100</code></pre></div>
+<p>也就是说，表达式的写法与在函数体内书写完全一致。但这里的结果仍然是一个符号对象。我们把该表达式赋给了变量 <code>p</code>，而并没有把它定义为函数 <code>p(x)</code>。在头脑中分清符号表达式与函数的区别非常重要。</p>
+<p><code>typeof</code> 函数表明 <code>p</code> 属于符号类型（<code>Sym</code>）：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="209"><code>typeof(p)</code></pre><pre class="output"><samp>Sym{PyCall.PyObject}</samp></pre></div>
+<p>我们可以混用符号对象。下面的命令创建一个任意的二次多项式：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="216"><code>quad = a*x^2 + b*x + c</code></pre></div>
+<p>同样，输入方式与我们看到的表达式排版形式（<span id="math-63" class="math inline">ax^2 + bx+c</span>）几乎完全相同，只是必须记住显式写出乘号，因为这些符号不是数值字面量。</p>
+<p>我们可以调用许多 <code>Julia</code> 的数学函数，结果仍然是符号表达式：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="226"><code>sin(a*(x - b*pi) + c)</code></pre></div>
+<p>另一个例子可以是下面的组合：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="233"><code>quad + quad^2 - quad^3</code></pre></div>
+<p>创建符号表达式的一种简单方法，就是把符号实参传给 <code>Julia</code> 函数。下一个例子中第一行定义一个函数，第二行在符号 <code>x</code>、<code>a</code> 和 <code>b</code> 处求值，得到一个符号表达式 <code>ex</code>：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="240"><code>f(x, m, b) = m*x + b
+ex = f(x, a, b)</code></pre></div>
+<h2 id="section-7">代入：subs 与 replace<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>在代数上处理符号表达式很直接。另一类符号操作是代入。例如，把多项式中每一处 <code>x</code> 替换成 <code>(x-1)^2</code>。代入需要指定三样东西：要处理的表达式、要替换的变量以及要代入的值。</p>
+<p>SymPy 为此提供了 <code>subs</code> 函数。这个函数在 <code>Julia</code> 中也能用，但使用类似函数求值的记法更方便。</p>
+<p>举例来说，要对多项式 <span id="math-64" class="math inline">-16x^2 + 100</span> 完成上述任务，可以这样写：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="257"><code>p(x =&gt; (x-1)^2)</code></pre></div>
+<p>这种“调用”记法接受若干对参数（用 <code>a=&gt;b</code> 分隔），左边是要被替换的变量，右边是新值。（这与 <code>replace</code> 中的类似用法相呼应。）代入的值可以依赖于该变量（如上例所示），可以是另一个变量，也可以是数值，例如 <span id="math-65" class="math inline">2</span>：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="264"><code>y = p(x=&gt;2)</code></pre></div>
+<p>结果总是符号类型，即使答案只是一个数字：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="271"><code>typeof(y)</code></pre><pre class="output"><samp>Sym{PyCall.PyObject}</samp></pre></div>
+<h5 id="example-1">示例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>设有多项式 <span id="math-66" class="math inline">p = ax^2 + bx +c</span>。如果把它向右平移 <span id="math-67" class="math inline">E</span> 个单位、向上平移 <span id="math-68" class="math inline">F</span> 个单位，会是什么样子？</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="281"><code>@syms E F
+p = a*x^2 + b*x + c
+p(x =&gt; x-E) + F</code></pre></div>
+<p>展开后得到：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="290"><code>expand(p(x =&gt; x-E) + F)</code></pre></div>
+<h3 id="section-8">把符号数转换为 Julia 数<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>在上面，我们把 <code>2</code> 代入 <code>x</code> 得到 <code>y</code>：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="300"><code>#| hold: true
+p = -16x^2 + 100
+y = p(x =&gt; 2)</code></pre></div>
+<p>数值 <span id="math-69" class="math inline">36</span> 仍是符号对象，但显然是个整数。如果只是看输出，我们很容易把符号值读成整数，因为它们的打印形式相似。然而，向整数或其他类型数值的转换并不会自动发生。如果需要把这个数传给另一个 <code>Julia</code> 函数，可能就要先转换。一般地，不同类型之间的转换通过 <code>convert</code> 的各种方法处理。</p>
+<p>对于实数，可以通过通用方法 <code>float</code> 方便地进行转换，它把值转换为浮点类型：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="310"><code>float(y)</code></pre><pre class="output"><samp>36.0</samp></pre></div>
+<p><code>SymPy</code> 对象有自己的内部类型。为了在转换为相关的 <code>Julia</code> 值时保留这些类型，可以使用 <code>N</code> 函数（来自 <code>SymPy</code>）：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="318"><code>#| hold: true
+p = -16x^2 + 100
+N(p(x=&gt;2))</code></pre><pre class="output"><samp>36</samp></pre></div>
+<p><code>convert(T, x)</code> 需要指定把 <code>x</code> 转换成的类型，而 <code>N</code> 会尝试匹配 SymPy 存储该数所用的数据类型。因此 <code>N</code> 的输出类型可能不同（有理数、BigFloat、浮点数等）。如果要转换的值含有自由符号，<code>N</code> 转换就会失败，这是意料之中的。</p>
+<h3 id="section-9">把符号表达式转换为 Julia 函数<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h3>
+<p>对符号表达式求值并返回数值，可以把刚才讨论的两步组合起来完成。例如：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="333"><code>p = 200 - 16x^2
+N(p(x=&gt;2))</code></pre><pre class="output"><samp>136</samp></pre></div>
+<p>这种做法很直接，但如果需要大量这样的求值（例如绘图时），可能会很慢。另一种做法是把符号表达式变成 <code>Julia</code> 函数，然后照常求值。</p>
+<p><code>lambdify</code> 函数把符号表达式变成 <code>Julia</code> 函数</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="344"><code>#| hold: true
+pp = lambdify(p)
+pp(2)</code></pre><pre class="output"><samp>136</samp></pre></div>
+<p><code>lambdify</code> 函数沿用了相近的 <code>SymPy</code> 函数的名字，而后者得名于 Python 把匿名函数称为“lambda”的惯例。上面的用法很直接。稍复杂一点的是有多个符号值的情形。例如：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="353"><code>#| hold: true
+p = a*x^2 + b
+pp = lambdify(p)
+pp(1,2,3)</code></pre><pre class="output"><samp>11</samp></pre></div>
+<p>这次求值把 <code>a</code> 对应于 <code>1</code>、<code>b</code> 对应于 <code>2</code>、<code>x</code> 对应于 <code>3</code>，因为这是函数调用 <code>free_symbols(p)</code> 返回的顺序。把顺序交给底层函数决定并不是好主意，建议显式传入变量：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="363"><code>#| hold: true
+pp = lambdify(p, (x,a,b))      # specify the variables
+pp(1,2,3) # computes 2*1^2 + 3</code></pre><pre class="output"><samp>5</samp></pre></div>
+<h2 id="section-10">多项式的图像性质<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>考虑多项式 <code>x^5 - x + 1</code> 在 <a href="#fig-plot-polynomial-using-sympy-plot-recipe">图 3</a>: 上的图像</p>
+<div id="fig-plot-polynomial-using-sympy-plot-recipe"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="375"><code>plot(x^5 - x + 1, -3/2, 3/2)</code></pre></div>
+<p><span id="math-70" class="math inline">f(x) = x^5 - x + 1</span> 的图像（使用 <code>SymPy</code> 表达式的绘图规则）</p>
+<a class="permalink" href="#fig-plot-polynomial-using-sympy-plot-recipe" aria-label="链接到 fig-plot-polynomial-using-sympy-plot-recipe">§</a></div>
+<p>（用 <code>Plots</code> 绘制符号表达式与绘制函数类似，都是把表达式作为第一个实参传入。表达式必须只有一个自由变量，如上面那样，否则会报错。这是因为有一个 <code>Plots</code>“规则”是针对 <code>SymPy</code> 定义的。）</p>
+<p>这幅图展示了多项式图像的关键特征：</p>
+<ul>
+<li><p>可能存在某些 <code>x</code> 值使图像与 <span id="math-71" class="math inline">x</span> 轴相交（多项式的实根）；</p></li>
+<li><p>可能存在峰和谷（极大值点和极小值点）；</p></li>
+<li><p>除了常数多项式，当 <span id="math-72" class="math inline">|x|</span> 的绝对值很大时，图像的最终走势要么两侧都趋于正无穷，要么都趋于负无穷，要么如本图一样一侧趋于正无穷、另一侧趋于负无穷。特别地，没有<em>水平渐近线</em>。</p></li>
+</ul>
+<p>为研究最后一点，考虑单项式 <span id="math-73" class="math inline">x^n</span> 的情形。当 <span id="math-74" class="math inline">n</span> 为偶数时，<a href="#fig-faster-growing-monomials-animation">图 4</a> 中的动画表明，<span id="math-75" class="math inline">n</span> 较大的值所对应的图像在区间 <span id="math-76" class="math inline">[-1,1]</span> 之外增长得更快：</p>
+<div id="fig-faster-growing-monomials-animation"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-25"><details><summary>Julia 源码</summary><pre class="julia" data-line="397"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ poly_growth_graph }}}
+gr()
+anim = @animate for m in  0:2:12
+    fn = x -&gt; x^m
+    title = L"$x^{%$m}$ over $[-1.2, 1.2]$"
+    plot(fn, -1.2, 1.2;
+         size = fig_size,
+         legend=false,
+         xlims=(-1.2, 1.2), ylims=(0, 1.2^12),
+         title=title)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = L""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 4" src="/matsh/cwj/11f12bd2c42667f413ba333c19eea88b409838da1072199105e76e0530336c7f.gif"></div>
+<p>演示 <span id="math-77" class="math inline">x^{10}</span> 比 <span id="math-78" class="math inline">x^8</span>、<span id="math-79" class="math inline">\dots</span> 增长更快，且 <span id="math-80" class="math inline">x^2</span> 比 <span id="math-81" class="math inline">x^0</span>（常数）增长更快</p>
+<a class="permalink" href="#fig-faster-growing-monomials-animation" aria-label="链接到 fig-faster-growing-monomials-animation">§</a></div>
+<p>当然，这在意料之中，例如 <span id="math-82" class="math inline">2^2 &lt; 2^4 &lt; 2^6 &lt; \cdots</span>。这些项的总体形状相似——呈 <span id="math-83" class="math inline">U</span> 形，而且当 <span id="math-84" class="math inline">|x|</span> 增大时，高次幂会压倒低次幂。</p>
+<p>对于 <span id="math-85" class="math inline">n</span> 的奇次幂，单项式 <span id="math-86" class="math inline">x^n</span> 的图像不再是 <span id="math-87" class="math inline">U</span> 形，而是持续上升。<span id="math-88" class="math inline">x^5</span> 的图像很典型；更高次幂的形状相似，但增长更快。</p>
+<div id="fig-show-odd-power-shape"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="428"><code>plot(x^5, -2, 2)</code></pre></div>
+<p>奇次单项式的图像，展示 <span id="math-89" class="math inline">x</span> 很大时的一般形状。</p>
+<a class="permalink" href="#fig-show-odd-power-shape" aria-label="链接到 fig-show-odd-power-shape">§</a></div>
+<h3 id="section-11">首项占主导<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h3>
+<p>要看到多项式的根和/或峰谷，需要恰当选择观察窗口，因为归根结底图像会由首项主导。<a href="#fig-leading-term-dominates">图 6</a> 展示了四次多项式 <span id="math-90" class="math inline">(x-5)(x-3)(x-2)(x-1)</span> 在不同定义域上的图像。后续图像不断扩大绘图窗口，直到图像呈现 U 形。动画中的首项是 <span id="math-91" class="math inline">x^4</span>，次数为偶数，所以图像是 U 形的；若首项次数为奇数，左右两侧就会分别走向不同方向的无穷。</p>
+<div id="fig-leading-term-dominates"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia 源码</summary><pre class="julia" data-line="445"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ leading_term_graph }}}
+gr()
+anim = @animate for n in 1:6
+    m = [1, .5, -1, -5, -20, -25]
+    M = [2, 4,    5, 10, 25, 30]
+    fn = x -&gt; (x-1)*(x-2)*(x-3)*(x-5)
+    title = L"函数在 $(%$(m[n]), %$(M[n]))$ 上的图象"
+
+    plt = plot(fn, m[n], M[n];
+               size=fig_size,
+               legend=false,
+               linewidth=2,
+               title=title)
+    if n &gt; 1
+        plot!(plt, fn, m[n-1], M[n-1], color=:red, linewidth=4)
+    end
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps=1)
+plotly()
+ImageFile(imgfile, "")</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 6" src="/matsh/cwj/d85213dc12b2589dbdd743a8c28200e4e20ff5d2b0e7794aca6b6132f74ebcae.gif"></div>
+<p>前一幅图用红色标出。归根结底图像由首项（这里是 <span id="math-92" class="math inline">x^4</span>）主导。</p>
+<a class="permalink" href="#fig-leading-term-dominates" aria-label="链接到 fig-leading-term-dominates">§</a></div>
+<p>为了从解析上说明为什么首项占主导，考虑多项式 <span id="math-93" class="math inline">2x^5 - x + 1</span>，并提取最高次幂 <span id="math-94" class="math inline">x^5</span> 作为公因子，得到一个乘积：</p>
+<p><span id="math-95" class="math display">
+x^5 \cdot (2 - \frac{1}{x^4} + \frac{1}{x^5}).
+</span></p>
+<p>当 <span id="math-96" class="math inline">|x|</span> 很大时，右端乘积中的最后两项都接近于 <span id="math-97" class="math inline">0</span>，所以这个表达式<em>基本上</em>就是 <span id="math-98" class="math inline">2x^5</span>——也就是首项。</p>
+<hr>
+<p><a href="#fig-four-basic-polynomial-shapes">图 7</a> 说明了 <span id="math-99" class="math inline">4</span> 种基本<em>总体</em>形状，即当 <span id="math-100" class="math inline">x</span> 无限增大时多项式图像可能呈现的形状：</p>
+<div id="fig-four-basic-polynomial-shapes"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-28"><details><summary>Julia 源码</summary><pre class="julia" data-line="493"><code>#| echo: false
+let
+    gr()
+    plot(; layout=4)
+    plot!(x -&gt; x^4,  -3,3, legend=false, xticks=false, yticks=false, subplot=1, title=L"$n = $ even, $a_n &gt; 0$")
+    plot!(x -&gt; x^5,  -3,3, legend=false, xticks=false, yticks=false, subplot=2, title=L"$n = $ odd, $a_m &gt; 0$")
+    plot!(x -&gt; -x^4, -3,3, legend=false, xticks=false, yticks=false, subplot=3, title=L"$n = $ even, $a_n &lt; 0$")
+    plot!(x -&gt; -x^5, -3,3, legend=false, xticks=false, yticks=false, subplot=4, title=L"$n = $ odd, $a_n &lt; 0$")
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 7" src="/matsh/cwj/58a39864fe374fa363b4e73e8bbb11e50ecde8d93b7505020d845fb7a72e9700.png"></div>
+<div class="code-cell" id="cell-29"><details><summary>Julia 源码</summary><pre class="julia" data-line="505"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>示意图：当 <span id="math-101" class="math inline">x</span> 或 <span id="math-102" class="math inline">-x</span> 很大时多项式可能呈现的四种基本形状。</p>
+<a class="permalink" href="#fig-four-basic-polynomial-shapes" aria-label="链接到 fig-four-basic-polynomial-shapes">§</a></div>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>设 <span id="math-103" class="math inline">p = a_n x^n + \cdots + a_1 x + a_0</span> 且 <span id="math-104" class="math inline">a_n &gt; 0</span>。那么由上可知，当 <span id="math-105" class="math inline">x &gt; 0</span> 充分大时最终有 <span id="math-106" class="math inline">p &gt; 0</span>，因为这是 <span id="math-107" class="math inline">a_n x^n</span> 的走势。若 <span id="math-108" class="math inline">a_n &lt; 0</span>，则当 <span id="math-109" class="math inline">x&gt;0</span> 充分大时最终有 <span id="math-110" class="math inline">p &lt; 0</span>。</p>
+<p>现在考虑相关的多项式 <span id="math-111" class="math inline">q</span>，其中我们把 <span id="math-112" class="math inline">p</span> 乘以 <span id="math-113" class="math inline">x^n</span>，并把 <span id="math-114" class="math inline">1/x</span> 代入 <span id="math-115" class="math inline">x</span>。这就是“反向”多项式，如对 <span id="math-116" class="math inline">n=2</span> 的这幅示意图所示：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="523"><code>#| hold: true
+p = a*x^2 + b*x + c
+n = 2    # the degree of p
+expand(x^n * p(x =&gt; 1/x))</code></pre></div>
+<p>特别地，由反转可知，<span id="math-117" class="math inline">q</span> 在很大的 <span id="math-118" class="math inline">x</span> 处的行为取决于 <span id="math-119" class="math inline">a_0</span> 的符号。同时，由于有 <span id="math-120" class="math inline">1/x</span>，<span id="math-121" class="math inline">q</span> 在很大的 <span id="math-122" class="math inline">x&gt;0</span> 处的行为与 <span id="math-123" class="math inline">p</span> 在很小的<em>正</em>值 <span id="math-124" class="math inline">x</span> 处的行为相同。特别地，若 <span id="math-125" class="math inline">a_n &gt; 0</span> 但 <span id="math-126" class="math inline">a_0 &lt; 0</span>，则 <code>p</code> 最终为正而 <code>q</code> 最终为负。</p>
+<p>也就是说，若 <span id="math-127" class="math inline">p</span> 满足 <span id="math-128" class="math inline">a_n &gt; 0</span> 但 <span id="math-129" class="math inline">a_0 &lt; 0</span>，那么 <span id="math-130" class="math inline">p</span> 的图像必定穿过 <span id="math-131" class="math inline">x</span> 轴。</p>
+<p>这一观察是笛卡尔<a href="http://sepwww.stanford.edu/oldsep/stew/descartes.pdf">符号法则</a>的起点，该法则统计 <code>p</code> 中系数的符号变化次数，以此说明多项式图像与 <span id="math-132" class="math inline">x</span> 轴的交点可能有多少个，这里讨论的多项式是 <span id="math-133" class="math inline">p</span>。</p>
+<h2 id="section-12">多项式的因式分解<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>在众多表示法中，非零多项式有两种常见的表示方式：</p>
+<ul>
+<li>展开形式，如 <span id="math-134" class="math inline">a_n x^n + a_{n-1}x^{n-1} + \cdots + a_1 x + a_0,\quad a_n \neq 0</span>；或</li>
+<li>因式分解形式，如 <span id="math-135" class="math inline">a\cdot(x-r_1)\cdot(x-r_2)\cdots(x-r_n), \quad a \neq 0</span>。</li>
+</ul>
+<p>前者用<em>标准基</em>表示多项式 <span id="math-136" class="math inline">p</span>。后者把 <span id="math-137" class="math inline">p</span> 写成一次因式的乘积，不过一般而言这只有考虑复根时才总能做到。只考虑实根时，因式要么是一次，要么是二次，稍后将会讨论。</p>
+<p>两种表示各有价值。展开形式的一个优点是多项式加法和数乘比因式分解形式容易得多。例如，多项式相加只需把同次幂的单项式对齐合并。而在乘法上，因式分解形式比展开形式容易得多。在因式分解形式下还容易直接读出多项式的<em>根</em>（<span id="math-138" class="math inline">x</span> 的值，使得 <span id="math-139" class="math inline">p</span> 为 <span id="math-140" class="math inline">0</span>），因为乘积为 <span id="math-141" class="math inline">0</span> 仅当某一项为 <span id="math-142" class="math inline">0</span>，所以任何零点必定是某个因式的零点。因式分解形式还有其他技术上的优势。例如，多项式 <span id="math-143" class="math inline">(x-1)^{1000}</span> 用因式分解形式可以紧凑表示，而展开形式需要 <span id="math-144" class="math inline">1001</span> 个系数来存储。（而且，由于浮点差异，两者的求值结果可能相差很大：一个计算需要超过 <span id="math-145" class="math inline">1000</span> 次运算，另一个只需两次。）</p>
+<p>从因式分解形式转换到展开形式，只需仔细遵循乘法分配律。例如，稍加计算即可验证：</p>
+<p><span id="math-146" class="math display">
+(x-1) \cdot (x-2) \cdot (x-3) = x^3  - 6x^2 +11x - 6.
+</span></p>
+<p><code>SymPy</code> 的函数 <code>expand</code> 会毫不费力地完成这些代数变形：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="565"><code>expand((x-1)*(x-2)*(x-3))</code></pre></div>
+<p>多项式因式分解足够讲上好几个星期的课，因为没有一种可以教给代数学生的通用算法。有一些教授的技巧，例如平方差分解、配方、有理根定理、<span id="math-147" class="math inline">\dots</span> 等。但一般而言，没有更高级的技术就无法自动求解。<code>SymPy</code> 的函数 <code>factor</code> 会找出所有有理因式（形如 <span id="math-148" class="math inline">(qx-p)</span> 的项），而把没有有理因式的部分原样保留。例如：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="572"><code>factor(x^3 - 6x^2 + 11x -6)</code></pre></div>
+<p>或者</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="579"><code>factor(x^5 - 5x^4 + 8x^3 - 8x^2 + 7x - 3)</code></pre></div>
+<p>但对于一些不难看出分解的式子，它却不会分解：</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="586"><code>factor(x^2 - 2)</code></pre></div>
+<p>这里没有分解出 <span id="math-149" class="math inline">(x-\sqrt{2})\cdot(x + \sqrt{2})</span>，因为 <span id="math-150" class="math inline">\sqrt{2}</span> 不是有理数。</p>
+<p>（对这些式子，也许可以先解出根，再利用根写出因式分解形式。）</p>
+<h3 id="section-13">多项式函数与多项式。<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>我们对多项式的定义是用代数表达式给出的，这很容易用 <code>SymPy</code> 对象表示，却不是基础 <code>Julia</code> 的对象。不过，<em>多项式函数</em>很容易用 <code>Julia</code> 表示，例如：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="602"><code>f(x) = -16x^2 + 100</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>两者的区别很微妙：只要加上“<code>f(x) =</code>”前缀，表达式就变成了函数。但对 <code>Julia</code> 来说这是很大的区别。函数形式在传入 <span id="math-151" class="math inline">x</span> 的值之前不会做任何计算；而符号表达式在指定任何数值之前就可以相当自由地进行各种代数操作。</p>
+<p>从函数得到符号表达式很容易——只需用符号值对函数求值：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="612"><code>f(x)</code></pre></div>
+<p>这很简单——但也容易混淆。函数对象是 <code>f</code>，表达式是 <code>f(x)</code>——即函数在符号对象上的求值结果。</p>
+<p>在许多用途下不必区分二者，因为许多函数对任何可调用表达式都适用。对 <code>Plots</code> 而言存在绘图规则——<code>plot(f, a, b)</code> 或 <code>plot(f(x), a, b)</code> 都会用 <code>Plots</code> 包生成同样的图像。</p>
+<h2 id="section-14">问题<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>设 <span id="math-152" class="math inline">p</span> 为多项式 <span id="math-153" class="math inline">3x^2 - 2x + 5</span>。</p>
+<p><span id="math-154" class="math inline">p</span> 的次数是多少？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="633"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p><span id="math-155" class="math inline">p</span> 的首项系数是多少？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="642"><code>#| echo: false
+numericq(3)</code></pre></details></div>
+<p><span id="math-156" class="math inline">p</span> 的图像的 <span id="math-157" class="math inline">y</span> 轴截距是多少？</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="650"><code>#| echo: false
+numericq(5)</code></pre></details></div>
+<p><span id="math-158" class="math inline">p</span> 是首一多项式吗？</p>
+<div class="code-cell" id="cell-40"><details><summary>Julia 源码</summary><pre class="julia" data-line="658"><code>#| echo: false
+booleanq(false, labels=["是", "否"])</code></pre></details></div>
+<p><span id="math-159" class="math inline">p</span> 是二次多项式吗？</p>
+<div class="code-cell" id="cell-41"><details><summary>Julia 源码</summary><pre class="julia" data-line="666"><code>#| echo: false
+booleanq(true, labels=["是", "否"])</code></pre></details></div>
+<p><span id="math-160" class="math inline">p</span> 的图像是 <span id="math-161" class="math inline">U</span> 形的吗？</p>
+<div class="code-cell" id="cell-42"><details><summary>Julia 源码</summary><pre class="julia" data-line="674"><code>#| echo: false
+booleanq(true, labels=["是", "否"])</code></pre></details></div>
+<p><span id="math-162" class="math inline">p</span> 的首项是什么？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="682"><code>#| hold: true
+#| echo: false
+choices = ["``3``", "``3x^2``", "``-2x``", "``5``"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>设 <span id="math-163" class="math inline">p = x^3 - 2x^2 +3x - 4</span>。</p>
+<p>按系数的标准编号，<span id="math-164" class="math inline">a_2</span> 是什么？</p>
+<div class="code-cell" id="cell-44"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="699"><code>#| echo: false
+numericq(-2)</code></pre></details></div>
+<p><span id="math-165" class="math inline">a_n</span> 是什么？</p>
+<div class="code-cell" id="cell-45"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="707"><code>#| echo: false
+numericq(1)</code></pre></details></div>
+<p><span id="math-166" class="math inline">a_0</span> 是什么？</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="715"><code>#| echo: false
+numericq(-4)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>一次多项式 <span id="math-167" class="math inline">p = 2x + 3</span> 写成了哪种形式：</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="726"><code>#| hold: true
+#| echo: false
+choices = ["点斜式", "斜截式", "一般式"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>多项式 <code>p</code> 在 <code>Julia</code> 中定义如下：</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="740"><code>#| hold: true
+#| eval: false
+@syms x
+p = -16x^2 + 64</code></pre></div>
+<p>用什么命令可以得到多项式在 <span id="math-168" class="math inline">x=2</span> 时的值？</p>
+<div class="code-cell" id="cell-49"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="750"><code>#| hold: true
+#| echo: false
+choices = [q"p*2", q"p[2]", q"p_2", q"p(x=&gt;2)"]
+answer = 4
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>在宏观上，<span id="math-169" class="math inline">p=x^{101} - x + 1</span> 的图像会</p>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="764"><code>#| hold: true
+#| echo: false
+choices = [
+L"呈 $U$ 形，开口向上",
+L"呈 $U$ 形，开口向下",
+L"总体从 $-\infty$ 上升到 $+\infty$",
+L"总体从 $+\infty$ 下降到 $-\infty$"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>在宏观上，<span id="math-170" class="math inline">p=x^{102} - x^{101} + x + 1</span> 的图像会</p>
+<div class="code-cell" id="cell-51"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="782"><code>#| hold: true
+#| echo: false
+choices = [
+L"呈 $U$ 形，开口向上",
+L"呈 $U$ 形，开口向下",
+L"总体从 $-\infty$ 上升到 $+\infty$",
+L"总体从 $+\infty$ 下降到 $-\infty$"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>在宏观上，<span id="math-171" class="math inline">p=-x^{10} + x^9 + x^8 + x^7 + x^6</span> 的图像会</p>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="800"><code>#| hold: true
+#| echo: false
+choices = [
+L"呈 $U$ 形，开口向上",
+L"呈 $U$ 形，开口向下",
+L"总体从 $-\infty$ 上升到 $+\infty$",
+L"总体从 $+\infty$ 下降到 $-\infty$"]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>用 <code>SymPy</code> 分解多项式 <span id="math-172" class="math inline">x^{11} - x</span>。找到了几个因式？</p>
+<div class="code-cell" id="cell-53"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="818"><code>#| hold: true
+#| echo: false
+@syms x
+ex = x^11 - x
+nf = length(factor(ex).args)
+numericq(nf)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>用 <code>SymPy</code> 分解多项式 <span id="math-173" class="math inline">x^{12} - 1</span>。找到了几个因式？</p>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="833"><code>#| hold: true
+#| echo: false
+@syms x
+ex = x^12 - 1
+nf = length(factor(ex).args)
+numericq(nf)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>以 <span id="math-174" class="math inline">x=-1</span>、<span id="math-175" class="math inline">x=0</span> 和 <span id="math-176" class="math inline">x=2</span> 为根的首一多项式是什么？</p>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="848"><code>#| hold: true
+#| echo: false
+choices = [q"x^3 - 3x^2  + 2x",
+q"x^3 - x^2 - 2x",
+q"x^3 + x^2 - 2x",
+q"x^3 + x^2 + 2x"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>用 <code>expand</code> 展开表达式 <code>((x-h)^3 - x^3) / h</code>，其中 <code>x</code> 和 <code>h</code> 是符号常数。其值为：</p>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="865"><code>#| hold: true
+#| echo: false
+choices = [
+q"-h^2 + 3hx  - 3x^2",
+q"h^3 + 3h^2x + 3hx^2 + x^3 -x^3/h",
+q"x^3 - x^3/h",
+q"0"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>

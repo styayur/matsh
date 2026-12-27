@@ -1,0 +1,1039 @@
+<h2 id="section-1">牛顿法<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy
+using Roots</code></pre></div>
+<hr>
+<p>本节讨论用于求单变量实值函数零点的两种关键算法，即求解 <span id="math-1" class="math inline">f(x) = 0</span>。</p>
+<p>二分法就是这样一种算法，它需要知道零点<strong>介于</strong>两个值之间，这两个值构成一个夹逼区间。这里讨论的两种主要方法——牛顿法和割线法——在有效时更高效，并且通常只需要知道一个<strong>接近</strong>目标零点的起始点。</p>
+<h2 id="section-2">巴比伦方法<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>我们首先用一个专用算法来说明核心思想。巴比伦方法是一种求 <span id="math-2" class="math inline">\sqrt{k}</span> 近似值的算法。它由公元一世纪的希腊数学家<a href="http://en.wikipedia.org/wiki/Babylonian_method">亚历山大的希罗（Hero of Alexandria）</a>所描述。</p>
+<p>该方法从某个初始猜测出发，称为 <span id="math-3" class="math inline">x_0</span>。这通常是答案附近的某个值。然后该方法应用一个公式产生改进的猜测。这一过程反复进行，直到改进的猜测足够精确，或者明显看出算法失效。</p>
+<p>对于巴比伦方法，下一个猜测 <span id="math-4" class="math inline">x_{i+1}</span> 由当前猜测 <span id="math-5" class="math inline">x_i</span> 通过下式得到</p>
+<p><span id="math-6" class="math display">
+x_{i+1} = \frac{1}{2}(x_i + \frac{k}{x_i})
+</span></p>
+<p>我们用这个算法来近似 <span id="math-7" class="math inline">2</span> 的平方根，这是一个巴比伦人已知其值的量。</p>
+<p>我们从 <span id="math-8" class="math inline">x = 2</span> 开始。在这个例子中，我们使用有理数以保持精确的量：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="43"><code>x₀ = 2//1
+x₁ = x₀/2 + 1/x₀</code></pre><pre class="output"><samp>3//2</samp></pre></div>
+<p>我们已有 <span id="math-9" class="math inline">x_0^2 = 4</span>，那么 <span id="math-10" class="math inline">x_1^2</span> 呢？我们用浮点数形式来查看其十进制数值。</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="50"><code>x₁^2.0</code></pre><pre class="output"><samp>2.25</samp></pre></div>
+<p>一个更接近 <span id="math-11" class="math inline">2</span> 的值。我们再重复一步：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="56"><code>x₂ = x₁/2 + 1/x₁
+x₂, x₂^2.0</code></pre><pre class="output"><samp>(17//12, 2.0069444444444446)</samp></pre></div>
+<p>现在我们看到精确到了小数点后第三位。再重复一次会得到更高的精度：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="63"><code>x₃ = x₂/2 + 1/x₂
+x₃, x₃^2.0</code></pre><pre class="output"><samp>(577//408, 2.000006007304883)</samp></pre></div>
+<p>在有理数范围内，估计值的形式变得越来越复杂，看一眼下一个值就能明白：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="70"><code>x₄ = x₃/2 + 1/x₃
+x₄, x₄^2.0</code></pre><pre class="output"><samp>(665857//470832, 2.0000000000045106)</samp></pre></div>
+<p>浮点数则并非如此，我们看到它不断向 <span id="math-12" class="math inline">\sqrt{2}</span> 收敛。</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="77"><code>float.([x₀, x₁, x₂, x₃, x₄]) .- sqrt(2)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 0.5857864376269049
+ 0.08578643762690485
+ 0.002453104293571595
+ 2.1239014147411694e-6
+ 1.5947243525715749e-12</samp></pre></div>
+<p>我们看到这个算法迅速收敛到 <span id="math-13" class="math inline">\sqrt{2}</span>。事实上，再经过两步，它就会达到机器精度允许浮点数逼近无理数的极限。该算法产生实际答案的<em>近似值</em>，只需几步就能轻松计算到所需的容差；如有需要，还可以多重复几次以接近精确值。</p>
+<h2 id="section-3">牛顿法<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>巴比伦方法有没有可以推广到非线性函数的形式？</p>
+<p>令 <span id="math-14" class="math inline">f(x) = x^3 - 2x -5</span>。<span id="math-15" class="math inline">2</span> 的值几乎是一个零点，但并不完全是，因为 <span id="math-16" class="math inline">f(2) = -1</span>。我们可以验证它不存在<em>有理</em>根。虽然有求解三次方程的方法，但计算可能很困难，而且不如巴比伦方法这类迭代算法那样普遍适用，无法同样方便地给出非线性问题的近似答案。</p>
+<p>我们知道切线是函数在该点附近的一个良好近似。观察这张图可以为算法提供线索：</p>
+<div id="fig-plot-x-3-minus-2-x-minus-5"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-8"><details><summary>Julia 源码</summary><pre class="julia" data-line="96"><code>#| echo: false
+let
+    gr()
+    f(x) = x^3 - 2x - 5
+    fp(x) = 3x^2 - 2
+    c = 2
+
+    plt = plot(;empty_style..., xlims=(1.75, 2.25))
+    plot!(plt, [(1.75,0.0), (2.25,0.0)]; line=(1, :gray), arrow=true, side=:right)
+
+    plot!(plt, f; line=(2, :black))
+    plot!(plt, x-&gt;f(c) + fp(c)*(x-c); line=(1, :black))
+    scatter!(plt, [(c, f(c))]; marker=(5, :orange))
+    ticks = 1.8:0.1:2.2
+    annotate!(plt, [(x, 0.0, text(latexstring(x), :top)) for x in ticks])
+    annotate!([(c, f(c), text(L"(c, f(c))", :top, :left))])
+    for x in ticks
+        plot!(plt, [(x,0.0), (x, 0.1)]; line=(1, :gray))
+    end
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/eade35783d61491c0dd6850918344e056b134b9d04c58f28bf70cb902fa45dd3.png"></div>
+<p><span id="math-17" class="math inline">f(x) = x^3 - 2x - 5</span> 的图像以及点 <span id="math-18" class="math inline">(c, f(c))</span> 处的切线，该点接近 <span id="math-19" class="math inline">0</span></p>
+<a class="permalink" href="#fig-plot-x-3-minus-2-x-minus-5" aria-label="链接到 fig-plot-x-3-minus-2-x-minus-5">§</a></div>
+<p>切线和函数在 <span id="math-20" class="math inline">2</span> 附近几乎一致。它们如此接近，以至于切线与 <span id="math-21" class="math inline">x</span> 轴的交点和 <span id="math-22" class="math inline">f(x)</span> 与 <span id="math-23" class="math inline">x</span> 轴的交点几乎具有相同的值。</p>
+<p>关键的观察是：切线与 <span id="math-24" class="math inline">x</span> 轴的交点应当是函数零点的一个改进近似。</p>
+<p>令 <span id="math-25" class="math inline">x_0</span> 为零点的初始估计，<span id="math-26" class="math inline">x_1</span> 为 <span id="math-27" class="math inline">(x_0, f(x_0))</span> 点处切线与 <span id="math-28" class="math inline">x</span> 轴的交点。那么根据切线的定义：</p>
+<p><span id="math-29" class="math display">
+f'(x_0) = \frac{\Delta y }{\Delta x} = \frac{f(x_1) - f(x_0)}{x_1 - x_0} = \frac{0 - f(x_0)}{x_1 - x_0}.
+</span></p>
+<p>由此可以解出 <span id="math-30" class="math inline">x_1</span>，得到 <span id="math-31" class="math inline">x_1 = x_0 - f(x_0)/f'(x_0)</span>。一般地，如果当前近似为 <span id="math-32" class="math inline">x_i</span>，并利用切线的交点产生 <span id="math-33" class="math inline">x_{i+1}</span>，我们就得到牛顿法：</p>
+<p><span id="math-34" class="math display">
+x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)}.
+</span></p>
+<hr>
+<p>利用自动微分（由 <code>CalculusWithJulia</code> 包引入），我们可以逐步实现这个算法。从 <span id="math-35" class="math inline">x_0=2</span> 出发，我们有：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="149"><code>f(x) = x^3 - 2x - 5
+x₀ = 2.0
+x₁ = x₀ - f(x₀) / f'(x₀)
+x₁, f(x₁)</code></pre><pre class="output"><samp>(2.1, 0.06100000000000083)</samp></pre></div>
+<p>我们可以看到它更接近零点了。重复进行，得到：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="158"><code>x₂ = x₁ - f(x₁)/ f'(x₁)
+x₂, f(x₂)</code></pre><pre class="output"><samp>(2.094568121104185, 0.00018572317327247845)</samp></pre></div>
+<p>以及：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="166"><code>x₃ = x₂ - f(x₂)/ f'(x₂)
+x₃, f(x₃)</code></pre><pre class="output"><samp>(2.094551481698199, 1.7397612239733462e-9)</samp></pre></div>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="171"><code>x₄ = x₃ - f(x₃)/ f'(x₃)
+x₄, f(x₄)</code></pre><pre class="output"><samp>(2.0945514815423265, -8.881784197001252e-16)</samp></pre></div>
+<p>现在我们看到 <span id="math-36" class="math inline">f(x_4)</span> 在机器容差范围内接近 <span id="math-37" class="math inline">0</span>，并且如果再尝试一次迭代，会发现 <span id="math-38" class="math inline">x_{i+1} \approx x_i</span>。我们称 <span id="math-39" class="math inline">x_4</span> 为 <span id="math-40" class="math inline">f(x)</span> 的一个<em>近似零点</em>。</p>
+<div id="definition-1" class="definition"><strong class="caption">牛顿法</strong>
+<p>令 <span id="math-41" class="math inline">x_0</span> 为 <span id="math-42" class="math inline">f(x)</span> 零点的一个初始猜测。迭代地定义 <span id="math-43" class="math inline">x_{i+1}</span>（用 <span id="math-44" class="math inline">x_i</span> 表示）如下：</p>
+<p><span id="math-45" class="math display">
+x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)}.
+</span></p>
+<p>那么，对于合理的函数和合理的初始猜测，点列收敛到 <span id="math-46" class="math inline">f</span> 的一个零点。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>在计算机上，我们知道实际上的精确收敛很可能永远不会发生，但达到某一容差的精度——无论是对 <span id="math-47" class="math inline">\lvert x_{i+1} - x_i\rvert</span> 还是 <span id="math-48" class="math inline">\lvert f(x_i) \rvert</span>——通常是可以实现的。</p>
+<p>在上面的例子中，为了对应牛顿法更新步的公式，我们繁琐地记录了每一个值。然而，下标在数学上用于表示赋值，而不是方程，而这正是 <code>Julia</code> 中等号的作用，因此我们本可以直接做这些步骤：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="196"><code>x = 2.0
+x = x - f(x) / f'(x)
+x = x - f(x) / f'(x)
+x = x - f(x) / f'(x)
+x = x - f(x) / f'(x)</code></pre><pre class="output"><samp>2.0945514815423265</samp></pre></div>
+<p>在实践中，算法的实现不是将更新步重复固定次数，而是重复这一步直到要么我们“收敛”，要么明显不会收敛。对于好的猜测和大多数函数，收敛发生得很快。</p>
+<section id="注" class="callout-note">
+<h2 id="section-4">注<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>牛顿在 1699 年考察过同一个例子（B.T. Polyak，<em>牛顿法及其在优化中的应用</em>，European Journal of Operational Research. 02/2007; 181(3):1086-1096.；以及 Deuflhard 的<em>非线性问题的牛顿方法：仿射不变性与自适应算法</em>），不过他的技巧略有不同，因为他并未<em>严格意义上地</em>使用导数，而是基于其函数为多项式这一事实使用了一种近似。</p>
+<p>我们可以读到，他猜测答案是 <code>2 + p</code>，因为在 <span id="math-49" class="math inline">2</span> 和 <span id="math-50" class="math inline">3</span> 之间有符号变化。牛顿把这个猜测代入多项式，化简后得到 <code>p^3 + 6p^2 + 10p - 1</code>。通过求解线性部分 <code>10p-1 = 0</code> 可以找到它的一个<strong>近似</strong>零点。取 <code>p = 0.1</code>，他就能说答案看起来像 <code>2 + p + q</code>，并重复这一过程得到 <code>q^3 + 6.3q^2 + 11.23q + 0.061 = 0</code>。同样只取线性部分，估计得 <code>q = -0.005431...</code>。经过两步，估计值为 <code>2.094568...</code>。这可以继续下去，将答案表示为 <code>2 + p + q + r</code>，然后解出 <code>r</code> 的估计值。</p>
+<p>拉夫逊（Raphson，1690）提出了一种避免计算新多项式的简化方法，因此通常称为牛顿-拉夫逊法（Newton-Raphson method）。辛普森（Simpson）将导数引入了这一表述以及方程组中。</p>
+</section>
+<h4 id="section-5">例<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h4>
+<h5 id="example-1">示例：可视化收敛过程<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p><a href="#fig-newtons-method">图 2</a> 演示了该方法及其快速的收敛：</p>
+<div id="fig-newtons-method"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="227"><code>#| echo: false
+function newtons_method_graph(n, f, a, b, c; label=false)
+
+    xstars = [c]
+    xs = [c]
+    ys = [0.0]
+
+    plt = plot(f, a, b, legend=false, size=fig_size,
+               line = (:royalblue, 3),
+               axis = ([], false)
+               )
+    plot!(plt, [a, b], [0,0], color=:black)
+
+
+    ts = range(a, stop=b, length=50)
+    for i in 1:n
+        x0 = xs[end]
+        x1 = x0 - f(x0)/f'(x0)
+        push!(xstars, x1)
+            append!(xs, [x0, x1])
+        append!(ys, [f(x0), 0])
+    end
+    plot!(plt, xs, ys, color=:orange)
+    scatter!(plt, xstars, 0*xstars, color=:orange, markersize=5)
+    if label
+        annotate!(plt, [(xᵢ, 0, text(latexstring("x_$(i-1)"), :bottom,:left)) for (i, xᵢ) in enumerate(xstars)])
+    end
+    plt
+end
+
+let
+    gr()
+    caption = ""
+    n = 5
+
+    fn, a, b, c = x-&gt;log(x), .15, 2, .2
+
+    anim = @animate for i=1:n
+        newtons_method_graph(i-1, fn, a, b, c; label=true)
+    end
+
+    imgfile = tempname() * ".gif"
+    gif(anim, imgfile, fps = 1)
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 2" src="/matsh/cwj/da33dc84f2b9bce99687990ce88a8c20561175ed9ea8623a6e06de9b4973c03f.gif"></div>
+<p>牛顿法收敛到函数零点的示意图。</p>
+<a class="permalink" href="#fig-newtons-method" aria-label="链接到 fig-newtons-method">§</a></div>
+<h5 id="example-2">非多项式示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>牛顿将这个方法应用于非多项式函数的第一个例子，是求解一个来自天文学的方程：<span id="math-51" class="math inline">x - e \sin(x) = M</span>，其中 <span id="math-52" class="math inline">e</span> 是偏近点角，<span id="math-53" class="math inline">M</span> 是平近点角。牛顿对三角函数使用了多项式近似，而这里我们可以直接求解。</p>
+<p>令 <span id="math-54" class="math inline">e = 1/2</span> 且 <span id="math-55" class="math inline">M = 3/4</span>。当 <span id="math-56" class="math inline">f(x) = x - e\sin(x) - M</span> 时，则 <span id="math-57" class="math inline">f'(x) = 1 - e \cos(x)</span>。从 1 开始，进行 3 步牛顿法得到：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="286"><code>ec, M = 0.5, 0.75
+f(x) = x - ec * sin(x) - M
+fp(x) =  1 - ec * cos(x)
+x = 1
+x = x - f(x) / fp(x)
+x = x - f(x) / fp(x)
+x = x - f(x) / fp(x)
+x, f(x)</code></pre><pre class="output"><samp>(1.2194561665177588, 8.208542734422508e-10)</samp></pre></div>
+<h5 id="example-3">示例：数值解而非代数解<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>对于函数 <span id="math-58" class="math inline">f(x) = \cos(x) - x</span>，考虑下面这段用符号方法求解零点的 SymPy 代码：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="302"><code>#| error: true
+#| eval: false
+@syms x::real
+solve(cos(x) ~ x, x)</code></pre></div>
+<p>如果运行这段代码，它会产生一个错误</p>
+<pre><code>NotImplementedError('multiple generators [x, cos(x)]
+   No algorithms are implemented to solve equation -x + cos(x)')</code></pre>
+<p>非线性方程可能没有精确的符号解。然而，使用牛顿法我们可以很容易地找到数值解，即使不存在闭式答案。</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="319"><code>#| hold: true
+f(x) = cos(x) - x
+x = 0.5
+x = x - f(x)/f'(x)  # 0.7552224171056364
+x = x - f(x)/f'(x)  # 0.7391416661498792
+x = x - f(x)/f'(x)  # 0.7390851339208068
+x = x - f(x)/f'(x)  # 0.7390851332151607
+x = x - f(x)/f'(x)
+x, f(x)</code></pre><pre class="output"><samp>(0.7390851332151607, 0.0)</samp></pre></div>
+<p>在机器容差范围内，这个答案就是一个零点，尽管精确解是无理数，而所有有限的浮点数值都可以表示为有理数。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>使用牛顿法求 <span id="math-59" class="math inline">e^x = x^6</span> 的<em>最大</em>实数解。图像显示该答案<em>接近</em> <span id="math-60" class="math inline">x=20</span>，因此我们从那里开始。为了使用牛顿法求交点，我们通过相减构造一个新函数，当两个函数相等时它等于零。</p>
+<p>对于这个问题，我们使用循环来展示算法的推进过程：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="341"><code>#| hold: true
+#| term: true
+h(x) = exp(x) - x^6
+x = 20
+for step in 1:11
+    delta = h(x)/h'(x)
+    x = x - delta
+    @show step, x, delta
+end</code></pre><pre class="output"><samp>(step, x, delta) = (1, 19.096144519894025, 0.9038554801059746)
+(step, x, delta) = (2, 18.279618508448504, 0.8165260114455216)
+(step, x, delta) = (3, 17.615584160589165, 0.6640343478593392)
+(step, x, delta) = (4, 17.186229687634423, 0.42935447295474183)
+(step, x, delta) = (5, 17.02052242498673, 0.1657072626476933)
+(step, x, delta) = (6, 16.999206949504874, 0.021315475481855334)
+(step, x, delta) = (7, 16.998887423017564, 0.00031952648730976816)
+(step, x, delta) = (8, 16.998887352296055, 7.072150775034742e-8)
+(step, x, delta) = (9, 16.99888735229605, 2.3862112429152903e-15)
+(step, x, delta) = (10, 16.99888735229605, -1.1931056214576512e-15)
+(step, x, delta) = (11, 16.99888735229605, -1.1931056214576512e-15)</samp></pre></div>
+<p>到第九步时，增量 <code>delta</code>——它追踪 <span id="math-61" class="math inline">\lvert x_{i+1} - x_i \rvert</span>——已经可以忽略不计，算法停止了改进。找到的近似零点为 <code>16.99888735229605</code>。</p>
+<h5 id="example-5">示例：将除法化为乘法<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p><a href="http://tinyurl.com/kjj9w92">牛顿-拉夫逊除法</a> 是一种通过乘法实现除法的方法。</p>
+<p>为什么想要这样做？嗯，即使对计算机来说，除法也比乘法更困难（读作：更慢）。诀窍在于 <span id="math-62" class="math inline">p/q</span> 其实就是 <span id="math-63" class="math inline">p \cdot (1/q)</span>，因此找到一种通过乘法计算倒数的方法，就能把除法化为乘法。</p>
+<p>假设我们有 <span id="math-64" class="math inline">q</span>，我们可以尝试用牛顿法求 <span id="math-65" class="math inline">1/q</span>，因为它是 <span id="math-66" class="math inline">f(x) = x - 1/q</span> 的解。牛顿更新步化简为：</p>
+<p><span id="math-67" class="math display">
+x - f(x) / f'(x) \quad\text{or}\quad x - (x - 1/q)/ 1 = 1/q
+</span></p>
+<p>这并没有什么帮助，因为牛顿法只是 <span id="math-68" class="math inline">x_{i+1} = 1/q</span>。也就是说，它直接跳到答案，而那个答案正是我们想用其他方法计算出来的！</p>
+<p>再试一次，我们对一个相关函数化简更新步：<span id="math-69" class="math inline">f(x) = 1/x - q</span> 配合 <span id="math-70" class="math inline">f'(x) = -1/x^2</span>，则过程的一步为：</p>
+<p><span id="math-71" class="math display">
+x_{i+1} = x_i - (1/x_i - q)/(-1/x_i^2) = -qx^2_i + 2x_i.
+</span></p>
+<p>现在对于 <span id="math-72" class="math inline">q</span>（在区间 <span id="math-73" class="math inline">[1/2, 1]</span> 内），我们想得到一个<em>好的</em>初始猜测。这里有一个断言：我们可以使用 <span id="math-74" class="math inline">x_0=48/17 - 32/17 \cdot q</span>。我们在 <a href="#fig-plot-1-over-q-and-reasonable-initial-approximation">图 3</a> 中从图像上验证这是 <span id="math-75" class="math inline">1/q</span> 的一个合理初始近似。</p>
+<div id="fig-plot-1-over-q-and-reasonable-initial-approximation"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="385"><code>#| hold: true
+
+plot(q -&gt; 1/q, 1/2, 1, label="1/q")
+plot!(q -&gt; 1/17 * (48 - 32q), label="线性近似")</code></pre></div>
+<p>线性近似展示了牛顿法的良好起点</p>
+<a class="permalink" href="#fig-plot-1-over-q-and-reasonable-initial-approximation" aria-label="链接到 fig-plot-1-over-q-and-reasonable-initial-approximation">§</a></div>
+<p>可以证明，对于任意 <span id="math-76" class="math inline">q</span>（在 <span id="math-77" class="math inline">[1/2, 1]</span> 内），取初始猜测 <span id="math-78" class="math inline">x_0 = 48/17 - 32/17\cdot q</span> 时，牛顿法在不超过下面这个步数内收敛到 <span id="math-79" class="math inline">16</span> 位数字：</p>
+<p><span id="math-80" class="math display">
+\log_2(\frac{53 + 1}{\log_2(17)}).
+</span></p>
+<p>通过计算，我们看到四步就足够了。</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="404"><code>a = log2((53 + 1)/log2(17))
+ceil(Integer, a)</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>现在我们来求 <span id="math-81" class="math inline">1/q</span>，已知 <span id="math-82" class="math inline">q=0.8 = 4/5</span>，并且不除以 <span id="math-83" class="math inline">q</span>。</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="412"><code>#| hold: true
+q = 0.80
+x = (48/17) - (32/17)*q
+x = -q*x*x + 2*x
+x = -q*x*x + 2*x
+x = -q*x*x + 2*x
+x = -q*x*x + 2*x</code></pre><pre class="output"><samp>1.25</samp></pre></div>
+<p>如果 <code>48/17</code> 和 <code>32/17</code> 的值是预先计算好的，这个方法对一次除法基本上只需要 <span id="math-84" class="math inline">18</span> 次乘法和加法运算，所以直观上看似乎更慢，但计时表明该方法与普通除法相比具有竞争力。</p>
+<h2 id="section-6">牛顿法的自动化<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>在前面的例子中，我们看到了快速收敛、保证在 <span id="math-85" class="math inline">4</span> 步内收敛，以及一个需要 <span id="math-86" class="math inline">9</span> 步才能收敛的例子。牛顿法通常收敛很快，但也可能收敛缓慢，甚至完全不收敛。通过自动化任务来避免反复运行更新步，是最适合交给计算机完成的工作。</p>
+<p><code>while</code> 循环是重复命令直到满足某个条件的好方法。利用它，我们给出一个实现牛顿法的简单函数，当更新步变得非常小（即 <code>atol</code>）或者收敛超过 <span id="math-87" class="math inline">50</span> 步时停止迭代。（还可以用其他更好的选择来决定算法何时停止，这里只是选取容易理解的。）</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="433"><code>function nm(f, fp, x0)
+  atol = 1e-14
+  ctr = 0
+  delta = Inf
+  while (abs(delta) &gt; atol) &amp;&amp; (ctr &lt; 50)
+    delta = f(x0)/fp(x0)
+    x0 = x0 - delta
+    ctr = ctr + 1
+  end
+
+  ctr &lt; 50 ? x0 : NaN
+end</code></pre><pre class="output"><samp>nm (generic function with 1 method)</samp></pre></div>
+<h5 id="section-7">例<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h5>
+<ul>
+<li>求 <span id="math-88" class="math inline">\sin(x)</span> 的一个零点，从 <span id="math-89" class="math inline">x_0=3</span> 开始：</li>
+</ul>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="454"><code>nm(sin, cos, 3)</code></pre><pre class="output"><samp>3.141592653589793</samp></pre></div>
+<p>这是对 <span id="math-90" class="math inline">\pi</span> 的一个近似，它在历史上很有用，因为收敛很快。</p>
+<ul>
+<li>求 <span id="math-91" class="math inline">x^5 =  5^x</span> 在 <span id="math-92" class="math inline">2</span> 附近的一个解：</li>
+</ul>
+<p>编写一个处理这个问题的函数，我们有：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="467"><code>k(x) = x^5 - 5^x</code></pre><pre class="output"><samp>k (generic function with 1 method)</samp></pre></div>
+<p>我们可以手工求导数，但这里改用自动求得的导数：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="474"><code>alpha = nm(k, k', 2)
+alpha, k(alpha)</code></pre><pre class="output"><samp>(1.764921914525776, 0.0)</samp></pre></div>
+<h3 id="section-8"><code>Roots.Newton()</code><a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>输入 <code>nm</code> 函数一次或许还可以，但如果每次都需要就很繁琐。此外，它对不同输入的稳健性也不够好。<code>Roots</code> 包提供了一个 <code>Newton</code> 方法，用于其 <code>find_zero</code> 函数。</p>
+<p>要在 <code>find_zero</code> 中使用不同的方法，调用形式为 <code>find_zero(f, x, M)</code>，其中 <code>f</code> 表示函数，<code>x</code> 表示初始点，<code>M</code> 表示方法。对于 <code>Newton</code>，我们有：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="488"><code>find_zero((sin, cos), 3, Roots.Newton())</code></pre><pre class="output"><samp>3.141592653589793</samp></pre></div>
+<p>或者，如果未指定导数，可以用自动微分计算一个导数：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="495"><code>#| hold: true
+f(x) = sin(x)
+find_zero((f, f'), 2, Roots.Newton())</code></pre><pre class="output"><samp>3.141592653589793</samp></pre></div>
+<p><code>Newton</code> 方法未被导出，因此通过 <code>Roots.Newton()</code> 限定调用。</p>
+<h5 id="example-6">示例：求解 <span id="math-93" class="math inline">f(x) = c</span>（其中 <span id="math-94" class="math inline">c</span> 非零）<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>求一个使 <code>erf(x) = 0.75</code> 成立的值。</p>
+<p><code>erf</code> 函数是递增的，因此只有一个这样的值，探索性图像显示答案接近 <span id="math-95" class="math inline">1</span>。</p>
+<p>我们可以应用牛顿法，但首先需要把问题重新表述为某个函数等于 <span id="math-96" class="math inline">0</span> 的形式。这可以直接做到，但这里我们分两步来做：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="512"><code>f(x) = erf(x)
+c = 0.75
+h(x) = f(x) - c
+find_zero((h, h'), 1.0, Roots.Newton())</code></pre><pre class="output"><samp>0.8134198475976185</samp></pre></div>
+<h5 id="example-7">示例：两条图线的交点，或求解 <span id="math-97" class="math inline">f(x) = g(x)</span><a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>求 <span id="math-98" class="math inline">f(x) = \cos(x)</span> 与 <span id="math-99" class="math inline">g(x) = 5x</span> 在 <span id="math-100" class="math inline">0</span> 附近的交点。</p>
+<p>我们有牛顿法来求解 <span id="math-101" class="math inline">f(x)</span> 的零点，即求解 <span id="math-102" class="math inline">f(x) = 0</span> 的情形。而这里我们想对 <span id="math-103" class="math inline">x</span> 求解 <span id="math-104" class="math inline">f(x) = g(x)</span>。为此，我们构造新函数 <span id="math-105" class="math inline">h(x) = f(x) - g(x)</span>，令其为 <span id="math-106" class="math inline">0</span>，这样当 <span id="math-107" class="math inline">f(x)</span> 等于 <span id="math-108" class="math inline">g(x)</span> 时它就是零：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="528"><code>#| hold: true
+f(x) = cos(x)
+g(x) = 5x
+h(x) = f(x) - g(x)
+x0 = find_zero((h, h'), 0, Roots.Newton())
+x0, h(x0), f(x0) - g(x0)</code></pre><pre class="output"><samp>(0.19616428118784215, 0.0, 0.0)</samp></pre></div>
+<hr>
+<p>我们重新做上面的例子，这次为 <span id="math-109" class="math inline">5</span> 使用一个<em>参数</em>，因为具体做法有几种选择。令 <code>f(x,p) = cos(x) - p*x</code>。然后我们可以通过同时定义导数来使用 <code>Roots.Newton</code>：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="543"><code>#| hold: true
+f(x,p) = cos(x) - p*x
+fp(x,p) = -sin(x) - p
+xn = find_zero((f,fp), pi/4, Roots.Newton(); p=5)
+xn, f(xn, 5)</code></pre><pre class="output"><samp>(0.19616428118784215, 0.0)</samp></pre></div>
+<p>在带参数的情况下使用自动微分并不直接，因为我们必须固定 <code>p</code>。为此，我们引入一个闭包，它固定 <code>p</code> 并对 <code>x</code> 变量求导（下面记为 <code>u</code>）：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="554"><code>#| hold: true
+f(x,p) = cos(x) - p*x
+fp(x,p) = (u -&gt; f(u,p))'(x)
+xn = find_zero((f,fp), pi/4, Roots.Newton(); p=5)</code></pre><pre class="output"><samp>0.19616428118784215</samp></pre></div>
+<h5 id="example-8">示例：求罗尔定理中的 <span id="math-110" class="math inline">c</span><a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>函数 <span id="math-111" class="math inline">r(x) = \sqrt{1 - \cos(x^2)^2}</span> 在 <span id="math-112" class="math inline">0</span> 处有一个零点，在 <span id="math-113" class="math inline">a</span>（接近 <span id="math-114" class="math inline">1.77</span>）处还有一个零点，如 <a href="#fig-sqrt-1-cos-x-squared-squared">图 4</a> 所示。</p>
+<div id="fig-sqrt-1-cos-x-squared-squared"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-32"><details><summary>Julia 源码</summary><pre class="julia" data-line="568"><code>#| echo: false
+r(x) = sqrt(1 - cos(x^2)^2)
+tks = 0:0.5:1.5
+plot(r, 0, 1.77, xticks = (vcat(tks, 1.77), vcat(string.(tks), L"a")))</code></pre></details></div>
+<p><span id="math-115" class="math inline">r(x) = \sqrt{1 - \cos(x^2)^2}</span> 在 <span id="math-116" class="math inline">[0, 1.77]</span> 上的图像</p>
+<a class="permalink" href="#fig-sqrt-1-cos-x-squared-squared" aria-label="链接到 fig-sqrt-1-cos-x-squared-squared">§</a></div>
+<p>由于 <span id="math-117" class="math inline">f(x)</span> 在 <span id="math-118" class="math inline">0</span> 和 <span id="math-119" class="math inline">a</span> 之间可微，罗尔定理说明存在某一点使得导数为 <span id="math-120" class="math inline">0</span>。找出这个值。</p>
+<p>这个值将是导数的一个零点。<a href="#fig-sqrt-1-cos-x-squared-squared">图 4</a> 显示它应该在 <span id="math-121" class="math inline">1.2</span> 附近，因此我们以此作为起始值来得到答案：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="585"><code>find_zero((r',r''), 1.2, Roots.Newton())</code></pre><pre class="output"><samp>1.2533141373155003</samp></pre></div>
+<h5 id="example-9">示例：查看迭代轨迹<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>通过传入一个 <code>Roots.Tracks</code> 对象，可以看到牛顿法的各个步骤。在这个例子中，我们把它命名为 <code>tracks</code>，以利用 <code>Julia</code> 将变量与同名关键字匹配的处理方式（<a href="https://docs.julialang.org/en/v1/manual/functions/#man-argument-destructuring">参数解构</a>）。</p>
+<p>考虑求 <span id="math-122" class="math inline">f(x) = e^{x} - x^{\pi}</span> 的一个零点。在 <span id="math-123" class="math inline">2</span> 附近有一个零点。</p>
+<p>要查看轨迹，还需要两个额外步骤：首先创建一个 <code>tracks</code> 对象。</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="597"><code>f(x) = exp(x) - x^pi
+x0 = 2
+tracks = Roots.Tracks()
+find_zero((f, f'), x0, Roots.Newton(); tracks)</code></pre><pre class="output"><samp>1.7398989496818091</samp></pre></div>
+<p>然后显示 <code>tracks</code> 对象，查看算法走过的步骤以及一些诊断细节：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="606"><code>tracks</code></pre><pre class="output"><samp>Results of univariate zero finding:
+
+* Converged to: 1.7398989496818091
+* Algorithm: Roots.Newton()
+* iterations: 5
+* function evaluations ≈ 10
+* stopped as |f(x_n)| ≤ max(δ, |x|⋅ϵ) using δ = atol, ϵ = rtol
+
+Trace:
+x₁ =  2                      fx₁ = -1.4359217281456367 
+x₂ =  1.7781739034452677     fx₂ = -0.1807848874762632 
+x₃ =  1.7409588066061266     fx₃ = -0.0048680383430941276
+x₄ =  1.7398998008110922     fx₄ = -3.9061905292570032e-06
+x₅ =  1.7398989496823587     fx₅ = -2.5224267119483557e-12
+x₆ =  1.7398989496818091     fx₆ = -8.8817841970012523e-16</samp></pre></div>
+<h2 id="section-9">割线法<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>割线法是牛顿法的一种替代方法，它在更新步中使用割线而不是切线。与牛顿法一样，割线法是迭代的。与牛顿法不同——牛顿法只用前一个值来确定下一个值——割线法在更新步中使用前两个值。</p>
+<div id="relationship-1" class="relationship"><strong class="caption">割线法</strong>
+<p>令 <span id="math-124" class="math inline">x_0</span> 和 <span id="math-125" class="math inline">x_1</span> 为 <span id="math-126" class="math inline">c</span>（<span id="math-127" class="math inline">f(x)</span> 的一个零点）的两个不同估计。更新步为</p>
+<p><span id="math-128" class="math display">
+x_{i+1} = x_i - \frac{x_{i} - x_{i-1}}{f(x_{i}) - f(x_{i-1})} \cdot f(x_i)
+</span></p>
+<p>的迭代算法称为割线法。</p>
+</div>
+<p><span id="math-129" class="math inline">f(x_i)</span> 的乘子是过 <span id="math-130" class="math inline">(x_i, f(x_i))</span> 和 <span id="math-131" class="math inline">(x_{i-1}, f(x_{i-1}))</span> 的割线斜率的倒数——相比之下，牛顿法使用的是 <span id="math-132" class="math inline">(x_i, f(x_i))</span> 处切线斜率的倒数。</p>
+<p>如果函数求值或函数导数求值比较困难，可以优先选用割线法。</p>
+<h5 id="example-10">例<a class="permalink" href="#example-10" aria-label="链接到 example-10">§</a></h5>
+<p>用割线法求 <span id="math-133" class="math inline">f(x) = \cos(x) - x</span> 的一个零点，从 <span id="math-134" class="math inline">x_0, x_1 = 0, \pi/2</span> 出发。</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="633"><code>f(x) = cos(x) - x
+xi_1, xi = 0, pi/2
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x2 = 0.6110154703516573
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x3 = 0.7232695414357495
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x4 = 0.739567106974727
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x5 = 0.7390834365030763
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x6 = 0.739085133034638
+xi, xi_1 = xi - (xi - xi_1) / (f(xi) - f(xi_1)) * f(xi), xi  # x7 = 0.7390851332151608</code></pre><pre class="output"><samp>(0.7390851332151608, 0.739085133034638)</samp></pre></div>
+<p>这个例子经过六次迭代达到机器容差范围内的收敛。牛顿法只需要五次，因为一般而言它收敛得更快。然而，割线法每一步只需要一次函数求值，即总共 <span id="math-135" class="math inline">6</span> 次（不计最初的两个值）；牛顿法每步需要 <span id="math-136" class="math inline">2</span> 次，总共 <span id="math-137" class="math inline">10</span> 次（不计初始值）。一般情况也是如此：割线法可能需要更多步，但需要更少的函数调用次数。</p>
+<section id="割线法的起源" class="callout-note">
+<h2 id="section-10">割线法的起源<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p><a href="https://www.jstor.org/stable/10.4169/amer.math.monthly.120.06.500?origin=JSTOR-pdf">Papakonstantinou 和 Tapia</a> 讨论了割线法的起源，将其追溯到自公元前 18 世纪以来以某种形式使用的双重假位法（rule of double false position）；用现代语言来说，它相当于割线法的一步，并且应用于线性函数时能直接给出解。</p>
+</section>
+<h3 id="section-11"><code>Roots.Secant()</code><a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h3>
+<p><code>Roots</code> 包具有 <code>Secant</code> 方法，用于对 <code>find_zero</code> 执行这种方法。我们重做上一个例子，使用一个 <code>Roots.tracks</code> 对象以便观察算法过程，尽管在大多数情况下人们对此并不感兴趣。</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="659"><code>f(x) = cos(x) - x
+xs = (0, pi/2)
+tracks = Roots.Tracks()
+find_zero(f, xs, Secant(); tracks)</code></pre><pre class="output"><samp>0.7390851332151608</samp></pre></div>
+<p>除了浮点差异之外，轨迹与上一个例子注释中的完全一致。</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="668"><code>tracks</code></pre><pre class="output"><samp>Results of univariate zero finding:
+
+* Converged to: 0.7390851332151608
+* Algorithm: Roots.Secant()
+* iterations: 6
+* function evaluations ≈ 8
+* stopped as |f(x_n)| ≤ max(δ, |x|⋅ϵ) using δ = atol, ϵ = rtol
+
+Trace:
+x₁ =  0                      fx₁ =  1                  
+x₂ =  1.5707963267948966     fx₂ = -1.5707963267948966 
+x₃ =  0.61101547035165726    fx₃ =  0.20805039507033951
+x₄ =  0.72326954143574951    fx₄ =  0.026376287678165022
+x₅ =  0.73956710697472705    fx₅ = -0.00080672291344918712
+x₆ =  0.73908343650307629    fx₆ =  2.839636690565861e-06
+x₇ =  0.73908513303463796    fx₇ =  3.0212499169124385e-10
+x₈ =  0.73908513321516078    fx₈ = -2.2204460492503131e-16</samp></pre></div>
+<h4 id="section-12">附近初始猜测的默认方法<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h4>
+<p><code>find_zero</code> 函数有一个默认方法 <code>Roots.Order0()</code>，当指定单个<em>附近</em>的值作为起点时会用到它。该方法使用割线法（在先用近似导数得到第二步之后），一直<em>直到</em>收敛<em>或者</em>数值 <span id="math-138" class="math inline">x_{i-1}</span> 和 <span id="math-139" class="math inline">x_i</span> 构成一个夹逼区间。如果后者发生，则使用一种夹逼方法来达到收敛。（夹逼方法具有保证的收敛性。）</p>
+<p>例如，我们可能会有：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="679"><code>empty!(tracks)  # can empty tracks or create a new one
+x0 = first(xs)  # just a single value, not even a good initial guess here
+find_zero(f, x0; tracks)  # no method specified so defaults to Order0()</code></pre></div>
+<p>轨迹显示了割线法的步骤，直到确定一个夹逼区间，随后是使用夹逼方法直到收敛的步骤。</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="687"><code>tracks</code></pre></div>
+<p><code>Order0</code> 方法的收敛性不如牛顿法，但对牛顿法的某些怪癖稍微更稳健一些，这些怪癖将在本节后面讨论。</p>
+<h2 id="section-13">收敛速度<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<p>牛顿法以具有“二次收敛”而闻名。这是什么意思？</p>
+<p>当它有效时，牛顿法形成一个数列 <span id="math-140" class="math inline">x_0, x_1, x_2, \dots</span>，收敛到零点 <span id="math-141" class="math inline">\alpha</span>，即函数 <span id="math-142" class="math inline">f(x)</span> 的一个零点。</p>
+<p>定义第 <span id="math-143" class="math inline">i</span> 步的误差为：</p>
+<p><span id="math-144" class="math display">
+e_i = x_i - \alpha.
+</span></p>
+<p>我们把<em>收敛阶</em>定义为使得下式成立的值 <span id="math-145" class="math inline">p</span></p>
+<p><span id="math-146" class="math display">
+\lim_{n \rightarrow \infty} \frac{e_{n+1}}{e_n^p} = L &gt; 0.
+</span></p>
+<p>我们说，数列以阶 <span id="math-147" class="math inline">p</span> 收敛。二次收敛就是 <span id="math-148" class="math inline">p=2</span> 的情形。</p>
+<h3 id="section-14">牛顿法的收敛性<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h3>
+<p>我们将看到牛顿法满足如下形式的一个界：</p>
+<p><span id="math-149" class="math display">
+\lvert e_{i+1} \rvert \leq M_i \cdot e_i^2.
+</span></p>
+<p>事实上，我们将看到在假设条件下，<span id="math-150" class="math inline">M</span> 的值会收敛到 <span id="math-151" class="math inline">f''(\alpha)/(2f'(\alpha))</span>。</p>
+<p>如果上式中的 <span id="math-152" class="math inline">M</span> 只是一个常数，并且我们假设初始猜测很好，比如说 <span id="math-153" class="math inline">e_0 = 10^{-1}</span>，那么 <span id="math-154" class="math inline">e_1</span> 会小于 <span id="math-155" class="math inline">M 10^{-2}</span>，<span id="math-156" class="math inline">e_2</span> 小于 <span id="math-157" class="math inline">M^2 10^{-4}</span>，<span id="math-158" class="math inline">e_3</span> 小于 <span id="math-159" class="math inline">M^3 10^{-8}</span>，<span id="math-160" class="math inline">e_4</span> 小于 <span id="math-161" class="math inline">M^4 10^{-16}</span>；这对 <span id="math-162" class="math inline">M=1</span> 而言基本上就是机器精度（当数值接近 <span id="math-163" class="math inline">1</span> 时）。也就是说，对于某些问题，有了好的初始猜测，大约需要 <span id="math-164" class="math inline">4</span> 步左右就能收敛。</p>
+<p>为了确定 <span id="math-165" class="math inline">M</span>，<em>假设</em></p>
+<ul>
+<li><p>函数 <span id="math-166" class="math inline">f</span> 在 <span id="math-167" class="math inline">\alpha</span> 的某个邻域内有连续的<em>二阶</em>导数。</p></li>
+<li><p>数值 <span id="math-168" class="math inline">f'(\alpha)</span> 在 <span id="math-169" class="math inline">\alpha</span> 的邻域内<em>非零</em>。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p></li>
+</ul>
+<p>那么拉格朗日余项形式的线性化在上述邻域内的每个 <span id="math-170" class="math inline">x_i</span> 处都成立：</p>
+<p><span id="math-171" class="math display">
+f(x) = f(x_i) + f'(x_i) \cdot (x - x_i) + \frac{1}{2} f''(\xi) \cdot (x-x_i)^2.
+</span></p>
+<p>数值 <span id="math-172" class="math inline">\xi</span> 来自中值定理，并且介于 <span id="math-173" class="math inline">x</span> 和 <span id="math-174" class="math inline">x_i</span> 之间。</p>
+<p>令 <span id="math-175" class="math inline">x=\alpha</span>（因为 <span id="math-176" class="math inline">f(\alpha)=0</span>），并除以 <span id="math-177" class="math inline">f'(x_i)</span>，得到：</p>
+<p><span id="math-178" class="math display">
+0 = \frac{f(\alpha)}{f'(x_i)} = \frac{f(x_i)}{f'(x_i)} + (\alpha-x_i) + \frac{1}{2}\cdot \frac{f''(\xi)}{f'(x_i)} \cdot (\alpha-x_i)^2.
+</span></p>
+<p>我们可以把 <span id="math-179" class="math inline">e_{i+1}</span> 用 <span id="math-180" class="math inline">x_i</span> 以及更新步表示出来，并利用上述关系化简：</p>
+<p><span id="math-181" class="math display">
+\begin{align*}
+x_{i+1} - \alpha
+&amp;= \left(x_i  - \frac{f(x_i)}{f'(x_i)}\right) - \alpha\\
+&amp;= \left(x_i - \alpha \right) - \frac{f(x_i)}{f'(x_i)}\\
+&amp;= (x_i - \alpha) + \left(
+(\alpha - x_i) + \frac{1}{2}\frac{f''(\xi) \cdot(\alpha - x_i)^2}{f'(x_i)}
+\right)\\
+&amp;=  \frac{1}{2}\frac{f''(\xi)}{f'(x_i)} \cdot(x_i - \alpha)^2.
+\end{align*}
+</span></p>
+<p>也就是说，<span id="math-182" class="math inline">M</span> 可以从这个等式中直接读出：</p>
+<p><span id="math-183" class="math display">
+e_{i+1} = \frac{1}{2}\frac{f''(\xi)}{f'(x_i)} e_i^2.
+</span></p>
+<p>到 <span id="math-184" class="math inline">\alpha</span> 的这个收敛将是二次的，<em>如果</em>：</p>
+<ul>
+<li><p>初始猜测 <span id="math-185" class="math inline">x_0</span> <em>接近</em> <span id="math-186" class="math inline">\alpha</span>，因此 <span id="math-187" class="math inline">e_0</span> 得到了控制。</p></li>
+<li><p><span id="math-188" class="math inline">\alpha</span> 处的导数不太接近 <span id="math-189" class="math inline">0</span>，因此由连续性可知 <span id="math-190" class="math inline">f'(x_i)</span> 不太接近 <span id="math-191" class="math inline">0</span>。（因为它出现在分母中。）也就是说，函数不能太平坦，这应当很合理，否则切线几乎与 <span id="math-192" class="math inline">x</span> 轴平行，会在很远的地方相交，或者算法可能被困在一个局部极值附近。</p></li>
+<li><p>函数 <span id="math-193" class="math inline">f</span> 在 <span id="math-194" class="math inline">\alpha</span> 处具有连续的二阶导数。</p></li>
+<li><p>二阶导数在 <span id="math-195" class="math inline">\alpha</span> 附近不太大（就绝对值而言）。大的二阶导数意味着函数非常凹，也就是说它“转向”很多。在这种情况下，函数迅速偏离切线，因此切线的零点不一定是实际零点 <span id="math-196" class="math inline">\alpha</span> 的良好近似。</p></li>
+</ul>
+<section id="权衡" class="callout-note">
+<h2 id="section-15">权衡<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<p>二分法具有线性收敛，即 <span id="math-197" class="math inline">\lvert e_{i+1} \rvert \approx (1/2) \lvert e_i \rvert</span>，但它<em>保证</em>收敛。</p>
+<p>牛顿法是二次收敛，所以<em>能够</em>在几步内收敛——但并不保证收敛。</p>
+</section>
+<h3 id="section-16">牛顿法何时失效<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h3>
+<p>当这些条件之一不满足时可能出什么问题，下面将加以说明：</p>
+<h4 id="section-17">初始猜测不佳<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h4>
+<div id="fig-poor-initial-step-newtons-method"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-41"><details><summary>Julia 源码</summary><pre class="julia" data-line="810"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{newtons_method_poor_x0}}}
+gr()
+caption = ""
+
+fn, a, b, c = x -&gt;  sin(x) - x/4, -15, 20, 2pi
+
+n = 20
+anim = @animate for i=1:n
+    newtons_method_graph(i-1, fn, a, b, c)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 2)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 5" src="/matsh/cwj/c0b0b272507b1dc82a4737e93dfaf43779ab788a83ff2366447de849137b4dae.gif"></div>
+<p>牛顿法收敛到函数零点的示意图，但由于初始猜测非常糟糕、离零点很远，收敛很缓慢。在这个示意图中算法确实收敛了，但收敛不快，而且也没有收敛到离初始猜测最近的根。</p>
+<a class="permalink" href="#fig-poor-initial-step-newtons-method" aria-label="链接到 fig-poor-initial-step-newtons-method">§</a></div>
+<div id="fig-poor-initial-step-newtons-method-example-2"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-42"><details><summary>Julia 源码</summary><pre class="julia" data-line="837"><code>#| hold: true
+#| echo: false
+#| cache: true
+# {{{newtons_method_flat}}}
+gr()
+caption = ""
+
+fn, a, b, c = x -&gt; x^5 - x + 1, -1.5, 1.4, 0.0
+
+n=7
+anim = @animate for i=1:n
+    newtons_method_graph(i-1, fn, a, b, c)
+end
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 6" src="/matsh/cwj/499c10e709a95b8c17b4ddaf7441a0652932f50399a199052e3e5560142e46f2.gif"></div>
+<p>牛顿法未能收敛的示意图：对于某些 <span id="math-198" class="math inline">x_i</span>，<span id="math-199" class="math inline">f'(x_i)</span> 太接近 <span id="math-200" class="math inline">0</span>。在这个例子中，几步之后算法只是在 <span id="math-201" class="math inline">0.66</span> 附近的局部极小值周围循环。<span id="math-202" class="math inline">x_i</span> 的值按 <span id="math-203" class="math inline">1.0002, 0.7503, -0.0833, 1.0002,
+\dots</span> 的模式重复。这同时也说明了初始猜测不佳的情形。如果猜测与零点之间存在局部极小值或极大值，就可能出现这种循环。</p>
+<a class="permalink" href="#fig-poor-initial-step-newtons-method-example-2" aria-label="链接到 fig-poor-initial-step-newtons-method-example-2">§</a></div>
+<h4 id="section-18">二阶导数太大<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h4>
+<div id="fig-second-derivative-too-big-newtons-method"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-43"><details><summary>Julia 源码</summary><pre class="julia" data-line="866"><code>#| hold: true
+#| echo: false
+#| cache: true
+# {{{newtons_method_cycle}}}
+gr()
+fn, a, b, c, = x -&gt; abs(x)^(0.49),  -2, 2, 1.0
+caption = ""
+
+n=10
+anim = @animate for i=1:n
+    newtons_method_graph(i-1, fn, a, b, c)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 2)
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 7" src="/matsh/cwj/b60655e9b4b6c3ecf5edf4cd4db1e705f9c09433e1281a2eddbdc67382fa2497.gif"></div>
+<p>牛顿法不收敛的示意图。这里二阶导数在零点附近太大——它在 <span id="math-204" class="math inline">0</span> 附近急剧增大——因此收敛没有发生。相反，迭代点离零点的距离越来越远。</p>
+<a class="permalink" href="#fig-second-derivative-too-big-newtons-method" aria-label="链接到 fig-second-derivative-too-big-newtons-method">§</a></div>
+<h4 id="section-19">某个 xᵢ 处的切线是平坦的<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h4>
+<div id="fig-tangent-line-too-flat-at-x0"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-44"><details><summary>Julia 源码</summary><pre class="julia" data-line="895"><code>#| hold: true
+#| echo: false
+#| cache: true
+# {{{newtons_method_wilkinson}}}
+gr()
+caption = ""
+
+fn,a,b,c = x -&gt; x^20 - 1,  .7, 1.4, 8/9
+n = 10
+
+anim = @animate for i=1:n
+    newtons_method_graph(i-1, fn, a, b, c)
+end
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 8" src="/matsh/cwj/960e3a1ab17aa45bb3699171b236eb503d0a8a94a2ac6b169a89f46d60eb5b1a.png"></div>
+<p>函数 <span id="math-205" class="math inline">f(x) = x^{20} - 1</span> 对牛顿法有两个不良特性：对于 <span id="math-206" class="math inline">x &lt; 1</span> 导数接近 <span id="math-207" class="math inline">0</span>，而对于 <span id="math-208" class="math inline">x&gt;1</span> 二阶导数非常大。在这个示意图中，我们的初始猜测是 <span id="math-209" class="math inline">x_0=8/9</span>。由于切线相当平坦，下一个近似值离得很远，为 <span id="math-210" class="math inline">x_1 = 1.313\dots</span>。由于这个猜测远大于 <span id="math-211" class="math inline">1</span>，比值 <span id="math-212" class="math inline">f(x)/f'(x) \approx
+x^{20}/(20x^{19}) = x/20</span>，于是 <span id="math-213" class="math inline">x_i - f(x_i)/f'(x_i) \approx (19/20)x_i</span>，产生缓慢的线性收敛，直到 <span id="math-214" class="math inline">f''(x_i)</span> 变得适中。对于这个函数，从 <span id="math-215" class="math inline">x_0=8/9</span> 出发需要 11 步，从 <span id="math-216" class="math inline">x_0=7/8</span> 出发需要 13 步，从 <span id="math-217" class="math inline">x_0=3/4</span> 出发需要 <code>55</code> 步，而从 <span id="math-218" class="math inline">x_0=1/2</span> 出发需要 <span id="math-219" class="math inline">204</span> 步。</p>
+<a class="permalink" href="#fig-tangent-line-too-flat-at-x0" aria-label="链接到 fig-tangent-line-too-flat-at-x0">§</a></div>
+<h6 id="example-11">示例：重数大于 1 的根<a class="permalink" href="#example-11" aria-label="链接到 example-11">§</a></h6>
+<p><span id="math-220" class="math inline">f'(\alpha)</span> 非零的假设说明 <span id="math-221" class="math inline">\alpha</span> 是 <span id="math-222" class="math inline">f(x)</span> 的一个简单零点。在 <span id="math-223" class="math inline">\alpha</span> 周围足够近的范围内，二次收敛应当适用。然而，考虑函数 <span id="math-224" class="math inline">g(x) = f(x)^k</span>（对某个整数 <span id="math-225" class="math inline">k \geq 2</span>）。那么 <span id="math-226" class="math inline">\alpha</span> 仍然是一个零点，但 <span id="math-227" class="math inline">g</span> 在 <span id="math-228" class="math inline">\alpha</span> 处的导数为零，所以切线基本上是平的。这会减慢收敛速度。我们可以看到更新步 <span id="math-229" class="math inline">g(x)/g'(x)</span> 变成了 <span id="math-230" class="math inline">(1/k) f(x)/f'(x)</span>，因此引入了一个额外的因子。</p>
+<p>现在产生二次收敛的计算变为：</p>
+<p><span id="math-231" class="math display">
+\begin{align*}
+x_{i+1} - \alpha &amp;= (x_i - \alpha) - \frac{1}{k}(x_i-\alpha - \frac{f''(\xi)}{2f'(x_i)}(x_i-\alpha)^2) \\
+&amp;= \frac{k-1}{k} (x_i-\alpha) + \frac{f''(\xi)}{2kf'(x_i)}(x_i-\alpha)^2.
+\end{align*}
+</span></p>
+<p>当 <span id="math-232" class="math inline">k &gt; 1</span> 时，<span id="math-233" class="math inline">(x_i - \alpha)</span> 项占主导，我们看到收敛是线性的，比例为 <span id="math-234" class="math inline">\lvert e_{i+1}\rvert \approx \left((k-1)/k\right) \lvert e_i\rvert</span>。</p>
+<h3 id="section-20">割线法的收敛性<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h3>
+<p>同上，令 <span id="math-235" class="math inline">\epsilon_{n+1} = x_{n+1}-\alpha</span> 并<em>假设</em> <span id="math-236" class="math inline">f'(\alpha) \neq 0</span>，或者 <span id="math-237" class="math inline">\alpha</span> 是 <span id="math-238" class="math inline">f(x)</span> 的一个<em>简单</em>零点。</p>
+<p>通过一个比牛顿法更复杂的推导，<a href="https://math.okstate.edu/people/binegar/4513-F98/4513-l08.pdf">一项计算</a> 表明</p>
+<p><span id="math-239" class="math display">
+\begin{align*}
+\epsilon_{n+1}
+&amp; \approx \frac{f''(\alpha)}{2f'(\alpha)} \epsilon_n \epsilon_{n-1}\\
+&amp;= C  \epsilon_n \epsilon_{n-1}.
+\end{align*}
+</span></p>
+<p>常数 <code>C</code> 与牛顿法中的类似，并揭示了割线法潜在的麻烦，这些麻烦与牛顿法的相似：初始猜测不佳（初始误差太大）、二阶导数太大、一阶导数在答案附近过于平坦。</p>
+<p>假设误差项具有形式 <span id="math-240" class="math inline">\lvert \epsilon_{n+1}\rvert = A|\epsilon_n|^\phi</span>，代入上式得到方程</p>
+<p><span id="math-241" class="math display">
+\frac{A^{1+1/\phi}}{C} = |\epsilon_n|^{1 - \phi +1/\phi}.
+</span></p>
+<p>左边是一个常数，这表明 <span id="math-242" class="math inline">\phi</span> 是下式的解：<span id="math-243" class="math inline">1 - \phi + 1/\phi = 0</span> 或 <span id="math-244" class="math inline">\phi^2 -\phi - 1 = 0</span>。其解为黄金比例 <span id="math-245" class="math inline">(1 + \sqrt{5})/2 \approx 1.618\dots</span>。也就是说收敛是超线性的，但不像牛顿法那样是二次的。</p>
+<h2 id="section-21">习题<a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p><a href="#fig-graph-of-airyai-minus-3.3-to-0-x0-minus-2-point-8">图 9</a> 展示了某个 <span id="math-246" class="math inline">f(x)</span> 的图像，并用一个点标出了 <span id="math-247" class="math inline">x_0</span>：</p>
+<div id="fig-graph-of-airyai-minus-3.3-to-0-x0-minus-2-point-8"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-45"><details><summary>Julia 源码</summary><pre class="julia" data-line="978"><code>#| hold: true
+#| echo: false
+import SpecialFunctions: airyai
+let
+    gr()
+    p = plot(airyai, -3.3, 0; legend=false);
+    plot!(p, zero, -3.3, 0);
+    scatter!(p, [(-2.8, 0)], marker=(:orange, 5));
+    annotate!(p, [(-2.8, 0.0, text(L"x_0", :top))])
+    plotly()
+    p
+end</code></pre></details></div>
+<p><span id="math-248" class="math inline">f(x)</span> 的图像，标出了一个零点和牛顿法的一个初始起点，标记为 <span id="math-249" class="math inline">x_0</span>。</p>
+<a class="permalink" href="#fig-graph-of-airyai-minus-3.3-to-0-x0-minus-2-point-8" aria-label="链接到 fig-graph-of-airyai-minus-3.3-to-0-x0-minus-2-point-8">§</a></div>
+<p>如果只用一步牛顿法，<span id="math-250" class="math inline">x_1</span> 的值会是多少？</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="999"><code>#| hold: true
+#| echo: false
+choices = ["``-2.224``", "``-2.80``",  "``-0.020``", "``0.355``"]
+answ = 1
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p><a href="#fig-plot-some-increasing-concave-up-function">图 10</a> 展示了一个递增、凹向上的 <span id="math-251" class="math inline">f(x)</span> 的图像，并标出了初始点 <span id="math-252" class="math inline">x_0</span>。令 <span id="math-253" class="math inline">\alpha</span> 为零点。</p>
+<div id="fig-plot-some-increasing-concave-up-function"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-47"><details><summary>Julia 源码</summary><pre class="julia" data-line="1013"><code>#| hold: true
+#| echo: false
+p = plot(x -&gt; x^2 - 2, .75, 2.2, legend=false);
+plot!(p, zero,                   color=:green);
+scatter!(p, [(1,0)],             color=:orange, markersize=5);
+annotate!(p, [(1,0, text(L"x_0",:top, :left)),
+              (sqrt(2), 0, text(L"\alpha", :top))]);
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 10" src="/matsh/cwj/bc30d48c1e767cbebdea03e0e44c6cc215903c7682d8b8306b534a9873d7ca0d.png"><img loading="lazy" width="1290" height="920" alt="图 10" src="/matsh/cwj/bc30d48c1e767cbebdea03e0e44c6cc215903c7682d8b8306b534a9873d7ca0d.png"></div>
+<p>一个递增、凹向上函数的图像。</p>
+<a class="permalink" href="#fig-plot-some-increasing-concave-up-function" aria-label="链接到 fig-plot-some-increasing-concave-up-function">§</a></div>
+<p>关于 <span id="math-254" class="math inline">x_1</span> 能说些什么？</p>
+<div class="code-cell" id="cell-48"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1030"><code>#| hold: true
+#| echo: false
+choices = [
+L"必有 $x_1 &gt; \alpha$",
+L"必有 $x_1 &lt; x_0$",
+L"必有 $x_0 &lt; x_1 &lt; \alpha$"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<hr>
+<p><a href="#fig-plot-some-increasing-concave-up-function-start-on-right">图 11</a> 是一个递增、凹向上的 <span id="math-255" class="math inline">f(x)</span> 的图像，标出了初始点 <span id="math-256" class="math inline">x_0</span>。令 <span id="math-257" class="math inline">\alpha</span> 为零点。</p>
+<div id="fig-plot-some-increasing-concave-up-function-start-on-right"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-49"><details><summary>Julia 源码</summary><pre class="julia" data-line="1048"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    plt = plot(x -&gt; x^2 - 2, .75, 2.2; empty_style...)
+    plot!(plt, zero; line=(:green,), arrow=true, side=:right)
+    scatter!(plt, [2],[0], marker = (:orange, 5))
+    annotate!(plt, [
+        (2, 0, text(L"x_0",:top, :left)),
+        (sqrt(2), 0, text(L"\alpha", :top))])
+    plotly()
+    plt
+end</code></pre></details></div>
+<p>一个递增、凹向上函数的图像。</p>
+<a class="permalink" href="#fig-plot-some-increasing-concave-up-function-start-on-right" aria-label="链接到 fig-plot-some-increasing-concave-up-function-start-on-right">§</a></div>
+<p>关于 <span id="math-258" class="math inline">x_1</span> 能说些什么？</p>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1069"><code>#| hold: true
+#| echo: false
+choices = [
+L"必有 $x_1 &lt; \alpha$",
+L"必有 $x_1 &gt; x_0$",
+L"必有 $\alpha &lt; x_1 &lt; x_0$"
+]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<hr>
+<p>假设 <span id="math-259" class="math inline">f(x)</span> 是递增且凹向上的。由切线表示：<span id="math-260" class="math inline">f(x) = f(c) + f'(c)\cdot(x-c) + f''(\xi)/2 \cdot(x-c)^2</span>，解释为什么 <span id="math-261" class="math inline">f(x)</span> 的图像必定位于切线上或其<em>上方</em>。</p>
+<div class="code-cell" id="cell-51"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1087"><code>#| hold: true
+#| echo: false
+choices = [
+L"由于 $f''(\xi)/2 \cdot(x-c)^2$ 非负，我们必有 $f(x) - (f(c) + f'(c)\cdot(x-c)) \geq 0$。",
+L"由于 $f''(\xi) &lt; 0$，必定有 $f(x) - (f(c) + f'(c)\cdot(x-c)) \geq 0$。",
+L"这不成立。函数 $f(x) = x^3$ 在 $x=0$ 处提供了一个反例"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>这个问题可以用来给出前两题的证明，而前两题仅靠考察图像就能回答。结合起来，它们说明：如果一个函数递增且凹向上，且 <span id="math-262" class="math inline">\alpha</span> 是一个零点，那么若 <span id="math-263" class="math inline">x_0 &lt; \alpha</span>，就会有 <span id="math-264" class="math inline">x_1 &gt; \alpha</span>；并且对任意 <span id="math-265" class="math inline">x_i &gt; \alpha</span>，都有 <span id="math-266" class="math inline">\alpha \le x_{i+1} \le x_i</span>。因此牛顿法中的数列递减且有下界；这正是数学上保证收敛的条件。</p>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>令 <span id="math-267" class="math inline">f(x) = x^2 - 3^x</span>。它的导数为 <span id="math-268" class="math inline">2x - 3^x \cdot \log(3)</span>。从 <span id="math-269" class="math inline">x_0=0</span> 开始，牛顿法会收敛到什么？</p>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1108"><code>#| hold: true
+#| echo: false
+f(x) = x^2 - 3^x;
+fp(x) = 2x - 3^x*log(3);
+val = Roots.newton(f, fp, 0);
+numericq(val, 1e-1)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>令 <span id="math-270" class="math inline">f(x) = \exp(x) - x^4</span>。这个函数有 3 个零点。当 <span id="math-271" class="math inline">x_0=2</span> 时，牛顿法会收敛到哪一个？</p>
+<div class="code-cell" id="cell-53"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1123"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4;
+fp(x) = exp(x) - 4x^3;
+xstar= Roots.newton(f, fp, 2);
+numericq(xstar, 1e-1)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>令 <span id="math-272" class="math inline">f(x) = \exp(x) - x^4</span>。如前所述，这个函数有 3 个零点。当 <span id="math-273" class="math inline">x_0=8</span> 时，牛顿法会收敛到哪一个？</p>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1138"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4;
+fp(x) = exp(x) - 4x^3;
+xstar = Roots.newton(f, fp, 8);
+numericq(xstar, 1e-1)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>令 <span id="math-274" class="math inline">f(x) = \exp(x) - x^4</span>。如前所述，这个函数有 3 个零点。当从 <span id="math-275" class="math inline">x_0 = 0, x_1 = 3</span> 开始时，<em>割线</em>法会收敛到什么？</p>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1152"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4;
+xs = (0, 3)
+xstar = find_zero(f, xs, Secant())
+numericq(xstar, 1e-1)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>令 <span id="math-276" class="math inline">f(x) = \exp(x) - x^4</span>。如前所述，这个函数有 3 个零点。当从 <span id="math-277" class="math inline">x_0 = 3, x_1 = 6</span> 开始时，<em>割线</em>法会收敛到什么？</p>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1166"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4;
+xs = (3, 6)
+xstar = find_zero(f, xs, Secant())
+numericq(xstar, 1e-1)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>令 <span id="math-278" class="math inline">f(x) = \exp(x) - x^4</span>。如前所述，这个函数有 3 个零点。当从 <span id="math-279" class="math inline">x_0 = 6, x_1 = 9</span> 开始时，<em>割线</em>法会收敛到什么？</p>
+<div class="code-cell" id="cell-57"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1180"><code>#| hold: true
+#| echo: false
+f(x) = exp(x) - x^4;
+xs = (6, 9)
+xstar = find_zero(f, xs, Secant())
+numericq(xstar, 1e-1)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>设 <span id="math-280" class="math inline">f(x) = \sin(x) - \cos(4\cdot x)</span>。</p>
+<p>从 <span id="math-281" class="math inline">\pi/8</span> 开始，求牛顿法返回的根。</p>
+<div class="code-cell" id="cell-58"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1199"><code>#| hold: true
+#| echo: false
+k1=4
+f(x)  = sin(x) - cos(k1*x);
+fp(x) = cos(x) + k1*sin(k1*x);
+val = Roots.newton(f, fp, pi/(2k1));
+numericq(val)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>设 <span id="math-282" class="math inline">f(x) = \sin(x) - \cos(4\cdot x)</span>。</p>
+<p>从 <span id="math-283" class="math inline">x_0 = 0, x_1 = 1</span> 开始，求割线法返回的根。</p>
+<div class="code-cell" id="cell-59"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1219"><code>#| hold: true
+#| echo: false
+k1=4
+f(x)  = sin(x) - cos(k1*x)
+xs = (0, 1)
+val = find_zero(f, xs, Secant())
+numericq(val)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>使用牛顿法求 <span id="math-284" class="math inline">f(x) = \cos(x) - x^3</span> 的一个根，起点为 <span id="math-285" class="math inline">x_0 = 1/2</span>。</p>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1235"><code>#| hold: true
+#| echo: false
+f(x) = cos(x) - x^3
+val = Roots.newton(f,f', 1/2)
+numericq(val)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>使用牛顿法求 <span id="math-286" class="math inline">f(x) = x^5 + x -1</span> 的一个根。画一个简图找出合理的起点。</p>
+<div class="code-cell" id="cell-61"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1249"><code>#| hold: true
+#| echo: false
+f(x) = x^5 + x - 1
+val = Roots.newton(f,f', -1)
+numericq(val)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<div class="code-cell" id="cell-62"><details><summary>Julia 源码</summary><pre class="julia" data-line="1259"><code>#| hold: true
+#| echo: false
+##Consider the following illustration of Newton's method:
+caption = """
+牛顿法的示意图。移动点 ``x_0`` 可以展示该算法的不同行为。
+"""
+## JSXGraph(:derivatives, "newtons-method.js", caption)
+nothing</code></pre></details></div>
+<p>对于下面的图像，从图像上考虑几个不同起点下的算法表现。</p>
+<div id="fig-newton-method-consider-x0"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-63"><details><summary>Julia 源码</summary><pre class="julia" data-line="1273"><code>#| hold: true
+#| echo: false
+# placeholder until CWJ bumps up a version?
+plot(x -&gt; x^5 - x - 1, -1, 1.5; legend=false, line=(:black,))
+plot!(zero; line=(:black,))</code></pre></details></div>
+<p><span id="math-287" class="math inline">f(x)</span> 的图像。考虑取不同初始值时的牛顿法。</p>
+<a class="permalink" href="#fig-newton-method-consider-x0" aria-label="链接到 fig-newton-method-consider-x0">§</a></div>
+<p>如果 <span id="math-288" class="math inline">x_0</span> 为 <span id="math-289" class="math inline">1</span>，会发生什么？</p>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1288"><code>#| echo: false
+nm_choices = [
+"算法收敛得非常快。选择了一个很好的初始点。",
+"算法收敛了，但很慢。初始点离答案足够近，保证了误差不断减小。",
+"算法未能收敛，而是在附近循环"
+]
+radioq(nm_choices, 1, keep_order=true)</code></pre></details></div>
+<p>当 <span id="math-290" class="math inline">x_0 = 1.0</span> 时，以下数值对 <span id="math-291" class="math inline">f</span> 成立：</p>
+<div class="code-cell" id="cell-65"><details><summary>Julia 源码</summary><pre class="julia" data-line="1301"><code>#| echo: false
+ff(x) = x^5 - x - 1
+α = find_zero(ff, 1)
+function error_terms(x)
+    (e₀=x-α, f₀′= ff'(x), f̄₀′′=ff''(α), ē₁ = 1/2*ff''(α)/ff'(x)*(x-α)^2)
+end
+error_terms(1.0)</code></pre></details></div>
+<p>其中 <code>f̄₀′′</code> 和 <code>ē₁</code> 这两个数值是最坏情形的估计，此时 <span id="math-292" class="math inline">\xi</span> 介于 <span id="math-293" class="math inline">x_0</span> 与零点之间。</p>
+<p>第一步中误差的绝对值是增大还是减小？</p>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1317"><code>#| hold: true
+#| echo: false
+radioq(["似乎在增大", "在减小"],2,keep_order=true)</code></pre></details></div>
+<p>如果 <span id="math-294" class="math inline">x_0</span> 设在 <span id="math-295" class="math inline">0.50</span> 附近，会发生什么？</p>
+<div class="code-cell" id="cell-67"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1326"><code>#| hold: true
+#| echo: false
+radioq(nm_choices, 3, keep_order=true)</code></pre></details></div>
+<p>当 <span id="math-296" class="math inline">x_0 = 0.5</span> 时，以下数值对 <span id="math-297" class="math inline">f</span> 成立：</p>
+<div class="code-cell" id="cell-68"><details><summary>Julia 源码</summary><pre class="julia" data-line="1335"><code>#| hold: true
+#| echo: false
+error_terms(0.5)</code></pre></details></div>
+<p>其中 <code>f̄₀′′</code> 和 <code>ē₁</code> 这两个数值是最坏情形的估计，此时 <span id="math-298" class="math inline">\xi</span> 介于 <span id="math-299" class="math inline">x_0</span> 与零点之间。</p>
+<p>第一步中误差的绝对值是增大还是减小？</p>
+<div class="code-cell" id="cell-69"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1347"><code>#| hold: true
+#| echo: false
+radioq(["似乎在增大", "在减小"],1,keep_order=true)</code></pre></details></div>
+<p>如果 <span id="math-300" class="math inline">x_0</span> 设在 <span id="math-301" class="math inline">0.75</span> 附近，会发生什么？</p>
+<div class="code-cell" id="cell-70"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1356"><code>#| hold: true
+#| echo: false
+radioq(nm_choices, 2, keep_order=true)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>对于函数 <span id="math-302" class="math inline">f(x) = x^5 - x + 1</span>，从 <span id="math-303" class="math inline">x=1</span> 出发，牛顿法会收敛吗？</p>
+<div class="code-cell" id="cell-71"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1368"><code>#| hold: true
+#| echo: false
+choices = [
+"会收敛",
+"不会。初始猜测不够接近",
+"不会。二阶导数太大",
+L"不会。对于某个 $x_i$，一阶导数太接近 $0$"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>对于函数 <span id="math-304" class="math inline">f(x) = 4x^5 - x + 1</span>，从 <span id="math-305" class="math inline">x=1</span> 出发，牛顿法会收敛吗？</p>
+<div class="code-cell" id="cell-72"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1386"><code>#| hold: true
+#| echo: false
+choices = [
+"会收敛",
+"不会。初始猜测不够接近",
+"不会。二阶导数太大，或者不存在",
+L"不会。对于某个 $x_i$，一阶导数太接近 $0$"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-16">问题<a class="permalink" href="#question-16" aria-label="链接到 question-16">§</a></h6>
+<p>对于函数 <span id="math-306" class="math inline">f(x) = x^{10} - 2x^3 - x + 1</span>，从 <span id="math-307" class="math inline">0.25</span> 出发，牛顿法会收敛吗？</p>
+<div class="code-cell" id="cell-73"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1404"><code>#| hold: true
+#| echo: false
+choices = [
+"会收敛",
+"不会。初始猜测不够接近",
+"不会。二阶导数太大，或者不存在",
+L"不会。对于某个 $x_i$，一阶导数太接近 $0$"]
+answ = 1
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-17">问题<a class="permalink" href="#question-17" aria-label="链接到 question-17">§</a></h6>
+<p>对于 <span id="math-308" class="math inline">f(x) = 20x/(100 x^2 + 1)</span>，从 <span id="math-309" class="math inline">0.1</span> 出发，牛顿法会收敛吗？</p>
+<div class="code-cell" id="cell-74"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1422"><code>#| hold: true
+#| echo: false
+choices = [
+"会收敛",
+"不会。初始猜测不够接近",
+"不会。二阶导数太大，或者不存在",
+L"不会。对于某个 $x_i$，一阶导数太接近 $0$"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-18">问题<a class="permalink" href="#question-18" aria-label="链接到 question-18">§</a></h6>
+<p>对于 <span id="math-310" class="math inline">f(x) = \sqrt{(1 - x^2)^2}</span>，从 <span id="math-311" class="math inline">1.0</span> 出发，牛顿法会收敛到一个零点吗？</p>
+<div class="code-cell" id="cell-75"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1440"><code>#| hold: true
+#| echo: false
+choices = [
+"会收敛",
+"不会。初始猜测不够接近",
+"不会。二阶导数太大，或者不存在",
+L"不会。对于某个 $x_i$，一阶导数太接近 $0$"]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-19">问题<a class="permalink" href="#question-19" aria-label="链接到 question-19">§</a></h6>
+<p>使用牛顿法求 <span id="math-312" class="math inline">f(x) = 4x^4 - 5x^3 + 4x^2 -20x -6</span> 的一个根，起点为 <span id="math-313" class="math inline">x_0 = 0</span>。</p>
+<div class="code-cell" id="cell-76"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1458"><code>#| hold: true
+#| echo: false
+f(x) = 4x^4 - 5x^3 + 4x^2 -20x -6
+val = find_zero((f,f') , 0, Roots.Newton())
+numericq(val)</code></pre></details></div>
+<h6 id="question-20">问题<a class="permalink" href="#question-20" aria-label="链接到 question-20">§</a></h6>
+<p>使用牛顿法求 <span id="math-314" class="math inline">f(x) = \sin(x) - x/2</span> 的一个<em>大于</em> <span id="math-315" class="math inline">0</span> 的零点。</p>
+<div class="code-cell" id="cell-77"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1472"><code>#| hold: true
+#| echo: false
+f(x) = sin(x) - x/2
+val = find_zero((f,f'), 2, Roots.Newton())
+numericq(val)</code></pre></details></div>
+<h6 id="question-21">问题<a class="permalink" href="#question-21" aria-label="链接到 question-21">§</a></h6>
+<p>牛顿困惑函数（定义见下文）之所以得名，是因为对大多数起点，牛顿法都无法找到根。</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="1486"><code>function newton_baffler(x)
+    if ( x - 0.0 ) &lt; -0.25
+        0.75 * ( x - 0 ) - 0.3125
+    elseif  ( x - 0 ) &lt; 0.25
+        2.0 * ( x - 0 )
+    else
+        0.75 * ( x - 0 ) + 0.3125
+    end
+end</code></pre></div>
+<p>对于 <span id="math-316" class="math inline">0.0</span> 处的零点，从 <span id="math-317" class="math inline">1</span> 出发，牛顿法能找到它吗？</p>
+<div class="code-cell" id="cell-79"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1501"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>考虑 <a href="#fig-newton-baffler-minus-1-point-1-to-1-point-1">图 13</a> 中的图像。</p>
+<div id="fig-newton-baffler-minus-1-point-1-to-1-point-1"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="1510"><code>#| hold: true
+plot(newton_baffler, -1.1, 1.1; label="牛顿困惑函数")
+plot!(zero; label="零函数")</code></pre></div>
+<p>牛顿困惑函数的图像</p>
+<a class="permalink" href="#fig-newton-baffler-minus-1-point-1-to-1-point-1" aria-label="链接到 fig-newton-baffler-minus-1-point-1-to-1-point-1">§</a></div>
+<p>从 <span id="math-318" class="math inline">x_0=1</span> 开始，你就能看出为什么牛顿法会失败。为什么？</p>
+<div class="code-cell" id="cell-81"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1522"><code>#| hold: true
+#| echo: false
+choices = [
+L"它不会失败，而是收敛到 $0$",
+L"$|x| &gt; 0.25$ 时的切线在满足 $|x| &gt; 0.25$ 的 $x$ 值处相交",
+L"一阶导数在 $1$ 处为 $0$"
+]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<p>这个函数的一阶导数并不小；二阶导数也不大；而且那个凸起可以做得离原点任意近，所以起点可以非常接近零点。然而，尽管误差项的条件得到了满足，误差项却并不适用，因为 <span id="math-319" class="math inline">f</span> 不是连续可微的。</p>
+<h6 id="question-22">问题<a class="permalink" href="#question-22" aria-label="链接到 question-22">§</a></h6>
+<p>令 <span id="math-320" class="math inline">f(x) = \sin(x) - x/4</span>。从 <span id="math-321" class="math inline">x_0 = 2\pi</span> 出发，牛顿法会收敛到一个值，但需要很多步。使用一个 <code>tracks</code> 参数来找出需要多少步。</p>
+<div class="code-cell" id="cell-82"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1543"><code>#| hold: true
+#| echo: false
+f(x) = sin(x) - x/4
+x₀ = 2π
+tracks = Roots.Tracks()
+find_zero((f,f'), x₀, Roots.Newton(); tracks=tracks)
+val = tracks.steps
+numericq(val, 2)</code></pre></details></div>
+<p>找到的零点是什么？</p>
+<div class="code-cell" id="cell-83"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1557"><code>#| hold: true
+#| echo: false
+val = Roots.newton(f,f', 2pi)
+numericq(val)</code></pre></details></div>
+<p>这是离起点 <span id="math-322" class="math inline">x_0</span> 最近的零点吗？</p>
+<div class="code-cell" id="cell-84"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1567"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<h6 id="question-23">问题<a class="permalink" href="#question-23" aria-label="链接到 question-23">§</a></h6>
+<p>牛顿法的二次收敛只适用于<em>简单</em>根。例如，我们可以看到（使用一个 <code>tracks</code> 参数），只需 <span id="math-323" class="math inline">4</span> 步就能找到 <span id="math-324" class="math inline">f(x) = \cos(x) - x</span> 的零点，起点是 <span id="math-325" class="math inline">x_0 = 1</span>；但求 <span id="math-326" class="math inline">f(x) = (\cos(x) - x)^2</span> 的同一个零点却需要多得多的步数。</p>
+<p>需要多少步？</p>
+<div class="code-cell" id="cell-85"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1582"><code>#| hold: true
+#| echo: false
+val = 24
+numericq(val, 2)</code></pre></details></div>
+<h6 id="question-24">问题：隐式方程<a class="permalink" href="#question-24" aria-label="链接到 question-24">§</a></h6>
+<p>方程 <span id="math-327" class="math inline">x^2 + x\cdot y + y^2 = 1</span> 是一个旋转椭圆，画在 <a href="#fig-implicit-plot-of-rotated-ellipse">图 14</a> 中。</p>
+<div id="fig-implicit-plot-of-rotated-ellipse"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-86"><details><summary>Julia 源码</summary><pre class="julia" data-line="1595"><code>#| hold: true
+#| echo: false
+
+f(x,y) = x^2 + x * y + y^2 - 1
+implicit_plot(f, xlims=(-2,2), ylims=(-2,2), legend=false)</code></pre></details></div>
+<p>旋转椭圆的图像</p>
+<a class="permalink" href="#fig-implicit-plot-of-rotated-ellipse" aria-label="链接到 fig-implicit-plot-of-rotated-ellipse">§</a></div>
+<p>我们能找出图像上哪个点的 <span id="math-328" class="math inline">y</span> 值最大吗？</p>
+<p>如果我们能写出 <span id="math-329" class="math inline">y(x) = \dots</span>，那会很直接，因为那样我们只需找到临界点并加以研究。但我们不能那么容易地解出 <span id="math-330" class="math inline">y</span>，即用 <span id="math-331" class="math inline">x</span> 来表示它。然而，我们可以用牛顿法来做到：</p>
+<div class="code-cell" id="cell-87"><pre class="julia" data-line="1612"><code>function findy(x)
+  fn = y -&gt; (x^2 + x*y + y^2) - 1
+  fp = y -&gt; (x + 2y)
+  find_zero((fn, fp), sqrt(1 - x^2), Roots.Newton())
+end</code></pre></div>
+<p>对于一个<em>固定的</em> <span id="math-332" class="math inline">x</span>，这求解关于 <span id="math-333" class="math inline">y</span> 的方程 <span id="math-334" class="math inline">F(y) = x^2 + x \cdot y + y^2 - 1 = 0</span>：应当有 <span id="math-335" class="math inline">(x,y)</span> 是一个解：</p>
+<div class="code-cell" id="cell-88"><pre class="julia" data-line="1623"><code>#| hold: true
+x = .75
+y = findy(x)
+x^2 + x*y + y^2  ## is this 1?</code></pre></div>
+<p>因此我们有了一种求 <span id="math-336" class="math inline">y(x)</span> 的手段，但它是隐式的。</p>
+<p>利用 <code>find_zero</code>，找出满足如下条件的值 <span id="math-337" class="math inline">x</span>：它最大化 <code>y</code>，可通过求 <code>y'</code> 的零点得到。利用这一点求出点 <span id="math-338" class="math inline">(x,y)</span>，它具有最大的 <span id="math-339" class="math inline">y</span> 值。</p>
+<div class="code-cell" id="cell-89"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1636"><code>#| hold: true
+#| echo: false
+xstar = find_zero(findy', 0.5)
+ystar = findy(xstar)
+choices = ["``(-0.57735, 1.15470)``",
+           "``(0,0)``",
+           "``(0, -0.57735)``",
+           "``(0.57735, 0.57735)``"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>（自动微分对用 <code>find_zero</code> 标识的值有效，<em>只要</em>初始点的类型与 <code>x</code> 的类型相同。）</p>
+<h6 id="question-25">问题<a class="permalink" href="#question-25" aria-label="链接到 question-25">§</a></h6>
+<p>在上一题中，我们用近似导数（前向差分）代替了导数。这会因为近似而引入误差。如果把算法中的导数换成近似导数，牛顿法还会收敛吗？一般而言，这通常可以做到，<em>但</em>收敛可能会<em>更慢</em>，而且对不佳初始猜测的敏感性甚至更大。</p>
+<p>对于固定的 <span id="math-340" class="math inline">h</span>，三种常见的近似由差商给出：<span id="math-341" class="math inline">f'(x_i) \approx (f(x_i+h)-f(x_i))/h</span>；割线近似：<span id="math-342" class="math inline">f'(x_i) \approx (f(x_i) - f(x_{i-1})) / (x_i - x_{i-1})</span>；以及 Steffensen 近似 <span id="math-343" class="math inline">f'(x_i) \approx (f(x_i + f(x_i)) - f(x_i)) / f(x_i)</span>（使用 <span id="math-344" class="math inline">h=f(x_i)</span>）。</p>
+<p>让我们重新审视牛顿法的 <span id="math-345" class="math inline">4</span> 步收敛到 <span id="math-346" class="math inline">f(x) = 1/x - q</span> 的根（当 <span id="math-347" class="math inline">q=0.8</span> 时）。这些方法会同样快吗？</p>
+<p>让我们为给定的 <code>f</code> 定义上述近似：</p>
+<div class="code-cell" id="cell-90"><pre class="julia" data-line="1667"><code>q₀ = 0.8
+fq(x) = 1/x - q₀
+secant_approx(x0,x1) = (fq(x1) - fq(x0)) / (x1 - x0)
+diffq_approx(x0, h) = secant_approx(x0, x0+h)
+steff_approx(x0) = diffq_approx(x0, fq(x0))</code></pre></div>
+<p>那么使用差商会看起来像：</p>
+<div class="code-cell" id="cell-91"><pre class="julia" data-line="1678"><code>#| hold: true
+Δ = 1e-6
+x1 = 48/17 - 32/17 * q₀
+x1 = x1 - fq(x1) / diffq_approx(x1, Δ)   # |x1 - xstar| = 0.003660953777242959
+x1 = x1 - fq(x1) / diffq_approx(x1, Δ)   # |x1 - xstar| = 1.0719137523373945e-5; etc</code></pre></div>
+<p>Steffensen 方法会看起来像：</p>
+<div class="code-cell" id="cell-92"><pre class="julia" data-line="1689"><code>#| hold: true
+x1 = 48/17 - 32/17 * q₀
+x1 = x1 - fq(x1) / steff_approx(x1)   # |x1 - xstar| = 0.0014382105783488086
+x1 = x1 - fq(x1) / steff_approx(x1)   # |x1 - xstar| = 5.944935954627084e-7; etc.</code></pre></div>
+<p>而割线法像：</p>
+<div class="code-cell" id="cell-93"><pre class="julia" data-line="1699"><code>#| hold: true
+Δ = 1e-6
+x1 = 48/17 - 32/17 * q₀
+x0 = x1 - Δ # we need two initial values
+x0, x1 = x1, x1 - fq(x1) / secant_approx(x0, x1)   # |x1 - xstar| = 0.00366084553494872
+x0, x1 = x1, x1 - fq(x1) / secant_approx(x0, x1)   # |x1 - xstar| = 0.00019811634659716582; etc.</code></pre></div>
+<p>将上述每个算法重复执行，直到 <code>abs(x1 - 1.25)</code> 等于 <code>0</code>（这在本题中会发生，尽管一般情形并非如此）。记录步数。</p>
+<ul>
+<li>差商需要<em>多于</em> <span id="math-348" class="math inline">4</span> 步吗？</li>
+</ul>
+<div class="code-cell" id="cell-94"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1714"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<ul>
+<li>割线法需要<em>多于</em> <span id="math-349" class="math inline">4</span> 步吗？</li>
+</ul>
+<div class="code-cell" id="cell-95"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1723"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<ul>
+<li>Steffensen 方法需要<em>多于</em> 4 步吗？</li>
+</ul>
+<div class="code-cell" id="cell-96"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1732"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>在这个性态良好的问题上，所有方法都很快奏效。一般而言，每种方法的收敛速度略有不同：Steffensen 方法与牛顿法相匹配，而差商方法通常更慢。所有方法都可能对初始猜测更敏感。</p>
+<h5 id="question-26">问题<a class="permalink" href="#question-26" aria-label="链接到 question-26">§</a></h5>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>该性质表明这是一个<em>简单</em>零点，或者该零点的<em>重数</em>为 <span id="math-350" class="math inline">1</span>。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

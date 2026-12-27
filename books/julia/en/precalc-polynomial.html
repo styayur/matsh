@@ -1,0 +1,439 @@
+<h2 id="section-1">Polynomials<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p>With the basic properties of functions have been discussed, we move to various types of related functions beginning with polynomial functions.</p>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>In this section we use the following add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="11"><code>using SymPy
+using Plots
+plotly();</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="17"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<hr>
+<p>Polynomials are a particular class of expressions that are simple enough to have many properties that can be analyzed. In particular, the key concepts of calculus: limits, continuity, derivatives, and integrals are all relatively straightforward for polynomial functions. However, polynomials are flexible enough that they can be used to approximate a wide variety of functions. Indeed, though we don't pursue this, we mention that <code>Julia</code>'s <code>ApproxFun</code> package exploits this to great advantage.</p>
+<p>Here we discuss some vocabulary and basic facts related to polynomials and show how the add-on <code>SymPy</code> package can be used to model polynomial expressions within <code>SymPy</code>. <code>SymPy</code> provides a Computer Algebra System (CAS) for <code>Julia</code>. In this case, by leveraging a mature <code>Python</code> package <a href="https://www.sympy.org/">SymPy</a>. In the next section we will discuss the <code>Polynomials</code> package for representing polynomials.</p>
+<p>For our purposes, a <em>monomial</em> is simply a non-negative integer power of <span id="math-1" class="math inline">x</span> (or some other indeterminate symbol) possibly multiplied by a scalar constant. For example, <span id="math-2" class="math inline">5x^4</span> is a monomial, as are constants, such as <span id="math-3" class="math inline">-2</span> (it being <span id="math-4" class="math inline">-2x^0</span>) and the symbol <span id="math-5" class="math inline">x</span> itself (it being <span id="math-6" class="math inline">x^1</span>). In general, one may consider restrictions on where the constants can come from, and consider more than one symbol, but we won't pursue this here, restricting ourselves to the case of a single variable and real coefficients.</p>
+<p>A <em>polynomial</em> is a sum of monomials. After combining terms with same powers, a non-zero polynomial may be written uniquely as:</p>
+<p><span id="math-7" class="math display">
+a_n x^n + a_{n-1}x^{n-1} + \cdots + a_1 x + a_0, \quad a_n \neq 0
+</span></p>
+<p>The zero polynomial is just <span id="math-8" class="math inline">0</span>.</p>
+<div id="fig-various-even-degree-monic-monomials"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="47"><code>#| hold: true
+#| echo: false
+#| cache: true
+##{{{ different_poly_graph }}}
+
+gr()
+anim = @animate for m in  2:2:10
+    fn = x -&gt; x^m
+    title = L"graph of $x^{%$m}$"
+    plot(fn, -1, 1;
+         size = fig_size,
+         legend=false,
+         title=title,
+         xlims=(-1,1), ylims=(-.1,1))
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = ""
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details></div>
+<p>Polynomials of varying even degrees over <span id="math-9" class="math inline">[-1,1]</span></p>
+<a class="permalink" href="#fig-various-even-degree-monic-monomials" aria-label="Link to fig-various-even-degree-monic-monomials">§</a></div>
+<p>The numbers <span id="math-10" class="math inline">a_0, a_1, \dots, a_n</span> are the <em>coefficients</em> of the polynomial in the standard basis. With the identifications that <span id="math-11" class="math inline">x=x^1</span> and <span id="math-12" class="math inline">1 = x^0</span>, the monomials above have their power match their coefficient's index, e.g., <span id="math-13" class="math inline">a_ix^i</span>. Outside of the coefficient <span id="math-14" class="math inline">a_n</span>, the other coefficients may be negative, positive, <em>or</em> <span id="math-15" class="math inline">0</span>. Except for the zero polynomial, the largest power <span id="math-16" class="math inline">n</span> is called the <a href="https://en.wikipedia.org/wiki/Degree_of_a_polynomial">degree</a>. The degree of the <a href="http://tinyurl.com/he6eg6s">zero</a> polynomial is typically not defined or defined to be <span id="math-17" class="math inline">-1</span>, so as to make certain statements easier to express. The term <span id="math-18" class="math inline">a_n</span> is called the <em>leading coefficient</em>. When the leading coefficient is <span id="math-19" class="math inline">1</span>, the polynomial is called a <em>monic polynomial</em>. The monomial <span id="math-20" class="math inline">a_n x^n</span> is the <em>leading term</em>.</p>
+<p>For example, the polynomial <span id="math-21" class="math inline">-16x^2 - 32x + 100</span> has degree <span id="math-22" class="math inline">2</span>, leading coefficient <span id="math-23" class="math inline">-16</span> and leading term <span id="math-24" class="math inline">-16x^2</span>. It is not monic, as the leading coefficient is not <span id="math-25" class="math inline">1</span>.</p>
+<p>Lower degree polynomials have special names: a degree <span id="math-26" class="math inline">0</span> polynomial (<span id="math-27" class="math inline">a_0</span>) is a non-zero constant, a degree <span id="math-28" class="math inline">1</span> polynomial (<span id="math-29" class="math inline">a_0+a_1x</span>) is called linear, a degree <span id="math-30" class="math inline">2</span> polynomial is quadratic, and a degree <span id="math-31" class="math inline">3</span> polynomial is called cubic.</p>
+<h2 id="section-2">Linear polynomials<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>A special place is reserved for polynomials with degree <span id="math-32" class="math inline">1</span>. These are linear, as their graphs are straight lines. The general form,</p>
+<p><span id="math-33" class="math display">
+a_1 x + a_0, \quad a_1 \neq 0,
+</span></p>
+<p>is often written as <span id="math-34" class="math inline">mx + b</span>, which is the <em>slope-intercept</em> form. The slope of a line determines how steeply it rises. The value of <span id="math-35" class="math inline">m</span> can be found from two points through the well-known formula:</p>
+<p><span id="math-36" class="math display">
+m = \frac{y_1 - y_0}{x_1 - x_0} = \frac{\text{rise}}{\text{run}}
+</span></p>
+<div id="fig-graph-linear-polynomial-different-m"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia source</summary><pre class="julia" data-line="102"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ lines_m_graph }}}
+gr()
+anim = @animate for m in  [-5, -2, -1, 1, 2, 5, 10, 20]
+    fn = x -&gt; m * x
+    title = L"m = %$m"
+    plot(fn, -1, 1;
+         size = fig_size,
+         legend=false,
+         title=title,
+         xlims=(-1,1), ylims=(-20, 20))
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = ""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="Figure 2" src="/matsh/cwj/9871f8de4b384a7366b1ae611698ab55f0c61aad7e3ab413d55a20e99d870815.gif"></div>
+<p>Graphs of y = mx for different values of m</p>
+<a class="permalink" href="#fig-graph-linear-polynomial-different-m" aria-label="Link to fig-graph-linear-polynomial-different-m">§</a></div>
+<p>The intercept, <span id="math-37" class="math inline">b</span>, comes from the fact that when <span id="math-38" class="math inline">x=0</span> the expression is <span id="math-39" class="math inline">b</span>. That is, the graph of the function <span id="math-40" class="math inline">f(x) = mx + b</span> will have <span id="math-41" class="math inline">(0,b)</span> as a point on it.</p>
+<p>More generally, we have the <em>point-slope</em> form of a line, written as a polynomial through</p>
+<p><span id="math-42" class="math display">
+y_0 + m \cdot (x - x_0).
+</span></p>
+<p>The slope is <span id="math-43" class="math inline">m</span> and the point <span id="math-44" class="math inline">(x_0, y_0)</span>. Again, the line graphing this as a function of <span id="math-45" class="math inline">x</span> would have the point <span id="math-46" class="math inline">(x_0,y_0)</span> on it and have slope <span id="math-47" class="math inline">m</span>. This form is more useful in calculus, as the information we have convenient is more likely to be related to a specific value of <span id="math-48" class="math inline">x</span>, not the special value <span id="math-49" class="math inline">x=0</span>.</p>
+<p>Thinking in terms of transformations, this looks like the function <span id="math-50" class="math inline">f(x) = x</span> (whose graph is a line with slope <span id="math-51" class="math inline">1</span>) stretched in the <span id="math-52" class="math inline">y</span> direction by a factor of <span id="math-53" class="math inline">m</span> then shifted right by <span id="math-54" class="math inline">x_0</span> units, and then shifted up by <span id="math-55" class="math inline">y_0</span> units. When <span id="math-56" class="math inline">m&gt;1</span>, this means the line grows faster. When <span id="math-57" class="math inline">m&lt; 0</span>, the line <span id="math-58" class="math inline">f(x)=x</span> is flipped through the <span id="math-59" class="math inline">x</span>-axis so would head downwards, not upwards like <span id="math-60" class="math inline">f(x) = x</span>.</p>
+<h2 id="section-3">Symbolic math in Julia<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The indeterminate value <code>x</code> (or some other symbol) in a polynomial, is like a variable in a function and unlike a variable in <code>Julia</code>. Variables in <code>Julia</code> are identifiers, just a means to look up a specific, already determined, value. Rather, the symbol <code>x</code> is not yet determined, it is essentially a place holder for a future value. Although we have seen that <code>Julia</code> makes it very easy to work with mathematical functions, it is not the case that base <code>Julia</code> makes working with expressions of algebraic symbols easy. This makes sense, <code>Julia</code> is primarily designed for technical computing, where numeric approaches rule the day. However, symbolic math can be used from within <code>Julia</code> through add-on packages.</p>
+<p>Symbolic math programs include well-known ones like the commercial programs Mathematica and Maple. Mathematica powers the popular <a href="https://www.wolframalpha.com">WolframAlpha</a> website, which turns "natural" language into the specifics of a programming language. The open-source <a href="https://www.sagemath.org/">Sage</a> project is an alternative to these two commercial giants. It includes a wide-range of open-source math projects available within its umbrella framework. A more focused project for symbolic math, is the <a href="https://www.sympy.org">SymPy</a> Python library. SymPy is also used within Sage. However, SymPy provides a self-contained library that can be used standalone within a Python session.</p>
+<p>The <a href="https://github.com/JuliaSymbolics/Symbolics.jl">Symbolics</a> package for <code>Julia</code> provides a "fast and modern CAS for fast and modern language." It is described further in <a href="../alternatives-symbolics/">Symbolics.jl</a>. The <a href="https://github.com/s-celles/Giac.jl/">Giac.jl</a> package is another alternative.</p>
+<p>As <code>SymPy</code> has some features not yet implemented in <code>Symbolics</code>, we use <code>SymPy</code> in these notes. The <code>PyCall</code> and <code>PythonCall</code> packages are available to glue <code>Julia</code> to Python in a seamless manner. These allow the <code>Julia</code> package <code>SymPy</code> (or <code>SymPyPythonCall</code>) to provide functionality from SymPy within <code>Julia</code>. (<code>Giac</code> calls a <code>C++</code> library and is an alternative that may not be easier to install.)</p>
+<section id="note" class="callout-note">
+<h2 id="section-4">Note<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>When <code>SymPy</code> is installed through the package manager, the underlying <code>Python</code> libraries will also be installed.</p>
+</section>
+<section id="alternative" class="callout-note">
+<h2 id="section-5">Alternative<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>The <a href="../alternatives-symbolics/">Symbolics</a> package is a rapidly developing <code>Julia</code>-only package that provides symbolic math options. The <a href="https://github.com/s-celles/Giac.jl/">Giac package</a> is another good alternative to <code>SymPy</code>. Both packages are described further when alternative packages are discussed.</p>
+</section>
+<hr>
+<p>To use <code>SymPy</code>, we create symbolic objects to be our indeterminate symbols. The <code>symbols</code> function does this. However, we will use the more convenient <code>@syms</code> macro front end for <code>symbols</code>.</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="173"><code>@syms a, b, c, x::real, zs[1:10]</code></pre><pre class="output"><samp>(a, b, c, x, Sym{PyCall.PyObject}[zs₁, zs₂, zs₃, zs₄, zs₅, zs₆, zs₇, zs₈, zs₉, zs₁₀])</samp></pre></div>
+<p>The above shows that multiple symbols can be defined at once. The annotation <code>x::real</code> instructs <code>SymPy</code> to assume the <code>x</code> is real, as otherwise it assumes it is possibly complex. There are many other <a href="http://docs.sympy.org/dev/modules/core.html#module-sympy.core.assumptions">assumptions</a> that can be made. The <code>@syms</code> macro documentation lists them. The <code>zs[1:10]</code> "tensor notation" creates a container with <span id="math-61" class="math inline">10</span> different symbols. The <em>macro</em> <code>@syms</code> does not need assignment, as the variable(s) are created behind the scenes by the macro.</p>
+<section id="note-1" class="callout-note">
+<h2 id="section-6">Note<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>Macros in <code>Julia</code> are just transformations of the syntax into other syntax. The leading <code>@</code> indicates they behave differently than regular function calls.</p>
+</section>
+<p>The <code>SymPy</code> package does three basic things:</p>
+<ul>
+<li><p>It imports some of the functionality provided by <code>SymPy</code>, including the ability to create symbolic variables.</p></li>
+<li><p>It add methods for many <code>Julia</code> functions to work seamlessly with symbolic expressions. This makes working with polynomials quite natural.</p></li>
+<li><p>It gives access to a wide range of SymPy's functionality through the <code>sympy</code> object.</p></li>
+</ul>
+<p>To illustrate, using the just defined <code>x</code>, here is how we can create the polynomial <span id="math-62" class="math inline">-16x^2 + 100</span>:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="199"><code>p = -16x^2 + 100</code></pre></div>
+<p>That is, the expression is created just as you would create it within a function body. But here the result is still a symbolic object. We have assigned this expression to a variable <code>p</code>, and have not defined it as a function <code>p(x)</code>. Mentally keeping the distinction between symbolic expressions and functions is very important.</p>
+<p>The <code>typeof</code> function shows that <code>p</code> is of a symbolic type (<code>Sym</code>):</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="209"><code>typeof(p)</code></pre><pre class="output"><samp>Sym{PyCall.PyObject}</samp></pre></div>
+<p>We can mix and match symbolic objects. This command creates an arbitrary quadratic polynomial:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="216"><code>quad = a*x^2 + b*x + c</code></pre></div>
+<p>Again, this is entered in a manner nearly identical to how we see such expressions typeset (<span id="math-63" class="math inline">ax^2 + bx+c</span>), though we must remember to explicitly place the multiplication operator, as the symbols are not numeric literals.</p>
+<p>We can apply many of <code>Julia</code>'s mathematical functions and the result will still be symbolic:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="226"><code>sin(a*(x - b*pi) + c)</code></pre></div>
+<p>Another example, might be the following combination:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="233"><code>quad + quad^2 - quad^3</code></pre></div>
+<p>One way to create symbolic expressions is simply to call a <code>Julia</code> function with symbolic arguments. The first line in the next example defines a function, the second evaluates it at the symbols <code>x</code>, <code>a</code>, and <code>b</code> resulting in a symbolic expression <code>ex</code>:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="240"><code>f(x, m, b) = m*x + b
+ex = f(x, a, b)</code></pre></div>
+<h2 id="section-7">Substitution: subs, replace<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>Algebraically working with symbolic expressions is straightforward. A different symbolic task is substitution. For example, replacing each instance of <code>x</code> in a polynomial, with, say, <code>(x-1)^2</code>. Substitution requires three things to be specified: an expression to work on, a variable to substitute, and a value to substitute in.</p>
+<p>SymPy provides its <code>subs</code> function for this. This function is available in <code>Julia</code>, but it is easier to use notation reminiscent of function evaluation.</p>
+<p>To illustrate, to do the task above for the polynomial <span id="math-64" class="math inline">-16x^2 + 100</span> we could have:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="257"><code>p(x =&gt; (x-1)^2)</code></pre></div>
+<p>This "call" notation takes pairs (designated by <code>a=&gt;b</code>) where the left-hand side is the variable to substitute for, and the right-hand side the new value. (This mirrors a similar use with <code>replace</code>.) The value to substitute can depend on the variable, as illustrated; be a different variable; or be a numeric value, such as <span id="math-65" class="math inline">2</span>:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="264"><code>y = p(x=&gt;2)</code></pre></div>
+<p>The result will always be of a symbolic type, even if the answer is just a number:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="271"><code>typeof(y)</code></pre><pre class="output"><samp>Sym{PyCall.PyObject}</samp></pre></div>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Suppose we have the polynomial <span id="math-66" class="math inline">p = ax^2 + bx +c</span>. What would it look like if we shifted right by <span id="math-67" class="math inline">E</span> units and up by <span id="math-68" class="math inline">F</span> units?</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="281"><code>@syms E F
+p = a*x^2 + b*x + c
+p(x =&gt; x-E) + F</code></pre></div>
+<p>And expanded this becomes:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="290"><code>expand(p(x =&gt; x-E) + F)</code></pre></div>
+<h3 id="section-8">Conversion of symbolic numbers to Julia numbers<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>In the above, we substituted <code>2</code> in for <code>x</code> to get <code>y</code>:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="300"><code>#| hold: true
+p = -16x^2 + 100
+y = p(x =&gt; 2)</code></pre></div>
+<p>The value, <span id="math-69" class="math inline">36</span> is still symbolic, but clearly an integer. If we are just looking at the output, we can easily translate from the symbolic value to an integer, as they print similarly. However the conversion to an integer, or another type of number, does not happen automatically. If a number is needed to pass along to another <code>Julia</code> function, it may need to be converted. In general, conversions between different types are handled through various methods of <code>convert</code>.</p>
+<p>For real numbers, an easy to call conversion is available through the generic <code>float</code> method, which converts a value to a floating point type::</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="310"><code>float(y)</code></pre><pre class="output"><samp>36.0</samp></pre></div>
+<p><code>SymPy</code> objects have their own internal types. To preserve these on conversion to a related <code>Julia</code> value, the <code>N</code> function from <code>SymPy</code> is useful:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="318"><code>#| hold: true
+p = -16x^2 + 100
+N(p(x=&gt;2))</code></pre><pre class="output"><samp>36</samp></pre></div>
+<p>Where <code>convert(T, x)</code> requires a specification of the type to convert <code>x</code> to, <code>N</code> attempts to match the data type used by SymPy to store the number. As such, the output type of <code>N</code> may vary (rational, a BigFloat, a float, etc.) Conversion by <code>N</code> will fail if the value to be converted contains free symbols, as would be expected.</p>
+<h3 id="section-9">Converting symbolic expressions into Julia functions<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h3>
+<p>Evaluating a symbolic expression and returning a numeric value can be done by composing the two just discussed concepts. For example:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="333"><code>p = 200 - 16x^2
+N(p(x=&gt;2))</code></pre><pre class="output"><samp>136</samp></pre></div>
+<p>This approach is direct, but can be slow <em>if</em> many such evaluations were needed (such as with a plot). An alternative is to turn the symbolic expression into a <code>Julia</code> function and then evaluate that as usual.</p>
+<p>The <code>lambdify</code> function turns a symbolic expression into a <code>Julia</code> function</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="344"><code>#| hold: true
+pp = lambdify(p)
+pp(2)</code></pre><pre class="output"><samp>136</samp></pre></div>
+<p>The <code>lambdify</code> function uses the name of the similar <code>SymPy</code> function which is named after Python's convention of calling anonymous function "lambdas." The use above is straightforward. Only slightly more complicated is the use when there are multiple symbolic values. For example:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="353"><code>#| hold: true
+p = a*x^2 + b
+pp = lambdify(p)
+pp(1,2,3)</code></pre><pre class="output"><samp>11</samp></pre></div>
+<p>This evaluation matches <code>a</code> with <code>1</code>, <code>b</code> with<code>2</code>, and <code>x</code> with <code>3</code> as that is the order returned by the function call <code>free_symbols(p)</code>. Leaving the order to an underlying function is not a great idea, rather, explicitly passing the variables is recommended:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="363"><code>#| hold: true
+pp = lambdify(p, (x,a,b))      # specify the variables
+pp(1,2,3) # computes 2*1^2 + 3</code></pre><pre class="output"><samp>5</samp></pre></div>
+<h2 id="section-10">Graphical properties of polynomials<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>Consider the graph of the polynomial <code>x^5 - x + 1</code> in <a href="#fig-plot-polynomial-using-sympy-plot-recipe">Figure 3</a>:</p>
+<div id="fig-plot-polynomial-using-sympy-plot-recipe"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="375"><code>plot(x^5 - x + 1, -3/2, 3/2)</code></pre></div>
+<p>Plot of <span id="math-70" class="math inline">f(x) = x^5 - x + 1</span> using the recipe for <code>SymPy</code> expression</p>
+<a class="permalink" href="#fig-plot-polynomial-using-sympy-plot-recipe" aria-label="Link to fig-plot-polynomial-using-sympy-plot-recipe">§</a></div>
+<p>(Plotting symbolic expressions with <code>Plots</code> is similar to plotting a function, in that the expression is passed in as the first argument. The expression must have only one free variable, as above, or an error will occur. This happens, as there is a <code>Plots</code> "recipe" for <code>SymPy</code> defined.)</p>
+<p>This graph illustrates the key features of polynomial graphs:</p>
+<ul>
+<li><p>there may be values for <code>x</code> where the graph crosses the <span id="math-71" class="math inline">x</span> axis (real roots of the polynomial);</p></li>
+<li><p>there may be peaks and valleys (local maxima and local minima);</p></li>
+<li><p>except for constant polynomials, the ultimate behaviour for large values of <span id="math-72" class="math inline">|x|</span> is either both sides of the graph going to positive infinity, or negative infinity, or as in this graph one to the positive infinity and one to negative infinity. In particular, there is no <em>horizontal asymptote</em>.</p></li>
+</ul>
+<p>To investigate this last point, let's consider the case of the monomial <span id="math-73" class="math inline">x^n</span>. When <span id="math-74" class="math inline">n</span> is even, the animation in <a href="#fig-faster-growing-monomials-animation">Figure 4</a> shows that larger values of <span id="math-75" class="math inline">n</span> have greater growth once outside of <span id="math-76" class="math inline">[-1,1]</span>:</p>
+<div id="fig-faster-growing-monomials-animation"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-25"><details><summary>Julia source</summary><pre class="julia" data-line="397"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ poly_growth_graph }}}
+gr()
+anim = @animate for m in  0:2:12
+    fn = x -&gt; x^m
+    title = L"$x^{%$m}$ over $[-1.2, 1.2]$"
+    plot(fn, -1.2, 1.2;
+         size = fig_size,
+         legend=false,
+         xlims=(-1.2, 1.2), ylims=(0, 1.2^12),
+         title=title)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = L""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="Figure 4" src="/matsh/cwj/11f12bd2c42667f413ba333c19eea88b409838da1072199105e76e0530336c7f.gif"></div>
+<p>Demonstration that <span id="math-77" class="math inline">x^{10}</span> grows faster than <span id="math-78" class="math inline">x^8</span>, <span id="math-79" class="math inline">\dots</span>, and <span id="math-80" class="math inline">x^2</span> grows faster than <span id="math-81" class="math inline">x^0</span> (which is constant)</p>
+<a class="permalink" href="#fig-faster-growing-monomials-animation" aria-label="Link to fig-faster-growing-monomials-animation">§</a></div>
+<p>Of course, this is expected, as, for example, <span id="math-82" class="math inline">2^2 &lt; 2^4 &lt; 2^6 &lt; \cdots</span>. The general shape of these terms is similar---<span id="math-83" class="math inline">U</span> shaped, and larger powers dominate the smaller powers as <span id="math-84" class="math inline">|x|</span> gets big.</p>
+<p>For odd powers of <span id="math-85" class="math inline">n</span>, the graph of the monomial <span id="math-86" class="math inline">x^n</span> is no longer <span id="math-87" class="math inline">U</span> shaped, but rather constantly increasing. This graph of <span id="math-88" class="math inline">x^5</span> is typical; for larger powers the shape is similar, but the growth is faster.</p>
+<div id="fig-show-odd-power-shape"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="428"><code>plot(x^5, -2, 2)</code></pre></div>
+<p>Plot of odd degree monomial showing the general shape for large <span id="math-89" class="math inline">x</span>.</p>
+<a class="permalink" href="#fig-show-odd-power-shape" aria-label="Link to fig-show-odd-power-shape">§</a></div>
+<h3 id="section-11">Leading term dominates<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h3>
+<p>To see the roots and/or the peaks and valleys of a polynomial requires a judicious choice of viewing window, as ultimately the leading term will dominate the graph. <a href="#fig-leading-term-dominates">Figure 6</a> shows the graph of the fourth-degree polynomial <span id="math-90" class="math inline">(x-5)(x-3)(x-2)(x-1)</span> over different domains. Subsequent images show a widening of the plot window until the graph appears U-shaped. The leading term in the animation is <span id="math-91" class="math inline">x^4</span>, of even degree, so the graphic is U-shaped, were the leading term of odd degree the left and right sides would each head off to different signs of infinity.</p>
+<div id="fig-leading-term-dominates"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia source</summary><pre class="julia" data-line="445"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ leading_term_graph }}}
+gr()
+anim = @animate for n in 1:6
+    m = [1, .5, -1, -5, -20, -25]
+    M = [2, 4,    5, 10, 25, 30]
+    fn = x -&gt; (x-1)*(x-2)*(x-3)*(x-5)
+    title = L"Graph of on $(%$(m[n]), %$(M[n]))$"
+
+    plt = plot(fn, m[n], M[n];
+               size=fig_size,
+               legend=false,
+               linewidth=2,
+               title=title)
+    if n &gt; 1
+        plot!(plt, fn, m[n-1], M[n-1], color=:red, linewidth=4)
+    end
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps=1)
+plotly()
+ImageFile(imgfile, "")</code></pre></details></div>
+<p>The previous graph is highlighted in red. Ultimately the leading term (<span id="math-92" class="math inline">x^4</span> here) dominates the graph.</p>
+<a class="permalink" href="#fig-leading-term-dominates" aria-label="Link to fig-leading-term-dominates">§</a></div>
+<p>To illustrate analytically why the leading term dominates, consider the polynomial <span id="math-93" class="math inline">2x^5 - x + 1</span> and then factor out the largest power, <span id="math-94" class="math inline">x^5</span>, leaving a product:</p>
+<p><span id="math-95" class="math display">
+x^5 \cdot (2 - \frac{1}{x^4} + \frac{1}{x^5}).
+</span></p>
+<p>For large <span id="math-96" class="math inline">|x|</span>, the last two terms in the product on the right get close to <span id="math-97" class="math inline">0</span>, so this expression is <em>basically</em> just <span id="math-98" class="math inline">2x^5</span>---the leading term.</p>
+<hr>
+<p><a href="#fig-four-basic-polynomial-shapes">Figure 7</a> illustrates the <span id="math-99" class="math inline">4</span> basic <em>overall</em> shapes that can result when plotting a polynomials as <span id="math-100" class="math inline">x</span> grows without bound:</p>
+<div id="fig-four-basic-polynomial-shapes"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-28"><details><summary>Julia source</summary><pre class="julia" data-line="493"><code>#| echo: false
+let
+    gr()
+    plot(; layout=4)
+    plot!(x -&gt; x^4,  -3,3, legend=false, xticks=false, yticks=false, subplot=1, title=L"$n = $ even, $a_n &gt; 0$")
+    plot!(x -&gt; x^5,  -3,3, legend=false, xticks=false, yticks=false, subplot=2, title=L"$n = $ odd, $a_m &gt; 0$")
+    plot!(x -&gt; -x^4, -3,3, legend=false, xticks=false, yticks=false, subplot=3, title=L"$n = $ even, $a_n &lt; 0$")
+    plot!(x -&gt; -x^5, -3,3, legend=false, xticks=false, yticks=false, subplot=4, title=L"$n = $ odd, $a_n &lt; 0$")
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 7" src="/matsh/cwj/58a39864fe374fa363b4e73e8bbb11e50ecde8d93b7505020d845fb7a72e9700.png"></div>
+<div class="code-cell" id="cell-29"><details><summary>Julia source</summary><pre class="julia" data-line="505"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>Figure illustrating the four basic shapes a polynomial may take for large values of <span id="math-101" class="math inline">x</span> or <span id="math-102" class="math inline">-x</span>.</p>
+<a class="permalink" href="#fig-four-basic-polynomial-shapes" aria-label="Link to fig-four-basic-polynomial-shapes">§</a></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Suppose <span id="math-103" class="math inline">p = a_n x^n + \cdots + a_1 x + a_0</span> with <span id="math-104" class="math inline">a_n &gt; 0</span>. Then by the above, eventually for large <span id="math-105" class="math inline">x &gt; 0</span> we have <span id="math-106" class="math inline">p &gt; 0</span>, as that is the behaviour of <span id="math-107" class="math inline">a_n x^n</span>. Were <span id="math-108" class="math inline">a_n &lt; 0</span>, then eventually for large <span id="math-109" class="math inline">x&gt;0</span>, <span id="math-110" class="math inline">p &lt; 0</span>.</p>
+<p>Now consider the related polynomial, <span id="math-111" class="math inline">q</span>, where we multiply <span id="math-112" class="math inline">p</span> by <span id="math-113" class="math inline">x^n</span> and substitute in <span id="math-114" class="math inline">1/x</span> for <span id="math-115" class="math inline">x</span>. This is the "reversed" polynomial, as we see in this illustration for <span id="math-116" class="math inline">n=2</span>:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="523"><code>#| hold: true
+p = a*x^2 + b*x + c
+n = 2    # the degree of p
+expand(x^n * p(x =&gt; 1/x))</code></pre></div>
+<p>In particular, from the reversal, the behavior of <span id="math-117" class="math inline">q</span> for large <span id="math-118" class="math inline">x</span> depends on the sign of <span id="math-119" class="math inline">a_0</span>. As well, due to the <span id="math-120" class="math inline">1/x</span>, the behaviour of <span id="math-121" class="math inline">q</span> for large <span id="math-122" class="math inline">x&gt;0</span> is the same as the behaviour of <span id="math-123" class="math inline">p</span> for small <em>positive</em> <span id="math-124" class="math inline">x</span>. In particular if <span id="math-125" class="math inline">a_n &gt; 0</span> but <span id="math-126" class="math inline">a_0 &lt; 0</span>, then <code>p</code> is eventually positive and <code>q</code> is eventually negative.</p>
+<p>That is, if <span id="math-127" class="math inline">p</span> has <span id="math-128" class="math inline">a_n &gt; 0</span> but <span id="math-129" class="math inline">a_0 &lt; 0</span> then the graph of <span id="math-130" class="math inline">p</span> must cross the <span id="math-131" class="math inline">x</span> axis.</p>
+<p>This observation is the start of Descartes' rule of <a href="http://sepwww.stanford.edu/oldsep/stew/descartes.pdf">signs</a>, which counts the change of signs of the coefficients in <code>p</code> to say something about how many possible crossings there are of the <span id="math-132" class="math inline">x</span> axis by the graph of the polynomial <span id="math-133" class="math inline">p</span>.</p>
+<h2 id="section-12">Factoring polynomials<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>Among others, there are two common ways of representing a non-zero polynomial:</p>
+<ul>
+<li>expanded form, as in <span id="math-134" class="math inline">a_n x^n + a_{n-1}x^{n-1} + \cdots + a_1 x + a_0,\quad a_n \neq 0</span>; or</li>
+<li>factored form, as in <span id="math-135" class="math inline">a\cdot(x-r_1)\cdot(x-r_2)\cdots(x-r_n), \quad a \neq 0</span>.</li>
+</ul>
+<p>The former uses the <em>standard basis</em> to represent the polynomial <span id="math-136" class="math inline">p</span>. The latter writes <span id="math-137" class="math inline">p</span> as a product of linear factors, though this is only possible in general if we consider complex roots. With real roots only, then the factors are either linear or quadratic, as will be discussed later.</p>
+<p>There are values to each representation. One value of the expanded form is that polynomial addition and scalar multiplication is much easier than in factored form. For example, adding polynomials just requires matching up the monomials of similar powers. For the factored form, polynomial multiplication is much easier than expanded form. For the factored form it is easy to read off <em>roots</em> of the polynomial (values of <span id="math-138" class="math inline">x</span> where <span id="math-139" class="math inline">p</span> is <span id="math-140" class="math inline">0</span>), as a product is <span id="math-141" class="math inline">0</span> only if a term is <span id="math-142" class="math inline">0</span>, so any zero must be a zero of a factor. Factored form has other technical advantages. For example, the polynomial <span id="math-143" class="math inline">(x-1)^{1000}</span> can be compactly represented using the factored form, but would require <span id="math-144" class="math inline">1001</span> coefficients to store in expanded form. (As well, due to floating point differences, the two would evaluate quite differently as one would require over a <span id="math-145" class="math inline">1000</span> operations to compute, the other just two.)</p>
+<p>Translating from factored form to expanded form can be done by carefully following the distributive law of multiplication. For example, with some care it can be shown that:</p>
+<p><span id="math-146" class="math display">
+(x-1) \cdot (x-2) \cdot (x-3) = x^3  - 6x^2 +11x - 6.
+</span></p>
+<p>The <code>SymPy</code> function <code>expand</code> will perform these algebraic manipulations without fuss:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="566"><code>expand((x-1)*(x-2)*(x-3))</code></pre></div>
+<p>Factoring a polynomial is several weeks worth of lessons, as there is no one-size-fits-all algorithm available to teach to algebra students. There are some tricks that are taught: for example factoring differences of perfect squares, completing the square, the rational root theorem, <span id="math-147" class="math inline">\dots</span>. But in general the solution is not automated without some more advanced techniques. The <code>SymPy</code> function <code>factor</code> will find all rational factors (terms like <span id="math-148" class="math inline">(qx-p)</span>), but will leave terms that do not have rational factors alone. For example:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="573"><code>factor(x^3 - 6x^2 + 11x -6)</code></pre></div>
+<p>Or</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="580"><code>factor(x^5 - 5x^4 + 8x^3 - 8x^2 + 7x - 3)</code></pre></div>
+<p>But will not factor things that are not hard to see:</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="587"><code>factor(x^2 - 2)</code></pre></div>
+<p>The factoring <span id="math-149" class="math inline">(x-\sqrt{2})\cdot(x + \sqrt{2})</span> is not found, as <span id="math-150" class="math inline">\sqrt{2}</span> is not rational.</p>
+<p>(For those, it may be possible to solve to get the roots, which can then be used to produce the factored form.)</p>
+<h3 id="section-13">Polynomial functions and polynomials.<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h3>
+<p>Our definition of a polynomial is in terms of algebraic expressions which are easily represented by <code>SymPy</code> objects, but not objects from base <code>Julia</code>. However, <em>polynomial functions</em> are easily represented by <code>Julia</code>, for example:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="603"><code>f(x) = -16x^2 + 100</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>The distinction is subtle, the expression is turned into a function just by adding the "<code>f(x) =</code>" preface. But to <code>Julia</code> there is a big distinction. The function form never does any computation until after a value of <span id="math-151" class="math inline">x</span> is passed to it. Whereas symbolic expressions can be manipulated quite freely before any numeric values are specified.</p>
+<p>It is easy to create a symbolic expression from a function---just evaluate the function on a symbolic value:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="613"><code>f(x)</code></pre></div>
+<p>This is easy---but can also be confusing. The function object is <code>f</code>, the expression is <code>f(x)</code>---the function evaluated on a symbolic object.</p>
+<p>For many uses, the distinction is unnecessary to make, as the many functions will work with any callable expression. For <code>Plots</code> there is a recipe---either <code>plot(f, a, b)</code> or <code>plot(f(x), a, b)</code> will produce the same plot using the <code>Plots</code> package.</p>
+<h2 id="section-14">Questions<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Let <span id="math-152" class="math inline">p</span> be the polynomial <span id="math-153" class="math inline">3x^2 - 2x + 5</span>.</p>
+<p>What is the degree of <span id="math-154" class="math inline">p</span>?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="634"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p>What is the leading coefficient of <span id="math-155" class="math inline">p</span>?</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="643"><code>#| echo: false
+numericq(3)</code></pre></details></div>
+<p>The graph of <span id="math-156" class="math inline">p</span> would have what <span id="math-157" class="math inline">y</span>-intercept?</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="651"><code>#| echo: false
+numericq(5)</code></pre></details></div>
+<p>Is <span id="math-158" class="math inline">p</span> a monic polynomial?</p>
+<div class="code-cell" id="cell-40"><details><summary>Julia source</summary><pre class="julia" data-line="659"><code>#| echo: false
+booleanq(false, labels=["Yes", "No"])</code></pre></details></div>
+<p>Is <span id="math-159" class="math inline">p</span> a quadratic polynomial?</p>
+<div class="code-cell" id="cell-41"><details><summary>Julia source</summary><pre class="julia" data-line="667"><code>#| echo: false
+booleanq(true, labels=["Yes", "No"])</code></pre></details></div>
+<p>The graph of <span id="math-160" class="math inline">p</span> would be <span id="math-161" class="math inline">U</span>-shaped?</p>
+<div class="code-cell" id="cell-42"><details><summary>Julia source</summary><pre class="julia" data-line="675"><code>#| echo: false
+booleanq(true, labels=["Yes", "No"])</code></pre></details></div>
+<p>What is the leading term of <span id="math-162" class="math inline">p</span>?</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="683"><code>#| hold: true
+#| echo: false
+choices = ["``3``", "``3x^2``", "``-2x``", "``5``"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Let <span id="math-163" class="math inline">p = x^3 - 2x^2 +3x - 4</span>.</p>
+<p>What is <span id="math-164" class="math inline">a_2</span>, using the standard numbering of coefficient?</p>
+<div class="code-cell" id="cell-44"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="700"><code>#| echo: false
+numericq(-2)</code></pre></details></div>
+<p>What is <span id="math-165" class="math inline">a_n</span>?</p>
+<div class="code-cell" id="cell-45"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="708"><code>#| echo: false
+numericq(1)</code></pre></details></div>
+<p>What is <span id="math-166" class="math inline">a_0</span>?</p>
+<div class="code-cell" id="cell-46"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="716"><code>#| echo: false
+numericq(-4)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>The linear polynomial <span id="math-167" class="math inline">p = 2x + 3</span> is written in which form:</p>
+<div class="code-cell" id="cell-47"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="727"><code>#| hold: true
+#| echo: false
+choices = ["point-slope form", "slope-intercept form", "general form"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>The polynomial <code>p</code> is defined in <code>Julia</code> as follows:</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="741"><code>#| hold: true
+#| eval: false
+@syms x
+p = -16x^2 + 64</code></pre></div>
+<p>What command will return the value of the polynomial when <span id="math-168" class="math inline">x=2</span>?</p>
+<div class="code-cell" id="cell-49"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="751"><code>#| hold: true
+#| echo: false
+choices = [q"p*2", q"p[2]", q"p_2", q"p(x=&gt;2)"]
+answer = 4
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>In the large, the graph of <span id="math-169" class="math inline">p=x^{101} - x + 1</span> will</p>
+<div class="code-cell" id="cell-50"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="765"><code>#| hold: true
+#| echo: false
+choices = [
+L"Be $U$-shaped, opening upward",
+L"Be $U$-shaped, opening downward",
+L"Overall, go upwards from $-\infty$ to $+\infty$",
+L"Overall, go downwards from $+\infty$ to $-\infty$"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>In the large, the graph of <span id="math-170" class="math inline">p=x^{102} - x^{101} + x + 1</span> will</p>
+<div class="code-cell" id="cell-51"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="783"><code>#| hold: true
+#| echo: false
+choices = [
+L"Be $U$-shaped, opening upward",
+L"Be $U$-shaped, opening downward",
+L"Overall, go upwards from $-\infty$ to $+\infty$",
+L"Overall, go downwards from $+\infty$ to $-\infty$"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>In the large, the graph of <span id="math-171" class="math inline">p=-x^{10} + x^9 + x^8 + x^7 + x^6</span> will</p>
+<div class="code-cell" id="cell-52"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="801"><code>#| hold: true
+#| echo: false
+choices = [
+L"Be $U$-shaped, opening upward",
+L"Be $U$-shaped, opening downward",
+L"Overall, go upwards from $-\infty$ to $+\infty$",
+L"Overall, go downwards from $+\infty$ to $-\infty$"]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Use <code>SymPy</code> to factor the polynomial <span id="math-172" class="math inline">x^{11} - x</span>. How many factors are found?</p>
+<div class="code-cell" id="cell-53"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="819"><code>#| hold: true
+#| echo: false
+@syms x
+ex = x^11 - x
+nf = length(factor(ex).args)
+numericq(nf)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Use <code>SymPy</code> to factor the polynomial <span id="math-173" class="math inline">x^{12} - 1</span>. How many factors are found?</p>
+<div class="code-cell" id="cell-54"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="834"><code>#| hold: true
+#| echo: false
+@syms x
+ex = x^12 - 1
+nf = length(factor(ex).args)
+numericq(nf)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>What is the monic polynomial with roots <span id="math-174" class="math inline">x=-1</span>, <span id="math-175" class="math inline">x=0</span>, and <span id="math-176" class="math inline">x=2</span>?</p>
+<div class="code-cell" id="cell-55"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="849"><code>#| hold: true
+#| echo: false
+choices = [q"x^3 - 3x^2  + 2x",
+q"x^3 - x^2 - 2x",
+q"x^3 + x^2 - 2x",
+q"x^3 + x^2 + 2x"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Use <code>expand</code> to expand the expression <code>((x-h)^3 - x^3) / h</code> where <code>x</code> and <code>h</code> are symbolic constants. What is the value:</p>
+<div class="code-cell" id="cell-56"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="866"><code>#| hold: true
+#| echo: false
+choices = [
+q"-h^2 + 3hx  - 3x^2",
+q"h^3 + 3h^2x + 3hx^2 + x^3 -x^3/h",
+q"x^3 - x^3/h",
+q"0"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>

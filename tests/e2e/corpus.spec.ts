@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+
+test('reader follows formulas, chapter links, bookmarks and keyboard search',async({page})=>{
+ const failures:string[]=[];
+ page.on('pageerror',e=>failures.push(e.message));
+ page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
+ await page.goto('zh-CN/chapters/#limits/limits');
+ await page.locator('[id="limits/limits"] a[href*="/read/"]').click();
+ await expect(page.locator('h1')).toContainText('极限');
+ await expect(page.locator('.book-body math').first()).toBeVisible();
+ await expect(page.locator('.book-body pre.output').first()).toContainText('2.718145');
+ await expect(page.locator('.book-body img').first()).toBeVisible();
+ await expect.poll(()=>page.locator('.book-body img').first().evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+ await page.locator('#bookmark').focus();
+ await page.keyboard.press('Enter');
+ await page.reload();
+ await page.locator('.inside summary').click();
+ await expect(page.locator('#bookmarks a')).toHaveCount(1);
+ await page.locator('.book-search summary').focus();
+ await page.keyboard.press('Enter');
+ const input=page.locator('.book-search [type=search]');
+ await input.fill('夹逼定理');
+ await input.press('Enter');
+ await expect(page.locator('.book-search ol a').first()).toContainText('夹逼定理');
+ await page.locator('.book-search input[type=checkbox]').check();
+ await input.fill('\\sin');
+ await input.press('Enter');
+ const first=page.locator('.book-search ol a').first();
+ await expect(first).toHaveAttribute('href',/#math-/);
+ await first.click();
+ await expect(page.locator(':target math')).toBeVisible();
+ await page.locator('.vc-lang a[href*="/en/"]').click();
+ await expect(page.locator(':target math')).toBeVisible();
+ await expect(page.locator('[rel=next]')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+ expect(failures).toEqual([]);
+});
+
+test('editorial corrections and long formulas remain readable without scripts',async({browser,baseURL})=>{
+ const ctx=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:360,height:740}});
+ const page=await ctx.newPage();
+ await page.goto('en/read/derivatives-taylor-series-polynomials/');
+ await expect(page.locator('.editorial').first()).toContainText('restoring torque');
+ await expect(page.locator('math').first()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+ await page.emulateMedia({media:'print'});
+ await expect(page.locator('.vc-top')).toBeHidden();
+ await expect(page.locator('math').first()).toBeVisible();
+ await ctx.close();
+});

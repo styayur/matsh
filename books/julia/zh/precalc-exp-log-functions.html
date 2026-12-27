@@ -1,0 +1,353 @@
+<h2 id="section-1">指数函数与对数函数<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下附加包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<hr>
+<p>指数函数族用于模拟增长与衰减。对数函数族在这里被定义为指数函数的反函数，但其应用远不止于此。</p>
+<h2 id="section-2">指数函数<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>指数函数族由 <span id="math-1" class="math inline">f(x) = a^x, -\infty&lt; x &lt; \infty</span> 和 <span id="math-2" class="math inline">a &gt; 0</span> 定义。当 <span id="math-3" class="math inline">0 &lt; a &lt; 1</span> 时，这些函数衰减或递减；当 <span id="math-4" class="math inline">a &gt; 1</span> 时，这些函数增长或递增；如果 <span id="math-5" class="math inline">a=1</span>，函数恒为 <span id="math-6" class="math inline">1</span>。</p>
+<p>对于给定的 <span id="math-7" class="math inline">a</span>，对正整数定义 <span id="math-8" class="math inline">a^n</span> 很直观，它表示将 <span id="math-9" class="math inline">n</span> 个 <span id="math-10" class="math inline">a.</span> 相乘。由此，对于<em>整数幂</em>，指数的关键性质 <span id="math-11" class="math inline">a^x \cdot a^y = a^{x+y}</span> 和 <span id="math-12" class="math inline">(a^x)^y = a^{x \cdot y}</span> 立即可得。例如，当 <span id="math-13" class="math inline">x=3</span> 和 <span id="math-14" class="math inline">y=2</span> 时：</p>
+<p><span id="math-15" class="math display">
+\begin{align*}
+a^3 \cdot a^2 &amp;= (a\cdot a \cdot a) \cdot (a \cdot a) \\
+              &amp;= (a \cdot a \cdot a \cdot a \cdot a) \\
+			  &amp;= a^5 = a^{3+2},\\
+(a^3)^2 &amp;= (a\cdot a \cdot a) \cdot (a\cdot a \cdot a)\\
+        &amp;= (a\cdot a \cdot a \cdot a\cdot a \cdot a) \\
+		&amp;= a^6 = a^{3\cdot 2}.
+\end{align*}
+</span></p>
+<p>对于 <span id="math-16" class="math inline">a \neq 0</span>，<span id="math-17" class="math inline">a^0</span> 被定义为 <span id="math-18" class="math inline">1</span>。</p>
+<p>对于 <span id="math-19" class="math inline">n</span> 的正整数值，根据定义我们有 <span id="math-20" class="math inline">a^{-n} = 1/a^n</span>。</p>
+<p>对于正整数 <span id="math-21" class="math inline">n</span>，我们可以将 <span id="math-22" class="math inline">a^{1/n}</span> 定义为 <span id="math-23" class="math inline">x^n=a</span> 的唯一正实数解。</p>
+<p>利用指数的关键性质，我们可以把 <span id="math-24" class="math inline">a^x</span> 的定义扩展到任意有理数 <span id="math-25" class="math inline">x</span>。</p>
+<p>对任意实数定义 <span id="math-26" class="math inline">a^x</span> 需要更精深的数学知识。</p>
+<p>一种方法是使用一个<a href="http://tinyurl.com/zk86c8r">定理</a>，它指出<em>有界</em>单调递增数列必收敛。（这里使用了<a href="https://en.wikipedia.org/wiki/Completeness_of_the_real_numbers">完备性公理</a>。）于是对于 <span id="math-27" class="math inline">a &gt; 1</span>，如果 <span id="math-28" class="math inline">q_n</span> 是递增趋于 <span id="math-29" class="math inline">x</span> 的有理数数列，那么 <span id="math-30" class="math inline">a^{q_n}</span> 将是有界递增数列，因此会收敛于一个被定义为 <span id="math-31" class="math inline">a^x</span> 的数。对于 <span id="math-32" class="math inline">0 &lt; a &lt; 1</span> 的情形也可以做类似的处理。</p>
+<p>可以这样进行定义，以确保指数运算法则成立。</p>
+<div id="relationship-1" class="relationship"><strong class="caption">指数运算法则</strong>
+<p>对于 <span id="math-33" class="math inline">a &gt; 0</span>：</p>
+<p><span id="math-34" class="math display">
+\begin{align*}
+a^{x + y} &amp;= a^x \cdot a^y,\\
+(a^x)^y &amp;= a^{x \cdot y}.
+\end{align*}
+</span></p>
+</div>
+<p>在 <code>Julia</code> 中，这些函数使用 <code>^</code> 实现。底数的特殊值 <span id="math-35" class="math inline">e</span> 也可以通过极限来定义。指数函数 <span id="math-36" class="math inline">e^x</span> 在 <code>exp</code> 中实现。</p>
+<div id="fig-family-of-exponential-functions"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="77"><code>#| echo: false
+plot(x -&gt; (1/2)^x, -2, 2, label="1/2")
+plot!(x -&gt; 1^x, label="1")
+plot!(x -&gt; 2^x, label="2")
+plot!(x -&gt; exp(x), label="e")</code></pre></details></div>
+<p>不同指数函数的图像：当 <span id="math-37" class="math inline">0 &lt; a &lt; 1</span> 时为衰减；当 <span id="math-38" class="math inline">a=1</span> 时为常数；当 <span id="math-39" class="math inline">a &gt; 1</span> 时为指数增长。</p>
+<a class="permalink" href="#fig-family-of-exponential-functions" aria-label="链接到 fig-family-of-exponential-functions">§</a></div>
+<p>我们看到一些一般性质的例子：</p>
+<ul>
+<li><p>定义域是所有实数 <span id="math-40" class="math inline">x</span>，值域是所有<em>正</em>的 <span id="math-41" class="math inline">y</span>（前提是 <span id="math-42" class="math inline">a \neq 1</span>）。</p></li>
+<li><p>当 <span id="math-43" class="math inline">0 &lt; a &lt; 1</span> 时，函数单调递减。</p></li>
+<li><p>当 <span id="math-44" class="math inline">a &gt; 1</span> 时，函数单调递增。</p></li>
+<li><p>如果 <span id="math-45" class="math inline">1 &lt; a &lt; b</span> 且 <span id="math-46" class="math inline">x &gt; 0</span>，我们有 <span id="math-47" class="math inline">a^x &lt; b^x</span>。</p></li>
+</ul>
+<h5 id="example-1">示例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p><a href="http://tinyurl.com/gsy939y">连续</a>复利使初始金额 <span id="math-48" class="math inline">P_0</span> 随时间按 <span id="math-49" class="math inline">P(t)=P_0e^{rt}</span> 增长。比较将 <span id="math-50" class="math inline">1,000</span> 美元投资于年收益率 <span id="math-51" class="math inline">2</span>% 的账户与投资年收益率 <span id="math-52" class="math inline">8</span>% 的账户在 <span id="math-53" class="math inline">20</span> 年内的差异。</p>
+<p>公式中的 <span id="math-54" class="math inline">r</span> 是利率，因此为 <span id="math-55" class="math inline">r=0.02</span> 或 <span id="math-56" class="math inline">r=0.08</span>。为了比较差异，我们有：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="109"><code>r2, r8 = 0.02, 0.08
+P0 = 1000
+t = 20
+P0 * exp(r2*t), P0 * exp(r8*t)</code></pre><pre class="output"><samp>(1491.8246976412704, 4953.0324243951145)</samp></pre></div>
+<p>可以看出，差异相当大。</p>
+<h5 id="example-2">示例：72 法则<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>在 <span id="math-57" class="math inline">1494</span>，<a href="http://tinyurl.com/gsy939y">帕乔利</a>提出了“<span id="math-58" class="math inline">72</span> 法则”，指出对于连续复利，要求投资翻倍所需的年数，应将利率除以 <span id="math-59" class="math inline">72</span>。</p>
+<p>这个公式并不十分精确，只是一个经验法则；更准确的数字更接近 <span id="math-60" class="math inline">69</span>，但 <span id="math-61" class="math inline">72</span> 有许多约数，因此计算起来很方便。我们来看看它有多准确：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="126"><code>t2, t8 = 72/2, 72/8
+exp(r2*t2), exp(r8*t8)</code></pre><pre class="output"><samp>(2.0544332106438876, 2.0544332106438876)</samp></pre></div>
+<p>所以相当接近——经过 <span id="math-62" class="math inline">72/r</span> 年，金额变为初始金额的 <span id="math-63" class="math inline">2.05...</span> 倍。</p>
+<h5 id="example-3">示例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p><a href="https://en.wikipedia.org/wiki/Bacterial_growth">细菌生长</a>（据维基百科）是细菌通过称为二分裂的过程进行无性繁殖或细胞分裂，形成两个子细胞。在对数期，“单位时间内出现的新细菌数量与当前种群数量成正比。”该文指出：“在受控条件下，<em>蓝细菌</em>每天可以使种群数量翻倍四次……”</p>
+<p>假设初始细菌种群为 <span id="math-64" class="math inline">P_0</span>，则经过 <span id="math-65" class="math inline">n</span> <em>小时</em>后的数量公式为 <span id="math-66" class="math inline">P(n) = P_0 2^{n/6}</span>，其中 <span id="math-67" class="math inline">6 = 24/4</span>。</p>
+<p>在条件适宜的情况下，两天后存在的数量是初始数量的多少倍？</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="146"><code>#| hold: true
+n = 2 * 24
+2^(n/6)</code></pre><pre class="output"><samp>256.0</samp></pre></div>
+<p>那将是巨大的增长。不过不用担心：“然而，指数增长不可能无限持续下去，因为培养基很快就会耗尽营养物质并积累废物。”</p>
+<section id="注意" class="callout-note">
+<h2 id="section-3">注意<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p><code>2^n</code> 和 <code>2.0^n</code> 的值在 <code>Julia</code> 中有所不同。前者保持为整数，对于 <code>n &gt; 62</code> 会受到整数溢出的影响。如上所用，<code>2^(n/6)</code> 在更大的 <code>n</code> 时不会溢出，因为当指数是浮点数时，底数会被提升为浮点数。</p>
+</section>
+<h5 id="example-4">示例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>著名的<a href="https://en.wikipedia.org/wiki/Fibonacci_number">斐波那契</a>数列为 <span id="math-68" class="math inline">1,1,2,3,5,8,13,\dots</span>，其中 <span id="math-69" class="math inline">F_{n+1}=F_n+F_{n-1}</span>。这些数字会增长。为了看它增长多快，如果我们<em>猜测</em>增长最终是指数型的，并假设 <span id="math-70" class="math inline">F_n \approx c \cdot a^n</span>，那么方程近似为 <span id="math-71" class="math inline">ca^{n+1} = ca^n + ca^{n-1}</span>。提出公因子得到 <span id="math-72" class="math inline">ca^{n-1} \cdot (a^2 - a - 1) = 0</span>。项 <span id="math-73" class="math inline">a^{n-1}</span> 始终为正，因此任何解都满足 <span id="math-74" class="math inline">a^2 - a -1 = 0</span>。正数解为 <span id="math-75" class="math inline">(1 + \sqrt{5})/2 \approx 1.618</span></p>
+<p>这证实了 <span id="math-76" class="math inline">F_n \approx c\cdot 1.618^n</span>。（相关但更明确的精确公式见<a href="https://en.wikipedia.org/wiki/Fibonacci_number#Relation_to_the_golden_ratio">与黄金比例的关系</a>。）</p>
+<h5 id="example-5">示例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>在前面的例子中，指数函数族被用来描述增长。多项式函数也会增加。能否改用它们呢？如果可以那就太好了，因为它们很容易分析。</p>
+<p>关键事实是指数增长远大于多项式增长。也就是说，对于足够大的 <span id="math-77" class="math inline">x</span> 以及任意固定的 <span id="math-78" class="math inline">a&gt;1</span> 和正整数 <span id="math-79" class="math inline">n</span>，都有 <span id="math-80" class="math inline">a^x \gg x^n</span>。</p>
+<p>稍后我们将看到一种简单的方法来证明这一论断。</p>
+<h5 id="section-4">数学常数 <span id="math-81" class="math inline">e</span><a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h5>
+<p>欧拉数 <span id="math-82" class="math inline">e</span> 可以用几种方式定义。一种方式是将 <span id="math-83" class="math inline">e^x</span> 定义为当 <span id="math-84" class="math inline">n</span> 无限增大时 <span id="math-85" class="math inline">(1+x/n)^n</span> 的极限。于是 <span id="math-86" class="math inline">e=e^1</span>。这个值是一个无理数。事实证明，这个数是微积分中许多问题自然采用的底数。在 <code>Julia</code> 中，有几个数学常数得到特殊处理，以便在需要时提供额外精度。值 <code>e</code> 并未立即赋给该值，被赋值的是 <code>ℯ</code>。它的输入方式是 <code>\euler[tab]</code>。标签 <code>e</code> 被认为太重要了，不便保留该名称仅表示单个数字。不过，用户可以执行命令 <code>using Base.MathConstants</code>，之后 <code>e</code> 就可以用来表示这个数字。加载 <code>CalculusWithJulia</code> 包时，值 <code>e</code> 被定义为 <code>exp(1)</code> 返回的浮点数。这失去了任意精度的特性，但也有其他优点。</p>
+<h5 id="example-6">示例：增长的极限<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>Meadows 等人的 <span id="math-87" class="math inline">1972</span> 一书<a href="https://donellameadows.org/wp-content/userfiles/Limits-to-Growth-digital-scan-version.pdf">增长的极限</a>讨论了指数增长的影响。开篇即陈述了他们的结论（强调部分由本书添加）：“如果世界人口、工业化、污染、粮食生产和资源耗竭目前的<em>增长</em>趋势保持<em>不变</em>，那么在这个星球上，增长的极限将在未来<em>一百年</em>内的某个时候到来。”他们指出，改变这些增长趋势是可能的。我们现在正处于这一时期的中点。</p>
+<p>让我们考虑他们的一个例子：大气中二氧化碳的浓度。在图 <span id="math-88" class="math inline">15</span> 中，他们展示了从 <span id="math-89" class="math inline">1860</span> 年开始的 CO<span id="math-90" class="math inline">_2</span> 浓度数据，并外推到 <span id="math-91" class="math inline">2000</span> 年。在<a href="https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide">climate.gov</a>上，我们可以看到从 <span id="math-92" class="math inline">1960</span> 到 <span id="math-93" class="math inline">2020</span> 的实际测量值。每张图中的数值都从图上读取，并绘制在下面的代码中。见 <a href="#fig-plot-of-climate-data-1960-2020">图 2</a>。</p>
+<div id="fig-plot-of-climate-data-1960-2020"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="198"><code>co2_1970 = [(1860, 293), (1870, 293), (1880, 294), (1890, 295),
+            (1900, 297), (1910, 298), (1920, 300), (1930, 303),
+            (1940, 305), (1950, 310), (1960, 313), (1970, 320),
+            (1980, 330), (1990, 350), (2000, 380)]
+co2_2021 = [(1960, 318), (1970, 325), (1980, 338), (1990, 358),
+            (2000, 370), (2010, 390), (2020, 415)]
+
+plot(co2_1970, legend=false)  # vector of points interface
+plot!(co2_2021)
+
+# add two exponential models
+r = 0.002
+x0, P0 = 1960, 313
+m1(x) = P0 * exp(r * (x - x0))
+plot!(m1, 1950, 1990, line=(:blue, 5, 0.25))
+
+r = 0.005
+x0, P0 = 2000,  370
+m2(x) = P0 * exp(r * (x - x0))
+plot!(m2, 1960, 2020, line=(:blue, 5, 0.25))</code></pre></div>
+<p>随时间变化的 <span id="math-94" class="math inline">CO_2</span> 浓度图，叠加了两个指数模型</p>
+<a class="permalink" href="#fig-plot-of-climate-data-1960-2020" aria-label="链接到 fig-plot-of-climate-data-1960-2020">§</a></div>
+<p>我们可以看到，从 <span id="math-95" class="math inline">1970</span> 年做出的预测至今仍然相当准确。</p>
+<p>在这张图上，我们添加了两个<em>指数</em>模型。在 <span id="math-96" class="math inline">1960</span> 处，我们添加了每年约 <span id="math-97" class="math inline">0.2</span>% 的增长（附图说明中提到的速率），在 <span id="math-98" class="math inline">2000</span> 处添加了每年约 <span id="math-99" class="math inline">0.5</span>% 的增长。前者勉强跟上数据。</p>
+<p>上面使用的<em>大致</em>一词可以精确化。假设我们知道在 <span id="math-100" class="math inline">1960</span> 到 <span id="math-101" class="math inline">1970</span> 之间，速率从 <span id="math-102" class="math inline">313</span> 变到 <span id="math-103" class="math inline">320</span>。如果这遵循指数模型，那么上面的 <span id="math-104" class="math inline">r</span> 将满足：</p>
+<p><span id="math-105" class="math display">
+P_{1970} = P_{1960} e^{r \cdot (1970 - 1960)}
+</span></p>
+<p>两边相除即得 <span id="math-106" class="math inline">320/313 = e^{r\cdot 10}</span>。求解 <span id="math-107" class="math inline">r</span> 可以做到——如下文所述——并得到 <span id="math-108" class="math inline">0.002211\dots</span>。</p>
+<h2 id="section-5">对数函数<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>由于指数函数在 <span id="math-109" class="math inline">0 &lt; a &lt; 1</span> 时严格<em>递减</em>，在 <span id="math-110" class="math inline">a&gt;1,</span> 时严格<em>递增</em>，这两种情况下都存在反函数。（当 <span id="math-111" class="math inline">a=1</span> 时，函数是常数，不是一一对应的。）指数函数的定义域是所有实数 <span id="math-112" class="math inline">x</span>，值域是所有<em>正</em>的 <span id="math-113" class="math inline">x</span>，因此对于反函数，这两者互换。明确地说：<span id="math-114" class="math inline">f(x)=a^x</span> 的反函数定义域为 <span id="math-115" class="math inline">(0,\infty)</span>，值域为 <span id="math-116" class="math inline">(-\infty, \infty)</span>（当 <span id="math-117" class="math inline">a &gt; 0, a \neq 1</span> 时）。</p>
+<p>反函数会解出 <span id="math-118" class="math inline">x</span>，使得 <span id="math-119" class="math inline">a^x = y</span> 成立。正式地，答案是底数为 <span id="math-120" class="math inline">a</span> 的对数，记作 <span id="math-121" class="math inline">\log_a(x)</span>。</p>
+<p>也就是说，<span id="math-122" class="math inline">a^{\log_a(x)} = x</span> 对 <span id="math-123" class="math inline">x &gt; 0</span> 成立，而 <span id="math-124" class="math inline">\log_a(a^x) = x</span> 对所有 <span id="math-125" class="math inline">x</span> 成立。</p>
+<p>至于对数在数学上如何定义则须留待以后，但这一函数族——每个 <span id="math-126" class="math inline">a&gt;0</span> 对应一个函数——在 <code>Julia</code> 中通过函数 <code>log(a,x)</code> 实现。有些特殊情形只需要一个参数：<code>log(x)</code> 计算自然对数，即以 <span id="math-127" class="math inline">e</span> 为底的对数——它是 <span id="math-128" class="math inline">f(x) = e^x</span> 的反函数；<code>log2(x)</code> 计算以 <span id="math-129" class="math inline">2</span> 为底的对数——它是 <span id="math-130" class="math inline">f(x) = 2^x</span> 的反函数；而 <code>log10(x)</code> 计算以 <span id="math-131" class="math inline">10</span> 为底的对数——它是 <span id="math-132" class="math inline">f(x)=10^x</span> 的反函数。（此外，<code>log1p</code> 计算 <span id="math-133" class="math inline">\log(1 + p)</span> 的精确值，适用于 <span id="math-134" class="math inline">p \approx 0</span> 的情形。）</p>
+<p>为了举例说明这一点，我们对底数 <span id="math-135" class="math inline">2</span> 绘制指数函数 <span id="math-136" class="math inline">f(x)=2^x</span>、它的反函数以及以 <span id="math-137" class="math inline">2</span> 为底的对数函数。虽然我们画了三条曲线，但在 <a href="#fig-plot-2-to-x-inverse-log2">图 3</a> 中只看到两条，因为 <code>log2</code> 的图像与反函数的图像重合。</p>
+<div id="fig-plot-2-to-x-inverse-log2"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="258"><code>#| hold: true
+f(x) = 2^x
+xs = range(-2, stop=2, length=100)
+ys = f.(xs)
+plot(xs, ys,  color=:blue, label="2ˣ")           # plot f
+plot!(ys, xs, color=:red, label="f⁻¹")           # plot f^(-1)
+
+xs = range(1/4, stop=4, length=100)
+plot!(xs, log2.(xs), color=:green, label="log₂") # plot log2</code></pre></div>
+<p><span id="math-138" class="math inline">f(x) = 2^x</span>、其反函数（例如 <code>plot(ys,xs)</code>）以及函数 <span id="math-139" class="math inline">\log_2(x)</span> 的图像。</p>
+<a class="permalink" href="#fig-plot-2-to-x-inverse-log2" aria-label="链接到 fig-plot-2-to-x-inverse-log2">§</a></div>
+<p>请注意，直接绘制反函数时需要稍加小心，因为 <span id="math-140" class="math inline">f</span> 的定义域<em>不是</em> <span id="math-141" class="math inline">f^{-1}</span> 的定义域。同样，在这种情况下，<span id="math-142" class="math inline">f</span> 的定义域是所有 <span id="math-143" class="math inline">x</span>，而 <span id="math-144" class="math inline">f^{-1}</span> 的定义域只是所有<em>正</em>的 <span id="math-145" class="math inline">x</span> 值。</p>
+<p>知道 <code>log2</code> 实现的是反函数，使我们能够解决许多涉及翻倍的问题。</p>
+<h5 id="example-7">示例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>一个关于翻倍的<a href="https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem">古老</a>故事是以小麦粒翻倍的形式讲述的。为简化这个故事，假设每天谷物的数量翻倍。需要翻倍多少天，才能使 <span id="math-146" class="math inline">1</span> 粒谷物变成 <span id="math-147" class="math inline">1</span> 百万粒？</p>
+<p>一天后的粒数是 <span id="math-148" class="math inline">2</span>，两天后是 <span id="math-149" class="math inline">4</span>，三天后是 <span id="math-150" class="math inline">8</span>，因此经过 <span id="math-151" class="math inline">n</span> 天后粒数为 <span id="math-152" class="math inline">2^n</span>。要回答这个问题，我们需要解 <span id="math-153" class="math inline">2^x = 1,000,000</span>。对数函数给出的结果是 <span id="math-154" class="math inline">20</span> 天（向上取整后）：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="289"><code>log2(1_000_000)</code></pre><pre class="output"><samp>19.931568569324174</samp></pre></div>
+<h5 id="example-8">示例<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>放射性物质的半衰期是其一半物质发生衰变所需的时间。不同物质的半衰期差异很大，有些非常长，有些则非常短。详情见<a href="https://en.wikipedia.org/wiki/List_of_radioactive_isotopes_by_half-life">半衰期</a>。</p>
+<p>碳 <span id="math-155" class="math inline">14</span> 同位素是地球上天然存在的同位素，含量极微。与碳 <span id="math-156" class="math inline">12</span> 和碳 <span id="math-157" class="math inline">13</span> 不同，它会发生衰变，半衰期为 <span id="math-158" class="math inline">5730</span> 年（正负 <span id="math-159" class="math inline">40</span> 年）。在 Libby 的<a href="https://en.wikipedia.org/wiki/Radiocarbon_dating">一项技术</a>中，测量有机物品中现存的碳 14 含量可以推断其死亡时间。死亡时的碳 <span id="math-160" class="math inline">14</span> 含量基本上与大气中的含量相同，并随时间衰变。因此，例如，如果剩余约一半的碳 <span id="math-161" class="math inline">14</span>，那么死亡大约发生在 <span id="math-162" class="math inline">5730</span> 年前。</p>
+<p>剩余碳 <span id="math-163" class="math inline">14</span> 在死亡后经过 <span id="math-164" class="math inline">t</span> 年的预期数量公式为 <span id="math-165" class="math inline">P(t) = P_0 \cdot 2^{-t/5730}</span>。</p>
+<p>如果剩余 <span id="math-166" class="math inline">1/10</span> 的原始碳 <span id="math-167" class="math inline">14</span>，这件物品有多古老？这相当于解 <span id="math-168" class="math inline">2^{-t/5730} = 1/10</span>。应用反函数后我们得到 <span id="math-169" class="math inline">-t/5730 = \log_2(1/10)</span>，或者：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="308"><code>-5730 * log2(1/10)</code></pre><pre class="output"><samp>19034.647983704584</samp></pre></div>
+<section id="注意-1" class="callout-note">
+<h2 id="section-6">注意<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>（从历史上看）Libby 和 James Arnold 继续通过分析已知年龄的样本来检验放射性碳测年理论。例如，取自两位埃及法老左塞尔（Zoser）和斯尼夫鲁（Sneferu）陵墓的两个样本，独立测年结果为公元前 <span id="math-170" class="math inline">2625</span> 年正负 <span id="math-171" class="math inline">75</span> 年，而放射性碳测量测得的平均年代为公元前 <span id="math-172" class="math inline">2800</span> 年正负 <span id="math-173" class="math inline">250</span> 年。这些结果于 <span id="math-174" class="math inline">1949</span> 年发表在《科学》杂志上。在他们公布结果后的 <span id="math-175" class="math inline">11</span> 年内，全世界建立了超过 <span id="math-176" class="math inline">20</span> 个放射性碳测年实验室。来源：<a href="http://tinyurl.com/p5msnh6">维基百科</a>。</p>
+</section>
+<h3 id="section-7">对数的性质<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>对数的基本图像（<span id="math-177" class="math inline">a &gt; 1</span>）都很相似：函数值从 <span id="math-178" class="math inline">-\infty</span> 增长到 <span id="math-179" class="math inline">\infty</span>，此时 <span id="math-180" class="math inline">x</span> 从略大于 <span id="math-181" class="math inline">0</span> 变化到 <span id="math-182" class="math inline">\infty</span>。<a href="#fig-basic-logarithmic-graphs">图 4</a> 表明底数越大，函数增长越慢，不过它们都满足 <span id="math-183" class="math inline">\log_a(1) = 0</span>：</p>
+<div id="fig-basic-logarithmic-graphs"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-10"><details><summary>Julia 源码</summary><pre class="julia" data-line="324"><code>#| echo: false
+plot(log2, 1/5, 10, label="log2")           # base 2
+plot!(log, 1/5, 10, label="log")           # base e
+plot!(log10, 1/5, 10, label="log10")        # base 10</code></pre></details></div>
+<p><code>log2</code>、<code>log</code> 和 <code>log10</code> 的图像</p>
+<a class="permalink" href="#fig-basic-logarithmic-graphs" aria-label="链接到 fig-basic-logarithmic-graphs">§</a></div>
+<p>那么，指数的性质对对数有什么启示？</p>
+<p>考虑和式 <span id="math-184" class="math inline">\log_a(u) + \log_a(v)</span>。如果以 <span id="math-185" class="math inline">a</span> 为底计算这个次幂，利用指数幂的性质以及 <span id="math-186" class="math inline">a^x</span> 和 <span id="math-187" class="math inline">\log_a(x)</span> 的互逆性质，我们有：</p>
+<p><span id="math-188" class="math display">
+a^{\log_a(u) + \log_a(v)} = a^{\log_a(u)} \cdot a^{\log_a(v)} = u \cdot v.
+</span></p>
+<p>对<em>两边</em>取 <span id="math-189" class="math inline">\log_a</span> 得到 <span id="math-190" class="math inline">\log_a(u) + \log_a(v)=\log_a(u\cdot v)</span>。也就是说，对数把乘积转化为（对数的）和。</p>
+<p>类似地，利用关系 <span id="math-191" class="math inline">(a^{x})^y =a^{x \cdot y}, a &gt; 0</span> 可以看出 <span id="math-192" class="math inline">\log_a(b^x) = x \cdot\log_a(b)</span>。这是因为对两边应用 <span id="math-193" class="math inline">a^x</span> 会得到相同的答案。</p>
+<p>由于 <span id="math-194" class="math inline">a^x</span> 和 <span id="math-195" class="math inline">\log_a(x)</span> 之间的互逆关系，我们有：</p>
+<p><span id="math-196" class="math display">
+a^{\log_a(b^x)} = b^x.
+</span></p>
+<p>根据指数运算法则，我们有：</p>
+<p><span id="math-197" class="math display">
+a^{x \log_a(b)} = a^{\log_a(b) \cdot x} = (a^{\log_a(b)})^x = b^x.
+</span></p>
+<p>最后，由于 <span id="math-198" class="math inline">a^x</span> 是一一对应的（当 <span id="math-199" class="math inline">a&gt;0</span> 且 <span id="math-200" class="math inline">a \neq 1</span> 时），如果 <span id="math-201" class="math inline">a^{\log_a(b^x)}=a^{x \log_a(b)}</span>，必然有 <span id="math-202" class="math inline">\log_a(b^x) = x \log_a(b)</span>。也就是说，对数把幂转化为乘积。</p>
+<p>最后，我们利用对数和幂的互逆性质来证明对数可以对任意底数定义。设 <span id="math-203" class="math inline">a, b &gt; 0</span>。则 <span id="math-204" class="math inline">\log_a(x) = \log_b(x)/\log_b(a)</span>。同样，为了验证这一点，我们对两边应用 <span id="math-205" class="math inline">a^x</span>，看是否得到相同的答案：</p>
+<p><span id="math-206" class="math display">
+a^{\log_a(x)} = x,
+</span></p>
+<p>这由互逆性质可得。而通过将 <span id="math-207" class="math inline">a=b^{\log_b(a)}</span> 表示出来，我们有：</p>
+<p><span id="math-208" class="math display">
+a^{(\log_b(x)/\log_b(a))} = (b^{\log_b(a)})^{(\log_b(x)/\log_b(a))} =
+b^{\log_b(a) \cdot \log_b(x)/\log_b(a) } = b^{\log_b(x)} = x.
+</span></p>
+<p>简言之，我们得到了对数函数的三条性质。</p>
+<div id="relationship-2" class="relationship"><strong class="caption">对数函数的基本性质</strong>
+<p>如果 <span id="math-209" class="math inline">a, b</span> 是正底数；<span id="math-210" class="math inline">u,v</span> 是正数；<span id="math-211" class="math inline">x</span> 是任意实数，那么</p>
+<p><span id="math-212" class="math display">
+\begin{align*}
+\log_a(uv) &amp;= \log_a(u) + \log_a(v),    \\
+\log_a(u^x) &amp;= x \log_a(u), \text{ and} \\
+\log_a(u) &amp;= \log_b(u)/\log_b(a).
+\end{align*}
+</span></p>
+</div>
+<h5 id="example-9">示例<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>在电子计算设备普及之前，计算的需求依然存在。古代文明使用算盘使加法更容易。对于乘法和乘方，可以使用<a href="https://en.wikipedia.org/wiki/Slide_rule">计算尺</a>。用两根直木条很容易在物理上表示加法——只需用距离表示一个数，并将两根木条对齐，使距离依次排列。于是乘法也同样简单：用距离表示一个数的对数，然后把对数相加。对数之和就是原来两个值之<em>积</em>的对数。再转换回数字就得到了答案。来回转换只需用对数刻度在木条上标注刻度即可完成。计算尺是在 Napier 于 1614 年首次发表对数论文后不久<a href="http://tinyurl.com/qytxo3e">发明的</a>。</p>
+<h5 id="example-10">示例<a class="permalink" href="#example-10" aria-label="链接到 example-10">§</a></h5>
+<p>回到 <span id="math-213" class="math inline">72</span> 法则，精确的数字应该是多少？</p>
+<p>按 <span id="math-214" class="math inline">P_0 e^{rt}</span> 增长的投资翻倍所需的时间满足 <span id="math-215" class="math inline">P_0 e^{rt} = 2P_0</span> 或 <span id="math-216" class="math inline">rt = \log_e(2)</span>。所以我们得到 <span id="math-217" class="math inline">t=\log_e(2)/r</span>。由于 <span id="math-218" class="math inline">\log_e(2)</span> 是</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="413"><code>log(e, 2)</code></pre><pre class="output"><samp>0.6931471805599453</samp></pre></div>
+<p>我们得到实际的法则应该是“<span id="math-219" class="math inline">69.314...</span> 法则”。</p>
+<h2 id="section-8">问题<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>假设每过 <span id="math-220" class="math inline">4</span> 天，种群数量翻倍。如果种群初始有 <span id="math-221" class="math inline">2</span> 个个体，<span id="math-222" class="math inline">4</span> 周后其数量是多少？</p>
+<div class="code-cell" id="cell-12"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="429"><code>#| hold: true
+#| echo: false
+n = 4*7/4
+val = 2 * 2^n
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>一个弹跳的球反弹高度是前一个峰值高度的 <span id="math-223" class="math inline">5/6</span>。如果球从 <span id="math-224" class="math inline">3</span> 英尺的高度落下，经过 <span id="math-225" class="math inline">5</span> 次弹跳后会弹到多高？</p>
+<div class="code-cell" id="cell-13"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="443"><code>#| hold: true
+#| echo: false
+val = 3 * (5/6)^5
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p><span id="math-226" class="math inline">e^2</span> 和 <span id="math-227" class="math inline">2^e</span> 哪个更大？</p>
+<div class="code-cell" id="cell-14"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = ["``e^2``", "``2^e``"]
+answ = e^2 - 2^e &gt; 0 ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p><span id="math-228" class="math inline">\log_8(9)</span> 和 <span id="math-229" class="math inline">\log_9(10)</span> 哪个更大？</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="470"><code>#| hold: true
+#| echo: false
+choices = [raw"``\log_8(9)``", raw"``\log_9(10)``"]
+answ = log(8,9) &gt; log(9,10) ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>如果 <span id="math-230" class="math inline">x</span>、<span id="math-231" class="math inline">y</span> 和 <span id="math-232" class="math inline">z</span> 满足 <span id="math-233" class="math inline">2^x = 3^y</span> 和 <span id="math-234" class="math inline">4^y = 5^z</span>，比值 <span id="math-235" class="math inline">x/z</span> 是多少？</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="484"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``\frac{\log(3)\log(5)}{\log(2)\log(4)}``",
+raw"``2/5``",
+raw"``\frac{\log(5)\log(4)}{\log(3)\log(2)}``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p><span id="math-236" class="math inline">12</span> 满足 <span id="math-237" class="math inline">\log_2(x) + \log_3(x) = \log_4(x)</span> 吗？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="502"><code>#| hold: true
+#| echo: false
+answ = log(2,12) + log(3,12) == log(4, 12)
+yesnoq(answ)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p><a href="https://en.wikipedia.org/wiki/Richter_magnitude_scale">里氏</a>震级由地震仪记录的波幅对数确定（维基百科）。公式为 <span id="math-238" class="math inline">M=\log_{10}(A) - \log_{10}(A_0)</span>，其中 <span id="math-239" class="math inline">A_0</span> 取决于震中距。假设某次事件的 <span id="math-240" class="math inline">A=100</span> 和 <span id="math-241" class="math inline">A_0=1/100</span> 已知。<span id="math-242" class="math inline">M</span> 是多少？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+A, A0 = 100, 1/100
+val = M = log10(A) - log10(A0)
+numericq(val)</code></pre></details></div>
+<p>如果一次地震的震级为 <span id="math-243" class="math inline">9</span>，另一次为 <span id="math-244" class="math inline">7</span>，前者的波幅 <span id="math-245" class="math inline">A</span> 是后者的多少倍（假设两者的 <span id="math-246" class="math inline">A_0</span> 相同）？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="526"><code>#| hold: true
+#| echo: false
+choices = ["``1000`` 倍", "``100`` 倍", "``10`` 倍", "相同"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p><a href="https://en.wikipedia.org/wiki/Loudest_band">最响亮的乐队</a>可能可以用<a href="https://en.wikipedia.org/wiki/Decibel">分贝</a>测量来量化。在 <span id="math-247" class="math inline">1976</span> 年，The Who 乐队录得了 <span id="math-248" class="math inline">126</span> 分贝，而在 <span id="math-249" class="math inline">1986</span> 年，Motorhead 乐队录得了 <span id="math-250" class="math inline">130</span> 分贝。假设两次测量都通过公式 <span id="math-251" class="math inline">db = 10 \log_{10}(P)</span> 记录功率。Motorhead 的 <span id="math-252" class="math inline">P</span> 与 The Who 乐队的 <span id="math-253" class="math inline">P</span> 之比是多少？</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="540"><code>#| hold: true
+#| echo: false
+db_who, db_motorhead = 126, 130
+db2P(db) = 10^(db/10)
+P_who, P_motorhead = db2P.((db_who, db_motorhead))
+val = P_motorhead / P_who
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>根据这张图像：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="556"><code>#| hold: true
+plot(log, 1/4, 4, label="log")
+f(x) = x - 1
+plot!(f, 1/4, 4, label="x-1")</code></pre></div>
+<p>哪个陈述看起来是正确的？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="566"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``x \geq 1 + \log(x)``",
+    raw"``x \leq 1 + \log(x)``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>考虑这张图像：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="583"><code>#| hold: true
+f(x) = log(1-x)
+g(x) = -x - x^2/2
+plot(f, -3, 3/4, label="f")
+plot!(g, -3, 3/4, label="g")</code></pre></div>
+<p>哪个陈述看起来是正确的？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="594"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``\log(1-x) \geq -x - x^2/2, \text{ when }x \leq 0``",
+raw"``\log(1-x) \leq -x - x^2/2, \text{ when }x \leq 0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>假设 <span id="math-254" class="math inline">a &gt; 1</span>。如果 <span id="math-255" class="math inline">\log_a(x) = y</span>，<span id="math-256" class="math inline">\log_{1/a}(x)</span> 是多少？（这里用到了指数的倒数性质 <span id="math-257" class="math inline">a^{-x} = (1/a)^x</span>。）</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="611"><code>#| hold: true
+#| echo: false
+choices = ["``-y``", "``1/y``", "``-1/y``"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>基于此，<span id="math-258" class="math inline">\log_{1/a}(x)</span> 的图像是 <span id="math-259" class="math inline">\log_a(x)</span> 的图像经过哪种变换得到的？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="622"><code>#| hold: true
+#| echo: false
+choices = [
+L"关于 $x$ 轴翻转",
+L"关于 $y$ 轴翻转",
+L"关于直线 $y=x$ 翻转"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>假设 <span id="math-260" class="math inline">x &lt; y</span>。那么对于 <span id="math-261" class="math inline">a &gt; 0</span>，<span id="math-262" class="math inline">a^y - a^x</span> 等于：</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="640"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``a^x \cdot (a^{y-x} - 1)``",
+    raw"``a^{y-x}``",
+    raw"``a^{y-x} \cdot (a^x - 1)``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>利用 <span id="math-263" class="math inline">a &gt; 1</span> 我们有：</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="655"><code>#| hold: true
+#| echo: false
+choices = [
+    L"因为 $a^{y-x} &gt; 1$ 且 $y-x &gt; 0$，所以 $a^y &gt; a^x$",
+    L"因为 $a^x  &gt; 1$，所以 $a^y &gt; a^x$",
+    "``a^{y-x} &gt; 0``"
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<p>如果 <span id="math-264" class="math inline">a &lt; 1</span> 那么：</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="670"><code>#| hold: true
+#| echo: false
+choices = [
+L"因为 $a^{y-x} &lt; 1$（当 $y-x &gt; 0$ 时），所以 $a^y &lt; a^x$",
+L"因为 $a^x   &lt; 1$，所以 $a^y &lt; a^x$",
+"``a^{y-x} &lt; 0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

@@ -1,0 +1,598 @@
+<h2 id="section-1">函数的反函数<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节我们将使用这个附加包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+plotly();</code></pre></div>
+<hr>
+<p>（单变量）数学函数把 <span id="math-1" class="math inline">x</span> 的值与 <span id="math-2" class="math inline">y</span> 的值关联起来，所用的记号是 <span id="math-3" class="math inline">y=f(x)</span>。关键点在于，给定的 <span id="math-4" class="math inline">x</span> 只对应一个 <span id="math-5" class="math inline">y</span> 值，但给定的 <span id="math-6" class="math inline">y</span> 值可能对应多个不同的 <span id="math-7" class="math inline">x</span> 值。（从图象上看，这就是水平线检验。）</p>
+<p>我们可以用多种方式来理解这样的关系：</p>
+<ul>
+<li>通过代数法则；</li>
+<li>通过 <span id="math-8" class="math inline">f</span> 的图象；</li>
+<li>通过对 <span id="math-9" class="math inline">f</span> 作用的描述；</li>
+<li>或者通过成对数值的表格等。</li>
+</ul>
+<p>暂时，我们把函数看作一个接收 <span id="math-10" class="math inline">x</span> 的值并输出 <span id="math-11" class="math inline">y</span> 值的法则。如果给出了定义函数的法则，计算 <span id="math-12" class="math inline">y</span> 是直接的。另一个问题则不那么容易：对于给定的值 <span id="math-13" class="math inline">y</span>，什么样的 <span id="math-14" class="math inline">x</span> 值（如果存在）会产生输出 <span id="math-15" class="math inline">y</span>？也就是说，哪些 <span id="math-16" class="math inline">x</span> 值满足 <span id="math-17" class="math inline">f(x)=y</span>？</p>
+<p><em>如果</em>对于某个数值集合中的每个 <span id="math-18" class="math inline">y</span>，都只有一个 <span id="math-19" class="math inline">x</span> 值与之对应，那么这个运算就把每个值 <span id="math-20" class="math inline">y</span> 关联到单个值 <span id="math-21" class="math inline">x</span>，因此它本身也是一个函数。在这种情况下，我们称它为一个<em>反函数</em>。</p>
+<p>这有什么用？当反函数存在时，它能帮助我们解方程。如果能把方程写成 <span id="math-22" class="math inline">f(x) = y</span> 的形式，那么我们就可以“解出” <span id="math-23" class="math inline">x</span>，所借助的是 <span id="math-24" class="math inline">x = g(y)</span>，其中 <span id="math-25" class="math inline">g</span> 就是这个反函数。</p>
+<p>让我们来探究什么时候可以“解出”反函数。</p>
+<p>考虑 <a href="#fig-plot-2-x-showing-x-to-y-and-y-to-x">图 1</a>，它展示了函数 <span id="math-26" class="math inline">f(x) = 2^x</span> 的图象。</p>
+<div id="fig-plot-2-x-showing-x-to-y-and-y-to-x"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="42"><code>#| echo: false
+p = let
+    gr()
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	f(x) = 2^x
+	a, b = 0, 2
+	plot(; empty_style...)
+	xs = range(a, b, 200)
+	ys = f.(xs)
+
+	plot!( xs,  ys; fn_style...)
+	plot!([a-1/4, b+.2], [0,0]; axis_style...)
+	plot!([0, 0], [-.1, f(2.1)]; axis_style...)
+
+	x = 1
+	y = (f(b)+f(a))/2
+	plot!([x,x,0],[0,f(x),f(x)]; line=(:black, 1, :dash), arrow=true, side=:head)
+	plot!([0,log2(y), log2(y)], [y,y,0]; line=(:black,1,:dash), arrow=true, side=:head)
+
+	annotate!([
+	(x, 0, text(L"c", 10, :top)),
+		(0,f(x), text(L"f(c)", 10, :right)),
+		(0, y, text(L"y=f(d)", 10, :right)),
+		(log2(y), 0, text(L"d",  10, :top))
+
+	])
+
+
+end
+plotly()
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/05e82825b21e2ebb8fd737cb8266fef4cc2424d53e7bacadc4a9c4555f3ae20f.png"></div>
+<p><span id="math-27" class="math inline">f(x) = 2^x</span> 的图象，展示了如何从图上由 <span id="math-28" class="math inline">x=c</span> 出发找到 <span id="math-29" class="math inline">f(c)</span>，以及如何从 <span id="math-30" class="math inline">y=f(d)</span> 出发找到 <span id="math-31" class="math inline">d</span></p>
+<a class="permalink" href="#fig-plot-2-x-showing-x-to-y-and-y-to-x" aria-label="链接到 fig-plot-2-x-showing-x-to-y-and-y-to-x">§</a></div>
+<p>函数的图象是点 <span id="math-32" class="math inline">(x,f(x))</span> 的表示，因此要从图象上<em>求</em> <span id="math-33" class="math inline">y = f(c)</span>，我们从 <span id="math-34" class="math inline">x</span> 轴上的 <span id="math-35" class="math inline">c</span> 出发，竖直移动到图象（点 <span id="math-36" class="math inline">(c, f(c))</span>），然后水平移动到 <span id="math-37" class="math inline">y</span> 轴，与其相交于 <span id="math-38" class="math inline">y = f(c)</span>。这就是一个 <span id="math-39" class="math inline">x</span> 值如何对应到单个 <span id="math-40" class="math inline">y</span> 值的过程。</p>
+<p>如果<em>反转</em>方向，从 <span id="math-41" class="math inline">y = f(d)</span>（位于 <span id="math-42" class="math inline">y</span> 轴上）出发，水平移动到图象，再竖直移动到 <span id="math-43" class="math inline">x</span> 轴，最终会到达数值 <span id="math-44" class="math inline">d</span>，其对应的 <span id="math-45" class="math inline">f(d)</span> 值正是所需值。这使我们能够求出 <span id="math-46" class="math inline">x</span>——只要已知 <span id="math-47" class="math inline">y</span>（出现在 <span id="math-48" class="math inline">y=f(x)</span> 中）。</p>
+<p>所描述的操作构成为一个函数，<strong>如果</strong>初始的水平移动保证在图象上找到的<em>至多是一个</em>值。也就是说，要存在反函数，就不能有两个 <span id="math-49" class="math inline">x</span> 值对应同一个给定的 <span id="math-50" class="math inline">y</span> 值。这一观察常通过“水平线检验”来直观理解——具有反函数的函数图象与任意水平线至多相交于一处。</p>
+<p>更正式地，函数被称为是<em>单射</em>（一对一的），<em>如果</em>对于任意两个 <span id="math-51" class="math inline">a \neq b</span>，必有 <span id="math-52" class="math inline">f(a) \neq f(b)</span>。许多函数是单射，也有许多不是。熟悉的单射函数有线性函数（<span id="math-53" class="math inline">f(x)=a \cdot x + b</span>，其中 <span id="math-54" class="math inline">a\neq 0</span>）、<span id="math-55" class="math inline">x</span> 的奇次幂（<span id="math-56" class="math inline">f(x)=x^{2k+1}</span>），以及形如 <span id="math-57" class="math inline">f(x)=x^{1/n}</span> 的函数（对于 <span id="math-58" class="math inline">x \geq 0</span>）。相比之下，所有<em>偶</em>函数都<em>不是</em>单射，因为等式 <span id="math-59" class="math inline">f(x) = f(-x)</span> 对任意非零的 <span id="math-60" class="math inline">x</span> 都成立（这里取值于 <span id="math-61" class="math inline">f</span> 的定义域）。</p>
+<p>有一类函数保证是单射，那就是<em>严格</em>递增函数（满足 <span id="math-62" class="math inline">a &lt; b</span> 蕴含 <span id="math-63" class="math inline">f(a) &lt; f(b)</span>）。类似地，严格递减函数也是单射。严格<em>单调</em>一词用来统称严格递增或严格递减。由上述观察可知，严格单调函数必有反函数。</p>
+<p>上面画出图象的函数 <span id="math-64" class="math inline">2^x</span> 是严格递增的，因此它有反函数。也就是说，我们可以解出 <span id="math-65" class="math inline">x</span>（在形如 <span id="math-66" class="math inline">2^x = 9</span> 的方程中），所用工具是 <span id="math-67" class="math inline">f(x) = 2^x</span> 的反函数，前提是我们能确定这个反函数。</p>
+<h2 id="section-2">如何求反函数？<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>如果已知反函数存在，如何把它找出来？</p>
+<p>如果函数由图象给出，上面的过程就描述了如何求反函数。</p>
+<p>然而，通常我们有一个描述函数的法则。这时的过程是什么？一个简单的例子有助于说明。线性函数 <span id="math-68" class="math inline">f(x) = 9/5\cdot x + 32</span> 是严格递增的，因此有反函数。它应该是什么？我们来描述 <span id="math-69" class="math inline">f</span> 的作用：它把 <span id="math-70" class="math inline">x</span> 乘以 <span id="math-71" class="math inline">9/5</span>，然后加上 <span id="math-72" class="math inline">32</span>。要“逆转”这一过程，我们<em>先</em>逆转加上 <span id="math-73" class="math inline">32</span> 的操作，即减去 <span id="math-74" class="math inline">32</span>；然后逆转乘以 <span id="math-75" class="math inline">9/5</span> 的操作，即<em>除以</em> <span id="math-76" class="math inline">9/5</span>。因此 <span id="math-77" class="math inline">g(x)=(x-32)/(9/5)</span>。一般会把它化简，但这里暂时不化简。如果把函数看作许多动作的复合，那么求反函数就是把各个动作的逆按<strong>相反</strong>顺序复合。相反顺序可能看起来令人困惑，但正如我们穿衣服和脱衣服：穿衣时先穿袜子再穿鞋；脱衣时先脱鞋再脱袜子。</p>
+<p>用代数方法求 <span id="math-78" class="math inline">x</span> 的过程，与我们的口述过程一致（方程为 <span id="math-79" class="math inline">y=9/5 \cdot x + 32</span>）：两边都减去 <span id="math-80" class="math inline">32</span>，再除以 <span id="math-81" class="math inline">9/5</span> 以分离出 <span id="math-82" class="math inline">x</span>：</p>
+<p><span id="math-83" class="math display">
+\begin{align*}
+y &amp;= 9/5 \cdot x + 32\\
+y - 32 &amp;= 9/5 \cdot x\\
+(y-32) / (9/5) &amp;= x.
+\end{align*}
+</span></p>
+<p>由此可知，函数 <span id="math-84" class="math inline">g(y) = (y-32) / (9/5)</span> 是 <span id="math-85" class="math inline">f(x) =  9/5\cdot x + 32</span> 的反函数。</p>
+<p><em>通常</em>单变量函数用 <span id="math-86" class="math inline">x</span> 作为自变量符号，因此典型写法是把 <span id="math-87" class="math inline">g(x) = (x-32) / (9/5)</span> 作为反函数。</p>
+<p><em>通常</em>我们用记号 <span id="math-88" class="math inline">f^{-1}</span> 表示 <span id="math-89" class="math inline">f</span> 的反函数，因此最常见的是<a href="http://tinyurl.com/qypbueb">记作</a> <span id="math-90" class="math inline">f^{-1}(x) = (x-32)/(9/5)</span>，或化简为 <span id="math-91" class="math inline">f^{-1}(x) = (5/9) \cdot (x-32)</span>。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-3">注意<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>函数名上的负指数<em>极易</em>与用于数学<em>表达式</em>上的倒数记号混淆。一个例子是记号 <span id="math-92" class="math inline">(1/x)^{-1}</span>。由于这是一个表达式，它会化简为 <span id="math-93" class="math inline">x</span>，而不是<em>函数</em> <span id="math-94" class="math inline">f(x)=1/x</span> 的反函数（后者是 <span id="math-95" class="math inline">f^{-1}(x) = 1/x</span>）。</p>
+</section>
+<h5 id="example-1">示例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>假设对 <span id="math-96" class="math inline">x</span> 的一个变换由 <span id="math-97" class="math inline">y = f(x) = (ax + b)/(cx+d)</span> 给出。对于大多数参数取值，这个函数是可逆的。求它的反函数并描述其定义域。</p>
+<p>由表达式 <span id="math-98" class="math inline">y=f(x)</span> 出发，我们用<em>代数方法</em>解出 <span id="math-99" class="math inline">x</span>：</p>
+<p><span id="math-100" class="math display">
+\begin{align*}
+y &amp;= \frac{ax +b}{cx+d}\\
+y \cdot (cx + d) &amp;= ax + b\\
+ycx - ax &amp;= b - yd\\
+(cy-a) \cdot x &amp;= b - dy\\
+x &amp;= -\frac{dy - b}{cy-a}.
+\end{align*}
+</span></p>
+<p>我们看到，要求出 <span id="math-101" class="math inline">x</span> 需要除以 <span id="math-102" class="math inline">cy-a</span>，所以该表达式不能为零。因此，改用 <span id="math-103" class="math inline">x</span> 作为自变量符号，得到</p>
+<p><span id="math-104" class="math display">
+f^{-1}(x) = -\frac{dx - b}{cx-a},\quad  cx-a \neq 0.
+</span></p>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>函数 <span id="math-105" class="math inline">f(x) = (x-1)^5 + 2</span> 是严格递增的，因此会有反函数。求出它。</p>
+<p>同样，我们从 <span id="math-106" class="math inline">y=(x-1)^5 + 2</span> 出发，用代数方法解出 <span id="math-107" class="math inline">x</span>：</p>
+<p><span id="math-108" class="math display">
+\begin{align*}
+y &amp;= (x-1)^5 + 2\\
+y - 2 &amp;= (x-1)^5\\
+(y-2)^{1/5} &amp;= x - 1\\
+(y-2)^{1/5} + 1 &amp;= x.
+\end{align*}
+</span></p>
+<p>我们看到 <span id="math-109" class="math inline">f^{-1}(x) = (x - 2)^{1/5} + 1</span>。幂次 <span id="math-110" class="math inline">5</span> 是奇次幂这一点很重要，因为它保证了取五次方根有唯一的（实数）解，这里的五次方根对象是 <span id="math-111" class="math inline">y-2</span>。</p>
+<p>在<a href="../precalc-polynomial-roots/">多项式根</a>一节中，我们将介绍 <code>solve</code> 函数（属于 <code>SymPy</code>），它在较简单的情形下可以通过代数方法求解反函数。</p>
+<h5 id="example-3">示例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>函数 <span id="math-112" class="math inline">f(x) = x^x,  x \geq 1/e</span> 是严格递增的。然而，试图用代数方法求反函数会迅速遇到问题（除非使用专门定义的函数）。反函数的存在并不意味着我们总能幸运地找到定义它的数学公式。</p>
+<p>在介值定理一节中，我们将看到如何<em>用数值方法</em>求反函数。</p>
+<h2 id="section-4">并非总是可逆的函数<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>考虑函数 <span id="math-113" class="math inline">f(x) = x^2</span>。它的图象——一条抛物线——显然不是<em>单调</em>的。因此不存在反函数。然而，我们却能很容易地解方程 <span id="math-114" class="math inline">y=x^2</span>：<span id="math-115" class="math inline">y=\sqrt{x}</span> <em>或</em> <span id="math-116" class="math inline">y=-\sqrt{x}</span>。我们知道平方根可以抵消平方运算，但要说平方根是平方函数的反函数，就需要更小心一些。</p>
+<p>这里的问题在于一般会有<em>两个</em>可能的答案。为了避免这一点，我们可以只取<em>非负</em>的那个答案。要让上述结论成立，我们限制 <span id="math-117" class="math inline">f(x)</span> 的定义域，转而考虑相关函数 <span id="math-118" class="math inline">f(x)=x^2, x \geq 0</span>。它现在是单调函数，因此会有反函数。这显然是 <span id="math-119" class="math inline">f^{-1}(x) = \sqrt{x}</span>。（其中 <span id="math-120" class="math inline">\sqrt{x}</span> 被定义为主平方根，即方程 <span id="math-121" class="math inline">u^2-x=0</span> 唯一的<em>非负</em>解。）</p>
+<p><a href="https://en.wikipedia.org/wiki/Inverse_function_theorem">反函数定理</a>基本上说的是：如果 <span id="math-122" class="math inline">f</span> 是<em>局部</em>单调的，那么反函数将在<em>局部</em>存在。所谓“局部”，是指在某点的邻域内，这里指 <span id="math-123" class="math inline">c</span> 的邻域。</p>
+<h5 id="example-4">示例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>考虑函数 <span id="math-124" class="math inline">f(x) = (1+x^2)^{-1}</span>。这个钟形函数是偶函数（关于 <span id="math-125" class="math inline">0</span> 对称），所以不可能是单射。但是，如果把定义域限制为 <span id="math-126" class="math inline">[0,\infty)</span>，它就是单射。限制后的函数严格递减，其反函数可如下求得：</p>
+<p><span id="math-127" class="math display">
+\begin{align*}
+y &amp;= \frac{1}{1 + x^2}\\
+1+x^2 &amp;= \frac{1}{y}\\
+x^2 &amp;= \frac{1}{y} - 1\\
+x &amp;= \sqrt{(1-y)/y}, \quad 0 &lt; y \leq 1.
+\end{align*}
+</span></p>
+<p>于是 <span id="math-128" class="math inline">f^{-1}(x) = \sqrt{(1-x)/x}</span>，其中 <span id="math-129" class="math inline">0 &lt; x \leq 1</span>。这个略显复杂的定义域限制恰好与 <span id="math-130" class="math inline">f(x)</span> 的值域一致。我们马上就会看到，这并非巧合。</p>
+<h2 id="section-5">反函数的形式性质<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>再次考虑单调函数的图象，这里取 <span id="math-131" class="math inline">f(x) = x^2 + 2, x \geq 0</span>：</p>
+<div id="fig-plot-xsquared-plus-2-domain-range"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="241"><code>#| hold: true
+f(x) = x^2 + 2
+plot(f, 0, 4; yticks=[2,4,8,16],
+     legend=false, framestyle=:origin)
+plot!([(2,0), (2, f(2)), (0, f(2))])</code></pre></div>
+<p><span id="math-132" class="math inline">f(x) = x^2 + 2</span> 在 <span id="math-133" class="math inline">[0,4]</span> 上的图象</p>
+<a class="permalink" href="#fig-plot-xsquared-plus-2-domain-range" aria-label="链接到 fig-plot-xsquared-plus-2-domain-range">§</a></div>
+<p>图象画在区间 <span id="math-134" class="math inline">(0,4)</span> 上，但 <span id="math-135" class="math inline">f(x)</span> 的<em>定义域</em>是全体 <span id="math-136" class="math inline">x \geq 0</span>。<span id="math-137" class="math inline">f(x)</span> 的<em>值域</em>显然为 <span id="math-138" class="math inline">2 \leq y \leq \infty</span>。</p>
+<p>叠加在图上的直线展示了如何把 <span id="math-139" class="math inline">x</span> 的值关联到 <span id="math-140" class="math inline">y</span> 的值，或反过来（因为 <span id="math-141" class="math inline">f(x)</span> 是单射）。因此反函数的定义域由这样的 <span id="math-142" class="math inline">y</span> 值组成：每个这样的值都存在对应的 <span id="math-143" class="math inline">x</span> 值——显然就是所有大于或等于 <span id="math-144" class="math inline">2</span> 的值。反函数的<em>值域</em>可以看作 <span id="math-145" class="math inline">y</span> 的各取值所对应的全部像，也就是所有 <span id="math-146" class="math inline">x \geq 0</span>。这给出了如下关系：</p>
+<div id="relationship-1" class="relationship"><strong class="caption">定义域与值域</strong>
+<p><span id="math-147" class="math inline">f^{-1}(x)</span> 的<em>定义域</em>是 <span id="math-148" class="math inline">f(x)</span> 的<em>值域</em>。</p>
+<p><span id="math-149" class="math inline">f^{-1}(x)</span> 的<em>值域</em>是 <span id="math-150" class="math inline">f(x)</span> 的<em>定义域</em>。</p>
+</div>
+<p>由此我们可以看到，如果从 <span id="math-151" class="math inline">x</span> 出发，作用 <span id="math-152" class="math inline">f</span> 得到 <span id="math-153" class="math inline">y</span>，再作用 <span id="math-154" class="math inline">f^{-1}</span> 就会回到 <span id="math-155" class="math inline">x</span>，于是有：</p>
+<div id="relationship-2" class="relationship"><strong class="caption">与反函数的复合</strong>
+<p>对于所有 <span id="math-156" class="math inline">x</span>（属于 <span id="math-157" class="math inline">f</span> 的定义域）：<span id="math-158" class="math inline">f^{-1}(f(x)) = x</span>。</p>
+<p>对于所有 <span id="math-159" class="math inline">x</span>（属于 <span id="math-160" class="math inline">f^{-1}</span> 的定义域）：<span id="math-161" class="math inline">f(f^{-1}(x)) = x</span>。</p>
+<p>简言之，<span id="math-162" class="math inline">f^{-1} \circ f</span> 和 <span id="math-163" class="math inline">f \circ f^{-1}</span> 都是恒等函数，尽管它们的定义域可能不同。</p>
+</div>
+<h2 id="section-6">反函数的图象<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p><span id="math-164" class="math inline">f(x)</span> 的图象由所有值对 <span id="math-165" class="math inline">(x,y)</span> 表示，其中满足 <span id="math-166" class="math inline">y=f(x)</span>。由于反函数颠倒了 <span id="math-167" class="math inline">x</span> 和 <span id="math-168" class="math inline">y</span> 的角色，我们有：</p>
+<div id="relationship-3" class="relationship"><strong class="caption">镜像点</strong>
+<p>如果 <span id="math-169" class="math inline">(x,y)</span> 是 <span id="math-170" class="math inline">f(x)</span> 图象上的一个点，那么 <span id="math-171" class="math inline">(y,x)</span> 就是 <span id="math-172" class="math inline">f^{-1}(x)</span> 图象上的一个点。</p>
+</div>
+<p>我们来看实际效果。取函数 <span id="math-173" class="math inline">2^x</span>。可以通过如下生成绘图点来画出它的图象：</p>
+<div id="fig-plot-2-to-x-and-inverse-with-xs-ys"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="289"><code>#| hold: true
+f(x) = 2^x
+xs = range(0, 2, length=50)
+ys = f.(xs)
+plot(xs, ys; aspect_ratio=:equal, framestyle=:origin,
+     xlims=(0,4),
+     color=:blue, label="f")
+plot!(ys, xs; color=:red, label="f⁻¹") # the inverse</code></pre></div>
+<p><span id="math-174" class="math inline">f(x) = 2^x</span> 的图象（用 <code>plot(xs, ys)</code> 绘制）及其反函数图象（用 <code>plot!(ys, xs)</code> 生成）</p>
+<a class="permalink" href="#fig-plot-2-to-x-and-inverse-with-xs-ys" aria-label="链接到 fig-plot-2-to-x-and-inverse-with-xs-ys">§</a></div>
+<p>把 <span id="math-175" class="math inline">x</span> 和 <span id="math-176" class="math inline">y</span> 的值在 <code>plot!</code> 命令中对调，就得到了反函数的图象——此时它是 <span id="math-177" class="math inline">x</span> 的函数。我们可以看到，反函数（红色）的定义域显然与原函数（蓝色）的定义域不同。</p>
+<p>反函数的图象可以看作原函数图象的一种对称图形。把 <span id="math-178" class="math inline">f(x)</span> 的图象关于直线 <span id="math-179" class="math inline">y=x</span> 翻转，就会得到反函数的图象：<a href="#fig-plot-cbrt-and-its-inverse">图 4</a> 展示了 <span id="math-180" class="math inline">f(x) = x^{1/3}</span> 及其反函数的图象：</p>
+<div id="fig-plot-cbrt-and-its-inverse"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="309"><code>#| hold: true
+f(x) = cbrt(x)
+xs = range(-2, 2, length=150)
+ys = f.(xs)
+plot(xs, ys; aspect_ratio=:equal, legend=false,
+     line=(:blue,))
+plot!(ys, xs; line=(:red,))
+plot!(identity; line=(:green, :dash))
+x = 1/4
+y = f(x)
+plot!([(x,y), (y,x)]; line=(:green, :dot))</code></pre></div>
+<p><span id="math-181" class="math inline">f(x) = x^{1/3}</span> 及其反函数的图象</p>
+<a class="permalink" href="#fig-plot-cbrt-and-its-inverse" aria-label="链接到 fig-plot-cbrt-and-its-inverse">§</a></div>
+<p>在 <a href="#fig-plot-cbrt-and-its-inverse">图 4</a> 中我们画了一条连接 <span id="math-182" class="math inline">(1/4, f(1/4))</span> 与 <span id="math-183" class="math inline">(f(1/4),1/4)</span> 的线段。可以看到这条线段与直线 <span id="math-184" class="math inline">y=x</span> 垂直相交，说明这些点关于直线 <span id="math-185" class="math inline">y=x</span> 对称。（绘图参数 <code>aspect_ratio=:equal</code> 确保 <span id="math-186" class="math inline">x</span> 轴和 <span id="math-187" class="math inline">y</span> 轴采用相同刻度，因此这类直线看起来才是垂直的。）</p>
+<p>这种对称性的一个推论是：如果 <span id="math-188" class="math inline">f</span> 严格递增，那么它的反函数也严格递增。</p>
+<section id="cbrtx-不同于-x13" class="callout-note">
+<h2 id="section-7"><code>cbrt(x)</code> 不同于 <code>x^(1/3)</code><a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>上面我们用的是 <code>cbrt(x)</code> 而不是 <code>x^(1/3)</code>。后一种写法假设了 <span id="math-189" class="math inline">x \geq 0</span>，因为对所有实数指数而言，结果并不保证是实数。而 <code>cbrt</code> 函数知道结果总存在实数解，并给出这个实数结果。</p>
+</section>
+<h3 id="section-8">直线<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p><span id="math-190" class="math inline">f(x) = 9/5 \cdot x + 32</span> 的斜率显然是 <span id="math-191" class="math inline">9/5</span>，而反函数 <span id="math-192" class="math inline">f^{-1}(x) = 5/9 \cdot (x-32)</span> 的斜率显然是 <span id="math-193" class="math inline">5/9</span>——也就是倒数。这很合理，因为斜率是纵向变化量与横向变化量之比，而把 <span id="math-194" class="math inline">x</span> 和 <span id="math-195" class="math inline">y</span> 的值对调，只是把纵向变化量与横向变化量对调了。</p>
+<p>现在考虑函数<em>切线</em>的图象。这个概念稍后会更精确地定义。</p>
+<p>具体地，我们考虑 <span id="math-196" class="math inline">f(x) = \sqrt{x}</span> 在 <span id="math-197" class="math inline">c=2</span> 处的情况。切线的斜率将为 <span id="math-198" class="math inline">1/(2\sqrt{2})</span>，并经过点 <span id="math-199" class="math inline">(2, f(2))</span>。在 <a href="#fig-plot-sqrt-x-its-inverse-two-tangent-lines">图 5</a> 中，我们画出该函数、它的切线以及它们各自的反函数。</p>
+<div id="fig-plot-sqrt-x-its-inverse-two-tangent-lines"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="347"><code>#| hold: true
+f(x) = sqrt(x)
+c = 2
+tl(x) = f(c) + 1/(2 * sqrt(2)) * (x - c)
+xs = range(0, 3, length=150)
+ys = f.(xs)
+zs = tl.(xs)
+plot(xs, ys,  color=:blue, legend=false)
+plot!(xs, zs, color=:blue) # the tangent line
+plot!(ys, xs, color=:red)  # the inverse function
+plot!(zs, xs, color=:red)  # inverse of tangent line
+scatter!([(c, f(c))], marker=(:blue, 3))
+scatter!([(f(c),c)], marker=(:red, 3))</code></pre></div>
+<p><span id="math-200" class="math inline">f(x) = \sqrt{x}</span>、它的反函数以及两条相关切线的图象</p>
+<a class="permalink" href="#fig-plot-sqrt-x-its-inverse-two-tangent-lines" aria-label="链接到 fig-plot-sqrt-x-its-inverse-two-tangent-lines">§</a></div>
+<p>我们看到了什么？在蓝色图象中，可以看到熟悉的平方根图象，以及经过点 <span id="math-201" class="math inline">(2, f(2))</span> 的一条“切线”。还能看到 <span id="math-202" class="math inline">f^{-1}(x) = x^2, x \geq 0</span> 的红色图象，以及——也许有些出人意料——一条切线。它位于点 <span id="math-203" class="math inline">(f(2), 2)</span> 处。我们知道这条切线的斜率是红色切线斜率的倒数。由此得到这个非正式的观察：</p>
+<blockquote>
+<p>如果 <span id="math-204" class="math inline">f(x)</span> 的图象在 <span id="math-205" class="math inline">(c, f(c))</span> 处有斜率为 <span id="math-206" class="math inline">m</span> 的切线，那么 <span id="math-207" class="math inline">f^{-1}(x)</span> 的图象将在 <span id="math-208" class="math inline">(f(c), c)</span> 处有斜率为 <span id="math-209" class="math inline">1/m</span> 的切线。</p>
+</blockquote>
+<p>这让人联想到垂线斜率的公式 <span id="math-210" class="math inline">-1/m</span>，但又很不同：该公式意味着两条直线的斜率要么都为正、要么都为负，这与一条直线和其垂线之间的斜率关系不同。</p>
+<div id="fig-inverse-normal"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="376"><code>#| echo: false
+# inverse function slope
+gr()
+p1 = let
+	f(x) = x^2
+	df(x) = 2x
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; aspect_ratio=:equal, empty_style...)
+	xs = range(0, 1.25, 100)
+	plot!(xs,f.(xs); fn_style...)
+	plot!(f.(xs), xs; fn2_style...)
+	plot!(identity, -1/4, 2; line=(:gray, 1, :dot))
+
+	#plot!([-.1, 1.35],[0,0]; axis_style...)
+	#plot!([0,0], [-0.1, f(1.3)]; axis_style...)
+
+	c = .4
+	m = df(c)
+	tl(x) = f(c) + df(c)*(x-c)
+	plot!(tl; line=(:black, 1, :dash))
+	d = c + .6
+	p1, p2, p3 = (c, tl(c)), (d, tl(c)), (d, tl(d))
+	q1, q2, q3 = (tl(c),c), (tl(c),d), (tl(d), d)
+
+	plot!([p1, p2, p3]; line=(:black, 1, :dot))
+
+
+	tl1(x) = c + (1/m)*(x - f(c))
+	plot!(tl1; line=(:red, 1, :dash))
+	plot!([q1, q2, q3]; line=(:red, 1, :dot))
+
+	annotate!([
+	  ((c+d)/2, f(c), text(L"\Delta x", 10, :top, :black)),
+		(d, (tl(c)+tl(d))/2, text(L"\Delta y", 10, :left, :black)),
+		(f(c), (c+d)/2, text(L"\Delta x", 10, :right, :red)),
+		((tl(c)+tl(d))/2, d, text(L"\Delta y", 10, :bottom, :red)),
+		(d, tl(d),
+		 	text(L"rise/run = $m = \Delta y / \Delta x$", 10, :top, :left,
+				 rotation= rad2deg(atan(m)))),
+		(tl(d), d,
+		 text(L"rise/run = $\Delta x / \Delta y = 1/m$", 10, :bottom, :left,		rotation=rad2deg(atan(1/m)))),
+        (1.9, 1.9, text(L"y=x", 10, :top, rotation=45))
+
+
+
+	])
+    current()
+end
+
+# normal line
+
+p2 = let
+	f(x) = 4 - (x-2)^2
+	df(x) = -2*(x-2)
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; aspect_ratio=:equal, empty_style...,
+         xlims=(1, 2.5), ylims=(3, 4.5))
+	xs = range(.99, 2.01, 100)
+	plot!(xs,f.(xs); fn_style...)
+
+	c = 1.5
+	tl(x) = f(c) + df(c)*(x-c)
+	nl(x) = f(c) - (x-c)/df(c)
+
+	xs = range(1, 2, 10)
+	plot!(xs, tl.(xs); fn2_style...)
+
+	xs = range(.9, 2, 10)
+	plot!(xs, nl.(xs); fn2_style...)
+
+	ylims!((f(.85), nl(.95)))
+
+	o = 1/3
+	plot!([c,c+o, c+o], [tl(c), tl(c), tl(c+o)]; mark_style...)
+	m = (tl(c+o) - tl(c))
+	plot!([c,c,c+m], [nl(c),nl(c + m),nl(c+m)]; mark_style...)
+
+	theta = rad2deg(atan(tl(c+o)-tl(c), o))
+	annotate!([
+	(c + o/2, f(c), text(L"1", :top, 10)),
+	(c + o, (f(c)+f(c+o))/2, text(L"m",  :right, 10)),
+	(c, (nl(c) + nl(c+m))/2, text(L"-1", :right, 10)),
+	(c+m/2, nl(c+m), text(L"m", :top, 10)),
+	(c + o/2, tl(c+o), text(L"rise/run $=m/1$",    10, :top,
+							rotation=theta)),
+	(c + 1.1*o, nl(c+1.1*o), text(L"rise/run $=(-1)/m$", 10, :bottom,
+							rotation=theta-90))
+	])
+    current()
+end
+
+plot(p1, p2)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 6" src="/matsh/cwj/6b4a2927b7f7a70c09bc137aab3d239cbaba3ab1f909dd30552743bcefe3cda8.png"></div>
+<p>反函数在对应点处的斜率是原斜率的<em>倒数</em>；而函数在一点处的“法线”斜率则是该点“切线”斜率的<em>负倒数</em>。</p>
+<a class="permalink" href="#fig-inverse-normal" aria-label="链接到 fig-inverse-normal">§</a></div>
+<div class="code-cell" id="cell-8"><details><summary>Julia 源码</summary><pre class="julia" data-line="495"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>这里的关键在于，<span id="math-211" class="math inline">f(x)</span> 在 <span id="math-212" class="math inline">x=c</span> 附近的形状与 <span id="math-213" class="math inline">f^{-1}(x)</span> 在 <span id="math-214" class="math inline">f(c)</span> 处的形状直接相关。在本例中，如果把切线当作函数陡峭程度的替代，我们从这一关系中看到：如果 <span id="math-215" class="math inline">f(x)</span> 在 <span id="math-216" class="math inline">x=c</span> 处很“陡”，那么 <span id="math-217" class="math inline">f^{-1}(x)</span> 在 <span id="math-218" class="math inline">x=f(c)</span> 处就会很“平缓”。</p>
+<h2 id="section-9">习题<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>一个函数可能有两个不同的反函数吗？</p>
+<div class="code-cell" id="cell-9"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="513"><code>#| hold: true
+#| echo: false
+choices = [L"不，对于定义域内所有 $x$，任何反函数给出的值都相同，因此所有反函数都是同一个函数。",
+L"会，函数 $f(x) = x^2,\ x \geq 0$ 与同一表达式在 $x \leq 0$ 时定义的反函数不同"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>某函数对一个值 <span id="math-219" class="math inline">x</span> 加上 <span id="math-220" class="math inline">1</span>，除以 <span id="math-221" class="math inline">2</span>，然后减去 <span id="math-222" class="math inline">1</span>。这个函数是“单射”吗？</p>
+<div class="code-cell" id="cell-10"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="528"><code>#| hold: true
+#| echo: false
+choices = [L"是，该函数是线性函数 $f(x)=(x+1)/2 - 1$，因此是单调的。",
+L"不是，该函数的值依次为 $1$、$2$、$1$，因此不是“单射”"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>函数 <span id="math-223" class="math inline">f(x) = x^5 - x - 1</span> 是单射吗？</p>
+<div class="code-cell" id="cell-11"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="544"><code>#| hold: true
+#| echo: false
+choices=[L"是，画出区间 $(-100, 100)$ 上的图象即可看出这一点。",
+L"不是，画出区间 $(-2,2)$ 上的图象即可看出这一点。"
+]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>一个函数由如下表格给出</p>
+<pre class="verbatim"><code>x  |   y
+--------
+1  |   3
+2  |   4
+3  |   5
+4  |   3
+5  |   4
+6  |   5</code></pre>
+<p>这个函数是单射吗？</p>
+<div class="code-cell" id="cell-12"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="574"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>一个函数由其图象定义。</p>
+<div id="fig-function-x-sinx-defined-by-graph"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-13"><details><summary>Julia 源码</summary><pre class="julia" data-line="586"><code>#| hold: true
+#| echo: false
+f(x) = x - sin(x)
+plot(f, 0, 6pi)</code></pre></details></div>
+<p><span id="math-224" class="math inline">f(x)</span> 在 <span id="math-225" class="math inline">[0, 6\pi]</span> 上的图象</p>
+<a class="permalink" href="#fig-function-x-sinx-defined-by-graph" aria-label="链接到 fig-function-x-sinx-defined-by-graph">§</a></div>
+<p>在 <a href="#fig-function-x-sinx-defined-by-graph">图 7</a> 所示的定义域上，这个函数是单射吗？</p>
+<div class="code-cell" id="cell-14"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="598"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>假设 <span id="math-226" class="math inline">f(x) = x^{-1}</span>。</p>
+<p><span id="math-227" class="math inline">g(x) = (f(x))^{-1}</span> 是什么？</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="613"><code>#| hold: true
+#| echo: false
+choices = ["``g(x) = x``", "``g(x) = x^{-1}``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p><span id="math-228" class="math inline">g(x) = f^{-1}(x)</span> 是什么？</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="624"><code>#| hold: true
+#| echo: false
+choices = ["``g(x) = x``", "``g(x) = x^{-1}``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>函数 <span id="math-229" class="math inline">f</span> 由其图象给出：</p>
+<div class="code-cell" id="cell-17"><details><summary>Julia 源码</summary><pre class="julia" data-line="638"><code>#| echo: false
+k(x) = sin(pi/4 * x)
+plot(k, -2, 2)</code></pre></details></div>
+<p><span id="math-230" class="math inline">f(1)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="647"><code>#| hold: true
+#| echo: false
+val = k(1)
+numericq(val, 0.2)</code></pre></details></div>
+<p><span id="math-231" class="math inline">f^{-1}(1)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="657"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val, 0.2)</code></pre></details></div>
+<p><span id="math-232" class="math inline">(f(1))^{-1}</span> 的值是多少？</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="667"><code>#| hold: true
+#| echo: false
+val = 1/k(1)
+numericq(val, 0.2)</code></pre></details></div>
+<p><span id="math-233" class="math inline">f^{-1}(1/2)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="677"><code>#| hold: true
+#| echo: false
+val = 2/3
+numericq(val, 0.2)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>一个函数描述如下：对 <span id="math-234" class="math inline">x &gt; 0</span> 取平方根，加上 <span id="math-235" class="math inline">1</span>，再除以 <span id="math-236" class="math inline">2</span>。</p>
+<p>这个函数的反函数是什么？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="693"><code>#| hold: true
+#| echo: false
+choices=[
+L"将数值乘以 $2$、减去 $1$、然后平方的函数。",
+L"将数值除以 $2$、加上 $1$、然后取平方根的函数。",
+L"先对数值取平方，然后减去 $1$，最后乘以 $2$ 的函数。"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>函数 <span id="math-237" class="math inline">f</span> 由表格指定：</p>
+<pre class="verbatim"><code>x  |  y
+-------
+1  |  2
+2  |  3
+3  |  5
+4  |  8
+5  |  13</code></pre>
+<p><span id="math-238" class="math inline">f(3)</span> 是什么？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="724"><code>#| hold: true
+#| echo: false
+numericq(5)</code></pre></details></div>
+<p><span id="math-239" class="math inline">f^{-1}(3)</span> 是什么？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="733"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p><span id="math-240" class="math inline">f(5)^{-1}</span> 是什么？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="742"><code>#| hold: true
+#| echo: false
+numericq(1/13)</code></pre></details></div>
+<p><span id="math-241" class="math inline">f^{-1}(5)</span> 是什么？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="751"><code>#| hold: true
+#| echo: false
+numericq(3)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>求 <span id="math-242" class="math inline">f(x) = (x^3 + 4)/5</span> 的反函数。</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="763"><code>#| hold: true
+#| echo: false
+choices = [
+"``f^{-1}(x) = (5x-4)^{1/3}``",
+"``f^{-1}(x) = (5x-4)^3``",
+"``f^{-1}(x) = 5/(x^3 + 4)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>求 <span id="math-243" class="math inline">f(x) = x^\pi + e,  x \geq 0</span> 的反函数。</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="781"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``f^{-1}(x) = (x-e)^{1/\pi}``",
+raw"``f^{-1}(x) = (x-\pi)^{e}``",
+raw"``f^{-1}(x) = (x-e)^{\pi}``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p><span id="math-244" class="math inline">f(x) = x^2 + 7,  x \geq 0</span> 的反函数的定义域是什么？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="799"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``[7, \infty)``",
+raw"``(-\infty, \infty)``",
+raw"``[0, \infty)``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p><span id="math-245" class="math inline">f(x) =  x^2 + 7,  x \geq 0</span> 的反函数的值域是什么？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="816"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``[7, \infty)``",
+raw"``(-\infty, \infty)``",
+raw"``[0, \infty)``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>从图象看，蓝色和红色的函数互为反函数吗？</p>
+<div id="fig-plot-of-blue-red-inverse-maybe-1"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-31"><details><summary>Julia 源码</summary><pre class="julia" data-line="833"><code>#| hold: true
+#| echo: false
+f(x) = x^3
+xs = range(0, 2, length=100)
+ys = f.(xs)
+plot(xs, ys, color=:blue, legend=false)
+plot!(ys, xs, color=:red)
+plot!(x-&gt;x, linestyle=:dash)</code></pre></details></div>
+<p>两个函数的图象，一个为蓝色，一个为红色，并画有直线 <span id="math-246" class="math inline">y=x</span>。</p>
+<a class="permalink" href="#fig-plot-of-blue-red-inverse-maybe-1" aria-label="链接到 fig-plot-of-blue-red-inverse-maybe-1">§</a></div>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="846"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>从图象看，蓝色和红色的函数互为反函数吗？</p>
+<div id="fig-plot-of-blue-red-inverse-maybe-2"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-33"><details><summary>Julia 源码</summary><pre class="julia" data-line="855"><code>#| hold: true
+#| echo: false
+f(x) = x^3 - x - 1
+xs = range(-2,2, length=100)
+ys = f.(xs)
+plot(xs, ys, color=:blue, legend=false)
+plot!(-xs, -ys, color=:red)
+plot!(x-&gt;x, linestyle=:dash)</code></pre></details></div>
+<p>两个函数的图象，一个为蓝色，一个为红色，并画有直线 <span id="math-247" class="math inline">y=x</span>。</p>
+<a class="permalink" href="#fig-plot-of-blue-red-inverse-maybe-2" aria-label="链接到 fig-plot-of-blue-red-inverse-maybe-2">§</a></div>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="868"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>函数 <span id="math-248" class="math inline">f(x) = (ax + b)/(cx + d)</span> 被称为<a href="http://tinyurl.com/oemweyj">莫比乌斯</a>变换，它可以表示为 <span id="math-249" class="math inline">4</span> 个函数的复合，即 <span id="math-250" class="math inline">f_4 \circ f_3 \circ f_2 \circ f_1</span>：</p>
+<ul>
+<li><p>其中 <span id="math-251" class="math inline">f_1(x) = x + d/c</span> 是平移，</p></li>
+<li><p>其中 <span id="math-252" class="math inline">f_2(x) = x^{-1}</span> 是取倒数（反演）与反射，</p></li>
+<li><p>其中 <span id="math-253" class="math inline">f_3(x) = ((bc-ad)/c^2) \cdot x</span> 是缩放，</p></li>
+<li><p>而 <span id="math-254" class="math inline">f_4(x) = x + a/c</span> 是平移。</p></li>
+</ul>
+<p>对于 <span id="math-255" class="math inline">x=10</span>、<span id="math-256" class="math inline">a=1</span>、<span id="math-257" class="math inline">b=2</span>、<span id="math-258" class="math inline">c=3</span> 和 <span id="math-259" class="math inline">d=5</span>，<span id="math-260" class="math inline">f(10)</span> 是什么？</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="892"><code>#| echo: false
+𝒂,𝒃,𝒄,𝒅 = 1,2,3,5
+f1(x) = x + 𝒅/𝒄; f2(x) = 1/x; f3(x) = (𝒃*𝒄-𝒂*𝒅)/𝒄^2 * x; f4(x)= x + 𝒂/𝒄
+𝒇(x;a=𝒂,b=𝒃,c=𝒄,d=𝒅) = (a*x+b) / (c*x + d)
+numericq(𝒇(10))</code></pre></details></div>
+<p>对于 <span id="math-261" class="math inline">x=10</span>，<span id="math-262" class="math inline">f_4(f_3(f_2(f_1(10))))</span> 是什么？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="903"><code>#| hold: true
+#| echo: false
+numericq(f4(f3(f2(f1(10)))))</code></pre></details></div>
+<p>最后两个答案应当相同，为什么？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="912"><code>#| hold: true
+#| echo: false
+choices = [
+    L"As $f_4(f_3(f_2(f_1(x))))=(f_4 \circ f_3 \circ f_2 \circ f_1)(x)$",
+    L"As $f_4(f_3(f_2(f_1(x))))=(f_1 \circ f_2 \circ f_3 \circ f_4)(x)$",
+    "因为后者比前者更复杂。"
+]
+answer=1
+radioq(choices, answer)</code></pre></details></div>
+<p>令 <span id="math-263" class="math inline">g_1</span>、<span id="math-264" class="math inline">g_2</span>、<span id="math-265" class="math inline">g_3</span> 和 <span id="math-266" class="math inline">g_4</span> 分别表示各反函数。显然，<span id="math-267" class="math inline">g_1(x) = x- d/c</span> 且 <span id="math-268" class="math inline">g_4(x) = x - a/c</span>，因为加上一个常数的逆运算是减去这个常数。</p>
+<p><span id="math-269" class="math inline">g_2(x)=f_2^{-1}(x)</span> 是什么？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="930"><code>#| hold: true
+#| echo: false
+choices = ["``g_2(x) = x^{-1}``", "``g_2(x) = x``", "``g_2(x) = x -1``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p><span id="math-270" class="math inline">g_3(x)=f_3^{-1}(x)</span> 是什么？</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="941"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``c^2/(b\cdot c - a\cdot d) \cdot  x``",
+    raw"``(b\cdot c-a\cdot d)/c^2 \cdot  x``",
+    raw"``c^2 x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>已知这些结果，<span id="math-271" class="math inline">g_4(g_3(g_2(g_1(f_4(f_3(f_2(f_1(10))))))))</span> 的值是多少？</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="955"><code>#| echo: false
+g1(x) = x - 𝒅/𝒄; g2(x) = 1/x; g3(x) = 1/((𝒃*𝒄-𝒂*𝒅)/𝒄^2) *x; g4(x)= x - 𝒂/𝒄
+val1 = g4(g3(g2(g1(f4(f3(f2(f1(10))))))))
+numericq(val1)</code></pre></details></div>
+<p>那么 <span id="math-272" class="math inline">g_1(g_2(g_3(g_4(f_4(f_3(f_2(f_1(10))))))))</span> 的值又是多少？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="965"><code>#| hold: true
+#| echo: false
+val = g1(g2(g3(g4(f4(f3(f2(f1(10))))))))
+numericq(val)</code></pre></details></div>

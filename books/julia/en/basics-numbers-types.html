@@ -1,0 +1,387 @@
+<h2 id="section-1">Number systems<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<p>In mathematics there are many different number systems in common use. For example by the end of pre-calculus, all of the following have been introduced:</p>
+<ul>
+<li><p>The integers, <span id="math-1" class="math inline">\{\dots, -3, -2, -1, 0, 1, 2, 3, \dots\}</span>;</p></li>
+<li><p>The rational numbers, <span id="math-2" class="math inline">\{p/q: p, q  \text{ are integers}, q \neq 0\}</span>;</p></li>
+<li><p>The real numbers, <span id="math-3" class="math inline">\{x: -\infty &lt; x &lt; \infty\}</span>;</p></li>
+<li><p>The complex numbers, <span id="math-4" class="math inline">\{a + bi: a,b \text{ are real numbers and } i^2=-1\}</span>.</p></li>
+</ul>
+<p>On top of these, we have special subsets, such as the natural numbers <span id="math-5" class="math inline">\{1, 2, \dots\}</span> (sometimes including <span id="math-6" class="math inline">0</span>), the even numbers, the odd numbers, the positive numbers, the non-negative numbers, etc.</p>
+<p>Mathematically, these number systems are naturally nested within each other as integers are rational numbers which are real numbers, which can be viewed as part of the complex numbers.</p>
+<p>Calculators typically have just one type of number---floating point values. These model the real numbers.</p>
+<p><code>Julia</code>, on the other hand, has a rich type system, and within that has several different number types. There are types that model each of the four main systems above, and within each type, specializations for how these values are stored.</p>
+<p>For now, let's consider the number <span id="math-7" class="math inline">1</span>. It can be viewed as either an integer, rational, real, or complex number. To construct "<span id="math-8" class="math inline">1</span>" in each type within <code>Julia</code> we have these different styles:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="40"><code>1, 1.0, 1//1, 1 + 0im</code></pre><pre class="output"><samp>(1, 1.0, 1//1, 1 + 0im)</samp></pre></div>
+<p>The basic number types in <code>Julia</code> are <code>Int</code>, <code>Float64</code>, <code>Rational</code> and <code>Complex</code>, though in fact there are many more, and the last two aren't even <em>concrete</em> types. This distinction is important, as the type of number dictates how it will be displayed, how it will be stored, and how precisely the stored value can be expected to be to the mathematical value it models.</p>
+<p>Though there are explicit constructors for these types, these notes avoid them unless necessary, as <code>Julia</code>'s parser can distinguish these types through an easy to understand syntax:</p>
+<ul>
+<li><p>integers have no decimal point;</p></li>
+<li><p>floating point numbers have a decimal point (or are written with scientific notation);</p></li>
+<li><p>rationals are constructed from integers using the double division operator, <code>//</code>; and</p></li>
+<li><p>complex numbers are formed by including a term with the imaginary unit, <code>im</code>.</p></li>
+</ul>
+<section id="warning" class="callout-note">
+<h2 id="section-2">Warning<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>Heads up, the difference between <code>1</code> and <code>1.0</code> is subtle. Even more so, as <code>1.</code> will parse as <code>1.0</code>. This means some expressions, such as <code>2.*3</code>, are ambiguous, as the <code>.</code> might be part of the <code>2</code> (as in <code>2. * 3</code>) or the operation <code>*</code> (as in <code>2 .* 3</code>).</p>
+</section>
+<p>The key distinction is between integers and floating points. While floating point values include integers, and so can be used exclusively on the calculator, the difference is that an integer is guaranteed to be an exact value, whereas a floating point value, while often an exact representation of a number is also often just an <em>approximate</em> value. This can be an advantage---floating point values can model a much wider range of numbers.</p>
+<p>In nearly all cases the differences are not noticeable. To see why take, for instance, this simple calculation involving mixed types.</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="71"><code>1 + 1.25 + 3//2</code></pre><pre class="output"><samp>3.75</samp></pre></div>
+<p>The sum of an integer, a floating point number and rational number returns a floating point number without a complaint.</p>
+<h3 id="section-3">Promotion<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>This is because behind the scenes, <code>Julia</code> will often "promote" the two numbers to a common type. In particular, before adding mixed-type numbers, the two are promoted to a common type by <code>promote</code>. In the example, first when computing <code>1 + 1.25</code> the integer <code>1</code> will be promoted to a floating point value, <code>1.0</code>, and then the two values are added. Similarly, with <code>2.25 + 3//2</code>, where the fraction is promoted to the floating point value <code>1.5</code> and afterwards addition is carried out.</p>
+<p>We can see the promotion here:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="83"><code>promote(1, 1.25)</code></pre><pre class="output"><samp>(1.0, 1.25)</samp></pre></div>
+<p>and</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="89"><code>promote(2.25, 3//2)</code></pre><pre class="output"><samp>(2.25, 1.5)</samp></pre></div>
+<h2 id="section-4">Integers<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Integers are often used casually, as they come about from parsing. As with a calculator, floating point numbers <em>could</em> be used for integers, but in <code>Julia</code>---and other languages---it proves useful to have numbers known to have <em>exact</em> values. Integers are needed for indexing and counting.</p>
+<p>Except on older machines, the default integer is stored with 64 bits, though there are many available types for integers. With <span id="math-9" class="math inline">64</span> bits, the range of integers that can be represented is <span id="math-10" class="math inline">-9223372036854775808=-(2^{63})</span> to <span id="math-11" class="math inline">9223372036854775807 = 2^{63}-1</span>.</p>
+<h2 id="section-5">Floating point numbers<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>Floating point numbers are a model for the real numbers. With the same size storage, the integers provide exact numbers evenly spaced between the smallest and largest integer. Floating point values are exact for some values but as there are infinitely many real numbers are only approximations except in special cases. This leads to some differences between math done by hand and math done on the computer.</p>
+<h3 id="section-6">Float64<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p><code>Float64</code> is the most common type of floating point number, as it is the most supported by the underlying hardware. <code>Julia</code> has other floating point types, notably <code>Float32</code> and <code>BigFloat</code> for certain uses, but our focus here is on 64-bit floating point numbers.</p>
+<p>The double-precision model for floating point numbers has three parts: a sign, an exponent (for a base of <span id="math-12" class="math inline">2</span>), and a significand (in base <span id="math-13" class="math inline">2</span>) representing numbers as <span id="math-14" class="math inline">\pm a \cdot 2^n</span>. The 64 bits are apportioned as follows: <span id="math-15" class="math inline">1</span> is for the sign, <span id="math-16" class="math inline">11</span> for the exponent, <span id="math-17" class="math inline">52</span> for the significand.</p>
+<p>The <span id="math-18" class="math inline">52</span> bits of the significand are used to represent <span id="math-19" class="math inline">1.a_1a_2a_3\cdots a_{52}</span> in base <span id="math-20" class="math inline">2</span> or <span id="math-21" class="math inline">1 + a_12^{-1} + a_22^{-2} + a_32^{-3} + \cdots a_{52}2^{-52} = b/2^{52}</span> for some integer <span id="math-22" class="math inline">b</span>. This means the significand represents a rational number.</p>
+<p>The following shows the bits in the significand for a given number written in the form above:<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="116"><code>bitstring(1 + 1/2 + 1/4 + 0/8 + 1/16 + 1/32 + 0/64)[13:end] # 1101100…</code></pre><pre class="output"><samp>"1101100000000000000000000000000000000000000000000000"</samp></pre></div>
+<p>The 11 bits for the exponent covers a range from <span id="math-23" class="math inline">-1023</span> to <span id="math-24" class="math inline">1024</span> which in base <span id="math-25" class="math inline">10</span> is around <span id="math-26" class="math inline">10^{-308}</span> to <span id="math-27" class="math inline">10^{308}</span>.</p>
+<p>Together these can represent exactly any <em>rational</em> number of the form <span id="math-28" class="math inline">\pm a \cdot 2^b</span> where <span id="math-29" class="math inline">a</span> is a sum of powers of <span id="math-30" class="math inline">1/2</span> and <span id="math-31" class="math inline">b</span> is an integer with <span id="math-32" class="math inline">1.0 \leq a \leq 1 + (1/2^1) + (1/2^2) + \cdots + (1/2^{52})</span> and <span id="math-33" class="math inline">-1023 \leq b \leq 1024</span>.</p>
+<p><a href="#fig-floating-point-concentration">Figure 1</a> shows the possible positive values <em>were</em> there only <span id="math-34" class="math inline">2</span> bits for the exponent (for <span id="math-35" class="math inline">-1, 0, 1, 2</span>) and <span id="math-36" class="math inline">2</span> bits for the significand (<span id="math-37" class="math inline">1 + 0/4 + 0/2</span>, <span id="math-38" class="math inline">1 + 1/4 + 0/2</span>, <span id="math-39" class="math inline">1 + 0/4 + 1/2</span>, <span id="math-40" class="math inline">1 + 1/4 + 1/2</span>). The main takeaway is that numbers get less concentrated the farther they get from <span id="math-41" class="math inline">0</span>.</p>
+<div id="fig-floating-point-concentration"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="129"><code>#| echo: false
+#| fig: floating_point_concentration
+#| fig-label: floating point concentration
+using Plots
+gr()
+using LaTeXStrings
+xvals = [0, 1/2, 1, 2, 4, 8]
+xlabels = [L"0", L"\frac{1}{2}", L"1", L"2", L"4", L"8"]
+p = plot(; size=(600, 200), xlim = (0, 8.5), ylim=(-1, 1),
+         xaxis=([], false),
+         yaxis=([], false),
+         framestyle=:origin,
+         legend=false,
+         )
+
+plot!(p, [(0,0), (8.5,0)]; arrow=true, line=(2, :black))
+xs = range(0, 1 - 1/2, 5)[1:end-1]
+for (i,xi) in enumerate(xvals[2:end-1])
+    for x in xs
+        x₀ = xi + 2^(i-0)*x/2
+        Δ = 1/20
+        plot!(p, [(x₀, -Δ), (x₀, 2Δ)]; linecolor=:black)
+    end
+end
+
+plot!(p; annotations=tuple.(xvals, zero.(xvals), text.(xlabels, :top)))
+p</code></pre></details><img loading="lazy" width="1152" height="384" alt="Figure 1" src="/matsh/cwj/34840743b7dfce99a688562e3bdc547a1ff0507c4afaf8bc5c6980b99860bb03.png"></div>
+<p>Toy illustration showing uneven concentration of floating point values. The vertical ticks represent representable floating point values (<em>were</em> there only 2 bits (not 52) for the mantissa) and 2 bits (not 11) for the exponent. This leaves a range from a range of <span id="math-42" class="math inline">-1/2</span> to not quite <span id="math-43" class="math inline">8</span> being representable <em>without</em> using subnormal numbers. When the intervals double in length (from <span id="math-44" class="math inline">[2^{i},2^{i+1}]</span> to <span id="math-45" class="math inline">[2^{i+1}, 2^{i+2}]</span>) there are the same number of representable floating point values, so the concentration of representable values halves. With more bits there is a higher concentration, but the discrete nature is always present and leads to necessary approximations for modeling most all real numbers.</p>
+<a class="permalink" href="#fig-floating-point-concentration" aria-label="Link to fig-floating-point-concentration">§</a></div>
+<p>In addition, there are special bit patterns recognized as <code>0.0</code> and even <code>-0.0</code>, which is a distinct number. There are also patterns for <span id="math-46" class="math inline">+\infty</span> (<code>Inf</code>) and <span id="math-47" class="math inline">-\infty</span> (<code>-Inf</code>). There are also patterns for <code>NaN</code>, or "not a number", a value that is the result of some mathematical operations, such as <code>0.0 / 0.0</code>. Finally, there are <em>subnormal</em> numbers representing even smaller numbers near <span id="math-48" class="math inline">0</span> than described above, which are as small as <span id="math-49" class="math inline">2^{-1023} \approx 1.11 \cdot 10^{-308}</span>.</p>
+<h3 id="section-7">Scientific notation<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>Floating point numbers smaller than <span id="math-50" class="math inline">10^{-4}</span> or bigger or equal to <span id="math-51" class="math inline">10^6</span> (in absolute value) are displayed in scientific notation. Internally, most floating point numbers are stored in base <span id="math-52" class="math inline">2</span> scientific notation as <span id="math-53" class="math inline">a \cdot 2^b</span> with <span id="math-54" class="math inline">a=1.xxx\dots</span>. But when displayed, numbers are represented in base <span id="math-55" class="math inline">10</span> and when scientific notation is used the numbers are normalized in the form <span id="math-56" class="math inline">a \cdot 10^b</span> where <span id="math-57" class="math inline">1.0 \leq a &lt; 10</span>.</p>
+<p>The significand and exponent are separated by the character <code>e</code>---which is not the same as the constant <span id="math-58" class="math inline">e</span>---rather denotes a 64-bit number separated into a significand and an exponent by a formatting character. (<code>Float32</code> uses an <code>f</code> as a separator.)</p>
+<p>Consider these two numbers one close to <span id="math-59" class="math inline">0</span> one far from <span id="math-60" class="math inline">0</span>:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="173"><code>0.0000000123456789, 123456789.0</code></pre><pre class="output"><samp>(1.23456789e-8, 1.23456789e8)</samp></pre></div>
+<p>Their display is subtly different, as only a minus sign after <code>e</code> distinguishes them.</p>
+<p>The parser will read in numbers with an <code>e</code> in the proper format as though they are scientific notation:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="181"><code>1e8</code></pre><pre class="output"><samp>1.0e8</samp></pre></div>
+<p>The above creates the same value as <code>10.0^8</code>, but not <code>1e^8</code> which will error unless a value for <code>e</code> has been assigned.</p>
+<h3 id="section-8">Inexactness and consequences<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>For numbers not representable in floating point, some rounding must go on to fit the number into a representable floating point value. As such, some computed values are not quite what they would be mathematically:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="191"><code>sqrt(2) * sqrt(2) - 2, sin(1pi)</code></pre><pre class="output"><samp>(4.440892098500626e-16, 1.2246467991473532e-16)</samp></pre></div>
+<p>These values are <em>very</em> small numbers, but not exactly <span id="math-61" class="math inline">0</span>, as they are mathematically.</p>
+<p>More surprisingly, simple fractions may also lead to mathematically different results:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="199"><code>1/10 + 2/10 - 3/10</code></pre><pre class="output"><samp>5.551115123125783e-17</samp></pre></div>
+<p>This, of course, is due to none of these fractions being of the form <span id="math-62" class="math inline">a\cdot 2^b</span> for integers <span id="math-63" class="math inline">a, b</span>.</p>
+<p>Another surprise: floating point addition is not necessarily associative. That is the property <span id="math-64" class="math inline">a + (b+c) = (a+b) + c</span> may not hold exactly. For example:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="208"><code>l2r = (1/10 + 2/10) + 3/10
+r2l = 1/10 + (2/10 + 3/10)
+l2r - r2l</code></pre><pre class="output"><samp>1.1102230246251565e-16</samp></pre></div>
+<p>One other surprise. Mathematically, for real numbers, subtraction of similar-sized numbers is not exceptional, for example <span id="math-65" class="math inline">1 - \cos(x)</span> is positive if <span id="math-66" class="math inline">0 &lt; x &lt; \pi/2</span>, say. This will not be the case for floating point values. If <span id="math-67" class="math inline">x</span> is close enough to <span id="math-68" class="math inline">0</span>, then <span id="math-69" class="math inline">\cos(x)</span> and <span id="math-70" class="math inline">1</span> will be so close, that they will be represented by the same floating point value, <code>1.0</code>, so the difference will be zero:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="217"><code>1.0 - cos(1e-8)</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<h2 id="section-9">Rational numbers<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>Rational numbers can be used when the exactness of the number is more important than the speed or wider range of values offered by floating point numbers. In <code>Julia</code> a rational number is comprised of a numerator and a denominator, each an integer of the same type, and reduced to lowest terms. The operations of addition, subtraction, multiplication, and division will keep their answers as rational numbers. As well, raising a rational number to an integer value will produce a rational number.</p>
+<p>As mentioned, these are constructed using double slashes:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="230"><code>1//2, 2//1, 6//4</code></pre><pre class="output"><samp>(1//2, 2//1, 3//2)</samp></pre></div>
+<p>Rational numbers are exact, so the following are identical to their mathematical counterparts:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="237"><code>1//10 + 2//10 == 3//10</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>and associativity:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="244"><code>(1//10 + 2//10) + 3//10 == 1//10 + (2//10 + 3//10)</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>Here we see that the type is preserved under the basic operations:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="251"><code>(1//2 + 1//3 * 1//4 / 1//5) ^ 6</code></pre><pre class="output"><samp>1771561//2985984</samp></pre></div>
+<p>For powers, a non-integer exponent is converted to floating point, so this operation is defined, though will always return a floating point value:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="258"><code>(1//2)^(1//2)   # the first parentheses are necessary as `^` will be evaluated before `//`.</code></pre><pre class="output"><samp>0.7071067811865476</samp></pre></div>
+<hr>
+<p><a href="#tbl-real-number-types">Table 1</a> compares different number types for storing a real number. The "closed under" column indicates which operations will return the same type as the inputs.</p>
+<div id="tbl-real-number-types"><strong class="caption">Table 1</strong>
+<table>
+<colgroup>
+<col>
+<col>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>Attributes</th>
+<th>Integer</th>
+<th>Rational</th>
+<th>FloatingPoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>construction</td>
+<td>1</td>
+<td>1//1</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>exact</td>
+<td>true</td>
+<td>true</td>
+<td>not always</td>
+</tr>
+<tr>
+<td>wide range</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>has infinity</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>has -0</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>fast</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>closed under</td>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>^</code> (non-negative exponent)</td>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> (non zero denominator),<code>^</code> (integer power)</td>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> (possibly <code>NaN</code>, <code>Inf</code>),<code>^</code> (non-negative base)</td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-real-number-types" aria-label="Link to tbl-real-number-types">§</a></div>
+<h2 id="section-10">Complex numbers<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>Complex numbers in <code>Julia</code> are stored as two numbers, a real and imaginary part, each some type of <code>Real</code> number. The special constant <code>im</code> is used to represent <span id="math-71" class="math inline">i=\sqrt{-1}</span>. This makes the construction of complex numbers fairly standard:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="287"><code>1 + 2im, 3 + 4.0im</code></pre><pre class="output"><samp>(1 + 2im, 3.0 + 4.0im)</samp></pre></div>
+<p>(These two aren't exactly the same, the <code>3</code> is promoted from an integer to a float to match the <code>4.0</code>. Each of the components must be of the same type of number.)</p>
+<p>Mathematically, complex numbers are needed so that certain equations can be satisfied. For example <span id="math-72" class="math inline">x^2 = -2</span> has solutions <span id="math-73" class="math inline">-\sqrt{2}i</span> and <span id="math-74" class="math inline">\sqrt{2}i</span> over the complex numbers. Finding this in <code>Julia</code> requires some attention, as we have both <code>sqrt(-2)</code> and <code>sqrt(-2.0)</code> throwing a <code>DomainError</code>, as the <code>sqrt</code> function expects non-negative real arguments. However first creating a complex number and then taking a square root does work:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="297"><code>sqrt(-2 + 0im)</code></pre><pre class="output"><samp>0.0 + 1.4142135623730951im</samp></pre></div>
+<p>For complex arguments, the <code>sqrt</code> function will return complex values (even if the answer is a real number).</p>
+<p>This means, if you wanted to perform the quadratic equation for any real inputs, your computations might involve something like the following:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="307"><code>a,b,c = 1,2,3  ## x^2 + 2x + 3
+discr = b^2 - 4a*c
+(-b + sqrt(discr + 0im))/(2a), (-b - sqrt(discr + 0im))/(2a)</code></pre><pre class="output"><samp>(-1.0 + 1.4142135623730951im, -1.0 - 1.4142135623730951im)</samp></pre></div>
+<p>When learning calculus, the only common usage of complex numbers arises when solving polynomial equations for roots, or zeros, though they are very important for subsequent work using the concepts of calculus.</p>
+<h2 id="section-11">Irrational numbers<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p><code>Julia</code> has a a few mathematical constants that are stored with a special type <code>Irrational</code>. One such value is <code>pi</code>. There are others in the <code>Base.MathConstants</code> module, and an external package <code>IrrationalConstants.jl</code>.</p>
+<p><code>Irrational</code> values may have special methods defined for them which can lead to subtle differences, such as:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="321"><code>sin(pi), sin(2pi)</code></pre><pre class="output"><samp>(0.0, -2.4492935982947064e-16)</samp></pre></div>
+<p>In computing the product <code>2pi</code> first the two values are promoted to <code>Float64</code> and then multiplied, leaving a floating-point approximation of <span id="math-75" class="math inline">2\pi</span> for <code>sin</code> to evaluate.</p>
+<h2 id="section-12">Other types of data: strings and symbols<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>For text, <code>Julia</code> has a <code>String</code> type. When double quotes are used to specify a string, the parser creates this type:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="332"><code>x = "The quick brown fox jumped over the lazy dog"
+typeof(x)</code></pre></div>
+<p>Values can be inserted into a string through <em>interpolation</em> using a dollar sign.</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="339"><code>animal = "lion"
+x = "The quick brown $(animal) jumped over the lazy dog"</code></pre></div>
+<p>The use of parentheses allows more complicated expressions; it isn't always necessary.</p>
+<p>Longer strings can be produced using <em>triple</em> quotes:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="348"><code>lincoln = """
+Four score and seven years ago our fathers brought forth, upon this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.
+"""</code></pre><pre class="output"><samp>"Four score and seven years ago our fathers brought forth, upon this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.\n"</samp></pre></div>
+<p>Strings are comprised of <em>characters</em> which can be produced directly using <em>single</em> quotes:</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="356"><code>'c'</code></pre><pre class="output"><samp>'c': ASCII/Unicode U+0063 (category Ll: Letter, lowercase)</samp></pre></div>
+<p>We won't use characters in these notes.</p>
+<p>Finally, <code>Julia</code> has <em>symbols</em> which are <em>interned</em> strings which are used as identifiers. Symbols are used for advanced programming techniques; we will only see them as shortcuts to specify plotting arguments.</p>
+<h2 id="section-13">Questions<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<div class="code-cell" id="cell-27"><details><summary>Julia source</summary><pre class="julia" data-line="370"><code>#| echo: false
+choices = ["Integer", "Rational", "Floating point", "Complex", "None, an error occurs"]
+nothing</code></pre></details></div>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>The number created by <code>pi/2</code> is?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="382"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>The number created by <code>2/2</code> is?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="395"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>The number created by <code>2//2</code> is?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="408"><code>#| hold: true
+#| echo: false
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>The number created by <code>1 + 1//2 + 1/3</code> is?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="421"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>The number created by <code>2^3</code> is?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="434"><code>#| hold: true
+#| echo: false
+answ = 1
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>The number created by <code>sqrt(im)</code> is?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="447"><code>#| hold: true
+#| echo: false
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>The number created by <code>2^(-1)</code> is?</p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="460"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>The "number" created by <code>1/0</code> is?</p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="473"><code>#| hold: true
+#| echo: false
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Is <code>(2 + 6) + 7</code> equal to <code>2 + (6 + 7)</code>?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="486"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Is <code>(2/10 + 6/10) + 7/10</code> equal to <code>2/10 + (6/10 + 7/10)</code>?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="498"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>The following <em>should</em> compute <code>2^(-1)</code>, which if entered directly will return <code>0.5</code>. Does it?</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="510"><code>#| eval: false
+a, b = 2, -1
+a^b</code></pre></div>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="516"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>(This shows the special casing that is done when powers use literal numbers.)</p>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>In <a href="https://www.newscientist.com/article/2112537-smallest-sliver-of-time-yet-measured-sees-electrons-fleeing-atom/">NewScientist</a> we learn "For the first time, physicists have measured changes in an atom to the level of zeptoseconds, or trillionths of a billionth of a second---the smallest division of time yet observed."</p>
+<p>That is</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="531"><code>1e-9 / 1e12</code></pre><pre class="output"><samp>1.0000000000000001e-21</samp></pre></div>
+<p>Finding the value through division introduces a floating point deviation. Which of the following values will directly represent a zeptosecond?</p>
+<div class="code-cell" id="cell-41"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="537"><code>#| echo: false
+as = ["1/10^21", "1e-21"]
+explanation = "The scientific notation is correct. Due to integer overflow `10^21` is not the same number as `10.0^21`."
+buttonq(as, 2; explanation)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>Signed integers are stored on a computer in a special manner. We will see with 8 bit integers, formed by <code>Int8</code>. Eight bit means only 8 0's or 1's are used to store a given number. This is a useful format for storing many small integers but for this example, useful as we can more easily track the values.</p>
+<p>The first bit is a sign bit. Based on these two outputs, can you guess how that works:</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="550"><code>bitstring(Int8(-1)), bitstring(Int8(1))</code></pre><pre class="output"><samp>("11111111", "00000001")</samp></pre></div>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="554"><code>#| echo: false
+choices = ["The first digit is `1` for positive numbers, `0` for negative numbers",
+           "The first digit is `0` for positive numbers, `1` for negative numbers"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>Positive numbers and negative numbers are stored a bit differently. Positive numbers just use binary: <span id="math-76" class="math inline">a_0 \cdot 2^0 + a_1 \cdot 2^1 + a_2 \cdot 2^2 + \cdots a_7 \cdot 2^7</span>. The number <span id="math-77" class="math inline">27</span> is <span id="math-78" class="math inline">1 + 2 + 8 + 16</span>. so have <span id="math-79" class="math inline">a_0 = a_1 = a_3 = a_4 = 1</span>, the others are <span id="math-80" class="math inline">0</span>. The bitstring shows:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="564"><code>bitstring(Int8(27))</code></pre><pre class="output"><samp>"00011011"</samp></pre></div>
+<p>Which bit pattern is used?</p>
+<div class="code-cell" id="cell-45"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="570"><code>#| echo: false
+choices = ["`sign bit | a₀ | a₁ | a₂ | a₃ | a₄ | a₅ | a₆ | a₇`",
+           "`sign bit | a₇ | a₆ | a₅ | a₄ | a₃ | a₂ | a₁ | a₀`"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>Negative numbers are stored using <em>two's complement</em> format:</p>
+<ul>
+<li>represent the positive number</li>
+<li>flip <code>0</code> to <code>1</code>; <code>1</code> to <code>0</code></li>
+<li>add <code>1</code> to the value (long addition with carrying)</li>
+</ul>
+<p>For <span id="math-81" class="math inline">-27</span> we have</p>
+<ul>
+<li>first <span id="math-82" class="math inline">27</span>: <code>00011011</code></li>
+<li>then flip each: <code>11100100</code></li>
+<li>finally add <span id="math-83" class="math inline">1</span>: <code>11100101</code></li>
+</ul>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="590"><code>bitstring(Int8(-27))</code></pre><pre class="output"><samp>"11100101"</samp></pre></div>
+<p>The largest positive number is <span id="math-84" class="math inline">127</span> for 8-bits and is represented by <code>01111111</code>. What is the bit pattern of <span id="math-85" class="math inline">-127</span>?</p>
+<div class="code-cell" id="cell-47"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="596"><code>#| echo: false
+choices = ["`01111111 =&gt; 10000000 =&gt; 10000001`",
+           "`01111111 =&gt; 10000000 =&gt; 100000000`"]
+answer = 1
+explanation = "Add the `1` on the right side, not the left side"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>The smallest negative number is <span id="math-86" class="math inline">-128</span>. Why?</p>
+<div class="code-cell" id="cell-48"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="607"><code>#| echo: false
+choices = ["Subtracting 1 from `10000001` leaves `10000000` which is the smallest negative number",
+           "Tricky, the smallest negative number is ``-127``"
+           ]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Why all this fuss? Couldn't there be an easier way?</p>
+<p>This storage has a big advantage when adding numbers. Let's look at adding <span id="math-87" class="math inline">-5</span> to <span id="math-88" class="math inline">6</span>. we have:</p>
+<pre><code>-5 =&gt; 11111011
+ 6 =&gt; 00000110
+      --------
+     100000001  =&gt; 00000001</code></pre>
+<p>The addition is done by carrying a <code>1</code> across and then <em>dropping</em> the 9th number when there is such a carry. This leaves the representation for what number?</p>
+<div class="code-cell" id="cell-49"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="629"><code>#| echo: false
+choices = ["`1`", "`-1`", "`0`"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>The largest <em>positive</em> number that can be represented is <span id="math-89" class="math inline">2^0 + 2^1 + 2^2 + \cdots + 2^7</span>, where <span id="math-90" class="math inline">7</span> is the number of bits minus <span id="math-91" class="math inline">1</span>. The representation is <code>01111111</code>. What happens if we add <code>1</code> to this number?</p>
+<div class="code-cell" id="cell-50"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="640"><code>#| echo: false
+choices = ["The value after carrying is `100000000`. After dropping the 9th number, we get `00000000` or zero",
+           "The value after carrying is `10000000` or ``-128``"]
+answer = 2
+explanation = "Addition wraps around from the largest to the smallest and goes from there."
+buttonq(choices, answer)</code></pre></details></div>
+<p>The largest possible number for a type is returned by <code>typemax</code>. For <code>Int64</code> (just <code>Int</code> on most systems) what is the largest number?</p>
+<div class="code-cell" id="cell-51"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="651"><code>#| echo: false
+numericq(typemax(Int64))</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>The <code>Float64</code> type uses <span id="math-92" class="math inline">11</span> bits for an exponent (base <span id="math-93" class="math inline">2</span>) between <span id="math-94" class="math inline">-1023</span> and <span id="math-95" class="math inline">1024</span>. We can see how these are stored as follows:</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="661"><code>bitstring(2.0^(-1023))[2:12], bitstring(2.0^(1024))[2:12]</code></pre><pre class="output"><samp>("00000000000", "11111111111")</samp></pre></div>
+<p>This is the full range of values. However the values are <em>shifted</em> with <span id="math-96" class="math inline">0</span> representing <span id="math-97" class="math inline">-1023</span> and <span id="math-98" class="math inline">x</span> representing <span id="math-99" class="math inline">1024</span>. The value <span id="math-100" class="math inline">x</span> is can be found from:</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="667"><code>#| eval: false
+2^0 + 2^1 + 2^2 + 2^3 + 2^4 + 2^5 + 2^6 + 2^7 + 2^8 + 2^9 + 2^10</code></pre></div>
+<p>What is the value of <span id="math-101" class="math inline">x</span>?</p>
+<div class="code-cell" id="cell-54"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="674"><code>#| echo: false
+val = sum(2^i for i in 0:10)
+numericq(val)</code></pre></details></div>
+<p>The value <code>1023</code> is called a bias. The exponent is coded as the binary value as a positive integer minus <span id="math-102" class="math inline">1023</span>. A bias is used, and not the two's complement format, as storage with a bias makes multiplying by powers of <span id="math-103" class="math inline">2</span> as easy as shifting the bits.</p>
+<p>To find the storage for, say, <span id="math-104" class="math inline">2^4 + 2^2 + 2^0</span> or <code>00000010101</code> we would add <code>1023</code> or <code>01111111111</code> and see:</p>
+<pre><code>  00000010101
++ 01111111111
+  -----------
+  10000010100</code></pre>
+<p>Which we can see:</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="693"><code>bitstring(2.0^(2^4 + 2^2 + 2^0))[2:12]</code></pre><pre class="output"><samp>"10000010100"</samp></pre></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The output of <code>bitstring</code> is 64 characters. The first is the sign bit, the second through twelfth the exponent, the rest the significand. The notation <code>[13:end]</code> is used to return just those for the significand. A value of <code>[2:12]</code> would return the bits for the exponent.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

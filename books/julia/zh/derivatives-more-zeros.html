@@ -1,0 +1,521 @@
+<h2 id="section-1">其他求零点算法<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="8"><code>using CalculusWithJulia
+using Plots
+plotly()
+using Roots
+using SymPy</code></pre></div>
+<hr>
+<p>除了割线法和牛顿法之外，还有<em>众多</em>求零点的方法。本节介绍其中几个不同的方向，随后讨论算法终止时机的相关话题。</p>
+<p>本节内容完全属于选读，下文用到的算法均不会在后文中使用。</p>
+<h2 id="section-2">其他方法<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>我们讨论牛顿法和二分法的若干变体。</p>
+<h3 id="section-3">估计导数<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p><a href="https://www.math.nthu.edu.tw/~amen/2008/070227-1.pdf">Sidi</a> 从牛顿法及其更新公式出发</p>
+<p><span id="math-1" class="math display">
+x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)}
+</span></p>
+<p>并指出割线法只是用 <span id="math-2" class="math inline">x_i</span> 与 <span id="math-3" class="math inline">x_{i-1}</span> 之间割线的斜率来估计 <span id="math-4" class="math inline">f'(x_i)</span>。割线是插值于两点 <span id="math-5" class="math inline">(x_i, f(x_i))</span> 和 <span id="math-6" class="math inline">(x_{i-1}, f(x_{i-1}))</span> 的<em>线性</em>多项式，而斜率就是该多项式的导数。Sidi 将其推广：利用算法产生的更多点，对函数 <span id="math-7" class="math inline">f'(x_i)</span> 在 <span id="math-8" class="math inline">x_i, x_{i-1}, \dots, x_{i-k}</span> 处插值一个多项式来近似它，再用该多项式的导数估计 <span id="math-9" class="math inline">f</span> 在 <span id="math-10" class="math inline">x_i</span> 处的导数。</p>
+<p>我们考虑三个点的情形，即 <span id="math-11" class="math inline">k=2</span>。这里采用 Sidi 公式 (10) 计算插值多项式在 <span id="math-12" class="math inline">x_n</span> 处的导数，并针对 <span id="math-13" class="math inline">k=2</span> 作特化。</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="40"><code>function pprime_n2(xn_2, xn_1, xn, yn_2, yn_1, yn)
+    m = (yn - yn_1) / (xn - xn_1)
+    m_1 = (yn_1 - yn_2) / (xn_1 - xn_2)
+    m + (m - m_1)/(xn - xn_2) * (xn - xn_1)
+end</code></pre><pre class="output"><samp>pprime_n2 (generic function with 1 method)</samp></pre></div>
+<p>通常我们会以两个初始点出发，用割线法产生第三个点，但本例将直接使用三个初始点。</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="50"><code>f(x) = cos(x) - x/2
+xs = [0, pi/2, pi/4]
+ys = f.(xs)                   # y₀, y₁, y₂
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy)  # y₃</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+  1.0
+ -0.7853981633974482
+  0.31440769948782343
+ -0.043893642219757556</samp></pre></div>
+<p>该方法推广了割线法，其收敛率为 <span id="math-14" class="math inline">1.83928\cdots</span>。对这个问题可以看到，只需 5 次迭代即可收敛到机器精度：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="62"><code>xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₄ = 0.0004182051168989398
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₅ = -3.6161489780361933e-7
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₆ = 3.609335053056384e-13
+
+xx = xs[end] - ys[end] / pprime_n2(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx); push!(ys, yy) # y₇ = 0.0
+
+xx</code></pre><pre class="output"><samp>1.0298665293222589</samp></pre></div>
+<h3 id="section-4">估计反函数<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>假设 <span id="math-15" class="math inline">f^{-1}</span> 在 <span id="math-16" class="math inline">\alpha</span> 的某邻域内存在，且我们在算法中已经生成了一系列步点 <span id="math-17" class="math inline">x_0, x_1, \dots, x_n</span>。我们可以先明确所求的 <span id="math-18" class="math inline">\alpha</span>，再通过计算 <span id="math-19" class="math inline">f^{-1}(0)</span> 将它求出。不过通常我们并没有反函数，但可以利用函数的线性化等性质，在 <span id="math-20" class="math inline">0</span> <em>附近</em>有：</p>
+<p><span id="math-21" class="math display">
+f^{-1}(y) \approx f^{-1}(0) + (f^{-1})'(0)\cdot(y) = \alpha + (f^{-1})'(0)\cdot y
+</span></p>
+<p>对 <span id="math-22" class="math inline">\alpha</span> 求解即得 <span id="math-23" class="math inline">(x_i, f(x_i))</span>：</p>
+<p><span id="math-24" class="math display">
+\alpha \approx f^{-1}(f(x_i)) - f^{-1}(0) f(x_i).
+</span></p>
+<p>代入 <span id="math-25" class="math inline">f^{-1}(0) \approx (f^{-1})'(y_i) = (f^{-1})'(f(x_i)) = 1/f'(x_i)</span> 得到：</p>
+<p><span id="math-26" class="math display">
+\alpha \approx x_i - \frac{f(x_i)}{f'(x_i)}.
+</span></p>
+<p>这基本上就是牛顿法。</p>
+<p>上述做法只用了一个点 <span id="math-27" class="math inline">(x_i, f(x_i))</span> 以及 <span id="math-28" class="math inline">f</span> 可微的事实。如果使用两个（或更多）点，能否带来新的启发？</p>
+<p>下面这段代码对 <span id="math-29" class="math inline">f^{-1}(y)</span> 插值一个经过 <span id="math-30" class="math inline">k</span> 个点的<em>多项式</em>，然后求解它在 <span id="math-31" class="math inline">0</span> 处的值，即 <span id="math-32" class="math inline">a_0</span>。</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="109"><code>@syms x[1:5] y[1:5] a[0:5]
+a₀ = first(a)
+function I(k)
+    eqs = Tuple(sum(a[j] * y[i]^(j-1) for j in 1:k) ~ x[i] for i in 1:k)
+    sols = solve(eqs, Tuple(a[1:k]))
+    sols[a₀]           # intercept
+end</code></pre><pre class="output"><samp>I (generic function with 1 method)</samp></pre></div>
+<p>我们取 <span id="math-33" class="math inline">k=2</span> 并观察结果：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="122"><code>I(2)</code></pre></div>
+<p>可以看出，这实际上是割线法的另一种写法：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="128"><code>x1, x2 = x[1:2]; y1, y2 = y[1:2]
+m = (y2 - y1) / (x2 - x1)
+secant_method = x2 - (1/m) * y2
+simplify(I(2) - secant_method)</code></pre></div>
+<p>Brent 方法在条件允许时会采用反二次插值步（<span id="math-34" class="math inline">k=2</span>），从而得到一种快速收敛的区间夹逼算法，被许多编程语言实现为默认的求零点方法。<code>Julia</code> 的 <code>Roots</code> 包在 <code>Roots.Brent()</code> 中实现了该方法。</p>
+<p>为了看一个反二次插值的例子，我们先写一个计算下一个 <span id="math-35" class="math inline">x</span> 值的函数，其输入是此前的三个 <span id="math-36" class="math inline">x</span> 值与相应的 <span id="math-37" class="math inline">f(x)</span> 值。</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="138"><code>u = lambdify(I(3), (x[1:3]..., y[1:3]...))</code></pre><pre class="output"><samp>Callable function with variables (:x₁, :x₂, :x₃, :y₁, :y₂, :y₃)</samp></pre></div>
+<p>让我们尝试初始值 <span id="math-38" class="math inline">(x_0, x_1, x_2) = (0, \pi/2, \pi/4)</span>：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="144"><code>f(x) = cos(x) - x/2
+xs = [0, pi/2, pi/4]
+ys = f.(xs)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+  1.0
+ -0.7853981633974482
+  0.31440769948782343</samp></pre></div>
+<p>现在执行一步。新值被“推入”数值向量中。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="152"><code>xx = u(xs[end-2:end]..., ys[end-2:end]...)
+yy = f(xx)
+push!(xs, xx)
+push!(ys, yy)
+xx, yy</code></pre><pre class="output"><samp>(1.0695976825969624, -0.054321738106927975)</samp></pre></div>
+<p>我们再执行几步，<code>yy</code> 的值以注释形式标出。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="162"><code>xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 0.0011053827937966831
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = -2.113895167021873e-6
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 1.1904810470753091e-11
+
+xx = u(xs[end-2:end]..., ys[end-2:end]...); yy = f(xx)
+push!(xs, xx); push!(ys, yy) # yy = 0.0
+
+xx</code></pre><pre class="output"><samp>1.0298665293222589</samp></pre></div>
+<p>对于这个性质良好的问题，收敛发生得相当快。</p>
+<p><a href="https://dl.acm.org/doi/10.1145/210089.210111">Alefeld、Potra 和 Shi</a> 采用反三次插值，给出了渐近收敛速度甚至比 Brent 方法更快的算法（在 <code>Roots.AlefeldPotraShi()</code> 以及 <code>Roots.A42()</code> 中实现）。它常被用作默认混合方法（<code>Order0()</code>，由 <code>find_zero</code> 提供）的收尾步骤。</p>
+<h3 id="section-5">Steffensen 方法<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>割线法的另一种替代方案是 Steffensen 方法。</p>
+<p>割线法具有超线性收敛速度，但不是二次收敛。它利用这些点计算函数值 <span id="math-39" class="math inline">(x_i, f(x_i)</span> 和 <span id="math-40" class="math inline">(x_{i-1}, f(x_{i-1}))</span>。当 <span id="math-41" class="math inline">x_i</span> 收敛到 <span id="math-42" class="math inline">\alpha</span> 时，<span id="math-43" class="math inline">x_i - x_{i-1}</span> 将收敛到 <span id="math-44" class="math inline">0</span>。所用的割线最终“收敛”为切线。</p>
+<p>Steffensen 方法选取另一对点来作割线，即 <span id="math-45" class="math inline">(x_n,f(x_n))</span> 和 <span id="math-46" class="math inline">(x_n + f(x_n), f(x_n + f(x_n)))</span>。当 <span id="math-47" class="math inline">x_i \rightarrow \alpha</span> 时，若 <span id="math-48" class="math inline">f(x)</span> 连续，则有 <span id="math-49" class="math inline">f(x_i) \rightarrow 0</span>，因此 Steffensen 方法所用的割线也会接近切线。</p>
+<p><a href="https://fractal.math.unr.edu/~ejolson/701-12/code/hw2sol/hw2sol.pdf">这篇笔记</a> 表明，当 <span id="math-50" class="math inline">\eta_i</span> 和 <span id="math-51" class="math inline">\xi_i</span> 是<em>收敛</em>到 <span id="math-52" class="math inline">\alpha</span> 的值时，有</p>
+<p><span id="math-53" class="math display">
+e_{i+1} = -e_{i}^2 \cdot
+\left(\frac{f''(\xi_i)\left(f'(x_i) - \frac{1}{2} f''(\eta_i) e_i\right) +f''(\eta_i)}{
+            2f'(x_i) + f''(\xi_i)f(x_i)}\right)
+</span></p>
+<p>由于在一定假设下下面的比值收敛到某个非零值，Steffensen 方法具有二次收敛性。</p>
+<p><span id="math-54" class="math display">
+e_{i+1}/e_i^2 \rightarrow \frac{f''(\alpha)(1 + f'(\alpha))}{2f'(\alpha)}
+</span></p>
+<p>与牛顿法一样，该方法每步需要 <span id="math-55" class="math inline">2</span> 次函数求值，但与牛顿法不同的是它无需导数。Steffensen 方法在 <code>Roots</code> 包中通过 <code>Roots.Steffensen()</code> 实现。Steffensen 方法对初始猜测比其他方法更敏感，因此实际使用时必须小心，不过它是许多高阶无导数方法的起点。</p>
+<h3 id="section-6">其他区间夹逼方法<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>二分法有几个优点，最主要的是无论对函数形状作何种假设，它都保证收敛。它在 <code>Roots</code> 中的实现可以处理任何 <span id="math-56" class="math inline">x</span> 值，只要函数值有正负号（不是 <code>NaN</code> 且不抛出错误）。然而它很慢——只是线性收敛。对此可以有改进。</p>
+<h4 id="section-7">试位法<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h4>
+<p>一种替代方案是（改进的）<em>试位法</em>，它把中点（<span id="math-57" class="math inline">x_i/2 + x_{i-1}/2</span>）替换为连接有根区间端点 <span id="math-58" class="math inline">(x_i, f(x_i))</span> 与 <span id="math-59" class="math inline">(x_{i-1}, f(x_{i-1}))</span> 的直线同横轴的交点，该交点由求解下式给出，下式来自相似三角形：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="220"><code>@syms xᵢ xᵢ₋₁ yᵢ yᵢ₋₁ x
+only(solve(yᵢ / (x - xᵢ) ~ -yᵢ₋₁ / (xᵢ₋₁ - x), x))</code></pre></div>
+<p>如前所见，这个公式就是割线法的一步，但与割线法不同的是，该方法选取继续迭代的两个点时要确保 <span id="math-60" class="math inline">x_i, x_{i-1}</span> 构成有根区间。</p>
+<p>尽管与割线法相关，<em>试位法</em>的收敛速度仍然只是线性的。某些函数形状会偏好某一个端点，而割线法总是选取最近的两个值。</p>
+<p><a href="#fig-regula-false-convex">图 1</a> 表明，某些函数形状会导致算法推进过程中某一端点始终固定不动，从而引发线性收敛。</p>
+<div id="fig-regula-false-convex"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-13"><details><summary>Julia 源码</summary><pre class="julia" data-line="233"><code>#| echo: false
+let
+    gr()
+    Δ = 0.2
+    function add_line!(xs, ys, f, a)
+        x = (xs[1]*ys[2] - xs[2]*ys[1])/(ys[2] - ys[1])
+        scatter!(collect(zip(xs, ys)); marker=(5, :orange))
+        plot!(collect(zip(xs, ys)); line=(1, :gray50))
+        scatter!([(x, 0)]; marker=(5, :blue))
+        annotate!([(x, 0, text(a, :top))])
+        plot!(plt, [(x, 0), (x, Δ)]; line=(1, :gray50))
+        xs[2] = x
+        ys[2] = f(x)
+    end
+
+    f(x) = 10*log(x)/x^3
+    plt = plot(; empty_style..., xlims=(0.7, 3.2))
+    plt = plot!(plt, f, 0.8, 3)
+    plot!([(0.8, 0), (3.2, 0)]; line=(1, :black), arrow=true, side=:right)
+
+    x₀ = 2.75
+    x₁ = 0.85
+    α = 1.0
+    xs = [x₁, x₀]
+    ys = f.(xs)
+
+    add_line!(xs, ys, f, L"x_2")
+    add_line!(xs, ys, f, L"x_3")
+    add_line!(xs, ys, f, L"x_4")
+    add_line!(xs, ys, f, L"x_5")
+    add_line!(xs, ys, f, L"x_6")
+    add_line!(xs, ys, f, L"x_7")
+
+    plot!(plt, [(x₀, 0), (x₀, Δ)]; line=(1, :gray50))
+    plot!(plt, [(x₁, 0), (x₁, Δ)]; line=(1, :gray50))
+    annotate!(plt, [(x₀, 0, text(L"x_0", :top)),
+                    (x₁, 0, text(L"x_1", :top)),
+                    (α, 0, text(L"\alpha", :left, :top))])
+    scatter!(plt, [(α, 0)]; marker=(5, :green))
+
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/6e7af934922b703c094dd2413d32dfa9f4a648dc526cc55faeaa836a27449ddd.png"></div>
+<p>图示说明对某些凸函数，<em>试位法</em>可能出现端点固定的情况</p>
+<a class="permalink" href="#fig-regula-false-convex" aria-label="链接到 fig-regula-false-convex">§</a></div>
+<h4 id="section-8">改进的试位法<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p><a href="#fig-modified-regula-falsi">图 2</a> 展示了一种情形：<span id="math-61" class="math inline">(x_{i-1}, f(x_{i-1}))</span> 与 <span id="math-62" class="math inline">(x_i, f(x_i))</span> 之间的割线与 <span id="math-63" class="math inline">x</span> 轴相交于 <span id="math-64" class="math inline">x_{i+1}</span>，它位于零点 <span id="math-65" class="math inline">\alpha</span> 的<em>右侧</em>，而对这条曲线和这些点来说情况总是如此。改进的<em>试位法</em>通过用 <span id="math-66" class="math inline">\tilde{f}(x_i)</span> 代替 <span id="math-67" class="math inline">f(x_i)</span> 来计算割线，从而修正固定端，其中 <span id="math-68" class="math inline">\tilde{f}</span> 由倍数 <span id="math-69" class="math inline">\gamma</span> 乘以 <span id="math-70" class="math inline">f</span> 得到。图中画出的 <span id="math-71" class="math inline">\gamma</span> 使得<em>下一次</em>选取（其标签将是 <span id="math-72" class="math inline">x_{i+2}</span>）恰好落在 <span id="math-73" class="math inline">\alpha</span>。而乘子取小于这个 <span id="math-74" class="math inline">\gamma</span> 的值会把交点移到 <span id="math-75" class="math inline">\alpha</span> 的另一侧。<span id="math-76" class="math inline">\gamma</span> 的值是 <span id="math-77" class="math inline">x_{i+1}</span> 与 <span id="math-78" class="math inline">\alpha</span> 之间割线斜率同 <span id="math-79" class="math inline">x_{i-1}</span> 与 <span id="math-80" class="math inline">\alpha</span> 之间割线斜率之比。<span id="math-81" class="math inline">\gamma</span> 的某些选取会产生超线性收敛。</p>
+<div id="fig-modified-regula-falsi"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="288"><code>#| echo: false
+let
+    gr()
+    dd(f, a, b) = (f(a) - f(b)) / (a - b)
+    f(x) = (x-3)^2 - 1
+    plt = plot(; xlims=(0.5, 3.25), empty_style...)
+    plot!(plt, [(1,0), (3.25,0)]; arrow=true, side=:right, line=(1, :gray))
+    plot!(f, 1, 3.25; line=(1, :black))
+    xᵢ₋₁ , xᵢ = 1.25, 2.75
+    xᵢ₊₁ = (xᵢ₋₁ * f(xᵢ) -  xᵢ * f( xᵢ₋₁)) / (f(xᵢ)  - f(xᵢ₋₁))
+
+    α = 2
+    γ = dd(f, xᵢ₊₁, α) / dd(f, xᵢ₋₁, α)
+
+    plot!(plt, [(xᵢ₋₁, 0), (xᵢ₋₁, f(xᵢ₋₁))]; line=(1, :dot))
+    plot!(plt, [(xᵢ₋₁, f(xᵢ₋₁)) , (xᵢ, f(xᵢ))]; line=(1, :dash, :blue))
+    plot!(plt, [(xᵢ₋₁, γ*f(xᵢ₋₁)) , (xᵢ₊₁, f(xᵢ₊₁))]; line=(1, :dash, :blue))
+
+    scatter!(plt, [(xᵢ₋₁, γ*f(xᵢ₋₁)), (xᵢ₋₁, f(xᵢ₋₁)),
+                   (α, 0), (xᵢ₊₁, 0),
+                   (xᵢ₊₁, f(xᵢ₊₁)), (xᵢ, f(xᵢ))
+                   ]; marker=(3, :orange))
+
+    annotate!(plt, [
+        (xᵢ₋₁, 0, text(L"x_{i-1}", :top)),
+        (xᵢ₋₁, γ*f(xᵢ₋₁), text(L"\gamma \cdot f(x_{i-1})", :right)),
+        (xᵢ₋₁, f(xᵢ₋₁), text(L"f(x_{i-1})", :right)),
+        (α, 0, text(L"\alpha", :bottom)),
+        (xᵢ₊₁, 0, text(L"x_{i+1}", :top)),
+        (xᵢ, 0, text(L"x_{i}", :top))
+        ])
+
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/72bd20a4377b7e23ecca4a1378cabb1eda2a0c253b362682e78b6eac9e1ad422.png"></div>
+<p>改进<em>试位法</em>示意图。当中点 <span id="math-82" class="math inline">x_{i+1}</span> 位于零点 <span id="math-83" class="math inline">\alpha</span> 的某一侧、且 <span id="math-84" class="math inline">x_i</span> 也在同侧时，<em>下一步</em>将在 <span id="math-85" class="math inline">x_{i-1}</span> 与 <span id="math-86" class="math inline">x_{i+1}</span> 之间进行。<em>倘若</em>将 <span id="math-87" class="math inline">x_{i-1}</span> 用 <span id="math-88" class="math inline">\gamma</span> 修正，下一个中点就会恰好是零点。若乘以一个更小的值，中点就会移到 <span id="math-89" class="math inline">\alpha</span> 的另一侧，从而打破保持有根区间时反复选取固定同一侧的情形。</p>
+<a class="permalink" href="#fig-modified-regula-falsi" aria-label="链接到 fig-modified-regula-falsi">§</a></div>
+<h4 id="section-9">Anderson-Bjork 方法<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h4>
+<p><em>试位法</em>算法有众多采用不同缩放因子的变体，我们现在讨论其中一种。<a href="https://iopscience.iop.org/article/10.1088/1757-899X/1276/1/012010/pdf">Anderson-Bjork</a> 方法是<em>试位法</em>的一种修正，避免了某一端点始终固定时的线性收敛。</p>
+<p>修正方式如下：假设有根区间是 <span id="math-90" class="math inline">[a,b]</span>，<span id="math-91" class="math inline">c</span> 是由割线求得的点。那么如果 <span id="math-92" class="math inline">f(a)</span> 和 <span id="math-93" class="math inline">f(c)</span> 同号<strong>并且</strong>上一步保持了右端点（<span id="math-94" class="math inline">b</span>）固定，那么新点不用 <span id="math-95" class="math inline">(c, f(c))</span> 和 <span id="math-96" class="math inline">(b, f(c))</span>（因为 <span id="math-97" class="math inline">[c,b]</span> 仍是有根区间），而改用 <span id="math-98" class="math inline">(b, \gamma \cdot f(b))</span>，其中 <span id="math-99" class="math inline">\gamma = 1 - f(c)/f(a)</span> 在 <span id="math-100" class="math inline">\gamma</span> 为正时采用，否则采用 <span id="math-101" class="math inline">\gamma=1/2</span>。这会改变算法的下一步。每次都会将 <span id="math-102" class="math inline">\gamma</span> 因子连乘，因此固定一侧所用的 <span id="math-103" class="math inline">y</span> 值最终应使中点落到零点另一侧，正如把 <span id="math-104" class="math inline">f(x_1)</span> 和 <span id="math-105" class="math inline">f(x_5)</span> 的修正值用于求中点时、在 <a href="#fig-anderson-bjork-trajectory">图 3</a> 中所示的那样。</p>
+<div id="fig-anderson-bjork-trajectory"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia 源码</summary><pre class="julia" data-line="337"><code>#| echo: false
+let
+    gr()
+
+    midpt(a,b,fa,fb) = (a*fb - b*fa)/(fb-fa)
+    side = nothing
+    function ABstep!(xs, ys, side, label)
+        a, b = xs; fa, fb = ys
+        c = midpt(a,b,fa,fb)
+        fc = f(c)
+
+        if sign(fa) == sign(fc)
+            xs[1] = c
+            ys[1] = fc
+            if side == :right
+                m = 1 - fc/fa
+                m = m &lt; 0 ? 1/2 : m
+                ys[2] *= m
+            else
+                side = :right
+            end
+        else
+            xs[2] = c
+            ys[2] = fc
+            if side == :left
+                m = 1 - fc/fb
+                m = m &lt; 0 ? 1/2 : m
+                ys[1] *= m
+            else
+                side = :left
+            end
+        end
+
+        plot!([(c,0), (c,fc)]; line=(1, :dash, :gray50))
+        scatter!([(c,0)]; marker=(5, :blue))
+        scatter!(collect(zip(xs, ys)); marker=(5, :orange))
+        plot!(collect(zip(xs, ys)); line=(1, :gray50))
+
+        annotate!([(c, 0, text(label, :top, :left))])
+        side
+    end
+
+    f(x) = 10*log(x)/x^3
+    plt = plot(f, 0.8, 3; xlims=(0.7, 3.2), empty_style...)
+    plot!([(0.8, 0), (3.2, 0)]; line=(1, :black), arrow=true, side=:right)
+
+    α = 1
+    x₀, x₁ = 2.75, 0.85
+    xs = [x₀, x₁]
+    ys = f.(xs)
+    scatter!(plt, collect(zip(xs, ys)); marker=(5, :orange))
+    plot!(plt, collect(zip(xs, ys)); line=(1, :gray50))
+    plot!(plt, [(x₀,0), (x₀, f(x₀))]; line=(1, :dash, :gray50))
+    plot!(plt, [(x₁,0), (x₁, f(x₁))]; line=(1, :dash, :gray50))
+
+
+    side = ABstep!(xs, ys, side, L"x_2")
+    side = ABstep!(xs, ys, side, L"x_3")
+    side = ABstep!(xs, ys, side, L"x_4")
+    side = ABstep!(xs, ys, side, L"x_5")
+    side = ABstep!(xs, ys, side, L"x_6")
+
+    c = midpt(xs..., ys...)
+    scatter!([(c,0)];  marker=(5, :blue))
+    scatter!([(α,0)];  marker=(5, :green))
+    annotate!([(c,0, text(L"x_7", :top, :left)),
+               (x₀, 0, text(L"x_0", :top, )),
+               (x₁, 0, text(L"x_1", :top, :right)),
+               (α, 0, text(L"\alpha", :top, :left))
+               ])
+
+    plotly()
+    current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 3" src="/matsh/cwj/c6721b8766bd823c2085468a6c5125d19be4bcc9da12d58e44d35df7a7355c3b.png"></div>
+<p>Anderson-Bjork 算法示意图。点 <span id="math-106" class="math inline">x_1</span> 一直保持为左端点直到 <span id="math-107" class="math inline">x_6</span>，但通过修改 <span id="math-108" class="math inline">f(x_0)</span>，算法向 <span id="math-109" class="math inline">\alpha</span> 超线性收敛，与之对比的是 <a href="#fig-regula-false-convex">图 1</a>。</p>
+<a class="permalink" href="#fig-anderson-bjork-trajectory" aria-label="链接到 fig-anderson-bjork-trajectory">§</a></div>
+<section id="混合算法" class="callout-note">
+<h2 id="section-10">混合算法<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>有一些较新的<em>混合算法</em>，会动态选择应采用哪种更新步。其中一种由 Chandrapatla 提出（在 <code>Roots.Chandrapatla</code> 中实现），它是一种区间夹逼算法，利用某个不等式在反二次插值步与二分步之间做选择。我们再指出另一种由 Ganchovski 和 Traykov 提出的区间夹逼算法（其中一些 <code>Julia</code> 程序员自它被纳入 <code>NonLinearSolve.jl</code> 包以来作了改进），它根据对曲线“笔直”程度的估计在二分法与 Anderson-Bjork 更新之间做选择。该方法在 <code>Roots.ModAB</code> 中实现。后者在很广泛的一类问题上都相当高效。</p>
+</section>
+<h5 id="section-11">例<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h5>
+<p>函数 <span id="math-110" class="math inline">f(x) = (x^2 + 1) \cdot \sin(x) - e^{\sqrt{\lvert x\rvert}} \cdot (x - 1) \cdot (x^2 - 5)</span> 在 <span id="math-111" class="math inline">0</span> 与 <span id="math-112" class="math inline">1</span> <em>之间</em>有一个零点，且<em>靠近</em> <span id="math-113" class="math inline">0.8</span>。我们来看看如何用 <code>Roots</code> 中实现的各种算法找到它。</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="432"><code>f(x) = (x^2 + 1) * sin(x) - exp(sqrt(abs(x))) * (x - 1) * (x^2 - 5)
+x0 = 0.8
+xs = (0, 1)</code></pre><pre class="output"><samp>(0, 1)</samp></pre></div>
+<p>Steffensen 方法需要一个<em>邻近的</em>估计值：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="440"><code>find_zero(f, x0, Roots.Steffensen())   # 5 iterations, 12 function evaluations</code></pre><pre class="output"><samp>0.8745112203760901</samp></pre></div>
+<p><code>Sidi(2)</code> 方法需要一个<em>邻近的</em>估计值，或者两个用于作割线的初始点，并由此自举出第三个点。我们使用下面的有根区间：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="446"><code>find_zero(f, xs, Roots.Sidi(2))        # 3 iterations, 6 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>在若干步中，<code>Brent</code> 和 <code>Chandrapatla</code> 使用反二次计算，而 <code>A42</code> 使用反三次计算：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="452"><code>find_zero(f, xs, Roots.Brent())        # 16 iterations, 18 function evaluations
+find_zero(f, xs, Roots.Chandrapatla()) # 20 iterations, 22 function evaluations
+find_zero(f, xs, Roots.A42())          # 4 iterations, 10 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>最后，我们比较<em>试位法</em>的几个变体：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="460"><code>find_zero(f, xs, Roots.RegulaFalsi(:classic))       # 10 iterations, 13 function evaluations
+find_zero(f, xs, Roots.RegulaFalsi(:AndersonBjork)) # 6 iterations, 9 function evaluations
+find_zero(f, xs, Roots.ModAB())                     # 6 iterations, 8 function evaluations</code></pre><pre class="output"><samp>0.8745112203760902</samp></pre></div>
+<p>对于这个问题，所有方法都收敛到同一个零点，但从迭代次数和函数求值次数来看，它们达到目标的过程各不相同。</p>
+<h2 id="section-12">容差<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>迭代求零点算法在数学上可能收敛，但在计算机上实现时必须明确给出停止规则。这些规则通常涉及以下内容：</p>
+<ul>
+<li>如果步数过多则停止（并报告失败）</li>
+<li>当 <span id="math-114" class="math inline">\lvert x_i - x_{i-1} \rvert</span> 相当小时停止（因为此时算法已不再改进结果）</li>
+<li>当 <span id="math-115" class="math inline">f(x_i)</span> 相当小时停止，因为它已接近于零。</li>
+</ul>
+<p>计算机上所谓的“小”是一个<em>相对</em>概念，需要稍作讨论。</p>
+<p>当 <span id="math-116" class="math inline">\lvert x_i - x_{i-1} \rvert</span> 很小时，我们必须记住浮点数之间的间隔取决于数值的大小，并且从 <span id="math-117" class="math inline">[2^{i-1}, 2^i)</span> 到 <span id="math-118" class="math inline">[2^i, 2^{i+1})</span> 时间隔会翻倍。因此常选取相对容差，使得<em>小</em>真正意味着对某个 <span id="math-119" class="math inline">\epsilon</span> 有</p>
+<p><span id="math-120" class="math display">
+\lvert x_i - x_{i-1} \rvert \leq \max(\lvert x_i \rvert, \lvert x_{i-1} \rvert) \cdot \epsilon.
+</span></p>
+<p>在代码中，这可能写成 <code>abs(b-a) &lt;= 2eps(m)</code>，其含义是 <code>a</code> 与 <code>b</code> 之间的“间隔”基本上不超过 <span id="math-121" class="math inline">2</span> 个浮点数的位置（以 <span id="math-122" class="math inline">x</span> 为基准，且对应最小的 <span id="math-123" class="math inline">f(x)</span> 值）。对于有根区间方法而言，这差不多是能做到的最好程度了。然而，一旦理解了浮点数，区间夹逼所能达到的最好结果其实是</p>
+<ul>
+<li><p>在迭代过程中找到了一个 <code>f(c)</code> 值，其求值<em>恰好</em>等于 <code>0.0</code></p></li>
+<li><p>有根区间的两个端点是<em>相邻</em>浮点数，意味着该区间无法再二分，且 <code>f</code> 在这两个值之间变号。</p></li>
+</ul>
+<p>当停止判据为 <code>abs(b-a) &lt;= 2eps(m))</code> 而答案为 <code>0.0</code> 时，可能会出现问题，需要专门处理。因此可能需要<em>绝对</em>容差，即满足 <span id="math-124" class="math inline">\lvert x_i - x_{i-1} \rvert \leq  \delta</span>。</p>
+<p>对于区间夹逼算法，考虑 <span id="math-125" class="math inline">\lvert x_i - x_{i-1} \rvert</span> 也许就够了，但对牛顿法或割线法这类算法则不然。牛顿法的更新步是 <span id="math-126" class="math inline">f(x_{i-1})/f'(x_{i-1})</span>。自然，当 <span id="math-127" class="math inline">f(x_i)</span> 接近 <span id="math-128" class="math inline">0</span> 时更新步很小，且 <span id="math-129" class="math inline">\lvert x_{i} - x_{i-1}\rvert = \Delta</span> 会接近 <span id="math-130" class="math inline">0</span>。<em>然而</em>，若 <span id="math-131" class="math inline">f'(x_i)</span> 很大，那么即使 <span id="math-132" class="math inline">\Delta</span> 很小算法也可能停止，因为 <span id="math-133" class="math inline">x_{i} \approx x_{i-1}</span>——但不一定有 <span id="math-134" class="math inline">x_{i} \approx \alpha</span>。所以仅凭 <span id="math-135" class="math inline">\Delta</span> 判定终止可能会出错。检查 <span id="math-136" class="math inline">f(x_{i})</span> 是否为近似零点（若 <span id="math-137" class="math inline">f</span> 连续，它就应当是）也值得纳入停止判据。</p>
+<p>然而，可能根本不存在使得 <code>f(x_i)</code> 恰好等于 <code>0.0</code> 的数值。（例如 <code>sin(1pi)</code> 的值就不为零，因为 <code>1pi</code> 是对 <span id="math-138" class="math inline">\pi</span> 的近似，而且 <code>sin</code> 作用在与 <code>float(pi)</code> 相邻的数值上也不会恰好产生 <code>0.0</code>。）</p>
+<p>假设 <code>x_i</code> 是距离数学零点 <span id="math-139" class="math inline">\alpha</span> 最近的浮点数。那么相对舍入误差 <span id="math-140" class="math inline">(</span><code>x_i</code><span id="math-141" class="math inline">- \alpha)/\alpha</span> 将是一个值 <span id="math-142" class="math inline">\delta</span>，且 <span id="math-143" class="math inline">\delta</span> 小于 <code>eps()</code>。</p>
+<p>那么 <code>f(x_i)</code> 距离 <span id="math-144" class="math inline">0 = f(\alpha)</span> 能有多远？考虑：</p>
+<p><span id="math-145" class="math display">
+f(x_i) = f(x_i - \alpha + \alpha) =  f(\alpha + \alpha \cdot \delta) = f(\alpha \cdot (1 + \delta)),
+</span></p>
+<p>其中 <span id="math-146" class="math inline">\delta = x_i/\alpha - 1</span> 接近 <span id="math-147" class="math inline">0</span>，前提是 <span id="math-148" class="math inline">x_i</span> 收敛到 <span id="math-149" class="math inline">\alpha</span>。</p>
+<p>假设 <span id="math-150" class="math inline">f</span> 有导数，由线性近似可得：</p>
+<p><span id="math-151" class="math display">
+f(x_n) \approx f(\alpha) + f'(\alpha) \cdot (\alpha\delta) = \alpha \cdot f'(\alpha) \cdot \delta
+</span></p>
+<p>因此当 <code>f(x_i)</code> 的量级与 <span id="math-152" class="math inline">\alpha  \cdot f'(\alpha) \cdot \delta</span> 相当时，我们就应把它视为<em>近似零点</em>。因子 <span id="math-153" class="math inline">\alpha</span> 意味着我们考虑<em>相对</em>容差 <span id="math-154" class="math inline">\delta</span>，它作用于 <span id="math-155" class="math inline">f(x_i)</span> 并以 <span id="math-156" class="math inline">\lvert x_i\rvert</span> 为基准。</p>
+<p>不过同样地，当 <span id="math-157" class="math inline">\alpha</span> 的取值接近 <span id="math-158" class="math inline">0</span> 时，这个相对容差可能会出问题，此时就需要一个小的绝对容差。</p>
+<p>判断 <code>f(x_i)</code> 是否很小的一个良好条件是</p>
+<ul>
+<li><code>abs(f(x_i)) &lt;= abs(x_i) * rtol + atol</code>, or</li>
+<li><code>abs(f(x_i)) &lt;= max(abs(x_i) * rtol, atol)</code></li>
+</ul>
+<p>其中相对容差 <code>rtol</code> 会吸收 <span id="math-159" class="math inline">f'(\alpha)</span> 的估计值。</p>
+<p>需要记住的一点是，规则 <code>abs(f(x_i)) &lt;= abs(x_i) * rtol + atol</code> 的右端作为 <code>x_i</code> 的函数，其极限为 <code>Inf</code>（当 <code>x_i</code> 增大时）。因此如果 <code>f</code> 以 <code>0</code> 为渐近线（例如 <code>e^(-x)</code>），且在 <code>x_i</code> 足够大时依然如此，那么该规则将为 <code>true</code>，于是 <code>x_i</code> 可能被判定为近似零点，尽管它并不是。</p>
+<p>一种修正的收敛判据可能如下所示：</p>
+<ul>
+<li><p>若 <span id="math-160" class="math inline">\Delta</span> 很小且 <code>f</code> 在给定容差下是近似零点，则停止</p></li>
+<li><p>若 <code>f</code> 在给定容差下是近似零点，则停止，但要注意这一规则可能把数学上错误的结果也识别出来。</p></li>
+</ul>
+<p>把 <code>rtol</code> 赋成 <code>sqrt(eps())</code> 这样的值并不少见，以计入累积的浮点误差以及因子 <span id="math-161" class="math inline">f'(\alpha)</span>，不过在 <code>Roots</code> 包中默认设置得更小。</p>
+<h3 id="section-13">条件数与稳定性<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>接下来这一部分是一个技术性的、数学上的——而非实践上的——动机，解释为什么我们可能在 <span id="math-162" class="math inline">x_i \approx x_{i-1}</span> 或 <span id="math-163" class="math inline">f(x_i) \approx 0</span> 时停止。</p>
+<p>在 <a href="../appendix-references/#ref-doi:10.1137-1.9781611977165">@doi:10.1137/1.9781611977165</a> 的第三部分中，我们看到数值分析的语言有助于形式化地描述求零点问题。关键概念是误差、条件数（病态程度）和稳定性，它们可为上述容差提供一些理论依据。</p>
+<p>抽象地说，一个<em>问题</em>是一个映射 <span id="math-164" class="math inline">F</span>，从数据定义域 <span id="math-165" class="math inline">X</span> 映到解的值域 <span id="math-166" class="math inline">Y</span>。<span id="math-167" class="math inline">X</span> 和 <span id="math-168" class="math inline">Y</span> 都具有由<em>范数</em>给出的距离概念。范数（记作 <span id="math-169" class="math inline">\lVert\cdot\rVert</span>）是绝对值的推广，赋予“大”“小”这类词以定量含义。</p>
+<div id="definition-1" class="definition"><strong class="caption">良态问题</strong>
+<p>一个<em>良态</em>问题具有这样的性质：对 <span id="math-170" class="math inline">x</span> 的所有小扰动只引起 <span id="math-171" class="math inline">F(x)</span> 的小变化。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>这种“小”的程度是通过<em>条件数</em>来衡量的。</p>
+<p>若令 <span id="math-172" class="math inline">\delta_x</span> 是 <span id="math-173" class="math inline">x</span> 的一个小扰动，则 <span id="math-174" class="math inline">\delta_F = F(x + \delta_x) - F(x)</span>。</p>
+<p><em>前向误差</em>是 <span id="math-175" class="math inline">\lVert\delta_F\rVert = \lVert F(x+\delta_x) - F(x)\rVert</span>，<em>相对前向误差</em>是 <span id="math-176" class="math inline">\lVert\delta_F\rVert/\lVert F\rVert = \lVert F(x+\delta_x) - F(x)\rVert/ \lVert F(x)\rVert</span>。</p>
+<p><em>后向误差</em>是 <span id="math-177" class="math inline">\lVert\delta_x\rVert</span>，<em>相对后向误差</em>是 <span id="math-178" class="math inline">\lVert\delta_x\rVert / \lVert x\rVert</span>。</p>
+<p><em>绝对条件数</em> <span id="math-179" class="math inline">\hat{\kappa}</span> 指前向误差与后向误差之比的最坏情形，即比值 <span id="math-180" class="math inline">\lVert\delta_F\rVert/ \lVert\delta_x\rVert</span> 当扰动大小收缩到 <span id="math-181" class="math inline">0</span> 时的极限。</p>
+<p><em>相对条件数</em> <span id="math-182" class="math inline">\kappa</span> 在取比值之前，先分别计算 <span id="math-183" class="math inline">\lVert\delta_F\rVert</span> 除以 <span id="math-184" class="math inline">\lVert F(x)\rVert</span> 以及 <span id="math-185" class="math inline">\lVert\delta_x\rVert</span> 除以 <span id="math-186" class="math inline">\lVert x\rVert</span> 的商。</p>
+<p><em>问题</em>是一个数学概念，<em>算法</em>则是它的计算版本。算法之间可能因诸多原因而不同，例如浮点误差、容差等。我们用记号 <span id="math-187" class="math inline">\tilde{F}</span> 表示算法。</p>
+<p><em>算法中的绝对误差</em>是 <span id="math-188" class="math inline">\lVert\tilde{F}(x) - F(x)\rVert</span>，相对误差则除以 <span id="math-189" class="math inline">\lVert F(x)\rVert</span>。好的算法应具有较小的相对误差。</p>
+<p>若算法满足下式，则称其为<em>稳定</em>的</p>
+<p><span id="math-190" class="math display">
+\frac{\lVert\tilde{F}(x) - F(\tilde{x})\rVert}{\lVert F(\tilde{x})\rVert},
+</span></p>
+<p>当<em>某个</em> <span id="math-191" class="math inline">\tilde{x}</span> 相对 <span id="math-192" class="math inline">x</span> 较近时，上式为<em>小</em>，其中 <span id="math-193" class="math inline">\lVert\tilde{x}-x\rVert/\lVert x\rVert</span>。</p>
+<div id="definition-2" class="definition"><strong class="caption">稳定算法</strong>
+<p>一个<em>稳定</em>的算法对几乎正确的问题给出几乎正确的答案。</p>
+<a class="permalink" href="#definition-2" aria-label="链接到 definition-2">§</a></div>
+<p>正确的答案是 <span id="math-194" class="math inline">F(x)</span>，几乎正确的答案是 <span id="math-195" class="math inline">F(\tilde{x})</span>，几乎正确的问题是 <span id="math-196" class="math inline">\tilde{F}(x)</span>。</p>
+<p>一个相关的概念是：算法 <span id="math-197" class="math inline">\tilde{F}</span>（对应问题 <span id="math-198" class="math inline">F</span>）是<em>后向稳定</em>的，如果对每个 <span id="math-199" class="math inline">x \in X</span> 都有</p>
+<p><span id="math-200" class="math display">
+\tilde{F}(x) = F(\tilde{x})
+</span></p>
+<p>对<em>某个</em> <span id="math-201" class="math inline">\tilde{x}</span> 成立，其中 <span id="math-202" class="math inline">\lVert\tilde{x} - x\rVert/\lVert x\rVert</span> 很小。</p>
+<div id="definition-3" class="definition"><strong class="caption">后向稳定算法</strong>
+<p>“后向稳定的算法对几乎正确的问题给出完全正确的答案。”</p>
+<a class="permalink" href="#definition-3" aria-label="链接到 definition-3">§</a></div>
+<p>几乎正确的问题是 <span id="math-203" class="math inline">\tilde{F}(x)</span>，对它的完全正确答案是 <span id="math-204" class="math inline">F(\tilde{x})</span>。</p>
+<p>这些概念由 Trefethen 和 Bao 的定理 15.1 联系起来，该定理指出：对于后向稳定的算法，相对误差 <span id="math-205" class="math inline">\lVert\tilde{F}(x) - F(x)\rVert/\lVert F(x)\rVert</span> 以一种与相对条件数成比例的方式保持很小。</p>
+<p>把这一思想应用于求零点问题时，我们遵循 <a href="../appendix-references/#ref-doi:10.1137-1.9781611975086">@doi:10.1137/1.9781611975086</a>。</p>
+<p>具体地说，问题 <span id="math-206" class="math inline">F</span> 是求函数 <span id="math-207" class="math inline">f</span> 的零点，并从一个初始点 <span id="math-208" class="math inline">x_0</span> 出发。数据是 <span id="math-209" class="math inline">(f, x_0)</span>，解是 <span id="math-210" class="math inline">r</span>，即 <span id="math-211" class="math inline">f</span> 的一个零点。</p>
+<p>为具体起见，把算法取作牛顿法。任何实现都必须纳入容差，因此它是对该问题的一种计算近似。数据相同，但严格来说函数要用 <span id="math-212" class="math inline">\tilde{f}</span> 表示，因为任何计算都依赖于机器实现。输出是 <span id="math-213" class="math inline">\tilde{r}</span>，一个<em>近似</em>零点。</p>
+<p>为便于论证，假设 <span id="math-214" class="math inline">\tilde{f}(x) = f(x) + \epsilon</span>，<span id="math-215" class="math inline">f</span> 具有连续导数，<span id="math-216" class="math inline">r</span> 是 <span id="math-217" class="math inline">f</span> 的根而 <span id="math-218" class="math inline">\tilde{r}</span> 是 <span id="math-219" class="math inline">\tilde{f}</span> 的根。那么由线性化可得：</p>
+<p><span id="math-220" class="math display">
+\begin{align*}
+0 &amp;= \tilde{f}(\tilde r) \\
+  &amp;= f(r + \delta) + \epsilon\\
+  &amp;\approx f(r) + f'(r)\delta + \epsilon\\
+  &amp;= 0 + f'(r)\delta + \epsilon
+\end{align*}
+</span> 整理得到 <span id="math-221" class="math inline">\lVert\delta/\epsilon\rVert \approx 1/\lVert f'(r)\rVert</span>。但比值 <span id="math-222" class="math inline">|\delta|/|\epsilon|</span> 与条件数有关：</p>
+<div id="definition-4" class="definition"><strong class="caption">绝对条件数</strong>
+<p>绝对条件数为 <span id="math-223" class="math inline">\hat{\kappa}_r = |f'(r)|^{-1}</span>。</p>
+<a class="permalink" href="#definition-4" aria-label="链接到 definition-4">§</a></div>
+<p>牛顿法中衡量真实根与近似值之间距离的误差公式，其分母含有导数，因此我们看出大的条件数与可能更大的误差联系在一起。</p>
+<p>现在考虑 <span id="math-224" class="math inline">g(x) = f(x) - f(\tilde{r})</span>。把 <span id="math-225" class="math inline">f(\tilde{r})</span> 称为残差。如果残差很小，我们有 <span id="math-226" class="math inline">g</span> 接近 <span id="math-227" class="math inline">f</span>。算法将求解问题 <span id="math-228" class="math inline">(g, x_0)</span>，其解为 <span id="math-229" class="math inline">\tilde{r}</span>，因此当残差很小时，就会找到一个近似问题的精确解。Driscoll 和 Braun 指出</p>
+<div id="relationship-1" class="relationship"><strong class="caption">后向误差与残差</strong>
+<p>根估计的后向误差等于残差。</p>
+</div>
+<p>在实践中，这两个观察结果引出</p>
+<ul>
+<li><p>如果条件数很大，可能无法在真实根附近找到近似根。</p></li>
+<li><p>算法中的容差应同时考虑 <span id="math-230" class="math inline">x_{n} - x_{n-1}</span> 的大小和残差 <span id="math-231" class="math inline">f(x_n)</span>。</p></li>
+</ul>
+<p>对于第一个观察结果，常用 Wilkinson 多项式作例子，其中 <span id="math-232" class="math inline">f(x) = (x-1)\cdot(x-2)\cdot \cdots\cdot(x-20)</span>。展开后，这个函数的典型浮点数值存在精确性问题，条件数很大，求得的某些根与数学上的真实值相差甚远。</p>
+<p>第二个观察结果源于：<span id="math-233" class="math inline">f(x_n)</span> 监测后向误差，而条件数与后向误差的乘积监测前向误差。该乘积的量级为 <span id="math-234" class="math inline">|f(x_n)/f'(x_n)|</span> 或 <span id="math-235" class="math inline">|x_{n+1} - x_n|</span>。</p>
+<h2 id="section-14">习题<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>令 <code>f(x) = tanh(x)</code>（双曲正切函数）以及其导数 <code>fp(x) = sech(x)^2</code>。</p>
+<p><em>牛顿</em>法（使用 <code>Roots.Newton()</code>）从 <code>1.0</code> 出发收敛吗？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="677"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<p><em>牛顿</em>法（使用 <code>Roots.Newton()</code>）从 <code>1.3</code> 出发收敛吗？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="686"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>割线法（使用 <code>Roots.Secant()</code>）从 <code>1.3</code> 出发收敛吗？（若不直接传入，会自动选取第二个起始值。）</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="695"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>对于函数 <code>f(x) = x^5 - x - 1</code>，从 <code>1.0</code> 出发时牛顿法和割线法都会收敛到那一个根。以 <code>verbose=true</code> 作为 <code>find_zero</code> 的参数（例如 <code>find_zero(f, x0, Roots.Secant(), verbose=true)</code>），割线法需要<em>多</em>走多少步才能收敛？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="707"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p>两种方法收敛到的值完全相同吗？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="716"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>令 <code>f(x) = exp(x) - x^4</code> 和 <code>x0=8.0</code>。使用默认容差时，割线法需要多少步（迭代）才能收敛？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="728"><code>#| hold: true
+#| echo: false
+numericq(10, 1)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>令 <code>f(x) = exp(x) - x^4</code>，起始有根区间为 <code>x0 = [8, 9]</code>。那么调用 <code>find_zero(f,x0, verbose=true)</code> 会显示精确二分法需要 48 步才收敛。使用 <code>Roots.Brent()</code> 算法又会怎样，它在可能时采用反二次插值步？</p>
+<p>它需要多少步？</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="743"><code>#| hold: true
+#| echo: false
+numericq(36, 1)</code></pre></details></div>
+<p><code>Roots.A42()</code> 方法在可能时采用反三次插值，该方法需要多少步才能收敛？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="752"><code>#| hold: true
+#| echo: false
+numericq(7, 1)</code></pre></details></div>
+<p>巨大的差异源于 <code>Roots</code> 内部对容差的设定方式。Brent 方法几步之内就能相当接近，但要接近到满足默认容差的程度却需要多花很多时间。</p>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>考虑由下式定义的疯狂函数：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="767"><code>#| eval: false
+f(x) = cos(100*x)-4*erf(30*x-10)</code></pre></div>
+<p>（<code>erf</code> 函数是<a href="https://en.wikipedia.org/wiki/Error_function">误差函数</a>，位于 <code>SpecialFunctions</code> 包中，而该包会随 <code>CalculusWithJulia</code> 一同加载。）</p>
+<p>在区间 <span id="math-236" class="math inline">[-3,3]</span> 上作图，看看它为什么被称为“疯狂”。</p>
+<p><code>find_zero</code> 从 <span id="math-237" class="math inline">0</span> 出发能找到该函数的一个零点吗？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="781"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<p>如果能，值是多少？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="790"><code>#| hold: true
+#| echo: false
+f(x) = cos(100*x)-4*erf(30*x-10)
+val = find_zero(f, 0)
+numericq(val)</code></pre></details></div>
+<p>如果不能，原因是什么？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="801"><code>#| hold: true
+#| echo: false
+choices = [
+"该零点为单零点",
+"该零点不是单零点",
+"函数振荡过于剧烈，在远离零点处不能依赖切线近似",
+"我们可以求得一个解"
+]
+answer = 4
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<p><code>find_zero</code> 从 <span id="math-238" class="math inline">0.175</span> 出发能找到该函数的一个零点吗？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="817"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>如果能，值是多少？</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="826"><code>#| hold: true
+#| echo: false
+numericq(-999.999)</code></pre></details></div>
+<p>如果不能，原因是什么？</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="835"><code>#| hold: true
+#| echo: false
+choices = [
+"该零点为单零点",
+"该零点不是单零点",
+"函数振荡过于剧烈，在远离零点处不能依赖这些切线近似",
+"我们可以求得一个解"
+]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>

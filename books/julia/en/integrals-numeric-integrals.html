@@ -1,0 +1,468 @@
+<h2 id="section-1">Numeric approximations to definite integrals<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="10"><code>using CalculusWithJulia
+using Plots; plotly()
+using QuadGK
+using Roots</code></pre></div>
+<h2 id="section-2">Numeric integration<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The fundamental theorem of calculus gives an easy to compute answer to the value of a definite integral <em>when</em> a computable (elementary) anti-derivative can be found. This is not always the case. See <a href="https://en.wikipedia.org/wiki/Liouville's_theorem_(differential_algebra)">Liousville's theorem</a> to read more. If there is no computable anti-derivative the definite integral can be <em>approximated</em> numerically, as discussed in this section, where we begin with a Riemann sum approach, but end with a much more efficient Gauss-quadrature approach we will utilize in subsequent sections.</p>
+<p>The Riemann sum approach gives a method to approximate the value of a definite integral. We just compute an approximating sum for a large value of <span id="math-1" class="math inline">n</span>, so large that the limiting value and the approximating sum are close.</p>
+<p>To see the mechanics, let's again return to Archimedes' problem and <em>approximate</em> <span id="math-2" class="math inline">\int_0^1 x^2 dx</span>.</p>
+<p>Let us fix some values, <span id="math-3" class="math inline">a</span>, <span id="math-4" class="math inline">b,</span> and <span id="math-5" class="math inline">f</span> are part of the question, <span id="math-6" class="math inline">n</span> is related to the approximation.</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="31"><code>a, b = 0, 1
+f(x) = x^2
+
+n = 5</code></pre><pre class="output"><samp>5</samp></pre></div>
+<p>Then for a given <span id="math-7" class="math inline">n</span> we have some steps to do: create the partition, find the <span id="math-8" class="math inline">c_i</span>, multiply the pieces, and add them up. Here is one way to do all this:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="41"><code>xs = a:(b-a)/n:b       # also range(a, b, length=n)
+deltas = diff(xs)      # forms x2-x1, x3-x2, ..., xn-xn-1
+cs = xs[1:end-1]       # finds left-hand end points. xs[2:end] would be right-hand ones.</code></pre><pre class="output"><samp>0.0:0.2:0.8</samp></pre></div>
+<p>We want to sum the products <span id="math-9" class="math inline">f(c_i)\Delta_i</span>. Here is one way to do so using <code>zip</code> to iterate over the paired off values in <code>cs</code> and <code>deltas</code>.</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="50"><code>sum(f(ci)*Δi for (ci, Δi) in zip(cs, deltas))</code></pre><pre class="output"><samp>0.24000000000000002</samp></pre></div>
+<p>Our answer is not so close to the value of <span id="math-10" class="math inline">1/3</span>, but what did we expect---we only used <span id="math-11" class="math inline">n=5</span> intervals. Trying again with <span id="math-12" class="math inline">50,000</span> gives us:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="57"><code>#| hold: true
+n = 50_000
+xs = a:(b-a)/n:b
+deltas = diff(xs)
+cs = xs[1:end-1]
+sum(f(ci)*Δi for (ci, Δi) in zip(cs, deltas))</code></pre><pre class="output"><samp>0.3333233333999998</samp></pre></div>
+<p>This value is about <span id="math-13" class="math inline">10^{-5}</span> off from the actual answer of <span id="math-14" class="math inline">1/3</span>.</p>
+<p>We should expect that larger values of <span id="math-15" class="math inline">n</span> will produce better approximate values, as long as numeric issues don't get involved.</p>
+<p>Before continuing, we define a function to compute approximating sums for us with an extra argument to specifying one of four common methods for estimating <span id="math-16" class="math inline">\int_{x_{i-1}}^{x_i}f(x)dx</span>. Leaving explanations for later, <a href="#fig-various-integration-methods">Figure 1</a> shows the different approximations.</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="75"><code>#| eval: false
+function riemann(f, xs; method="right")
+    Ms = (left      = (f,a,b) -&gt; f(a),
+          right     = (f,a,b) -&gt; f(b),
+          trapezoid = (f,a,b) -&gt; (f(a) + f(b))/2,
+          simpsons  = (f,a,b) -&gt; (c = a/2 + b/2; (1/6) * (f(a) + 4*f(c) + f(b)))
+          )
+    M = Ms[Symbol(method)}
+    xs′ = zip(xs[1:end-1], xs[2:end])
+    sum(M(f, a, b) * (b-a) for (a,b) ∈ xs′)
+end
+
+riemann(f, a, b, n; method="right") =
+    riemann(f, range(a,b,n+1); method)</code></pre></div>
+<p>(This function is defined in <code>CalculusWithJulia</code> and need not be copied over if that package is loaded.)</p>
+<div id="fig-various-integration-methods"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="95"><code>#| echo: false
+let
+	gr()
+    f(x) = sin(x/3) + sin(x/1.5)
+	plt = plot(; legend=false, xaxis=([], false),
+                yaxis=([], false))#, empty_style...)
+	plot!(plt, [(-0.5, 0), (6.5,0)]; line=(1, :black), arrow=true)
+	plot!(f, 0, 6)
+	left = [(1,0), (2,0), (2, f(1)), (1, f(1))]
+	push!(left, first(left))
+
+	right = [(2,0), (3,0), (3, f(3)), (2, f(3))]
+	push!(right, first(right))
+
+	trapezoid = [(3,0), (4,0), (4, f(4)), (3, f(3))]
+	push!(trapezoid, first(trapezoid))
+
+	l1(x) = (x-4.5)*(x-5) / (4 - 4.5) / (4 - 5)
+	l2(x) = (x-4) * (x-5) / (4.5-4) / (4.5 - 5)
+	l3(x) = (x-4) * (x-4.5) / (5-4) / (5-4.5)
+	s(x) = f(4)*l1(x) + f(4.5)*l2(x) + f(5)*l3(x)
+	ts = range(4,5, 15)
+	simpsons = [(4,0), tuple.(ts, s.(ts))..., (5, 0)]
+	push!(simpsons, first(simpsons))
+
+	plot!(plt, left; line=(1, :blue))
+	plot!(plt, right; line=(1, :red))
+	plot!(plt, trapezoid, line=(1, :green))
+	plot!(plt, simpsons; line=(1, :brown))
+
+    annotate!(plt, [
+    (1.5, .5, text("left riemann", 90.0)),
+    (2.5, .5, text("right riemann", 90.0)),
+    (3.5, .5, text("trapezoid", 90.0)),
+    (4.5, .5, text("Simpson's", 90.0))])
+
+	plotly()
+	plt
+end</code></pre></details></div>
+<p>Plot of a <span id="math-17" class="math inline">f(x)</span> showing (from left to right) a left Riemann sum approximation, a right Riemann sum approximation, a trapezoid approximation, and Simpson's approximation. The error in the Simpson's approximation (barely discernible) appears to be less than that of the trapezoid approximation which is less than either the left- or right-Riemann sum approximations.</p>
+<a class="permalink" href="#fig-various-integration-methods" aria-label="Link to fig-various-integration-methods">§</a></div>
+<p>With this, we can easily find an approximate answer for a definite integral. We wrote the function to use the familiar template <code>action(function, arguments...)</code>, so we pass in a function and arguments to describe the problem (<code>a</code>, <code>b</code>, and <code>n</code> and, optionally, the <code>method</code>):</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="144"><code>f(x) = exp(x)
+riemann(f, 0, 5, 10)</code></pre><pre class="output"><samp>187.324835773627</samp></pre></div>
+<p>Or with more intervals in the partition</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="152"><code>riemann(f, 0, 5, 50_000)</code></pre><pre class="output"><samp>147.42052988337647</samp></pre></div>
+<p>(The answer is <span id="math-18" class="math inline">e^5 - e^0 = 147.4131591025766\dots</span>, which shows that even <span id="math-19" class="math inline">50,000</span> partitions is not enough to guarantee many digits of accuracy.)</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Numerically estimate the definite integral <span id="math-20" class="math inline">\int_0^2 x\log(x) dx</span>.</p>
+<p>This particular integrand is continuous on <span id="math-21" class="math inline">(0,2]</span> <em>but</em> we can redefine it to be <span id="math-22" class="math inline">0</span> at <span id="math-23" class="math inline">0</span> to make it continuous on <span id="math-24" class="math inline">[0,2]</span>, hence the integral above is well defined. Numerically though, we have to be a bit careful with the Riemann sum, as the left Riemann sum will have an issue at <span id="math-25" class="math inline">0=x_0</span>---<code>0*log(0)</code> returns <code>NaN</code> which will poison any subsequent arithmetic operations, so the value returned will be <code>NaN</code> and not an approximate answer. We could define our function with a check, instead we avoid this value by using the right Riemann sum:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="169"><code>h(x) = x * log(x)
+riemann(h, 0, 2, 50_000; method="right")</code></pre><pre class="output"><samp>0.38632208884775826</samp></pre></div>
+<p>(The default is <code>"right"</code>, so no method specified would also work.)</p>
+<h2 id="section-3">Error estimate<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The Riemann sum above is actually extremely inefficient in that it can take a large number of rectangles to produce an "accurate" approximation for a definite integral, even for nice functions. To see how much so, we can derive an estimate for the error in approximating the value using an arithmetic progression as the partition. Let's assume that our function <span id="math-26" class="math inline">f(x)</span> is increasing, so that the right sum gives an upper estimate and the left sum a lower estimate, so the error in any Riemann sum estimate will be smaller than the distance between these two values:</p>
+<p><span id="math-27" class="math display">
+\begin{align*}
+\text{error}
+&amp;\leq \text{upper sum} - \text{lower sum}\\
+&amp;=
+\left(f(x_1) \cdot (x_{1} - x_0)  + f(x_2) \cdot  (x_{2} - x_1) + \cdots \right.\\
+&amp;\quad + \left. f(x_{n-1})(x_{n-1} - x_{n-2}) + f(x_n) \cdot (x_n - x_{n-1})\right)\\
+&amp;\quad -
+\left(f(x_0) \cdot (x_{1} - x_0)  + f(x_1) \cdot  (x_{2} - x_1) + \cdots \right.\\
+&amp;\quad + \left. f(x_{n-1})(x_n - x_{n-1}) \right)\\
+&amp;=
+\left(f(x_1) \cdot \Delta  + f(x_2) \cdot  \Delta + \cdots + f(x_{n-1})\Delta + f(x_n) \cdot \Delta y\right)\\
+&amp;\quad -
+\left(f(x_0) \cdot \Delta + f(x_1) \cdot  \Delta + \cdots + f(x_{n-1})\Delta\right) \\
+&amp;= \left(\left[f(x_1) + f(x_2) + \cdots + f(x_n)\right] - \left[f(x_0) + \cdots + f(x_{n-1})\right]\right) \cdot \Delta \\
+&amp;= \left(f(b) - f(a)\right) \cdot \frac{b-a}{n}.
+\end{align*}
+</span></p>
+<p>We see the error goes to <span id="math-28" class="math inline">0</span> at a rate of <span id="math-29" class="math inline">1/n</span> with the constant depending on <span id="math-30" class="math inline">b-a</span> and the function <span id="math-31" class="math inline">f</span>. In general, a similar bound holds when <span id="math-32" class="math inline">f</span> is not monotonic.</p>
+<h3 id="section-4">The trapezoid rule<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h3>
+<p>There are other ways to approximate the integral that use fewer points in the partition. Riemann sums approximate the definite integral over each "piece" of the partition---<span id="math-33" class="math inline">\int_{x_{i-1}}^{x_i} f(x) dx</span>---using a rectangle. Other geometric shapes are possible.</p>
+<p>The <em>trapezoid</em> rule uses a trapezoid formed to approximate this area, namely the one formed by <span id="math-34" class="math inline">(x_{i-1}, 0)</span>, <span id="math-35" class="math inline">(x_{i-1}, f(x_{i-1}))</span>, <span id="math-36" class="math inline">(x_i, f(x_i))</span>, and <span id="math-37" class="math inline">(x_i, 0)</span> with area</p>
+<p><span id="math-38" class="math display">
+\frac{1}{2} \left(f(x_{i-1}) + f(x_i) \right) \cdot (x_i - x_{i-1}).
+</span></p>
+<p>If we use an equally spaced partition (<span id="math-39" class="math inline">\Delta=(b-a)/n</span>) and add all the <span id="math-40" class="math inline">n</span> terms, we get single contributions from the endpoints and double from the others giving</p>
+<p><span id="math-41" class="math display">
+A \approx (\frac{f(x_0)}{2} + \frac{f(x_n)}{2})\Delta + \sum_{i=1}^{n-1}  f(x_i) \Delta/
+</span></p>
+<p>In a later section, we will see that the error in using trapezoids to estimate the area is bounded, for some constant <span id="math-42" class="math inline">K</span>:</p>
+<p><span id="math-43" class="math display">
+\text{error} \leq \frac{K (b-a)^3}{12n^2}.
+</span></p>
+<p>The <span id="math-44" class="math inline">n^2</span> means <em>roughly</em> that the error in the estimate using a Riemann sum with <span id="math-45" class="math inline">n</span> terms is similar to the error in the estimate using the trapezoid rule with <span id="math-46" class="math inline">\sqrt{n}</span> terms.<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Consider the integral</p>
+<p><span id="math-47" class="math display">
+\int_0^2 x e^{-x} dx = 1 - 3 e^{-2} = 0.59399415\cdots
+</span></p>
+<p>For comparison sake, we define the exact answer as a constant:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="242"><code>A = 1 - 3 * exp(-2)</code></pre><pre class="output"><samp>0.5939941502901619</samp></pre></div>
+<p>The error of a Riemann sum with <span id="math-48" class="math inline">n=10^4</span> is then:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="248"><code>a, b = 0, 2
+f(x) = x * exp(-x)
+riemann(f, a, b, 10^4; method="right") - A</code></pre><pre class="output"><samp>2.7063272193594834e-5</samp></pre></div>
+<p>and this is comparable to the error of the trapezoid method with <span id="math-49" class="math inline">n=10^2</span>:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="256"><code>riemann(f, a, b, 10^2; method="trapezoid") - A</code></pre><pre class="output"><samp>-3.7843872858767114e-5</samp></pre></div>
+<h3 id="section-5">Simpson's rule<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p><a href="http://tinyurl.com/7b9pmu">Simpson's</a> rule is one, where instead of approximating the area with rectangles that go through some <span id="math-50" class="math inline">c_i</span> in <span id="math-51" class="math inline">[x_{i-1}, x_i]</span> instead the function is approximated by the quadratic polynomial going through <span id="math-52" class="math inline">x_{i-1}</span>, <span id="math-53" class="math inline">(x_i + x_{i-1})/2</span>, and <span id="math-54" class="math inline">x_i</span> and the exact area under that polynomial is used in the approximation. The explicit formula for a single partition is<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p><span id="math-55" class="math display">
+\int_{x_{i-1}}^{x_i} f(x) dx \approx \frac{x_i - x_{i-1}}{6}\left(f(x_{i-1}) + 4f(\frac{x_{i-1} + x_i}{2}) + f(x_i)\right)
+</span></p>
+<p>The error in this approximation can be shown to be</p>
+<p><span id="math-56" class="math display">
+\text{error} \leq \frac{(b-a)^5}{180n^4} \text{max}_{\xi \text{ in } [a,b]} \lvert f^{(4)}(\xi) \rvert.
+</span></p>
+<p>That is, the error is like <span id="math-57" class="math inline">1/n^4</span> with constants depending on the length of the interval, <span id="math-58" class="math inline">(b-a)^5</span>, and the maximum value of the fourth derivative over <span id="math-59" class="math inline">[a,b]</span>. This is significant, the error in <span id="math-60" class="math inline">10</span> steps of Simpson's rule is on the scale of the error of <span id="math-61" class="math inline">10,000</span> steps of the Riemann sum for well-behaved functions.</p>
+<section id="note" class="callout-note">
+<h2 id="section-6">Note<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The Wikipedia article mentions that Kepler used a similar formula <span id="math-62" class="math inline">100</span> years prior to Simpson, or about <span id="math-63" class="math inline">200</span> years before Riemann published his work. Again, the value in Riemann's work is not the computation of the answer, but the framework it provides in determining if a function is Riemann integrable or not.</p>
+</section>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>Continuing the previous example, the accuracy of Simpson's rule with <span id="math-64" class="math inline">10</span> steps is comparable to that of a Riemann sum with <span id="math-65" class="math inline">10^4</span> steps:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="293"><code>riemann(f, a, b, 10; method="simpsons") - A</code></pre><pre class="output"><samp>-1.5884464277249322e-6</samp></pre></div>
+<h2 id="section-7">Gauss quadrature<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>There are function types where the above approximations are actually exact:</p>
+<ul>
+<li>Riemann sums are exact for <em>constant</em> functions (polynomials with order <span id="math-66" class="math inline">0</span>)</li>
+<li>The trapezoid method is exact for <em>linear</em> functions (polynomials with order <span id="math-67" class="math inline">1</span>)</li>
+<li>Simpson's rule is exact for <em>quadratic</em> functions (polynomials with degree <span id="math-68" class="math inline">2</span>)</li>
+</ul>
+<p>This pattern could be extended by taking more intermediate points. In fact an entire family of similar approximations using <span id="math-69" class="math inline">n</span> points can be made exact for any polynomial of degree <span id="math-70" class="math inline">n-1</span> or lower. However, by choosing points judiciously---not necessarily evenly spaced out and not necessarily including the end points---<span id="math-71" class="math inline">n</span> points can be exact for polynomials of degree higher than <span id="math-72" class="math inline">n</span>. (Simpson' rule actually being exact for <em>cubic</em> polynomials is something that hints at this.)</p>
+<p>The formulas for an approximation to the integral <span id="math-73" class="math inline">\int_{-1}^1 f(x) dx</span> discussed so far can be written as:</p>
+<p><span id="math-74" class="math display">
+\begin{align*}
+S &amp;= f(x_1) \Delta_1 + f(x_2) \Delta_2 + \cdots + f(x_n) \Delta_n\\
+  &amp;= w_1 f(x_1) + w_2 f(x_2) + \cdots + w_n f(x_n)\\
+  &amp;= \sum_{i=1}^n w_i f(x_i).
+\end{align*}
+</span></p>
+<p>The <span id="math-75" class="math inline">w</span>s are "weights" and the <span id="math-76" class="math inline">x</span>s are nodes. Restricting to the interval <span id="math-77" class="math inline">[-1,1]</span> presents no loss in generality.</p>
+<p>A <a href="http://en.wikipedia.org/wiki/Gaussian_quadrature">Gaussian</a> <em>quadrature rule</em> is a set of weights and nodes for <span id="math-78" class="math inline">i=1, \dots n</span> for which the sum is <em>exact</em> for any <span id="math-79" class="math inline">f</span> which is a polynomial of degree <span id="math-80" class="math inline">2n-1</span> or less. Such choices then also approximate well the integrals of functions which are not polynomials of degree <span id="math-81" class="math inline">2n-1</span> or less, provided <span id="math-82" class="math inline">f</span> can be well approximated by a polynomial over <span id="math-83" class="math inline">[-1,1]</span>. (Which is the case for the "nice" functions we encounter, though not for highly oscillatory functions.) More details are discussed in the section on <em>orthogonal polynomials</em> and some examples are given in the questions.</p>
+<h3 id="section-8">The quadgk function<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>In <code>Julia</code> a modification of the Gauss quadrature rule is implemented in the <code>quadgk</code> function (from the <code>QuadGK</code> package) to give numeric approximations to integrals. The <code>quadgk</code> function also has the familiar interface <code>action(function, arguments...)</code>. Unlike our <code>riemann</code> function, there is no <code>n</code> specified, as the number of steps is <em>adaptively</em> determined. (There is more partitioning occurring where the function is changing rapidly.) Instead, the algorithm outputs an estimate on the possible error along with the answer. Instead of <span id="math-84" class="math inline">n</span>, some trickier problems require a specification of an error threshold.</p>
+<p>To use the function to integrate <code>f</code> over an interval <code>[a,b]</code> we have:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="335"><code>#| hold: true
+f(x) = x * log(x)
+quadgk(f, 0, 2)</code></pre><pre class="output"><samp>(0.38629436103070175, 4.856575112145755e-9)</samp></pre></div>
+<p>As mentioned, there are two values returned: an approximate answer, and an error estimate. In this example we see that the value of <span id="math-85" class="math inline">0.3862943610307017</span> is accurate to within <span id="math-86" class="math inline">10^{-9}</span>. (The actual answer is <span id="math-87" class="math inline">-1 + 2\cdot \log(2)</span> and the error is only <span id="math-88" class="math inline">10^{-11}</span>. The reported error is an estimated upper bound, and may be conservative, as with this problem.) Our previous answer using <span id="math-89" class="math inline">50,000</span> right-Riemann sums was <span id="math-90" class="math inline">0.38632208884775737</span> and is only accurate to <span id="math-91" class="math inline">10^{-5}</span>. By contrast, this method uses just <span id="math-92" class="math inline">256</span> function evaluations in the above problem.</p>
+<p>The method should be exact for polynomial functions:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="347"><code>#| hold: true
+f(x) = x^5 - x + 1
+quadgk(f, -2, 2)</code></pre><pre class="output"><samp>(3.9999999999999973, 1.3322676295501878e-15)</samp></pre></div>
+<p>The error term is <span id="math-93" class="math inline">0</span>, the answer is <span id="math-94" class="math inline">4</span> up to the last unit of precision (1 ulp), so any error is only in floating point approximations.</p>
+<p>For the numeric approximation of a definite integral, the <code>quadgk</code> function should be preferred over the other methods previously discussed.</p>
+<p>Here are some sample integrals computed with <code>quadgk</code>:</p>
+<hr>
+<p><span id="math-95" class="math display">
+\int_0^\pi \sin(x) dx
+</span></p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="367"><code>quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p>(Again, the actual answer is off only in the last digit, the error estimate is an upper bound.)</p>
+<hr>
+<p><span id="math-96" class="math display">
+\int_0^5 e^x dx
+</span></p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="379"><code>quadgk(exp, 0, 5)</code></pre><pre class="output"><samp>(147.41315910257657, 2.6594506152832764e-8)</samp></pre></div>
+<hr>
+<p><span id="math-97" class="math display">
+\int_0^2 x^x dx
+</span></p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="389"><code>u(x) = x^x
+quadgk(u, 0, 2)</code></pre><pre class="output"><samp>(2.8338767448900546, 1.948175154531384e-8)</samp></pre></div>
+<p>The function <span id="math-98" class="math inline">x^x</span> is not continuous at <span id="math-99" class="math inline">0</span>, but can be defined to be so. In this case, the numeric definition of <code>0^0</code> matches the limit, so no discussion of redefining the function is necessary, as was done earlier with the function <span id="math-100" class="math inline">x\cdot \log(x)</span>.</p>
+<p>In fact, the specified endpoints to <code>quadgk</code> are <em>never</em> evaluated, so such concerns are not needed. (Which can be exploited when integrals involving functions with vertical asymptotes are discussed.) This is why the first example---which integrated <code>x*log(x)</code>---did not return <code>NaN</code> but rather an estimate for the integral.</p>
+<h4 id="section-9">Dropping the error term<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h4>
+<p>When composing the answer with other functions it may be desirable to drop the error in the answer, we discuss three styles that can be used for this. The first is to just name the two returned values:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="403"><code>#| hold: true
+A, err = quadgk(cos, 0, pi/4)
+A</code></pre><pre class="output"><samp>0.7071067811865475</samp></pre></div>
+<p>The second is to ask for just the first component of the returned value:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="412"><code>#| hold: true
+A = first(quadgk(tan, 0, pi/4))</code></pre><pre class="output"><samp>0.3465735902799726</samp></pre></div>
+<p>Finally, direct indexing can be applied, as with</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="419"><code>quadgk(tan, 0, pi/4)[1]</code></pre><pre class="output"><samp>0.3465735902799726</samp></pre></div>
+<p>Though we try to avoid this style in favor of being more explicit when that is convenient.</p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>In probability theory, a <em>univariate density</em> is a function, <span id="math-101" class="math inline">f(x)</span> such that <span id="math-102" class="math inline">f(x) \geq 0</span> and <span id="math-103" class="math inline">\int_a^b f(x) dx = 1</span>, where <span id="math-104" class="math inline">a</span> and <span id="math-105" class="math inline">b</span> are the range of the distribution.</p>
+<p>The <a href="http://en.wikipedia.org/wiki/Von_Mises_distribution">Von Mises</a> distribution, takes the form</p>
+<p><span id="math-106" class="math display">
+k(x) = C \cdot \exp(\cos(x)), \quad -\pi \leq x \leq \pi.
+</span></p>
+<p>Compute <span id="math-107" class="math inline">C</span> (numerically).</p>
+<p>The fact that <span id="math-108" class="math inline">1 = \int_{-\pi}^\pi C \cdot \exp(\cos(x)) dx = C \int_{-\pi}^\pi \exp(\cos(x)) dx</span> implies that <span id="math-109" class="math inline">C</span> is the reciprocal of the definite integral:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="442"><code>k(x) = exp(cos(x))
+A, err = quadgk(k, -pi, pi)</code></pre><pre class="output"><samp>(7.954926521012919, 3.9023298370466364e-8)</samp></pre></div>
+<p>So</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="450"><code>C = 1/A
+k₁(x) = C * exp(cos(x))</code></pre><pre class="output"><samp>k₁ (generic function with 1 method)</samp></pre></div>
+<p>The <em>cumulative distribution function</em> for <span id="math-110" class="math inline">k(x)</span> is <span id="math-111" class="math inline">K(x) = \int_{-\pi}^x k(u) du</span>, <span id="math-112" class="math inline">-\pi \leq x \leq \pi</span>. We just showed that <span id="math-113" class="math inline">K(\pi) = 1</span> and it is trivial that <span id="math-114" class="math inline">K(-\pi) = 0</span>. The quantiles of the distribution are the values <span id="math-115" class="math inline">q_1</span>, <span id="math-116" class="math inline">q_2</span>, and <span id="math-117" class="math inline">q_3</span> for which <span id="math-118" class="math inline">K(q_i) = i/4</span>. Can we find these?</p>
+<p>First we define a function, that computes <span id="math-119" class="math inline">K(x)</span>. We only need the first of the two answers given by <code>quadgk</code>.</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="461"><code>K(x) = first(quadgk(k₁, -pi, x))</code></pre><pre class="output"><samp>K (generic function with 1 method)</samp></pre></div>
+<p>The question asks us to solve <span id="math-120" class="math inline">K(x) = 0.25</span>, <span id="math-121" class="math inline">K(x) = 0.5</span> and <span id="math-122" class="math inline">K(x) = 0.75</span>. The <code>Roots</code> package can be used for such work, in particular <code>find_zero</code>. We will use a bracketing method, as clearly <span id="math-123" class="math inline">K(x)</span> is increasing, as <span id="math-124" class="math inline">k(u)</span> is positive, so we can just bracket our answer with <span id="math-125" class="math inline">-\pi</span> and <span id="math-126" class="math inline">\pi</span>. (We solve <span id="math-127" class="math inline">K(x) - p = 0</span>, so <span id="math-128" class="math inline">K(\pi) - p &gt; 0</span> and <span id="math-129" class="math inline">K(-\pi)-p &lt; 0</span>.). We could do this with a comprehension, but for variety use broadcasting with <code>solve</code> below.</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="469"><code>#| hold: true
+Z = ZeroProblem((x,p) -&gt; K(x) - p, (-pi, pi))
+solve.(Z, (1/4, 1/2, 3/4))</code></pre><pre class="output"><samp>(-0.8097673745015915, 0.0, 0.8097673745016285)</samp></pre></div>
+<p>The middle one is clearly <span id="math-130" class="math inline">0</span>. This distribution is symmetric about <span id="math-131" class="math inline">0</span>, so half the area is to the right of <span id="math-132" class="math inline">0</span> and half to the left, so clearly when <span id="math-133" class="math inline">p=0.5</span>, <span id="math-134" class="math inline">x</span> is <span id="math-135" class="math inline">0</span>. The other two show that the area to the left of <span id="math-136" class="math inline">-0.809767</span> is equal to the area to the right of <span id="math-137" class="math inline">0.809767</span> and equal to <span id="math-138" class="math inline">0.25</span>.</p>
+<h4 id="section-10">Visualizing the nodes chosen by <code>quadgk</code><a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h4>
+<p>To visualize the choice of nodes by the algorithm, In <a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">Figure 2</a> the nodes chosen are shown for <span id="math-139" class="math inline">f(x)=\sin(x)</span> over <span id="math-140" class="math inline">[0,\pi]</span>. Relatively few nodes used to get a high-precision estimate.</p>
+<div id="fig-visualize-node-choice-quadgk-algorithm-sin-x"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia source</summary><pre class="julia" data-line="483"><code>#| echo: false
+function FnWrapper(f)
+	xs=Any[]
+	ys=Any[]
+	x -&gt; begin
+		fx = f(x)
+		push!(xs, x)
+		push!(ys, fx)
+		fx
+	end
+end
+nothing</code></pre></details></div>
+<div class="code-cell" id="cell-28"><details><summary>Julia source</summary><pre class="julia" data-line="498"><code>#| hold: true
+#| echo: false
+let
+	a, b= 0, pi
+	f(x) = sin(x)
+	F = FnWrapper(f)
+	ans,err = quadgk(F, a, b)
+	plot(f, a, b, legend=false, title="Error ≈ $(round(err,sigdigits=2))")
+	scatter!(F.xs, F.ys)
+end</code></pre></details></div>
+<p>The nodes chosen by <code>quadgk</code> for <span id="math-141" class="math inline">f(x) = \sin(x)</span> over <span id="math-142" class="math inline">[0, \pi]</span></p>
+<a class="permalink" href="#fig-visualize-node-choice-quadgk-algorithm-sin-x" aria-label="Link to fig-visualize-node-choice-quadgk-algorithm-sin-x">§</a></div>
+<p>For a more oscillatory function, more nodes are chosen, as seen in <a href="#fig-visualize-quadgk-nodes-more-osciallations">Figure 3</a>.</p>
+<div id="fig-visualize-quadgk-nodes-more-osciallations"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-29"><details><summary>Julia source</summary><pre class="julia" data-line="517"><code>#| hold: true
+#| echo: false
+let
+	a, b= 0, pi
+	f(x) = exp(-x)*sinpi(x)
+	F = FnWrapper(f)
+	ans,err = quadgk(F, a, b)
+	plot(f, a, b, legend=false, title="Error ≈ $(round(err,sigdigits=2))")
+	scatter!(F.xs, F.ys)
+end</code></pre></details></div>
+<p>Visualization nodes chosen by <code>quadgk</code> for <span id="math-143" class="math inline">f(x) = e^{x} \sin(\pi x)</span> over <span id="math-144" class="math inline">[0, \pi]</span>. There are more nodes chosen then for the function <span id="math-145" class="math inline">\sin(x)</span>, as seen in <a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">Figure 2</a></p>
+<a class="permalink" href="#fig-visualize-quadgk-nodes-more-osciallations" aria-label="Link to fig-visualize-quadgk-nodes-more-osciallations">§</a></div>
+<p>In both <a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">Figure 2</a> and <a href="#fig-visualize-quadgk-nodes-more-osciallations">Figure 3</a> it can be verified that no node is one of the endpoints.</p>
+<h5 id="example-5">Example: Gauss nodes<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>The <code>QuadGK.gauss(n)</code> function returns a pair of <span id="math-146" class="math inline">n</span> quadrature points and weights to integrate a function over the interval <span id="math-147" class="math inline">(-1,1)</span>, with an option to use a different interval <span id="math-148" class="math inline">(a,b)</span>. For a given <span id="math-149" class="math inline">n</span>, these values exactly integrate any polynomial of degree <span id="math-150" class="math inline">2n-1</span> or less. In this example, these <span id="math-151" class="math inline">5</span> points produce an answer accurate already to the <span id="math-152" class="math inline">5</span>th decimal point.</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="540"><code>xs, ws = QuadGK.gauss(5)</code></pre><pre class="output"><samp>([-0.906179845938664, -0.5384693101056831, 0.0, 0.5384693101056831, 0.906179845938664], [0.2369268850561892, 0.4786286704993663, 0.5688888888888887, 0.4786286704993663, 0.2369268850561892])</samp></pre></div>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="544"><code>f(x) = exp(cos(x))
+sum(w * f(x) for (x, w) in zip(xs, ws))</code></pre><pre class="output"><samp>4.68315881456892</samp></pre></div>
+<p>The pattern to integrate can be expressed in other ways, but using the <code>zip</code> function to iterate over the <code>xs</code> and <code>ws</code> as pairs of values is pretty direct.</p>
+<h2 id="section-11">Questions<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>For the function <span id="math-153" class="math inline">f(x) = \sin(\pi x)</span>, estimate the integral for <span id="math-154" class="math inline">-1</span> to <span id="math-155" class="math inline">1</span> using a left-Riemann sum with the partition <span id="math-156" class="math inline">-1 &lt; -1/2 &lt; 0 &lt; 1/2 &lt; 1</span>.</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="560"><code>#| hold: true
+#| echo: false
+f(x) = sin(pi*x)
+xs = -1:1/2:1
+deltas = diff(xs)
+val = sum(map(f, xs[1:end-1]) .* deltas)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>For the right Riemann sum approximating <span id="math-157" class="math inline">\int_0^{10} e^x dx</span> with <span id="math-158" class="math inline">n=100</span> subintervals, what would be a good estimate for the error?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="577"><code>#| hold: true
+#| echo: false
+choices = [
+"``(10 - 0)/100 \\cdot (e^{10} - e^{0})``",
+"``10/100``",
+"``(10 - 0) \\cdot e^{10} / 100^4``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Use <code>quadgk</code> to find the following definite integral:</p>
+<p><span id="math-159" class="math display">
+\int_1^4 x^x dx   .
+</span></p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="599"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+a, b = 1, 4
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Use <code>quadgk</code> to find the following definite integral:</p>
+<p><span id="math-160" class="math display">
+\int_0^3 e^{-x^2} dx   .
+</span></p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="618"><code>#| hold: true
+#| echo: false
+f(x) = exp(-x^2)
+a, b = 0, 3
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Use <code>quadgk</code> to find the following definite integral:</p>
+<p><span id="math-161" class="math display">
+\int_0^{9/10} \tan(u \frac{\pi}{2}) du.
+</span></p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="637"><code>#| hold: true
+#| echo: false
+f(x) = tan(x*pi/2)
+a, b = 0, 9/10
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Use <code>quadgk</code> to find the following definite integral:</p>
+<p><span id="math-162" class="math display">
+\int_{-1/2}^{1/2} \frac{1}{\sqrt{1 - x^2}} dx
+</span></p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="656"><code>#| hold: true
+#| echo: false
+f(x) = 1/sqrt(1 - x^2)
+a, b =-1/2, 1/2
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Let <span id="math-163" class="math inline">A=1.98</span> and <span id="math-164" class="math inline">B=1.135</span> and</p>
+<p><span id="math-165" class="math display">
+f(x) = \frac{1 - e^{-Ax}}{B\sqrt{\pi}x} e^{-x^2}.
+</span></p>
+<p>Find <span id="math-166" class="math inline">\int_0^1 f(x) dx</span></p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="675"><code>#| echo: false
+let
+    A,B = 1.98, 1.135
+    f(x) = (1 - exp(-A*x))*exp(-x^2)/(B*sqrt(pi)*x)
+    val,_ = quadgk(f, 0, 1)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>A bound for the complementary error function ( positive function) is</p>
+<p><span id="math-167" class="math display">
+\text{erfc}(x)  \leq \frac{1}{2}e^{-2x^2} + \frac{1}{2}e^{-x^2} \leq e^{-x^2}
+\quad x \geq 0.
+</span></p>
+<p>Let <span id="math-168" class="math inline">f(x)</span> be the first bound, <span id="math-169" class="math inline">g(x)</span> the second. Assuming this is true, confirm numerically using <code>quadgk</code> that</p>
+<p><span id="math-170" class="math display">
+\int_0^3 f(x) dx \leq \int_0^3 g(x) dx
+</span></p>
+<p>The value of <span id="math-171" class="math inline">\int_0^3 f(x) dx</span> is</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="704"><code>#| echo: false
+let
+    f(x) = 1/2 * exp(-2x^2) + 1/2 * exp(-x^2)
+    val,_ = quadgk(f, 0, 3)
+    numericq(val)
+end</code></pre></details></div>
+<p>The value of <span id="math-172" class="math inline">\int_0^3 g(x) dx</span> is</p>
+<div class="code-cell" id="cell-40"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="715"><code>#| echo: false
+let
+    g(x) = exp(-x^2)
+    val,_ = quadgk(g, 0, 3)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<div id="fig-jsxgraph-riemann-sum-illustration"><strong class="caption">Figure 4</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/numeric_integrals.qmd#L729">View external example at source</a></p>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/numeric_integrals.qmd#L733">View external example at source</a></p>
+<p>Interactive graphic showing the area of a right-Riemann sum for different partitions.</p>
+<a class="permalink" href="#fig-jsxgraph-riemann-sum-illustration" aria-label="Link to fig-jsxgraph-riemann-sum-illustration">§</a></div>
+<p>The function in the interactive graph of <a href="#fig-jsxgraph-riemann-sum-illustration">Figure 4</a> is</p>
+<p><span id="math-173" class="math display">
+f(x) = \frac{1}{\sqrt{ x^4 +  10x^2 - 60x + 100}}.
+</span></p>
+<p>When <span id="math-174" class="math inline">n=5</span> what is the area of the Riemann sum?</p>
+<div class="code-cell" id="cell-41"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="779"><code>#| hold: true
+#| echo: false
+numericq(0.1224)</code></pre></details></div>
+<p>When <span id="math-175" class="math inline">n=50</span> what is the area of the Riemann sum?</p>
+<div class="code-cell" id="cell-42"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="788"><code>#| hold: true
+#| echo: false
+numericq(0.1187)</code></pre></details></div>
+<p>Using <code>quadgk</code> what is the area under the curve?</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="797"><code>#| hold: true
+#| echo: false
+g(x) = 1/sqrt(x^4 + 10x^2 - 60x + 100)
+val, tmp = quadgk(g, 0, 1)
+numericq(val)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Gauss nodes for approximating the integral <span id="math-176" class="math inline">\int_{-1}^1 f(x) dx</span> for <span id="math-177" class="math inline">n=4</span> are:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="811"><code>ns = [-0.861136, -0.339981, 0.339981, 0.861136]</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ -0.861136
+ -0.339981
+  0.339981
+  0.861136</samp></pre></div>
+<p>The corresponding weights are</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="818"><code>wts = [0.347855, 0.652145, 0.652145, 0.347855]</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ 0.347855
+ 0.652145
+ 0.652145
+ 0.347855</samp></pre></div>
+<p>Use these to estimate the integral <span id="math-178" class="math inline">\int_{-1}^1 \cos(\pi/2 \cdot x)dx</span> with <span id="math-179" class="math inline">w_1f(x_1) + w_2 f(x_2) + w_3 f(x_3) + w_4 f(x_4)</span>.</p>
+<div class="code-cell" id="cell-46"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="825"><code>#| hold: true
+#| echo: false
+f(x) = cos(pi/2*x)
+val = sum([f(ni)*wi for (wi, ni) in zip(wts, ns)])
+numericq(val)</code></pre></details></div>
+<p>The actual answer is <span id="math-180" class="math inline">4/\pi</span>. How far off is the approximation based on 4 points?</p>
+<div class="code-cell" id="cell-47"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="836"><code>#| hold: true
+#| echo: false
+choices = [
+L"around $10^{-1}$",
+L"around $10^{-2}$",
+L"around $10^{-4}$",
+L"around $10^{-6}$",
+L"around $10^{-8}$"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Using the Gauss nodes and weights from the previous question, estimate the integral of <span id="math-181" class="math inline">f(x) = e^x</span> over <span id="math-182" class="math inline">[-1, 1]</span>. The value is:</p>
+<div class="code-cell" id="cell-48"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="855"><code>#| hold: true
+#| echo: false
+f(x) = exp(x)
+val = sum([f(ni)*wi for (wi, ni) in zip(wts, ns)])
+numericq(val)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>There are functions where the trapezoid method has much faster convergence, even exponential. (cf. <a href="https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf">this article</a> and <a href="https://math.mit.edu/~stevenj/trap-iap-2011.pdf">these notes</a> for some background.)<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>The <code>riemann</code> function sums this expression, but this approach is inefficient computationally. Alternative formulations would be suggested.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

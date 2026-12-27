@@ -1,0 +1,454 @@
+<h2 id="section-1">Function transformations<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>In this section we will use this add-on package:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+plotly();</code></pre></div>
+<hr>
+<p>Thinking of functions as objects themselves that can be manipulated---rather than just blackboxes for evaluation---is a major abstraction of calculus. The main operations to come: the limit <em>of a function</em>, the derivative <em>of a function</em>, and the integral <em>of a function</em> all operate on functions. Hence the idea of an <a href="http://tinyurl.com/n5gp6mf">operator</a>. Here we discuss manipulations of functions from pre-calculus that have proven to be useful abstractions.</p>
+<h2 id="section-2">The algebra of functions<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>We can talk about the algebra of functions. For example, the sum of functions <span id="math-1" class="math inline">f</span> and <span id="math-2" class="math inline">g</span> would be a function whose value at <span id="math-3" class="math inline">x</span> was just <span id="math-4" class="math inline">f(x) + g(x)</span>. More formally, we would have:</p>
+<p><span id="math-5" class="math display">
+(f + g)(x) = f(x) + g(x),
+</span></p>
+<p>We have given meaning to a new function <span id="math-6" class="math inline">f+g</span> by defining what is does to <span id="math-7" class="math inline">x</span> with the rule on the right hand side. Similarly, we can define operations for subtraction, multiplication, addition, and powers.</p>
+<p>These mathematical concepts aren't defined for function instances in base <code>Julia</code>. For example, a common mistake in computing <span id="math-8" class="math inline">\sin^2(1)</span> would be to try that syntax exactly:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="35"><code>#| error: true
+sin^2(1)</code></pre></div>
+<p>The error message might seem cryptic but it comes from there not being a power operation (<code>^</code>) for <code>sin</code> defined. Similarly, out of the box there are not operations for <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code> defined for functions.<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<p>To define such a function, we would specify what it does to each value of <code>x</code>, along the lines of:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="44"><code>fplusg(x) = f(x) + g(x)</code></pre><pre class="output"><samp>fplusg (generic function with 1 method)</samp></pre></div>
+<h3 id="section-3">Composition of functions<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>As seen, just like with numbers, it can make sense mathematically to define addition, subtraction, multiplication and division of functions. Unlike numbers though, we can also define a new operation on functions called <strong>composition</strong> that involves chaining the output of one function to the input of another. Composition is a common practice in life, where the result of some act is fed into another process. For example, making a pie from scratch involves first making a crust, then composing this with a filling. A better abstraction might be how we "surf" the web. The output of one search leads us to another search whose output then is a composition.</p>
+<p>Mathematically, a composition of univariate functions <span id="math-9" class="math inline">f</span> and <span id="math-10" class="math inline">g</span> is written <span id="math-11" class="math inline">f \circ g</span> and defined by what it does to a value in the domain of <span id="math-12" class="math inline">g</span> by:</p>
+<p><span id="math-13" class="math display">
+(f \circ g)(x) = f(g(x)).
+</span></p>
+<p>The output of <span id="math-14" class="math inline">g</span> becomes the input of <span id="math-15" class="math inline">f</span>.</p>
+<p>Composition depends on the order of things. There is no guarantee that <span id="math-16" class="math inline">f \circ g</span> should be the same as <span id="math-17" class="math inline">g \circ f</span>. (Putting on socks then shoes is quite different from putting on shoes then socks.) Mathematically, we can see this quite clearly with the functions <span id="math-18" class="math inline">f(x) = x^2</span> and <span id="math-19" class="math inline">g(x) = \sin(x)</span>. Algebraically we have:</p>
+<p><span id="math-20" class="math display">
+(f \circ g)(x) = \sin(x)^2, \quad (g \circ f)(x) = \sin(x^2).
+</span></p>
+<p>Though they may be <em>typographically</em> similar don't be fooled, the following graph shows that the two functions aren't even close except for <span id="math-21" class="math inline">x</span> near <span id="math-22" class="math inline">0</span> (for example, one composition is always non-negative, whereas the other is not):</p>
+<div id="fig-plot-sin-xsquared-sinsquared-x"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="74"><code>#| hold: true
+f(x) = x^2
+g(x) = sin(x)
+fg(x) = f(g(x))
+gf(x) = g(f(x))
+plot(fg, -2, 2, label="f∘g")
+plot!(gf, label="g∘f")</code></pre></div>
+<p>Plot of <span id="math-23" class="math inline">f(x) = \sin^2(x)</span> and <span id="math-24" class="math inline">g(x) = \sin(x^2)</span>, both written as compositions, illustrating the order of composition is important</p>
+<a class="permalink" href="#fig-plot-sin-xsquared-sinsquared-x" aria-label="Link to fig-plot-sin-xsquared-sinsquared-x">§</a></div>
+<p>Starting with two functions and composing them requires nothing more than a solid grasp of knowing the rules of function evaluation. If <span id="math-25" class="math inline">f(x)</span> is defined by some rule involving <span id="math-26" class="math inline">x</span>, then <span id="math-27" class="math inline">f(g(x))</span> just replaces each <span id="math-28" class="math inline">x</span> in the rule with a <span id="math-29" class="math inline">g(x)</span>.</p>
+<section id="infix-operator" class="callout-note">
+<h2 id="section-4">Infix operator<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Composition of two functions does have an infix operator, <code>∘</code>, entered as <code>\circ[tab]</code>. This mirrors the mathematical usage of this syntax, though the order of operations are such that calling the composed function on a value requires an extra set of parentheses: <code>(f∘g)(x)</code>, as the expression <code>f∘g(x)</code> evaluates <code>g(x)</code> before the composition.</p>
+</section>
+<p>So if <span id="math-30" class="math inline">f(x) = x^2 + 2x - 1</span> and <span id="math-31" class="math inline">g(x) = e^x - x</span> then <span id="math-32" class="math inline">f \circ g</span> would be (before any simplification)</p>
+<p><span id="math-33" class="math display">
+(f \circ g)(x) = (e^x - x)^2 + 2(e^x - x) - 1.
+</span></p>
+<p>It can be helpful to think of the argument to <span id="math-34" class="math inline">f</span> as a "box" that gets filled in by <span id="math-35" class="math inline">g(x)</span>:</p>
+<p><span id="math-36" class="math display">
+\begin{align*}
+g(x)       &amp;=e^x - x\\
+f(\square) &amp;= (\square)^2 + 2(\square) - 1\\
+f(g(x))    &amp;= (g(x))^2   + 2(g(x)) - 1 = (e^x - x)^2 + 2(e^x - x) - 1.
+\end{align*}
+</span></p>
+<p>Here we look at a few compositions:</p>
+<ul>
+<li><p>The function <span id="math-37" class="math inline">h(x) = \sqrt{1 - x^2}</span> can be seen as <span id="math-38" class="math inline">f\circ g</span> with <span id="math-39" class="math inline">f(x) = \sqrt{x}</span> and <span id="math-40" class="math inline">g(x) = 1-x^2</span>.</p></li>
+<li><p>The function <span id="math-41" class="math inline">h(x) = \sin(x/3 + x^2)</span> can be viewed as <span id="math-42" class="math inline">f\circ g</span> with <span id="math-43" class="math inline">f(x) = \sin(x)</span> and <span id="math-44" class="math inline">g(x) = x/3 + x^2</span>.</p></li>
+<li><p>The function <span id="math-45" class="math inline">h(x) = e^{-1/2 \cdot x^2}</span> can be viewed as <span id="math-46" class="math inline">f\circ g</span> with <span id="math-47" class="math inline">f(x) = e^{-x}</span> and <span id="math-48" class="math inline">g(x) = (1/2) \cdot x^2</span>.</p></li>
+</ul>
+<p>Decomposing a function into a composition of functions is not unique, other compositions could have been given above. For example, the last function is also <span id="math-49" class="math inline">f(x) = e^{-x/2}</span> composed with <span id="math-50" class="math inline">g(x) = x^2</span>.</p>
+<section id="note" class="callout-note">
+<h2 id="section-5">Note<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>The real value of composition is to break down more complicated things into a sequence of easier steps. This is good mathematics, but also good practice more generally. For example, when we approach a problem with the computer, we generally use a smallish set of functions and piece them together (that is, compose them) to find a solution.</p>
+</section>
+<h3 id="section-6">Shifting and scaling graphs<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>It is very useful to mentally categorize functions within families. The difference between <span id="math-51" class="math inline">f(x) = \cos(x)</span> and <span id="math-52" class="math inline">g(x) = 12\cos(2(x - \pi/4))</span> is not that much---both are cosine functions, one is just a simple enough transformation of the other. As such, we expect bounded, oscillatory behaviour with the details of how large and how fast the oscillations are to depend on the specifics of the function. Similarly, both these functions <span id="math-53" class="math inline">f(x) = 2^x</span> and <span id="math-54" class="math inline">g(x)=e^x</span> behave like exponential growth, the difference being only in the rate of growth. There are families of functions that are qualitatively similar, but quantitatively different, linked together by a few basic transformations.</p>
+<p>There is a set of operations of functions, which does not really change the type of function. Rather, it basically moves and stretches how the functions are graphed. We discuss the four main transformations of <span id="math-55" class="math inline">f</span> from <a href="#tbl-four-main-transformations">Table 1</a>.</p>
+<div id="tbl-four-main-transformations" class="striped hover"><strong class="caption">Table 1</strong>
+<table>
+<caption>Four main transformations of a function.</caption>
+<colgroup>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>Transformation</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>vertical shifts</em></td>
+<td>The function <span id="math-56" class="math inline">h(x) = k + f(x)</span> will have the same graph as <span id="math-57" class="math inline">f</span> shifted <strong>up</strong> <span id="math-58" class="math inline">k</span> units.</td>
+</tr>
+<tr>
+<td><em>horizontal shifts</em></td>
+<td>The function <span id="math-59" class="math inline">h(x) = f(x - k)</span> will have the same graph as <span id="math-60" class="math inline">f</span> shifted <strong>over</strong> right by <span id="math-61" class="math inline">k</span> units.</td>
+</tr>
+<tr>
+<td><em>stretching</em></td>
+<td>The function <span id="math-62" class="math inline">h(x) = kf(x)</span> will have the same graph as <span id="math-63" class="math inline">f</span> <strong>stretch</strong>ed by a factor <span id="math-64" class="math inline">k</span> of in the <span id="math-65" class="math inline">y</span> direction.</td>
+</tr>
+<tr>
+<td><em>scaling</em></td>
+<td>The function <span id="math-66" class="math inline">h(x) = f(kx)</span> will have the same graph as <span id="math-67" class="math inline">f</span> <strong>scale</strong>d horizontally by a factor of <span id="math-68" class="math inline">1</span> over <span id="math-69" class="math inline">k</span></td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-four-main-transformations" aria-label="Link to tbl-four-main-transformations">§</a></div>
+<p>The functions <span id="math-70" class="math inline">h</span> are derived from <span id="math-71" class="math inline">f</span> in a predictable way. To implement these transformations within <code>Julia</code>, we define operators (functions which transform one function into another). As these return functions, the function bodies are anonymous functions. The basic definitions are similar, save for the <code>x -&gt; ...</code> part that signals the creation of an anonymous function to return:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="156"><code>up(f, k)       = x -&gt; f(x) + k
+over(f, k)     = x -&gt; f(x - k)
+stretch(f, k)  = x -&gt; k * f(x)
+scale(f, k)    = x -&gt; f(k * x)</code></pre><pre class="output"><samp>scale (generic function with 1 method)</samp></pre></div>
+<p>To illustrate, let's define a hat-shaped function as follows:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="166"><code>f(x) = max(0, 1 - abs(x))</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>A plot over the interval <span id="math-72" class="math inline">[-2,2]</span> is shown in <a href="#fig-plot-hat-function">Figure 2</a>:</p>
+<div id="fig-plot-hat-function"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="174"><code>plot(f, -2, 2; aspect_ratio=:equal)</code></pre></div>
+<p>Plot of <span id="math-73" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> over <span id="math-74" class="math inline">[-2,2]</span></p>
+<a class="permalink" href="#fig-plot-hat-function" aria-label="Link to fig-plot-hat-function">§</a></div>
+<p>The same graph of <span id="math-75" class="math inline">f</span> and its image shifted up by <span id="math-76" class="math inline">2</span> units would be given by:</p>
+<div id="fig-plot-hat-function-also-up-2"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="183"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(up(f, 2); label="up")</code></pre></div>
+<p>Plot of <span id="math-77" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> and its transformation shifted up by <span id="math-78" class="math inline">2</span> units</p>
+<a class="permalink" href="#fig-plot-hat-function-also-up-2" aria-label="Link to fig-plot-hat-function-also-up-2">§</a></div>
+<p>A graph of <span id="math-79" class="math inline">f</span> and its shift over by <span id="math-80" class="math inline">2</span> units would be generated by:</p>
+<div id="fig-plot-hat-function-shifted-over-2"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="194"><code>plot(f, -2, 4; aspect_ratio=:equal, label="f")
+plot!(over(f, 2); label="over")</code></pre></div>
+<p>Plot of <span id="math-81" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> and its transformation shifted over by <span id="math-82" class="math inline">2</span> units</p>
+<a class="permalink" href="#fig-plot-hat-function-shifted-over-2" aria-label="Link to fig-plot-hat-function-shifted-over-2">§</a></div>
+<p>A graph of <span id="math-83" class="math inline">f</span> and it being stretched by <span id="math-84" class="math inline">2</span> units would be generated by:</p>
+<div id="fig-plot-hat-function-stretched-by-2"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="204"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(stretch(f, 2); label="stretch")</code></pre></div>
+<p>Plot of <span id="math-85" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> and its transformation stretched in #y# direction by <span id="math-86" class="math inline">2</span> units</p>
+<a class="permalink" href="#fig-plot-hat-function-stretched-by-2" aria-label="Link to fig-plot-hat-function-stretched-by-2">§</a></div>
+<p>Finally, a graph of <span id="math-87" class="math inline">f</span> and it being scaled by <span id="math-88" class="math inline">2</span> would be generated by:</p>
+<div id="fig-plot-hat-function-scaled-by-2"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="216"><code>plot(f, -2, 2; aspect_ratio=:equal, label="f")
+plot!(scale(f, 2); label="scale")</code></pre></div>
+<p>Plot of <span id="math-89" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> and its transformation scaled in <span id="math-90" class="math inline">x</span> by <span id="math-91" class="math inline">2</span> units</p>
+<a class="permalink" href="#fig-plot-hat-function-scaled-by-2" aria-label="Link to fig-plot-hat-function-scaled-by-2">§</a></div>
+<p>Scaling by <span id="math-92" class="math inline">2</span> shrinks the non-zero domain, scaling by <span id="math-93" class="math inline">1/2</span> would stretch it. If this is not intuitive, the definition <code>x-&gt; f(x/c)</code> could have been used, which would have opposite behaviour for scaling.</p>
+<hr>
+<p>More exciting is what happens if we compose these operations. Before doing so, let's note how the syntax of composition would be:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="231"><code>#| eval: false
+up(over(f, 2), 1)</code></pre></div>
+<p>The <code>1</code> is the value for <code>up</code> and can get lost without careful parsing. It might be better to see something like this instead:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="238"><code>#| eval: false
+f |&gt; over(2) |&gt; up(1)</code></pre></div>
+<p>Meaning, take <code>f</code>, shift it over, <code>2</code> and then up <code>1</code>. To make this happen, we need to pass in a function and return a function from both <code>over</code> and <code>up</code>. We define another set of functions using multiple dispatch to sort out which is which:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="245"><code>up(k)      = f -&gt; up(f, k)
+over(k)    = f -&gt; over(f, k)
+stretch(k) = Base.Fix2(stretch, k)
+scale(k)   = Base.Fix2(scale, k)</code></pre><pre class="output"><samp>scale (generic function with 2 methods)</samp></pre></div>
+<p>We did this two ways, the last two using <code>Fix2</code> to fix the second argument, leaving a function of just the first argument.</p>
+<p>Now, a shift right by <span id="math-94" class="math inline">2</span> and up by <span id="math-95" class="math inline">1</span> is achieved through</p>
+<div id="fig-plot-hat-over-up-composed-call"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="258"><code>plot(f, -2, 4; aspect_ratio=:equal, label="f")
+plot!(f |&gt; over(2) |&gt; up(1); label="over and up")</code></pre></div>
+<p>Plot of <span id="math-96" class="math inline">f(x) = \max(0, 1 - \lvert x\rvert)</span> and it transform after moving over by <span id="math-97" class="math inline">2</span> and up by <span id="math-98" class="math inline">1</span> using chaining notation</p>
+<a class="permalink" href="#fig-plot-hat-over-up-composed-call" aria-label="Link to fig-plot-hat-over-up-composed-call">§</a></div>
+<p>Shifting and scaling can be confusing. Here we graph the action of <code>over</code> by <span id="math-99" class="math inline">2</span> and then <code>scale</code> by <span id="math-100" class="math inline">1/3</span>:</p>
+<div id="fig-plot-hat-over-scale-composed"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="269"><code>plot(f, -1, 9; aspect_ratio=:equal, label="f")
+plot!(f |&gt; over(2) |&gt; scale(1/3); label="over and scale")</code></pre></div>
+<p>Plot of <span id="math-101" class="math inline">f(x)</span> and it transform being over <span id="math-102" class="math inline">2</span> and then scaled by <span id="math-103" class="math inline">1/3</span></p>
+<a class="permalink" href="#fig-plot-hat-over-scale-composed" aria-label="Link to fig-plot-hat-over-scale-composed">§</a></div>
+<p><a href="#fig-plot-hat-over-scale-composed">Figure 8</a> show <span id="math-104" class="math inline">f(x)</span> after being moved over by <span id="math-105" class="math inline">2</span> and <em>then</em> scaled by <span id="math-106" class="math inline">1/3</span>. It's center moves to <span id="math-107" class="math inline">6</span> and instead of stretching from <span id="math-108" class="math inline">6-1</span> to <span id="math-109" class="math inline">6+1</span> it stretches from <span id="math-110" class="math inline">6-3</span> to <span id="math-111" class="math inline">6+3</span>. Mathematically, we have <span id="math-112" class="math inline">h(x) = f((1/3)\cdot x - 2)</span></p>
+<p>Compare this to the same operations in opposite order:</p>
+<div id="fig-plot-hat-scale-over-composed"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="283"><code>plot(f, -1, 5; aspect_ratio=:equal, label="f")
+plot!(f |&gt; scale(1/3) |&gt; over(2); label="scale and over")</code></pre></div>
+<p>Plot of <span id="math-113" class="math inline">f(x)</span> and it transform being first scaled by <span id="math-114" class="math inline">1/3</span> and then shifted over <span id="math-115" class="math inline">2</span></p>
+<a class="permalink" href="#fig-plot-hat-scale-over-composed" aria-label="Link to fig-plot-hat-scale-over-composed">§</a></div>
+<p><a href="#fig-plot-hat-scale-over-composed">Figure 9</a> shows the transform of <span id="math-116" class="math inline">f(x)</span> first scaled, stretching from <span id="math-117" class="math inline">-3</span> to <span id="math-118" class="math inline">3</span>, then shifted over right by <span id="math-119" class="math inline">2</span>. The resulting function is <span id="math-120" class="math inline">f((1/3)\cdot (x-2))</span>.</p>
+<p>As a last example, following up on the last example, a common transformation mathematically is</p>
+<p><span id="math-121" class="math display">
+h(x) = \frac{1}{a}f(\frac{x - b}{a}).
+</span></p>
+<p>We can view this as a composition of "scale" by <span id="math-122" class="math inline">1/a</span>, then "over" by <span id="math-123" class="math inline">b</span>, and finally "stretch" by <span id="math-124" class="math inline">1/a</span>, as seen in <a href="#fig-plot-hat-function-wavelet-transform">Figure 10</a>:</p>
+<div id="fig-plot-hat-function-wavelet-transform"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="304"><code>#| hold: true
+a = 2; b = 5
+plot(f, -1, 8; aspect_ratio=:equal, label="f", xticks=-1:8)
+plot!(f |&gt; scale(1/a) |&gt; over(b) |&gt; stretch(1/a); label="h")</code></pre></div>
+<p>Plot showing transform <span id="math-125" class="math inline">\frac{1}{a}f(\frac{x - b}{a})</span></p>
+<a class="permalink" href="#fig-plot-hat-function-wavelet-transform" aria-label="Link to fig-plot-hat-function-wavelet-transform">§</a></div>
+<p>This transformation keeps the same amount of area in the triangles, can you tell from the graph?</p>
+<h5 id="example-1">Example: a growth model in fisheries<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>The von Bertalanffy growth <a href="https://en.wikipedia.org/wiki/Von_Bertalanffy_function">equation</a> is <span id="math-126" class="math inline">L(t) =L_\infty \cdot (1 - e^{-k\cdot(t-t_0)})</span>. This family of functions can be viewed as a transformation of the exponential function <span id="math-127" class="math inline">f(t)=e^t</span>. Part is a scaling and shifting (the <span id="math-128" class="math inline">e^{-k \cdot (t - t_0)}</span>) along with some shifting and stretching. The various parameters have physical importance which can be measured: <span id="math-129" class="math inline">L_\infty</span> is a carrying capacity for the species or organism, and <span id="math-130" class="math inline">k</span> is a rate of growth. These parameters may be estimated from data by finding the "closest" curve to a given data set. For this set of parameters<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<div id="fig-von-Bertalanffy-plot"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="322"><code>L, k = 53.1120, 0.0335  # from https://doi.org/10.1093/icesjms/34.2.295
+t0 = 1968
+u = exp |&gt; scale(-k) |&gt; over(t0) |&gt; stretch(-1) |&gt; up(1) |&gt; stretch(L)
+plot(u, t0, t0+200; legend=false)</code></pre></div>
+<p>Plot of von-Bertalanffy model applied to a whelk population</p>
+<a class="permalink" href="#fig-von-Bertalanffy-plot" aria-label="Link to fig-von-Bertalanffy-plot">§</a></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>A model for the length of a day in New York City must take into account periodic seasonal effects. A simple model might be a sine curve. However, there would need to be many modifications: Obvious ones would be that the period would need to be about <span id="math-131" class="math inline">365</span> days, the oscillation around <span id="math-132" class="math inline">12</span> and the amplitude of the oscillations no more than <span id="math-133" class="math inline">12</span>.</p>
+<p>We can be more precise. According to <a href="http://dateandtime.info/citysunrisesunset.php?id=5128581">dateandtime.info</a> in <span id="math-134" class="math inline">2015</span> the longest day will be June <span id="math-135" class="math inline">21</span>st when there will be <span id="math-136" class="math inline">15</span>h <span id="math-137" class="math inline">8</span>m <span id="math-138" class="math inline">55</span>s of sunlight, the shortest day will be December <span id="math-139" class="math inline">21</span>st when there will be <span id="math-140" class="math inline">9</span>h <span id="math-141" class="math inline">18</span>m <span id="math-142" class="math inline">23</span>s of sunlight. On March <span id="math-143" class="math inline">21</span>st, there will be <span id="math-144" class="math inline">12</span>h <span id="math-145" class="math inline">13</span>m <span id="math-146" class="math inline">42</span>s of sunlight.</p>
+<p>A model for a transformed sine curve is</p>
+<p><span id="math-147" class="math display">
+a + b\sin(d(x - c))
+</span></p>
+<p>Where <span id="math-148" class="math inline">b</span> is related to the amplitude, <span id="math-149" class="math inline">c</span> the shift and the period is <span id="math-150" class="math inline">T=2\pi/d</span>. We can find some of these easily from the above:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="351"><code>a = 12 + 13/60 + 42/60/60
+b = ((15 + 8/60 + 55/60/60) - (9 + 18/60 + 23/60/60)) / 2
+d = 2pi/365</code></pre><pre class="output"><samp>0.01721420632103996</samp></pre></div>
+<p>If we let January <span id="math-151" class="math inline">1</span>st be <span id="math-152" class="math inline">x=0</span> then the first day of spring, March <span id="math-153" class="math inline">21</span>st, is day <span id="math-154" class="math inline">80</span> (<code>Date(2015, 3, 21) - Date(2015, 1, 1) + Day(1)</code>). This day aligns with the shift of the sine curve. This shift is <span id="math-155" class="math inline">80</span>:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="360"><code>c = 80</code></pre><pre class="output"><samp>80</samp></pre></div>
+<p>Putting this together, we have our graph is "scaled" by <span id="math-156" class="math inline">d</span>, "over" by <span id="math-157" class="math inline">c</span>, "stretched" by <span id="math-158" class="math inline">b</span> and "up" by <span id="math-159" class="math inline">a</span>. Here we plot it over slightly more than one year so that we can see that the shortest day of light is in late December (<span id="math-160" class="math inline">x \approx -10</span> or <span id="math-161" class="math inline">x \approx 355</span>).</p>
+<div id="fig-plot-newyork-daylight-sinusoidal-model"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="367"><code>newyork = sin |&gt; scale(d) |&gt; over(c) |&gt; stretch(b) |&gt; up(a)
+plot(newyork, -20, 385)</code></pre></div>
+<p>Plot of a sinusoidal model for length of daylight in New York City</p>
+<a class="permalink" href="#fig-plot-newyork-daylight-sinusoidal-model" aria-label="Link to fig-plot-newyork-daylight-sinusoidal-model">§</a></div>
+<p>To test, if we match up with the model powering <a href="http://dateandtime.info/citysunrisesunset.php?id=5128581">dateandtime.info</a> we note that it predicts "<span id="math-162" class="math inline">12</span>h <span id="math-163" class="math inline">10</span>m <span id="math-164" class="math inline">38</span>s" on September <span id="math-165" class="math inline">23</span>th, <span id="math-166" class="math inline">2015</span>. This is day <span id="math-167" class="math inline">266</span> (<code>Date(2015, 9, 23) - Date(2015, 1, 1) + Day(1)</code>). Our model prediction has a difference of</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="378"><code>datetime = 12 + 10/60 + 38/60/60
+delta = (newyork(266) - datetime) * 60</code></pre><pre class="output"><samp>-7.486713746311189</samp></pre></div>
+<p>This is off by a fair amount---almost <span id="math-168" class="math inline">8</span> minutes. Clearly a trigonometric model, based on the assumption of circular motion of the earth around the sun, is not accurate enough for precise work, but it does help one understand how summer days are longer than winter days and how the length of a day changes fastest at the spring and fall equinoxes.</p>
+<h5 id="example-3">Example: Representing data visually<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>The <code>Plots.jl</code> package also uses transformations to display different shapes on a graphic. This next example shows how scale can be used to display a third piece of information to augment the two pieces shown through location.</p>
+<p>Suppose we have a data set like <a href="#tbl-palmer-penguins-data">Table 2</a>:<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a></p>
+<div id="tbl-palmer-penguins-data" class="striped hover"><strong class="caption">Table 2</strong>
+<table>
+<caption>Data set on sampled penguin attributes</caption>
+<thead>
+<tr>
+<th>flipper length</th>
+<th>bill length</th>
+<th>body mass</th>
+<th>gender</th>
+<th>species</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>38.8</td>
+<td>18.3</td>
+<td>3701</td>
+<td>male</td>
+<td>Adelie</td>
+</tr>
+<tr>
+<td>48.8</td>
+<td>18.4</td>
+<td>3733</td>
+<td>male</td>
+<td>Chinstrap</td>
+</tr>
+<tr>
+<td>47.5</td>
+<td>15.0</td>
+<td>5076</td>
+<td>male</td>
+<td>Gentoo</td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-palmer-penguins-data" aria-label="Link to tbl-palmer-penguins-data">§</a></div>
+<p>We might want to plot on an <span id="math-169" class="math inline">x</span>-<span id="math-170" class="math inline">y</span> axis flipper length versus bill length but also indicate body size with a larger-sized marker for bigger sizes.</p>
+<p>We could do so by transforming a marker: scaling by size, then shifting it to an <code>x-y</code> position; then plotting. <a href="#fig-plot-palmer-penguin-shapes">Figure 13</a> illustrates.</p>
+<div id="fig-plot-palmer-penguin-shapes"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="408"><code>flipper  = [38.8, 48.8, 47.5]
+bill     = [18.3, 18.4, 15.0]
+bodymass = [3701, 4733, 5076]
+
+shape = Shape(:star5)
+p = plot(; legend=false)
+for (x, y, sz) in zip(flipper, bill, bodymass)
+    sz = (sz - 2000) ÷ 1000
+
+    new_shape = Plots.translate(Plots.scale(shape, sz, sz), x, y);
+
+    plot!(p, new_shape; fill=(:red, 0.25), stroke=(:black, 2))
+end
+p</code></pre></div>
+<p>Plot of penguin data using size of marker to represent flipper length</p>
+<a class="permalink" href="#fig-plot-palmer-penguin-shapes" aria-label="Link to fig-plot-palmer-penguin-shapes">§</a></div>
+<p>While some of the commands in this example are unfamiliar and won't be explained further, the use of <code>translate</code> and <code>scale</code> for shapes is very similar to how transformations for functions are being described (Though this <code>translate</code> function combines <code>up</code> and <code>over</code>; and this <code>scale</code> function allows different values depending on direction.) In the above, the function names are qualified, as they are not exported by the <code>Plots.jl</code> package. More variables from the data set could be encoded through colors, different shapes etc. allowing very data-rich graphics.</p>
+<h3 id="section-7">Operators<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>In computer science a <em>higher order function</em> is one that either takes a function as input, returns a function as its output, or both. We prefer the less standard, but more mathematical sounding <em>operator</em> to describe higher-order functions like <code>up</code> and <code>over</code>. The use of operators fits in with the template <code>action(f, args...)</code>. The action is what we are doing, such as <code>plot</code>, <code>over</code>, and others to come. The function <code>f</code> here is just an object that we are performing the action on. For example, a plot takes a function and renders a graph using the additional arguments to select the domain to view, etc.</p>
+<p>Creating operators that return functions typically involves the use of anonymous functions, using these operators is relatively straightforward. In this next example, we create two new operators that will be prototypes for two foundational operator in calculus.</p>
+<h5 id="example-4">Example: two operators<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>(See <a href="http://arxiv.org/abs/1403.5821">Krill</a> for background on this example.) Consider two operations on functions. The first takes the <em>difference</em> between adjacent points. We call this <code>D</code>:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="445"><code>D(f::Function) = k -&gt; f(k) - f(k-1)</code></pre><pre class="output"><samp>D (generic function with 1 method)</samp></pre></div>
+<p>As written, <code>D</code> takes a function, <code>f</code>, and then returns a function that finds the difference of <code>f</code> at <code>k</code> and <code>k-1</code>.</p>
+<p>To see how <code>D</code> works, we take a typical function:</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="453"><code>f(k) = 1 + k^2</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>Then we have:</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="459"><code>D(f)(3), f(3) - f(3-1)</code></pre><pre class="output"><samp>(5, 5)</samp></pre></div>
+<p>That the two are the same value is by design.</p>
+<p>The calling syntax <code>D(f)(3)</code> is a bit awkward and is read as two steps: the first finds <code>D(f)</code> the second calls this function at <code>3</code>. The first could have been stored and then called, as with:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="467"><code>df = D(f)
+df(3)</code></pre><pre class="output"><samp>5</samp></pre></div>
+<p>Now we want a function to cumulatively <em>sum</em> the values <span id="math-171" class="math inline">S(f)(k) = f(1) + f(2) + \cdots + f(k-1) + f(k)</span>, as a function of <span id="math-172" class="math inline">k</span>. Adding up <span id="math-173" class="math inline">k</span> terms is easy to do with a generator and the function <code>sum</code>:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="478"><code>S(f) = k -&gt; sum(f(i) for i in 1:k)</code></pre><pre class="output"><samp>S (generic function with 1 method)</samp></pre></div>
+<p>To check if this works as expected, compare these two values:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="485"><code>S(f)(4), f(1) + f(2) + f(3) + f(4)</code></pre><pre class="output"><samp>(34, 34)</samp></pre></div>
+<p>So one function adds, the other subtracts. Addition and subtraction are somehow inverse to each other so should "cancel" out. This holds for these two operations as well, in the following sense: subtracting after adding leaves the function alone:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="492"><code>k = 10    # some arbitrary value k &gt;= 1
+λ = D(S(f))
+λ(k), f(k)</code></pre><pre class="output"><samp>(101, 101)</samp></pre></div>
+<p>Any positive integer value of <code>k</code> will give the same answer (up to overflow). This says the difference of the accumulation process is just the last value to accumulate.</p>
+<p>Adding after subtracting also leaves the function alone, save for a vestige of <span id="math-174" class="math inline">f(0)</span>. For example, <code>k=15</code>:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="504"><code>γ = S(D(f))
+γ(15),  f(15) - f(0)</code></pre><pre class="output"><samp>(225, 225)</samp></pre></div>
+<p>That is, the accumulation of differences is just the difference of the end values.</p>
+<p>These two operations are discrete versions of the two main operations of calculus---the derivative and the integral. This relationship will be known as the "fundamental theorem of calculus."</p>
+<h2 id="section-8">Questions<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>If <span id="math-175" class="math inline">f(x) = 1/x</span> and <span id="math-176" class="math inline">g(x) = x-2</span>, what is <span id="math-177" class="math inline">g(f(x))</span>?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="524"><code>#| hold: true
+#| echo: false
+choices=["``1/(x-2)``", "``1/x - 2``", "``x - 2``", "``-2``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>If <span id="math-178" class="math inline">f(x) = e^{-x}</span> and <span id="math-179" class="math inline">g(x) = x^2</span> and <span id="math-180" class="math inline">h(x) = x-3</span>, what is <span id="math-181" class="math inline">f \circ g \circ h</span>?</p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="538"><code>#| hold: true
+#| echo: false
+choices=["``e^{-x^2 - 3}``", "``(e^x -3)^2``",
+         "``e^{-(x-3)^2}``", "``e^x+x^2+x-3``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>If <span id="math-182" class="math inline">h(x) = (f \circ g)(x) = \sin^2(x)</span> which is a possibility for <span id="math-183" class="math inline">f</span> and <span id="math-184" class="math inline">g</span>:</p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="553"><code>#| hold: true
+#| echo: false
+choices = [raw"``f(x)=x^2; \quad g(x) = \sin^2(x)``",
+	       raw"``f(x)=x^2; \quad g(x) = \sin(x)``",
+	       raw"``f(x)=\sin(x); \quad g(x) = x^2``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Which function would have the same graph as the sine curve shifted over by 4 and up by 6?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="569"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``h(x) = 4 + \sin(6x)``",
+    raw"``h(x) = 6 + \sin(x + 4)``",
+    raw"``h(x) = 6 + \sin(x-4)``",
+    raw"``h(x) = 6\sin(x-4)``"]
+answer = 3
+radioq(choices, 3)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Let <span id="math-185" class="math inline">h(x) = 4x^2</span> and <span id="math-186" class="math inline">f(x) = x^2</span>. Which is <strong>not</strong> true:</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="587"><code>#| hold: true
+#| echo: false
+choices = [L"The graph of $h(x)$ is the graph of $f(x)$ stretched by a factor of ``4``",
+	   L"The graph of $h(x)$ is the graph of $f(x)$ scaled by a factor of ``2``",
+	   L"The graph of $h(x)$ is the graph of $f(x)$ shifted up by ``4`` units"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Consider the function</p>
+<p><span id="math-187" class="math display">
+g(x) = f(\frac{x - a}{b})
+</span></p>
+<p>This is</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="607"><code>#| echo: false
+choices = ["`over` by `a` and then `scale` by `1/b`",
+           "`scale` by `1/b` and then `over` by `a`"]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>Consider the function</p>
+<p><span id="math-188" class="math display">
+g(x) = f(\frac{x}{b} - a)
+</span></p>
+<p>This is</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="623"><code>#| echo: false
+choices = ["`over` by `a` and then `scale` by `1/b`",
+           "`scale` by `1/b` and then `over` by `a`"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>The transformation <span id="math-189" class="math inline">h(x) = (1/a) \cdot f((x-b)/a)</span> can be viewed in one sequence:</p>
+<div class="code-cell" id="cell-40"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="639"><code>#| hold: true
+#| echo: false
+choices = [L"scaling by $1/a$, then shifting by $b$, then stretching by $1/a$",
+           L"shifting by $a$, then scaling by $b$, and then scaling by $1/a$",
+	   L"shifting by $a$, then scaling by $a$, and then scaling by $b$" ]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>This is the graph of a transformed sine curve.</p>
+<div id="fig-transformed-sine-graph-question"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-41"><details><summary>Julia source</summary><pre class="julia" data-line="655"><code>#| hold: true
+#| echo: false
+f(x) = 2*sin(pi*x)
+p = plot(f, -2,2)</code></pre></details></div>
+<p>Plot of a transformation of the sine function</p>
+<a class="permalink" href="#fig-transformed-sine-graph-question" aria-label="Link to fig-transformed-sine-graph-question">§</a></div>
+<p>What is the period of the graph in <a href="#fig-transformed-sine-graph-question">Figure 14</a>?</p>
+<div class="code-cell" id="cell-42"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="667"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val)</code></pre></details></div>
+<p>What is the amplitude of the graph in <a href="#fig-transformed-sine-graph-question">Figure 14</a>?</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="677"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val)</code></pre></details></div>
+<p>What is the form of the function graphed in <a href="#fig-transformed-sine-graph-question">Figure 14</a>?</p>
+<div class="code-cell" id="cell-44"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="687"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``2 \sin(x)``",
+raw"``\sin(2x)``",
+raw"``\sin(\pi x)``",
+raw"``2 \sin(\pi x)``"
+]
+answer = 4
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Consider this expression</p>
+<p><span id="math-190" class="math display">
+\begin{align*}
+\left(f(1) - f(0)\right) &amp;+ \left(f(2) - f(1)\right) + \cdots + \left(f(n) - f(n-1)\right) \\
+&amp;= -f(0) + f(1) - f(1) + f(2) - f(2) + \cdots + f(n-1) - f(n-1) + f(n) \\
+&amp;=f(n) - f(0).
+\end{align*}
+</span></p>
+<p>Referring to the definitions of <code>D</code> and <code>S</code> in the example on operators, which relationship does this support:</p>
+<div class="code-cell" id="cell-45"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="717"><code>#| hold: true
+#| echo: false
+choices = [
+q"D(S(f))(n) = f(n)",
+q"S(D(f))(n) = f(n) - f(0)"
+]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Consider this expression:</p>
+<p><span id="math-191" class="math display">
+\left(f(1) + f(2) + \cdots + f(n-1) + f(n)\right) - \left(f(1) + f(2) + \cdots + f(n-1)\right) = f(n).
+</span></p>
+<p>Referring to the definitions of <code>D</code> and <code>S</code> in the example on operators, which relationship does this support:</p>
+<div class="code-cell" id="cell-46"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="741"><code>#| hold: true
+#| echo: false
+choices = [
+q"D(S(f))(n) = f(n)",
+q"S(D(f))(n) = f(n) - f(0)"
+]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>There <em>could</em> be such operations defined. For example, if <code>+</code> is imported from <code>Base</code>, then this command <code>f::Function + g::Function = x -&gt; f(x) + g(x)</code> would define such a operation. However, this definition in general is kind of limiting, as functions in mathematics and Julia can be much more varied than just the univariate functions we have defined addition for. Further, users shouldn't be modifying base methods on types they don't control, as that can lead to really unexpected and undesirable behaviours. This is called <em>type piracy</em>.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>From <a href="https://doi.org/10.1093/icesjms/34.2.295">Campbell and Phillips</a> shows steady but decelerating growth of a whelk population.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p>Which comes from the "Palmer Penguins" data set<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+</ol>
+</section>

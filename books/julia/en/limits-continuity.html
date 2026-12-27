@@ -1,0 +1,388 @@
+<h2 id="section-1">Continuity<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy</code></pre></div>
+<hr>
+<div id="fig-mobius-strip-biennale"><strong class="caption">Figure 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/korean-mobius.jpg">See illustration at source ↗</a></p>
+<p>A Möbius strip by Koo Jeong A</p>
+<a class="permalink" href="#fig-mobius-strip-biennale" aria-label="Link to fig-mobius-strip-biennale">§</a></div>
+<p>The definition Google finds for <em>continuous</em> is <em>forming an unbroken whole; without interruption</em>.</p>
+<p>The concept in calculus, as transferred to functions, is similar. Roughly speaking, a continuous function is one whose graph could be drawn without having to lift (or interrupt) the pencil drawing it.</p>
+<p>Consider the two graphs show in <a href="#fig-two-plots-one-continuous-one-not-almost-always-equal">Figure 2</a>.</p>
+<div id="fig-two-plots-one-continuous-one-not-almost-always-equal"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="35"><code>#| hold: true
+#| echo: false
+plt1 = plot([-1,0], [-1,-1],  color=:black, legend=false, linewidth=5)
+plot!(plt1, [0, 1], [ 1, 1], color=:black, linewidth=5)
+plt1
+#| hold: true
+#| echo: false
+plt2 = plot([-1,-.1, .1, 1], [-1,-1, 1, 1], color=:black, legend=false, linewidth=5)
+
+plot(plt1, plt2)</code></pre></details></div>
+<p>Plot of two functions that are equal at most of their points</p>
+<a class="permalink" href="#fig-two-plots-one-continuous-one-not-almost-always-equal" aria-label="Link to fig-two-plots-one-continuous-one-not-almost-always-equal">§</a></div>
+<p>Though similar at some level---they agree at nearly every value of <span id="math-1" class="math inline">x</span>--- the first has a "jump" from <span id="math-2" class="math inline">-1</span> to <span id="math-3" class="math inline">1</span> instead of the transition in the second one. The first is not continuous at <span id="math-4" class="math inline">0</span>---a break is needed to draw it---where as the second is continuous.</p>
+<p>A formal definition of continuity was historically a bit harder to develop. At <a href="http://en.wikipedia.org/wiki/Intermediate_value_theorem">first</a> the concept was that for any <span id="math-5" class="math inline">y</span> between any two values in the range for <span id="math-6" class="math inline">f(x)</span>, the function should take on the value <span id="math-7" class="math inline">y</span> for some <span id="math-8" class="math inline">x</span>. Clearly this could distinguish the two graphs above, as one takes no values in <span id="math-9" class="math inline">(-1,1)</span>, whereas the other---the continuous one---takes on all values in that range.</p>
+<p>However, <a href="http://en.wikipedia.org/wiki/Cours_d%27Analyse">Cauchy</a> defined continuity by <span id="math-10" class="math inline">f(x + \alpha) - f(x)</span> being small whenever <span id="math-11" class="math inline">\alpha</span> was small. This basically rules out "jumps" and proves more useful as a tool to describe continuity.</p>
+<p>The <a href="http://en.wikipedia.org/wiki/Continuous_function#History">modern</a> definition simply pushes the details to the definition of the limit:</p>
+<div id="definition-1" class="definition"><strong class="caption">Definition of continuity at a point</strong>
+<p>A function <span id="math-12" class="math inline">f(x)</span> is continuous at <span id="math-13" class="math inline">x=c</span> if <span id="math-14" class="math inline">\lim_{x \rightarrow c}f(x) = f(c)</span>.</p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p>The definition says three things:</p>
+<ul>
+<li><p>the limit exists at <span id="math-15" class="math inline">c</span>;</p></li>
+<li><p>the function is defined at <span id="math-16" class="math inline">c</span> (<span id="math-17" class="math inline">c</span> is in the domain of <span id="math-18" class="math inline">f</span>); and</p></li>
+<li><p>the value of the limit is the same as <span id="math-19" class="math inline">f(c)</span>.</p></li>
+</ul>
+<p>The definition speaks to continuity at a point, we can extend it to continuity over an interval <span id="math-20" class="math inline">(a,b)</span> by saying:</p>
+<div id="definition-2" class="definition"><strong class="caption">Definition of continuity over an open interval</strong>
+<p>A function <span id="math-21" class="math inline">f(x)</span> is continuous over <span id="math-22" class="math inline">(a,b)</span> if at each point <span id="math-23" class="math inline">c</span> with <span id="math-24" class="math inline">a &lt; c &lt; b</span>, <span id="math-25" class="math inline">f(x)</span> is continuous at <span id="math-26" class="math inline">c</span>.</p>
+<a class="permalink" href="#definition-2" aria-label="Link to definition-2">§</a></div>
+<p>Finally, as with limits, it can be convenient to speak of <em>right</em> continuity and <em>left</em> continuity at a point, where the limit in the definition is replaced by a right or left limit, as appropriate.</p>
+<p>In particular:</p>
+<div id="definition-3" class="definition"><strong class="caption">Definition of continuity over a close interval</strong>
+<p>A function is <em>continuous</em> over <span id="math-27" class="math inline">[a,b]</span> if it is continuous on <span id="math-28" class="math inline">(a,b)</span>, left continuous at <span id="math-29" class="math inline">b</span> and right continuous at <span id="math-30" class="math inline">a</span>.</p>
+<a class="permalink" href="#definition-3" aria-label="Link to definition-3">§</a></div>
+<section id="warning" class="callout-warning">
+<h2 id="section-2">Warning<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The limit in the definition of continuity is the basic limit and not an extended sense where infinities are accounted for.</p>
+</section>
+<h5 id="section-3">Examples of continuity<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h5>
+<p>Most familiar functions are continuous everywhere.</p>
+<ul>
+<li>For example, a monomial function <span id="math-31" class="math inline">f(x) = ax^n</span> for non-negative, integer <span id="math-32" class="math inline">n</span> will be continuous. This is because the limit exists everywhere, the domain of <span id="math-33" class="math inline">f</span> is all <span id="math-34" class="math inline">x</span> and there are no jumps.</li>
+<li>Similarly, the building-block trigonometric functions <span id="math-35" class="math inline">\sin(x)</span>, <span id="math-36" class="math inline">\cos(x)</span> are continuous everywhere.</li>
+<li>So are the exponential functions <span id="math-37" class="math inline">f(x) = a^x, a &gt; 0</span>.</li>
+<li>The hyperbolic sine (<span id="math-38" class="math inline">(e^x - e^{-x})/2</span>) and cosine (<span id="math-39" class="math inline">(e^x + e^{-x})/2</span>) are continuous everywhere, as <span id="math-40" class="math inline">e^x</span> is.</li>
+<li>The hyperbolic tangent is, as <span id="math-41" class="math inline">\cosh(x) &gt; 0</span> for all <span id="math-42" class="math inline">x</span>.</li>
+</ul>
+<p>Some familiar functions are <em>mostly</em> continuous but not everywhere.</p>
+<ul>
+<li>For example, <span id="math-43" class="math inline">f(x) = \sqrt{x}</span> is continuous on <span id="math-44" class="math inline">(0,\infty)</span> and right continuous at <span id="math-45" class="math inline">0</span>, but it is not defined for negative <span id="math-46" class="math inline">x</span>, so can't possibly be continuous there.</li>
+<li>Similarly, <span id="math-47" class="math inline">f(x) = \log(x)</span> is continuous on <span id="math-48" class="math inline">(0,\infty)</span>, but it is not defined at <span id="math-49" class="math inline">x=0</span>, so is not right continuous at <span id="math-50" class="math inline">0</span>.</li>
+<li>The tangent function <span id="math-51" class="math inline">\tan(x) = \sin(x)/\cos(x)</span> is continuous everywhere <em>except</em> the points <span id="math-52" class="math inline">x</span> with <span id="math-53" class="math inline">\cos(x) = 0</span> (<span id="math-54" class="math inline">\pi/2 + k\pi, k</span> an integer).</li>
+<li>The hyperbolic co-tangent is not continuous at <span id="math-55" class="math inline">x=0</span>---when <span id="math-56" class="math inline">\sinh</span> is <span id="math-57" class="math inline">0</span>,</li>
+<li>The semicircle <span id="math-58" class="math inline">f(x) = \sqrt{1 - x^2}</span> is <em>continuous</em> on <span id="math-59" class="math inline">(-1, 1)</span>. It is not continuous at <span id="math-60" class="math inline">-1</span> and <span id="math-61" class="math inline">1</span>, though it is right continuous at <span id="math-62" class="math inline">-1</span> and left continuous at <span id="math-63" class="math inline">1</span>. (It is continuous on <span id="math-64" class="math inline">[-1,1]</span>.)</li>
+</ul>
+<h5 id="section-4">Examples of discontinuity<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h5>
+<p>There are various reasons why a function may not be continuous.</p>
+<ul>
+<li><p>The function <span id="math-65" class="math inline">f(x) = \sin(x)/x</span> has a limit at <span id="math-66" class="math inline">0</span> but is not defined at <span id="math-67" class="math inline">0</span>, so is not continuous at <span id="math-68" class="math inline">0</span>. The function can be redefined to make it continuous.</p></li>
+<li><p>The function <span id="math-69" class="math inline">f(x) = 1/x</span> is continuous everywhere <em>except</em> <span id="math-70" class="math inline">x=0</span> where <em>no</em> limit exists.</p></li>
+<li><p>A rational function <span id="math-71" class="math inline">f(x) = p(x)/q(x)</span> will be continuous everywhere except where <span id="math-72" class="math inline">q(x)=0</span>. (The function <span id="math-73" class="math inline">f</span> may still have a limit where <span id="math-74" class="math inline">q</span> is <span id="math-75" class="math inline">0</span>, should factors cancel, but <span id="math-76" class="math inline">f</span> won't be defined at such values.)</p></li>
+<li><p>The function</p></li>
+</ul>
+<p><span id="math-77" class="math display">
+f(x) = \begin{cases}
+         -1 &amp;~ x &lt; 0 \\
+          0 &amp;~ x = 0 \\
+          1 &amp;~ x &gt; 0
+\end{cases}
+</span></p>
+<p>is implemented by <code>Julia</code>'s <code>sign</code> function. It has a value at <span id="math-78" class="math inline">0</span>, but no limit at <span id="math-79" class="math inline">0</span>, so is not continuous at <span id="math-80" class="math inline">0</span>. Furthermore, the left and right limits exist at <span id="math-81" class="math inline">0</span> but are not equal to <span id="math-82" class="math inline">f(0)</span> so the function is not left or right continuous at <span id="math-83" class="math inline">0</span>. It is continuous everywhere except at <span id="math-84" class="math inline">x=0</span>.</p>
+<ul>
+<li>Similarly, the function defined by the graph in <a href="#fig-line-with-removable-discontinity-at-0">Figure 3</a> is not continuous at <span id="math-85" class="math inline">x=0</span>. It has a limit of <span id="math-86" class="math inline">0</span> at <span id="math-87" class="math inline">0</span>, a function value <span id="math-88" class="math inline">f(0) =1/2</span>, but the limit and the function value are not equal.</li>
+</ul>
+<div id="fig-line-with-removable-discontinity-at-0"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="157"><code>#| hold: true
+#| echo: false
+plot([-1,-.01], [-1,-.01], legend=false, color=:black)
+plot!([.01, 1], [.01, 1], color=:black)
+scatter!([0], [1/2], markersize=5, markershape=:circle)
+ts = range(0, 2pi, 100)
+C = Shape(0.02 * sin.(ts), 0.03 * cos.(ts))
+plot!(C, fill=(:white,1), line=(:black, 1))</code></pre></details></div>
+<p>Function with a removable discontinuity</p>
+<a class="permalink" href="#fig-line-with-removable-discontinity-at-0" aria-label="Link to fig-line-with-removable-discontinity-at-0">§</a></div>
+<ul>
+<li>The <code>floor</code> function, which rounds down to the nearest integer, is also not continuous at the integers, but is right continuous at the integers, as, for example, <span id="math-89" class="math inline">\lim_{x \rightarrow 0+} f(x) = f(0)</span>. The graph in <a href="#fig-floor-function-with-left-right-limits-indicated">Figure 4</a> emphasizes the right continuity by placing a filled marker for the value of the function when there is a jump and an open marker where the function is not that value.</li>
+</ul>
+<div id="fig-floor-function-with-left-right-limits-indicated"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia source</summary><pre class="julia" data-line="175"><code>#| echo: false
+plt = let
+    empty_style = (xticks=-4:4, yticks=-4:4,
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	ts = range(0, 2pi, 100)
+	xys = sincos.(ts)
+	xys = [.1 .* xy for xy in xys]
+
+	plot(; empty_style..., aspect_ratio=:equal)
+	plot!([-4.25,4.25], [0,0]; axis_style...)
+	plot!([0,0], [-4.25, 4.25]; axis_style...)
+
+	for k in -4:4
+		P,Q = (k,k),(k+1,k)
+		plot!([P,Q], line=(:black,1))
+		S = Shape([k .+ xy for xy in xys])
+		plot!(S; fill=(:black,))
+		S = Shape([(k+1,k) .+ xy for xy in xys])
+		plot!(S; fill=(:white,), line=(:black,1))
+	end
+
+
+	current()
+end
+plt</code></pre></details></div>
+<div class="code-cell" id="cell-5"><details><summary>Julia source</summary><pre class="julia" data-line="212"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>The <code>floor</code> function</p>
+<a class="permalink" href="#fig-floor-function-with-left-right-limits-indicated" aria-label="Link to fig-floor-function-with-left-right-limits-indicated">§</a></div>
+<ul>
+<li><p>The function <span id="math-90" class="math inline">f(x) = 1/x^2</span> is not continuous at <span id="math-91" class="math inline">x=0</span>: <span id="math-92" class="math inline">f(x)</span> is not defined at <span id="math-93" class="math inline">x=0</span> and <span id="math-94" class="math inline">f(x)</span> has no limit at <span id="math-95" class="math inline">x=
+0</span> (in the usual sense).</p></li>
+<li><p>On the Wikipedia page for <a href="https://en.wikipedia.org/wiki/Continuous_function">continuity</a> the example of Dirichlet's function is given:</p></li>
+</ul>
+<p><span id="math-96" class="math display">
+f(x) =
+\begin{cases}
+0 &amp;~ \text{if } x \text{ is irrational,}\\
+1 &amp;~ \text{if } x \text{ is rational.}
+\end{cases}
+</span></p>
+<p>The limit for any <span id="math-97" class="math inline">c</span> is discontinuous, as any interval about <span id="math-98" class="math inline">c</span> will contain <em>both</em> rational and irrational numbers so the function will not take values in a small neighborhood around any potential <span id="math-99" class="math inline">L</span>.</p>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Let a function be defined by cases:</p>
+<p><span id="math-100" class="math display">
+f(x) = \begin{cases}
+3x^2 + c &amp;~ x \geq 0,\\
+2x-3 &amp;~ x &lt; 0.
+\end{cases}
+</span></p>
+<p>What value of <span id="math-101" class="math inline">c</span> will make <span id="math-102" class="math inline">f(x)</span> a continuous function?</p>
+<p>We note that for <span id="math-103" class="math inline">x &lt; 0</span> and for <span id="math-104" class="math inline">x &gt; 0</span> the function is defined by a simple polynomial, so is continuous. At <span id="math-105" class="math inline">x=0</span> to be continuous we need a limit to exist <em>and</em> be equal to <span id="math-106" class="math inline">f(0)</span>, which is <span id="math-107" class="math inline">c</span>. A limit exists if the left and right limits are equal. This means we need to solve for <span id="math-108" class="math inline">c</span> to make the left and right limits equal. We do this next (with a bit of overkill in this case):</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="256"><code>@syms x c
+ex1 = 3x^2 + c
+ex2 = 2x-3
+del = limit(ex1, x=&gt;0, dir="+") - limit(ex2, x=&gt;0, dir="-")</code></pre></div>
+<p>We need to solve for <span id="math-109" class="math inline">c</span> to make <code>del</code> zero:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="266"><code>solve(del ~ 0, c)</code></pre></div>
+<p>This gives the value of <span id="math-110" class="math inline">c</span>.</p>
+<p>This is a bit fussier than need be. As the left and right pieces (say, <span id="math-111" class="math inline">f_l</span> and <span id="math-112" class="math inline">f_r</span>) as both are polynomials are continuous everywhere, so would have left and right limits given through evaluation. Solving for <code>c</code> as follows is enough:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="275"><code>solve(ex1(x=&gt;0) ~ ex2(x=&gt;0), c)</code></pre></div>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>Identifying from its graph that a function is discontinuous or not can be complicated by the graphing algorithm which simply connects adjacent points with a line segment allowing the eye to fill in the dot-to-dot graphic as a curve. The default plot in <a href="#fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting">Figure 5</a> of the <code>floor</code> function shows a potential issue.</p>
+<div id="fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="284"><code>plot(floor, -5/2, 5/2; legend=false)</code></pre></div>
+<p>The <code>floor</code> function plotted without taking care of the discontinuties may appear "continuous"</p>
+<a class="permalink" href="#fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting" aria-label="Link to fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting">§</a></div>
+<p>The "risers" on the steps are an artifact of the basic dot-to-dot algorithm, which assumes continuity between adjacent points (we were more careful in our earlier plot of this function in <a href="#fig-floor-function-with-left-right-limits-indicated">Figure 4</a>).</p>
+<p>The following simple function just plots a bunch of points, leaving the eye to fill in the line, though so many points are chosen this doesn't require much effort for simple cases. This function also plots a point on the <span id="math-113" class="math inline">x</span>- and <span id="math-114" class="math inline">y</span>-axes (emphasized by the argument <code>framestyle=:origin</code>) for each point graphed to emphasize the range of <span id="math-115" class="math inline">y</span> values for the specified <span id="math-116" class="math inline">x</span> values. <a href="#fig-pixel-plot-function-kinda-silly-but-just-points-loads">Figure 6</a> shows the <code>floor</code> function plotted this way.</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="294"><code>function pixel_plot(f, a, b; kwargs...)
+
+    xs = range(a, b, 801) # lots of points
+    ys = f.(xs)
+    zs = zero.(xs)
+
+    p = plot(;framestyle=:origin, legend=false, kwargs...)
+
+    scatter!(p, xs, ys; marker=(:square, :black, 1))      # f(x)
+    scatter!(p, xs, zs; marker=(:square, :blue,  2, 0.03)) # domain, [a,b]
+    scatter!(p, zs, ys; marker=(:square, :red,   3, 0.25))  # range
+
+    p
+end</code></pre><pre class="output"><samp>pixel_plot (generic function with 1 method)</samp></pre></div>
+<div id="fig-pixel-plot-function-kinda-silly-but-just-points-loads"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="312"><code>pixel_plot(floor, -5/2, 5/2)</code></pre></div>
+<p>Plot of <code>floor</code> function over <span id="math-117" class="math inline">[-5/2, 5/2]</span> generated by plotting many points rather than using the dot-to-dot method</p>
+<a class="permalink" href="#fig-pixel-plot-function-kinda-silly-but-just-points-loads" aria-label="Link to fig-pixel-plot-function-kinda-silly-but-just-points-loads">§</a></div>
+<p>The broken up range suggests a fundamentally discontinuous function. In the next section we will state this differently---that a continuous function <em>will</em> have an unbroken range when restricted to some interval <span id="math-118" class="math inline">[a,b]</span>.</p>
+<p>For one more example, <a href="#fig-pixel-plot-sin-sign-big-differences">Figure 7</a> shows the difference between <code>sin</code> and <code>sign</code>, as functions:</p>
+<div id="fig-pixel-plot-sin-sign-big-differences"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="323"><code>p1 = pixel_plot(sin,  -pi, pi; title="sin")
+p2 = pixel_plot(sign, -pi, pi; title="sign")
+plot(p1, p2)</code></pre></div>
+<p>Plot of both <code>sin</code> and <code>sign</code> functions</p>
+<a class="permalink" href="#fig-pixel-plot-sin-sign-big-differences" aria-label="Link to fig-pixel-plot-sin-sign-big-differences">§</a></div>
+<p>The continuous <code>sin</code> function has an unbroken range, <span id="math-119" class="math inline">[-1,1]</span>; the discountinous <code>sign</code> function has a broken range consisting of <span id="math-120" class="math inline">{-1, 0, 1}</span>.</p>
+<h2 id="section-5">Rules for continuity<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>As we've seen, functions can be combined in several ways. How do these relate with continuity?</p>
+<div id="relationship-1" class="relationship"><strong class="caption">Rules of continuity</strong>
+<p>Suppose <span id="math-121" class="math inline">f(x)</span> and <span id="math-122" class="math inline">g(x)</span> are both continuous on <span id="math-123" class="math inline">I</span>. Then:</p>
+<ul>
+<li><p>The linear combination <span id="math-124" class="math inline">h(x) = a f(x) + b g(x)</span> is continuous on <span id="math-125" class="math inline">I</span> for any real numbers <span id="math-126" class="math inline">a</span> and <span id="math-127" class="math inline">b</span>;</p></li>
+<li><p>The product <span id="math-128" class="math inline">h(x) = f(x) \cdot g(x)</span> is continuous on <span id="math-129" class="math inline">I</span>; and</p></li>
+<li><p>The quotient <span id="math-130" class="math inline">h(x) = f(x) / g(x)</span> is continuous at all points <span id="math-131" class="math inline">c</span> in <span id="math-132" class="math inline">I</span> <strong>where</strong> <span id="math-133" class="math inline">g(c) \neq 0</span>.</p></li>
+<li><p>The composition <span id="math-134" class="math inline">h(x) = f(g(x))</span> is continuous at <span id="math-135" class="math inline">x=c</span> <em>if</em> <span id="math-136" class="math inline">g(x)</span> is continuous at <span id="math-137" class="math inline">c</span> <em>and</em> <span id="math-138" class="math inline">f(x)</span> is continuous at <span id="math-139" class="math inline">g(c)</span>.</p></li>
+</ul>
+<p>Continuity is preserved for all of the basic operations except when dividing by <span id="math-140" class="math inline">0</span>.</p>
+</div>
+<h5 id="section-6">Examples<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h5>
+<ul>
+<li><p>Since a monomial <span id="math-141" class="math inline">f(x) = ax^n</span> (<span id="math-142" class="math inline">n</span> a non-negative integer) is continuous, by the first rule, any polynomial will be continuous.</p></li>
+<li><p>Since both <span id="math-143" class="math inline">f(x) = e^x</span> and <span id="math-144" class="math inline">g(x)=\sin(x)</span> are continuous everywhere, so will be <span id="math-145" class="math inline">h(x) = e^x \cdot \sin(x)</span>.</p></li>
+<li><p>Since <span id="math-146" class="math inline">f(x) = e^x</span> is continuous everywhere and <span id="math-147" class="math inline">g(x) = -x</span> is continuous everywhere, the composition <span id="math-148" class="math inline">h(x) = e^{-x}</span> will be continuous everywhere.</p></li>
+<li><p>Since <span id="math-149" class="math inline">f(x) = x</span> is continuous everywhere, the function <span id="math-150" class="math inline">h(x) = 1/x</span>---a ratio of continuous functions---will be continuous everywhere <em>except</em> possibly at <span id="math-151" class="math inline">x=0</span> (where it is not continuous).</p></li>
+<li><p>The function <span id="math-152" class="math inline">h(x) = e^{x\ln(x)}</span> will be continuous on <span id="math-153" class="math inline">(0,\infty)</span>, the same domain that <span id="math-154" class="math inline">g(x) = x\ln(x)</span> is continuous. This function (which simplifies to <span id="math-155" class="math inline">x^x</span> when <span id="math-156" class="math inline">x&gt;0</span>) has a right limit at <span id="math-157" class="math inline">0</span> (of <span id="math-158" class="math inline">1</span>), but is not right continuous, as <span id="math-159" class="math inline">h(0)</span> is not defined. (In <code>Julia</code>, the function <code>h(x) = exp(x*log(x))</code> is not defined at <code>0</code> <strong>but</strong> the function <code>h(x) = x^x</code> is defined at <code>0.0</code> to be <code>1.0</code>.)</p></li>
+</ul>
+<h2 id="section-7">Questions<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Let <span id="math-160" class="math inline">f(x) = \sin(x)</span> and <span id="math-161" class="math inline">g(x) = \cos(x)</span>. Which of these is not continuous everywhere?</p>
+<p><span id="math-162" class="math display">
+f+g,~ f-g,~ f\cdot g,~ f\circ g,~ f/g
+</span></p>
+<div class="code-cell" id="cell-13"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="380"><code>#| hold: true
+#| echo: false
+choices = ["``f+g``", "``f-g``", "``f\\cdot g``", "``f\\circ g``", "``f/g``"]
+answ = length(choices)
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Let <span id="math-163" class="math inline">f(x) = \sin(x)</span>, <span id="math-164" class="math inline">g(x) = \sqrt{x}</span>.</p>
+<p>When will <span id="math-165" class="math inline">f\circ g</span> be continuous?</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="397"><code>#| hold: true
+#| echo: false
+choices = [L"For all $x$", L"For all $x &gt; 0$", L"For all $x$ where $\sin(x) &gt; 0$"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<p>When will <span id="math-166" class="math inline">g \circ f</span> be continuous?</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="408"><code>#| hold: true
+#| echo: false
+choices = [L"For all $x$", L"For all $x &gt; 0$", L"For all $x$ where $\sin(x) &gt; 0$"]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>The composition <span id="math-167" class="math inline">f\circ g</span> will be continuous everywhere provided:</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="422"><code>#| hold: true
+#| echo: false
+choices = [
+L"The function $g$ is continuous everywhere",
+L"The function $f$ is continuous everywhere",
+L"The function $g$ is continuous everywhere and $f$ is continuous on the range of $g$",
+L"The function $f$ is continuous everywhere and $g$ is continuous on the range of $f$"]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>At which values is <span id="math-168" class="math inline">f(x) = 1/\sqrt{x-2}</span> not continuous?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="440"><code>#| hold: true
+#| echo: false
+choices=[
+L"When $x &gt; 2$",
+L"When $x \geq 2$",
+L"When $x \leq 2$",
+L"For $x \geq 0$"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>A value <span id="math-169" class="math inline">x=c</span> is a <em>removable singularity</em> for <span id="math-170" class="math inline">f(x)</span> if <span id="math-171" class="math inline">f(x)</span> is not continuous at <span id="math-172" class="math inline">c</span> but will be if <span id="math-173" class="math inline">f(c)</span> is redefined to be <span id="math-174" class="math inline">\lim_{x \rightarrow c} f(x)</span>.</p>
+<p>The function <span id="math-175" class="math inline">f(x) = (x^2 - 4)/(x-2)</span> has a removable singularity at <span id="math-176" class="math inline">x=2</span>. What value would we redefine <span id="math-177" class="math inline">f(2)</span> to be, to make <span id="math-178" class="math inline">f</span> a continuous function?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="461"><code>#| hold: true
+#| echo: false
+f(x) = (x^2 -4)/(x-2);
+numericq(f(2.00001), .001)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>The highly oscillatory function</p>
+<p><span id="math-179" class="math display">
+f(x) = x^2 (\cos(1/x) - 1)
+</span></p>
+<p>has a removable singularity at <span id="math-180" class="math inline">x=0</span>. What value would we redefine <span id="math-181" class="math inline">f(0)</span> to be, to make <span id="math-182" class="math inline">f</span> a continuous function?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="481"><code>#| hold: true
+#| echo: false
+numericq(0, .001)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Let <span id="math-183" class="math inline">f(x)</span> be defined by</p>
+<p><span id="math-184" class="math display">
+f(x) = \begin{cases}
+c + \sin(2x - \pi/2) &amp;~ x &gt; 0\\
+3x - 4               &amp;~ x \leq 0.
+\end{cases}
+</span></p>
+<p>What value of <span id="math-185" class="math inline">c</span> will make <span id="math-186" class="math inline">f(x)</span> continuous?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="503"><code>#| hold: true
+#| echo: false
+val = (3*0 - 4) - (sin(2*0 - pi/2))
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Suppose <span id="math-187" class="math inline">f(x)</span>, <span id="math-188" class="math inline">g(x)</span>, and <span id="math-189" class="math inline">h(x)</span> are continuous functions on <span id="math-190" class="math inline">(a,b)</span>. If <span id="math-191" class="math inline">a &lt; c &lt; b</span>, are you sure that <span id="math-192" class="math inline">\lim_{x \rightarrow c} f(g(x))</span> is <span id="math-193" class="math inline">f(g(c))</span>?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="516"><code>#| hold: true
+#| echo: false
+choices = [L"No, as $g(c)$ may not be in the interval $(a,b)$",
+"Yes, composition of continuous functions results in a continuous function, so the limit is just the function value."
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Consider the function <span id="math-194" class="math inline">f(x)</span> given by the following graph</p>
+<div class="code-cell" id="cell-22"><details><summary>Julia source</summary><pre class="julia" data-line="532"><code>#| hold: true
+#| echo: false
+let
+	xs = range(0, stop=2, length=50)
+
+	plot(xs, [sqrt(1 - (x-1)^2) for x in xs];
+		 line=(:black,1),
+		 legend=false, xlims=(-0.1,4.1))
+	plot!([2,3], [1,0]; line=(:black,1))
+	plot!([3,4],[1,0]; line=(:black,1))
+
+	scatter!([(0,0)], markersize=5, markercolor=:black)
+	scatter!([(2,0)], markersize=5, markercolor=:white)
+	scatter!([(2, 1)], markersize=5; markercolor=:black)
+	scatter!([(3,0)], markersize=5; markercolor=:black)
+	scatter!([(3,1)], markersize=5; markercolor=:white)
+	scatter!([(4,0)], markersize=5; markercolor=:black)
+end</code></pre></details></div>
+<p>The function <span id="math-195" class="math inline">f(x)</span> is continuous at <span id="math-196" class="math inline">x=1</span>?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="556"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>The function <span id="math-197" class="math inline">f(x)</span> is continuous at <span id="math-198" class="math inline">x=2</span>?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="565"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>The function <span id="math-199" class="math inline">f(x)</span> is right continuous at <span id="math-200" class="math inline">x=3</span>?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="574"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>The function <span id="math-201" class="math inline">f(x)</span> is left continuous at <span id="math-202" class="math inline">x=4</span>?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="583"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Let <span id="math-203" class="math inline">f(x)</span> and <span id="math-204" class="math inline">g(x)</span> be continuous functions. Their graphs over <span id="math-205" class="math inline">[0,1]</span> are given by:</p>
+<div class="code-cell" id="cell-27"><details><summary>Julia source</summary><pre class="julia" data-line="595"><code>#| hold: true
+#| echo: false
+xs = range(0, 1, length=251)
+plot(xs, [sin.(2pi*xs) cos.(2pi*xs)], layout=2, title=["f" "g"], legend=false)</code></pre></details></div>
+<p>What is <span id="math-206" class="math inline">\lim_{x \rightarrow 0.25} f(g(x))</span>?</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="605"><code>#| hold: true
+#| echo: false
+val = sin(2pi * cos(2pi * 1/4))
+numericq(val)</code></pre></details></div>
+<p>What is <span id="math-207" class="math inline">\lim_{x \rightarrow 0.25} g(f(x))</span>?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="615"><code>#| hold: true
+#| echo: false
+val = cos(2pi * sin(2pi * 1/4))
+numericq(val)</code></pre></details></div>
+<p>What is <span id="math-208" class="math inline">\lim_{x \rightarrow 0.5} f(g(x))</span>?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="625"><code>#| hold: true
+#| echo: false
+choices = ["Can't tell",
+"``-1.0``",
+"``0.0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>A parametric equation is specified by a parameterization <span id="math-209" class="math inline">(f(t), g(t)), a \leq t \leq b</span>. The parameterization will be continuous if and only if each function is continuous.</p>
+<p>Suppose <span id="math-210" class="math inline">k_x</span> and <span id="math-211" class="math inline">k_y</span> are positive integers and <span id="math-212" class="math inline">a, b</span> are positive numbers, will the <a href="https://en.wikipedia.org/wiki/Parametric_equation#Lissajous_Curve">Lissajous</a> curve given by <span id="math-213" class="math inline">(a\cos(k_x t), b\sin(k_y t))</span> be continuous?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="646"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>Here is a sample graph for <span id="math-214" class="math inline">a=1, b=2, k_x=3, k_y=4</span>:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="655"><code>#| hold: true
+a,b = 1, 2
+k_x, k_y = 3, 4
+plot(t -&gt; a * cos(k_x *t), t-&gt; b * sin(k_y * t), 0, 4pi)</code></pre></div>

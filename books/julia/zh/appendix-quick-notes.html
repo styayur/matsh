@@ -1,0 +1,715 @@
+<h2 id="section-1">用 Julia 学微积分：快速入门<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p><code>Julia</code> 编程语言的设计使它非常适合作为学习微积分的辅助工具。本讲义正是要说明这一点。</p>
+<p><code>Julia</code> 是开源的，和许多其他编程语言一样，可以下载使用。</p>
+<p>借助 <a href="https://mybinder.org">mybinder.org</a> 服务，可以免费在线使用 Julia。单击<a href="https://mybinder.org/v2/gh/CalculusWithJulia/CwJScratchPad.git/master">启动 Binder</a> 徽标进入网站，启动 Binder 后单击 <code>CalcululsWithJulia.ipynb</code> 文件即可。Binder 提供 Jupyter 界面。</p>
+<hr>
+<p>下面介绍如何用 <code>Julia</code> 创建微积分中的对象。</p>
+<p>下文加载的各个 <code>Julia</code> 包都会在加载 <code>CalculusWithJulia</code> 包时一并加载。</p>
+<p>加载 <code>Julia</code> 包用 <code>using</code> 命令：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="26"><code>using LinearAlgebra</code></pre></div>
+<p><code>LinearAlgebra</code> 包随 <code>Julia</code> 一同安装。其他包可以另行添加，例如：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>#| eval: false
+using Pkg
+Pkg.add("SomePackageName")</code></pre></div>
+<p>本讲义有一个配套包 <code>CalculusWithJulia</code>。按上面的方法安装时，也会一并安装运行示例所需的大部分包。</p>
+<p>包只需安装一次，但在要使用它的<em>每次</em>会话中都须加载。</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="45"><code>using CalculusWithJulia</code></pre></div>
+<p>也可以通过 <code>import PackageName</code> 加载包。这种导入方式不会把包导出的对象直接加入命名空间，适用于可能出现名称冲突的场合。</p>
+<h2 id="section-2">类型<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Julia</code> 中的对象都有类型。常用的数值类型有 <code>Float64</code> 和 <code>Int64</code>，分别表示浮点数和整数。这里较少用到的有 <code>Rational{Int64}</code>，表示分子和分母均为 <code>Int64</code> 的有理数；还有 <code>Complex{Float64}</code>，表示实部和虚部均为浮点数的复数。Julia 还提供任意精度类型 <code>BigFloat</code> 和 <code>BigInt</code>。运算通常通过类型提升（promotion）使不同类型的操作数相容。其他有用的类型包括：表示函数的抽象类型 <code>Function</code>，表示真假的 <code>Bool</code>，表示符号值的 <code>Sym</code>（由 <code>SymPy</code> 提供），以及表示分量为浮点数的向量的 <code>Vector{Float64}</code>。</p>
+<p>多数情况下不必过于关注类型，但要知道，调用某些函数时，实参类型决定最终调用哪个方法。（正因如此，符号类型才能按 Julia 的惯常写法与函数配合使用。）</p>
+<h2 id="section-3">函数<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<h3 id="section-4">定义<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>定义函数有四种基本方式：</p>
+<ul>
+<li>单语句函数沿用传统数学记法：</li>
+</ul>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="73"><code>#| hold: true
+f(x) = exp(x) * 2x</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<ul>
+<li>多语句函数以 <code>function</code> 关键字开始定义，以 <code>end</code> 语句结束。函数返回最后一条求值命令的结果。无须显式写出 <code>return</code> 语句，不过它有时便于控制程序流程。</li>
+</ul>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="81"><code>function g(x)
+  a = sin(x)^2
+  a + a^2 + a^3
+end</code></pre><pre class="output"><samp>g (generic function with 1 method)</samp></pre></div>
+<ul>
+<li>匿名函数可用作其他函数的实参或返回值等，用箭头 <code>-&gt;</code> 定义如下：</li>
+</ul>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="91"><code>fn = x -&gt; sin(2x)
+fn(pi/2)</code></pre><pre class="output"><samp>1.2246467991473532e-16</samp></pre></div>
+<p>下面定义的函数 <code>Derivative</code> 返回一个匿名函数。该匿名函数利用一个 <code>Julia</code> 包求导，这个包随 <code>CalculusWithJulia</code> 一同加载：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="99"><code>Derivative(f::Function) = x -&gt; ForwardDiff.derivative(f, x)    # ForwardDiff is loaded in CalculusWithJulia</code></pre><pre class="output"><samp>Derivative (generic function with 1 method)</samp></pre></div>
+<p>（<code>D</code> 函数也有类似的实现，它来自 <code>CalculusWithJulia</code>。）</p>
+<ul>
+<li>也可用 <code>function</code> 关键字创建匿名函数。</li>
+</ul>
+<p>对于数学函数 <span id="math-1" class="math inline">f: R^n \rightarrow R^m</span>，当 <span id="math-2" class="math inline">n</span> 或 <span id="math-3" class="math inline">m</span> 大于 1 时，分以下情形：</p>
+<ul>
+<li>若 <span id="math-4" class="math inline">n =1</span> 且 <span id="math-5" class="math inline">m &gt; 1</span>，则用向量作为返回值：</li>
+</ul>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="115"><code>#| hold: true
+r(t) = [sin(t), cos(t), t]</code></pre><pre class="output"><samp>r (generic function with 1 method)</samp></pre></div>
+<p>（另一种做法是创建一个以函数为元素的向量。）</p>
+<ul>
+<li>若 <span id="math-6" class="math inline">n &gt; 1</span> 且 <span id="math-7" class="math inline">m=1</span>，则可传入多个实参，或把实参放在一个容器中传入。下面的写法很常见，因为它兼容这两种调用方式。</li>
+</ul>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="126"><code>#| hold: true
+f(x, y, z) = x*y + y*z + z*x
+f(v) = f(v...)</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<p>有些函数需要传入存放多个值的容器，这时可用最后一种定义展开其中的值。参数展开（splatting）把容器中的各个值当作独立实参。</p>
+<p>也可以直接用下标，例如：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="138"><code>#| hold: true
+f(x) = x[1]*x[2] + x[2]*x[3] + x[3]*x[1]</code></pre><pre class="output"><samp>f (generic function with 2 methods)</samp></pre></div>
+<ul>
+<li>对于向量场（<span id="math-8" class="math inline">n,m &gt; 1</span>），结合使用上述两种做法：</li>
+</ul>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="146"><code>#| hold: true
+F(x,y,z) = [-y, x, z]
+F(v) = F(v...)</code></pre><pre class="output"><samp>F (generic function with 2 methods)</samp></pre></div>
+<h3 id="section-5">调用函数<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>调用函数时用圆括号将实参括起来。</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="158"><code>#| hold: true
+f(t) = sin(t)*sqrt(t)
+sin(1), sqrt(1), f(1)</code></pre><pre class="output"><samp>(0.8414709848078965, 1.0, 0.8414709848078965)</samp></pre></div>
+<p>若函数有多个参数，而传入的却是存放各实参的容器，就要将实参展开，如上面的定义 <code>F(v) = F(v...)</code> 所示。</p>
+<h3 id="section-6">多重分派（multiple dispatch）<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p><code>Julia</code> 中同一个泛型函数可以有许多方法。（例如，遇到 <code>+</code> 号时，加法可以有多种不同的实现。）分派依据是实参的<em>类型</em>和个数。</p>
+<p>这里依据实参个数进行分派：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="176"><code>Area(w, h) = w * h    # area of rectangle
+Area(w) = Area(w, w)  # area of square using area of rectangle definition</code></pre><pre class="output"><samp>Area (generic function with 2 methods)</samp></pre></div>
+<p>调用 <code>Area(5)</code> 会转而调用 <code>Area(5,5)</code>，后者返回 <code>5*5</code>。</p>
+<p>类似地，下面的向量场定义</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="187"><code>#| hold: true
+F(x,y,z) = [-y, x, z]
+F(v) = F(v...)</code></pre><pre class="output"><samp>F (generic function with 2 methods)</samp></pre></div>
+<p>利用多重分派，既允许传入一个向量，也允许逐个传入实参。</p>
+<p>可用类型参数限定允许传入的实参类型。定义 <code>Derivative(f::Function)</code> 表明，上面定义的 <code>Derivative</code> 函数只接受 <code>Function</code> 对象。</p>
+<h3 id="section-7">关键字参数<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>若函数定义允许，就可以用关键字指定可选参数。关键字参数与位置参数之间用分号 <code>;</code> 隔开：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="205"><code>circle(x; r=1) = sqrt(r^2 - x^2)
+circle(0.5), circle(0.5, r=10)</code></pre><pre class="output"><samp>(0.8660254037844386, 9.987492177719089)</samp></pre></div>
+<p>本讲义主要在绘图时使用关键字参数（但不限于此），以 <code>key=value</code> 键值对的形式传入各种绘图属性。</p>
+<h2 id="section-8">符号对象<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>借助扩展包 <code>SymPy</code> 可以使用符号表达式。用 <code>@syms</code> 定义符号值，如下所示。</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="219"><code>using SymPy</code></pre></div>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="223"><code>@syms x y z
+x^2 + y^3 + z</code></pre></div>
+<p>对变量作出假设有时很有用，特别是在化简时，例如：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="231"><code>#| hold: true
+@syms x::real y::integer z::positive</code></pre><pre class="output"><samp>(x, y, z)</samp></pre></div>
+<p>符号表达式经过 <code>Julia</code> 函数运算后仍保持符号形式：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="239"><code>sin(x)^2 + cos(x)^2</code></pre></div>
+<p>数一旦参与 <code>SymPy</code> 的运算，就成为符号值：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="246"><code>x - x + 1  # 1 is now symbolic</code></pre></div>
+<p>数 <code>PI</code> 是符号形式的 <code>pi</code>。</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="253"><code>sin(PI), sin(pi)</code></pre><pre class="output"><samp>(0, 0.0)</samp></pre></div>
+<p>用 <code>Sym</code> 创建符号数，用 <code>N</code> 从符号数得到 <code>Julia</code> 数值：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="260"><code>1 / Sym(2)</code></pre></div>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="264"><code>N(PI)</code></pre><pre class="output"><samp>π = 3.1415926535897...</samp></pre></div>
+<p>许多泛型 <code>Julia</code> 函数都能通过多重分派与符号对象一起工作（例如 <code>sin</code>、<code>cos</code> 等）。不在 <code>Julia</code> 中的 SymPy 函数可以通过 <code>sympy</code> 对象用点调用记法访问：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="271"><code>sympy.harmonic(10)</code></pre></div>
+<p>SymPy 的一些方法属于对象，按 <code>object.method(...)</code> 的形式调用。在 <code>Julia</code> 中使用 SymPy 时也是如此。例如：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="278"><code>#| hold: true
+A = [x 1; x 2]
+A.det()   # determinant of symbolic matrix A</code></pre></div>
+<h2 id="section-9">容器<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>我们将使用几种不同的容器：</p>
+<ul>
+<li>元组。用圆括号把若干对象组合在一起，这些对象的类型可以不同：</li>
+</ul>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="293"><code>x1 = (1, "two", 3.0)</code></pre><pre class="output"><samp>(1, "two", 3.0)</samp></pre></div>
+<p>元组在编程中很有用，例如可用来从一个函数返回多个值。</p>
+<ul>
+<li>向量。用方括号把若干对象（通常类型相同）组合在一起，各值用逗号隔开：</li>
+</ul>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="303"><code>x2 = [1, 2, 3.0]  # 3.0 makes theses all floating point</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.0
+ 2.0
+ 3.0</samp></pre></div>
+<p>与元组不同，向量支持线性代数中常见的算术运算。</p>
+<ul>
+<li>矩阵。与向量一样，矩阵也把类型相同的值组合在一起，不过矩阵是二维的。同行各值用空格隔开，各行用分号隔开：</li>
+</ul>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="313"><code>x3 = [1 2 3; 4 5 6; 7 8 9]</code></pre><pre class="output"><samp>3×3 Matrix{Int64}:
+ 1  2  3
+ 4  5  6
+ 7  8  9</samp></pre></div>
+<ul>
+<li>行向量。向量是一维的，但可视为二维矩阵的一列。行向量则是只有一行的二维矩阵：</li>
+</ul>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="320"><code>x4 = [1 2 3.0]</code></pre><pre class="output"><samp>1×3 Matrix{Float64}:
+ 1.0  2.0  3.0</samp></pre></div>
+<p>这些容器都可用方括号进行<em>索引</em>：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="327"><code>x1[1], x2[2], x3[3]</code></pre><pre class="output"><samp>(1, 2.0, 7)</samp></pre></div>
+<p>矩阵通常用行、列两个下标索引：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="334"><code>x3[1,2] # row one column two</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>对向量和矩阵，可以用下标修改容器中的值；元组不可变，不能这样做：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="341"><code>x2[1], x3[1,1] = 2, 2</code></pre><pre class="output"><samp>(2, 2)</samp></pre></div>
+<p>向量和矩阵都是数组。如前所述，数组定义了加减等数学运算，元组则没有。</p>
+<p>对某些容器，除了用下标，还可以通过解构（destructuring）取出其中的元素：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="351"><code>#| hold: true
+a,b,c = x2</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 2.0
+ 2.0
+ 3.0</samp></pre></div>
+<h3 id="section-10">有规律的数集<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p>等差数列 <span id="math-9" class="math inline">a, a+h, a+2h, ..., b</span> 可用范围运算符 <code>a:h:b</code> <em>高效</em>生成：</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="362"><code>5:10:55  # an object that describes 5, 15, 25, 35, 45, 55</code></pre><pre class="output"><samp>5:10:55</samp></pre></div>
+<p>若 <code>h=1</code>，则步长可省略：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="369"><code>1:10     # an object that describes 1,2,3,4,5,6,7,8,9,10</code></pre><pre class="output"><samp>1:10</samp></pre></div>
+<p><code>range</code> 函数可以<em>高效</em>地表示 <span id="math-10" class="math inline">n</span> 个等距点，其起点为 <code>a</code>，终点为 <code>b</code>：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="376"><code>range(0, pi, length=5)  # range(a, stop=b, length=n) for version 1.0</code></pre><pre class="output"><samp>0.0:0.7853981633974483:3.141592653589793</samp></pre></div>
+<p>这便于生成某些绘图所需的等距数值。</p>
+<h2 id="section-11">迭代<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p><code>for</code> 关键字用于迭代。下面是传统的循环，<code>i</code> 依次取向量 <code>[1,2,3]</code> 的各个元素：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="389"><code>for i in [1,2,3]
+  println(i)
+end</code></pre><pre class="output"><samp>1
+2
+3</samp></pre></div>
+<section id="注意" class="callout-note">
+<h2 id="section-12">注意<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>技术说明：在全局层次的 for 循环中赋值时，可能需要用 <code>global</code> 声明来确保作用域正确。</p>
+</section>
+<p>列表推导式（list comprehension）与此类似，其方便之处在于既执行迭代，又收集结果：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="404"><code>[i^2 for i in [1,2,3]]</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 1
+ 4
+ 9</samp></pre></div>
+<p>推导式还可以用来生成矩阵：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="411"><code>[1/(i+j) for i in 1:3, j in 1:4]</code></pre><pre class="output"><samp>3×4 Matrix{Float64}:
+ 0.5       0.333333  0.25      0.2
+ 0.333333  0.25      0.2       0.166667
+ 0.25      0.2       0.166667  0.142857</samp></pre></div>
+<p>（三行依次对应 <code>i=1</code>、<code>i=2</code> 和 <code>i=3</code>。）</p>
+<p>推导式通过迭代对容器中的每个元素计算一个<em>表达式</em>。若要对每个元素应用同一个函数，可以采用以下方法：</p>
+<ul>
+<li>广播（broadcasting）。在运算符前加 <code>.</code>，就会指示 <code>Julia</code> 先使各维的大小相匹配（必要时进行扩展），再逐元素运算：</li>
+</ul>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="424"><code>xs = [1,2,3]
+sin.(xs)   # sin(1), sin(2), sin(3)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.8414709848078965
+ 0.9092974268256817
+ 0.1411200080598672</samp></pre></div>
+<p>下例将 <code>bases</code> 和 <code>xs</code> 中的值逐一配对：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="432"><code>bases = [5,5,10]
+log.(bases, xs)  # log(5, 1), log(5,2), log(10, 3)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.0
+ 0.43067655807339306
+ 0.47712125471966244</samp></pre></div>
+<p>下例将作为底数的标量与 <code>xs</code> 一起广播：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="440"><code>log.(5, xs)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.0
+ 0.43067655807339306
+ 0.6826061944859854</samp></pre></div>
+<p>行向量与列向量可以相互扩展：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="447"><code>ys = [4 5] # a row vector
+g(x,y) = (x,y)
+g.(xs, ys)    # broadcasting a column and row vector makes a matrix, then applies f.</code></pre><pre class="output"><samp>3×2 Matrix{Tuple{Int64, Int64}}:
+ (1, 4)  (1, 5)
+ (2, 4)  (2, 5)
+ (3, 4)  (3, 5)</samp></pre></div>
+<p>对比一下，当 <code>xs</code> 和 <code>ys</code> 都是（列）向量时，元素将逐一配对（本例中两向量长度不同，故会出现维数不匹配的错误）：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="456"><code>#| error: true
+g.(xs, [4,5])</code></pre></div>
+<ul>
+<li><code>map</code> 函数与此类似，也把一个函数作用于每个元素：</li>
+</ul>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="464"><code>map(sin, [1,2,3])</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.8414709848078965
+ 0.9092974268256817
+ 0.1411200080598672</samp></pre></div>
+<section id="注意-1" class="callout-note">
+<h2 id="section-13">注意<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<p>许多编程语言都实现了 <code>map</code>，支持广播的则较少。<code>Julia</code> 用点语法表示广播，容易让人联想到 MATLAB，但二者很不相同。</p>
+</section>
+<h2 id="section-14">绘图<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>以下命令使用 <code>Plots</code> 包。使用 <code>Plots</code> 包需要选择后端。这里通常采用 <code>gr</code>，也可以调用相应命令切换后端，例如 <code>pyplot()</code> 或 <code>plotly()</code>。</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="480"><code>using Plots</code></pre></div>
+<section id="注意-2" class="callout-note">
+<h2 id="section-15">注意<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<p><code>plotly</code> 和 <code>gr</code> 后端默认即可使用。<code>plotly</code> 后端提供一定的交互功能，<code>gr</code> 用于静态图形。某些曲面图无法用 GR 绘制时，可用 <code>pyplot</code> 包代替 <code>gr</code> 后端。</p>
+</section>
+<h3 id="section-16">绘制一元函数 <span id="math-11" class="math inline">f:R \rightarrow R</span> 的图像<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h3>
+<ul>
+<li>使用 <code>plot(f, a, b)</code></li>
+</ul>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="496"><code>plot(sin, 0, 2pi)</code></pre></div>
+<p>或者</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="503"><code>#| hold: true
+f(x) = exp(-x/2pi)*sin(x)
+plot(f, 0, 2pi)</code></pre></div>
+<p>也可用匿名函数：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="512"><code>plot(x -&gt; sin(x) + sin(2x), 0, 2pi)</code></pre></div>
+<section id="注意-3" class="callout-note">
+<h2 id="section-17">注意<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h2>
+<p>首次绘图可能要等很久！创建自定义 <code>Julia</code> 系统映像可以消除这一延迟，但这已超出入门范围。独立的绘图包首次作图也较快，不过这里更看重 <code>Plots</code> 的简便性。以后绘图就不那么费时了，因为初次所花的时间主要用于编译函数，编译后再次使用就很快。</p>
+</section>
+<p>值得注意的参数有：</p>
+<table>
+<colgroup>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>属性</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>legend</code></td>
+<td>布尔值，指定 <code>false</code> 可隐藏图例</td>
+</tr>
+<tr>
+<td><code>aspect_ratio</code></td>
+<td>用 <code>:equal</code> 使横纵轴的单位长度相等</td>
+</tr>
+<tr>
+<td><code>linewidth</code></td>
+<td>大于 1 的整数可使线条加粗</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>可用符号（以 <code>:</code> 开头）指定颜色，如 <code>:black</code>、<code>:red</code>、<code>:blue</code></td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>简写形式，按类型识别各属性，如 <code>(1, :black, 0.25, :dot)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>使用 <code>plot(xs, ys)</code></li>
+</ul>
+<p><code>plot</code> 的底层接口要求直接生成作图所用的横、纵坐标值：</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="540"><code>#| hold: true
+xs = range(0, 2pi, length=100)
+ys = sin.(xs)
+plot(xs, ys, color=:red)</code></pre></div>
+<ul>
+<li>绘制符号表达式的图像</li>
+</ul>
+<p>一元符号表达式可以像函数一样作图：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="553"><code>#| hold: true
+@syms x
+plot(exp(-x/2pi)*sin(x), 0, 2pi)</code></pre></div>
+<ul>
+<li>多个函数</li>
+</ul>
+<p><code>!</code> 在 Julia 中按惯例表示修改对象。<code>plot</code> 命令也遵循这一惯例，因此 <code>plot!</code> 会在已有图形上添加内容：</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="565"><code>#| hold: true
+plot(sin, 0, 2pi, color=:red)
+plot!(cos, 0, 2pi, color=:blue)
+plot!(zero, color=:green)  # no a, b then inherited from graph.</code></pre></div>
+<p>这里 <code>zero</code> 函数的值就是 0（通常在数的类型很重要时特别有用，这里用来突出 <span id="math-12" class="math inline">x</span> 轴）。</p>
+<h3 id="section-18">绘制参数曲线（平面或空间曲线）<span id="math-13" class="math inline">f:R \rightarrow R^n</span>，其中 <span id="math-14" class="math inline">n = 2</span> 或 <span id="math-15" class="math inline">3</span><a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h3>
+<ul>
+<li>使用 <code>plot(xs, ys)</code></li>
+</ul>
+<p>设参数函数为 <span id="math-16" class="math inline">f(t) = e^{t/2\pi} \langle \cos(t), \sin(t)\rangle</span>。可如下生成参数 <span id="math-17" class="math inline">t</span> 的值：</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="584"><code>#| hold: true
+ts = range(0, 2pi, length = 100)
+xs = [exp(t/2pi) * cos(t) for t in ts]
+ys = [exp(t/2pi) * sin(t) for t in ts]
+plot(xs, ys)</code></pre></div>
+<ul>
+<li>使用 <code>plot(f1, f2, a, b)</code>。若已知描述两个分量的函数，则可写成：</li>
+</ul>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="595"><code>#| hold: true
+f1(t) = exp(t/2pi) * cos(t)
+f2(t) = exp(t/2pi) * sin(t)
+plot(f1, f2, 0, 2pi)</code></pre></div>
+<ul>
+<li>使用 <code>plot_parametric</code>。若曲线表示为关于 <code>t</code> 的向量值函数，则可用 <code>CalculusWithJulia</code> 包提供的 <code>plot_parametric</code> 作图：</li>
+</ul>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="605"><code>r(t) = exp(t/2pi) * [cos(t), sin(t)]
+plot_parametric(0..2pi, r)</code></pre></div>
+<p>直接用底层接口并不像预想的那样简单：</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="613"><code>#| hold: true
+ts = range(0, 2pi, length = 4)
+vs = r.(ts)</code></pre><pre class="output"><samp>4-element Vector{Vector{Float64}}:
+ [1.0, 0.0]
+ [-0.6978062125430444, 1.2086358139617603]
+ [-0.9738670205273388, -1.6867871593690715]
+ [2.718281828459045, -6.657870280805568e-16]</samp></pre></div>
+<p>可以看到，所得的是以向量为元素的向量。作图前须重新组织数据：</p>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="622"><code>#| hold: true
+ts = range(0, 2pi, length = 100)
+vs = r.(ts)
+xs = [vs[i][1] for i in eachindex(vs)]
+ys = [vs[i][2] for i in eachindex(vs)]
+plot(xs, ys)</code></pre></div>
+<p>这一步可借助 <code>unzip</code> 函数完成，它来自 <code>CalculusWithJulia</code>（<code>plot_parametric</code> 内部也用到了它）：</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="634"><code>ts = range(0, 2pi, length = 100)
+plot(unzip(r.(ts))...)</code></pre></div>
+<ul>
+<li>绘制箭头</li>
+</ul>
+<p>在平面上可以用 <code>quiver</code> 命令画箭头。这里介绍 <code>arrow(p, v)</code>（或 <code>arrow!(p,v)</code> 函数），它来自 <code>CalculusWithJulia</code> 包，语法更简单（在 <code>arrow!(p, v)</code> 中，<code>p</code> 是箭尾所在的点，<code>v</code> 是要表示的向量）：</p>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="645"><code>#| hold: true
+plot_parametric(0..2pi, r)
+t0 = pi/8
+arrow!(r(t0), r'(t0))</code></pre></div>
+<h3 id="section-19">绘制标量函数 <span id="math-18" class="math inline">f:R^2 \rightarrow R</span> 的图像<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h3>
+<p><code>surface</code> 和 <code>contour</code> 函数可用来直观展示含 <span id="math-19" class="math inline">2</span> 个自变量的标量函数：</p>
+<ul>
+<li>曲面图</li>
+</ul>
+<div class="code-cell" id="cell-60"><pre class="julia" data-line="661"><code>#| hold: true
+f(x, y) = 2 - x^2 + y^2
+xs = ys = range(-2,2, length=25)
+surface(xs, ys, f)</code></pre></div>
+<p>函数会生成 <span id="math-20" class="math inline">z</span> 值，也可由用户自行计算，再按 <code>surface(xs, ys, zs)</code> 的形式传入：</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="671"><code>#| hold: true
+f(x, y) = 2 - x^2 + y^2
+xs = ys = range(-2,2, length=25)
+surface(xs, ys, f.(xs, ys'))</code></pre></div>
+<ul>
+<li>等高线图</li>
+</ul>
+<p><code>contour</code> 函数的用法与 <code>surface</code> 函数相似。</p>
+<div class="code-cell" id="cell-62"><pre class="julia" data-line="684"><code>#| hold: true
+xs = ys = range(-2,2, length=25)
+f(x, y) = 2 - x^2 + y^2
+contour(xs, ys, f)</code></pre></div>
+<p>各值很容易算出，只要注意哪一处需要转置：</p>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="694"><code>#| hold: true
+xs = ys = range(-2,2, length=25)
+f(x, y) = 2 - x^2 + y^2
+contour(xs, ys, f.(xs, ys'))</code></pre></div>
+<ul>
+<li>隐式方程。约束条件 <span id="math-21" class="math inline">f(x,y)=c</span> 给出一个隐式方程。调整指定的等高线就能用 <code>contour</code> 绘制这类图形；<code>ImplicitPlots</code> 包正是以此绘制方程 <span id="math-22" class="math inline">f(x,y) = 0</span> 的图像。（<code>CalculusWithJulia</code> 包复用了 <code>implicit_plot</code> 函数。）</li>
+</ul>
+<div class="code-cell" id="cell-64"><pre class="julia" data-line="704"><code>#| hold: true
+f(x,y) = sin(x*y) - cos(x*y)
+implicit_plot(f)</code></pre></div>
+<h3 id="section-20">绘制参数曲面 <span id="math-23" class="math inline">f:R^2 \rightarrow R^3</span><a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h3>
+<p><code>pyplot</code>（以及 <code>plotly</code>）后端支持绘制参数曲面。这里使用底层接口 <code>surface(xs,ys,zs)</code>，如下所示。</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="716"><code>#| hold: true
+X(theta, phi) = sin(phi)*cos(theta)
+Y(theta, phi) = sin(phi)*sin(theta)
+Z(theta, phi) = cos(phi)
+thetas = range(0, pi/4, length=20)
+phis = range(0, pi, length=20)
+# surface(X.(thetas, phis'), Y.(thetas, phis'), Z.(thetas, phis'))</code></pre><pre class="output"><samp>0.0:0.16534698176788384:3.141592653589793</samp></pre></div>
+<h3 id="section-21">绘制向量场 <span id="math-24" class="math inline">F:R^2 \rightarrow R^2</span><a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h3>
+<p><code>CalculusWithJulia</code> 包提供 <code>vectorfieldplot</code>，用法如下：</p>
+<div class="code-cell" id="cell-66"><pre class="julia" data-line="732"><code>#| hold: true
+F(x,y) = [-y, x]
+vectorfieldplot(F, xlim=(-2, 2), ylim=(-2,2), nx=10, ny=10)</code></pre></div>
+<p>此外还有 <code>vectorfieldplot3d</code>。</p>
+<h2 id="section-22">极限<a class="permalink" href="#section-22" aria-label="链接到 section-22">§</a></h2>
+<p>可以通过列表从数值上考察极限，例如：</p>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="747"><code>#| hold: true
+xs = [1, 1/10, 1/100, 1/1000]
+f(x) = sin(x)/x
+[xs f.(xs)]</code></pre><pre class="output"><samp>4×2 Matrix{Float64}:
+ 1.0    0.841471
+ 0.1    0.998334
+ 0.01   0.999983
+ 0.001  1.0</samp></pre></div>
+<p>在符号计算方面，<code>SymPy</code> 提供 <code>limit</code> 函数：</p>
+<div class="code-cell" id="cell-68"><pre class="julia" data-line="757"><code>#| hold: true
+@syms x
+limit(sin(x)/x, x =&gt; 0)</code></pre></div>
+<p>或者</p>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="766"><code>#| hold: true
+@syms h x
+limit((sin(x+h) - sin(x))/h, h =&gt; 0)</code></pre></div>
+<h2 id="section-23">导数<a class="permalink" href="#section-23" aria-label="链接到 section-23">§</a></h2>
+<p>求导有数值方法和符号方法。数值求导时，我们采用实现自动微分的 <code>ForwardDiff</code> 包。</p>
+<h3 id="section-24">一元函数的导数<a class="permalink" href="#section-24" aria-label="链接到 section-24">§</a></h3>
+<p>在数值计算中，调用 <code>ForwardDiff.derivative(f, x)</code> 可求出函数 <code>f</code> 在点 <code>x</code> 处的导数：</p>
+<div class="code-cell" id="cell-70"><pre class="julia" data-line="784"><code>ForwardDiff.derivative(sin, pi/3) - cos(pi/3)</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<p><code>CalculusWithJulia</code> 包为函数重新定义了 <code>'</code>（<code>adjoint</code>）语法，用来表示求导。它接受一个函数，返回另一个函数，写法与熟悉的数学记号一致：</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="791"><code>#| hold: true
+f(x) = sin(x)
+f'(pi/3) - cos(pi/3)  # or just sin'(pi/3) - cos(pi/3)</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<p>也可以求高阶导数：</p>
+<div class="code-cell" id="cell-72"><pre class="julia" data-line="800"><code>#| hold: true
+f(x) = sin(x)
+f''''(pi/3) - f(pi/3)</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<hr>
+<p>在符号计算中，<code>diff</code> 函数用于求导，它来自 <code>SymPy</code>。</p>
+<div class="code-cell" id="cell-73"><pre class="julia" data-line="812"><code>#| hold: true
+@syms x
+f(x) = exp(-x)*sin(x)
+ex = f(x)  # symbolic expression
+diff(ex, x)   # or just diff(f(x), x)</code></pre></div>
+<p>也可以指定求高阶导数：</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="823"><code>#| hold: true
+@syms x
+ex = exp(-x)*sin(x)
+
+diff(ex, x, x)</code></pre></div>
+<p>或者用数字指定阶数：</p>
+<div class="code-cell" id="cell-75"><pre class="julia" data-line="834"><code>#| hold: true
+@syms x
+ex = exp(-x)*sin(x)
+
+diff(ex, x, 5)</code></pre></div>
+<p>指定求导变量很重要，因为这样参数也能用符号表示：</p>
+<div class="code-cell" id="cell-76"><pre class="julia" data-line="845"><code>#| hold: true
+@syms mu sigma x
+diff(exp(-((x-mu)/sigma)^2/2), x)</code></pre></div>
+<h3 id="section-25">偏导数<a class="permalink" href="#section-25" aria-label="链接到 section-25">§</a></h3>
+<p><code>ForwardDiff</code> 不直接提供求偏导数的函数，我们改用 <code>ForwardDiff.gradient</code> 的结果，其中包含对各个变量的偏导数。为此，须把函数定义成以点或向量为自变量的形式。</p>
+<div class="code-cell" id="cell-77"><pre class="julia" data-line="857"><code>#| hold: true
+f(x,y,z) = x*y + y*z + z*x
+f(v) = f(v...)               # this is needed for ForwardDiff.gradient
+ForwardDiff.gradient(f, [1,2,3])</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 5
+ 4
+ 3</samp></pre></div>
+<p>不难直接看出 <span id="math-25" class="math inline">\partial{f}/\partial{x} = \langle y + z\rangle</span>。在点 <span id="math-26" class="math inline">(1,2,3)</span> 处，其值为 <span id="math-27" class="math inline">5</span>，与上面的返回值一致。</p>
+<hr>
+<p>符号计算时，用 <code>diff</code> 求偏导数：</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="873"><code>#| hold: true
+@syms x y z
+ex = x*y + y*z + z*x
+diff(ex, x)    # ∂f/∂x</code></pre></div>
+<blockquote>
+<p>梯度</p>
+</blockquote>
+<p>如前所示，<code>ForwardDiff.gradient</code> 函数求给定点处的梯度。在 <code>CalculusWithJulia</code> 中，梯度运算经过扩展，不给出其他实参时会返回一个函数：</p>
+<div class="code-cell" id="cell-79"><pre class="julia" data-line="887"><code>#| hold: true
+f(x,y,z) =  x*y + y*z + z*x
+f(v) = f(v...)
+gradient(f)(1,2,3) - gradient(f, [1,2,3])</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 0
+ 0
+ 0</samp></pre></div>
+<p>符号 <code>∇</code>（输入 <code>\nabla[tab]</code> 得到）是梯度的数学记号，已在 <code>CalculusWithJulia</code> 中定义。</p>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="897"><code>#| hold: true
+f(x,y,z) =  x*y + y*z + z*x
+f(x) = f(x...)
+∇(f)(1,2,3)   # same as gradient(f, [1,2,3])</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 5
+ 4
+ 3</samp></pre></div>
+<hr>
+<p><code>SymPy</code> 没有专门求梯度的函数，但通过广播就能很容易地求出梯度：</p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="910"><code>#| hold: true
+@syms x y z
+ex = x*y + y*z + z*x
+diff.(ex, [x,y,z])  # [diff(ex, x), diff(ex, y), diff(ex, z)]</code></pre></div>
+<p><code>CalculusWithJulia</code> 包为 <code>gradient</code> 提供了相应的方法：</p>
+<div class="code-cell" id="cell-82"><pre class="julia" data-line="920"><code>#| hold: true
+@syms x y z
+ex = x*y + y*z + z*x
+
+gradient(ex, [x,y,z])</code></pre></div>
+<p>符号 <code>∇</code> 是它的别名。它能推测自由符号的顺序，但通常仍须用元组明确指定：</p>
+<div class="code-cell" id="cell-83"><pre class="julia" data-line="931"><code>#| hold: true
+@syms x y z
+ex = x*y + y*z + z*x
+
+∇((ex, [x,y,z]))  # for this, ∇(ex) also works</code></pre></div>
+<h3 id="section-26">雅可比矩阵（Jacobian）<a class="permalink" href="#section-26" aria-label="链接到 section-26">§</a></h3>
+<p>函数 <span id="math-28" class="math inline">f:R^n \rightarrow R^m</span> 的雅可比矩阵是由偏导数组成的 <span id="math-29" class="math inline">m\times n</span> 矩阵。数值计算时，<code>ForwardDiff.jacobian</code> 可以求函数在给定点处的雅可比矩阵：</p>
+<div class="code-cell" id="cell-84"><pre class="julia" data-line="945"><code>#| hold: true
+F(u,v) = [u*cos(v), u*sin(v), u]
+F(v) = F(v...)    # needed for ForwardDiff.jacobian
+pt = [1, pi/4]
+ForwardDiff.jacobian(F , pt)</code></pre><pre class="output"><samp>3×2 Matrix{Float64}:
+ 0.707107  -0.707107
+ 0.707107   0.707107
+ 1.0        0.0</samp></pre></div>
+<hr>
+<p>符号计算时，<code>jacobian</code> 函数是<em>矩阵</em>的一个方法，所以调用方式不同（形式为 <code>object.method(arguments...)</code>）。</p>
+<div class="code-cell" id="cell-85"><pre class="julia" data-line="959"><code>#| hold: true
+@syms u v
+F(u,v) = [u*cos(v), u*sin(v), u]
+F(v) = F(v...)
+
+ex = F(u,v)
+ex.jacobian([u,v])</code></pre></div>
+<p>雅可比矩阵的每一行都是相应分量函数的梯度的转置，据此也可直接计算，不过较为麻烦：</p>
+<div class="code-cell" id="cell-86"><pre class="julia" data-line="972"><code>#| hold: true
+@syms u::real v::real
+F(u,v) = [u*cos(v), u*sin(v), u]
+F(v) = F(v...)
+
+vcat([diff.(ex, [u,v])' for ex in F(u,v)]...)</code></pre></div>
+<h3 id="section-27">散度<a class="permalink" href="#section-27" aria-label="链接到 section-27">§</a></h3>
+<p>数值计算时，将雅可比矩阵的主对角元相加即可得到散度。这种做法效率较低，因为其余偏导数也得算出，随后又被舍弃，不过这对本讲义而言通常不成问题。下面用 <code>tr</code>（即 <code>LinearAlgebra</code> 包中的迹运算）求主对角元之和。</p>
+<div class="code-cell" id="cell-87"><pre class="julia" data-line="987"><code>#| hold: true
+F(x,y,z) = [-y, x, z]
+F(v) = F(v...)
+pt = [1,2,3]
+tr(ForwardDiff.jacobian(F , pt))</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p><code>CalculusWithJulia</code> 包提供 <code>divergence</code> 计算散度，还提供 <code>∇ ⋅</code> 记法（<code>\nabla[tab]\cdot[tab]</code>）：</p>
+<div class="code-cell" id="cell-88"><pre class="julia" data-line="998"><code>#| hold: true
+F(x,y,z) = [-y, x, z]
+F(v) = F(v...)
+
+divergence(F, [1,2,3])
+(∇⋅F)(1,2,3)    # not ∇⋅F(1,2,3) as that evaluates F(1,2,3) before the divergence</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<hr>
+<p>符号计算时，可以直接求出散度：</p>
+<div class="code-cell" id="cell-89"><pre class="julia" data-line="1013"><code>#| hold: true
+@syms x y z
+ex = [-y, x, z]
+
+sum(diff.(ex, [x,y,z]))    # sum of [diff(ex[1], x), diff(ex[2],y), diff(ex[3], z)]</code></pre></div>
+<p><code>divergence</code> 函数也适用于符号表达式：</p>
+<div class="code-cell" id="cell-90"><pre class="julia" data-line="1024"><code>#| hold: true
+@syms x y z
+ex = [-y, x, z]
+
+divergence(ex, [x,y,z])
+∇⋅(ex, [x,y,z])   # For this, ∇ ⋅ F(x,y,z) also works</code></pre></div>
+<h3 id="section-28">旋度<a class="permalink" href="#section-28" aria-label="链接到 section-28">§</a></h3>
+<p>利用雅可比矩阵的非对角元，按公式即可算出旋度。<code>CalculusWithJulia</code> 包提供 <code>curl</code> 完成这一计算：</p>
+<div class="code-cell" id="cell-91"><pre class="julia" data-line="1039"><code>#| hold: true
+F(x,y,z) = [-y, x, 1]
+F(v) = F(v...)
+
+curl(F, [1,2,3])</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+  0.0
+ -0.0
+  2.0</samp></pre></div>
+<p>此外，若不指定点，就会返回一个函数，调用时可用三个坐标或一个向量指定点：</p>
+<div class="code-cell" id="cell-92"><pre class="julia" data-line="1050"><code>#| hold: true
+F(x,y,z) = [-y, x, 1]
+F(v) = F(v...)
+
+curl(F)(1,2,3), curl(F)([1,2,3])</code></pre><pre class="output"><samp>([0.0, -0.0, 2.0], [0.0, -0.0, 2.0])</samp></pre></div>
+<p>最后，还可使用 <code>∇ ×</code> 记法（<code>\nabla[tab]\times[tab]</code>）：</p>
+<div class="code-cell" id="cell-93"><pre class="julia" data-line="1061"><code>#| ohld: true
+F(x,y,z) = [-y, x, 1]
+F(v) = F(v...)
+
+(∇×F)(1,2,3)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+  0.0
+ -0.0
+  2.0</samp></pre></div>
+<p>对于符号表达式，<strong>若</strong>符号向量包含全部三个变量，就能用 <code>∇ ×</code> 记法计算这 <span id="math-30" class="math inline">3</span> 个变量对应的旋度：</p>
+<div class="code-cell" id="cell-94"><pre class="julia" data-line="1072"><code>#| hold: true
+@syms x y z
+𝑭 = [-y, x, z]  #  but not [-y, x, 1] which errs; use `curl` with variables specified
+
+curl([-y, x, 1], (x,y,z)),  ∇×𝑭</code></pre><pre class="output"><samp>(Sym{PyCall.PyObject}[0, 0, 2], Sym{PyCall.PyObject}[0, 0, 2])</samp></pre></div>
+<h2 id="section-29">积分<a class="permalink" href="#section-29" aria-label="链接到 section-29">§</a></h2>
+<p>数值积分方面，一元积分用 <code>QuadGK</code> 包，高维积分用 <code>HCubature</code> 包。</p>
+<div class="code-cell" id="cell-95"><pre class="julia" data-line="1086"><code>using QuadGK, HCubature</code></pre></div>
+<h3 id="section-30">一元函数的积分<a class="permalink" href="#section-30" aria-label="链接到 section-30">§</a></h3>
+<p>定积分可用 <code>quadgk</code> 进行数值计算：</p>
+<div class="code-cell" id="cell-96"><pre class="julia" data-line="1096"><code>quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p>返回积分值及误差上界的估计值。</p>
+<p>只要避开奇点，也可以计算反常积分：</p>
+<div class="code-cell" id="cell-97"><pre class="julia" data-line="1106"><code>quadgk(x-&gt;1/x^(1/2), 0, 1)</code></pre><pre class="output"><samp>(1.9999999845983916, 2.376251189675161e-8)</samp></pre></div>
+<hr>
+<p>SymPy 提供 <code>integrate</code> 函数，可计算定积分和不定积分。</p>
+<div class="code-cell" id="cell-98"><pre class="julia" data-line="1116"><code>#| hold: true
+@syms a::real x::real
+integrate(exp(a*x)*sin(x), x)</code></pre></div>
+<p>与 <code>diff</code> 类似，须指定积分变量。</p>
+<p>定积分用元组 <code>(variable, a, b)</code> 指定积分变量和积分区间：</p>
+<div class="code-cell" id="cell-99"><pre class="julia" data-line="1128"><code>#| hold: true
+@syms a::real x::real
+integrate(sin(a + x), (x, 0, PI))   #  ∫_0^PI sin(a+x) dx</code></pre></div>
+<h3 id="section-31">二维与三维累次积分<a class="permalink" href="#section-31" aria-label="链接到 section-31">§</a></h3>
+<p>在矩形或长方体区域上，可用 <code>hcubature</code> 函数数值计算二重和三重积分。该函数来自 <code>HCubature</code> 包。若区域为 <span id="math-31" class="math inline">[x_1, y_1]\times[x_2,y_2]\times\cdots\times[x_n,y_n]</span>，则用形如 <span id="math-32" class="math inline">(x_1,x_2,\dots,x_n)</span> 和 <span id="math-33" class="math inline">(y_1,y_2,\dots,y_n)</span> 的元组指定积分限。</p>
+<div class="code-cell" id="cell-100"><pre class="julia" data-line="1140"><code>#| hold: true
+f(x,y) = x*y^2
+f(v) = f(v...)
+
+hcubature(f, (0,0), (1, 2))  # computes ∫₀¹∫₀² f(x,y) dy dx</code></pre><pre class="output"><samp>(1.333333333333333, 4.440892098500626e-16)</samp></pre></div>
+<p>更高维时调用方式完全相同。</p>
+<div class="code-cell" id="cell-101"><pre class="julia" data-line="1151"><code>#| hold: true
+f(x,y,z) = x*y^2*z^3
+f(v) = f(v...)
+
+hcubature(f, (0,0,0), (1, 2,3)) # computes ∫₀¹∫₀²∫₀³ f(x,y,z) dz dy dx</code></pre><pre class="output"><samp>(27.0, 0.0)</samp></pre></div>
+<p>由于要求积分区域是各区间的直积，有时需要作变量代换。例如，在区域 <span id="math-34" class="math inline">x^2 + y^2 \leq 1; x \geq 0</span> 上积分，可以采用极坐标，让 <span id="math-35" class="math inline">(r,\theta)</span> 在 <span id="math-36" class="math inline">[0,1]\times[-\pi/2,\pi/2]</span> 中取值。换元时，雅可比行列式按下式进入积分公式：</p>
+<dl>
+<dt>$$</dt>
+<dd>
+\iint_{G(S)} f(\vec{x}) dV = \iint_S (f \circ G)(\vec{u}) |\det(J_G)(\vec{u})| dU.
+</dd>
+<dd>
+$$
+</dd>
+</dl>
+<p>实现如下：</p>
+<div class="code-cell" id="cell-102"><pre class="julia" data-line="1171"><code>#| hold: true
+f(x,y) = x*y^2
+f(v) = f(v...)
+Phi(r, theta) = r * [cos(theta), sin(theta)]
+Phi(rtheta) = Phi(rtheta...)
+integrand(rtheta) = f(Phi(rtheta)) * det(ForwardDiff.jacobian(Phi, rtheta))
+hcubature(integrand, (0.0,-pi/2), (1.0, pi/2))</code></pre><pre class="output"><samp>(0.13333333333904918, 1.9853799966359355e-9)</samp></pre></div>
+<hr>
+<p>符号计算时，<code>integrate</code> 函数允许指定更多的积分变量及其范围。例如，上例可写成：</p>
+<div class="code-cell" id="cell-103"><pre class="julia" data-line="1187"><code>#| hold: true
+@syms x::real y::real
+integrate(x * y^2, (y, -sqrt(1-x^2), sqrt(1-x^2)), (x, 0, 1))</code></pre></div>
+<h3 id="section-32">曲线积分<a class="permalink" href="#section-32" aria-label="链接到 section-32">§</a></h3>
+<p>函数 <span id="math-37" class="math inline">f</span> 沿以 <span id="math-38" class="math inline">\vec{r}(t)</span> 为参数表示的曲线的积分可按下式计算：</p>
+<dl>
+<dt>$$</dt>
+<dd>
+\int_a^b (f\circ\vec{r})(t) | \frac{dr}{dt}| dt.
+</dd>
+<dd>
+$$
+</dd>
+</dl>
+<p>例如，若 <span id="math-39" class="math inline">f(x,y) = 2 - x^2 - y^2</span> 且 <span id="math-40" class="math inline">r(t) = 1/t \langle \cos(t), \sin(t) \rangle</span>，则参数区间为 <span id="math-41" class="math inline">[1,2]</span> 时的曲线积分为：</p>
+<div class="code-cell" id="cell-104"><pre class="julia" data-line="1208"><code>#| hold: true
+f(x,y) = 2 - x^2 - y^2
+f(v) = f(v...)
+r(t) = [cos(t), sin(t)]/t
+
+integrand(t) = (f∘r)(t) * norm(r'(t))
+quadgk(integrand, 1, 2)</code></pre><pre class="output"><samp>(1.2399213772953277, 4.525271046773582e-9)</samp></pre></div>
+<p>计算向量场的曲线积分，如 <span id="math-42" class="math inline">\int_C F \cdot\hat{T} ds=\int_C F\cdot \vec{r}'(t) dt</span>，可参照下例：</p>
+<div class="code-cell" id="cell-105"><pre class="julia" data-line="1221"><code>#| hold: true
+F(x,y) = [-y, x]
+F(v) = F(v...)
+r(t) =  [cos(t), sin(t)]/t
+integrand(t) = (F∘r)(t) ⋅ r'(t)
+quadgk(integrand, 1, 2)</code></pre><pre class="output"><samp>(0.5, 2.113491603950024e-10)</samp></pre></div>
+<hr>
+<p>符号计算时，这与一维积分没有实质区别。设 <span id="math-43" class="math inline">\phi = 1/\|r\|</span>，沿螺旋线 <span id="math-44" class="math inline">\vec{r}(t) = \langle \cos(t), \sin(t), t\rangle</span> 的一圈对其梯度场积分。</p>
+<div class="code-cell" id="cell-106"><pre class="julia" data-line="1236"><code>#| hold: true
+@syms x::real y::real z::real t::real
+phi(x,y,z) = 1/sqrt(x^2 + y^2 + z^2)
+r(t) = [cos(t), sin(t), t]
+∇phi = diff.(phi(x,y,z), [x,y,z])
+∇phi_r = subs.(∇phi, x.=&gt; r(t)[1], y.=&gt;r(t)[2], z.=&gt;r(t)[3])
+rp = diff.(r(t), t)
+global helix = simplify(∇phi_r ⋅ rp )</code></pre></div>
+<p>于是</p>
+<div class="code-cell" id="cell-107"><pre class="julia" data-line="1250"><code>@syms t::real
+integrate(helix, (t, 0, 2PI))</code></pre></div>
+<h3 id="section-33">曲面积分<a class="permalink" href="#section-33" aria-label="链接到 section-33">§</a></h3>
+<p>参数曲面的曲面积分涉及面积元中的因子 <span id="math-45" class="math inline">\|\partial\Phi/\partial{u} \times \partial\Phi/\partial{v}\|</span>。可以如下进行数值计算：</p>
+<div class="code-cell" id="cell-108"><pre class="julia" data-line="1261"><code>Phi(u,v) = [u*cos(v), u*sin(v), u]
+Phi(v) = Phi(v...)
+
+function SE(Phi, pt)
+   J = ForwardDiff.jacobian(Phi, pt)
+   J[:,1] × J[:,2]
+end
+
+norm(SE(Phi, [1,2]))</code></pre><pre class="output"><samp>1.4142135623730951</samp></pre></div>
+<p>要计算该曲面在参数区域内的曲面积分（<span id="math-46" class="math inline">f=1</span>），取参数区域为 <span id="math-47" class="math inline">[0,1] \times [0,2\pi]</span>，可写成：</p>
+<div class="code-cell" id="cell-109"><pre class="julia" data-line="1276"><code>hcubature(pt -&gt; norm(SE(Phi, pt)), (0.0,0.0), (1.0, 2pi))</code></pre><pre class="output"><samp>(4.442882938158366, 2.6645352591003757e-15)</samp></pre></div>
+<p>符号计算的方法类似：</p>
+<div class="code-cell" id="cell-110"><pre class="julia" data-line="1283"><code>@syms u::real v::real
+exₚ = Phi(u,v)
+Jₚ = exₚ.jacobian([u,v])
+SurfEl = norm(Jₚ[:,1] × Jₚ[:,2]) |&gt; simplify</code></pre></div>
+<p>于是</p>
+<div class="code-cell" id="cell-111"><pre class="julia" data-line="1293"><code>integrate(SurfEl, (u, 0, 1), (v, 0, 2PI))</code></pre></div>
+<p>向量场在该曲面上的积分也可类似地计算：</p>
+<div class="code-cell" id="cell-112"><pre class="julia" data-line="1300"><code>#| hold: true
+F(x,y,z) = [x, y, z]
+ex = F(Phi(u,v)...)  ⋅ (Jₚ[:,1] × Jₚ[:,2])
+integrate(ex, (u,0,1), (v, 0, 2PI))</code></pre></div>

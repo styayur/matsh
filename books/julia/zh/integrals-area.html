@@ -1,0 +1,893 @@
+<h2 id="section-1">曲线下的面积<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节用到以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots; plotly()
+using Roots</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="15"><code>#| echo: false
+# for problems
+using QuadGK
+nothing</code></pre></details></div>
+<hr>
+<div id="fig-jigsaw-puzzle"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/jigsaw.png">查看原图 ↗</a></p>
+<p>拼图拼好后占有一定的面积。传统的矩形拼图可用底乘高求出面积，也可将各块拼片的面积相加。把总面积分解为若干小块面积之和，哪怕各小块的面积只是近似值，正是定积分的基本思想。</p>
+<a class="permalink" href="#fig-jigsaw-puzzle" aria-label="链接到 fig-jigsaw-puzzle">§</a></div>
+<p>自古以来，人们就对面积问题深感兴趣。我们从小就学过一些几何图形的面积公式：正方形的面积为<span id="math-1" class="math inline">b^2</span>，矩形为<span id="math-2" class="math inline">b\cdot h</span>，三角形为<span id="math-3" class="math inline">1/2 \cdot b \cdot h</span>，圆为<span id="math-4" class="math inline">\pi r^2</span>。人们常用矩形面积来直观地说明乘法。三角形面积的求法早已为人所知。即使是较复杂的公式，如由三角形各边长求面积的<a href="http://tinyurl.com/mqm9z">海伦</a>公式，也已有两千年的历史。圆面积公式同样由来已久。据维基百科记载，这一公式可追溯到公元前 1700 年的<a href="http://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus">莱因德数学纸草书</a>，其中用<span id="math-5" class="math inline">256/81</span>作为<span id="math-6" class="math inline">\pi</span>的近似值。</p>
+<p>微积分计算面积的方法始于非负函数 <span id="math-7" class="math inline">f(x)</span>，它定义在区间 <span id="math-8" class="math inline">[a,b]</span> 上。目标是求 <span id="math-9" class="math inline">f(x)</span> 图像下方的面积，即曲线 <span id="math-10" class="math inline">f(x)</span> 与 <span id="math-11" class="math inline">x</span> 轴之间在 <span id="math-12" class="math inline">a \leq x \leq b</span> 范围内的面积。</p>
+<p>对某些函数，用熟悉的几何知识就能求出这一面积，见 <a href="#fig-easy-to-compute-areas">图 2</a>。 那么，形状更复杂的区域呢？能否求出它们的面积？</p>
+<div id="fig-easy-to-compute-areas"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="42"><code>#| echo: false
+gr();</code></pre></details></div>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="47"><code>#| echo: false
+let
+    f(x) = 1 - abs(x)
+    plot(; legend=false, xlims=(-5/4, 5/4))
+    plot!(f; line=(1, :black))
+    plot!(zero; line=(1, :black))
+    plot!(f, -1, 1; line=(5, :black, 0.25))
+    plot!(zero, -1, 1; line=(5, :black, 0.25))
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/8684c84a9fbf43fa12492cf4181ea87fd28fd38b34503c853103db6b23920ded.png"></div>
+<div class="code-cell" id="cell-5"><details><summary>Julia 源码</summary><pre class="julia" data-line="59"><code>#| hold: true
+#| echo: false
+let
+    f(x) = 1
+    plot(; legend=false, xlims=(-1/4, 5/4))
+    plot!(f; line=(1, :black))
+    plot!(zero; line=(1, :black))
+    plot!([(0,0), (1,0), (1,1), (0,1), (0,0)]; line=(5, :black, 0.25))
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/894510d46388662a6e51c345946500d6d94ed5e93078f55868b339cb02b0e4b7.png"></div>
+<div class="code-cell" id="cell-6"><details><summary>Julia 源码</summary><pre class="julia" data-line="71"><code>#| hold: true
+#| echo: false
+let
+    f(x) = sqrt(1 - x^2)
+    plot(; legend=false, xlims=(-5/4, 5/4), aspect_ratio=:equal)
+    plot!(f, -1, 1; line=(1,:black))
+    plot!(f, -1, 1; line=(5,:black, 0.25))
+    plot!(zero; line=(1, :black))
+    plot!(zero, -1, 1; line=(5, :black, 0.25))
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/677cda6586e7eda5fc40d559c88819d03c3459e314a0c9013d3f9b2a699d5497.png"></div>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="84"><code>#| hold: true
+#| echo: false
+let
+    f(x) = x &gt; 1 ? 2 - x : 1.0
+    plot(; legend=false, xlims=(-1/4, 2 + 1/4), aspect_ratio=:equal)
+    plot!(f; line=(1, :black))
+    plot!(f, 0, 2; line=(5, :black, 0.25))
+    plot!(zero; line=(1, :black))
+    plot!(zero, 0, 2; line=(5, :black, 0.25))
+    plot!([(0,0), (0, 1)]; line=(5, :black, 0.25))
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/fc15fdf1feb3f9bc92af0343932e9aeaa09e264622b88849e571be01052183d3.png"></div>
+<div class="code-cell" id="cell-8"><details><summary>Julia 源码</summary><pre class="julia" data-line="98"><code>#| echo: false
+plotly();</code></pre></details></div>
+<p>在给定区间上容易求出曲线下面积的几个例子。左上图为<span id="math-13" class="math inline">1 - \lvert x \rvert</span>在<span id="math-14" class="math inline">[-1,1]</span>上的图像下方的区域（三角形）；右上图为<span id="math-15" class="math inline">f(x) = 1</span>在<span id="math-16" class="math inline">[0,1]</span>上的图像下方的区域（正方形）；左下图为<span id="math-17" class="math inline">\sqrt{1 - x^2}</span>在<span id="math-18" class="math inline">[-1,1]</span>上的图像下方的区域（半圆）；右下图的区域由一个正方形和一个三角形组成。</p>
+<a class="permalink" href="#fig-easy-to-compute-areas" aria-label="链接到 fig-easy-to-compute-areas">§</a></div>
+<h2 id="section-2">面积的近似计算<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<div id="fig-archimedes-parabola-take-2"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-9"><details><summary>Julia 源码</summary><pre class="julia" data-line="110"><code>#| hold: true
+#| echo: false
+## {{{archimedes_parabola}}}
+gr()
+
+f(x) = x^2
+colors = [:black, :blue, :orange, :red, :green, :orange, :purple]
+
+## Area of parabola
+function make_triangle_graph(n)
+    title="抛物弓形的面积……"
+    n==1 &amp;&amp; (title = L"面积 $= 1/2$")
+    n==2 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; \frac{1}{8}$")
+    n==3 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; 2\cdot\frac{1}{8^2}$")
+    n==4 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; 4\cdot\frac{1}{8^3}$")
+    n==5 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; 8\cdot\frac{1}{8^4}$")
+    n==6 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; 16\cdot\frac{1}{8^5}$")
+    n==7 &amp;&amp; (title = L"面积 $=$ 上一帧面积 $+\; 32\cdot\frac{1}{8^6}$")
+
+
+
+    plt = plot(f, 0, 1;
+			   legend=false,
+			   size = fig_size,
+			   linewidth=2)
+    annotate!(plt, [
+		(0.05, 0.9, text(title,:left))
+	])  # if in title, it grows funny with gr
+    n &gt;= 1 &amp;&amp; plot!(plt, [1,0,0,1, 0], [1,1,0,1,1];
+					color=colors[1], linetype=:polygon,
+					fill=colors[1], alpha=.2)
+    n == 1 &amp;&amp; plot!(plt, [1,0,0,1, 0], [1,1,0,1,1];
+					color=colors[1], linewidth=2)
+    for k in 2:n
+        xs = range(0, stop=1, length=1+2^(k-1))
+        ys = f.(xs)
+        k &lt; n &amp;&amp; plot!(plt, xs, ys;
+					   linetype=:polygon, fill=:black, alpha=.2)
+        if k == n
+            plot!(plt, xs, ys;
+				  color=colors[k], linetype=:polygon, fill=:black, alpha=.2)
+            plot!(plt, xs, ys;
+				  color=:black, linewidth=2)
+        end
+    end
+    plt
+end
+
+n = 7
+anim = @animate for i=1:n
+    make_triangle_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = ""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 3" src="/matsh/cwj/3168e937778e3db3eb8a356aab16738844b746b8d49b9a40a299930b841b445f.gif"></div>
+<p>第一个三角形的面积为<span id="math-19" class="math inline">1/2</span>，第二个为<span id="math-20" class="math inline">1/8</span>，接下来有<span id="math-21" class="math inline">2</span>个面积为<span id="math-22" class="math inline">(1/8)^2</span>的三角形，又有<span id="math-23" class="math inline">4</span>个面积为<span id="math-24" class="math inline">(1/8)^3</span>的三角形，依此类推。稍作代数运算可得总面积应为<span id="math-25" class="math inline">1/2 \cdot (1 + (1/4) + (1/4)^2 + \cdots) = 2/3</span>。</p>
+<a class="permalink" href="#fig-archimedes-parabola-take-2" aria-label="链接到 fig-archimedes-parabola-take-2">§</a></div>
+<p>前面我们看过 <a href="#fig-archimedes-parabola-take-2">图 3</a> 中的动画。它演示了<a href="http://en.wikipedia.org/wiki/The_Quadrature_of_the_Parabola">阿基米德</a>如何用穷竭法计算抛物弓形的面积。再做一次减法，就得到曲线下的面积。阿基米德发现了抛物弓形内接三角形之间的面积关系，借此构造出一个可以求值的和。</p>
+<p>人们一直在探索计算面积的方法。通过作出等面积的正方形来求面积的方法称为<em>求积法</em>。多年来，人们求出了许多图形的面积，例如<a href="http://en.wikipedia.org/wiki/Cycloid">摆线</a>下的面积（伽利略曾试图用实验方法求出这一面积，他在金属薄板上描出图形，再用天平称量）。</p>
+<p>然而，当研究对象由具体几何图形的面积转向更一般的函数图像的面积问题时，就需要更普遍的研究方法。</p>
+<p><a href="#fig-beeckman-1618">图 4</a> 展示了贝克曼于 1618 年提出的一种方法。</p>
+<div id="fig-beeckman-1618"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-10"><details><summary>Julia 源码</summary><pre class="julia" data-line="189"><code>#| echo: false
+imgfile = "figures/beeckman-1618.png"
+caption = L"""
+
+Figure of Beeckman (1618) showing a means to compute the area under a
+curve, in this example the line connecting points $A$ and $B$. Using
+approximations by geometric figures with known area is the basis of
+Riemann sums.
+
+"""
+#ImageFile(:integrals, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/beeckman-1618.png">查看原图 ↗</a></p>
+<p>贝克曼（1618 年）的图示说明了如何计算曲线下的面积。 本例中的曲线是连接<span id="math-26" class="math inline">A</span>、<span id="math-27" class="math inline">B</span>两点的线段。 用已知面积的几何图形作近似，正是黎曼和的基本思想。 （引自 <a href="http://www.math.harvard.edu/~knill/teaching/math1a_2011/exhibits/bressoud/">Bressoud</a>）</p>
+<a class="permalink" href="#fig-beeckman-1618" aria-label="链接到 fig-beeckman-1618">§</a></div>
+<p>贝克曼所做的不只是求面积。他还推广了速度<span id="math-28" class="math inline">\times</span>时间<span id="math-29" class="math inline">=</span>路程这一关系式。图中的直线表示速度，若把每一小段时间内的速度视为常数，相应的“正方形”就给出了这段时间内所行路程的近似值。只将完全落在所求区域内的正方形面积相加（<span id="math-30" class="math inline">6+16+6</span>），就得到偏小的估计；若把部分落在该区域内的正方形也都计入（<span id="math-31" class="math inline">10 + 16 + 10</span>），就得到偏大的估计。贝克曼认为，随着正方形越来越小，误差会趋于零。</p>
+<p>将小“正方形”的面积相加时，若一次加一整行或一整列，效率会高一些。这样只须把较少几个矩形的面积相加。对图中的曲线，按行与按列求和基本相同。对其他曲线，确定一行中应计入哪些正方形要复杂得多（但也有用）。若曲线是函数的图像，则很容易确定一个竖直矩形应包含哪些“正方形”。事实上，矩形的底长就是正方形的边长，高则由函数决定。</p>
+<h3 id="section-3">矩形面积求和<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>黎曼和的思想是：适当选取一些矩形，用它们的面积之和近似表示非负函数的曲线下面积，使得当矩形的底越来越短（因而矩形越来越多）时，近似误差趋于零。</p>
+<p>在<span id="math-32" class="math inline">[a,b]</span>上选取一组点<span id="math-33" class="math inline">a = x_0 &lt; x_1 &lt; \cdots &lt; x_{n-1} &lt; x_n = b</span>，称为该区间的一个分割。所有差的绝对值<span id="math-34" class="math inline">\lvert x_i - x_{i-1} \rvert</span>中的最大值称为分割的模。给定一个分割，任取一组点<span id="math-35" class="math inline">c_i</span>，满足<span id="math-36" class="math inline">x_{i-1} \leq c_i \leq x_{i}</span>，<span id="math-37" class="math inline">1 \leq i \leq n</span>。下式称为<strong>黎曼和</strong>：</p>
+<p><span id="math-38" class="math display">
+S_n = f(c_1) \cdot (x_1 - x_0) + f(c_2) \cdot (x_2 - x_1) + \cdots + f(c_n) \cdot (x_n - x_{n-1}).
+</span></p>
+<p>显然，给定分割并选定<span id="math-39" class="math inline">\{c_i\}</span>后，就能算出上式。每一项<span id="math-40" class="math inline">f(c_i)\cdot(x_i-x_{i-1}) = f(c_i)\Delta_i</span>都可看作一个矩形的面积，其底从<span id="math-41" class="math inline">x_{i-1}</span>延伸到<span id="math-42" class="math inline">x_i</span>，高为函数在<span id="math-43" class="math inline">c_i</span>处的值。<a href="#fig-left-riemann-sum-animation">图 5</a> 展示了<span id="math-44" class="math inline">n</span>取不同值时的<em>左</em>黎曼和，直观地说明了贝克曼的想法为何合理：矩形个数越多，近似和就越接近实际面积。</p>
+<div id="fig-left-riemann-sum-animation"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-11"><details><summary>Julia 源码</summary><pre class="julia" data-line="231"><code>#| hold: true
+#| echo: false
+gr()
+
+function left_riemann(n)
+		empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	rectangle = (x, y, w, h) -&gt; Shape(x .+ [0,w,w,0], y .+ [0,0,h,h])
+
+	f = x -&gt; -(x+1/2)*(x-1)*(x-3) + 1
+	a, b= 1, 3
+
+	plot(; empty_style...)
+	plot!(f, a, b; line=(:black, 3))
+	plot!([a-.25, b+.25], [0,0]; axis_style...)
+	plot!([a-.1, a-.1], [-.25, .5 + f(a/2 +b/2)]; axis_style...)
+
+	Δ = (b-a)/n
+	for i ∈ 0:n-1
+		xᵢ = a + i*Δ
+		plot!(rectangle(xᵢ, 0, Δ, f(xᵢ)), opacity=0.5, color=:red)
+	end
+	area = round(sum(f(a + i*Δ)*Δ for i ∈ 0:n-1), digits=3)
+
+	annotate!([
+		(a, 0, text(L"a", :top)),
+		(b, 0, text(L"b", :top)),
+		(a, f(a/2+b/2), text("\$L_{$n} = $area\$", :left))
+	])
+
+	current()
+end
+
+#=
+rectangle(x, y, w, h) = Shape(x .+ [0,w,w,0], y .+ [0,0,h,h])
+function ₙ(j)
+	a = ("₋","","","₀","₁","₂","₃","₄","₅","₆","₇","₈","₉")
+	join([a[Int(i)-44]  for i in string(j)])
+end
+
+function left_riemann(n)
+	f = x -&gt; -(x+1/2)*(x-1)*(x-3) + 1
+	p = plot(f, 1, 3, legend=false, linewidth=5)
+	a, b= 1, 3
+	Δ = (b-a)/n
+	for i ∈ 0:n-1
+		xᵢ = a + i*Δ
+		plot!(rectangle(xᵢ, 0, Δ, f(xᵢ)), opacity=0.5, color=:red)
+	end
+	a = round(sum(f(a + i*Δ)*Δ for i ∈ 0:n-1), digits=3)
+
+	title!("L$(ₙ(n)) = $a")
+	p
+end
+=#
+
+anim = @animate for i ∈ (2,4,8,16,32,64)
+    left_riemann(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+caption = ""
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 5" src="/matsh/cwj/7fe12705b76182c6c02283f9c57e1270623bfc49ae8e959d7f3f8dcb0d0da3bb.gif"></div>
+<p>随着<code>n</code>增大而变化的左黎曼和示意图</p>
+<a class="permalink" href="#fig-left-riemann-sum-animation" aria-label="链接到 fig-left-riemann-sum-animation">§</a></div>
+<p>要得到面积的良好近似值，需要适当选取<span id="math-45" class="math inline">c_i</span>和分割，使我们能用公式表示近似和与分割大小的关系。</p>
+<p>对于阿基米德的问题，即求<span id="math-46" class="math inline">f(x)=x^2</span>从<span id="math-47" class="math inline">0</span>到<span id="math-48" class="math inline">1</span>的曲线下面积，若取分点<span id="math-49" class="math inline">x_i = i/n</span>，并令<span id="math-50" class="math inline">c_i = x_i</span>，则上述和式变为：</p>
+<p><span id="math-51" class="math display">
+\begin{align*}
+S_n &amp;= f(c_1) \cdot (x_1 - x_0) + f(c_2) \cdot (x_2 - x_1) + \cdots + f(c_n) \cdot (x_n - x_{n-1})\\
+&amp;= (x_1)^2 \cdot \frac{1}{n} + (x_2)^2 \cdot \frac{1}{n} + \cdots + (x_n)^2 \cdot \frac{1}{n}\\
+&amp;= 1^2 \cdot \frac{1}{n^3}  + 2^2 \cdot \frac{1}{n^3} + \cdots + n^2 \cdot \frac{1}{n^3}\\
+&amp;= \frac{1}{n^3} \cdot (1^2 + 2^2 + \cdots + n^2) \\
+&amp;= \frac{1}{n^3} \cdot \frac{n\cdot(n+1)\cdot(2n+1)}{6}.
+\end{align*}
+</span></p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+把原式中的因子 <span id="math-note-1" class="math inline">n-1</span> 改为 <span id="math-note-2" class="math inline">n+1</span>。可核对 <span id="math-note-3" class="math inline">n=1</span>，再将相邻两项的部分和相减，差应为 <span id="math-note-4" class="math inline">n^2</span>。</p>
+</div>
+<p>最后一步用到了熟知的前<span id="math-52" class="math inline">n</span>个自然数的平方和公式。</p>
+<p>由此式容易看出，随着<span id="math-53" class="math inline">n</span>增大，这个值趋近于<span id="math-54" class="math inline">2/6 = 1/3</span>。</p>
+<section id="注" class="callout-note">
+<h2 id="section-4">注<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>上述方法与阿基米德的方法一样，最后都要取极限。我们把大量微小的量相加，再取极限得到答案。与所有极限问题一样，首要的问题是极限是否存在。我们将看到，为了一般地表述这个问题，需要推广极限的严格定义。</p>
+</section>
+<p><span id="math-55" class="math inline">x_1 + x_2 + \cdots + x_n</span>有一种更紧凑的写法，即用大写希腊字母西格玛表示的<em>求和记号</em>。我们有：</p>
+<p><span id="math-56" class="math display">
+\sum_{i = 1}^n x_i = x_1 + x_2 + \cdots + x_n.
+</span></p>
+<p>这一记号包含三方面的信息：</p>
+<ul>
+<li><p>符号<span id="math-57" class="math inline">\sum</span>表示求和。</p></li>
+<li><p>下标<span id="math-58" class="math inline">{i=1}</span>和上标<span id="math-59" class="math inline">n</span>指明求和范围。</p></li>
+<li><p><span id="math-60" class="math inline">x_i</span>是表示第<span id="math-61" class="math inline">i</span>项的通项，其中<span id="math-62" class="math inline">i</span>只是任取的求和指标。</p></li>
+</ul>
+<p>用这一记号，黎曼和可写为</p>
+<p><span id="math-63" class="math display">
+\sum_{i=1}^n f(c_i)(x_i-x_{i-1}).
+</span></p>
+<h3 id="section-5">其他求和方式<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p><span id="math-64" class="math inline">c_i</span>的选取不同，所得近似值也会不同。不过，对可积函数而言，这些差异在取极限时会消失。常见的选法如下：</p>
+<ul>
+<li><p>取区间<span id="math-65" class="math inline">[x_{i-1}, x_i]</span>的右端点，得到右黎曼和<span id="math-66" class="math inline">R_n</span>。</p></li>
+<li><p>取<span id="math-67" class="math inline">c_i = x_{i-1}</span>，得到左黎曼和<span id="math-68" class="math inline">L_n</span>。</p></li>
+<li><p>取<span id="math-69" class="math inline">c_i = (x_i + x_{i-1})/2</span>，得到中点公式<span id="math-70" class="math inline">M_n</span>。</p></li>
+<li><p>若函数在闭子区间<span id="math-71" class="math inline">[x_{i-1}, x_i]</span>上连续，则由最值定理，它必能取到最小值和最大值。可选取<span id="math-72" class="math inline">c_i</span>为取得最大值或最小值的点，分别得到“黎曼上和”和“黎曼下和”。只要面积有明确定义，无论怎样分割，面积都必定介于这两个值之间。</p></li>
+</ul>
+<p>分割的选取不同也会得到不同的结果。常用的做法是把区间等分成<span id="math-73" class="math inline">n</span>份。令<span id="math-74" class="math inline">\Delta = (b-a)/n</span>，则分点构成等差数列<span id="math-75" class="math inline">a = a + 0 \cdot \Delta &lt; a + 1 \cdot \Delta &lt; a + 2 \cdot \Delta &lt; \cdots &lt; a + n \cdot  \Delta = b</span>，其中<span id="math-76" class="math inline">x_i = a + i (b-a)/n</span>。（用命令<code>range(a, b, length=n+1)</code>即可算出这些分点。）下文有一道题采用另一种分法，使分点构成等比数列：</p>
+<p><span id="math-77" class="math display">
+a = a(1+\alpha)^0 &lt; a(1+\alpha)^1 &lt; a (1+\alpha)^2 &lt; \cdots &lt; a (1+\alpha)^n = b.
+</span></p>
+<p>一般而言，只要最大子区间长度趋于<span id="math-78" class="math inline">0</span>，就可以任意选取分割。</p>
+<hr>
+<p>黎曼和以黎曼的名字命名，并不是因为他最先用矩形近似计算面积。事实上，早在黎曼开展研究的几个世纪前，人们就已使用更高效的方法求面积。黎曼的贡献在于，他用下面的定理为曲线下面积的定义奠定了坚实的理论基础，明确了什么样的函数是可积的：</p>
+<div id="definition-1" class="definition"><strong class="caption">黎曼积分</strong>
+<p>设函数<span id="math-79" class="math inline">f</span>定义在区间<span id="math-80" class="math inline">[a,b]</span>上。若对某个数<span id="math-81" class="math inline">A</span>，任给<span id="math-82" class="math inline">\epsilon &gt; 0</span>，都存在<span id="math-83" class="math inline">\delta &gt; 0</span>，使得对满足<span id="math-84" class="math inline">a =x_0 &lt; x_1 &lt; \cdots &lt; x_n=b</span>且各子区间均满足<span id="math-85" class="math inline">\lvert x_i - x_{i-1} \rvert &lt; \delta</span>的任意分割，以及任意选取的点<span id="math-86" class="math inline">c_i</span>（其中<span id="math-87" class="math inline">x_{i-1} \leq c_i \leq x_{i}</span>），都有下列不等式成立，则称该函数在这一区间上黎曼可积，且积分值为上述给定的数：</p>
+<p><span id="math-88" class="math display">
+\lvert \sum_{i=1}^n f(c_i)(x_{i} - x_{i-1}) - A \rvert &lt; \epsilon.
+</span></p>
+<p>积分存在时，记为<span id="math-89" class="math inline">A = \int_a^b f(x) dx</span>。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<section id="史话" class="callout-note">
+<h2 id="section-6">史话<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>表达式<span id="math-90" class="math inline">A = \int_a^b f(x) dx</span>称为<span id="math-91" class="math inline">f</span>在<span id="math-92" class="math inline">[a,b]</span>上的<em>定积分</em>。早在黎曼之前，柯西就从一组矩形的底与高的乘积之和<span id="math-93" class="math inline">S=f(x_0) \cdot (x_1 - x_0)  + f(x_1) \cdot (x_2 - x_1)  + \cdots + f(x_{n-1}) \cdot (x_n - x_{n-1})</span>（即左黎曼和）出发，定义了定积分。他证明了对任意连续函数，这一极限都存在。黎曼的表述放宽了对分割和<span id="math-94" class="math inline">c_i</span>的选取条件，使人们能更深入地理解可积性。</p>
+</section>
+<h3 id="section-7">几个直接推论<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>当<span id="math-95" class="math inline">f(x)</span>可积时，可得下列公式。大多数公式只须适当整理近似和即可得到。</p>
+<p>常函数图像下的面积可由矩形面积求得。特别地，当<span id="math-96" class="math inline">c=0</span>时，面积为<span id="math-97" class="math inline">0</span>：</p>
+<div id="relationship-1" class="relationship"><strong class="caption">常函数图像下的面积</strong>
+<p><span id="math-98" class="math display">
+\int_a^b c dx = c \cdot (b-a).
+</span></p>
+</div>
+<p>当<span id="math-99" class="math inline">a &lt; b</span>时，对任意分割都有<span id="math-100" class="math inline">S_n = c(x_1 - x_0) + c(x_2 -x_1) + \cdots + c(x_n - x_{n-1})</span>。提出公因子<span id="math-101" class="math inline">c</span>后，得到一个各项依次相消的<em>裂项相消和</em>，从而化简为<span id="math-102" class="math inline">S_n = c(x_n-x_0) = c(b-a)</span>。因此极限必为这个常数。</p>
+<div id="fig-consequence-rectangle-area"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia 源码</summary><pre class="julia" data-line="433"><code>#| echo: false
+gr()
+let
+	c = 1
+	a,b = 0.5, 1.5
+	f(x) = c
+	Δ = 0.1
+	plt = plot(;
+			xaxis=([], false),
+        	yaxis=([], false),
+           	legend=false,
+               )
+
+	plot!(f, a, b; line=(:black, 2))
+	plot!([a-Δ, b + Δ], [0,0]; line=(:gray, 1), arrow=true, side=:head)
+	plot!([a-Δ/2, a-Δ/2], [-Δ, c + Δ]; line=(:gray, 1), arrow=true, side=:head)
+    plot!([a,a],[0,f(a)]; line=(:black, 1, :dash))
+	plot!([b,b],[0,f(b)]; line=(:black, 1, :dash))
+
+	annotate!([
+		(a, 0, text(L"a", :top, :right)),
+		(b, 0, text(L"b", :top, :left)),
+		(a-Δ/2-0.01, c, text(L"c", :right))
+	])
+	current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 6" src="/matsh/cwj/00d292e6338e387f073f36cfa6ce1ca8c54a8037b45df1742bc98aeaec8b90ed.png"></div>
+<div class="code-cell" id="cell-13"><details><summary>Julia 源码</summary><pre class="julia" data-line="462"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>常函数图像下的面积等于矩形的面积</p>
+<a class="permalink" href="#fig-consequence-rectangle-area" aria-label="链接到 fig-consequence-rectangle-area">§</a></div>
+<div id="relationship-2" class="relationship"><strong class="caption">区间长度为零时的面积</strong>
+<p><span id="math-103" class="math display">
+\int_a^a f(x) dx = 0.
+</span></p>
+<p>积分区间的长度为零时，面积为<span id="math-104" class="math inline">0</span>。</p>
+</div>
+<p>由于假设了<span id="math-105" class="math inline">a &lt; b</span>，这里连分割的定义也不再适用。不过，显然若<span id="math-106" class="math inline">a=x_0=x_n=b</span>，则唯一可能的“近似”和为<span id="math-107" class="math inline">f(a)(b-a) = 0</span>。</p>
+<h4 id="section-8">平移<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p>一块拼片在桌面上无论怎样移动或翻转，面积都不变。类似地，有些平移也保持函数图像下的面积不变。</p>
+<div id="relationship-3" class="relationship"><strong class="caption">左右平移不改变面积</strong>
+<p>若<span id="math-108" class="math inline">f</span>可积，则</p>
+<p><span id="math-109" class="math display">
+\int_a^b f(x - c) dx = \int_{a-c}^{b-c} f(x) dx.
+</span></p>
+</div>
+<p>任意分割<span id="math-110" class="math inline">a =x_0 &lt; x_1 &lt; \cdots &lt; x_n=b</span>都对应于<span id="math-111" class="math inline">[a-c, b-c]</span>的一个分割<span id="math-112" class="math inline">a-c &lt; x_0-c &lt; x_1-c &lt; \cdots &lt; x_n - c = b-c</span>。以<span id="math-113" class="math inline">d_i=c_i-c</span>表示新分割中的取样点，则有：</p>
+<p><span id="math-114" class="math display">
+\begin{align*}
+f(c_1 -c) &amp;\cdot (x_1 - x_0) + f(c_2 -c) \cdot (x_2 - x_1)  + \cdots\\
+ &amp;\quad + f(c_n -c) \cdot (x_n - x_{n-1})\\
+ &amp;= f(d_1) \cdot(x_1-c - (x_0-c)) \\
+ &amp;\quad + f(d_2) \cdot(x_2-c - (x_1-c)) +\cdots \\
+ &amp;\quad + f(d_n) \cdot(x_n-c - (x_{n-1}-c)).
+\end{align*}
+</span></p>
+<p>左边的极限为<span id="math-115" class="math inline">\int_a^b f(x-c) dx</span>，右边的“极限”为<span id="math-116" class="math inline">\int_{a-c}^{b-c}f(x)dx</span>。</p>
+<div id="fig-consequence-rectangle-area-dup-1"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-14"><details><summary>Julia 源码</summary><pre class="julia" data-line="521"><code>#| echo: false
+gr()
+let
+	f(x) = 2 + cospi(x^2/10)*sinpi(x)
+	plt = plot(;
+			xaxis=([], false),
+        	yaxis=([], false),
+           	legend=false,
+               )
+
+	a, b = 0,4
+	c = 5
+	plot!(f, a, b; line=(:black, 2))
+	plot!(x -&gt; f(x-c), a+c, b+c; line=(:red, 2))
+
+	plot!([-1, b+c + 1], [0,0]; line=(:gray, 2), arrow=true, side=:head)
+	for x ∈ (a,b)
+		plot!([x,x],[0,f(x)]; line=(:black,1, :dash))
+	end
+
+	for x ∈ (a+c,b+c)
+		plot!([x,x],[0,f(x)]; line=(:red,1, :dash))
+	end
+
+	annotate!([
+	(a+c,0, text(L"a", :top)),
+		(b+c,0, text(L"b", :top)),
+		(a,0, text(L"a-c", :top)),
+		(b,0, text(L"b-c", :top)),
+		(1.0, 3, text(L"f(x)",:left)),
+		(1.0+c, 3, text(L"f(x-c)",:left)),
+
+
+	])
+	current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 7" src="/matsh/cwj/21cf0814fec842dc0181b285da33baffc29d47bff7fa4690a6c26dfc374b726d.png"></div>
+<div class="code-cell" id="cell-15"><details><summary>Julia 源码</summary><pre class="julia" data-line="560"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>平移不改变面积的示意图</p>
+<a class="permalink" href="#fig-consequence-rectangle-area-dup-1" aria-label="链接到 fig-consequence-rectangle-area-dup-1">§</a></div>
+<div id="relationship-4" class="relationship"><strong class="caption">反射不改变面积</strong>
+<p>若<span id="math-117" class="math inline">f</span>可积，则</p>
+<p><span id="math-118" class="math display">
+\int_a^b f(x) dx = \int_{-b}^{-a} f(-x) dx
+</span></p>
+<p>作反射变换时，若相应地重新参数化区间，则面积不变。</p>
+</div>
+<div id="fig-consequence-reflect-area"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-16"><details><summary>Julia 源码</summary><pre class="julia" data-line="583"><code>#| echo: false
+gr()
+let
+	f(x) = 2 + cospi(x^2/10)*sinpi(x)
+	g(x) = f(-x)
+	plt = plot(;
+			xaxis=([], false),
+        	yaxis=([], false),
+           	legend=false,
+               )
+
+	a, b = 1,4
+
+	plot!(f, a, b; line=(:black, 2))
+	plot!(g, -b, -a; line=(:red, 2))
+
+	plot!([-5, 5], [0,0]; line=(:gray,1), arrow=true, side=:head)
+	plot!([0,0], [-0.1,3.15]; line=(:gray,1), arrow=true, side=:head)
+
+	for x in (a,b)
+		plot!([x,x], [0,f(x)]; line=(:black,1,:dash))
+		plot!([-x,-x], [0,g(-x)]; line=(:red,1,:dash))
+	end
+
+	annotate!([
+	(a,0, text(L"a", :top)),
+	(b,0, text(L"b", :top)),
+		(-a,0, text(L"-a", :top)),
+	(-b,0, text(L"-b", :top)),
+
+	])
+	current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 8" src="/matsh/cwj/15cf93019f2d5e6aa0e394b7effbf3a92859e784380d7fbd344e2a56d84f44ad.png"></div>
+<div class="code-cell" id="cell-17"><details><summary>Julia 源码</summary><pre class="julia" data-line="619"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>关于<span id="math-119" class="math inline">y</span>轴反射时面积保持不变的示意图。</p>
+<a class="permalink" href="#fig-consequence-reflect-area" aria-label="链接到 fig-consequence-reflect-area">§</a></div>
+<div id="relationship-5" class="relationship"><strong class="caption">交换积分上下限后的面积</strong>
+<p>若<span id="math-120" class="math inline">f</span>可积，则</p>
+<p><span id="math-121" class="math display">
+\int_a^b f(x) dx = -\int_b^a f(x) dx.
+</span></p>
+<p>“反向”计算时面积大小不变，只是要加上负号。</p>
+</div>
+<h4 id="section-9">伸缩<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h4>
+<p>沿<span id="math-122" class="math inline">y</span>轴方向按常数倍伸缩，既可在计算面积前进行，也可在计算后进行：</p>
+<div id="relationship-6" class="relationship"><strong class="caption">函数乘以常数后的曲线下面积</strong>
+<p>若<span id="math-123" class="math inline">f</span>可积，则 <span id="math-124" class="math display">
+\int_a^b cf(x) dx = c \int_a^b f(x) dx.
+</span></p>
+</div>
+<p>设<span id="math-125" class="math inline">a=x_0 &lt; x_1 &lt; \cdots &lt; x_n=b</span>为任意分割。则有<span id="math-126" class="math inline">S_n= cf(c_1)(x_1-x_0) + \cdots + cf(c_n)(x_n-x_{n-1})</span> <span id="math-127" class="math inline">=</span> <span id="math-128" class="math inline">c\cdot\left[ f(c_1)(x_1 - x_0) + \cdots + f(c_n)(x_n - x_{n-1})\right]</span>。左边的“极限”为<span id="math-129" class="math inline">\int_a^b c f(x) dx</span>，右边的“极限”为<span id="math-130" class="math inline">c \cdot \int_a^b f(x)</span>。这只是证明的概要，因为严格的证明需要说明：任给<span id="math-131" class="math inline">\epsilon</span>，都能选取<span id="math-132" class="math inline">\delta</span>，使得对模小于<span id="math-133" class="math inline">\delta</span>的任意分割，所得和与极限之差的绝对值都小于<span id="math-134" class="math inline">\epsilon</span>。因此，这里的“任意”分割是指满足左边对<span id="math-135" class="math inline">\delta</span>的要求的分割。上述计算表明，同一个<span id="math-136" class="math inline">\delta</span>也适用于右边，只要所给的<span id="math-137" class="math inline">\epsilon</span>相同即可。</p>
+<p>沿<span id="math-138" class="math inline">x</span>轴方向的伸缩变换<span id="math-139" class="math inline">g(x) = f(cx)</span>具有下列性质：</p>
+<div id="relationship-7" class="relationship"><strong class="caption">伸缩变换下的面积</strong>
+<p>若<span id="math-140" class="math inline">f</span>可积，则 <span id="math-141" class="math display">
+\int_a^b f(c\cdot x) dx = \frac{1}{c} \int_{ca}^{cb}f(x) dx
+</span></p>
+</div>
+<p>伸缩变换将<span id="math-142" class="math inline">a</span>映为<span id="math-143" class="math inline">ca</span>，将<span id="math-144" class="math inline">b</span>映为<span id="math-145" class="math inline">cb</span>，这就解释了积分限的变化。区域的宽度变为原来的<span id="math-146" class="math inline">c</span>倍，即沿<span id="math-147" class="math inline">x</span>方向伸长，因而还须按相同的倍数<span id="math-148" class="math inline">c</span>沿<span id="math-149" class="math inline">y</span>方向压缩，才能保持面积不变。这就是因子<span id="math-150" class="math inline">1/c</span>的由来。</p>
+<p>将上述两种变换结合起来，作变换<span id="math-151" class="math inline">g(x) = \frac{1}{h}f(\frac{x-c}{h})</span>，则从<span id="math-152" class="math inline">a</span>到<span id="math-153" class="math inline">b</span>，函数<span id="math-154" class="math inline">g</span>的图像下的面积等于函数<span id="math-155" class="math inline">f</span>从<span id="math-156" class="math inline">(a-c)/h</span>到<span id="math-157" class="math inline">(b-c)/h</span>的图像下的面积。</p>
+<h4 id="section-10">面积的可加性<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h4>
+<p>两块拼片拼合后，总面积等于两块拼片的面积之和。函数图像下的面积也有这一性质。</p>
+<div id="relationship-8" class="relationship"><strong class="caption">面积的可加性</strong>
+<p>若<span id="math-158" class="math inline">a &lt; c &lt; b</span>且<span id="math-159" class="math inline">f</span>可积，则</p>
+<p><span id="math-160" class="math display">
+\int_a^b f(x) dx = \int_a^c f(x) dx + \int_c^b f(x) dx.
+</span></p>
+<p>从<span id="math-161" class="math inline">a</span>到<span id="math-162" class="math inline">b</span>的面积可分解为从<span id="math-163" class="math inline">a</span>到<span id="math-164" class="math inline">c</span>的面积与从<span id="math-165" class="math inline">c</span>到<span id="math-166" class="math inline">b</span>的面积之和。</p>
+</div>
+<p>为说明这一点，设对给定的<span id="math-167" class="math inline">\epsilon/2</span>和<span id="math-168" class="math inline">\delta</span>，已为右边的两个积分分别取好分割。将它们合并成<span id="math-169" class="math inline">[a,b]</span>的一个分割，其模仍以<span id="math-170" class="math inline">\delta</span>为界。两个近似和合并后的误差不超过<span id="math-171" class="math inline">\epsilon/2 + \epsilon/2</span>，所以对给定的<span id="math-172" class="math inline">\epsilon</span>，这个<span id="math-173" class="math inline">\delta</span>仍然适用。</p>
+<div id="fig-consequence-additive-area"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-18"><details><summary>Julia 源码</summary><pre class="julia" data-line="699"><code>#| echo: false
+gr()
+let
+f(x) = 2 + cospi(x^2/7)*sinpi(x)
+	a,b,c = 0.1, 8, 3
+	xs = range(a,c,100)
+	A1 = Shape(vcat(xs,c,a), vcat(f.(xs), 0, 0))
+
+    xs = range(c,b,100)
+	A2 = Shape(vcat(xs,b,c), vcat(f.(xs), 0, 0))
+
+
+	plt = plot(;
+			xaxis=([], false),
+        	yaxis=([], false),
+           	legend=false,
+               )
+	plot!([0,0] .- 0.1,[-.1,3]; line=(:gray, 1), arrow=true, side=:head)
+	plot!([0-.2, b+0.5],[0,0]; line=(:gray, 1), arrow=true, side=:head)
+
+	plot!(A1; fill=(:gray60,1), line=(nothing,))
+	plot!(A2; fill=(:gray90,1), line=(nothing,))
+    plot!(f, a, b; line=(:black, 2))
+    for x in (a,b,c)
+        plot!([x,x], [0, f(x)]; line=(:black, 1, :dash))
+    end
+
+
+	annotate!([(x,0,text(latexstring("$y"),:top)) for (x,y) in zip((a,b,c),("a","b","c"))])
+
+
+
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 9" src="/matsh/cwj/bb413370ff8118b32fc59a8cfc23242d2b7ab2f316345a50af27800920b8e08f.png"></div>
+<div class="code-cell" id="cell-19"><details><summary>Julia 源码</summary><pre class="julia" data-line="735"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>从<span id="math-174" class="math inline">a</span>到<span id="math-175" class="math inline">b</span>的面积可分两段计算：先算从<span id="math-176" class="math inline">a</span>到<span id="math-177" class="math inline">c</span>的面积，再算从<span id="math-178" class="math inline">c</span>到<span id="math-179" class="math inline">b</span>的面积。</p>
+<a class="permalink" href="#fig-consequence-additive-area" aria-label="链接到 fig-consequence-additive-area">§</a></div>
+<p>由前面几个结论可得：</p>
+<div id="relationship-9" class="relationship"><strong class="caption">偶函数和奇函数图像下的面积</strong>
+<p>若<span id="math-180" class="math inline">f(x)</span>为可积的偶函数，则<span id="math-181" class="math inline">\int_{-a}^a f(x) dx = 2 \int_0^a f(x) dx</span>。</p>
+<p>若<span id="math-182" class="math inline">f(x)</span>为可积的奇函数，则<span id="math-183" class="math inline">\int_{-a}^a f(x) dx = 0</span>。</p>
+</div>
+<p>沿<span id="math-184" class="math inline">y</span>方向也有可加性。</p>
+<div id="relationship-10" class="relationship"><strong class="caption">两函数之和的图像下的面积</strong>
+<p>若<span id="math-185" class="math inline">f(x)</span>与<span id="math-186" class="math inline">g(x)</span>均可积，则</p>
+<p><span id="math-187" class="math display">
+\int_a^b (f(x) + g(x)) dx = \int_a^b f(x) dx + \int_a^b g(x) dx
+</span></p>
+</div>
+<p>对任意分割中的相邻分点<span id="math-188" class="math inline">x_i, x_{i-1}</span>及取样点<span id="math-189" class="math inline">c_i</span>，都有：</p>
+<p><span id="math-190" class="math display">
+(f(c_i) + g(c_i)) \cdot (x_i - x_{i-1}) =
+f(c_i) \cdot (x_i - x_{i-1}) + g(c_i) \cdot (x_i - x_{i-1})
+</span></p>
+<p>由此可得曲线下面积的相应等式。</p>
+<p>积分运算的<em>线性性</em>是指将上述性质合并得到的下列结论：</p>
+<div id="relationship-11" class="relationship"><strong class="caption">积分的线性性</strong>
+<p>设<span id="math-191" class="math inline">c, d</span>为标量，<span id="math-192" class="math inline">f(x)</span>和<span id="math-193" class="math inline">g(x)</span>为可积函数，则 <span id="math-194" class="math display">
+\int_a^b (cf(x) + dg(x)) dx = c\int_a^b f(x) dx + d \int_a^b g(x)dx
+</span></p>
+</div>
+<div id="relationship-12" class="relationship"><strong class="caption">平移变换后函数的积分</strong>
+<p>可积函数经平移等变换后，其图像下的面积与原来的面积有如下关系。</p>
+<p><span id="math-195" class="math display">
+\int_a^b \left(D + C\cdot f(\frac{x - B}{A})\right) dx = D\cdot(b-a) + C \cdot A \int_{\frac{a-B}{A}}^{\frac{b-B}{A}} f(x) dx
+</span></p>
+</div>
+<p>由上述几个结论可得：</p>
+<p><span id="math-196" class="math display">
+\begin{align*}
+\int_a^b \left(D + C\cdot f(\frac{x - B}{A})\right) dx  &amp;=
+\int_a^b D dx + C \int_a^b f(\frac{x-B}{A}) dx \\
+&amp;= D\cdot(b-a) + C\cdot A  \int_{\frac{a-B}{A}}^{\frac{b-B}{A}} f(x) dx
+\end{align*}
+</span></p>
+<h4 id="section-11">不等式<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h4>
+<p>由于相应的面积有明显的界，定积分必定满足一些不等式。例如，非负函数图像下的面积必为非负数。</p>
+<div id="relationship-13" class="relationship"><strong class="caption">非负函数图像下的面积</strong>
+<p>若<span id="math-197" class="math inline">a &lt; b</span>，且<span id="math-198" class="math inline">f(x) \geq 0</span>并且可积，则</p>
+<p><span id="math-199" class="math display">
+\int_a^b f(x) dx \geq 0.
+</span></p>
+</div>
+<p>在上述假设下，对任意分割中的相邻分点<span id="math-200" class="math inline">x_i, x_{i-1}</span>及取样点<span id="math-201" class="math inline">c_i</span>，都有<span id="math-202" class="math inline">f(c_i)\cdot(x_i - x_{i-1}) \geq 0</span>。非负数之和必为非负数，取极限后仍然如此。</p>
+<p>若<span id="math-203" class="math inline">g</span>是<span id="math-204" class="math inline">f</span>的上界函数，则<span id="math-205" class="math inline">g</span>的图像下的面积也是<span id="math-206" class="math inline">f</span>的图像下的面积的上界。</p>
+<div id="relationship-14" class="relationship"><strong class="caption">两函数有大小关系时的面积比较</strong>
+<p>若<span id="math-207" class="math inline">a &lt; b</span>，且<span id="math-208" class="math inline">f(x) \leq g(x)</span>在<span id="math-209" class="math inline">I=[a,b]</span>上成立，两个函数均可积，则</p>
+<p><span id="math-210" class="math display">
+\int_a^b f(x) dx \leq \int_a^b g(x) dx.
+</span></p>
+</div>
+<p>对<span id="math-211" class="math inline">[a,b]</span>的任意分割及任意选取的<span id="math-212" class="math inline">c_i</span>，逐项都有<span id="math-213" class="math inline">f(c_i)(x_i-x_{i-1}) \leq g(c_i)(x_i-x_{i-1})</span>。因此，无论沿哪一列分割取极限，求和后这一不等式都保持成立。</p>
+<div id="fig-consequence-0-area"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-20"><details><summary>Julia 源码</summary><pre class="julia" data-line="840"><code>#| echo: false
+gr()
+let
+	f(x) = 1/6+x^3*(2-x)/2
+	g(x) = 1/6+exp(x/3)+(1-x/1.7)^6-0.6
+	a, b = 0, 2
+
+	plot(; empty_style...)
+	plot!([a-.5, b+.25], [0,0]; line=(:gray, 1), arrow=true, side=:head)
+	plot!([0,0] .- 0.25, [-0.25, 1.8]; line=(:gray, 1), arrow=true, side=:head)
+
+	xs = range(a,b,250)
+	S = Shape(vcat(xs, reverse(xs)), vcat(f.(xs), g.(reverse(xs))))
+	plot!(S; fill=(:gray70, 0.3), line=(nothing,))
+
+	S = Shape(vcat(xs, reverse(xs)), vcat(zero.(xs), f.(reverse(xs))))
+	plot!(S; fill=(:gray90, 0.3), line=(nothing,))
+
+
+	plot!(f, a, b; line=(:black, 4))
+	plot!(g, a, b; line=(:black, 2))
+
+
+	for x in (a,b)
+		plot!([x,x], [0, g(x)]; line=(:black,1,:dash))
+	end
+
+	annotate!([(x,0,text(t, :top)) for (x,t) in zip((a,b),(L"a", L"b"))])
+
+
+	current()
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 10" src="/matsh/cwj/578fad0720c6a038f4d82965128f20b9c2d38f3cdc420c9f32995819c6a440f4.png"></div>
+<div class="code-cell" id="cell-21"><details><summary>Julia 源码</summary><pre class="julia" data-line="875"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>若<span id="math-214" class="math inline">f(x) \le g(x)</span>在<span id="math-215" class="math inline">[a,b]</span>上成立，则相应的积分也满足同样的不等式。图中多出的面积显然为正。</p>
+<a class="permalink" href="#fig-consequence-0-area" aria-label="链接到 fig-consequence-0-area">§</a></div>
+<p>（也可注意到，由假设有<span id="math-216" class="math inline">h(x) = g(x) - f(x) \geq 0</span>，故<span id="math-217" class="math inline">\int_a^b h(x) dx \geq 0</span>，再由线性性即得结论。）</p>
+<div id="relationship-15" class="relationship"><strong class="caption">扩大积分区间后的积分</strong>
+<p>若<span id="math-218" class="math inline">a &lt; c &lt; b</span>且<span id="math-219" class="math inline">f(x)</span>非负，则</p>
+<p><span id="math-220" class="math display">
+\int_a^c f(x) dx \le \int_a^b f(x) dx.
+</span></p>
+</div>
+<p>对非负函数，扩大积分区间不会使积分变小。这是因为在上述假设下，<span id="math-221" class="math inline">\int_c^b f(x) dx</span>非负。</p>
+<h3 id="section-12">一些已知的积分<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h3>
+<p>利用定义可以算出几个定积分：</p>
+<div id="relationship-16" class="relationship"><strong class="caption">可用黎曼和直接计算的几个积分</strong>
+<p>下列积分可用黎曼和计算：</p>
+<p><span id="math-222" class="math display">
+\int_a^b c dx = c \cdot (b-a).
+</span></p>
+<p><span id="math-223" class="math display">
+\int_a^b x dx = \frac{b^2}{2} - \frac{a^2}{2}.
+</span></p>
+<p><span id="math-224" class="math display">
+\int_a^b x^2 dx = \frac{b^3}{3} - \frac{a^3}{3}.
+</span></p>
+<p><span id="math-225" class="math display">
+\int_a^b x^k dx = \frac{b^{k+1}}{k+1} - \frac{a^{k+1}}{k+1},\quad k \neq -1.
+</span></p>
+<p><span id="math-226" class="math display">
+\int_a^b x^{-1} dx = \log(b) - \log(a), \quad (0 &lt; a &lt; b).
+</span></p>
+</div>
+<p>第一个就是两条平行边长分别为<span id="math-227" class="math inline">a</span>和<span id="math-228" class="math inline">b</span>、高为<span id="math-229" class="math inline">b-a</span>的梯形的面积，即<span id="math-230" class="math inline">1/2 \cdot (b + a) \cdot (b - a)</span>。</p>
+<p>对第二个积分，右黎曼和为：</p>
+<p><span id="math-231" class="math display">
+\begin{align*}
+S &amp;= x_1 \cdot (x_1 - x_0) + x_2 \cdot (x_2 - x_1) + \cdots + x_n \cdot (x_n - x_{n-1}) \\
+&amp;= (a + 1\frac{b-a}{n}) \cdot \frac{b-a}{n} + (a + 2\frac{b-a}{n}) \cdot \frac{b-a}{n} + \cdots \\
+&amp;\quad + (a + n\frac{b-a}{n}) \cdot \frac{b-a}{n}\\
+&amp;= n \cdot a \cdot (\frac{b-a}{n})  + (1 + 2 + \cdots + n) \cdot (\frac{b-a}{n})^2 \\
+&amp;= n \cdot a \cdot (\frac{b-a}{n})  + \frac{n(n+1)}{2} \cdot (\frac{b-a}{n})^2 \\
+&amp; \rightarrow a \cdot(b-a) + \frac{(b-a)^2}{2} \\
+&amp;= \frac{b^2}{2} - \frac{a^2}{2}.
+\end{align*}
+</span></p>
+<p>第三个积分与前面阿基米德问题中<span id="math-232" class="math inline">a=0</span>、<span id="math-233" class="math inline">b=1</span>的情形类似。</p>
+<p>柯西在证明第四个公式时，用<em>等比数列</em>而不是等差数列<span id="math-234" class="math inline">x_i = a + i (b-a)/n</span>来选取分点。令<span id="math-235" class="math inline">1 + \alpha = (b/a)^{1/n}</span>，则<span id="math-236" class="math inline">x_i = a \cdot (1 + \alpha)^i</span>。此时底长<span id="math-237" class="math inline">x_{i+1} - x_i</span>可化简为<span id="math-238" class="math inline">x_i \cdot \alpha</span>，而<span id="math-239" class="math inline">f(x_i) = (a\cdot(1+\alpha)^i)^k = a^k (1+\alpha)^{ik}</span>，故<span id="math-240" class="math inline">f(x_i)(x_{i+1}-x_i) = a^{k+1}\alpha[(1+\alpha)^{k+1}]^i</span>。于是令<span id="math-241" class="math inline">u=(1+\alpha)^{k+1}=(b/a)^{(k+1)/n}</span>，便有<span id="math-242" class="math inline">f(x_i) \cdot(x_{i+1} - x_i) = a^{k+1}\alpha u^i</span>。由此得到</p>
+<p><span id="math-243" class="math display">
+\begin{align*}
+S &amp;= a^{k+1}\alpha u^0 + a^{k+1}\alpha u^1 + \cdots + a^{k+1}\alpha u^{n-1}\\
+&amp;= a^{k+1} \cdot \alpha \cdot (u^0 + u^1 + \cdot u^{n-1}) \\
+&amp;= a^{k+1} \cdot \alpha \cdot \frac{u^n - 1}{u - 1}\\
+&amp;= (b^{k+1} - a^{k+1}) \cdot \frac{\alpha}{(1+\alpha)^{k+1} - 1} \\
+&amp;\rightarrow \frac{b^{k+1} - a^{k+1}}{k+1}.
+\end{align*}
+</span></p>
+<p>最后一个例子中，柯西同样采用等比数列。此时<span id="math-244" class="math inline">f(x_i) \cdot(x_{i+1} - x_i)</span>恰好等于<span id="math-245" class="math inline">\alpha</span>，所以近似和为：</p>
+<p><span id="math-246" class="math display">
+\begin{align*}
+S &amp;= f(x_0)(x_1 - x_0) + f(x_1)(x_2 - x_1) + \cdots + f(x_{n-1}) (x_n - x_{n-1}) \\
+&amp;= \alpha + \alpha + \cdots \alpha\\
+&amp;= n\alpha.
+\end{align*}
+</span></p>
+<p>令<span id="math-247" class="math inline">x = 1/n</span>，则上述和式的极限就是</p>
+<p><span id="math-248" class="math display">
+\lim_{x \rightarrow 0+} \frac{(b/a)^x - 1}{x} = \log(b/a) = \log(b) - \log(a).
+</span></p>
+<p>（这里用洛必达法则求极限。）</p>
+<p>当然，用各种技巧还可以算出其他积分，但这里不再深究。借助即将介绍的微积分基本定理，我们将得到另一种计算积分的方法。</p>
+<h3 id="section-13">其他一些推论<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<ul>
+<li><p>定义涉及“模”以<span id="math-249" class="math inline">\delta</span>为界的任意分割。若已知函数<span id="math-250" class="math inline">f</span>黎曼可积，则像上文那样构造和式时，只考虑等分分割<span id="math-251" class="math inline">x_i = a + i \cdot (b-a)/n</span>即可。但仅证明这一类特殊分割对应的极限存在，还不足以证明黎曼可积性。</p></li>
+<li><p>允许任意选取<span id="math-252" class="math inline">c_i</span>，是为了使定义尽可能灵活。达布积分采用各子区间上的最大值和最小值。要证明可积性，只须证明这两种选择对应的和具有相同的极限。</p></li>
+<li><p>最重要的是：</p></li>
+</ul>
+<div id="relationship-17" class="relationship"><strong class="caption">连续函数可积</strong>
+<p>在<span id="math-253" class="math inline">[a,b]</span>上连续的函数在<span id="math-254" class="math inline">[a,b]</span>上黎曼可积。</p>
+</div>
+<p>证明的关键是可以控制每个子区间上最大值与最小值之差，使之充分小。具体地说，给定<span id="math-255" class="math inline">\epsilon</span>，可选取<span id="math-256" class="math inline">\delta</span>，使得只要<span id="math-257" class="math inline">\lvert x - y \rvert &lt; \delta</span>，就有<span id="math-258" class="math inline">\lvert f(x) - f(y) \rvert &lt; \epsilon/(2(b-a))</span>，这对任意一对点<span id="math-259" class="math inline">x,y</span>（位于<span id="math-260" class="math inline">[a,b]</span>中）都成立。现取最大子区间长度小于<span id="math-261" class="math inline">\delta</span>的分割，在各子区间上分别取<span id="math-262" class="math inline">x</span>和<span id="math-263" class="math inline">y</span>为<span id="math-264" class="math inline">f</span>取得最大值和最小值的点。于是黎曼上和与下和在该子区间上对应的两项之差小于<span id="math-265" class="math inline">\epsilon/(2(b-a)) \cdot (x_i - x_{i-1})</span>。对所有子区间求和，上下和之差不超过<span id="math-266" class="math inline">\epsilon/2</span>，因而趋于<span id="math-267" class="math inline">0</span>。每个子区间内都能找到这样的<span id="math-268" class="math inline">x</span>和<span id="math-269" class="math inline">y</span>，这是最值定理的结论。能对<span id="math-270" class="math inline">f</span>给出<em>统一的</em>估计，则是<em>一致连续性</em>的结果。一致连续性是高等微积分中讨论的概念，<em>闭区间</em>上的连续函数都具有这一性质。</p>
+<ul>
+<li>所谓“跳跃”间断点，即第一类间断点，是指点<span id="math-271" class="math inline">c</span>位于<span id="math-272" class="math inline">[a,b]</span>内，且<span id="math-273" class="math inline">\lim_{x \rightarrow c+} f(x)</span>和<span id="math-274" class="math inline">\lim_{x \rightarrow c-}f(x)</span>都存在但不相等。若函数在<span id="math-275" class="math inline">I=[a,b]</span>上不连续，但在<span id="math-276" class="math inline">I</span>上只有第一类间断点，则它在<span id="math-277" class="math inline">I</span>上黎曼可积。</li>
+</ul>
+<p>例如，设<span id="math-278" class="math inline">f(x) = 1</span>当<span id="math-279" class="math inline">x</span>属于<span id="math-280" class="math inline">[0,1]</span>时成立，而在其他地方函数值为<span id="math-281" class="math inline">0</span>。这一函数可积，因为除<span id="math-282" class="math inline">0</span>和<span id="math-283" class="math inline">1</span>这两个跳跃间断点外，它处处连续。</p>
+<ul>
+<li>有些函数即使有无穷多个间断点也仍然可积。常用来说明这一点的例子是：规定<span id="math-284" class="math inline">f(x) = 1/q</span>当且仅当自变量为有理数<span id="math-285" class="math inline">x=p/q</span>（用既约分数表示），否则函数值为<span id="math-286" class="math inline">0</span>。</li>
+</ul>
+<h2 id="section-14">“负”面积<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>到目前为止，我们一直假设<span id="math-287" class="math inline">f(x) \geq 0</span>，以便引入面积的概念。现在可以用定积分定义<span id="math-288" class="math inline">f(x)</span>的图像与<span id="math-289" class="math inline">x</span>轴之间的有向面积：</p>
+<p><span id="math-290" class="math display">
+A = \int_a^b f(x) dx.
+</span></p>
+<p>只要黎曼和的极限存在，右边就有定义，此时称<span id="math-291" class="math inline">f(x)</span>黎曼可积。（定义并不要求<span id="math-292" class="math inline">f</span>非负。）</p>
+<p>设<span id="math-293" class="math inline">f(a) = f(b) = 0</span>，其中<span id="math-294" class="math inline">a &lt; b</span>，并且对一切<span id="math-295" class="math inline">a &lt; x &lt; b</span>都有<span id="math-296" class="math inline">f(x) &lt; 0</span>。由几何关系（或黎曼和近似）容易看出</p>
+<p><span id="math-297" class="math display">
+\int_a^b f(x) dx = - \int_a^b \lvert f(x) \rvert dx.
+</span></p>
+<p>若把<span id="math-298" class="math inline">x</span>轴下方的面积看作带负号的“有向”面积，则总面积仍可看作一个和，只不过此时有些加数可能为负。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考虑由 <a href="#fig-piecewise-linear-over-minus3-to-3">图 11</a> 中的分段线性图像确定的函数<span id="math-299" class="math inline">g(x)</span>。</p>
+<div id="fig-piecewise-linear-over-minus3-to-3"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-22"><details><summary>Julia 源码</summary><pre class="julia" data-line="1056"><code>#| echo: false
+let
+	g(x) = abs(x) &gt; 2 ? 1.0 : abs(x) - 1.0
+	xs = [ -3, -2, -1, 1, 2, 3]
+	plot(; legend=false, aspect_ratio=:equal)
+	plot!(Shape([-3,-2,-2,-3], [0,0,1,1]); fill=(:gray,))
+	plot!(Shape([-2,-1,-1,-2], [0,0,0,1]); fill=(:gray10,))
+	plot!(Shape([-1,0,1], [0,-1,0]); fill=(:gray90,))
+	plot!(Shape([1,2,2,1], [0,1,0,0]); fill=(:gray10,))
+	plot!(Shape([2,3,3,2], [0,0,1,1]); fill=(:gray,))
+    plot!([0,0], [0, g(0)]; line=(:black,1,:dash))
+end</code></pre></details></div>
+<p><span id="math-300" class="math inline">[-3, 3]</span>上的分段线性函数图像</p>
+<a class="permalink" href="#fig-piecewise-linear-over-minus3-to-3" aria-label="链接到 fig-piecewise-linear-over-minus3-to-3">§</a></div>
+<ul>
+<li><p>计算<span id="math-301" class="math inline">\int_{-3}^{-1} g(x) dx</span>。所求区域由面积为<span id="math-302" class="math inline">1</span>的正方形和面积为<span id="math-303" class="math inline">1/2</span>的三角形组成，所以结果应为<span id="math-304" class="math inline">3/2</span>。</p></li>
+<li><p>计算<span id="math-305" class="math inline">\int_{-3}^{0} g(x) dx</span>。除上述区域外，还有一个面积为<span id="math-306" class="math inline">1/2</span>的三角形，但由于函数值为负，应按<span id="math-307" class="math inline">-1/2</span>计入。因此结果为<span id="math-308" class="math inline">1 + 1/2 - 1/2 = 1</span>。</p></li>
+<li><p>计算<span id="math-309" class="math inline">\int_{-3}^{1} g(x) dx</span>。可以把<span id="math-310" class="math inline">[0,1]</span>上的有向面积加到上一个结果中。也可以直接看出，图中有一个面积为<span id="math-311" class="math inline">1</span>的正方形、一个面积为<span id="math-312" class="math inline">1/2</span>的三角形和一个有向面积为<span id="math-313" class="math inline">-1</span>的三角形。因此总和为<span id="math-314" class="math inline">1/2</span>。</p></li>
+<li><p>计算<span id="math-315" class="math inline">\int_{-3}^{3} g(x) dx</span>。仍可把各部分面积相加，但这次不妨利用对称性。结果显然是第二问答案的两倍，即<span id="math-316" class="math inline">2</span>。（因为从图像可以看出，<span id="math-317" class="math inline">g(x)</span>是偶函数。）</p></li>
+</ul>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>设<span id="math-318" class="math inline">f(x)</span>是奇函数，则<span id="math-319" class="math inline">f(x) = - f(-x)</span>对任意<span id="math-320" class="math inline">x</span>都成立。因此，<span id="math-321" class="math inline">[-a,0]</span>上的有向面积与<span id="math-322" class="math inline">[0,a]</span>上的有向面积大小相等、符号相反。由此可知，对奇函数有<span id="math-323" class="math inline">\int_{-a}^a f(x) dx = 0</span>。</p>
+<p>直接推论是<span id="math-324" class="math inline">\int_{-\pi}^\pi \sin(x) = 0</span>；同样，<span id="math-325" class="math inline">\int_{-a}^a x^k dx</span>对任意<em>奇</em>整数<span id="math-326" class="math inline">k &gt; 0</span>也都等于零。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>设<span id="math-327" class="math inline">j(x) = \sqrt{1 - x^2}</span>。从<span id="math-328" class="math inline">-1</span>到<span id="math-329" class="math inline">1</span>的曲线下面积为<span id="math-330" class="math inline">\pi/2</span>。把区间等分为 4 份，取各子区间的中点作黎曼和，估算<span id="math-331" class="math inline">\pi</span>。结果与真值相差多少？</p>
+<p>分割为<span id="math-332" class="math inline">-1 &lt; -1/2 &lt; 0 &lt; 1/2 &lt; 1</span>，各子区间的中点为<span id="math-333" class="math inline">-3/4, -1/4, 1/4, 3/4</span>。因此<span id="math-334" class="math inline">\pi/2</span>近似等于：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="1102"><code>#| hold: true
+xs = range(-1, 1, length=5)
+deltas = diff(xs)
+cs = [-3/4, -1/4, 1/4, 3/4]
+j(x) = sqrt(1 - x^2)
+a = sum(j(c)*delta for (c,delta) in zip(cs, deltas))
+a, pi/2  # π ≈  2a</code></pre><pre class="output"><samp>(1.629683664318002, 1.5707963267948966)</samp></pre></div>
+<p>（为展示不同做法，这里换了一种对两个向量求和的方式。）</p>
+<p>因此<span id="math-335" class="math inline">\pi</span>约为<code>2a</code>。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>熟知的<a href="http://en.wikipedia.org/wiki/Triangle_inequality">三角不等式</a>对两个数的和给出<span id="math-336" class="math inline">\lvert a + b \rvert \leq \lvert a \rvert +\lvert b \rvert</span>。当<span id="math-337" class="math inline">a &lt; b</span>时，对分割所对应的和式反复应用这一不等式，得到：</p>
+<p>\begin{multline<em>} \lvert f(c_1)(x_1-x_0) + f(c_2)(x_2-x_1) + \cdots + f(c_n) (x_n-x_1) \rvert\ \leq \lvert f(c_1)(x_1-x_0) \rvert + \lvert f(c_2)(x_2-x_1)\rvert + \cdots +\lvert f(c_n) (x_n-x_{n-1}) \rvert \ = \lvert f(c_1)\rvert (x_1-x_0) + \lvert f(c_2)\rvert (x_2-x_1)+ \cdots +\lvert f(c_n) \rvert(x_n-x_{n-1}). \end{multline</em>}</p>
+<p>这提示我们，积分满足下列不等式：</p>
+<div id="relationship-18" class="relationship"><strong class="caption">定积分的三角不等式</strong>
+<p><span id="math-338" class="math display">
+\lvert \int_a^b f(x) dx \rvert \leq \int_a^b \lvert f(x) \rvert dx.
+</span></p>
+</div>
+<p>由此可以估计积分的大小。例如，已知<span id="math-339" class="math inline">f(x)</span>在<span id="math-340" class="math inline">[a,b]</span>上连续，最大值为<span id="math-341" class="math inline">M</span>，最小值为<span id="math-342" class="math inline">m</span>。令<span id="math-343" class="math inline">K</span>为<span id="math-344" class="math inline">\lvert M\rvert</span>和<span id="math-345" class="math inline">\lvert m \rvert</span>中的较大者，则当<span id="math-346" class="math inline">a &lt; b</span>时有如下估计：</p>
+<p><span id="math-347" class="math display">
+\lvert\int_a^b f(x) dx \rvert \leq \int_a^b \lvert f(x) \rvert dx \leq \int_a^b K dx = K(b-a).
+</span></p>
+<p>要求具体数值时，这类估计往往不尽如人意；但要证明一般性的结论时，它们却十分有用。</p>
+<h2 id="section-15">习题<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>用几何方法计算下列定积分：</p>
+<p><span id="math-348" class="math display">
+\int_{-5}^5 \sqrt{5^2 - x^2} dx.
+</span></p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1161"><code>#| hold: true
+#| echo: false
+f(x) = sqrt(5^2 - x^2)
+val, _ = quadgk(f, -5,5)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>用几何方法计算下列定积分：</p>
+<p><span id="math-349" class="math display">
+\int_{-2}^2 (2 - \lvert x\rvert) dx
+</span></p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1179"><code>#| hold: true
+#| echo: false
+f(x) = 2- abs(x)
+a,b = -2, 2
+val, _ = quadgk(f, a,b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>用几何方法计算下列定积分：</p>
+<p><span id="math-350" class="math display">
+\int_0^3 3 dx + \int_3^9 (3 + 3(x-3)) dx
+</span></p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1198"><code>#| hold: true
+#| echo: false
+f(x) = x &lt;= 3 ? 3.0 : 3 + 3*(x-3)
+a,b = 0, 9
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>用几何方法计算下列定积分：</p>
+<p><span id="math-351" class="math display">
+\int_0^5 \lfloor x \rfloor dx
+</span></p>
+<p>（符号<span id="math-352" class="math inline">\lfloor x \rfloor</span>表示满足<span id="math-353" class="math inline">\lfloor x \rfloor \leq x &lt; \lfloor x \rfloor + 1</span>的整数。）</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1220"><code>#| hold: true
+#| echo: false
+f(x) = floor(x)
+a, b = 0, 5
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p><a href="#fig-question-compute-area-lines-circles-minus3-to-3">图 12</a> 中的图像由线段和圆弧组成。用几何方法求相应函数从<span id="math-354" class="math inline">-3</span>到<span id="math-355" class="math inline">3</span>的定积分。</p>
+<div id="fig-question-compute-area-lines-circles-minus3-to-3"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-28"><details><summary>Julia 源码</summary><pre class="julia" data-line="1235"><code>#| hold: true
+#| echo: false
+function f(x)
+  if x &lt; -1
+    abs(x+1)
+  elseif -1 &lt;= x &lt;= 1
+    sqrt(1 - x^2)
+  else
+    abs(x-1)
+  end
+end
+plot(f, -3, 3, aspect_ratio=:equal)</code></pre></details></div>
+<p>函数在<span id="math-356" class="math inline">[-3, 3]</span>上的图像，其定积分很容易用几何方法求得</p>
+<a class="permalink" href="#fig-question-compute-area-lines-circles-minus3-to-3" aria-label="链接到 fig-question-compute-area-lines-circles-minus3-to-3">§</a></div>
+<p>积分值为：</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1256"><code>#| hold: true
+#| echo: false
+val = (1/2 * 2 * 2) * 2 + pi*1^2/2
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>无需<em>实际</em>运算，求下列积分：</p>
+<p><span id="math-357" class="math display">
+\int_{-\pi/4}^{\pi/4} \tan(x) dx.
+</span></p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1273"><code>#| hold: true
+#| echo: false
+val = 0
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>无需<em>实际</em>运算，求下列积分：</p>
+<p><span id="math-358" class="math display">
+\int_3^5 (1 - \lvert x-4 \rvert) dx
+</span></p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1290"><code>#| hold: true
+#| echo: false
+val = 1
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>已知某可积函数满足<span id="math-359" class="math inline">\int_a^b f(u)du =1</span>和<span id="math-360" class="math inline">\int_a^c f(u)du = p</span>。若<span id="math-361" class="math inline">a &lt; c &lt; b</span>，则<span id="math-362" class="math inline">\int_c^b f(u)du</span>等于多少？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1303"><code>#| hold: true
+#| echo: false
+choices = [
+"``1``",
+"``p``",
+"``1-p``",
+"``p^2``"]
+ answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p><span id="math-363" class="math inline">\int_0^2 x^4 dx</span>等于多少？请用<span id="math-364" class="math inline">x^n</span>的积分公式。</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1321"><code>#| hold: true
+#| echo: false
+choices = [
+"``2^5 - 0^5``",
+"``2^5/5 - 0^5/5``",
+"``2^4/4 - 0^4/4``",
+"``3\\cdot 2^3 - 3 \\cdot 0^3``"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>求一个使下式成立的<span id="math-365" class="math inline">x</span>值：</p>
+<p><span id="math-366" class="math display">
+\int_1^x \frac{1}{u}du = 1.
+</span></p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1343"><code>#| hold: true
+#| echo: false
+val = exp(1)
+numericq(val)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>求一个使下式成立的<span id="math-367" class="math inline">n</span>值：</p>
+<p><span id="math-368" class="math display">
+\int_0^1 x^n dx = \frac{1}{12}.
+</span></p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1360"><code>#| hold: true
+#| echo: false
+val = 11
+numericq(val)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>设<span id="math-369" class="math inline">f(x) &gt; 0</span>且<span id="math-370" class="math inline">a &lt; c &lt; b</span>。定义<span id="math-371" class="math inline">F(x) = \int_a^x f(u) du</span>。试比较<span id="math-372" class="math inline">F(b)</span>与<span id="math-373" class="math inline">F(c)</span>的大小。</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1373"><code>#| hold: true
+#| echo: false
+choices = [
+L"$c$ 与 $b$ 之间的面积必定为正，因此 $F(c) &lt; F(b)$。",
+"``F(b) - F(c) = F(a).``",
+L" $F(x)$ 连续，因此在 $a$ 与 $b$ 之间有极值，该极值必定在 $c$ 处取得。所以 $F(c) \geq F(b)$。"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>

@@ -1,0 +1,681 @@
+<h2 id="section-1">Points, vectors, and containers<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+using Plots
+gr() # static images throughout
+using Measures
+using LaTeXStrings
+using LinearAlgebra
+nothing</code></pre></details></div>
+<p>This section discusses the mathematical objects points and vectors and then their representation using different container types from <code>Julia</code>. It ends with a discussion of the basics of some fundamental container types.</p>
+<h2 id="section-2">Points<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>A point in two-dimensional space is typically represented in the Cartesian plane through a pair of coordinates <span id="math-1" class="math inline">(x,y)</span>. The origin is the point <span id="math-2" class="math inline">(0,0)</span>. Common mathematical notation is to use parentheses to group the two coordinates with the order on the axes to be understood (<span id="math-3" class="math inline">x</span> is first, <span id="math-4" class="math inline">y</span> is second). If a point is labeled, it is typical to use a capital letter. For a point in 3-dimensions, the notation just adds a coordinate to get <span id="math-5" class="math inline">(x,y,z)</span> representing a generic point and <span id="math-6" class="math inline">(0,0,0)</span> the origin. A generalization to <span id="math-7" class="math inline">n</span>-dimensions might use the notation <span id="math-8" class="math inline">(x_1, x_2, \dots, x_n)</span> to represent a point. Some books might refer to this as an <span id="math-9" class="math inline">n</span>-tuple.</p>
+<p>The coordinates represent a position along an axis. For example, the point <span id="math-10" class="math inline">(4,5)</span> being <span id="math-11" class="math inline">4</span> units along the <span id="math-12" class="math inline">x</span> axis and <span id="math-13" class="math inline">5</span> units up the <span id="math-14" class="math inline">y</span> axis.</p>
+<p>For the <span id="math-15" class="math inline">1</span> dimensional case, the point is just a number on the number line. Typically a point is written as a number; there isn't a common convention to write as a <span id="math-16" class="math inline">1</span>-tuple, in the sense above.</p>
+<p>A typical question about points is how far apart are two different points. For <span id="math-17" class="math inline">2</span>-dimensional points <span id="math-18" class="math inline">P = (x_1, y_1)</span> and <span id="math-19" class="math inline">Q = (x_2, y_2)</span> we can use the distance formula:</p>
+<p><span id="math-20" class="math display">
+d = \overline{PQ} = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}.
+</span></p>
+<p>This formula agrees with Pythagorean's theorem for right triangles.</p>
+<p>For <span id="math-21" class="math inline">n</span>-dimensional points, the same formula may be used with adjustments to the notation. Suppose <span id="math-22" class="math inline">P = (x_1, x_2, \dots, x_n)</span> and <span id="math-23" class="math inline">Q = (y_1, y_2, \cdots, y_n)</span>. then</p>
+<p><span id="math-24" class="math display">
+d = \overline{PQ} = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2 + \cdots + (x_n - y_n)^2}.
+</span></p>
+<p>(Note the difference in how the point is described---in two dimensions we use variations of <span id="math-25" class="math inline">(x,y)</span>, in <span id="math-26" class="math inline">n</span>-dimensions just a single subscripted name for the components of a point.</p>
+<p>It is well known that two distinct points determine a line in the Cartesian plane, a fact that extends to <span id="math-27" class="math inline">n</span>-dimensional space. Two points also define a line segment, that part of the line bounded by the two endpoints.</p>
+<h2 id="section-3">Vectors<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>We now discuss a related but not identical mathematical object, a vector.</p>
+<p>As mentioned, a line segment is the portion of a line between two points. A line segment can be given a direction by assigning an initial point and a terminal point. A directed line segment has both a direction and a magnitude. A vector is an abstraction where just these two properties---a <strong>direction</strong> and a <strong>magnitude</strong>---are intrinsic.</p>
+<p>While a directed line segment can be represented by a vector, a single vector describes all such line segments found by translation. That is, how the vector is located when visualized is for convenience, it is not a characteristic of the vector.</p>
+<p>A two-dimensional vector has two components, as does a point in the Cartesian plane. To distinguish a vector from a point a different mathematical notation is used. The vector components are combined with angle brackets and any name traditionally has an arrow mark above it: <span id="math-28" class="math inline">\vec{v} = \langle x,~ y \rangle</span><a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>.</p>
+<p>Suppose a vector is defined as being between two points <span id="math-29" class="math inline">P = (x_1, y_1)</span> and <span id="math-30" class="math inline">Q = (x_2, y_2)</span> with <span id="math-31" class="math inline">P</span> the endpoint, then the vector connecting <span id="math-32" class="math inline">P</span> to <span id="math-33" class="math inline">Q</span> would be <span id="math-34" class="math inline">\vec{v} = \langle x_2 - x_1, ~ y_2 - y_1 \rangle</span>.</p>
+<p>When <span id="math-35" class="math inline">P = (0,0)</span>, the the point <span id="math-36" class="math inline">Q = (x_2, y_2)</span> has the same components as the vector <span id="math-37" class="math inline">\vec{v} = \langle x_2, ~ y_2 \rangle</span> leading to a natural identification between a point and vector, though they represent different things.</p>
+<h3 id="section-4">Basic properties<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h3>
+<p>The magnitude of a vector is the length of the line segment between the tip and tail and is given by the distance formula.</p>
+<div id="definition-1" class="definition"><strong class="caption">The norm of a vector</strong>
+<p><span id="math-38" class="math display">
+\lVert \vec{v} \rVert = \lVert \langle x, ~ y\rangle \rVert = \sqrt{x^2 + y^2}
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<p>The notation <span id="math-39" class="math inline">\lVert \vec{v} \rVert</span> is called the <em>norm</em> of the vector. A vector with magnitude <span id="math-40" class="math inline">1</span> is called a <em>unit</em> vector.</p>
+<p>There are two fundamental vector operations.</p>
+<div id="definition-2" class="definition"><strong class="caption">Scalar multiplication</strong>
+<p>Vectors can be multiplied by a scalar: <span id="math-41" class="math inline">c\vec{v} = \langle cx,~ cy \rangle</span>. A scalar is a number and scalar multiplication multiplies each component of a vector by that scalar to produce a scaled vector. For <span id="math-42" class="math inline">c &gt; 0</span> scalar multiplication does not change the direction. If <span id="math-43" class="math inline">c &lt; 0</span> then the direction is flipped opposite.</p>
+<a class="permalink" href="#definition-2" aria-label="Link to definition-2">§</a></div>
+<div id="definition-3" class="definition"><strong class="caption">Vector addition</strong>
+<p>Vectors can be added component by component: <span id="math-44" class="math inline">\vec{v} + \vec{w} = \langle v_x + w_x,~ v_y + w_y \rangle</span>. That is, each corresponding component adds to form a new vector. The <span id="math-45" class="math inline">\vec{0}</span> vector then would be just <span id="math-46" class="math inline">\langle 0,~ 0 \rangle</span> and would satisfy <span id="math-47" class="math inline">\vec{0} + \vec{v} = \vec{v}</span> for any vector <span id="math-48" class="math inline">\vec{v}</span>.</p>
+<a class="permalink" href="#definition-3" aria-label="Link to definition-3">§</a></div>
+<p>Vector subtraction <span id="math-49" class="math inline">\vec{v} - \vec{w}</span> can be defined by <span id="math-50" class="math inline">\vec{v} + (-\vec{w})</span> and can be computed component by component. Subtraction can be visualized by drawing a vector of the same magnitude, but opposite direction of <span id="math-51" class="math inline">\vec{w}</span>, anchored at the tip of <span id="math-52" class="math inline">\vec{v}</span>.</p>
+<p>Scalar division is just scalar multiplication written through <span id="math-53" class="math inline">\vec{v}/c</span> (with the scalar last). There is no definition of a scalar divided by a vector. Scalar multiplication can also be written first or last for commutative number types.</p>
+<p>A general expression of the type <span id="math-54" class="math inline">a\vec{v} + b\vec{w}</span> for scalars <span id="math-55" class="math inline">a</span> and <span id="math-56" class="math inline">b</span> is called a <em>linear combination</em> of the vectors <span id="math-57" class="math inline">\vec{v}</span> and <span id="math-58" class="math inline">\vec{w}</span>.</p>
+<p>For any non-zero vector, <span id="math-59" class="math inline">\vec{v}</span>, the norm is the length of the vector and the scaled vector <span id="math-60" class="math inline">\hat{v} =  \vec{v} / \lVert\vec{v}\rVert</span> is a unit vector in the direction of <span id="math-61" class="math inline">\vec{v}</span>. Writing <span id="math-62" class="math inline">\vec{v} = \lVert \vec{v} \rVert \hat{v}</span> decomposes <span id="math-63" class="math inline">\vec{v}</span> into a length and a direction.</p>
+<h4 id="section-5">Visualization<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h4>
+<p>In the Cartesian plane, we can visualize a vector by fixing a point and then drawing the corresponding arrow with the point as the end point. However vectors can be anchored anywhere in the plane so this fixed point should be chosen to illustrate some feature.</p>
+<p>We illustrate scalar multiplication and scalar addition in <a href="#fig-scalar-multiplication-vector-addition">Figure 1</a>.</p>
+<div id="fig-scalar-multiplication-vector-addition"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="105"><code>#| echo: false
+let
+    plt = plot(;
+               xaxis=([], false),
+               yaxis=([], false),
+               framestyle=:origin,
+               legend=false)
+    P = (0,0)
+    v = (1, 2)
+    d = norm(v)
+    v̂ = v ./ d
+    scatter!(plt, [P]; marker=(4,:black))
+    plot!(plt, [P, v]; line=(3, :black), arrow=true)
+    plot!(plt, [P, (2).*v]; line=(1, :blue), arrow=true)
+    plot!(plt, [P, (-1).*v]; line=(1, :red), arrow=true)
+    annotate!(plt,
+              [(P..., text(L"P", :top)),
+               (((1/2).*v)..., text(L"\vec{v}", :top)),
+               (((-1/2).*v)..., text(L"-\vec{v}", :top)),
+               (((1 + 1/2).* v)..., text(L"2\vec{v}", :top))])
+
+    P = (0,0)
+    v = (1, 2)
+    w = (2, 1)
+    vw = v .+ w
+    plt2 = plot(;
+                xaxis=([], false),
+                yaxis=([], false),
+                framestyle=:origin,
+                legend=false)
+    scatter!(plt2, [P]; marker=(4, :black))
+    plot!(plt2, [P, v]; arrow=true, line=(2, :red))
+    plot!(plt2, [v, vw]; arrow=true, line=(2, :blue))
+    plot!(plt2, [P, vw]; arrow=true, line=(2, :black))
+    annotate!(plt2,
+              [(P..., text(L"P", :top)),
+               (((1/2).*v)..., text(L"\vec{v}", :top)),
+               ((v .+ (1/2).*w)..., text(L"\vec{w}", :top)),
+               ((1/2) .* vw..., text(L"\vec{v} + \vec{w}", :top, :left))
+               ])
+
+    plot(plt, plt2)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 1" src="/matsh/cwj/4765c947de06a7824111a647ba7b48ce018f1d5d404ffefaa9ab81f4d5531c7f.png"></div>
+<p>The left figure shows vector <span id="math-64" class="math inline">\vec{v}</span>, <span id="math-65" class="math inline">-\vec{v}</span>, and the vector <span id="math-66" class="math inline">2\vec{v}</span> all anchored at <span id="math-67" class="math inline">P</span>. The vector <span id="math-68" class="math inline">-\vec{v}</span> has the same magnitude but opposite direction as <span id="math-69" class="math inline">\vec{v}</span>; the vector <span id="math-70" class="math inline">2\vec{v}</span> has the same direction but double the magnitude as <span id="math-71" class="math inline">\vec{v}</span>. The right figure visualizes <span id="math-72" class="math inline">\vec{v} + \vec{w}</span> by drawing <span id="math-73" class="math inline">\vec{w}</span> anchored at the top of <span id="math-74" class="math inline">\vec{v}</span> and viewing the new vector from <span id="math-75" class="math inline">P</span> to the tip of <span id="math-76" class="math inline">\vec{w}</span>.</p>
+<a class="permalink" href="#fig-scalar-multiplication-vector-addition" aria-label="Link to fig-scalar-multiplication-vector-addition">§</a></div>
+<h3 id="example-1">Example: motion<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h3>
+<p>One of the first models learned in physics are the equations governing the laws of motion with constant acceleration: <span id="math-77" class="math inline">x(t) = x_0 + v_0 t + 1/2 \cdot a \cdot t^2</span>. This is a consequence of Newton's second <a href="http://tinyurl.com/8ylk29t">law</a> of motion applied to the constant acceleration case. A related formula for the velocity is <span id="math-78" class="math inline">v(t) = v_0 + a\cdot t</span>. The following figure is produced using these formulas applied to both the vertical position and the horizontal position of some projectile.</p>
+<div id="fig-projectile-motion"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia source</summary><pre class="julia" data-line="160"><code>#| hold: true
+#| echo: false
+
+gr()
+px = 0.26mm
+x0 = [0, 64]
+v0 = [20, 0]
+g  = [0, -32]
+
+unit(v::Vector) = v / norm(v)
+x_ticks = collect(0:10:80)
+y_ticks = collect(0:10:80)
+
+
+function make_plot(t)
+
+    xn = (t) -&gt; x0 + v0*t + 1/2*g*t^2
+    vn = (t) -&gt; v0 + g*t
+    an = (t) -&gt; g
+
+
+    t = 1/10 + t*2/10
+
+    ts = range(0, stop=t, length=100)
+    xys = map(xn, ts)
+
+    xs, ys = [p[1] for p in xys], [p[2] for p in xys]
+
+
+    plt = plot(;legend=false, size=fig_size, xlims=(0,45), ylims=(0,75))
+    plot!(plt, xs, ys; line=(1, :black))
+
+    ts = range(t, 2, length=100)
+    xys = map(xn, ts)
+    xs, ys = [p[1] for p in xys], [p[2] for p in xys]
+    plot!(plt, xs, ys; line=(:dot, 1, :gray))
+
+    plot!(plt, zero, extrema(xs)...)
+    #arrow!(xn(t), 10*unit(xn(t)), color="black")
+    scatter!([Tuple(xn(t))]; marker=(5, :black))
+    arrow!(0*xn(t), xn(t); color="black")
+    arrow!(xn(t), 10*unit(vn(t)), color="red")
+    arrow!(xn(t), 10*unit(an(t)), color="green")
+
+    plt
+
+
+end
+
+imgfile = tempname() * ".gif"
+
+n = 8
+anim = @animate for i=1:1/2:n
+    make_plot(i)
+end
+
+gif(anim, imgfile, fps = 2)
+
+plotly()
+ImageFile(imgfile)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="Figure 2" src="/matsh/cwj/d8189ba0b6fe6b9ad3f7d59d0ccecd10fe29941c0267346d6bf76ef719e342fa.gif"></div>
+<p>Position, velocity, and acceleration vectors (scaled) for projectile motion. Vectors are drawn with tail on the projectile. The position vector (black) points from the origin to the projectile, the velocity vector (red) is in the direction of the trajectory, and the acceleration vector (green) is a constant pointing downward.</p>
+<a class="permalink" href="#fig-projectile-motion" aria-label="Link to fig-projectile-motion">§</a></div>
+<p>For the motion in <a href="#fig-projectile-motion">Figure 2</a>, the object's <span id="math-79" class="math inline">x</span> and <span id="math-80" class="math inline">y</span> values change according to the same rule, but, as the acceleration is different in each direction, we get different formula, namely: <span id="math-81" class="math inline">x(t) = x_0 + v_{0x} t</span> and <span id="math-82" class="math inline">y(t) = y_0 + v_{0y}t - 1/2 \cdot gt^2</span>. The acceleration is <span id="math-83" class="math inline">0</span> in the <span id="math-84" class="math inline">x</span> direction and <span id="math-85" class="math inline">-g</span> in the <span id="math-86" class="math inline">y</span> direction (all due to gravity).</p>
+<p>It is common to work with <em>both</em> formulas at once. The following uses vectors to define the position, velocity, and acceleration dependent on <span id="math-87" class="math inline">t</span>:</p>
+<p><span id="math-88" class="math display">
+\begin{align*}
+\vec{x} &amp;= \langle x_0 + v_{0x}t,~ -(1/2) g t^2 + v_{0y}t  + y_0 \rangle,\\
+\vec{v} &amp;= \langle v_{0x},~ -gt + v_{0y} \rangle, \text{ and }\\
+\vec{a} &amp;= \langle 0,~ -g \rangle.
+\end{align*}
+</span></p>
+<p>Don't spend time thinking about the formulas if they are unfamiliar. The point emphasized here is that we have used vector notation to collect the two values into a single object.</p>
+<p><a href="#fig-projectile-motion">Figure 2</a> shows the position vector, <span id="math-89" class="math inline">\vec{x}</span>, anchored at the origin and the velocity and acceleration vectors, <span id="math-90" class="math inline">\vec{v}</span> and <span id="math-91" class="math inline">\vec{a}</span>, anchored at the position. The acceleration is a constant, pointing downwards; the velocity tracking the direction of the motion.</p>
+<p>Now, let's breakdown <span id="math-92" class="math inline">\vec{x}</span>. It comes from two components each of the form <span id="math-93" class="math inline">x_0 + v_0\cdot t -(1/2) a \cdot t^2</span>. If we define the initial position, initial velocity, and constant acceleration into vectors we have:</p>
+<p><span id="math-94" class="math display">
+\begin{align*}
+\vec{x}_0 &amp;= \langle x_0 ,~  y_0 \rangle,\\
+\vec{v}_0 &amp;= \langle v_{0x},~ v_{0y} \rangle, \text{ and }\\
+\vec{a} &amp;= \langle 0,~ -g \rangle.
+\end{align*}
+</span></p>
+<p>With this, the vector <span id="math-95" class="math inline">\vec{x}</span> can be written in a way using scalar multiplication and vector addition that exactly mirrors where each component comes from:</p>
+<p><span id="math-96" class="math display">
+\vec{x} = \vec{x}_0 + \vec{v}_0 \cdot t + (1/2) \vec{a} \cdot t^2,
+</span></p>
+<p>This shows one reason why vectors (and generalizations) are so useful, they can unify multiple components into a single equation.</p>
+<h3 id="section-6">Higher dimensional vectors<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>Vectors, like points, are not limited to <span id="math-97" class="math inline">2</span>- or <span id="math-98" class="math inline">3</span>-dimensional space. A vector in an <span id="math-99" class="math inline">n</span>-dimensional space has <span id="math-100" class="math inline">n</span> components, say <span id="math-101" class="math inline">\vec{x} = \langle x_1, x_2, \dots, x_n \rangle</span>.</p>
+<p>For such vectors, scalar multiplication and vector addition are defined in the same component-by-component manner.</p>
+<p>The norm is similar, but to simplify notation we introduce the <em>dot product</em> between two <span id="math-102" class="math inline">n</span>-dimensional vectors.</p>
+<p>Let <span id="math-103" class="math inline">\vec{x} = \langle x_1, x_2, \dots, x_n \rangle</span> and <span id="math-104" class="math inline">\vec{y} = \langle y_1, y_2, \dots, y_n \rangle</span> then define the dot product of <span id="math-105" class="math inline">\vec{x}</span> and <span id="math-106" class="math inline">\vec{y}</span> by</p>
+<p><span id="math-107" class="math display">
+\vec{x} \cdot \vec{y} = x_1y_1 + x_2 y_2 + \cdots x_n y_n
+</span></p>
+<p>It is clear from commutivity of multiplication that <span id="math-108" class="math inline">\vec{x} \cdot \vec{y} = \vec{y} \cdot \vec{x}</span>.</p>
+<p>With this, we can define the magnitude of an <span id="math-109" class="math inline">n</span>-dimensional vector through:</p>
+<p><span id="math-110" class="math display">
+\lVert \vec{x} \rVert = \sqrt{\vec{x} \cdot \vec{x}}
+</span></p>
+<h2 id="section-7">Containers<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p><code>Julia</code> has multiple data structures available. In this discussion we focus on a few foundational containers used to hold different collections.</p>
+<h3 id="section-8">Vector<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>A vector in <code>Julia</code> is a container in <code>Julia</code> for holding an arbitrary number of objects of the same type. These are used to represent a vector with <span id="math-111" class="math inline">n</span> components. Vectors can be constructed with square brackets, <code>[]</code>, as follows:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="302"><code>v = [1, 2, 3]             # 𝐯 = ⟨1, 2, 3⟩</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 1
+ 2
+ 3</samp></pre></div>
+<p>As can be read, this is a three element <code>Vector</code> of integer values. The standard display of a vector includes the length and the type. The square brackets in this case are used for array concatenation; they also have other meanings in the language, as we will soon see.</p>
+<p>Vectors have scalar multiplication and vector addition supported:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="310"><code>w = [3, 2, 1]
+2*v, v + w</code></pre><pre class="output"><samp>([2, 4, 6], [4, 4, 4])</samp></pre></div>
+<p>The dot product and the norm functionality are found in the standard library <code>LinearAlgebra</code>. This must be loaded in order to be used:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="317"><code>using LinearAlgebra</code></pre></div>
+<p>Once loaded, we can access these features as follows:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="323"><code>dot(v, w), norm(v), sqrt(dot(v,v))</code></pre><pre class="output"><samp>(10, 3.7416573867739413, 3.7416573867739413)</samp></pre></div>
+<p>In <code>Julia</code> there are many uses for vectors outside of physics applications. A vector in <code>Julia</code> is just a one-dimensional collection of similarly typed values and a special case of an array. Such objects find widespread usage. For example:</p>
+<ul>
+<li>In plotting graphs with <code>Julia</code>, vectors are used to hold the <span id="math-112" class="math inline">x</span> and <span id="math-113" class="math inline">y</span> coordinates of a collection of points to plot and connect with straight lines. There can be hundreds of such points in a plot.</li>
+<li>Vectors are a natural container to hold the coefficients of a polynomial.</li>
+<li>Vectors are a natural container to hold the roots of a polynomial, or the zeros of a function.</li>
+<li>Vectors may be used to record the state of an iterative process.</li>
+<li>Vectors are naturally used to represent a data set, such as arise when collecting survey data.</li>
+</ul>
+<p>As mentioned, vectors in <code>Julia</code> are comprised of elements of a similar type, but the type is not limited to just numeric types. Some examples:</p>
+<ul>
+<li><p>a vector of strings might be useful for text processing, For example, the <code>WordTokenizers.jl</code> package takes text and produces tokens from the words.</p></li>
+<li><p>a vector of Boolean values can naturally arise and is widely used within Julia's <code>DataFrames.jl</code> package.</p></li>
+<li><p>some data is naturally represented in terms of vectors of vectors. For example, GPS tracks might use a vector to record sampled positions, each of which is a vector holding latitude and longitude readings.</p></li>
+</ul>
+<p>Look at the output of these two vectors, in particular how the underlying type of the components is described on printing.</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="349"><code>["one", "two", "three"] # T is String</code></pre><pre class="output"><samp>3-element Vector{String}:
+ "one"
+ "two"
+ "three"</samp></pre></div>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="353"><code>[true, false, true]		# T is Bool for Boolean values</code></pre><pre class="output"><samp>3-element Vector{Bool}:
+ 1
+ 0
+ 1</samp></pre></div>
+<p>Finally, we mention that if <code>Julia</code> has values of different types when put into a vector, they will be promoted to a common type, as possible. Here we combine three types of numbers, and see that each is promoted to <code>Float64</code>:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="362"><code>[1, 2.0, 3//1]</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.0
+ 2.0
+ 3.0</samp></pre></div>
+<p>Whereas, in this example where there is no common type to promote the values to, a catch-all type of <code>Any</code> is used to hold the components.</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="369"><code>["one", 2, 3.0, 4//1]</code></pre><pre class="output"><samp>4-element Vector{Any}:
+   "one"
+  2
+  3.0
+ 4//1</samp></pre></div>
+<h3 id="section-9">AbstractArray<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h3>
+<p>In <code>Julia</code> a <code>Vector</code> is of a more general type <code>AbstractVector</code> which itself is a specialization of the <code>AbstractArray</code> type. Abstract arrays are containers with multiple dimensions (<code>N</code>) filled with values of a certain type (<code>T</code>). Vectors are <span id="math-114" class="math inline">1</span>-dimensional arrays; we will later see matrices which are <span id="math-115" class="math inline">2</span> dimensional arrays. The language can be confusing. We have a vector with <span id="math-116" class="math inline">n</span> components sits in an <span id="math-117" class="math inline">n</span> dimensional space (a vector space) but it is represented with a <span id="math-118" class="math inline">1</span> dimensional array with <span id="math-119" class="math inline">n</span> components. The array dimension allows additional access patterns than are described in the following.</p>
+<h3 id="section-10">Tuple<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p>A <em>tuple</em> is another container for holding a collection of <span id="math-120" class="math inline">n</span> elements. Tuples are formed by separating values by commas; typically enclosed with parentheses. For example</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="384"><code>P = (1, 2, 3)</code></pre><pre class="output"><samp>(1, 2, 3)</samp></pre></div>
+<p>Tuples can hold values of different types<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a>:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="390"><code>Q = (true, 1, pi)</code></pre><pre class="output"><samp>(true, 1, π)</samp></pre></div>
+<p>A <span id="math-121" class="math inline">1</span> element tuple is constructed with a comma as follows:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="396"><code>R = (1, )</code></pre><pre class="output"><samp>(1,)</samp></pre></div>
+<p>A <span id="math-122" class="math inline">0</span>-element tuple is constructed with `()$.</p>
+<p>Tuples as a container do not support scalar multiplication or vector addition without additional effort.</p>
+<h4 id="section-11">Vectors versus tuples<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h4>
+<p>Tuples are a fundamantal part of the language as a fixed-length container that can hold values with different types. Here are some differences between tuples and vectors with some concepts yet to be illustrated.</p>
+<ul>
+<li><p><em>homogeneous</em>: Vectors hold homogeneous elements of some type, <code>T</code>; tuples are heterogeneous and can hold values of any type.</p></li>
+<li><p><em>mathematical</em>: Vectors have scalar multiplication and vector addition defined; tuples do not have mathematical operations defined for them.</p></li>
+<li><p><em>iterable</em>: Both vectors and tuples have standard ways to iterate over their components.</p></li>
+<li><p><em>indexable</em>: Both vectors and tuples can have their <span id="math-123" class="math inline">i</span>th component accessed through indexing.</p></li>
+<li><p><em>mutability</em>: Vectors can have the components modified or the length of the underlying object modified. Tuples are <em>immutable</em>. We won't discuss this here.</p></li>
+<li><p><em>storage</em>: Vectors must allocate memory when created, small tuples can be stored on the "stack" and not allocate.</p></li>
+</ul>
+<h4 id="section-12">Named tuple<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h4>
+<p>A variant of a tuple is the named tuple where a name can be assigned to each component. For example</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="425"><code>nt = (x = 1, y = 2, z = 4)</code></pre><pre class="output"><samp>(x = 1, y = 2, z = 4)</samp></pre></div>
+<p>The individual components can be accessed by name through "dot" syntax<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a></p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="431"><code>nt.y</code></pre><pre class="output"><samp>2</samp></pre></div>
+<h3 id="section-13">Dictionary<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h3>
+<p>A named tuple is an immutable, associative array mapping names (symbols) to values. A dictionary is a general container type for associating a key (of arbitrary type) with a value.</p>
+<p><em>Pair notation</em> in <code>Julia</code> associates a left hand side to a right hand side and is parsed through <code>=&gt;</code>. For example,</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="441"><code>pr = 3 =&gt; 4</code></pre><pre class="output"><samp>3 =&gt; 4</samp></pre></div>
+<p>A dictionary is container to hold pairs:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="448"><code>d = Dict("one" =&gt; 1, "two" =&gt; 2, "three" =&gt; 3)</code></pre><pre class="output"><samp>Dict{String, Int64} with 3 entries:
+  "two"   =&gt; 2
+  "one"   =&gt; 1
+  "three" =&gt; 3</samp></pre></div>
+<p>There are other constructors for dictionaries that can prove more convenient.</p>
+<p>The basic dictionary is not guaranteed to keep the order of its components, rather it is designed to efficiently lookup a value from a given key. <code>Julia</code> uses square-bracket notation for this lookup.<a id="fnref4" class="footnote-ref" href="#fn4"><sup>4</sup></a> For example, the keys of <code>d</code> are strings here we retrieve the value associated to one of them:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="456"><code>d["two"]</code></pre><pre class="output"><samp>2</samp></pre></div>
+<p>Access will throw a <code>KeyError</code> if the key is not defined.</p>
+<p>The collection of keys or the collection of the values can be returned with <code>keys</code> or <code>values</code>:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="464"><code>keys(d)</code></pre><pre class="output"><samp>KeySet for a Dict{String, Int64} with 3 entries. Keys:
+  "two"
+  "one"
+  "three"</samp></pre></div>
+<p>These are <em>not</em> vectors, however they can be collected into vectors:<a id="fnref5" class="footnote-ref" href="#fn5"><sup>5</sup></a></p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="470"><code>collect(keys(d))</code></pre><pre class="output"><samp>3-element Vector{String}:
+ "two"
+ "one"
+ "three"</samp></pre></div>
+<h2 id="section-14">Working with containers<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<p>Vectors, tuples, and dictionaries are all collections used to group multiple elements into a single unit. Collections in <code>Julia</code> have some commonalities.</p>
+<p>First, we define some different collections:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="481"><code>v = [1, 2, 3, 4, 5]
+t = (1, 2, 3, 4)
+nt = (one=1, two=2, three=3)
+d = Dict("one"=&gt;1, "two"=&gt;2)</code></pre><pre class="output"><samp>Dict{String, Int64} with 2 entries:
+  "two" =&gt; 2
+  "one" =&gt; 1</samp></pre></div>
+<h3 id="section-15">Number of elements<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>The number of elements is returned by <code>length</code>:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="492"><code>length(v), length(t), length(nt), length(d)</code></pre><pre class="output"><samp>(5, 4, 3, 2)</samp></pre></div>
+<p>A check if there are no elements in the container is done by <code>isempty</code>:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="498"><code>isempty(v), isempty(t), isempty(nt), isempty(d)</code></pre><pre class="output"><samp>(false, false, false, false)</samp></pre></div>
+<h3 id="section-16">Element access<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h3>
+<p>The dictionary and the tuple can have their values accessed by name, as shown. For all but the dictionary, the values have an order (first, second, ...).</p>
+<p>This order can be reversed, using <code>reverse</code>:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="508"><code>reverse(v), reverse(t), reverse(nt)</code></pre><pre class="output"><samp>([5, 4, 3, 2, 1], (4, 3, 2, 1), (three = 3, two = 2, one = 1))</samp></pre></div>
+<p>Ordered containers can be accessed by a linear index, starting at <code>1</code> for most collections.<a id="fnref6" class="footnote-ref" href="#fn6"><sup>6</sup></a></p>
+<p>To find the third element, say, we have</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="517"><code>v[3], t[3], nt[3]</code></pre><pre class="output"><samp>(3, 3, 3)</samp></pre></div>
+<p>There are also ways to index most collections by specifying more than one element or using a mask of Boolean values to select elements. (A mask is a boolean vector of the same length.)</p>
+<p>The collection of indices will be returned as an iterable by <code>keys</code> or <code>eachindex</code>.</p>
+<p>Special keywords <code>begin</code> and <code>end</code> can be used to reference the first and last elements of an ordered collection.</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="527"><code>v[end], t[end], nt[end]</code></pre><pre class="output"><samp>(5, 4, 3)</samp></pre></div>
+<p>Basic arithmetic can be used with these keywords:<a id="fnref7" class="footnote-ref" href="#fn7"><sup>7</sup></a></p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="533"><code>v[end - 1]</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>To access the first and last elements of an ordered collection, there are also <code>first</code> and <code>last</code> methods:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="539"><code>first(v), last(v)</code></pre><pre class="output"><samp>(1, 5)</samp></pre></div>
+<p>If a container has exactly one element, it can be retrieved generically by <code>only</code>:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="545"><code>only(Dict("a" =&gt; 1))</code></pre><pre class="output"><samp>"a" =&gt; 1</samp></pre></div>
+<p>Calling <code>only</code> will error if the container is empty or has more than one element.</p>
+<h3 id="section-17">Iteration<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h3>
+<p>Each of these collection types can be accessed element by element through iteration. In computer programming a <code>for</code>-loop is the standard way to loop over the values in a collection. We illustrate alternatives.</p>
+<h4 id="section-18">Destructuring<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h4>
+<p>A common means to name each element of a tuple or vector is to use destructuring. The following sets <code>a</code> to the first value, <code>b</code> to the second, etc.:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="560"><code>a,b,c,d = t</code></pre><pre class="output"><samp>(1, 2, 3, 4)</samp></pre></div>
+<p>Pairs can be destructured and also <code>first</code> and <code>last</code> are available:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="567"><code>pr = 3 =&gt; 4
+a, b = pr
+a, b, first(pr), last(pr)</code></pre><pre class="output"><samp>(3, 4, 3, 4)</samp></pre></div>
+<p>Named tuples offer a way to destructure by name:</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="576"><code>(; two, three) = nt
+three</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>This is useful more generally with other data structures.</p>
+<p>Named tuples can be constructed directly from variables in a reverse of the above. Notice the leading semicolon:</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="585"><code>nt1 = (; two, three)</code></pre><pre class="output"><samp>(two = 2, three = 3)</samp></pre></div>
+<h4 id="section-19">Comprehensions<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h4>
+<p>In mathematics, set notation is often used to describe elements in a set.</p>
+<p>For example, the first <span id="math-124" class="math inline">5</span> cubed numbers can be described by:</p>
+<p><span id="math-125" class="math display">
+\{x^3: x \text{ in } 1, 2,\dots, 5\}
+</span></p>
+<p>Comprehension notation is similar. The above could be created in <code>Julia</code> with:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="603"><code>xs = [1, 2, 3, 4, 5]
+[x^3 for x in xs]</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   1
+   8
+  27
+  64
+ 125</samp></pre></div>
+<p>Comprehensions are one way of iterating over a collection and evaluating an expression on each element.</p>
+<p>In the above, the value <code>x</code> takes on each value in <code>xs</code>. The variables may be tuples, as well.</p>
+<p>The <code>enumerate</code> method wraps a container (or iterable) and iterates both the index and the value. This is useful, say for polynomials:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="614"><code>x = 3
+as = [1, 2, 3] # evaluate a₀⋅x⁰, a₁⋅x¹, a₂⋅x²
+[a*x^(i-1) for (i, a) in enumerate(as)]</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+  1
+  6
+ 27</samp></pre></div>
+<p>These values can then be easily summed to evaluate the polynomial:</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="622"><code>sum([a*x^(i-1) for (i, a) in enumerate(as)])</code></pre><pre class="output"><samp>34</samp></pre></div>
+<p>The <code>sum</code> function is a <em>reduction</em> which takes a collection (in this case a comprehension, but more efficiently just the internal generator is needed) and adds the values together. There is a related <code>prod</code> function for finding the product of a collection of numbers.</p>
+<p>When iterating over <code>enumerate</code> a tuple is returned at each step. The use of <code>(i, a)</code> to iterate over these tuples destructures the tuple into parts to be used in the expression.</p>
+<p>The <code>zip</code> function also is useful to <em>pair</em> off iterators. Redoing the above with powers that start at <code>0</code> and using just the generator part of the comprehension we have:</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="633"><code>as = [1, 2, 3]
+powers = [0, 1, 2]
+sum(a*x^i for (i, a) in zip(powers, as))</code></pre><pre class="output"><samp>34</samp></pre></div>
+<p>Like <code>enumerate</code>, the <code>zip</code> iterator has elements which are tuples. The <code>zip</code> operator is not limited to just two iterables.</p>
+<section id="note" class="callout-note">
+<h2 id="section-20">Note<a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h2>
+<p>The style generally employed herein is to use plural variable names for a collection of values, such as the vector of <span id="math-126" class="math inline">y</span> values and singular names when a single value is being referred to, leading to expressions like "<code>x in xs</code>".</p>
+</section>
+<section id="numbers-are-iterable" class="callout-note">
+<h2 id="section-21">Numbers are iterable<a class="permalink" href="#section-21" aria-label="Link to section-21">§</a></h2>
+<p>One design choice in <code>Julia</code> is to make numbers iterable. For example</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="652"><code>length(3)</code></pre><pre class="output"><samp>1</samp></pre></div>
+<p>Or even a comprehension:</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="658"><code>[x^2 for x in 3]</code></pre><pre class="output"><samp>0-dimensional Array{Int64, 0}:
+9</samp></pre></div>
+<p>(The expression is also an <code>Array</code> but has <code>0</code> dimensions, unlike a vector which has <code>1</code>.)</p>
+</section>
+<h4 id="section-22">Broadcasting a function call<a class="permalink" href="#section-22" aria-label="Link to section-22">§</a></h4>
+<p>If we have a vector, <code>xs</code>, and a function, <code>f</code>, to apply to each value, there is a simple means to achieve this task that is shorter than a <code>for</code> loop or the comprehension <code>[f(x) for x in xs]</code>. Adding a "dot" between the function name and the parenthesis that enclose the arguments, instructs <code>Julia</code> to "broadcast" the function call. The details allow for more much flexibility, but, for this purpose, broadcasting will take each element in <code>xs</code> and apply <code>f</code> to it, returning a vector of the same size as <code>xs</code>. When more than one argument is involved, broadcasting will try to pad out different sized objects to the same shape. Broadcasting can also efficiently <em>fuse</em> combined function calls.</p>
+<p>For example, the following will find, using <code>sqrt</code>, the square root of each value in a vector:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="675"><code>xs = [1, 1, 3, 4, 7]
+sqrt.(xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 1.0
+ 1.0
+ 1.7320508075688772
+ 2.0
+ 2.6457513110645907</samp></pre></div>
+<p>This call finds the sine of each number in <code>xs</code>:</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="683"><code>sin.(xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.8414709848078965
+  0.1411200080598672
+ -0.7568024953079282
+  0.6569865987187891</samp></pre></div>
+<p>For each function call, the <code>.(</code> (and not <code>(</code>) after the name is the surface syntax for broadcasting.</p>
+<p>Here is an example involving the logarithm of a set of numbers. In astronomy, a logarithm with base <span id="math-127" class="math inline">100^{1/5}</span> is used for star <a href="http://tinyurl.com/ycp7k8ay">brightness</a>. We can use broadcasting to find this value for several values at once through:</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="692"><code>ys = [1/5000, 1/500, 1/50, 1/5, 5, 50]
+base = (100)^(1/5)
+log.(base, ys)</code></pre><pre class="output"><samp>6-element Vector{Float64}:
+ -9.247425010840049
+ -6.747425010840047
+ -4.247425010840047
+ -1.747425010840047
+  1.747425010840047
+  4.247425010840047</samp></pre></div>
+<p>Broadcasting with multiple arguments allows for mixing of vectors and scalar values, as above, making it convenient when parameters are used. In broadcasting, there are times where it is desirable to treat a container as a scalar-like argument, a common idiom is to wrap that container in a 1-element tuple.</p>
+<h5 id="section-23">Broadcasting infix operators<a class="permalink" href="#section-23" aria-label="Link to section-23">§</a></h5>
+<p>The <code>^</code> operator is an <em>infix</em> operator. Infix operators can be broadcast, as well, by placing the <code>.</code> prior to the operator, as in:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="705"><code>xs .^ 2</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+  1
+  1
+  9
+ 16
+ 49</samp></pre></div>
+<p>Tuples don't have built-in arithmetical operations like vectors do, but broadcasting can be used to give tuples scalar multiplication and vector addition. First we define two tuples of the same length then use broadcasting to add component-by-component:</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="712"><code>a, b = (1,2,3), (1,4,9)
+a .+ b</code></pre><pre class="output"><samp>(2, 6, 12)</samp></pre></div>
+<p>For scalar multiplication, we have:</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="719"><code>2 .* a       # space needed between "2" and the  "."</code></pre></div>
+<p>Broadcasting can be used over various shaped objects. Consider a vector of vector elements:</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="726"><code>xs = [1, 2, 3]
+vv = [xs, xs.^2, xs.^3]</code></pre><pre class="output"><samp>3-element Vector{Vector{Int64}}:
+ [1, 2, 3]
+ [1, 4, 9]
+ [1, 8, 27]</samp></pre></div>
+<p>The last element of each element can be retrieved by broadcasting <code>last</code>:</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="733"><code>last.(vv)</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+  3
+  9
+ 27</samp></pre></div>
+<p>To get the first, broadcasting <code>first</code> can be done. What about the second? The underlying <code>getindex</code> function can be used. In this example the scalar value <code>2</code> is padded out to match the length of <code>vv</code>:</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="739"><code>getindex.(vv, 2)</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 2
+ 4
+ 8</samp></pre></div>
+<p>As a final example, the task from statistics of centering and then squaring can be done with broadcasting. We go a bit further, showing how to compute the <a href="http://tinyurl.com/p6wa4r8">sample variance</a> of a data set. This has the formula</p>
+<p><span id="math-128" class="math display">
+\frac{1}{n-1}\cdot ((x_1-\bar{x})^2 + \cdots + (x_n - \bar{x})^2).
+</span></p>
+<p>This can be computed, with broadcasting, through:</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="754"><code>#| hold: true
+xs = [1, 1, 2, 3, 5, 8, 13]
+n = length(xs)
+xbar = sum(xs) / n
+ds = xs .- xbar
+(1/(n-1)) * sum(ds.^2)</code></pre><pre class="output"><samp>19.57142857142857</samp></pre></div>
+<p>This shows many of the manipulations that can be made with vectors. We subtracted the scalar mean from the vector of data using broadcasting. Without the <code>.</code>, this subtraction of mixed lengths would error. We then added these values after squaring. Of course this could be done with just one command, like <code>(xs .- xbar).^2</code>. There are more efficient ways of computing this, as there are intermediate arrays created, but this faithfully follows the formula.</p>
+<p>Broadcasting is a widely used and powerful surface syntax which we will employ occasionally in the sequel.</p>
+<h4 id="section-24">Mapping a function over a collection<a class="permalink" href="#section-24" aria-label="Link to section-24">§</a></h4>
+<p>The <code>map</code> function is very much related to broadcasting, in that it applies a function to each element of an iterable. When more than one iterable is specified, <code>map</code> applies the function to the <code>zip</code>ped iterables. Unlike broadcasting, <code>map</code> does not reshape the underlying iterables.</p>
+<p>Similarly named functions are found in many different programming languages, as <code>map</code> is one of the foundational higher-order, functional programming operations. (The "dot" broadcast is mostly limited to <code>Julia</code> and mirrors a similar usage of a dot in <code>MATLAB</code>.) For those familiar with other programming languages, using <code>map</code> may seem more natural. Its syntax is <code>map(f, xs)</code>. Additional iterables are passed after <code>xs</code>.</p>
+<p>For example, this will map <code>sin</code> over each value in <code>xs</code>, computing the same things as <code>sin.(xs)</code>:</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="777"><code>xs = [0, pi/6, pi/4, pi/3, pi/2]
+map(sin, xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+ 0.0
+ 0.49999999999999994
+ 0.7071067811865475
+ 0.8660254037844386
+ 1.0</samp></pre></div>
+<p>The <code>map</code> function can also be used in combination with <code>reduce</code>, a reduction. Reductions take a container with one or more dimensions and reduces the number of dimensions. An example might be:</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="784"><code>sum(map(sin, xs))</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<p>This has a performance drawback---there are two passes through the container, one to apply <code>sin</code> another to add.</p>
+<p>For this task, the <code>sum</code> reduction, as others, allows a function to be specified that is applied to each value in the container while the sum is being computed. This argument comes first. A recommended alternative to the previous would be:</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="792"><code>sum(sin, xs)</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<p>The <code>mapreduce</code> method more generally combines the map and reduce operations in one pass and is called by the above form. The <code>mapreduce</code> method takes a third argument to reduce by in the second position. This is a <em>binary</em> operator. So this combination will map <code>sin</code> over <code>xs</code> and then add the results up sequentially:</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="798"><code>mapreduce(sin, +, xs)</code></pre><pre class="output"><samp>3.0731321849709863</samp></pre></div>
+<h2 id="section-25">Questions<a class="permalink" href="#section-25" aria-label="Link to section-25">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Which command will create the vector <span id="math-129" class="math inline">\vec{v} = \langle 4,~ 3 \rangle</span>?</p>
+<div class="code-cell" id="cell-55"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="812"><code>#| hold: true
+#| echo: false
+choices = [
+q"v = [4,3]",
+q"v = {4, 3}",
+q"v = '4, 3'",
+q"v = (4,3)",
+q"v = &lt;4,3&gt;"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Which command will create the vector with components "4,3,2,1"?</p>
+<div class="code-cell" id="cell-56"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="831"><code>#| hold: true
+#| echo: false
+choices = [q"v = [4,3,2,1]", q"v = (4,3,2,1)", q"v = {4,3,2,1}", q"v = '4, 3, 2, 1'", q"v = &lt;4,3,2,1&gt;"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>What is the magnitude of the vector <span id="math-130" class="math inline">\vec{v} = \langle 10,~ 15 \rangle</span>?</p>
+<div class="code-cell" id="cell-57"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="845"><code>#| hold: true
+#| echo: false
+v = [10, 15]
+val = norm(v)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Which of the following is the unit vector in the direction of <span id="math-131" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span>?</p>
+<div class="code-cell" id="cell-58"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="859"><code>#| hold: true
+#| echo: false
+choices = [q"[3, 4]", q"[0.6, 0.8]", q"[1.0, 1.33333]", q"[1, 1]"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>What vector is in the same direction as <span id="math-132" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span> but is 10 times as long?</p>
+<div class="code-cell" id="cell-59"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="873"><code>#| hold: true
+#| echo: false
+choices = [q"[3, 4]", q"[30, 40]", q"[9.48683, 12.6491]", q"[10, 10]"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>If <span id="math-133" class="math inline">\vec{v} = \langle 3,~ 4 \rangle</span> and <span id="math-134" class="math inline">\vec{w} = \langle 1,~ 2 \rangle</span> find <span id="math-135" class="math inline">2\vec{v} + 5 \vec{w}</span>.</p>
+<div class="code-cell" id="cell-60"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="887"><code>#| hold: true
+#| echo: false
+choices = [q"[4, 6]", q"[6, 8]", q"[11, 18]", q"[5, 10]"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Let <code>v</code> be defined by:</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="901"><code>#| hold: true
+#| eval: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]</code></pre></div>
+<p>What is the length of <code>v</code>?</p>
+<div class="code-cell" id="cell-62"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="910"><code>#| hold: true
+#| echo: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]
+val = length(v)
+numericq(val)</code></pre></details></div>
+<p>What is the <code>sum</code> of <code>v</code>?</p>
+<div class="code-cell" id="cell-63"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="921"><code>#| hold: true
+#| echo: false
+v = [1, 1, 2, 3, 5, 8, 13, 21]
+val = sum(v)
+numericq(val)</code></pre></details></div>
+<p>What is the <code>prod</code> of <code>v</code>?</p>
+<div class="code-cell" id="cell-64"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="932"><code>#| hold: true
+#| echo: false
+v = [1,1,2,3,5,8,13,21]
+val = prod(v)
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>From <a href="http://www.transum.org/Maths/Exam/Online_Exercise.asp?Topic=Vectors">transum.org</a>.</p>
+<div id="fig-identify-superpositions-of-vectors-transum"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-65"><details><summary>Julia source</summary><pre class="julia" data-line="946"><code>#| hold: true
+#| echo: false
+let
+    gr()
+p = plot(xlim=(0,10), ylim=(0,5), legend=false, framestyle=:none)
+for j in (-3):10
+    plot!(p, [j, j + 5], [0, 5*sqrt(3)], color=:blue, alpha=0.5)
+    plot!(p, [j - 5, j], [5*sqrt(3), 0], color=:blue, alpha=0.5)
+end
+for i in 1/2:1/2:3
+    plot!(p, [0,10],sqrt(3)*[i,i], color=:blue, alpha=0.5)
+end
+
+quiver!(p, [(3/2, 3/2*sqrt(3))], quiver=[(1,0)], color=:black,  linewidth=5)        # a
+quiver!(p, [(2, sqrt(3))], quiver=[(1/2,-sqrt(3)/2)], color=:black,  linewidth=5)   # b
+
+quiver!(p, [(3 + 3/2, 3/2*sqrt(3))], quiver=[(3,0)], color=:black,  linewidth=5)        # c
+quiver!(p, [(4 , sqrt(3))], quiver=[(3/2,-sqrt(3)/2)], color=:black,  linewidth=5)        # d
+quiver!(p, [(6+1/2 , sqrt(3)/2)], quiver=[(1/2, sqrt(3)/2)], color=:black,  linewidth=5)        # e
+
+delta = 1/4
+annotate!(p, [(2, 3/2*sqrt(3) -delta, L"\vec{a}"),
+              (2+1/4, sqrt(3), L"\vec{b}"),
+              (3+3/2+3/2, 3/2*sqrt(3)-delta, L"\vec{c}"),
+              (4+3/4, sqrt(3) - sqrt(3)/4-delta, L"\vec{d}"),
+              (6+3/4+delta, sqrt(3)/2 + sqrt(3)/4-delta, L"\vec{e}")
+              ])
+
+
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 3" src="/matsh/cwj/34b4d431e49d96fdf6575fc62bacae8c7e197cc422caa27f8ec6a4dfe8a0a3f9.png"></div>
+<p>Vectors on a non-Cartesian grid</p>
+<a class="permalink" href="#fig-identify-superpositions-of-vectors-transum" aria-label="Link to fig-identify-superpositions-of-vectors-transum">§</a></div>
+<p><a href="#fig-identify-superpositions-of-vectors-transum">Figure 3</a> shows <span id="math-136" class="math inline">5</span> vectors.</p>
+<p>Express vector <span id="math-137" class="math inline">\vec{c}</span> in terms of <span id="math-138" class="math inline">\vec{a}</span> and <span id="math-139" class="math inline">\vec{b}</span>:</p>
+<div class="code-cell" id="cell-66"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="989"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<p>Express vector <span id="math-140" class="math inline">\vec{d}</span> in terms of <span id="math-141" class="math inline">\vec{a}</span> and <span id="math-142" class="math inline">\vec{b}</span>:</p>
+<div class="code-cell" id="cell-67"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1000"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<p>Express vector <span id="math-143" class="math inline">\vec{e}</span> in terms of <span id="math-144" class="math inline">\vec{a}</span> and <span id="math-145" class="math inline">\vec{b}</span>:</p>
+<div class="code-cell" id="cell-68"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1011"><code>#| hold: true
+#| echo: false
+choices = [L"3\vec{a}", L"3\vec{b}", L"\vec{a} + \vec{b}", L"\vec{a} - \vec{b}", L"\vec{b}-\vec{a}"]
+answ = 4
+radioq(choices, answ)</code></pre></details></div>
+<div class="code-cell" id="cell-69"><details><summary>Julia source</summary><pre class="julia" data-line="1019"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>If <code>xs=[1, 2, 3, 4]</code> and <code>f(x) = x^2</code> which of these will not produce the vector <code>[1, 4, 9, 16]</code>?</p>
+<div class="code-cell" id="cell-70"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1031"><code>#| hold: true
+#| echo: false
+choices = [q"f.(xs)", q"map(f, xs)", q"[f(x) for x in xs]", "All three of them work"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Let <span id="math-146" class="math inline">f(x) = \sin(x)</span> and <span id="math-147" class="math inline">g(x) = \cos(x)</span>. In the interval <span id="math-148" class="math inline">[0, 2\pi]</span> the zeros of <span id="math-149" class="math inline">g(x)</span> are given by</p>
+<div class="code-cell" id="cell-71"><pre class="julia" data-line="1045"><code>zs = [pi/2, 3pi/2]</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 1.5707963267948966
+ 4.71238898038469</samp></pre></div>
+<p>What construct will give the function values of <span id="math-150" class="math inline">f</span> at the zeros of <span id="math-151" class="math inline">g</span>?</p>
+<div class="code-cell" id="cell-72"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1052"><code>#| hold: true
+#| echo: false
+choices = [q"sin(zs)", q"sin.(zs)", q"sin(.zs)", q".sin(zs)"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>If <code>zs = [1,4,9,16]</code> which of these commands will return <code>[1.0, 2.0, 3.0, 4.0]</code>?</p>
+<div class="code-cell" id="cell-73"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1066"><code>#| hold: true
+#| echo: false
+choices = [
+q"sqrt(zs)",
+q"sqrt.(zs)",
+q"zs^(1/2)",
+q"zs^(1./2)"
+]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>Comprehensions mirror set notation and return a vector (as illustrated). There are some methods for working with collections a sets that may be of interest.</p>
+<p>Consider this vector:</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="1086"><code>#| eval: false
+ps = [2, 3, 5, 7, 11, 13, 17]</code></pre></div>
+<p>What does this expression test?</p>
+<div class="code-cell" id="cell-75"><pre class="julia" data-line="1093"><code>#| eval: false
+5 in ps</code></pre></div>
+<div class="code-cell" id="cell-76"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1098"><code>#| echo: false
+choices = ["It tests inclusion---is `5` in the  collection",
+           "It errors"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Now consider this additional vector</p>
+<div class="code-cell" id="cell-77"><pre class="julia" data-line="1108"><code>#| eval: false
+odds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]</code></pre></div>
+<p>What does this command compute?</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="1115"><code>#| eval: false
+intersect(odds, ps)</code></pre></div>
+<div class="code-cell" id="cell-79"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1120"><code>#| echo: false
+choices = ["It finds the *intersection* of the two vectors as sets",
+           "It finds the *union* of the the two vectors as sets",
+           "It finds the *set difference* of the the two vectors as sets"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>(There are also <code>union</code> and <code>setdiff</code> methods along with <code>intersect</code>.)</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The diacritical arrow mark indicates a vector. Alternatively, vector names may be typset in boldface. Both are a means to distinguish from a scalar or number<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>A <code>NTuple</code> is a tuple with a fixed length where each element has the same type.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p>The dot syntax <code>nt.a</code> resolves to <code>getproperty(nt, :a)</code>, <code>:a</code> being a symbol.<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+<li id="fn4"><p>Square brackets used for access resolve to <code>getindex</code>, which is defined for many different container types.<a class="footnote-back" href="#fnref4">↩︎</a></p></li>
+<li id="fn5"><p>The <code>collect</code> method takes an iterator and collects the values into an array, in this example a vector.<a class="footnote-back" href="#fnref5">↩︎</a></p></li>
+<li id="fn6"><p><code>Julia</code> is a 1-based language, so most counting starts at <code>1</code>, but this can be modified for a given type by defining a <code>firstindex</code> method for the type.<a class="footnote-back" href="#fnref6">↩︎</a></p></li>
+<li id="fn7"><p>When parsed, these keywords lower to a call of <code>firstindex</code> or <code>lastindex</code> and the value returned is used in the arithmetic.<a class="footnote-back" href="#fnref7">↩︎</a></p></li>
+</ol>
+</section>

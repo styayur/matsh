@@ -1,0 +1,730 @@
+<h2 id="section-1">The graph of a function<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section will use the following packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly();</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="15"><code>#| echo: false
+#| results: "hidden"
+using Roots
+using SymPy
+using DataFrames
+using Latexify
+
+nothing</code></pre></details></div>
+<hr>
+<p>A scalar, univariate function, such as <span id="math-1" class="math inline">f(x) = 1 - x^2/2</span>, can be thought of in many different ways. For example:</p>
+<ul>
+<li>It can be represented through a rule of what it does to <span id="math-2" class="math inline">x</span>, as above. This is useful for computing numeric values.</li>
+<li>it can be interpreted verbally, as in <em>square</em> <span id="math-3" class="math inline">x</span>, take half, then <em>subtract</em> from one. This can give clarity to what the function does.</li>
+<li>It can be thought of in terms of its properties: a polynomial, continuous, upside down <span id="math-4" class="math inline">U</span>-shaped, an approximation for <span id="math-5" class="math inline">\cos(x)</span> near <span id="math-6" class="math inline">0</span>, <span id="math-7" class="math inline">\dots</span></li>
+<li>it can be visualized graphically. This is useful for seeing the qualitative behavior of a function.</li>
+</ul>
+<p>The last one is the focus of this section.</p>
+<p>The graph of a univariate function is just a set of points in the Cartesian plane. These points come from the relation <span id="math-8" class="math inline">(x,f(x))</span> that defines the function. Operationally, a sketch of the graph will consider a handful of such pairs and then the rest of the points will be imputed.</p>
+<p>For example, a typical approach to plot <span id="math-9" class="math inline">f(x) = 1 - x^2/2</span> would be to choose some values for <span id="math-10" class="math inline">x</span> and find the corresponding values of <span id="math-11" class="math inline">y</span>. This might be organized in a "T"-table:</p>
+<pre class="verbatim"><code> x | y
+--------
+-2 |  -1
+-1 |  1/2
+ 0 |   1
+ 1 |  1/2
+ 2 |  -1
+ 3 | -7/2</code></pre>
+<p>These pairs would be plotted in a Cartesian plane and then connected with curved lines. A good sketch is aided by knowing ahead of time that this function describes a parabola which is curving downwards.</p>
+<p>We note that this sketch would not include <em>all</em> the pairs <span id="math-12" class="math inline">(x,f(x))</span>, as their extent is infinite, rather a well chosen collection of points over some finite domain.</p>
+<h2 id="section-2">Graphing a function with Julia<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p><code>Julia</code> has several different options for rendering graphs, all in external packages. We will focus in these notes on the <code>Plots</code> package, which provides a common interface to several different plotting backends. (Click through for instructions for plotting with the <a href="../alternatives-makie-plotting/">Makie</a> package or the <a href="../alternatives-plotly-plotting/">PlotlyLight</a> package.) At the top of this section the accompanying <code>CalculusWithJulia</code> package and the <code>Plots</code> package were loaded with the <code>using</code> command, like this:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="68"><code>#| eval: false
+using CalculusWithJulia
+using Plots</code></pre></div>
+<section id="note" class="callout-note">
+<h2 id="section-3">Note<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p><code>Plots</code> is a frontend for one of several backends. <code>Plots</code> comes with a backend for web-based graphics (call <code>plotly()</code> to specify that); a backend for static graphs (call <code>gr()</code> for that). If the <code>PyPlot</code> package is installed, calling <code>pyplot()</code> will set that as a backend. For terminal usage, if the <code>UnicodePlots</code> package is installed, calling <code>unicodeplots()</code> will enable that usage. There are still other backends.</p>
+</section>
+<p>Some backends require installation, such as <code>PyPlot</code> and <code>PlotlyJS</code>. We use <code>plotly</code> in these notes, for the most part, which is not the default, so requires an additional command to set the backend:<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="82"><code>plotly()</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<p>(Certain graphics are produced with the <code>gr()</code> backend.)</p>
+<p>With <code>Plots</code> loaded and a backend chosen, it is straightforward to graph a function.</p>
+<p>For example, to graph <span id="math-13" class="math inline">f(x) = 1 - x^2/2</span> over the interval <span id="math-14" class="math inline">[-3,3]</span> we have:</p>
+<div id="fig-one-minus-xsquared-over-2"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="94"><code>f(x) = 1 - x^2/2
+plot(f, -3, 3)</code></pre></div>
+<p>Plot of <span id="math-15" class="math inline">f(x) = 1 - x^2/2</span> over <span id="math-16" class="math inline">[-3,3]</span></p>
+<a class="permalink" href="#fig-one-minus-xsquared-over-2" aria-label="Link to fig-one-minus-xsquared-over-2">§</a></div>
+<p>The <code>plot</code> command does the hard work behind the scenes. It needs <span id="math-17" class="math inline">2</span> pieces of information declared:</p>
+<ul>
+<li><p><strong>What</strong> to plot. With this invocation, this detail is expressed by passing a function object to <code>plot</code></p></li>
+<li><p><strong>Where</strong> to plot; the <code>xmin</code> and <code>xmax</code> values. As with a sketch, it is impossible in this case to render a graph with all possible <span id="math-18" class="math inline">x</span> values in the domain of <span id="math-19" class="math inline">f</span>, so we need to pick some viewing window. In the example this has <span id="math-20" class="math inline">x</span> limits of <span id="math-21" class="math inline">[-3,3]</span>; expressed by passing the two endpoints as the second and third arguments.</p></li>
+</ul>
+<p>Plotting a function is then this simple: <code>plot(f, xmin, xmax)</code>.</p>
+<blockquote>
+<p><em>A basic template:</em> Many operations we meet will take the form <code>action(function, args...)</code>, as the call to <code>plot</code> does. The template shifts the focus to the action to be performed. This is a <a href="http://en.wikipedia.org/wiki/Declarative_programming">declarative</a> style, where the details to execute the action are only exposed as needed.</p>
+</blockquote>
+<p>Let's see some other graphs.</p>
+<p>The <code>sin</code> function over one period is plotted through:</p>
+<div id="fig-plot-sin-0-2pi"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="124"><code>plot(sin, 0, 2pi)</code></pre></div>
+<p>Plot of <span id="math-22" class="math inline">f(x) = \sin(x)</span> over <span id="math-23" class="math inline">[0, 2\pi]</span></p>
+<a class="permalink" href="#fig-plot-sin-0-2pi" aria-label="Link to fig-plot-sin-0-2pi">§</a></div>
+<p>We can make a graph of <span id="math-24" class="math inline">f(x) = (1+x^2)^{-1}</span> over <span id="math-25" class="math inline">[-3,3]</span> with:</p>
+<div id="fig-plot-1-over-1-plus-xsquared"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="134"><code>#| hold: true
+f(x) = 1 / (1 + x^2)
+plot(f, -3, 3)</code></pre></div>
+<p>Plot of <span id="math-26" class="math inline">f(x) = 1 / (1 + x^2)</span> over <span id="math-27" class="math inline">[-3, 3]</span></p>
+<a class="permalink" href="#fig-plot-1-over-1-plus-xsquared" aria-label="Link to fig-plot-1-over-1-plus-xsquared">§</a></div>
+<p>A graph of <span id="math-28" class="math inline">f(x) = e^{-x^2/2}</span> over <span id="math-29" class="math inline">[-2,2]</span> is produced with:</p>
+<div id="fig-plot-exp-minus-xsquared-over-2"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="146"><code>#| hold: true
+f(x) = exp(-x^2/2)
+plot(f, -2, 2)</code></pre></div>
+<p>Plot of <span id="math-30" class="math inline">f(x) = e^{-x^2/2}</span> over <span id="math-31" class="math inline">[-2, 2]</span></p>
+<a class="permalink" href="#fig-plot-exp-minus-xsquared-over-2" aria-label="Link to fig-plot-exp-minus-xsquared-over-2">§</a></div>
+<p>We could skip the first step of defining a function by using an <em>anonymous function</em>. For example, to plot <span id="math-32" class="math inline">f(x) = \cos(x) - x</span> over <span id="math-33" class="math inline">[0, \pi/2]</span> we could do:</p>
+<div id="fig-plot-cosx-minus-xusing-anonymous-function"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="158"><code>plot(x -&gt; cos(x) - x, 0, pi/2)</code></pre></div>
+<p>Plot of <span id="math-34" class="math inline">f(x) = \cos(x)-x</span> over <span id="math-35" class="math inline">[0, \pi/2]</span> using an anonymous function</p>
+<a class="permalink" href="#fig-plot-cosx-minus-xusing-anonymous-function" aria-label="Link to fig-plot-cosx-minus-xusing-anonymous-function">§</a></div>
+<p>Anonymous functions are especially helpful when parameterized functions are involved:</p>
+<div id="fig-plot-mxplusb-with-anonymous-function"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="169"><code>#| hold: true
+mxplusb(x; m=1, b=0) = m*x + b
+plot(x -&gt; mxplusb(x; m=-1, b=1), -1, 2)</code></pre></div>
+<p>Plot of <span id="math-36" class="math inline">f(x) = -x + 1</span> over <span id="math-37" class="math inline">[-1,2]</span> using an anonymous function</p>
+<a class="permalink" href="#fig-plot-mxplusb-with-anonymous-function" aria-label="Link to fig-plot-mxplusb-with-anonymous-function">§</a></div>
+<p>Had we parameterized using the <code>f(x,p)</code> style, the result would be similar:</p>
+<div id="fig-plot-mxplusb-with-anonymous-function-fxp-style"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="181"><code>function mxplusb(x, p)
+    m, b = p.m, p.b
+    m * x + b
+end
+plot(x -&gt; mxplusb(x, (m=-1, b=1)), -1, 2)</code></pre></div>
+<p>Plot of <span id="math-38" class="math inline">f(x) = -x + 1</span> over <span id="math-39" class="math inline">[-1,2]</span> using an anonymous function and the "<code>f(x,p)</code>" style of passing parameters</p>
+<a class="permalink" href="#fig-plot-mxplusb-with-anonymous-function-fxp-style" aria-label="Link to fig-plot-mxplusb-with-anonymous-function-fxp-style">§</a></div>
+<section id="note-1" class="callout-note">
+<h2 id="section-4">Note<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The function object in the general pattern <code>action(function, args...)</code> is commonly specified in one of three ways: by a name, as with <code>f</code>; as an anonymous function; or as the return value of some other action through composition.</p>
+</section>
+<p>Anonymous functions are also created by <code>Julia's</code> <code>do</code> notation, which is useful when the first argument to function (like <code>plot</code>) accepts a function:</p>
+<div id="fig-plot-cosx-minus-x-using-do-notation"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="201"><code>plot(0, pi/2) do x
+    cos(x) - x
+end</code></pre></div>
+<p>Plot of <span id="math-40" class="math inline">f(x) = \cos(x) -x</span> over <span id="math-41" class="math inline">[0,\pi/2]</span> illustrating use of <code>Julia</code>'s <code>do</code> notation</p>
+<a class="permalink" href="#fig-plot-cosx-minus-x-using-do-notation" aria-label="Link to fig-plot-cosx-minus-x-using-do-notation">§</a></div>
+<p>The <code>do</code> notation can be a bit confusing to read when unfamiliar, though its convenience makes it appealing.</p>
+<section id="note-2" class="callout-note">
+<h2 id="section-5">Note<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>Some types we will encounter, such as the one for symbolic values or the special polynomial one, have their own <code>plot</code> recipes that allow them to be plotted similarly as above, even though they are not functions.</p>
+</section>
+<section id="viewing-window" class="callout-note">
+<h2 id="section-6">Viewing window<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The default style for <code>Plots.jl</code> is to use a frame style where the viewing window is emphasized. This is a rectangular region, <span id="math-42" class="math inline">[x_0, x_1] \times [y_0, y_1]</span>, which is seen through the tick labeling, the bounding scales on the left and bottom, and emphasized through the grid.</p>
+<p>This choice does <em>not</em> show the <span id="math-43" class="math inline">x-y</span> axes. As such, we might layer on the axes when these are of interest.</p>
+<p>To emphasize concepts, we may stylize a function graph, rather than display the basic graphic. For example, in this graphic highlighting the amount the function goes up as it moves from <span id="math-44" class="math inline">1</span> to <span id="math-45" class="math inline">x</span>:</p>
+<div class="code-cell" id="cell-13"><details><summary>Julia source</summary><pre class="julia" data-line="227"><code>#| echo: false
+plt = let
+    gr()
+	f(x) = x^2
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; empty_style..., aspect_ratio=:equal)
+	a, b = 0, 1.25
+	x = 1.15
+
+	plot!(f, a, b; fn_style...)
+	plot!([-.1, 1.5], [0,0]; axis_style...)
+	plot!([0,0], [-.1, f(1.35)]; axis_style...)
+
+	plot!([1,x,x], [f(1),f(1),f(x)]; line=(:black, 1))
+	plot!([1,1],[0,f(1)]; mark_style...)
+	plot!([x,x],[0,f(1)]; mark_style...)
+	plot!([0,1],[f(1),f(1)]; mark_style...)
+	plot!([0,x],[f(x),f(x)]; mark_style...)
+
+	annotate!([
+	    (1, 0, text(L"1", 10, :top)),
+		(x, 0, text(L"x", 10, :top)),
+		(0, f(1), text(L"1", 10, :right)),
+		(0, f(x), text(L"x^2", 10, :right)),
+		(1, f(1), text(L"P", 10, :right, :bottom)),
+		(x, f(x), text(L"Q", 10, :right, :bottom)),
+		((1 + x)/2, f(1), text(L"\Delta x", 10, :top)),
+		(x, (f(1) + f(x))/2, text(L"\Delta y", 10, :left))
+	])
+    plotly()
+    current()
+end
+plt</code></pre></details><img loading="lazy" width="1290" height="920" alt="Julia plot" src="/matsh/cwj/80b65887d4868fe57110e1f319f39f71c4c8e8c22d35d36a8c257890e40d07f8.png"></div>
+</section>
+<hr>
+<p>Making a graph with <code>Plots</code> is easy, but producing a graph that is informative can be a challenge, as the choice of a viewing window can make a big difference in what is seen. For example, trying to make a graph of <span id="math-46" class="math inline">f(x) = \tan(x)</span>, as below, will result in a bit of a mess---the chosen viewing window crosses several places where the function blows up:</p>
+<div id="fig-plot-tan-over-minus10-10-poor-choice"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="284"><code>f(x) = tan(x)
+plot(f, -10, 10)</code></pre></div>
+<p>Plot of <span id="math-47" class="math inline">f(x) = \tan(x)</span> over <span id="math-48" class="math inline">[-10,10]</span>. The vertical asymptotes of the function result in a poor graphic.</p>
+<a class="permalink" href="#fig-plot-tan-over-minus10-10-poor-choice" aria-label="Link to fig-plot-tan-over-minus10-10-poor-choice">§</a></div>
+<p>Though this graph shows the asymptote structure and periodicity, it doesn't give much insight into each period or even into the fact that the function is periodic.</p>
+<h2 id="section-7">The details of graph making<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>The actual details of making a graph of <span id="math-49" class="math inline">f</span> over <span id="math-50" class="math inline">[a,b]</span> are pretty simple and follow the steps in making a "T"-table:</p>
+<ul>
+<li><p>A set of <span id="math-51" class="math inline">x</span> values are created between <span id="math-52" class="math inline">a</span> and <span id="math-53" class="math inline">b</span>.</p></li>
+<li><p>A corresponding set of <span id="math-54" class="math inline">y</span> values are created.</p></li>
+<li><p>The pairs <span id="math-55" class="math inline">(x,y)</span> are plotted as points and connected with straight lines.</p></li>
+</ul>
+<p>If the first two lines create values <code>xs</code> and <code>ys</code> then the last is done by calling <code>plot(xs, ys)</code>.</p>
+<p>The only real difference is that when drawing by hand, we might know to curve the lines connecting points based on an analysis of the function. As <code>Julia</code> doesn't consider this, the points are connected with straight lines – like a dot-to-dot puzzle.</p>
+<p>In general, the <code>x</code> values are often generated by the <code>range</code> or the <code>colon</code> operator and the <code>y</code> values produced by mapping or broadcasting a function over the generated <code>x</code> values.</p>
+<p>However, the plotting directive <code>plot(f, xmin, xmax)</code>, in computing values for <code>x</code> to plot, calls an adaptive algorithm to use more points where needed, as judged by <code>PlotUtils.adapted_grid(f, (xmin, xmax))</code>. It computes both the <code>x</code> and <code>y</code> values. This algorithm is wrapped up into the <code>unzip(f, xmin, xmax)</code> function from <code>CalculusWithJulia</code>. The algorithm adds more points where the function is more "curvy" and uses fewer points where it is "straighter." Here we see the linear function is identified as needing far fewer points than the oscillating function when plotted over the same range:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="320"><code>function pts_needed(f, xmin, xmax)
+    xs, ys = unzip(f, xmin, xmax)
+    length(xs)
+end
+pts_needed(x -&gt; 10x, 0, 10), pts_needed(x -&gt; sin(10x), 0, 10)</code></pre><pre class="output"><samp>(31, 1611)</samp></pre></div>
+<p>(In fact, the <code>31</code> is the minimum number of points used for any function; a linear function only needs two.)</p>
+<hr>
+<p>For instances where a <em>specific</em> set of <span id="math-56" class="math inline">x</span> values is desired to be used, the <code>range</code> function or colon operator can be used to create the <span id="math-57" class="math inline">x</span> values and broadcasting used to create the <span id="math-58" class="math inline">y</span> values. For example, if we were to plot <span id="math-59" class="math inline">f(x) = \sin(x)</span> over <span id="math-60" class="math inline">[0,2\pi]</span> using <span id="math-61" class="math inline">10</span> points, we might do the three steps, passing the values to <code>plot</code> as follows:</p>
+<div id="fig-plot-xs-ys-sin"><strong class="caption">Figure 10</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="337"><code>xs = range(0, 2pi, 10)
+ys = sin.(xs)
+plot(xs, ys)</code></pre></div>
+<p>Plot of <span id="math-62" class="math inline">f(x) = \sin(x)</span> over <span id="math-63" class="math inline">[0,2\pi]</span> using the <code>f(xs, ys)</code> style</p>
+<a class="permalink" href="#fig-plot-xs-ys-sin" aria-label="Link to fig-plot-xs-ys-sin">§</a></div>
+<p>The <code>plot</code> function plots the points as pairs and then connects them in order using straight lines. Basically, it creates a dot-to-dot graph. The above graph looks primitive, as it doesn't utilize enough points.</p>
+<h5 id="example-1">Example: Reflections<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>The graph of a function may be reflected through a line, as those seen with a mirror. For example, a reflection through the <span id="math-64" class="math inline">y</span> axis takes a point <span id="math-65" class="math inline">(x,y)</span> to the point <span id="math-66" class="math inline">(-x, y)</span>. We can easily see this graphically, when we have sets of <span id="math-67" class="math inline">x</span> and <span id="math-68" class="math inline">y</span> values through a judiciously placed minus sign.</p>
+<p>For example, to plot <span id="math-69" class="math inline">\sin(x)</span> over <span id="math-70" class="math inline">(-\pi,\pi)</span> we might specify <code>xs</code>, generate <code>ys</code> and then call <code>plot(xs, ys)</code>.</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="359"><code>#| eval: false
+xs = range(-pi, pi, length=100)
+ys = sin.(xs)
+plot(xs, ys)</code></pre></div>
+<p>To reflect this graph through the <span id="math-71" class="math inline">y</span> axis, we only need to plot <code>-xs</code> and not <code>xs</code>.</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="368"><code>#| eval: false
+plot(-xs, ys)</code></pre></div>
+<div id="fig-plot-xs-ys-xs"><strong class="caption">Figure 11</strong>
+<div class="code-cell" id="cell-19"><details><summary>Julia source</summary><pre class="julia" data-line="374"><code>#| echo: false
+xs = range(-pi, pi, length=100)
+ys = sin.(xs)
+p1 = plot(xs, ys)
+p2 = plot(-xs, ys)
+plot(p1, p2)</code></pre></details></div>
+<p>Plot of <code>xs, ys</code> on left, <code>-xs, ys</code> on right. The right graph is the reflection of the left one through the <span id="math-72" class="math inline">x</span> axis.</p>
+<a class="permalink" href="#fig-plot-xs-ys-xs" aria-label="Link to fig-plot-xs-ys-xs">§</a></div>
+<p>There are four very common reflections:</p>
+<ul>
+<li><p>reflection through the <span id="math-73" class="math inline">y</span>-axis takes <span id="math-74" class="math inline">(x,y)</span> to <span id="math-75" class="math inline">(-x, y)</span>.</p></li>
+<li><p>reflection through the <span id="math-76" class="math inline">x</span>-axis takes <span id="math-77" class="math inline">(x,y)</span> to <span id="math-78" class="math inline">(x, -y)</span>.</p></li>
+<li><p>reflection through the origin takes <span id="math-79" class="math inline">(x,y)</span> to <span id="math-80" class="math inline">(-x, -y)</span>.</p></li>
+<li><p>reflection through the line <span id="math-81" class="math inline">y=x</span> takes <span id="math-82" class="math inline">(x,y)</span> to <span id="math-83" class="math inline">(y,x)</span>.</p></li>
+</ul>
+<p><a href="#fig-reflections">Figure 12</a> shows the different graphs. For the <span id="math-84" class="math inline">\sin(x)</span> graph, we see that reflecting through the <span id="math-85" class="math inline">x</span> axis produces the same graph as reflecting through the <span id="math-86" class="math inline">y</span> axis. Doing both reflections (e.g., through the <span id="math-87" class="math inline">x</span> axis, then the <span id="math-88" class="math inline">y</span> axis) is the same as reflecting through the origin and for this function leaves the graph unchanged.</p>
+<blockquote>
+<p>An <em>even function</em> is one where reflection through the <span id="math-89" class="math inline">y</span> axis leaves the graph unchanged. That is, <span id="math-90" class="math inline">f(-x) = f(x)</span>. An <em>odd function</em> is one where a reflection through the origin leaves the graph unchanged, or <span id="math-91" class="math inline">f(-x) = -f(x)</span>.</p>
+</blockquote>
+<div id="fig-reflections"><strong class="caption">Figure 12</strong>
+<div class="code-cell" id="cell-20"><details><summary>Julia source</summary><pre class="julia" data-line="405"><code>#| echo: false
+let
+    xs = range(-pi, pi, length=100)
+    ys = sin.(xs)
+    p_xy = plot(-xs, ys; title="plot(-xs, ys)", legend=false)
+    hline!(p_xy, [0]; line=(1, :gray25))
+    plot!(p_xy, xs, ys; line=(:dash, :gray75))
+
+    px_y = plot(xs, -ys; title="plot(xs, -ys)", legend=false)
+    vline!(px_y, [0]; line=(1, :gray))
+    plot!(px_y, xs, ys; line=(:dash, :gray75))
+
+    p_x_y =  plot(xs, ys; title="plot(-xs, -ys)", legend=false)
+    scatter!(p_x_y, [(0,0)]; marker=(3, :gray))
+    plot!(p_x_y, xs, ys; line=(:dash, :gray75))
+
+    pyx =  plot(ys, xs; title="plot(ys, xs)", legend=false, aspect_ratio=:equal)
+    plot!(pyx, [(-pi,-pi), (pi, pi)]; line=(1, :gray))
+    plot!(pyx, xs, ys; line=(:dash, :gray75))
+
+    plot(p_xy, px_y, p_x_y, pyx)
+end</code></pre></details></div>
+<p>Plot of the four common reflections for <span id="math-92" class="math inline">f(x) = \sin(x)</span> along with a line or point indicated what the reflection was through. This function is an odd function, so the graph is left unchanged by reflection through the origin (lower left).</p>
+<a class="permalink" href="#fig-reflections" aria-label="Link to fig-reflections">§</a></div>
+<p>The reflection of <span id="math-93" class="math inline">f(x) = \sin(x)</span> through the line <span id="math-94" class="math inline">y=x</span> leads to a graph of the equation <span id="math-95" class="math inline">x = \sin(y)</span>. The result is not the graph of a function as the same <span id="math-96" class="math inline">x</span> can map to more than one <span id="math-97" class="math inline">y</span> value. (The new graph does not pass the "vertical line" test.) However, for the sine function we can get a function from this reflection if we choose a narrower viewing window:</p>
+<div id="fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2"><strong class="caption">Figure 13</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="437"><code>xs = range(-pi/2, pi/2, length=100)
+ys = sin.(xs)
+plot(ys, xs)</code></pre></div>
+<p>Inverse plot of <span id="math-98" class="math inline">f(x)=\sin(x)</span> over <span id="math-99" class="math inline">[-\pi/2, \pi/2]</span> using <code>plot(ys, xs)</code></p>
+<a class="permalink" href="#fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2" aria-label="Link to fig-plot-arcsin-by-generating-points-over-minuspi-over-2-to-pi-over-2">§</a></div>
+<p>The graph is that of the "inverse function" for <span id="math-100" class="math inline">\sin(x), x \text{ in } [-\pi/2, \pi/2]</span>.</p>
+<h4 id="section-8">NaN values<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h4>
+<p>At times it is not desirable to draw lines between each successive point. For example, if there is a discontinuity in the function or if there were a vertical asymptote.</p>
+<p>For example,what happens at <span id="math-101" class="math inline">0</span> with <span id="math-102" class="math inline">f(x) = 1/x</span>. The most straightforward plot is dominated by the vertical asymptote at <span id="math-103" class="math inline">x=0</span>:</p>
+<div id="fig-plot-1-over-x-over-minus1-1"><strong class="caption">Figure 14</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="459"><code>q(x) = 1/x
+plot(q, -1, 1)</code></pre></div>
+<p>Plot of <span id="math-104" class="math inline">f(x) = 1/x</span> over <span id="math-105" class="math inline">[-1,1]</span> showing effect on graphic of vertical asymptote</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1" aria-label="Link to fig-plot-1-over-x-over-minus1-1">§</a></div>
+<p>We can attempt to improve this graph by adjusting the viewport. The <em>viewport</em> of a graph is the <span id="math-106" class="math inline">x</span>-<span id="math-107" class="math inline">y</span> range of the viewing window. By default, the <span id="math-108" class="math inline">y</span>-part of the viewport is determined by the range of the function over the specified interval, <span id="math-109" class="math inline">[a,b]</span>. As just seen, this approach can produce poor graphs. The <code>ylims=(ymin, ymax)</code> argument can modify what part of the <span id="math-110" class="math inline">y</span> axis is shown. (Similarly <code>xlims=(xmin, xmax)</code> will modify the viewport in the <span id="math-111" class="math inline">x</span> direction.)</p>
+<p>As we see, even with this adjustment, the spurious line connecting the points with <span id="math-112" class="math inline">x</span> values closest to <span id="math-113" class="math inline">0</span> is still drawn:</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-ylims"><strong class="caption">Figure 15</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="473"><code>plot(q, -1, 1, ylims=(-10,10))</code></pre></div>
+<p>Plot of <span id="math-114" class="math inline">f(x) = 1/x</span> over <span id="math-115" class="math inline">[-1,1]</span> using <code>ylims</code> to reduce effect on graphic of vertical asymptote</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-ylims" aria-label="Link to fig-plot-1-over-x-over-minus1-1-using-ylims">§</a></div>
+<p>The dot-to-dot algorithm, at some level, assumes the underlying function is <em>continuous</em>; here <span id="math-116" class="math inline">q(x)=1/x</span> is not.</p>
+<p>There is a convention for most plotting programs that <strong>if</strong> the <span id="math-117" class="math inline">y</span> value for a point is <code>NaN</code> then no lines will connect to that point, <code>(x,NaN)</code>. <code>NaN</code> conveniently appears in many cases where a plot may have an issue, though not with <span id="math-118" class="math inline">1/x</span> as <code>1/0</code> is <code>Inf</code> and not <code>NaN</code>. (Unlike, say, <code>0/0</code> which is NaN.)</p>
+<p>Here is one way to plot <span id="math-119" class="math inline">q(x) = 1/x</span> over <span id="math-120" class="math inline">[-1,1]</span> taking advantage of this convention:</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-NaN"><strong class="caption">Figure 16</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="490"><code>#| hold: true
+xs = range(-1, 1, length=251)
+ys = q.(xs)
+ys[xs .== 0.0] .= NaN
+plot(xs, ys)</code></pre></div>
+<p>Plot of <span id="math-121" class="math inline">f(x) = 1/x</span> after setting <code>y</code> values to <code>NaN</code> when <code>x</code> is zero</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-NaN" aria-label="Link to fig-plot-1-over-x-over-minus1-1-using-NaN">§</a></div>
+<p>By using an odd number of points, we should have that <span id="math-122" class="math inline">0.0</span> is amongst the <code>xs</code>. The next to last line replaces the <span id="math-123" class="math inline">y</span> value that would be infinite with <code>NaN</code>.</p>
+<p>The above is fussy. As a recommended alternative, we might modify the function so that if it is too large, the values are replaced by <code>NaN</code>. Here is one such function consuming a function and returning a modified function put to use to make this graph]:</p>
+<div id="fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp"><strong class="caption">Figure 17</strong>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="507"><code>rangeclamp(f, hi=20, lo=-hi; replacement=NaN) = x -&gt; lo &lt; f(x) &lt; hi ? f(x) : replacement
+plot(rangeclamp(x -&gt; 1/x), -1, 1)</code></pre></div>
+<p>Plot of <span id="math-124" class="math inline">f(x) = 1/x</span> over <span id="math-125" class="math inline">[-1, 1]</span> after wrapping in <code>rangclamp</code> to replace large <code>y</code> values in (absolute value) with <code>NaN</code>.</p>
+<a class="permalink" href="#fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp" aria-label="Link to fig-plot-1-over-x-over-minus1-1-using-CalculusWithJulias-rangeclamp">§</a></div>
+<p>(The <code>clamp</code> function is a base <code>Julia</code> function and has slightly different semantics. It clamps a number between <code>lo</code> and <code>hi</code>, returning <code>lo</code> or <code>hi</code> (not <code>NaN</code>) if <code>x</code>is outside that range. The <code>rangeclamp</code> function is part of the <code>CalculusWithJulia</code> package and need not be defined if that package is loaded.)</p>
+<h2 id="section-9">Layers<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>Graphing more than one function over the same viewing window is often desirable. Though this is easily done all at once in <code>Plots</code>, we instead focus on building the graph layer by layer.<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p>For example, to see that a polynomial and the cosine function are "close" near <span id="math-126" class="math inline">0</span>, we can plot <em>both</em> <span id="math-127" class="math inline">\cos(x)</span> and the function <span id="math-128" class="math inline">f(x) = 1 - x^2/2</span> over <span id="math-129" class="math inline">[-\pi/2,\pi/2]</span>:</p>
+<div id="fig-plot-cos-quadratic-approx-using-layers"><strong class="caption">Figure 18</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="527"><code>#| hold: true
+f(x) = 1 - x^2/2
+plot(cos, -pi/2, pi/2, label="cos")
+plot!(f, -pi/2, pi/2, label="f")</code></pre></div>
+<p>Plot of <span id="math-130" class="math inline">f(x) = \cos(x)</span> and a quadratic polynomial</p>
+<a class="permalink" href="#fig-plot-cos-quadratic-approx-using-layers" aria-label="Link to fig-plot-cos-quadratic-approx-using-layers">§</a></div>
+<p>Another useful function to add to a plot is one to highlight the <span id="math-131" class="math inline">x</span> axis. This makes identifying zeros of the function easier.<a id="fnref3" class="footnote-ref" href="#fn3"><sup>3</sup></a> The anonymous function <code>x -&gt; 0</code> will do this. But, perhaps less cryptically, so will the base function <code>zero</code>. For example</p>
+<div id="fig-plot-of-x5-x-plus-1-over-I-add-zero-layer"><strong class="caption">Figure 19</strong>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="541"><code>#| hold: true
+f(x) = x^5 - x + 1
+plot(f, -1.5, 1.4, label="f")
+plot!(zero, label="zero")</code></pre></div>
+<p>Plot of a polynomial with a layer showing <code>zero</code> (when <span id="math-132" class="math inline">y=0</span>)</p>
+<a class="permalink" href="#fig-plot-of-x5-x-plus-1-over-I-add-zero-layer" aria-label="Link to fig-plot-of-x5-x-plus-1-over-I-add-zero-layer">§</a></div>
+<p>(The job of <code>zero</code> is to return "<span id="math-133" class="math inline">0</span>" in the appropriate type. There is also a similar <code>one</code> function in base <code>Julia</code>.)</p>
+<p>The <code>plot!</code> call adds a layer. We could still specify the limits for the plot, though, as this can be computed from the figure, to plot <code>zero</code> we let <code>Plots</code> do it.</p>
+<p>For another example, suppose we wish to plot the function <span id="math-134" class="math inline">f(x)=x\cdot(x-1)</span> over the interval <span id="math-135" class="math inline">[-1,2]</span> and emphasize with points the fact that <span id="math-136" class="math inline">0</span> and <span id="math-137" class="math inline">1</span> are zeros. We can do this with three layers: the first to graph the function, the second to emphasize the <span id="math-138" class="math inline">x</span> axis, the third to graph the points.</p>
+<div id="fig-plot-polynomial-zero-zeros"><strong class="caption">Figure 20</strong>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="560"><code>#| hold: true
+f(x) = x * (x-1)
+plot(f, -1, 2; legend=false)   # turn off legend
+plot!(zero)
+zs = [(0,0), (1,0)]            # vector of tuples
+scatter!(zs)</code></pre></div>
+<p>Plot of a polynomial with the zero line and the zeros of the polynomial added as layers</p>
+<a class="permalink" href="#fig-plot-polynomial-zero-zeros" aria-label="Link to fig-plot-polynomial-zero-zeros">§</a></div>
+<p>The three main functions used in these notes for adding layers are:</p>
+<ul>
+<li><p><code>plot!(f, a, b)</code> to add the graph of the function <code>f</code>; also <code>plot!(xs, ys)</code></p></li>
+<li><p><code>scatter!([(x1, y1), (x2, y2), ...])</code> or <code>scatter!(xs, ys)</code> to add points <span id="math-139" class="math inline">(x_1, y_1), (x_2, y_2), \dots</span>.</p></li>
+<li><p><code>annotate!((x,y, label))</code> to add a label at <span id="math-140" class="math inline">(x,y)</span></p></li>
+</ul>
+<section id="trailing-convention" class="callout-warning">
+<h2 id="section-10">Trailing ! convention<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>Julia has a convention to use functions named with a <code>!</code> suffix to indicate that they mutate some object. In this case, the object is the current graph, though it is implicit. Both <code>plot!</code>, <code>scatter!</code>, and <code>annotate!</code> (others too) do this by adding a layer.</p>
+</section>
+<h2 id="section-11">Additional arguments<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p>The <code>Plots</code> package uses positional arguments for input data and keyword arguments for <a href="https://docs.juliaplots.org/latest/attributes/">attributes</a>. The <code>Plots</code> package provides many such arguments for adjusting a graphic, here we mention just a few:</p>
+<ul>
+<li><p><code>plot(...; title="main title", xlabel="x axis label", ylabel="y axis label")</code>: add a title to a graphic</p></li>
+<li><p><code>plot(...; xlabel="x axis label", ylabel="y axis label")</code>: add label information to a graphic</p></li>
+<li><p><code>plot(...; label="a label")</code> the <code>label</code> attribute will show up when a legend is present. Using an empty string, <code>""</code>, will suppress add the layer to the legend.</p></li>
+<li><p><code>plot(...; legend=false)</code>: by default, different layers will be indicated with a legend, this will turn off this feature</p></li>
+<li><p><code>plot(...; xlims=(a,b), ylims=(c,d))</code>: either or both <code>xlims</code> and <code>ylims</code> can be used to control the viewing window</p></li>
+<li><p><code>plot(...; xticks=[xs..], yticks=[ys...]</code> either or both <code>xticks</code> and <code>yticks</code> can be used to specify where the tick marks are to be drawn</p></li>
+<li><p><code>plot(...; aspect_ratio=:equal)</code>: will keep <span id="math-141" class="math inline">x</span> and <span id="math-142" class="math inline">y</span> axis on same scale so that squares look square.</p></li>
+<li><p><code>plot(...; framestyle=:origin)</code>: The default <code>framestyle</code> places <span id="math-143" class="math inline">x</span>-<span id="math-144" class="math inline">y</span> guides on the edges; this specification places them on the <span id="math-145" class="math inline">x-y</span> plane.</p></li>
+<li><p><code>plot(...; color="green")</code>: this argument can be used to adjust the color of the drawn figure (color can be a string,<code>"green"</code>, or a symbol, <code>:green</code>, among other specifications)</p></li>
+<li><p><code>plot(...; linewidth=5)</code>: this argument can be used to adjust the width of drawn lines</p></li>
+<li><p><code>plot(...; linestyle=:dash)</code>: will change the line style of the plotted lines to dashed lines. Also <code>:dot</code>, ...</p></li>
+</ul>
+<p>For plotting points with <code>scatter</code>, or <code>scatter!</code> the markers can be adjusted via</p>
+<ul>
+<li><p><code>scatter(...; markersize=5)</code>: increase marker size</p></li>
+<li><p><code>scatter(...; marker=:square)</code>: change the marker (uses a symbol, not a string to specify)</p></li>
+</ul>
+<p>Of course, zero, one, or more of these can be used on any given call to <code>plot</code>, <code>plot!</code>, <code>scatter</code>, or <code>scatter!</code>.</p>
+<h3 id="section-12">Shorthands<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h3>
+<p>There are also several <em>shorthands</em> in <code>Plots</code> that allows several related attributes to be specified to a single argument that is disambiguated using the type of the value. A few used herein are:</p>
+<ul>
+<li><p><code>line</code>. For example, <code>line=(5, 0.25, "blue")</code> will specify <code>linewidth=5</code> (integer), <code>linecolor="blue"</code> (string or symbol), <code>linealpha=0.25</code> (floating point)</p></li>
+<li><p><code>marker</code>. For example <code>marker=(:star, 5)</code> will specify <code>markerstyle=:star</code> (symbol) and <code>markersize=5</code> (integer).</p></li>
+<li><p><code>fill</code>. For example <code>fill=(:blue, 0.25)</code> will specify <code>fillcolor=:blue</code> (string or symbol) and <code>fillalpha=0.25</code> (floating point).</p></li>
+</ul>
+<h2 id="section-13">Points, lines, polygons<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h2>
+<p>Two basic objects to graph are points and lines. Add to these polygons.</p>
+<p>A point in two-dimensional space has two coordinates, often denoted by <span id="math-146" class="math inline">(x,y)</span>. In <code>Julia</code>, the same notation produces a <code>tuple</code>. Using square brackets, as in <code>[x,y]</code>, produces a vector. Vectors are are more commonly used in these notes, as we have seen there are algebraic operations defined for them. However, tuples have other advantages and are how <code>Plots</code> designates a point.</p>
+<p>The plot command <code>plot(xs, ys)</code> plots the points <span id="math-147" class="math inline">(x_1,y_1), \dots, (x_n, y_n)</span> and then connects adjacent points with lines. The command <code>scatter(xs, ys)</code> just plots the points.</p>
+<p>However, the points might be more naturally specified as coordinate pairs. If tuples are used to pair them off, then <code>Plots</code> will plot a vector of tuples as a sequence of points through <code>plot([(x1,y1), (x2, y2), ..., (xn, yn)])</code>:</p>
+<div id="fig-scatter-plot-vector-of-tuples"><strong class="caption">Figure 21</strong>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="649"><code>pts = [( 1, 0), ( 1/4,  1/4), (0,  1), (-1/4,  1/4),
+       (-1, 0), (-1/4, -1/4), (0, -1), ( 1/4, -1/4)]
+scatter(pts; legend=false)</code></pre></div>
+<p>Scatter plot produced from a vector of tuples</p>
+<a class="permalink" href="#fig-scatter-plot-vector-of-tuples" aria-label="Link to fig-scatter-plot-vector-of-tuples">§</a></div>
+<p>A line segment simply connects two points. While these can be specified as vectors of <span id="math-148" class="math inline">x</span> and <span id="math-149" class="math inline">y</span> values, again it may be more convenient to use coordinate pairs to specify the points. Continuing the above, we can connect adjacent points with line segments:</p>
+<div id="fig-scatter-plot-vector-of-tuples-and-connecting-lines"><strong class="caption">Figure 22</strong>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="660"><code>plot!(pts; line=(:gray, 0.5, :dash))</code></pre></div>
+<p>Previous scatter plot with points connected with lines</p>
+<a class="permalink" href="#fig-scatter-plot-vector-of-tuples-and-connecting-lines" aria-label="Link to fig-scatter-plot-vector-of-tuples-and-connecting-lines">§</a></div>
+<p>This uses the shorthand notation of <code>Plots</code> to specify <code>linecolor=:gray, linealpha=0.5, linestyle=:dash</code>. To plot just a line segment, just specifying two points suffices.</p>
+<p>The four-pointed star is not closed off, as there isn't a value from the last point to the first point. A polygon closes itself off. The <code>Shape</code> function can take a vector of points or a pair of <code>xs</code> and <code>ys</code> to specify a polygon. When these are plotted, the arguments to <code>fill</code> describe the interior of the polygon, the arguments to <code>line</code> the boundary:</p>
+<div id="fig-Shape-example-with-vector-of-tuples"><strong class="caption">Figure 23</strong>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="672"><code>plot(Shape(pts); fill=(:gray, 0.25), line=(:black, 2), legend=false)
+scatter!(pts)</code></pre></div>
+<p>Plot of a <code>Shape</code> using vector of tuples to specify vertices</p>
+<a class="permalink" href="#fig-Shape-example-with-vector-of-tuples" aria-label="Link to fig-Shape-example-with-vector-of-tuples">§</a></div>
+<h5 id="example-2">Example: Bresenham's algorithm<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>In plotting a primitive, like a line, some mapping of the mathematical object to a collection of pixels must be made. For the case of a line <a href="https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm">Bresenhams's line algorithm</a> can be used.</p>
+<p>In the simplest case, let's assume a few things:</p>
+<ul>
+<li><p>we have a line with slope <span id="math-150" class="math inline">-1 &lt; m &lt; 0</span>.</p></li>
+<li><p>the pixels have integer coordinates (e.g., the pixel <span id="math-151" class="math inline">(1, -1)</span> would cover the region <span id="math-152" class="math inline">[1,2] \times [-1, -2]</span> when lit.)</p></li>
+<li><p>we start at point <span id="math-153" class="math inline">(x_0, y_0)</span>, <span id="math-154" class="math inline">f(x_0) = y_0</span>, with integer coordinates and end at point <span id="math-155" class="math inline">(x_1, y_1)</span>, also with integer coordinates. The pixel <span id="math-156" class="math inline">(x_0,y_0)</span> is lit.</p></li>
+</ul>
+<p>With these assumptions, we have an initial decision to make:</p>
+<blockquote>
+<p>moving to the right, is the pixel <span id="math-157" class="math inline">(x_0+1, y_0)</span> or <span id="math-158" class="math inline">(x_0 + 1, y_0 - 1)</span> lit?</p>
+</blockquote>
+<p>We re-express our equation <span id="math-159" class="math inline">y=f(x)= mx+b</span> in general form <span id="math-160" class="math inline">f(x,y) = 0 = Ax + By + C</span>. Using the other point on the line <span id="math-161" class="math inline">A=-(y_1-y_0)</span>, <span id="math-162" class="math inline">B=(x_1-x_0)</span>, and <span id="math-163" class="math inline">C = -x_1y_0  + x_0 y_1</span>. In particular, by assumption both <span id="math-164" class="math inline">A</span> and <span id="math-165" class="math inline">B</span> are positive.</p>
+<p>With this, we have <span id="math-166" class="math inline">f(x_0,y_0) = 0</span>. But moreover, any point <span id="math-167" class="math inline">(x_0,y)</span> with <span id="math-168" class="math inline">y&gt;y_0</span> will have <span id="math-169" class="math inline">f(x_0,y)&gt;0</span> and if <span id="math-170" class="math inline">y &lt; y_0</span> the opposite. That is this equation divides the plane into two pieces depending on whether <span id="math-171" class="math inline">f</span> is positive---the line is the dividing boundary.</p>
+<p>For the algorithm, we start at <span id="math-172" class="math inline">(x_0, y_0)</span> and ask if the pixel <span id="math-173" class="math inline">(x_0 + 1, y_0)</span> or <span id="math-174" class="math inline">(x_0 + 1, y_0 - 1)</span> will be lit, then we continue to the right.</p>
+<p>To check, we ask if <span id="math-175" class="math inline">f(x_0 + 1, y_0 - 1/2)</span> is positive. If so, then the actual line is below this value so the pixel below is chosen. Otherwise, the pixel above is chosen.</p>
+<p>This last check can be done a bit more efficiently, but for now let's see it in action:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="708"><code>f(x) = -(1/3) * x + 1
+x₀, x₁ = 0, 14
+y₀, y₁ = f(x₀), f(x₁)
+
+A,B,C = -(y₁ - y₀), (x₁-x₀), -x₁*y₀ + x₀*y₁
+
+f(x,y) = A*x + B*y + C
+
+xs = [(x₀, y₀)]              # initial point
+for i in 1:(x₁ - 1)
+    xᵢ, yᵢ = xs[end]
+    xᵢ₊₁ = xᵢ + 1
+    Δ = f(xᵢ+1, yᵢ-1/2) &gt; 0 ? 1 : 0
+    yᵢ₊₁ = yᵢ - Δ
+    push!(xs, (xᵢ₊₁, yᵢ₊₁))   # add another point
+end
+
+xs</code></pre><pre class="output"><samp>14-element Vector{Tuple{Int64, Float64}}:
+ (0, 1.0)
+ (1, 1.0)
+ (2, 0.0)
+ (3, 0.0)
+ (4, 0.0)
+ (5, -1.0)
+ (6, -1.0)
+ (7, -1.0)
+ (8, -2.0)
+ (9, -2.0)
+ (10, -2.0)
+ (11, -3.0)
+ (12, -3.0)
+ (13, -3.0)</samp></pre></div>
+<p>We can visualize with the following:</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="731"><code>p = plot(f, x₀, x₁; legend=false, aspect_ratio=:equal,
+         xticks=0:x₁,  yticks = (floor(Int, f(x₁))-1):(1 + ceil(Int, f(x₀))))
+col = RGBA(.64,.64,.64, 0.25)
+for (x, y) in xs
+    scatter!([x], [y]; marker=(5,))
+    scatter!([x+1], [y - 1/2]; marker=(5,:star))
+    pixel = Shape([x, x+1, x+1, x], [y, y, y-1, y-1])
+    plot!(pixel; fill=(col,))
+end
+p</code></pre></div>
+<p>We see a number of additional arguments used: different marker sizes and shapes and a transparent color. As well, the <code>Shape</code> primitive is used to represent a pixel.</p>
+<p>Of course, generalizations for positive slope and slope with magnitude greater than <span id="math-176" class="math inline">1</span> are needed. As well, this basic algorithm could be optimized, especially if it is part of a lower-level drawing primitive. But this illustrates the considerations involved.</p>
+<h2 id="section-14">Graphs of parametric equations<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<p>If we have two functions <span id="math-177" class="math inline">f(x)</span> and <span id="math-178" class="math inline">g(x)</span> there are a few ways to investigate their joint behavior. As mentioned, we can graph both <span id="math-179" class="math inline">f</span> and <span id="math-180" class="math inline">g</span> over the same interval using layers. Such a graph allows an easy comparison of the shape of the two functions and can be useful in solving <span id="math-181" class="math inline">f(x) = g(x)</span>, as the <span id="math-182" class="math inline">x</span> solutions are where the two curves intersect.</p>
+<p>A different graph can be made to compare the two functions side-by-side. This is a parametric plot. Rather than plotting points <span id="math-183" class="math inline">(x,f(x))</span> and <span id="math-184" class="math inline">(x,g(x))</span> with two separate graphs, the graph consists of points <span id="math-185" class="math inline">(f(x), g(x))</span> over a range of <span id="math-186" class="math inline">x</span> values. We illustrate with some examples below:</p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>The most "famous" parametric graph is one that is likely already familiar, as it follows the parametrization of points on the unit circle by the angle made between the <span id="math-187" class="math inline">x</span> axis and the ray from the origin through the point. (If not familiar, this will soon be discussed in these notes.)</p>
+<div id="fig-plot-cos-sin-parametrically-aspect-ratio-equal"><strong class="caption">Figure 24</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="763"><code>f(x) = cos(x); g(x) = sin(x)
+ts = range(0, 2pi, length=100)
+plot(f.(ts), g.(ts), aspect_ratio=:equal)   # make equal axes</code></pre></div>
+<p>Parametric plot of circle</p>
+<a class="permalink" href="#fig-plot-cos-sin-parametrically-aspect-ratio-equal" aria-label="Link to fig-plot-cos-sin-parametrically-aspect-ratio-equal">§</a></div>
+<p>Any point <span id="math-188" class="math inline">(a,b)</span> on this graph is represented by <span id="math-189" class="math inline">(\cos(t), \sin(t))</span> for some value of <span id="math-190" class="math inline">t</span>, and in fact multiple values of <span id="math-191" class="math inline">t</span>, since <span id="math-192" class="math inline">t + 2k\pi</span> will produce the same <span id="math-193" class="math inline">(a,b)</span> value as <span id="math-194" class="math inline">t</span> will.</p>
+<p>Making the parametric plot is similar to creating a plot using lower level commands. There a sequence of values is generated to approximate the <span id="math-195" class="math inline">x</span> values in the graph (<code>xs</code>), a set of commands to create the corresponding function values (e.g., <code>f.(xs)</code>), and some instruction on how to represent the values, in this case with lines connecting the points (the default for <code>plot</code> for two vectors of numbers).</p>
+<p>In this next plot, the angle values are chosen to be the familiar ones, so the mechanics of the graph can be emphasized. Only the upper half is plotted:</p>
+<div class="code-cell" id="cell-35"><details><summary>Julia source</summary><pre class="julia" data-line="781"><code>#| hold: true
+#| echo: false
+θs =[0, PI/6, PI/4, PI/3, PI/2, 2PI/3, 3PI/4,5PI/6, PI]
+latexify(DataFrame(θ=θs, x=cos.(θs), y=sin.(θs)))</code></pre></details></div>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="788"><code>#| hold: true
+θs =[0, pi/6, pi/4, pi/3, pi/2, 2pi/3, 3pi/4, 5pi/6, pi]
+plot(f.(θs), g.(θs), legend=false, aspect_ratio=:equal)
+scatter!(f.(θs), g.(θs))</code></pre></div>
+<hr>
+<p>As with the plot of a univariate function, there is a convenience interface for these plots---just pass the two functions in:</p>
+<div id="fig-parametric-plot-passing-two-functions"><strong class="caption">Figure 25</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="801"><code>plot(f, g, 0, 2pi, aspect_ratio=:equal)</code></pre></div>
+<p>Illustration of <code>Plots</code> recipe for parametric plots</p>
+<a class="permalink" href="#fig-parametric-plot-passing-two-functions" aria-label="Link to fig-parametric-plot-passing-two-functions">§</a></div>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Looking at growth. Comparing <span id="math-196" class="math inline">x^2</span> with <span id="math-197" class="math inline">x^3</span> can run into issues, as the scale gets big:</p>
+<div id="fig-compare-growth-by-layers"><strong class="caption">Figure 26</strong>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="814"><code>x²(x) = x^2
+x³(x) = x^3
+plot(x², 0, 25)
+plot!(x³, 0, 25)</code></pre></div>
+<p>Plotting layers for <span id="math-198" class="math inline">x^2</span> and <span id="math-199" class="math inline">x^3</span> to compare growth</p>
+<a class="permalink" href="#fig-compare-growth-by-layers" aria-label="Link to fig-compare-growth-by-layers">§</a></div>
+<p>In the above, <code>x³</code> is already <span id="math-200" class="math inline">25</span> times larger on the scale of <span id="math-201" class="math inline">[0,25]</span> and this only gets worse if the viewing window were to get larger. However, the parametric graph is quite different:</p>
+<div id="fig-compare-growth-by-a-parametric-plot"><strong class="caption">Figure 27</strong>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="827"><code>plot(x², x³, 0, 25)</code></pre></div>
+<p>Plotting parametrically to compare <span id="math-202" class="math inline">x^2</span> and <span id="math-203" class="math inline">x^3</span></p>
+<a class="permalink" href="#fig-compare-growth-by-a-parametric-plot" aria-label="Link to fig-compare-growth-by-a-parametric-plot">§</a></div>
+<p>In <a href="#fig-compare-growth-by-a-parametric-plot">Figure 27</a> as <span id="math-204" class="math inline">x</span> gets large, the ratio stays reasonable, it being <span id="math-205" class="math inline">x^3/x^2 = x</span>.</p>
+<h5 id="example-5">Example<a class="permalink" href="#example-5" aria-label="Link to example-5">§</a></h5>
+<p>Parametric plots are useful to compare the ratio of values near a point. In the above example, we see how this is helpful for large <code>x</code>. This example shows it is convenient for a fixed <code>x</code>, in this case <code>x=0</code>.</p>
+<p>Plot <span id="math-206" class="math inline">f(x) = x^3</span> and <span id="math-207" class="math inline">g(x) = x - \sin(x)</span> around <span id="math-208" class="math inline">x=0</span>:</p>
+<div id="fig-compare-x-minus-sinx-to-x-cubed"><strong class="caption">Figure 28</strong>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="846"><code>#| hold: true
+f(x) = x^3
+g(x) = x - sin(x)
+plot(f, g, -pi/2, pi/2)</code></pre></div>
+<p>Parametric plot to compare <span id="math-209" class="math inline">f(x) = x^3</span> with <span id="math-210" class="math inline">g(x) = x - \sin(x)</span> near <span id="math-211" class="math inline">0</span></p>
+<a class="permalink" href="#fig-compare-x-minus-sinx-to-x-cubed" aria-label="Link to fig-compare-x-minus-sinx-to-x-cubed">§</a></div>
+<p>The graph in <a href="#fig-compare-x-minus-sinx-to-x-cubed">Figure 28</a> is <em>nearly</em> a straight line. At the point <span id="math-212" class="math inline">(0,0)=(f(0), g(0))</span>, we see that both functions are behaving in a similar manner, though the slope is not <span id="math-213" class="math inline">1</span>, so they do not increase at exactly the same rate.</p>
+<h5 id="example-6">Example: Etch A Sketch<a class="permalink" href="#example-6" aria-label="Link to example-6">§</a></h5>
+<p><a href="http://en.wikipedia.org/wiki/Etch_A_Sketch">Etch A Sketch</a> is a drawing toy where two knobs control the motion of a pointer, one knob controlling the <span id="math-214" class="math inline">x</span> motion, the other the <span id="math-215" class="math inline">y</span> motion. The trace of the movement of the pointer is recorded until the display is cleared by shaking. Shake to clear is now a motion incorporated by some smart-phone apps.</p>
+<p>Playing with the toy makes a few things become clear:</p>
+<ul>
+<li><p>Twisting just the left knob (the horizontal or <span id="math-216" class="math inline">x</span> motion) will move the pointer left or right, leaving a horizontal line. Parametrically, this would follow the equations <span id="math-217" class="math inline">f(t) = \xi(t)</span> for some <span id="math-218" class="math inline">\xi</span> and <span id="math-219" class="math inline">g(t) = c</span>.</p></li>
+<li><p>Twisting just the right knob (the vertical or <span id="math-220" class="math inline">y</span> motion) will move the pointer up or down, leaving a vertical line. Parametrically, this would follow the equations <span id="math-221" class="math inline">f(t) = c</span> and <span id="math-222" class="math inline">g(t) = \psi(t)</span> for some <span id="math-223" class="math inline">\psi</span>.</p></li>
+<li><p>Drawing a line with a slope different from <span id="math-224" class="math inline">0</span> or <span id="math-225" class="math inline">\infty</span> requires moving both knobs at the same time. A <span id="math-226" class="math inline">45</span><span id="math-227" class="math inline">^\circ</span> line with slope <span id="math-228" class="math inline">m=1</span> can be made by twisting both at the same rate, say through <span id="math-229" class="math inline">f(t) = ct</span>, <span id="math-230" class="math inline">g(t)=ct</span>. It doesn't matter how big <span id="math-231" class="math inline">c</span> is, just that it is the same for both <span id="math-232" class="math inline">f</span> and <span id="math-233" class="math inline">g</span>. Creating a different slope is done by twisting at different rates, say <span id="math-234" class="math inline">f(t)=ct</span> and <span id="math-235" class="math inline">g(t)=dt</span>. The slope of the resulting line will be <span id="math-236" class="math inline">d/c</span>.</p></li>
+<li><p>Drawing a curve is done by twisting the two knobs with varying rates.</p></li>
+</ul>
+<p>These all apply to parametric plots, as the Etch A Sketch trace is no more than a plot of <span id="math-237" class="math inline">(f(t), g(t))</span> over some range of values for <span id="math-238" class="math inline">t</span>, where <span id="math-239" class="math inline">f</span> describes the movement in time of the left knob and <span id="math-240" class="math inline">g</span> the movement in time of the right.</p>
+<hr>
+<p>Now, we revisit the last problem in the context of this. We saw in the last problem that the parametric graph was nearly a line---so close the eye can't really tell otherwise. That means that the growth in both <span id="math-241" class="math inline">f(t) = t^3</span> and <span id="math-242" class="math inline">g(t)=t - \sin(t)</span> for <span id="math-243" class="math inline">t</span> around <span id="math-244" class="math inline">0</span> are in a nearly fixed ratio, as otherwise the graph would have more curve in it.</p>
+<h5 id="example-7">Example: Spirograph<a class="permalink" href="#example-7" aria-label="Link to example-7">§</a></h5>
+<p>Parametric plots can describe a richer set of curves than can plots of functions. Plots of functions must pass the "vertical-line test", as there can be at most one <span id="math-245" class="math inline">y</span> value for a given <span id="math-246" class="math inline">x</span> value. This is not so for parametric plots, as the circle example above shows. Plotting sines and cosines this way is the basis for the once popular <a href="http://en.wikipedia.org/wiki/Spirograph#Mathematical_basis">Spirograph</a> toy. The curves drawn there are parametric plots where the functions come from rolling a smaller disc either around the outside or inside of a larger disc.</p>
+<p>Here is an example using a parameterization provided on the Wikipedia page where <span id="math-247" class="math inline">R</span> is the radius of the larger disc, <span id="math-248" class="math inline">r</span> the radius of the smaller disc and <span id="math-249" class="math inline">\rho &lt; r</span> indicating the position of the pencil within the smaller disc.</p>
+<div id="fig-spirograph-formula-parametric-plot"><strong class="caption">Figure 29</strong>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="893"><code>#| hold: true
+R, r, rho = 1, 1/4, 1/4
+f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi)</code></pre></div>
+<p>Plot of two circles moving about each other</p>
+<a class="permalink" href="#fig-spirograph-formula-parametric-plot" aria-label="Link to fig-spirograph-formula-parametric-plot">§</a></div>
+<p>In the above, one can fix <span id="math-250" class="math inline">R=1</span>. Then different values for <code>r</code> and <code>rho</code> will produce different graphs. These graphs will be periodic if <span id="math-251" class="math inline">(R-r)/r</span> is a rational. (Nothing about these equations requires <span id="math-252" class="math inline">\rho &lt; r</span>.)</p>
+<h2 id="section-15">Questions<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Plot the function <span id="math-253" class="math inline">f(x) = x^3 - x</span>. When is the function positive?</p>
+<div class="code-cell" id="cell-42"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="918"><code>#| hold: true
+#| echo: false
+choices = ["`(-Inf, -1)` and `(0,1)`",
+	"`(-Inf, -0.577)` and `(0.577, Inf)`",
+	"`(-1, 0)` and `(1, Inf)`"
+	];
+answer=3;
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Plot the function <span id="math-254" class="math inline">f(x) = 3x^4 + 8x^3 - 18x^2</span>. Where (what <span id="math-255" class="math inline">x</span> value) is the smallest value? (That is, for which input <span id="math-256" class="math inline">x</span> is the output <span id="math-257" class="math inline">f(x)</span> as small as possible.</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="935"><code>#| hold: true
+#| echo: false
+f(x) = 3x^4 + 8x^3 - 18x^2
+val = -3;
+numericq(val, 0.25)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Plot the function <span id="math-258" class="math inline">f(x) = 3x^4 + 8x^3 - 18x^2</span>. When is the function increasing?</p>
+<div class="code-cell" id="cell-44"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="949"><code>#| hold: true
+#| echo: false
+choices = ["`(-Inf, -3)` and `(0, 1)`",
+	"`(-3, 0)` and `(1, Inf)`",
+	"`(-Inf, -4.1)` and `(1.455, Inf)`"
+	];
+answer=2;
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Graphing both <code>f</code> and the line <span id="math-259" class="math inline">y=0</span> helps focus on the <em>zeros</em> of <code>f</code>. When <code>f(x)=log(x)-2</code>, plot <code>f</code> and the line <span id="math-260" class="math inline">y=0</span>. Identify the lone zero.</p>
+<div class="code-cell" id="cell-45"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="966"><code>#| hold: true
+#| echo: false
+val = find_zero(x -&gt; log(x) - 2, 8)
+numericq(val, .5)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Plot the function <span id="math-261" class="math inline">f(x) = x^3 - x</span> over <span id="math-262" class="math inline">[-2,2]</span>. How many zeros are there?</p>
+<div class="code-cell" id="cell-46"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="979"><code>#| hold: true
+#| echo: false
+val = 3;
+numericq(val, 1e-16)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>The function <span id="math-263" class="math inline">f(x) = (x^3 - 2x) / (2x^2 -10)</span> is a rational function with issues when <span id="math-264" class="math inline">2x^2 = 10</span>, or <span id="math-265" class="math inline">x = -\sqrt{5}</span> or <span id="math-266" class="math inline">\sqrt{5}</span>.</p>
+<p>Plot this function from <span id="math-267" class="math inline">-5</span> to <span id="math-268" class="math inline">5</span>. How many times does it cross the <span id="math-269" class="math inline">x</span> axis?</p>
+<div class="code-cell" id="cell-47"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="995"><code>#| hold: true
+#| echo: false
+val = 3;
+numericq(val, .2)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>A trash collection plan charges a flat rate of 35 dollars a month for the first 10 bags of trash and is 4 dollars a bag thereafter. Which function will model this:</p>
+<div class="code-cell" id="cell-48"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1008"><code>#| hold: true
+#| echo: false
+choices = [
+"`f(x) = x &lt;= 35.0 ? 10.0 : 10.0 + 35.0 * (x-4)`",
+"`f(x) = x &lt;= 4    ? 35.0 : 35.0 + 10.0 * (x-4)`",
+"`f(x) = x &lt;= 10   ? 35.0 : 35.0 +  4.0 * (x-10)`"
+]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<p>Make a plot of the model. Graphically estimate how many bags of trash will cost 55 dollars.</p>
+<div class="code-cell" id="cell-49"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1023"><code>#| hold: true
+#| echo: false
+answer = 15
+numericq(answer, .5)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Plot the functions <span id="math-270" class="math inline">f(x) = \cos(x)</span> and <span id="math-271" class="math inline">g(x) = x</span>. Estimate the <span id="math-272" class="math inline">x</span> value of where the two graphs intersect.</p>
+<div class="code-cell" id="cell-50"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1036"><code>#| hold: true
+#| echo: false
+val = find_zero(x -&gt; cos(x) -x, .7)
+numericq(val, .25)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>The fact that only a finite number of points are used in a graph can introduce artifacts. An example can appear when plotting <a href="http://en.wikipedia.org/wiki/Aliasing#Sampling_sinusoidal_functions">sinusoidal</a> functions. An example is the graph of <code>f(x) = sin(500*pi*x)</code> over <code>[0,1]</code>.</p>
+<p>Make its graph using 250 evenly spaced points, as follows:</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="1052"><code>#| hold: true
+#| eval: false
+#| results: "hidden"
+xs = range(0, 1, length=250)
+f(x) = sin(500*pi*x)
+plot(xs, f.(xs))</code></pre></div>
+<p>What is seen?</p>
+<div class="code-cell" id="cell-52"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1064"><code>#| hold: true
+#| echo: false
+choices = [L"It oscillates wildly, as the period is $T=2\pi/(500 \pi)$ so there are 250 oscillations.",
+	"It should oscillate evenly, but instead doesn't oscillate very much near 0 and 1",
+	L"Oddly, it looks exactly like the graph of $f(x) = \sin(2\pi x)$."]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<p>The algorithm to plot a function works to avoid aliasing issues. Does the graph generated by <code>plot(f, 0, 1)</code> look the same, as the one above?</p>
+<div class="code-cell" id="cell-53"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1077"><code>#| hold: true
+#| echo: false
+choices = ["Yes",
+"No, but is still looks pretty bad, as fitting 250 periods into a too small number of pixels is a problem.",
+"No, the graph shows clearly all 250 periods."
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>The <code>plot</code> function can have its data specified through a vector of points. Such data can be generated through a comprehension. Does this command plot the given expression avoiding the need to define a function?</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="1092"><code>#| eval: false
+plot([(x, sin(x^2)-sin(x)) for x in range(-pi, pi, 100)])</code></pre></div>
+<div class="code-cell" id="cell-55"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1097"><code>#| echo: false
+explanation = """
+Yes, it does. Whether this is more convenient than say `plot(x -&gt; sin(x^2) - sin(x), -pi, pi)` is a different question.
+"""
+buttonq(["Yes", "No"], 1; explanation)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Make this parametric plot for the specific values of the parameters <code>R</code>, <code>r</code>, and <code>rho</code>. What shape best describes it?</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="1112"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 3/4, 1/4
+f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi, aspect_ratio=:equal)</code></pre></div>
+<div class="code-cell" id="cell-57"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1122"><code>#| hold: true
+#| echo: false
+choices = [
+"Four sharp points, like a star",
+"Four petals, like a flower",
+"An ellipse",
+"A straight line"
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>For these next questions, we use this function:</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="1141"><code>function spirograph(R, r, rho)
+  f(t) = (R-r) * cos(t) + rho * cos((R-r)/r * t)
+  g(t) = (R-r) * sin(t) - rho * sin((R-r)/r * t)
+
+  plot(f, g, 0, max((R-r)/r, r/(R-r))*2pi, aspect_ratio=:equal)
+end</code></pre><pre class="output"><samp>spirograph (generic function with 1 method)</samp></pre></div>
+<p>Make this plot for the following specific values of the parameters <code>R</code>, <code>r</code>, and <code>rho</code>. What shape best describes it?</p>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="1153"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/4, 1/4</code></pre></div>
+<div class="code-cell" id="cell-60"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1159"><code>#| hold: true
+#| echo: false
+choices = [
+"Four sharp points, like a star",
+"Four petals, like a flower",
+"An ellipse",
+"A straight line",
+"None of the above"
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>Make this plot for the following specific values of the parameters <code>R</code>, <code>r</code>, and <code>rho</code>. What shape best describes it?</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="1176"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/2, 1/4</code></pre></div>
+<div class="code-cell" id="cell-62"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1182"><code>#| hold: true
+#| echo: false
+choices = [
+"Four sharp points, like a star",
+"Four petals, like a flower",
+"An ellipse",
+"A straight line",
+"None of the above"
+]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<p>Make this plot for the specific values of the parameters <code>R</code>, <code>r</code>, and <code>rho</code>. What shape best describes it?</p>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="1199"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/4, 1</code></pre></div>
+<div class="code-cell" id="cell-64"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1205"><code>#| hold: true
+#| echo: false
+choices = [
+"Four sharp points, like a star",
+"Four petals, like a flower",
+"A circle",
+"A straight line",
+"None of the above"
+]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<p>Make this plot for the specific values of the parameters <code>R</code>, <code>r</code>, and <code>rho</code>. What shape best describes it?</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="1222"><code>#| hold: true
+#| eval: false
+R, r, rho = 1, 1/8, 1/4</code></pre></div>
+<div class="code-cell" id="cell-66"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="1228"><code>#| hold: true
+#| echo: false
+choices = [
+"Four sharp points, like a star",
+"Four petals, like a flower",
+"A circle",
+"A straight line",
+"None of the above"
+]
+answer = 5
+buttonq(choices, answer)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>The <code>plotly</code> backend has some interactive features that make non-static graphics.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>The style of <code>Plots</code> is to combine multiple <em>series</em> to plot into one object and let <code>Plots</code> sort out which (every column is treated as a separate series). This can be very efficient from a programming perspective, but we leave it for power users. The use of layers, seems much easier to understand.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+<li id="fn3"><p>The default frame style with <code>Plots</code> shows a scale around the boundaries of the graph. The specification <code>framestyle=:origin</code> labels the <span id="math-273" class="math inline">x</span> and <span id="math-274" class="math inline">y</span> axes<a class="footnote-back" href="#fnref3">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,260 @@
+<h2 id="section-1">The <code>DifferentialEquations</code> suite<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using OrdinaryDiffEq
+using DiffEqBase: terminate!
+using Plots</code></pre></div>
+<hr>
+<p>The <a href="https://github.com/SciML/DifferentialEquations.jl"><code>DifferentialEquations</code></a> suite of packages contains solvers for a wide range of various differential equations. This section just briefly touches on ordinary differential equations (ODEs), and so relies only on <code>OrdinaryDiffEq</code>, a small part of the suite. For more detail on this type and many others covered by the suite of packages, there are many other resources, including the <a href="https://docs.sciml.ai/DiffEqDocs/stable/">documentation</a> and accompanying tutorials.</p>
+<h2 id="section-2">SIR Model<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>We follow along with an introduction to the SIR model for the spread of disease by <a href="https://www.maa.org/press/periodicals/loci/joma/the-sir-model-for-spread-of-disease-introduction">Smith and Moore</a>. This model received a workout due to the COVID-19 pandemic.</p>
+<p>The basic model breaks a population into three cohorts: The <strong>susceptible</strong> individuals, the <strong>infected</strong> individuals, and the <strong>recovered</strong> individuals. These add up to the population size, <span id="math-1" class="math inline">N</span>, which is fixed, but the cohort sizes vary in time. We name these cohort sizes <span id="math-2" class="math inline">S(t)</span>, <span id="math-3" class="math inline">I(t)</span>, and <span id="math-4" class="math inline">R(t)</span> and define <span id="math-5" class="math inline">s(t)=S(t)/N</span>, <span id="math-6" class="math inline">i(t) = I(t)/N</span> and <span id="math-7" class="math inline">r(t) = R(t)/N</span> to be the respective proportions.</p>
+<p>The following <em>assumptions</em> are made about these cohorts by Smith and Moore:</p>
+<blockquote>
+<p>No one is added to the susceptible group, since we are ignoring births and immigration. The only way an individual leaves the susceptible group is by becoming infected.</p>
+</blockquote>
+<p>This implies the rate of change in time of <span id="math-8" class="math inline">S(t)</span> depends on the current number of susceptibles, and the amount of interaction with the infected cohorts. The model <em>assumes</em> each infected person has <span id="math-9" class="math inline">b</span> contacts per day that are sufficient to spread the disease. Not all contacts will be with susceptible people, but if people are assumed to mix within the cohorts, then there will be on average <span id="math-10" class="math inline">b \cdot S(t)/N</span> contacts with susceptible people per infected person. As each infected person is modeled identically, the time rate of change of <span id="math-11" class="math inline">S(t)</span> is:</p>
+<p><span id="math-12" class="math display">
+\frac{dS}{dt} = - b \cdot \frac{S(t)}{N} \cdot I(t) = -b \cdot s(t) \cdot I(t)
+</span></p>
+<p>It is negative, as no one is added, only taken off. After dividing by <span id="math-13" class="math inline">N</span>, this can also be expressed as <span id="math-14" class="math inline">s'(t) = -b s(t) i(t)</span>.</p>
+<blockquote>
+<p>assume that a fixed fraction <span id="math-15" class="math inline">k</span> of the infected group will recover during any given day.</p>
+</blockquote>
+<p>This means the change in time of the recovered depends on <span id="math-16" class="math inline">k</span> and the number infected, giving rise to the equation</p>
+<p><span id="math-17" class="math display">
+\frac{dR}{dt} = k \cdot I(t)
+</span></p>
+<p>which can also be expressed in proportions as <span id="math-18" class="math inline">r'(t) = k  \cdot i(t)</span>.</p>
+<p>Finally, from <span id="math-19" class="math inline">S(t) + I(T) + R(t) = N</span> (a constant) we have <span id="math-20" class="math inline">S'(T) + I'(t) + R'(t) = 0</span> or <span id="math-21" class="math inline">s'(t) + i'(t) + r'(t) = 0</span>.</p>
+<p>Combining, it is possible to express the rate of change of the infected population through:</p>
+<p><span id="math-22" class="math display">
+\frac{di}{dt} = b   \cdot s(t)   \cdot i(t) - k   \cdot i(t)
+</span></p>
+<p>The author's apply this model to flu statistics from Hong Kong where:</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+S(0) &amp;= 7,900,000\\
+I(0) &amp;= 10\\
+R(0) &amp;= 0\\
+\end{align*}
+</span></p>
+<p>In <code>Julia</code> we define these parameter values and <code>N</code> to model the total population and <code>u0</code> to be represent the proportions.</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="85"><code>S₀, I₀, R₀ = 7_900_000, 10, 0
+N = S₀ + I₀ + R₀
+u0 = [S₀, I₀, R₀]/N       # initial proportions</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.9999987341788175
+ 1.2658211825048323e-6
+ 0.0</samp></pre></div>
+<p>An <em>estimated</em> set of values for <span id="math-24" class="math inline">k</span> and <span id="math-25" class="math inline">b</span> are <span id="math-26" class="math inline">k=1/3</span>, coming from the average period of infectiousness being estimated at three days and <span id="math-27" class="math inline">b=1/2</span>, which seems low in normal times, but not for an infected person who may be feeling quite ill and staying at home. (The model applied to COVID infections would certainly have a larger <span id="math-28" class="math inline">b</span> value).</p>
+<p>Okay, the mathematical modeling is done; now we try to solve for the unknown functions using <code>DifferentialEquations</code>.</p>
+<h3 id="section-3">Warm up: no interaction<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h3>
+<p>To warm up, if <span id="math-29" class="math inline">b=0</span> then <span id="math-30" class="math inline">i'(t) = -k   \cdot i(t)</span> describes the infected. (There is no circulation of people in this case.) This is a single ODE. The solution would be achieved through:</p>
+<div id="fig-SIR-model-HK-data-b-0"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="101"><code>#| hold: true
+k = 1/3
+
+f(u,p,t) = -k * u  # solving  u′(t) = - k u(t)
+
+uᵢ₀= I₀/N
+time_span = (0.0, 20.0)
+
+prob = ODEProblem(f, uᵢ₀, time_span)
+sol = solve(prob, Tsit5(); reltol=1e-8, abstol=1e-8)
+
+plot(sol)</code></pre></div>
+<p>Plot of SIR model for the Hong Kong parameters when <span id="math-31" class="math inline">b=0</span></p>
+<a class="permalink" href="#fig-SIR-model-HK-data-b-0" aria-label="Link to fig-SIR-model-HK-data-b-0">§</a></div>
+<p>The <code>sol</code> object is a set of numbers with a convenient <code>plot</code> method. As may have been expected, <a href="#fig-SIR-model-HK-data-b-0">Figure 1</a> shows steady exponential decay, as there is no mixing of infected with others.</p>
+<p>A few comments are in order. The problem we want to solve is</p>
+<p><span id="math-32" class="math display">
+\frac{di}{dt} = -k   \cdot i(t) = F(i(t), k, t)
+</span></p>
+<p>where <span id="math-33" class="math inline">F</span> depends on the current value (<span id="math-34" class="math inline">i</span>), a parameter (<span id="math-35" class="math inline">k</span>), and the time (<span id="math-36" class="math inline">t</span>). We did not utilize <span id="math-37" class="math inline">p</span> above for the parameter, as it was easy not to, but could have, and will in the following. The time variable <span id="math-38" class="math inline">t</span> does not appear by itself in our equation, so only <code>f(u, p, t) = -k * u</code> was used, <code>u</code> the generic name for a solution which in this case was labeled with an <span id="math-39" class="math inline">i</span>.</p>
+<p>The problem we set up needs an initial value (the <span id="math-40" class="math inline">u_0</span>) and a time span to solve over. Here we want time to model real time, so use floating point values.</p>
+<p>Relating the key commands to the last section, <code>solve</code> generic function dispatches on the problem type (<code>ODEProblem</code>) and the method for approximation (declared with <code>Tsit5()</code>). Convergence parameters are passed through as keyword arguments.</p>
+<h3 id="section-4">Adding in interaction<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h3>
+<p>Adding in the interaction requires a bit more work. We now have what is known as a <em>system</em> of equations:</p>
+<p><span id="math-41" class="math display">
+\begin{aligned}
+\frac{ds}{dt} &amp;=-b   \cdot s(t)  \cdot  i(t)  \\
+\frac{di}{dt} &amp;= b  \cdot  s(t)  \cdot  i(t)  - k  \cdot  i(t)\\
+\frac{dr}{dt} &amp;=                                k  \cdot  i(t)\\
+\end{aligned}
+</span></p>
+<p>Systems of equations can be solved in a similar manner as a single ordinary differential equation, though adjustments are made to accommodate the multiple functions.</p>
+<p>We use a style that updates values in place, and note that <code>u</code> now holds <span id="math-42" class="math inline">3</span> different functions at once:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="155"><code>function sir!(du, u, p, t)
+    k, b = p
+    s, i, r = u[1], u[2], u[3]
+
+    ds = -b * s * i
+    di =  b * s * i - k * i
+    dr =              k * i
+
+    du[1], du[2], du[3] = ds, di, dr
+end</code></pre><pre class="output"><samp>sir! (generic function with 1 method)</samp></pre></div>
+<p>The notation <code>du</code> is suggestive of both the derivative and a small increment. The mathematical formulation follows the derivative, the numeric solution uses a time step and increments the solution over this time step. The <code>Tsit5()</code> solver, used here, adaptively chooses a time step, <code>dt</code>; were the <code>Euler</code> method used, this time step would need to be explicit.</p>
+<section id="mutation-not-re-binding" class="callout-note">
+<h2 id="section-5">Mutation not re-binding<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>The <code>sir!</code> function has the trailing <code>!</code> indicating---by convention---it <em>mutates</em> its first value, <code>du</code>. In this case, through an assignment, as in <code>du[1]=ds</code>. This could use some explanation. The <em>binding</em> <code>du</code> refers to the <em>container</em> holding the <span id="math-43" class="math inline">3</span> values, whereas <code>du[1]</code> refers to the first value in that container. So <code>du[1]=ds</code> changes the first value, but not the <em>binding</em> of <code>du</code> to the container. That is, <code>du</code> mutates. This would be quite different were the call <code>du = [ds,di,dr]</code> which would create a new <em>binding</em> to a new container and not mutate the values in the original container.</p>
+</section>
+<p>With the update function defined, the problem is setup and a solution is found using the same manner as before:</p>
+<div id="fig-sir-k-1-third-b-1-half"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="180"><code>p = (k=1/3, b=1/2)        # parameters
+time_span = (0.0, 150.0)  # time span to solve over, 5 months
+
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol)
+plot!(x -&gt; 0.5, line=(2, :dot), label="50%") # mark 50% line</code></pre></div>
+<p>Plot of SIR model when <span id="math-44" class="math inline">k=1/3</span> and <span id="math-45" class="math inline">b=1/2</span> showing over half the population is infected</p>
+<a class="permalink" href="#fig-sir-k-1-third-b-1-half" aria-label="Link to fig-sir-k-1-third-b-1-half">§</a></div>
+<p>The lower graph shows the number of infected at each day over the five-month period displayed. The peak is around 6-7% of the population at any one time. However, over time the recovered part of the population reaches over 50%, meaning more than half the population is modeled as getting sick.</p>
+<p>Now we change the parameter <span id="math-46" class="math inline">b</span> and observe the difference. We passed in a value <code>p</code> holding our two parameters, so we just need to change that and run the model again:</p>
+<div id="fig-sir-k-1-third-b-2"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="200"><code>#| hold: true
+p = (k=1/2, b=2) # change b from 1/2 to 2 -- more daily contact
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol; legend=:right)</code></pre></div>
+<p>Plot of SIR model when <span id="math-47" class="math inline">k=1/3</span> and <span id="math-48" class="math inline">b=2</span>. With more interaction, nearly everyone is eventually infected.</p>
+<a class="permalink" href="#fig-sir-k-1-third-b-2" aria-label="Link to fig-sir-k-1-third-b-2">§</a></div>
+<p>The graphs are somewhat similar, but the steady state is reached much more quickly and nearly everyone became infected.</p>
+<p>What about if <span id="math-49" class="math inline">k</span> were bigger?</p>
+<div id="fig-sir-k-2-thirds-b-1-half"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="218"><code>#| hold: true
+p = (k=2/3, b=1/2)
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol)</code></pre></div>
+<p>Plot of SIR model when <span id="math-50" class="math inline">k=2/3</span> and <span id="math-51" class="math inline">b=1/2</span>. The larger recovery rate (<span id="math-52" class="math inline">k</span>) inhibits the proportion who are eventually infected.</p>
+<a class="permalink" href="#fig-sir-k-2-thirds-b-1-half" aria-label="Link to fig-sir-k-2-thirds-b-1-half">§</a></div>
+<p>The graphs show that under these conditions the infections never take off; we have <span id="math-53" class="math inline">i' = (b\cdot s-k)i = k\cdot((b/k) s - 1) i</span> which is always negative, since <code>(b/k)s &lt; 1</code>, so infections will only decay.</p>
+<p>The solution object is indexed by time, then has the <code>s</code>, <code>i</code>, <code>r</code> estimates. We use this structure below to return the estimated proportion of recovered individuals at the end of the time span.</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="237"><code>function recovered(k,b)
+    prob = ODEProblem(sir!, u0, time_span, (; k,b))
+    sol = solve(prob, Tsit5())
+    s,i,r = last(sol.u)
+    r
+end</code></pre><pre class="output"><samp>recovered (generic function with 1 method)</samp></pre></div>
+<p>This function makes it easy to see the impact of changing the parameters. For example, fixing <span id="math-54" class="math inline">k=1/3</span> we have:</p>
+<div id="fig-SIR-model-recovered-function"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="249"><code>f(b) = recovered(1/3, b)
+plot(f, 0, 2; label="Recovered proportion")</code></pre></div>
+<p>Plot of recovery proportion for <span id="math-55" class="math inline">k=1/3</span> and <span id="math-56" class="math inline">b</span> in <span id="math-57" class="math inline">[0,2]</span>. As can be seen if <span id="math-58" class="math inline">b</span> is large enough, nearly every one in the proportion is infected and then recovered.</p>
+<a class="permalink" href="#fig-SIR-model-recovered-function" aria-label="Link to fig-SIR-model-recovered-function">§</a></div>
+<p>This very clearly shows the sharp dependence on the value of <span id="math-59" class="math inline">b</span>; below some level, the proportion of people who are ever infected (the recovered cohort) remains near <span id="math-60" class="math inline">0</span>; above that level it can climb quickly towards <span id="math-61" class="math inline">1</span>.</p>
+<p>The function <code>recovered</code> is of two variables returning a single value. In subsequent sections we will see a few <span id="math-62" class="math inline">3</span>-dimensional plots that are common for such functions, here we skip ahead and show how to visualize multiple function plots at once using "<code>z</code>" values in a graph.</p>
+<div id="fig-recovered-over-various-k-values"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="264"><code>#| hold: true
+k, ks = 0.1, 0.2:0.1:0.9  # first `k` and then the rest
+bs = range(0, 2, length=100)
+zs = recovered.(k, bs)    # find values for fixed k, each of bs
+p = plot(bs, k*one.(bs), zs, legend=false)  # k*one.(ks) is [k,k,...,k]
+for k in ks
+    plot!(p, bs, k*one.(bs), recovered.(k, bs))
+end
+p</code></pre></div>
+<p>Plot of recovery proportion for different values of <span id="math-63" class="math inline">k</span>. When the recovery rate <span id="math-64" class="math inline">k</span> is larger, the value of <span id="math-65" class="math inline">b</span>---number of daily contacts---must also be larger to see a significant proportion get infected and subsequently recovered.</p>
+<a class="permalink" href="#fig-recovered-over-various-k-values" aria-label="Link to fig-recovered-over-various-k-values">§</a></div>
+<p>(A 3-dimensional graph with <code>plotly</code> or <code>Makie</code> can have its viewing angle adjusted with the mouse. When looking down on the <span id="math-66" class="math inline">x-y</span> plane, which code <code>b</code> and <code>k</code>, we can see the rapid growth along a line related to <span id="math-67" class="math inline">b/k</span>.)</p>
+<p>Smith and Moore point out that <span id="math-68" class="math inline">k</span> is roughly the reciprocal of the number of days an individual is sick enough to infect others. This can be estimated during a breakout. However, they go on to note that there is no direct way to observe <span id="math-69" class="math inline">b</span>, but there is an indirect way.</p>
+<p>The ratio <span id="math-70" class="math inline">c = b/k</span> is the number of close contacts per day times the number of days infected which is the number of close contacts per infected individual.</p>
+<p>This can be estimated from the curves once steady state has been reached (at the end of the pandemic).</p>
+<p><span id="math-71" class="math display">
+\frac{di}{ds} = \frac{di/dt}{ds/dt} = \frac{b \cdot s(t)  \cdot i(t) - k  \cdot i(t)}{-b \cdot  s(t) \cdot  i(t)} = -1 + \frac{1}{c \cdot  s}
+</span></p>
+<p>This equation does not depend on <span id="math-72" class="math inline">t</span>; <span id="math-73" class="math inline">s</span> is the dependent variable. It could be solved numerically, but in this case affords an algebraic solution: <span id="math-74" class="math inline">i = -s + (1/c) \log(s) + q</span>, where <span id="math-75" class="math inline">q</span> is some constant. The quantity <span id="math-76" class="math inline">q = i + s - (1/c) \log(s)</span> does not depend on time, so is the same at time <span id="math-77" class="math inline">t=0</span> as it is as <span id="math-78" class="math inline">t \rightarrow \infty</span>. At <span id="math-79" class="math inline">t=0</span> we have <span id="math-80" class="math inline">s(0) \approx 1</span> and <span id="math-81" class="math inline">i(0) \approx 0</span>, whereas <span id="math-82" class="math inline">t \rightarrow \infty</span>, <span id="math-83" class="math inline">i(t) \rightarrow 0</span> and <span id="math-84" class="math inline">s(t)</span> goes to the steady state value, which can be estimated. Solving with <span id="math-85" class="math inline">t=0</span>, we see <span id="math-86" class="math inline">q=0 + 1 - (1/c)\log(1) = 1</span>. In the limit then <span id="math-87" class="math inline">1 = 0 + s_{\infty} - (1/c)\log(s_\infty)</span> or <span id="math-88" class="math inline">c = \log(s_\infty)/(s_\infty - 1)</span>.</p>
+<h2 id="section-6">Trajectory with drag<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>We now solve numerically the problem of a trajectory with a drag force from air resistance.</p>
+<p>The general model is (with <span id="math-89" class="math inline">W =  W(t,x(t), x'(t), y(t), y'(t))</span> ):</p>
+<p><span id="math-90" class="math display">
+\begin{align*}
+x''(t) &amp;= - W \cdot x'(t)\\
+y''(t) &amp;= -g - W \cdot y'(t)\\
+\end{align*}
+</span></p>
+<p>with initial conditions:</p>
+<p><span id="math-91" class="math display">
+\begin{align*}
+x(0) &amp;= y(0) = 0,  \\
+x'(0) &amp;= v_0 \cos(\theta),\\
+y'(0) &amp;= v_0 \sin(\theta).
+\end{align*}
+</span></p>
+<p>This is turned into an ODE by a standard trick. Here we define our function for updating a step. As can be seen the vector <code>u</code> contains both <span id="math-92" class="math inline">\langle x,y \rangle</span> and <span id="math-93" class="math inline">\langle x',y' \rangle</span></p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="327"><code>function xy!(du, u, p, t)
+	(; g, γ) = p
+	x, y = u[1], u[2]
+	x′, y′ = u[3], u[4]  # unicode \prime[tab]
+
+    W = γ
+
+	du[1] = x′
+	du[2] = y′
+	du[3] =    - W * x′
+	du[4] = -g - W * y′
+end</code></pre><pre class="output"><samp>xy! (generic function with 1 method)</samp></pre></div>
+<p>This function <span id="math-94" class="math inline">W</span> is just a constant above, but can be easily modified as desired.</p>
+<section id="a-second-order-ode-is-a-coupled-first-order-ode" class="callout-note">
+<h2 id="section-7">A second-order ODE is a coupled first-order ODE<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>The "standard" trick is to take a second order ODE like <span id="math-95" class="math inline">u''(t)=u</span> and turn this into two coupled ODEs by using a new name: <span id="math-96" class="math inline">v=u'(t)</span> and then <span id="math-97" class="math inline">v'(t) = u(t)</span>. In this application, there are <span id="math-98" class="math inline">4</span> equations, as we have <em>both</em> <span id="math-99" class="math inline">x''</span> and <span id="math-100" class="math inline">y''</span> being so converted. The first and second components of <span id="math-101" class="math inline">du</span> are new variables, the third and fourth show the original equation.</p>
+</section>
+<p>The initial conditions are specified through:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="354"><code>θ = pi/4
+v₀ = 200
+xy₀ = [0.0, 0.0]
+vxy₀ = v₀ * [cos(θ), sin(θ)]
+INITIAL = vcat(xy₀, vxy₀)</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+   0.0
+   0.0
+ 141.4213562373095
+ 141.42135623730948</samp></pre></div>
+<p>The time span can be computed using an <em>upper</em> bound of no drag, for which the classic physics formulas give (when <span id="math-102" class="math inline">y_0=0</span>) <span id="math-103" class="math inline">(0, 2v_{y0}/g)</span></p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="365"><code>g = 9.8
+TSPAN = (0, 2*vxy₀[2] / g)</code></pre><pre class="output"><samp>(0, 28.8615012729203)</samp></pre></div>
+<p>This allows us to define an <code>ODEProblem</code>:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="373"><code>trajectory_problem = ODEProblem(xy!, INITIAL, TSPAN)</code></pre><pre class="output"><samp>ODEProblem with uType Vector{Float64} and tType Float64. In-place: true
+Non-trivial mass matrix: false
+timespan: (0.0, 28.8615012729203)
+u0: 4-element Vector{Float64}:
+   0.0
+   0.0
+ 141.4213562373095
+ 141.42135623730948</samp></pre></div>
+<p>When <span id="math-104" class="math inline">\gamma = 0</span> there should be no drag and we expect to see a parabola, as we can in <a href="#fig-windy-day-gamma-0">Figure 7</a>.</p>
+<div id="fig-windy-day-gamma-0"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="380"><code>#| hold: true
+p = (g=9.8, γ=0)
+SOL = solve(trajectory_problem, Tsit5(); p)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=0")</code></pre></div>
+<p>Parametric plot of trajectory when <span id="math-105" class="math inline">\gamma=0</span> (no drag). The resulting shape is a parabola.</p>
+<a class="permalink" href="#fig-windy-day-gamma-0" aria-label="Link to fig-windy-day-gamma-0">§</a></div>
+<p>The plot is a <em>parametric plot</em> of the <span id="math-106" class="math inline">x</span> and <span id="math-107" class="math inline">y</span> parts of the solution over the time span. We can see the expected parabolic shape.</p>
+<p>On a <em>windy</em> day, the value of <span id="math-108" class="math inline">k</span> would be positive. Repeating the above with <span id="math-109" class="math inline">k=1/4</span> gives:</p>
+<div id="fig-windy-day-gamma-1-fourth"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="397"><code>#| hold: true
+p = (g=9.8, γ=1/4)
+SOL = solve(trajectory_problem, Tsit5(); p)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=1/4")</code></pre></div>
+<p>Parametric plot of trajectory when <span id="math-110" class="math inline">\gamma=1/4</span> (some drag). The resulting shape is skewed.</p>
+<a class="permalink" href="#fig-windy-day-gamma-1-fourth" aria-label="Link to fig-windy-day-gamma-1-fourth">§</a></div>
+<p>We see that the <span id="math-111" class="math inline">y</span> values have gone negative. In the <code>DiffEqBase</code> package that can be adjusted with a <em>callback</em> that terminates the problem once <span id="math-112" class="math inline">y</span> has gone negative. For example:</p>
+<div id="fig-windy-day-gamma-1-fourth-callback"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="411"><code>#| hold: true
+condition(u,t,integrator) = u[2] # called when `u[2]` is negative
+affect!(integrator) = terminate!(integrator) # stop the process DiffEqBase.terminate!
+callback = ContinuousCallback(condition, affect!)
+
+p = (g=9.8, γ=1/4)
+SOL = solve(trajectory_problem, Tsit5(); p, callback)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=1/4")</code></pre></div>
+<p>Parametric plot of trajectory_problem when <span id="math-113" class="math inline">\gamma=1/4</span> using a callback to avoid <span id="math-114" class="math inline">y</span> values going negative.</p>
+<a class="permalink" href="#fig-windy-day-gamma-1-fourth-callback" aria-label="Link to fig-windy-day-gamma-1-fourth-callback">§</a></div>

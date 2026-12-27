@@ -1,0 +1,578 @@
+<h2 id="section-1">欧拉法<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<div id="fig-euler-publication"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/euler.png">查看原图 ↗</a></p>
+<p>首次发表欧拉法时所用的插图。引自 <a href="http://www.unige.ch/~gander/Preprints/Ritz.pdf">Gander 和 Wanner</a>。</p>
+<a class="permalink" href="#fig-euler-publication" aria-label="链接到 fig-euler-publication">§</a></div>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="16"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+using Roots</code></pre></div>
+<hr>
+<p>本节讨论如何求一些常微分方程的数值近似解。<code>Julia</code> 为此提供了大量先进的工具，首推 <a href="https://github.com/SciML/DifferentialEquations.jl">DifferentialEquations</a> 包。出于教学考虑，本节不用这个包，而着重介绍较简单的方法及其实现。若要进一步探索，建议使用该包提供的工具。后面的<a href="../odes-differential-equations/">一节</a>将简要介绍这个包。</p>
+<hr>
+<p>考虑微分方程：</p>
+<p><span id="math-1" class="math display">
+y'(x) = y(x) \cdot  x, \quad y(1)=1,
+</span></p>
+<p>可用 <code>SymPy</code> 求解：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="43"><code>@syms x, y, u()
+D = Differential(x)
+x0, y0 = 1, 1
+F(y,x) = y*x
+
+dsolve(D(u)(x) - F(u(x), x))</code></pre></div>
+<p>代入给定的初始条件，得到解：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="55"><code>out = dsolve(D(u)(x) - F(u(x),x), u(x), ics=Dict(u(x0) =&gt; y0))</code></pre></div>
+<p>如 <a href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">图 2</a> 所示，将解的图像叠加在斜率场（slope field）上，可以看到所画的向量似乎都与解曲线相切。这并非巧合：积分曲线的切线方向正是斜率场所给的方向。</p>
+<div id="fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="63"><code>p = plot(legend=false)
+vectorfieldplot!((x,y) -&gt; [1, F(x,y)], xlims=(0, 2.5), ylims=(0, 10))
+plot!(rhs(out),  linewidth=5)</code></pre></div>
+<p><span id="math-2" class="math inline">F(y,x)</span> 的向量场与 <span id="math-3" class="math inline">y'=F(y,x)</span> 的一条解曲线。</p>
+<a class="permalink" href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve" aria-label="链接到 fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">§</a></div>
+<p>如果 <a href="#fig-plot-soln-to-ode-with-vectorfield-plot-tangent-to-integral-curve">图 2</a> 中没有画出解曲线，能否利用这种相切关系<em>近似</em>地还原解曲线？</p>
+<p>换言之，若将斜率场中的一段段线段拼接起来，所得曲线会不会接近真实的解曲线？</p>
+<div id="fig-animation-of-stitching-together-tangents"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-5"><details><summary>Julia 源码</summary><pre class="julia" data-line="77"><code>#| hold: true
+#| echo: false
+## {{{euler_graph}}}
+function make_euler_graph(n)
+    x, y = symbols("x, y")
+    F(y,x) = y*x
+    x0, y0 = 1, 1
+
+    h = (2-1)/5
+    xs = zeros(n+1)
+    ys = zeros(n+1)
+    xs[1] = x0   # index is off by 1
+    ys[1] = y0
+    for i in 1:n
+        xs[i + 1] = xs[i] + h
+        ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+    end
+
+	p = plot(legend=false)
+    vectorfieldplot!((x,y) -&gt; [1, F(y,x)], xlims=(1,2), ylims=(0,6))
+
+    ## Add Euler soln
+    plot!(p, xs, ys, linewidth=5)
+    scatter!(p, xs, ys)
+
+    ## add function
+    out = dsolve(D(u)(x) - F(u(x), x), u(x), ics=Dict(u(x0) =&gt; y0))
+    plot!(p, rhs(out), x0, xs[end], linewidth=5)
+
+    p
+end
+
+
+
+
+n = 5
+anim = @animate for i=1:n
+    make_euler_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = ""
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="700" height="500" alt="图 3" src="/matsh/cwj/845f85a1d7b8b821343196642e07cfe6b20bc88501cbc670c2e0fddb6de15b42.gif"></div>
+<p>通过拼接斜率场中的线段构造函数， 以逼近初值问题的解。图中另一条曲线表示精确解。</p>
+<a class="permalink" href="#fig-animation-of-stitching-together-tangents" aria-label="链接到 fig-animation-of-stitching-together-tangents">§</a></div>
+<p><a href="#fig-animation-of-stitching-together-tangents">图 3</a> 中的动画提示答案是肯定的。下面来试一试。图中解曲线的 <span id="math-4" class="math inline">x</span> 取值从 <span id="math-5" class="math inline">1</span> 到 <span id="math-6" class="math inline">2</span>。我们试着拼接 <span id="math-7" class="math inline">5</span> 段线段，看看在 <span id="math-8" class="math inline">1</span> 与 <span id="math-9" class="math inline">2</span> 之间会得到什么结果。</p>
+<p>斜率场中的向量由向量 <code>[1, F(y,x)]</code> <em>缩放</em>而得。其中 <code>1</code> 是沿 <span id="math-10" class="math inline">x</span> 轴方向的分量，这里希望将它变为 <span id="math-11" class="math inline">0.2</span>（即 <span id="math-12" class="math inline">(2-1)/5</span>）。因此所用的向量为 <code>0.2 * [1, F(y,x)]</code>。为使讨论更具一般性，用 <code>h</code> 代替具体数值 <span id="math-13" class="math inline">0.2</span>。</p>
+<p>于是，第一段就是从 <span id="math-14" class="math inline">(x_0,y_0)</span> 连到下列点的线段：</p>
+<p><span id="math-15" class="math display">
+\langle x_0, y_0 \rangle + h \cdot \langle 1, F(y_0, x_0) \rangle.
+</span></p>
+<p>上式用向量记号表示从起点加上按 <span id="math-16" class="math inline">h</span> 缩放的向量。下面改用下标记号。设 <span id="math-17" class="math inline">x_1</span>、<span id="math-18" class="math inline">y_1</span> 为向量终点的坐标，则有：</p>
+<p><span id="math-19" class="math display">
+x_1 = x_0 + h, \quad y_1 = y_0 + h F(y_0, x_0).
+</span></p>
+<p>用这一记号，很容易看出下一步是：</p>
+<p><span id="math-20" class="math display">
+x_2 = x_1 + h, \quad y_2 = y_1 + h F(y_1, x_1).
+</span></p>
+<p>我们只是将下标都增加了 <span id="math-21" class="math inline">1</span>。这在几何上意味着什么呢？从拼接所得近似解的第一段的终点出发，求出该点处斜率场的方向（<code>[1, F(y,x)]</code>），再沿这一方向接上一段。</p>
+<p>显然，这个过程可以重复。第 <span id="math-22" class="math inline">n+1</span> 段的终点为：</p>
+<p><span id="math-23" class="math display">
+x_{n+1} = x_n + h, \quad y_{n+1} = y_n + h F(y_n, x_n).
+</span></p>
+<p>对于本例，可以进行数值计算。取 <span id="math-24" class="math inline">h=0.2</span>，共分 <span id="math-25" class="math inline">5</span> 段，因而要求 <span id="math-26" class="math inline">y</span> 在 <span id="math-27" class="math inline">x_0=1, x_1=1.2, x_2=1.4, x_3=1.6, x_4=1.8,</span> 和 <span id="math-28" class="math inline">x_5=2</span> 处的值。</p>
+<p>下面用循环完成计算。需要注意的是，在 <code>Julia</code> 中，用来存储结果的零向量的下标从 <span id="math-29" class="math inline">1</span> 而不是从 <span id="math-30" class="math inline">0</span> 开始。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="174"><code>n=5
+h = (2-1)/n
+xs = zeros(n+1)
+ys = zeros(n+1)
+xs[1] = x0   # index is off by 1
+ys[1] = y0
+for i in 1:n
+  xs[i + 1] = xs[i] + h
+  ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+end</code></pre></div>
+<p>效果如何？<a href="#fig-euler-yp-yx-n-5">图 4</a> 给出了精确解和拼接所得近似解的图像。</p>
+<div id="fig-euler-yp-yx-n-5"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="191"><code>plot(exp(-1/2)*exp(x^2/2), x0, 2; label="精确解")
+plot!(xs, ys; label="欧拉法，n=5")</code></pre></div>
+<p>用 <span id="math-31" class="math inline">5</span> 步求得的近似解与微分方程 <span id="math-32" class="math inline">y'=y\cdot x</span> 的精确解的图像。</p>
+<a class="permalink" href="#fig-euler-yp-yx-n-5" aria-label="链接到 fig-euler-yp-yx-n-5">§</a></div>
+<p>效果不错。我们并不指望结果完全精确，因为解曲线的凹凸性使每一步的估计都偏低。不过，这个近似已相当不错，若减小 <span id="math-33" class="math inline">h</span>，效果很可能更好。稍后再讨论这一点。</p>
+<p>为了不必每次都键入上述命令，我们将它们封装成函数。输入为 <span id="math-34" class="math inline">n</span>、<span id="math-35" class="math inline">a=x_0</span>、<span id="math-36" class="math inline">b=x_n</span>、<span id="math-37" class="math inline">y_0</span> 以及最重要的 <span id="math-38" class="math inline">F</span>。通过调用 <code>linterp</code>，将输出整理成一个函数，而不是两个向量。下面定义的 <code>linterp</code> 函数<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>只是构造一个在相邻点间作线性插值的函数；它取值为 <code>NaN</code> 的区域是 <span id="math-39" class="math inline">x</span> 取值范围之外的部分：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="206"><code>function linterp(xs, ys)
+    function(x)
+        ((x &lt; xs[1]) || (x &gt; xs[end])) &amp;&amp; return NaN
+        for i in 1:(length(xs) - 1)
+            if xs[i] &lt;= x &lt; xs[i+1]
+                l = (x-xs[i]) / (xs[i+1] - xs[i])
+                return (1-l) * ys[i] + l * ys[i+1]
+            end
+        end
+        ys[end]
+    end
+end</code></pre><pre class="output"><samp>linterp (generic function with 1 method)</samp></pre></div>
+<p>有了上述准备，就可以编写如下函数，求 <span id="math-40" class="math inline">y'=F(y,x)</span> 在给定初始条件下的近似解：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="224"><code>function euler(F, x0, xn, y0, n)
+  h = (xn - x0)/n
+  xs = zeros(n+1)
+  ys = zeros(n+1)
+  xs[1] = x0
+  ys[1] = y0
+  for i in 1:n
+    xs[i + 1] = xs[i] + h
+    ys[i + 1] = ys[i] + h * F(ys[i], xs[i])
+  end
+  xs[end] = xn
+  linterp(xs, ys)
+end</code></pre><pre class="output"><samp>euler (generic function with 1 method)</samp></pre></div>
+<p>有了 <code>euler</code>，就很容易考察不同取值的影响。</p>
+<p>例如，我们猜想减小 <span id="math-41" class="math inline">h</span>（即增大 <span id="math-42" class="math inline">n</span>）会使近似解更准确。下面不取 <span id="math-43" class="math inline">n=5</span>，而试取 <span id="math-44" class="math inline">n=50</span>：</p>
+<div id="fig-euler-yp-yx-n-50"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="247"><code>u12 = euler(F, 1, 2, 1, 50)
+plot(exp(-1/2)*exp(x^2/2), x0, 2; label="精确解")
+plot!(u12, x0, 2; label="欧拉法，n=50")</code></pre></div>
+<p>用 <span id="math-45" class="math inline">50</span> 步求得的近似解与微分方程 <span id="math-46" class="math inline">y'=y\cdot x</span> 的精确解的图像。</p>
+<a class="permalink" href="#fig-euler-yp-yx-n-50" aria-label="链接到 fig-euler-yp-yx-n-50">§</a></div>
+<p>计算机的工作量增加了，我们的工作量却没有增加，而且所得近似解显然更接近精确解。</p>
+<h2 id="section-2">欧拉法<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>函数的名称取自提出下列迭代公式的<a href="https://en.wikipedia.org/wiki/Leonhard_Euler">数学家欧拉</a>：</p>
+<p><span id="math-47" class="math display">
+x_{n+1} = x_n + h, \quad y_{n+1} = y_n + h \cdot F(y_n, x_n),
+</span></p>
+<p>该公式用来近似求解带初始条件的一阶常微分方程 <span id="math-48" class="math inline">y'(x) = F(y,x)</span>。</p>
+<p><a href="https://en.wikipedia.org/wiki/Euler_method">欧拉法</a> 利用的是线性化。每走一步，都是用切线上的相应值近似函数值 <span id="math-49" class="math inline">y(x_{n+1})</span>，切点为 <span id="math-50" class="math inline">(x_n, y_n)</span>。</p>
+<p>每一步都会引入误差。单步产生的误差称为<em>局部截断误差</em>（local truncation error）。可以证明，该误差近似等于 <span id="math-51" class="math inline">1/2 \cdot h^2 \cdot f''(x_{n})</span>，这里假定 <span id="math-52" class="math inline">y</span> 至少有 <span id="math-53" class="math inline">3</span> 阶导数。</p>
+<p>总误差通常称为<em>全局截断误差</em>（global truncation error），指计算结束时精确解与近似解之差，反映了各步局部误差的累积效应。其绝对值以某个常数乘以 <span id="math-54" class="math inline">h</span> 为<em>上界</em>。由于误差随 <span id="math-55" class="math inline">h</span> 的减小而成比例地减小，欧拉法称为<em>一阶</em>方法。</p>
+<p>另一些稍复杂的方法的全局截断误差与 <span id="math-56" class="math inline">h</span> 的较高次幂有关，即在相同的步长 <span id="math-57" class="math inline">h</span> 下，误差更小。类似地，黎曼和的误差与 <span id="math-58" class="math inline">h</span> 有关，而其他近似计算积分的方法误差更小。例如，辛普森公式的误差与 <span id="math-59" class="math inline">h^4</span> 有关。因此，若要考虑总的资源消耗（时间、计算机资源等），可能不会选用欧拉法，但它在理论上很重要，类似于黎曼积分的地位。</p>
+<p>下面的例子将表明，简单的欧拉法能令人满意地解决许多问题，但并非总是如此。数值求解微分方程没有一种方法能适用于所有情况。下文介绍基本欧拉法的几种改进，但这只是这一课题的入门知识。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>考虑初值问题 <span id="math-60" class="math inline">y'(x) = x + y(x)</span>，初始条件为 <span id="math-61" class="math inline">y(0)=1</span>。这个问题可以精确求解。这里在 <span id="math-62" class="math inline">[0,2]</span> 上用欧拉法求近似解。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="290"><code>F(y,x) = x + y
+x0, xn, y0 = 0, 2, 1
+f = euler(F, x0, xn, y0, 25)
+f(xn)</code></pre><pre class="output"><samp>10.696950392438632</samp></pre></div>
+<p>将近似解和精确解画在一起比较：</p>
+<div id="fig-euler-yp-x-plus-y"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="300"><code>out = dsolve(D(u)(x) - F(u(x),x), u(x), ics = Dict(u(x0) =&gt; y0))
+plot(rhs(out), x0, xn; label="精确解")
+plot!(f, x0, xn; label="欧拉法，n=25")</code></pre></div>
+<p><span id="math-63" class="math inline">y'=x + y</span> 的精确解与用 <code>euler</code> 在 <span id="math-64" class="math inline">n=25</span> 时求得的近似解的图像</p>
+<a class="permalink" href="#fig-euler-yp-x-plus-y" aria-label="链接到 fig-euler-yp-x-plus-y">§</a></div>
+<p>从 <a href="#fig-euler-yp-x-plus-y">图 6</a> 看，<code>f(xn)</code> 的计算结果似乎会略低于解的真实值。</p>
+<h5 id="example-2">例：幂级数法与欧拉法<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>方程 <span id="math-65" class="math inline">y'(x) = \sin(x \cdot y)</span> 不可分离变量，因此未必容易求解。默认方法会失败。用 <code>sympy.classify_ode(𝐞qn, u(x))</code> 查看可用的方法，可以找到一种幂级数法，它能给出幂级数<em>近似</em>（一个多项式）。下面比较欧拉法求得的近似解与 <code>SymPy</code> 返回的近似解。</p>
+<p>先看 <code>SymPy</code> 给出的解：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="321"><code>F(y,x) = sin(x*y)
+eqn = D(u)(x) - F(u(x), x)
+out = dsolve(eqn, hint="1st_power_series")</code></pre></div>
+<p>若假设 <span id="math-66" class="math inline">y(0) = 1</span>，则可继续计算：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="330"><code>out1 = dsolve(eqn, u(x), ics=Dict(u(0) =&gt; 1), hint="1st_power_series")</code></pre></div>
+<p>欧拉法给出的近似值为</p>
+<div id="fig-approx-soln-to-yp-sin-x-y"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="337"><code>x0, xn, y0 = 0, 2, 1
+
+plot()
+vectorfieldplot!((x,y) -&gt; [1, F(y,x)], xlims=(x0, xn), ylims=(0,5))
+plot!(rhs(out1).removeO();  line=(5, :dash), label="SymPy 幂级数")
+
+u = euler(F, x0, xn, y0, 10)
+plot!(u; line=(5, :dot), label="欧拉法，n=10")</code></pre></div>
+<p>对于 <span id="math-67" class="math inline">y'=\sin(y,x)</span>，图中给出了 <code>SymPy</code> 返回的幂级数解，以及用 <code>euler</code> 在 <span id="math-68" class="math inline">n=25</span> 时求得的近似解</p>
+<a class="permalink" href="#fig-approx-soln-to-yp-sin-x-y" aria-label="链接到 fig-approx-soln-to-yp-sin-x-y">§</a></div>
+<p>可以看到，在最初一段时间内，多项式近似与欧拉法的结果吻合，但随着时间推移，欧拉法给出的近似解更符合斜率场所示的走向。</p>
+<hr>
+<p>用<a href="https://en.wikipedia.org/wiki/Power_series_solution_of_differential_equations">幂级数法</a>求解微分方程时，首先假设解可以表示为收敛半径为正的幂级数。将该级数形式地代入微分方程并逐项求导，再令同次幂的系数相等，得到一个待求解的方程组。</p>
+<p>上述参考资料给出了将这一方法用于常微分方程 <span id="math-69" class="math inline">f''(x) - 2xf'(x) + \lambda f(x)=0</span> 的例子，过程如下。假设 <span id="math-70" class="math inline">f(x) = \sum_{n=0}^\infty a_n x^n</span>，则</p>
+<p><span id="math-71" class="math display">
+\begin{align*}
+f(x) &amp;= \sum_{n=0} a_n x^n\\
+f'(x) &amp;= \sum_{n=1} a_n nx^{n-1}\\
+f''(x) &amp;= \sum_{n=2} a_n n (n-1) x^{n-2}\\
+\end{align*}
+</span></p>
+<p>代入微分方程得</p>
+<p><span id="math-72" class="math display">
+\begin{align*}
+0 &amp;=\sum_{n=2} a_n n (n-1) x^{n-2}
+- 2x \cdot \sum_{n=1} a_n n x^{n-1}
++ \lambda \sum_{n=0} a_n x^n\\
+&amp;=\sum_{n=0} a_{n+2} (n+2) (n+1) x^{n}
+- \sum_{n=1} 2 n a_n  x^{n}
++ \sum_{n=0} \lambda a_n x^n\\
+&amp;= a_2 (1)(2) + \sum_{n=1} a_{n+2} (n+2) (n+1) x^{n}
+- \sum_{n=1} 2 a_n n x^n
++ \lambda a_0 + \sum_{n=1} \lambda a_n x^n\\
+&amp;= (\lambda a_0 + 2a_2)\cdot x^0
++ \sum_{n=1} \left((n+2)(n+1)a_{n+2} + (-2n+\lambda)a_n\right) x^n
+\end{align*}
+</span></p>
+<p>幂级数若恒为 <span id="math-73" class="math inline">0</span>，其所有系数都必须为零。因此必有：</p>
+<p><span id="math-74" class="math display">
+\begin{align*}
+0 &amp;= \lambda a_0 + 2a_2,\quad \text{and} \\
+0 &amp;= ((n+2)(n+1)a_{n+2} + (-2n+\lambda)a_n), \quad \text{for } n \geq 1
+\end{align*}
+</span></p>
+<p>由最后一个方程可以算出 <span id="math-75" class="math inline">a_{n+2}</span>，只需知道 <span id="math-76" class="math inline">a_n</span> 的值。以 <span id="math-77" class="math inline">a_0</span> 和 <span id="math-78" class="math inline">a_1</span> 为参数，可以求出解的级数展开式的前几项：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="395"><code>@syms a_0::real a_1::real λ::real
+a_2 = -λ/2 * a_0
+recurse(n) = (2n-λ)/((n+2)*(n+1))
+a_3 = expand(recurse(1)*a_1)
+a_4 = expand(recurse(2)*a_2)
+[a_2, a_3, a_4]</code></pre></div>
+<p>在 <code>SymPy</code> 用幂级数法求得的这个微分方程的解中，可以看到这些项：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="406"><code>@syms x::real u()
+D = Differential(x)
+eqn = (D∘D)(u(x)) - 2*x*D(u(x)) + λ*u(x) ~ 0
+inits = Dict(u(0) =&gt; a_0, D(u(x))(0) =&gt; a_1)
+dsolve(eqn, u(x); ics=inits)</code></pre></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>约翰·伯努利于 1696 年提出了<a href="http://www.unige.ch/~gander/Preprints/Ritz.pdf">最速降线问题</a>（brachistochrone problem）：在连接两点的所有曲线中，物体沿哪条曲线下滑所需的时间最短？例如，一颗珠子沿金属丝从 <span id="math-79" class="math inline">A</span> 点滑到 <span id="math-80" class="math inline">B</span> 点需要一定的时间，所需时间取决于金属丝的形状。什么形状能使时间最短？</p>
+<div id="fig-bead-game"><strong class="caption">图 8</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/bead-game.jpg">查看原图 ↗</a></p>
+<p>儿童串珠玩具。金属丝弯成什么形状，珠子从顶端滑到底端所需的时间最短？</p>
+<a class="permalink" href="#fig-bead-game" aria-label="链接到 fig-bead-game">§</a></div>
+<p>只考虑 <span id="math-81" class="math inline">x</span>–<span id="math-82" class="math inline">y</span> 平面内连接 <span id="math-83" class="math inline">(0,A)</span> 和 <span id="math-84" class="math inline">(B,0)</span> 的路径。设 <span id="math-85" class="math inline">y(x)</span> 为从高度 <span id="math-86" class="math inline">A</span> 向下量得的距离，则 <span id="math-87" class="math inline">y(0)=0</span>，在终点处 <span id="math-88" class="math inline">y</span> 的值为 <span id="math-89" class="math inline">A</span>。</p>
+<p><a href="http://www-history.mcs.st-and.ac.uk/HistTopics/Brachistochrone.html">伽利略</a> 知道所求曲线不是直线，却误以为答案是一段圆弧。</p>
+<div id="fig-galileo-result-history-of-math"><strong class="caption">图 9</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/ODEs/figures/galileo.png">查看原图 ↗</a></p>
+<p>早在 1638 年，伽利略就证明了物体先沿 <code>AC</code> 再沿 <code>CB</code> 下滑，比沿 <code>AB</code> 下滑更快，其中 <code>C</code> 在一段圆弧上。低分辨率图片引自<a href="http://www-history.mcs.st-and.ac.uk/HistTopics/Brachistochrone.html">数学史 档案馆</a>。</p>
+<a class="permalink" href="#fig-galileo-result-history-of-math" aria-label="链接到 fig-galileo-result-history-of-math">§</a></div>
+<p><a href="#fig-brachistochrone-animation">图 10</a> 中的模拟也表明，沿曲线下滑比沿较短的直线下滑更快：</p>
+<div id="fig-brachistochrone-animation"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-18"><details><summary>Julia 源码</summary><pre class="julia" data-line="447"><code>#| hold: true
+#| echo: false
+##{{{brach_graph}}}
+let
+    gr()
+function brach(f, x0, vx0, y0, vy0, dt, n)
+    m = 1
+    g = 9.8
+
+    axs = Float64[0]
+    ays = Float64[-g]
+    vxs = Float64[vx0]
+    vys = Float64[vy0]
+    xs = Float64[x0]
+    ys = Float64[y0]
+
+    for i in 1:n
+        x = xs[end]
+        vx = vxs[end]
+
+        ax = -f'(x) * (f''(x) * vx^2 + g) / (1 + f'(x)^2)
+        ay = f''(x) * vx^2 + f'(x) * ax
+
+        push!(axs, ax)
+        push!(ays, ay)
+
+        push!(vxs, vx + ax * dt)
+        push!(vys, vys[end] + ay * dt)
+        push!(xs, x       + vxs[end] * dt)# + (1/2) * ax * dt^2)
+        push!(ys, ys[end] + vys[end] * dt)# + (1/2) * ay * dt^2)
+    end
+
+    [xs ys vxs vys axs ays]
+
+end
+
+
+fs = [x -&gt; 1 - x,
+      x -&gt; (x-1)^2,
+      x -&gt; 1 - sqrt(1 - (x-1)^2),
+      x -&gt;  - (x-1)*(x+1),
+      x -&gt; 3*(x-1)*(x-1/3)
+      ]
+
+
+MS = [brach(f, 1/100, 0, 1, 0, 1/100, 100) for f in fs]
+
+
+function make_brach_graph(n)
+
+    p = plot(xlim=(0,1), ylim=(-1/3, 1), legend=false)
+    for (i,f) in enumerate(fs)
+        plot!(f, 0, 1)
+        U = MS[i]
+        x = min(1.0, U[n,1])
+        scatter!(p, [x], [f(x)])
+    end
+    p
+
+end
+
+
+
+n = 4
+anim = @animate for i in 1:2:60 #[1,5,10,15,20,25,30,35,40,45,50,55,60]
+    make_brach_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 8)
+
+
+    caption = ""
+    plotly()
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 10" src="/matsh/cwj/f2938a37215021ed5006e354633bd366f72c94cde3d8166b8c05f53d21ed2e8a.gif"></div>
+<p>比赛开始了！图中演示了珠子沿不同路径下滑的情形。可以看到，有的路径比其他路径更快。最快的路径是一段摆线（cycloid）。关于模拟珠子沿金属丝滑动的细节，参见 <a href="https://pdfs.semanticscholar.org/66c1/4d8da6f2f5f2b93faf4deb77aafc7febb43a.pdf">Bensky 和 Moelter</a>。</p>
+<a class="permalink" href="#fig-brachistochrone-animation" aria-label="链接到 fig-brachistochrone-animation">§</a></div>
+<p>现在自然要问：哪条路径最优？问题可以<a href="http://mathworld.wolfram.com/BrachistochroneProblem.html">归结</a>为对某个正数 <span id="math-90" class="math inline">C</span> 求解下列方程：</p>
+<p><span id="math-91" class="math display">
+1 + (y'(x))^2  = \frac{C}{y}, \quad C &gt; 0.
+</span></p>
+<p>改写为：</p>
+<p><span id="math-92" class="math display">
+\frac{dy}{dx} = \sqrt{\frac{C-y}{y}}.
+</span></p>
+<p>这是一个可分离变量的方程，可以求解，但即使用 <code>SymPy</code> 也难以算出这个积分。不过，自从雅各布·伯努利巧妙地借助光的折射来类比研究这一问题以来，人们就已知道答案是一段摆线。用参数方程表示最为方便：</p>
+<p><span id="math-93" class="math display">
+x(u) = C\cdot u - \frac{C}{2}\sin(2u), \quad y(u) = \frac{C}{2}( 1- \cos(2u)), \quad 0 \leq u \leq U.
+</span></p>
+<p><span id="math-94" class="math inline">U</span> 和 <span id="math-95" class="math inline">c</span> 的值必须满足 <span id="math-96" class="math inline">(x(U), y(U)) = (B, A)</span>。</p>
+<p>这里不再沿此思路深入讨论，而是固定 <span id="math-97" class="math inline">C</span> 的值，在给定区间上数值求解，以观察曲线的形状。</p>
+<p>方程可写成 <span id="math-98" class="math inline">y'=F(y,x)</span> 的形式，其中</p>
+<p><span id="math-99" class="math display">
+F(y,x) = \sqrt{\frac{C-y}{y}}.
+</span></p>
+<p>然而，由于 <span id="math-100" class="math inline">y_0 = 0</span>，第一步就会遇到除以 <span id="math-101" class="math inline">0</span> 的问题。</p>
+<p>这表明，在最优路径上，珠子最初沿竖直方向下滑以获得速度，随后才转向 <span id="math-102" class="math inline">B</span>。这在物理上很合理，但对欧拉法却是个大麻烦，因为第一步的斜率就是无穷大。</p>
+<p>为此，可以试用<em>后向欧拉法</em>（backward Euler method）。它采用 <span id="math-103" class="math inline">(x_{n+1}, y_{n+1})</span> 处的斜率，而不是 <span id="math-104" class="math inline">(x_n, y_n)</span> 处的斜率。更新公式变为：</p>
+<p><span id="math-105" class="math display">
+y_{n+1} = y_n + h \cdot F(y_{n+1}, x_{n+1}).
+</span></p>
+<p>这一改动看似简单，但待求的 <span id="math-106" class="math inline">y_{n+1}</span> 现在同时出现在方程两边，因而只是由方程<em>隐式</em>确定。为省事，代码直接调用 <code>find_zero</code> 函数，它来自 <code>Roots</code> 包。需要注意的是，这样做效率不高，而且该函数需要一个好的初始猜测值。下面所用的猜测值未必普遍适用。</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="579"><code>function back_euler(F, x0, xn, y0, n)
+    h = (xn - x0)/n
+    xs = zeros(n+1)
+    ys = zeros(n+1)
+    xs[1] = x0
+    ys[1] = y0
+    for i in 1:n
+        xs[i + 1] = xs[i] + h
+        ## solve y[i+1] = y[i] + h * F(y[i+1], x[i+1])
+        ys[i + 1] = find_zero(y -&gt; ys[i] + h * F(y, xs[i + 1]) - y, ys[i]+h)
+    end
+  linterp(xs, ys)
+end</code></pre><pre class="output"><samp>back_euler (generic function with 1 method)</samp></pre></div>
+<p>取 <span id="math-107" class="math inline">C=1</span>，在区间 <span id="math-108" class="math inline">[0,1.2]</span> 上得到 <a href="#fig-back-euler-solution-to-brachistochrone">图 11</a> 中的图像。</p>
+<div id="fig-back-euler-solution-to-brachistochrone"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="599"><code>F(y, x; C=1) = sqrt(C/y - 1)
+x0, xn, y0 = 0, 1.2, 0
+cycloid = back_euler(F, x0, xn, y0, 50)
+plot(x -&gt; 1 - cycloid(x), x0, xn; legend=false)</code></pre></div>
+<p>回顾一下，<span id="math-109" class="math inline">y</span> 表示从顶端向下的位移，因而非负。#fig-back-euler-solution-to-brachistochrone 将图像上下翻转，使之更符合直观。一般来说，轨迹实际上可能先降到终点下方，再回升到终点。上述方法无法显示这一情形，因为按目前的写法有 <span id="math-110" class="math inline">dy/dx \geq 0</span>，而这并非必然成立。原方程中出现的是 <span id="math-111" class="math inline">(dy/dx)^2</span>，所以导数可正可负。</p>
+<a class="permalink" href="#fig-back-euler-solution-to-brachistochrone" aria-label="链接到 fig-back-euler-solution-to-brachistochrone">§</a></div>
+<h5 id="example-4">例：刚性方程<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>欧拉法具有<em>收敛性</em>，即当 <span id="math-112" class="math inline">h</span> 趋于 <span id="math-113" class="math inline">0</span> 时，近似解收敛于精确解。不过，这并不保证对某个固定的步长 <span id="math-114" class="math inline">h</span> 能得到良好的近似。例如，考虑微分方程 <span id="math-115" class="math inline">y'(x) = -5y</span>，其解为 <span id="math-116" class="math inline">y(x)=y_0 e^{-5x}</span>。然而，若在 <span id="math-117" class="math inline">[0,2]</span> 上以步长 <span id="math-118" class="math inline">h=0.5</span> 用欧拉法求解，结果却不符合这一规律，见 <a href="#fig-too-stiff-this-equation">图 12</a>。</p>
+<div id="fig-too-stiff-this-equation"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="615"><code>F(y,x) = -5y
+x0, xn, y0 = 0, 2, 1
+u = euler(F, x0, xn, y0, 4)     # n =4 =&gt; h = 2/4
+vectorfieldplot((x,y) -&gt; [1, F(y,x)], xlims=(0, 2), ylims=(-5, 5))
+plot!(x -&gt; y0 * exp(-5x), 0, 2; linewidth=5, label="精确解")
+plot!(u, 0, 2; linewidth=5, label="欧拉法，n=4")</code></pre></div>
+<p>对于这个快速衰减的向量场，步长较大时欧拉法会产生过冲</p>
+<a class="permalink" href="#fig-too-stiff-this-equation" aria-label="链接到 fig-too-stiff-this-equation">§</a></div>
+<p>可以看出，<span id="math-119" class="math inline">h</span> 的值太大，无法反映解衰减的时间尺度。取较小的 <span id="math-120" class="math inline">h</span>，效果就会好得多：</p>
+<div id="fig-too-stiff-this-equation-but-n-50"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="631"><code>u₁ = euler(F, x0, xn, y0, 50)    # n=50 =&gt; h = 2/50
+plot(x -&gt; y0 * exp(-5x), 0, 2; label="精确解")
+plot!(u₁, 0, 2; label="欧拉法，n=50")</code></pre></div>
+<p>对于同一个快速衰减的向量场，采用较小的步长时欧拉法能更好地跟踪解曲线</p>
+<a class="permalink" href="#fig-too-stiff-this-equation-but-n-50" aria-label="链接到 fig-too-stiff-this-equation-but-n-50">§</a></div>
+<p>这是一个<a href="https://en.wikipedia.org/wiki/Stiff_equation">刚性方程</a>（stiff equation）的例子。这类方程给欧拉法等显式方法带来困难，因为必须取很小的 <span id="math-121" class="math inline">h</span> 才能得到良好的结果。</p>
+<p>隐式的后向欧拉法没有这个问题，如下图所示：</p>
+<div id="fig-too-stiff-this-equation-but-back-euler-n-4"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="646"><code>u₂ = back_euler(F, x0, xn, y0, 4)     # n =4 =&gt; h = 2/4
+vectorfieldplot((x,y) -&gt; [1, F(y,x)],  xlims=(0, 2), ylims=(-1, 1))
+plot!(x -&gt; y0 * exp(-5x), 0, 2; linewidth=5, label="精确解")
+plot!(u₂, 0, 2; linewidth=5, label="后向欧拉法，n=4")</code></pre></div>
+<p>对于同一个快速衰减的向量场，即使步长较大，后向欧拉法也能较好地跟踪解曲线</p>
+<a class="permalink" href="#fig-too-stiff-this-equation-but-back-euler-n-4" aria-label="链接到 fig-too-stiff-this-equation-but-back-euler-n-4">§</a></div>
+<h5 id="example-5">例：单摆<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>描述单摆运动的微分方程为</p>
+<p><span id="math-122" class="math display">
+\theta''(t) = - \frac{g}{l}\sin(\theta(t)).
+</span></p>
+<p>求 <span id="math-123" class="math inline">\theta(t)</span> 的常用方法是利用小角度近似 <span id="math-124" class="math inline">\sin(x) \approx x</span>，将微分方程简化为 <span id="math-125" class="math inline">\theta''(t) = -g/l \cdot \theta(t)</span>。这个方程很容易求解。</p>
+<p>这里尝试数值求解。然而，由于含有 <span id="math-126" class="math inline">\theta''(t)</span> 项，原方程并非一阶方程。若令 <span id="math-127" class="math inline">u(t) = \theta(t)</span>、<span id="math-128" class="math inline">v(t) = \theta'(t)</span>，就得到<em>两个</em>耦合的一阶方程：</p>
+<p><span id="math-129" class="math display">
+v'(t) = -g/l \cdot \sin(u(t)), \quad u'(t) = v(t).
+</span></p>
+<p>这里可以尝试用欧拉法。一种简单的做法是采用如下迭代格式：</p>
+<p><span id="math-130" class="math display">
+\begin{align*}
+x_{n+1} &amp;= x_n + h,\\
+u_{n+1} &amp;= u_n + h v_n,\\
+v_{n+1} &amp;= v_n - h \cdot g/l \cdot \sin(u_n).
+\end{align*}
+</span></p>
+<p>这里需要<em>两个</em>初始条件，分别给出 <span id="math-131" class="math inline">u(t_0)</span> 和 <span id="math-132" class="math inline">u'(t_0)</span> 的初值。前面已经看到，若将摆球拉到摆角为 <span id="math-133" class="math inline">a</span> 的位置，从静止状态释放，即 <span id="math-134" class="math inline">u'(0)=0</span>，则线性化模型的解为正弦型函数。这里会怎样呢？取 <span id="math-135" class="math inline">a=1</span>、<span id="math-136" class="math inline">l=5</span> 和 <span id="math-137" class="math inline">g=9.8</span>：</p>
+<p>我们编写一个函数，从 <span id="math-138" class="math inline">(x_0, y_0)</span> 出发求解这一单摆方程，直到 <span id="math-139" class="math inline">x_n</span> 为止：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="692"><code>function euler_p(x0, xn, y0, yp0, n; g=9.8, l = 5)
+  xs, us, vs = zeros(n+1), zeros(n+1), zeros(n+1)
+  xs[1], us[1], vs[1] = x0, y0, yp0
+  h = (xn - x0)/n
+  for i = 1:n
+    xs[i+1] = xs[i] + h
+	us[i+1] = us[i] + h * vs[i]
+	vs[i+1] = vs[i] + h * (-g / l) * sin(us[i])
+  end
+  linterp(xs, us)
+end</code></pre><pre class="output"><samp>euler_p (generic function with 1 method)</samp></pre></div>
+<p>取初始摆角 <span id="math-140" class="math inline">a = \pi/4</span>，则近似解应为 <span id="math-141" class="math inline">\pi/4\cos(\sqrt{g/l}x)</span>，周期为 <span id="math-142" class="math inline">T = 2\pi\sqrt{l/g}</span>。先试着画出四个周期内的图像：</p>
+<div id="fig-euler-2-but-amiss"><strong class="caption">图 15</strong>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="709"><code>l, g = 5, 9.8
+T = 2pi * sqrt(l/g)
+x0, xn, y0, yp0 = 0, 4T, pi/4, 0
+plot(euler_p(x0, xn, y0, yp0, 20), 0, 4T)</code></pre></div>
+<p>单摆方程的一个候选解，完全没有反映出单摆的运动规律</p>
+<a class="permalink" href="#fig-euler-2-but-amiss" aria-label="链接到 fig-euler-2-but-amiss">§</a></div>
+<p><a href="#fig-euler-2-but-amiss">图 15</a> 显然很不对劲。问题在于步长 <span id="math-143" class="math inline">h</span> 太大，无法反映振荡。一次完整的上下运动仅用了约 <span id="math-144" class="math inline">5</span> 步。我们改为每个周期取 <span id="math-145" class="math inline">20</span> 步，于是 <span id="math-146" class="math inline">n</span> 不应取 <span id="math-147" class="math inline">20</span>，而应取 <span id="math-148" class="math inline">4 \cdot 20 \cdot T \approx 360</span>。在 <a href="#fig-euler-2-more-steps">图 16</a> 中，我们还画出了线性化方程的解。</p>
+<div id="fig-euler-2-more-steps"><strong class="caption">图 16</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="722"><code>plot(euler_p(x0, xn, y0, yp0, 360), 0, 4T; label="欧拉法（euler_p），n=360")
+plot!(x -&gt; pi/4*cos(sqrt(g/l)*x), 0, 4T; label="近似解")</code></pre></div>
+<p>线性化单摆问题的候选解图像。与 <a href="#fig-euler-2-but-amiss">图 15</a> 相比，这个近似反映出了振荡特征，因而有所改进，但仍可进一步改善。</p>
+<a class="permalink" href="#fig-euler-2-more-steps" aria-label="链接到 fig-euler-2-more-steps">§</a></div>
+<p>即便如此，<a href="#fig-euler-2-more-steps">图 16</a> 看来仍有不妥，只是不像之前那样明显。现在可以看出单摆的振荡特征，但欧拉法所得解的振幅不断增大，这就意味着系统必然有能量输入。一个熟悉的单摆例子是孩子荡秋千。如果不蹬腿，即不给系统输入能量，秋千就不会越荡越高。因此，虽然已经出现振荡，振幅的增大仍说明解不够准确。可能的原因是每一步的修正都略微过大，累积起来便导致振幅增大。后面有一道习题将进一步探讨这一问题。</p>
+<h2 id="section-3">习题<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<h5 id="question-1">习题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h5>
+<p>用欧拉法取 <span id="math-149" class="math inline">n=5</span>，求 <span id="math-150" class="math inline">u(1)</span> 的近似值，其中</p>
+<p><span id="math-151" class="math display">
+u'(x) = x - u(x), \quad u(0) = 1
+</span></p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="747"><code>#| hold: true
+#| echo: false
+F(y,x) = x - y
+x0, xn, y0 = 0, 1, 1
+val = euler(F, x0, xn, y0, 5)(1)
+numericq(val)</code></pre></details></div>
+<h5 id="question-2">习题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h5>
+<p>考虑方程</p>
+<p><span id="math-152" class="math display">
+y' = x \cdot \sin(y), \quad y(0) = 1.
+</span></p>
+<p>用欧拉法取 <span id="math-153" class="math inline">n=50</span>，求 <span id="math-154" class="math inline">y(5)</span> 的值。</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="769"><code>#| hold: true
+#| echo: false
+F(y, x) = x * sin(y)
+x0, xn, y0 = 0, 5, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-3">习题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h5>
+<p>考虑常微分方程</p>
+<p><span id="math-155" class="math display">
+\frac{dy}{dx} = 1 - 2\frac{y}{x}, \quad y(1) = 0.
+</span></p>
+<p>用欧拉法求 <span id="math-156" class="math inline">y(2)</span> 的值，取 <span id="math-157" class="math inline">n=50</span>。</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="792"><code>#| hold: true
+#| echo: false
+F(y, x) = 1 - 2y/x
+x0, xn, y0 = 1, 2, 0
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-4">习题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h5>
+<p>考虑常微分方程</p>
+<p><span id="math-158" class="math display">
+\frac{dy}{dx} = \frac{y \cdot \log(y)}{x}, \quad y(2) = e.
+</span></p>
+<p>用欧拉法求 <span id="math-159" class="math inline">y(3)</span> 的值，取 <span id="math-160" class="math inline">n=25</span>。</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="815"><code>#| hold: true
+#| echo: false
+F(y, x) = y*log(y)/x
+x0, xn, y0 = 2, 3, exp(1)
+n = 25
+u = euler(F, x0, xn, y0, n)
+numericq(u(xn))</code></pre></details></div>
+<h5 id="question-5">习题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h5>
+<p>考虑一阶非线性常微分方程</p>
+<p><span id="math-161" class="math display">
+y' = y \cdot (1-2x), \quad y(0) = 1.
+</span></p>
+<p>用欧拉法取 <span id="math-162" class="math inline">n=50</span>，求解函数 <span id="math-163" class="math inline">y</span> 在 <span id="math-164" class="math inline">[0,2]</span> 上的近似值。</p>
+<p>在 <span id="math-165" class="math inline">x=1/2</span> 处的值是多少？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="841"><code>#| hold: true
+#| echo: false
+F(y, x) = y * (1-2x)
+x0, xn, y0 = 0, 2, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(1/2))</code></pre></details></div>
+<p>在 <span id="math-166" class="math inline">x=3/2</span> 处的值是多少？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="854"><code>#| hold: true
+#| echo: false
+F(y, x) = y * (1-2x)
+x0, xn, y0 = 0, 2, 1
+n = 50
+u = euler(F, x0, xn, y0, n)
+numericq(u(3/2))</code></pre></details></div>
+<h5 id="question-6">习题：再论单摆<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h5>
+<p>单摆的数值解振幅不断增大的问题，可以用 <a href="http://astro.physics.ncsu.edu/urca/course_files/Lesson14/index.html">Cromer</a> 提出的改进欧拉法来解决。具体做法是找到 <code>sin(us[i])</code> 这一项，它位于 <code>vs[i+1] = vs[i] + h * (-g / l) * sin(us[i])</code> 这一行，所在函数为 <code>euler_p</code>。将该项替换为 <code>sin(us[i+1])</code>，这样在第 <span id="math-167" class="math inline">2</span> 步就使用更新后的角速度，而不是这一步开始前的值。</p>
+<p>修改 <code>euler_p</code> 函数，实现欧拉–克罗默法（Euler–Cromer method）。你观察到了什么？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="873"><code>#| hold: true
+#| echo: false
+choices = [
+"和先前一样，振幅逐渐增大",
+"解与将正弦项线性化后得到的近似解完全相同",
+"振幅不变，但周期比线性化所得近似解的周期略*短*",
+"振幅不变，但周期比线性化所得近似解的周期略*长*"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-7">习题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>上文指出，恒为零的幂级数的各项系数都必须为零。为什么？</p>
+<p>设幂级数 <span id="math-168" class="math inline">u(x) = \sum_{n=0} a_n x^n</span> 的收敛半径为 <span id="math-169" class="math inline">r &gt; 0</span>，且 <span id="math-170" class="math inline">u(x) = 0</span> 对所有满足 <span id="math-171" class="math inline">|x| &lt; r</span> 的点成立。</p>
+<p>为什么 <span id="math-172" class="math inline">u^{n}(x) = 0</span> 对任意 <span id="math-173" class="math inline">n \geq 0</span> 和 <span id="math-174" class="math inline">|x| &lt; r</span> 都成立？</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="893"><code>#| echo: false
+choices = ["常值函数的各阶导数恒为零。",
+           "幂级数只是一个数，因此各阶导数恒为零。"]
+radioq(choices, 1)</code></pre></details></div>
+<p>请尽可能具体地回答下列问题。</p>
+<p><span id="math-175" class="math inline">u(0)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="906"><code>#| echo: false
+choices = [L"0", L"a_0", L"$0$ 和 $a_0$ 都可以"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p><span id="math-176" class="math inline">u'(0)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="915"><code>#| echo: false
+choices = [L"0", L"a_1", L"$0$ 和 $a_1$ 都可以"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p><span id="math-177" class="math inline">u''(0)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="925"><code>#| echo: false
+choices = [L"0", L"2a_2", L"$0$ 和 $2a_2$ 都可以"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<p><span id="math-178" class="math inline">u^{n}(0)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="933"><code>#| echo: false
+choices = [L"0", L"n!\cdot a_n", L"$0$ 和 $n!\cdot a_n$ 都可以"]
+radioq(choices, 3; keep_order=true)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p><code>Interpolations</code> 包提供了简单易用且性能出色的线性插值等多种功能。这里的 <code>linterp</code> 函数仅供教学使用。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

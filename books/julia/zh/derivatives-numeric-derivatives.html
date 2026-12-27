@@ -1,0 +1,242 @@
+<h2 id="section-1">用 Julia 计算导数<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using ForwardDiff
+using SymPy
+using Roots</code></pre></div>
+<hr>
+<p><code>SymPy</code> 返回符号导数。除化简方式可能不同外，结果与手算一致，便于同已知答案比较和观察结果的结构。但有时我们只想对结果作数值计算。这时 <code>Julia</code> 中还有其他选择。本节讨论近似求导和自动微分，后者将在本书中广泛使用。</p>
+<h2 id="section-2">近似求导<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>取很小的正数 <span id="math-1" class="math inline">h</span>，用相应的割线斜率近似其极限，就得到导数的近似值。即</p>
+<p><span id="math-2" class="math display">
+f'(x) \approx \frac{f(x+h) - f(x)}{h}.
+</span></p>
+<p>这称为<em>前向差分近似</em>（forward difference approximation）。<em>中心差分近似</em>（central difference approximation）则在 <span id="math-3" class="math inline">x</span> 两侧取值：</p>
+<p><span id="math-4" class="math display">
+f'(x) \approx \frac{f(x+h) - f(x-h)}{2h}.
+</span></p>
+<p>两种近似一般不同，但都简单、快捷而实用。取相同大小的 <span id="math-5" class="math inline">h</span> 时，中心差分通常更准确。不过，两者都易受舍入误差影响。分子中两个大小相近的数相减，极易损失精度。</p>
+<p>从数值计算的角度看，必须权衡两方面的影响：</p>
+<ul>
+<li><p>若 <span id="math-6" class="math inline">h</span> 过大，近似值与极限相差较远；</p></li>
+<li><p>若 <span id="math-7" class="math inline">h</span> 过小，舍入误差就会带来麻烦。</p></li>
+</ul>
+<p>对前向差分，<span id="math-8" class="math inline">h</span> 通常取 <span id="math-9" class="math inline">10^{-8}</span> 左右较好；对中心差分，通常取 <span id="math-10" class="math inline">10^{-6}</span> 左右较好，但也有例外。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>我们来验证前向差分的误差确实不大。</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="62"><code>f(x) = exp(-x^2/2)
+c = 1
+h = 1e-8
+fapprox = (f(c+h) - f(c)) / h</code></pre><pre class="output"><samp>-0.6065306479285937</samp></pre></div>
+<p>可与真值作如下比较：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="72"><code>@syms x
+df = diff(f(x), x)
+factual = convert(Float64, df(c))
+abs(factual - fapprox)</code></pre><pre class="output"><samp>1.1784039744000552e-8</samp></pre></div>
+<p>误差约为 <span id="math-11" class="math inline">1</span> 与 <span id="math-12" class="math inline">100</span> 百万之比。</p>
+<p>在本例中，即使取更大的 <span id="math-13" class="math inline">h</span>，中心差分的效果仍然更好：<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="85"><code>#| hold: true
+h = 1e-6
+cdapprox = (f(c+h) - f(c-h)) / (2h)
+abs(factual - cdapprox)</code></pre><pre class="output"><samp>1.5675682973892435e-11</samp></pre></div>
+<h3 id="section-3">自动微分<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>粗略地说，符号求导精确，但计算可能较慢；近似求导不精确，但计算很快。广泛使用的自动微分则兼具精确和快速两个优点。</p>
+<p>自动微分（automatic differentiation，AD）是几种不同方法的统称。我们采用前向模式自动微分。<code>ForwardDiff</code> 包提供了<a href="https://juliadiff.org/">多种方法</a>中的一种，让 <code>Julia</code> 能够进行自动微分。<code>ForwardDiff</code> 十分适合本书涉及的函数：它们至多依赖少数几个变量，每次也只输出少数几个值。</p>
+<p>本节加载了 <code>ForwardDiff</code> 包。一般只需加载 <code>CalculusWithJulia</code> 包即可使用这些功能，因为后者提供了更方便的接口。函数 <code>derivative</code> 并未由 <code>ForwardDiff</code> 导出，调用时须加包名前缀。例如，要计算 <span id="math-14" class="math inline">f(x)</span> 在某<em>一点</em>处的导数，使用 <code>ForwardDiff</code> 的语法如下：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="102"><code>ForwardDiff.derivative(f, c)   # derivative is qualified by a module name</code></pre><pre class="output"><samp>-0.6065306597126334</samp></pre></div>
+<p><code>CalculusWithJulia</code> 包为 <code>'</code>（<code>Julia</code> 中的后缀运算符）定义了一个方法，使其作用于 <code>Function</code> 对象时返回一个如上计算导数值的函数。<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p>确切地说，以下写法返回一个计算 <code>f</code> 的导数的函数：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="112"><code>f'</code></pre><pre class="output"><samp>#26 (generic function with 1 method)</samp></pre></div>
+<p>而以下写法则<em>调用</em> <code>f</code> 的导函数，在 <code>c</code> 所存的值处求值：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="118"><code>f'(c)</code></pre><pre class="output"><samp>-0.6065306597126334</samp></pre></div>
+<p>这与常用的数学记法一致。</p>
+<p>下面考察估计 <span id="math-15" class="math inline">f'(1)</span> 时的误差：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="127"><code>abs(factual - f'(c))</code></pre><pre class="output"><samp>0.0</samp></pre></div>
+<p>在本例中，自动微分给出了精确结果。</p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>对于 <span id="math-16" class="math inline">f(x) = \sqrt{1 + \sin(\cos(x))}</span>，取 <span id="math-17" class="math inline">h=1e-8</span> 作前向差分，比较该结果与自动微分在 <span id="math-18" class="math inline">x=\pi/4</span> 处所得结果的差异。</p>
+<p>前向差分的计算如下：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="144"><code>f(x) = sqrt(1 + sin(cos(x)))
+c, h = pi/4, 1e-8
+fwd = (f(c+h) - f(c))/h</code></pre><pre class="output"><samp>-0.20927346522370271</samp></pre></div>
+<p>自动微分给出：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="153"><code>ds_value = f'(c)
+ds_value, fwd, ds_value - fwd</code></pre><pre class="output"><samp>(-0.20927346371432803, -0.20927346522370271, 1.5093746807970376e-9)</samp></pre></div>
+<p>最后，<code>SymPy</code> 给出用于比较的精确值：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="161"><code>fp = diff(f(x), x)</code></pre></div>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="165"><code>actual = float(fp(PI/4))
+actual - ds_value, actual - fwd</code></pre><pre class="output"><samp>(-5.551115123125783e-17, 1.5093746252858864e-9)</samp></pre></div>
+<p>正如预期，自动微分的结果几乎精确，偏差仅可能来自浮点运算的累积误差；前向差分的结果则只是相当接近真值。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>设要在已知含根的区间内求 <span id="math-19" class="math inline">k(x) = e^{-x^2/2}</span> 的二阶导数的一个零点，区间为 <span id="math-20" class="math inline">[0, 10]</span>。下面用 <code>k''</code> 求二阶导数，内部实际执行了两次求导运算。于是有：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="178"><code>#| hold: true
+k(x) = exp(-x^2/2)
+find_zero(k'', (0, 10))</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<p>与绘图及其他以函数为参数的情形一样，我们传入的是函数对象 <code>k''</code>，而不是函数在某点的值。</p>
+<h2 id="section-4">Julia 求导方法小结<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>下面简要归纳本书介绍的 <span id="math-21" class="math inline">3</span> 种在 <code>Julia</code> 中求导的方法：</p>
+<ul>
+<li><p>符号求导用 <code>diff</code>，它来自 <code>SymPy</code>；</p></li>
+<li><p>自动微分用记法 <code>f'</code>，其内部使用 <code>ForwardDiff.derivative</code>；</p></li>
+<li><p>求一点 <code>c</code> 处的近似导数时，给定 <code>h</code>，使用 <code>(f(c+h)-f(c))/h</code>。</p></li>
+</ul>
+<p>例如，下面用三种方法分别计算并比较结果：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="202"><code>#| hold: true
+f(x) = exp(-x) * sin(x)
+
+c = pi
+h = 1e-8
+
+fp = diff(f(x),x)
+
+Dict(:approximate=&gt;(f(c+h) - f(c))/h, :automatic=&gt;f'(c),
+     :symbolic=&gt;fp, :symbolic_evaluated =&gt; fp(x=&gt;c))</code></pre><pre class="output"><samp>Dict{Symbol, Number} with 4 entries:
+  :approximate        =&gt; -0.0432139
+  :automatic          =&gt; -0.0432139
+  :symbolic           =&gt; -exp(-x)*sin(x) + exp(-x)*cos(x)
+  :symbolic_evaluated =&gt; -exp(-pi)</samp></pre></div>
+<h2 id="section-5">习题<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>用前向差分近似求 <span id="math-22" class="math inline">f(x) = x^x</span> 在点 <span id="math-23" class="math inline">x=2</span> 处的导数，取 <code>h=0.1</code>：</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="225"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+c, h = 2, 0.1
+val = (f(c+h) - f(c))/h
+numericq(val)</code></pre></details></div>
+<p>用 <code>f'</code> 通过自动微分求出该值。</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="237"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+c = 2
+val = f'(c)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>设 <span id="math-24" class="math inline">f(x) = x^x</span>。用自动微分求 <span id="math-25" class="math inline">f'(3)</span>。</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="253"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>设 <span id="math-26" class="math inline">f(x) = \lvert 1 - \sqrt{1 + x}\rvert</span>。用自动微分求 <span id="math-27" class="math inline">f'(3)</span>。</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="267"><code>#| hold: true
+#| echo: false
+f(x) = abs(1 - sqrt(1 + x))
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>设 <span id="math-28" class="math inline">f(x) = e^{\sin(x)}</span>。用自动微分求 <span id="math-29" class="math inline">f'(3)</span>。</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="281"><code>#| hold: true
+#| echo: false
+f(x) = exp(sin(x))
+val = D(f)(3)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>对 <code>Julia</code> 的 <code>airyai</code> 函数，用前向差分求数值导数。取 <span id="math-30" class="math inline">c=3</span> 和 <span id="math-31" class="math inline">h=10^{-8}</span>，求 <span id="math-32" class="math inline">f'(3)</span> 的前向差分近似，这里使用 <code>airyai</code> 函数。</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="295"><code>#| hold: true
+#| echo: false
+h = 1e-8
+c = 3
+val = (airyai(c+h) - airyai(c))/h
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>求函数 <span id="math-33" class="math inline">f(t)= 64 - 16t^2</span> 在 <span id="math-34" class="math inline">t=1</span> 处对时间的变化率。</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="310"><code>#| hold: true
+#| echo: false
+fp_(t) = -16*2*t
+c = 1
+numericq(fp_(c))</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>求相对于高度 <span id="math-35" class="math inline">h</span> 的变化率，其中函数为 <span id="math-36" class="math inline">f(h) = 32h^3 - 62 h + 12</span>，取值点为 <span id="math-37" class="math inline">h=2</span>。</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="324"><code>#| hold: true
+#| echo: false
+fp_(h) = 3*32h^2 - 62
+c = 2
+numericq(fp_(2))</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>从数学上说，前向差分中的 <code>h</code> 越小，近似就越准确。在计算机上，浮点表示问题却会妨碍这一点（特别是计算 <span id="math-38" class="math inline">f(x+h)-f(x)</span> 时两个大小相近的数相减产生的误差）。</p>
+<p>取 <code>1e-16</code>，用前向差分近似求 <span id="math-39" class="math inline">\sin(x)</span> 在 <span id="math-40" class="math inline">x=0</span> 处的导数，误差的绝对值是多少？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="342"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)
+h = 1e-16
+c = 0
+approx = (f(c+h)-f(c))/h
+val = abs(cos(c)  - approx)
+numericq(val)</code></pre></details></div>
+<p>取 <span id="math-41" class="math inline">x=\pi/4</span> 重做：</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="356"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)
+h = 1e-16
+c = pi/4
+approx = (f(c+h)-f(c))/h
+val = abs(cos(c)  - approx)
+numericq(val)</code></pre></details></div>
+<h5 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h5>
+<p>设 <span id="math-42" class="math inline">f(x) = e^{-x^2/2}</span>。在 <span id="math-43" class="math inline">c=2</span> 处，可将导数的精确值与取不同 <code>h</code> 时的前向差分近似值比较。例如：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="372"><code>f(x) = exp(-x^2/2)
+c = 2
+@syms x
+exact = float(diff(f(x), x)(x=&gt;2))</code></pre><pre class="output"><samp>-0.2706705664732254</samp></pre></div>
+<p>而另一种取值给出：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="381"><code>hs = [1/10^i for i in 0:16]
+fdiffs = [(f(c+h) - f(c))/h for h in hs]
+error = fdiffs .- exact
+[hs error]</code></pre><pre class="output"><samp>17×2 Matrix{Float64}:
+ 1.0       0.146444
+ 0.1       0.019823
+ 0.01      0.00202549
+ 0.001     0.000202958
+ 0.0001    2.02998e-5
+ 1.0e-5    2.03002e-6
+ 1.0e-6    2.02962e-7
+ 1.0e-7    2.07743e-8
+ 1.0e-8    2.73314e-9
+ 1.0e-9   -3.05735e-8
+ 1.0e-10  -1.41596e-7
+ 1.0e-11  -1.80693e-6
+ 1.0e-12  -2.95625e-5
+ 1.0e-13   5.37042e-5
+ 1.0e-14  -0.00688519
+ 1.0e-15   0.0208704
+ 1.0e-16   0.270671</samp></pre></div>
+<p><code>h</code> 取何值时误差最小？请写出指数 <code>i</code>，这里采用形式 <code>1/10^i</code>。</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="390"><code>#| echo: false
+numericq(8)</code></pre></details></div>
+<p>改用中心差分近似重复上述计算。</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="398"><code>hs = [1/10^i for i in 0:16]
+cdiffs = [(f(c+h) - f(c-h))/(2h) for h in hs]
+error = cdiffs .- exact
+[hs error]</code></pre><pre class="output"><samp>17×2 Matrix{Float64}:
+ 1.0      -0.0270403
+ 0.1      -0.00044909
+ 0.01     -4.51097e-6
+ 0.001    -4.51117e-8
+ 0.0001   -4.51394e-10
+ 1.0e-5   -6.33293e-12
+ 1.0e-6   -7.81819e-13
+ 1.0e-7    2.35141e-10
+ 1.0e-8    1.34536e-9
+ 1.0e-9   -1.66958e-8
+ 1.0e-10  -2.81797e-9
+ 1.0e-11  -4.19152e-7
+ 1.0e-12  -1.56847e-5
+ 1.0e-13   0.000192482
+ 1.0e-14  -0.00272185
+ 1.0e-15   0.0069926
+ 1.0e-16   0.270671</samp></pre></div>
+<p><code>h</code> 取何值时误差最小？请写出指数 <code>i</code>，这里采用形式 <code>1/10^i</code>。</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="407"><code>#| echo: false
+numericq(6)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>扩展包 <a href="https://github.com/JuliaDiff/FiniteDifferences.jl">FiniteDifferences</a> 和 <a href="https://github.com/JuliaDiff/FiniteDiff.jl">FiniteDiff</a> 提供了基于有限差分的高效求导接口。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>CalculusWithJulia</code> 包为 <code>Base.adjoint(f::Function)</code> 定义了一个方法。用 <code>Julia</code> 的术语来说，这属于<em>类型盗用</em>（type piracy），因为该包修改了一个方法（<code>adjoint</code>）对某个类型（<code>Function</code>）的行为，而两者都不属于该包。此外，这里赋予运算的含义也不符合 <code>Julia</code> 生态系统中其他地方对该运算通常含义的预期。诚然，这不合规范，但出于教学需要，这样做有其益处。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

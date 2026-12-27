@@ -1,0 +1,410 @@
+<h2 id="section-1">The SciML suite of packages<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p>The <code>Julia</code> ecosystem advances rapidly. For much of it, the driving force is the <a href="https://github.com/SciML">SciML</a> organization (Scientific Machine Learning).</p>
+<p>In this section we describe some packages provided by this organization that could be used as alternatives to the ones utilized in these notes. Members of this organization created many packages for solving different types of differential equations, and have branched out from there. Many newer efforts of this organization have been to write uniform interfaces to other packages in the ecosystem, some of which are discussed below. We don't discuss this key promise of SciML: "Performance is considered a priority, and performance issues are considered bugs," as we don't pursue features like in-place modification, sparsity, etc. Interested readers should consult the relevant packages documentation.</p>
+<p>The basic structure to use these packages is the "problem-algorithm-solve" interface described in <a href="../odes-solve/">The problem-algorithm-solve interface</a> sectino. We also discussed this interface a bit in <a href="../odes-differential-equations/">ODEs</a>.</p>
+<section id="note" class="callout-note">
+<h2 id="section-2">Note<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>These packages are in a process of rapid development and change to them is expected.</p>
+</section>
+<p>This section uses these packages from <code>SciML</code>:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="21"><code>using NonlinearSolve
+using ModelingToolkit
+using Optimization
+using OptimizationOptimJL
+using Integrals</code></pre></div>
+<p>In addition, we use these packages:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="31"><code>using ForwardDiff
+using QuadGK
+using Plots
+using StaticArrays
+using BenchmarkTools</code></pre></div>
+<h2 id="section-3">Symbolic math (<code>Symbolics</code>)<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The <code>Symbolics</code>, <code>SymbolicUtils</code>, and <code>ModelingToolkit</code> packages are provided by this organization. These can be viewed as an alternative to <code>SymPy</code>, which is used throughout this set of notes. See the section on <a href="../alternatives-symbolics/">Symbolics</a> for some additional details, the package <a href="https://symbolics.juliasymbolics.org/stable/">documentation</a>, or the documentation for <a href="https://github.com/JuliaSymbolics/SymbolicUtils.jl">SymbolicsUtils</a>.</p>
+<h2 id="section-4">Solving equations<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Solving one or more equations (simultaneously) is different in the linear case (where solutions are readily found---though performance can distinguish approaches) and the nonlinear case---where for most situations, numeric approaches are required.</p>
+<h3 id="section-5"><code>LinearSolve</code><a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>The <code>LinearSolve</code> package aims to generalize the solving of linear equations. For many cases these are simply represented as matrix equations of the form <code>Ax=b</code>, from which <code>Julia</code> (borrowing from MATLAB) offers the interface <code>A \ b</code> to yield <code>x</code>. There are scenarios that don't naturally fit this structure and perhaps problems where different tolerances need to be specified, and the <code>LinearSolve</code> package aims to provide a common interface to handle these scenarios. As this set of notes doesn't bump into such, this package is not described here. In the symbolic case, the <code>Symbolics.solve_for</code> function was described in <a href="../alternatives-symbolics/">Symbolics</a>.</p>
+<h3 id="section-6"><code>NonlinearSolve</code><a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h3>
+<p>The <code>NonlinearSolve</code> package can be seen as an alternative to the use of the <code>Roots</code> package in this set of notes. The package presents itself as "Fast implementations of root finding algorithms in Julia that satisfy the SciML common interface."</p>
+<p>The package is loaded through the following command:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="67"><code>using NonlinearSolve</code></pre></div>
+<p>Unlike <code>Roots</code>, the package handles problems beyond the univariate case, as such, the simplest problems have a little extra setup required.</p>
+<p>For example, suppose we want to use this package to solve for zeros of <span id="math-1" class="math inline">f(x) = x^5 - x - 1</span>. We could do so a few different ways.</p>
+<p>An approach that most closely mirrors that of <code>Roots</code> would be:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="78"><code>f(x, p) = x^5 - x - 1
+prob = NonlinearProblem(f, 1.0)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.1673039782614396</samp></pre></div>
+<p>The <code>NewtonRaphson</code> method uses a derivative of <code>f</code>, which <code>NonlinearSolve</code> computes using automatic differentiation.</p>
+<p>However, it is more performant and not much more work to allow for a vector of starting values. For this, <code>f</code> can be defined as:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="88"><code>f(u, p) = @. (u^5 - u - 1)</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>The function definition expects a container for the "<code>x</code>" variables and allows the passing of a container to hold parameters.</p>
+<p>We could have used the dotted operations for the power and each subtraction to allow vectorization of these basic math operations, as <code>u</code> is a container of values. The <code>@.</code> macro makes adding the "dots" quite easy, as illustrated above. It converts "every function call or operator in expr into a <code>dot call</code>."</p>
+<p>A problem is set up with this function and an initial guess. The <code>@SVector</code> specification for the guess is for performance purposes and is provided by the <code>StaticArrays</code> package.</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="100"><code>using StaticArrays
+u0 = @SVector[1.0]
+prob = NonlinearProblem(f, u0)</code></pre><pre class="output"><samp>NonlinearProblem with uType SVector{1, Float64}. In-place: false
+u0: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.0</samp></pre></div>
+<p>The problem is solved by calling <code>solve</code> with an appropriate method specified. Here we use Newton's method.</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="109"><code>soln = solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.1673039782614396</samp></pre></div>
+<p>Again, the derivative of <code>f</code> is computed automatically.</p>
+<p>The basic interface for retrieving the numeric solution from the solution object is to use indexing notation with an empty index:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="118"><code>soln[]</code></pre><pre class="output"><samp>1.1673039782614396</samp></pre></div>
+<hr>
+<section id="note-1" class="callout-note">
+<h2 id="section-7">Note<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>This interface is more performant than <code>Roots</code>, though it isn't like comparing apples to oranges, as different stopping criteria are used by the two. In order to compare, we help out the call to <code>NonlinearProblem</code> to indicate the problem is non-mutating by adding a "<code>false</code>", as follows:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="129"><code>using BenchmarkTools
+@btime solve(NonlinearProblem{false}(f, @SVector[1.0]), NewtonRaphson())</code></pre><pre class="output"><samp>  234.726 ns (13 allocations: 1.80 KiB)</samp></pre><pre class="output"><samp>retcode: Success
+u: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.1673039782614396</samp></pre></div>
+<p>As compared to:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="137"><code>import Roots
+import ForwardDiff
+g(x) = x^5 - x - 1
+gp(x) = ForwardDiff.derivative(g, x)
+@btime solve(Roots.ZeroProblem((g, gp), 1.0), Roots.Newton())</code></pre><pre class="output"><samp>  63.121 ns (0 allocations: 0 bytes)</samp></pre><pre class="output"><samp>1.1673039782614187</samp></pre></div>
+</section>
+<p>This problem can also be solved using a bracketing method. The package has both <code>Bisection</code> and <code>Falsi</code> as possible methods. To use a bracketing method, the initial bracket must be specified.</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="152"><code>u0 = (1.0, 2.0)
+prob = IntervalNonlinearProblem(f, u0)</code></pre><pre class="output"><samp>IntervalNonlinearProblem with uType nothing. In-place: false
+Interval: (1.0, 2.0)</samp></pre></div>
+<p>And</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="160"><code>solve(prob, Bisection())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.1673039782615433</samp></pre></div>
+<hr>
+<p>Incorporating parameters is readily done. For example to solve <span id="math-2" class="math inline">f(x) = \cos(x) - x/p</span> for different values of <span id="math-3" class="math inline">p</span> we might have:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="170"><code>f(x, p) = @. cos(x) - x/p
+u0 = (0.0, pi/2)
+p = 2.0
+prob = IntervalNonlinearProblem(f, u0, p)
+solve(prob, Bisection())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.0298665293224118</samp></pre></div>
+<section id="note-2" class="callout-note">
+<h2 id="section-8">Note<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>The <em>insignificant</em> difference in stopping criteria used by <code>NonlinearSolve</code> and <code>Roots</code> is illustrated in this example, where the value returned by <code>NonlinearSolve</code> differs by one floating point value:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="183"><code>an = solve(IntervalNonlinearProblem{false}(f, u0, p), Bisection())
+ar = solve(Roots.ZeroProblem(f, u0), Roots.Bisection(); p=p)
+nextfloat(an[]) == ar, f(an[], p), f(ar, p)</code></pre><pre class="output"><samp>(false, -2.077227279073668e-13, 0.0)</samp></pre></div>
+</section>
+<p>We can solve for several parameters at once, by using a matching number of initial positions as follows:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="196"><code>ps = [1, 2, 3, 4]
+u0 = [1, 1, 1, 1]
+prob = NonlinearProblem(f, u0, ps)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 4-element Vector{Float64}:
+ 0.7390851332151607
+ 1.0298665293222589
+ 1.170120950002626
+ 1.2523532340025887</samp></pre></div>
+<h3 id="section-9">Higher dimensions<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h3>
+<p>We solve now for a point on the surface of the following <code>peaks</code> function where the gradient is <span id="math-4" class="math inline">0</span>. (The gradient here will be a vector-valued function from <span id="math-5" class="math inline">R^2</span> to <span id="math-6" class="math inline">R^2.</span>) First we define the function:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="209"><code>function _peaks(x, y)
+    p = 3 * (1 - x)^2 * exp(-x^2 - (y + 1)^2)
+    p -= 10 * (x / 5 - x^3 - y^5) * exp(-x^2 - y^2)
+    p -= 1/3 * exp(-(x + 1)^2 - y^2)
+    p
+end
+peaks(u) = _peaks(u[1], u[2])  # pass container, take first two components</code></pre><pre class="output"><samp>peaks (generic function with 1 method)</samp></pre></div>
+<p>The gradient can be computed different ways within <code>Julia</code>, but here we use the fact that the <code>ForwardDiff</code> package is loaded by <code>NonlinearSolve</code>. Once the function is defined, the pattern is similar to above. We provide a starting point, create a problem, then solve:</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="222"><code>∇peaks(x, p=nothing) = ForwardDiff.gradient(peaks, x)
+u0 = @SVector[1.0, 1.0]
+prob = NonlinearProblem(∇peaks, u0)
+u = solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element SVector{2, Float64} with indices SOneTo(2):
+ 1.098272834335093
+ 0.8544609795247524</samp></pre></div>
+<p>We can see that this identified value is a "zero" through:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="232"><code>#| error: true
+∇peaks(u.u)</code></pre><pre class="output"><samp>2-element SVector{2, Float64} with indices SOneTo(2):
+ -8.257283745649602e-16
+ -6.951904329977054e-16</samp></pre></div>
+<h3 id="section-10">Using <code>ModelingToolkit</code> to model a non-linear problem<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p>Nonlinear problems can also be approached symbolically using the <code>ModelingToolkit</code> package. There is one additional step necessary.</p>
+<p>As an example, we look to solve numerically for the zeros of <span id="math-7" class="math inline">x^5-x-\alpha</span> for a parameter <span id="math-8" class="math inline">\alpha</span>. We can describe this equation as follows:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="246"><code>using ModelingToolkit
+
+@variables x
+@parameters α
+
+eq = x^5 - x - α ~ 0</code></pre><pre class="output"><samp>-x - α + x^5 ~ 0</samp></pre></div>
+<p>The extra step is to specify a "<code>NonlinearSystem</code>." It is a system, as in practice one or more equations can be considered. The <code>NonlinearSystem</code>constructor handles the details where the equation, the variable, and the parameter are specified. Below this is done using vectors with just one element:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="258"><code>@mtkcompile sys = NonlinearSystem([eq], [x], [α])</code></pre><pre class="output"><samp>Model sys:
+Equations (1):
+  1 standard: see equations(sys)
+Unknowns (1): see unknowns(sys)
+  x
+Parameters (1): see parameters(sys)
+  α</samp></pre></div>
+<p>The name of the object (<code>sys</code>) is assigned through <code>=</code>, but the system must also know this same name. However, the name on the left is not known when the name on the right is needed, the<code>@mtkcompile</code> macro does this bookkeeping (an alternate is to use <code>@named</code>) and builds and compiles the system.</p>
+<p>With the system defined, we can pass this to <code>NonlinearProblem</code>, as was done with a function. The parameter is specified here, and in this case is <code>α =&gt; 1.0</code>. The initial guess is <code>[1.0]</code>:</p>
+<p>A system has unknowns, parameters, and observables:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="268"><code>[:u=&gt;unknowns(sys), :p=&gt;parameters(sys), :o=&gt;observables(sys)]</code></pre><pre class="output"><samp>3-element Vector{Pair{Symbol, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ :u =&gt; [x]
+ :p =&gt; [α]
+ :o =&gt; []</samp></pre></div>
+<p>The initial condition and parameters are given as a dictionary mapping the variables to values, as with:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="274"><code>op = Dict(x =&gt; 1.5, α =&gt; 1.0)</code></pre><pre class="output"><samp>Dict{Num, Float64} with 2 entries:
+  α =&gt; 1.0
+  x =&gt; 1.5</samp></pre></div>
+<p>Then the problem may be setup and solved as before:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="280"><code>prob = NonlinearProblem(sys, op)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 1.1673039782614187</samp></pre></div>
+<h2 id="section-11">Optimization (<code>Optimization.jl</code>)<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p>We describe briefly the <code>Optimization</code> package which provides a common interface to <em>numerous</em> optimization packages in the <code>Julia</code> ecosystem. We discuss only the interface for <code>Optim.jl</code> defined in <code>OptimizationOptimJL</code>.</p>
+<p>We begin with a standard example from first semester calculus:</p>
+<blockquote>
+<p>Among all rectangles of fixed perimeter, find the one with the <em>maximum</em> area.</p>
+</blockquote>
+<p>If the perimeter is taken to be <span id="math-9" class="math inline">25</span>, the mathematical setup has a constraint (<span id="math-10" class="math inline">P=25=2x+2y</span>) and an objective (<span id="math-11" class="math inline">A=xy</span>) to maximize. In this case, the function to <em>maximize</em> is <span id="math-12" class="math inline">A(x) = x \cdot (25-2x)/2</span>. This is easily done different ways, such as finding the one critical point and identifying this as the point of maximum.</p>
+<p>To do this last step using the <code>Optimization</code> package, we must first load the package <strong>and</strong> the underlying backend glue code we intend to use:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="304"><code>using Optimization
+using OptimizationOptimJL</code></pre></div>
+<p>Our objective function is defined using an intermediate function derived from the constraint:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="311"><code>height(x) = @. (25 - 2x)/2
+A(x, p=nothing) = @.(- x * height(x))</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>The minus sign is needed here as optimization routines find <em>minimums</em>, not maximums.</p>
+<p>Next, we define an optimization function with information on how its derivatives will be taken. T</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="323"><code>F = OptimizationFunction(A)
+x0 = [4.0]
+prob = OptimizationProblem(F, x0)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 1-element Vector{Float64}:
+ 4.0</samp></pre></div>
+<p>The problem is solved through the common interface with a specified method, in this case <code>NelderMead</code>:</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="332"><code>soln = solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 6.249945068359375</samp></pre></div>
+<section id="note-3" class="callout-note">
+<h2 id="section-12">Note<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<p>We use the method <code>NelderMead</code> above, and not the more performant <code>Newton</code> and not <code>NewtonRaphson</code>, as above. Both methods are similar, but they come from different packages---the latter for solving non-linear equation(s), the former for solving optimization problems.</p>
+</section>
+<p>The solution is an object containing the identified answer and more. To get the value, again use index notation with an empty index:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="345"><code>soln[]</code></pre><pre class="output"><samp>6.249945068359375</samp></pre></div>
+<p>The corresponding <span id="math-13" class="math inline">y</span> value and area are found by:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="352"><code>xstar = soln[]
+height(xstar), A(xstar)</code></pre><pre class="output"><samp>(6.250054931640625, -39.06249999698252)</samp></pre></div>
+<p>The <code>minimum</code> property also holds the identified minimum:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="359"><code>soln.objective  # compare with A(soln[], nothing)</code></pre><pre class="output"><samp>-39.06249999698252</samp></pre></div>
+<p>The package is a wrapper around other packages. The output of the underlying package is presented in the <code>original</code> property:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="366"><code>soln.original</code></pre><pre class="output"><samp> * Status: success
+
+ * Candidate solution
+    Final objective value:     -3.906250e+01
+
+ * Found with
+    Algorithm:     Nelder-Mead
+
+ * Convergence measures
+    √(Σ(yᵢ-ȳ)²)/n ≤ 1.0e-08
+
+ * Work counters
+    Seconds run:   0  (vs limit Inf)
+    Iterations:    9
+    f(x) calls:    21</samp></pre></div>
+<hr>
+<p>This problem can also be approached symbolically, using <code>ModelingToolkit</code>.</p>
+<p>For example, we load the package and set up the problem with:</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="379"><code>using ModelingToolkit
+@parameters P
+@variables x
+y = (P - 2x)/2
+Area = - x*y</code></pre><pre class="output"><samp>(-1//2)*(P - 2x)*x</samp></pre></div>
+<p>The above should be self explanatory. To put into a form to pass to <code>solve</code> we define a "system" by specifying our objective function, the variables, and the parameters and then "compile" it through <code>mtkcompile</code>, in this case its macro form, as before:</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="390"><code>@mtkcompile sys = OptimizationSystem(Area, [x], [P]);</code></pre></div>
+<p>This system is passed to <code>OptimizationProblem</code> along with a specification of the initial condition (<span id="math-14" class="math inline">x=4</span>) and the perimeter (<span id="math-15" class="math inline">P=25</span>). A dictionary is used below:</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="397"><code>op = Dict(x =&gt; 4.0, P =&gt; 25.0)
+prob = OptimizationProblem(sys, op)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 1-element Vector{Float64}:
+ 4.0</samp></pre></div>
+<p>Solving this problem then follows the same pattern as before:</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="405"><code>solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 6.249945068359375</samp></pre></div>
+<p>We used the derivative-free method <code>NelderMead()</code>. Other methods are more performant, but this one did not require a conversation about auto differentiation, as <code>Newton()</code> would have.</p>
+<hr>
+<p>The related calculus problem:</p>
+<blockquote>
+<p>Among all rectangles with a fixed area, find the one with <em>minimum</em> perimeter</p>
+</blockquote>
+<p>could be similarly approached:</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="425"><code>@parameters Area
+@variables x
+y = Area/x  # from A = xy
+P = 2x + 2y
+@mtkcompile sys = OptimizationSystem(P, [x], [Area]);
+
+op = Dict(x =&gt; 4.0, Area =&gt; 25.0)
+
+prob = OptimizationProblem(sys, op; grad=true, hess=true)
+soln = solve(prob, LBFGS())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 5.000000006091576</samp></pre></div>
+<p>We used an initial guess of <span id="math-16" class="math inline">x=4</span> above. The <code>LBFGS</code> method is a computationally efficient modification of the Broyden-Fletcher-Goldfarb-Shanno algorithm. It is a quasi-Newton method that updates an approximation to the Hessian using past approximations as well as the gradient. On this problem it performs similarly to <code>Newton</code>, though in general may be preferable for higher-dimensional problems.</p>
+<h3 id="section-13">Two dimensional<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h3>
+<p>Scalar functions of two input variables can have their minimum value identified in the same manner using <code>Optimization.jl</code>.</p>
+<p>For example, consider the function</p>
+<p><span id="math-17" class="math display">
+f(x,y) = (x + 2y - 7)^2 + (2x + y - 5)^2
+</span></p>
+<p>We wish to minimize this function.</p>
+<p>We begin by defining a function in <code>Julia</code>:</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="460"><code>function f(u, p)
+    x, y = u
+    (x + 2y - 7)^2 + (2x + y - 5)^2
+end</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>We turn this into an optimization function by specifying how derivatives will be taken, as we will the <code>LBFGS</code> algorithm below:</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="470"><code>ff = OptimizationFunction(f, Optimization.AutoForwardDiff())</code></pre><pre class="output"><samp>OptimizationFunction{true, AutoForwardDiff{nothing, Nothing}, typeof(f), Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED_NO_TIME), Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing}(f, AutoForwardDiff(), nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, SciMLBase.DEFAULT_OBSERVED_NO_TIME, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing)</samp></pre></div>
+<p>We will begin our search at the origin. We have to be mindful to use floating point numbers here:</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="477"><code>u0 = [0.0, 0.0] # or zeros(2)</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 0.0
+ 0.0</samp></pre></div>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="481"><code>prob = OptimizationProblem(ff, u0)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 2-element Vector{Float64}:
+ 0.0
+ 0.0</samp></pre></div>
+<p>Finally, we solve the values:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="488"><code>solve(prob, LBFGS())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 1.0000000000000038
+ 2.9999999999999964</samp></pre></div>
+<p>The value of <span id="math-18" class="math inline">(1, 3)</span> agrees with the contour graph, as it is a point in the interior of the contour for the smallest values displayed.</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="495"><code>using Plots
+
+xs = range(0, 2, length=100)
+ys = range(2, 4, length=100)
+contour(xs, ys,  (x,y) -&gt; f((x,y), nothing))</code></pre><img loading="lazy" width="1290" height="920" alt="Julia plot" src="/matsh/cwj/89ef9a028936e2183f8680eae14605f0ce9fc90189a6a04f8b4d763cd84558e3.png"></div>
+<p>We could also use a <em>derivative-free</em> method, and skip a step:</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="506"><code>prob = OptimizationProblem(f, u0) # skip making an OptimizationFunction
+solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 1.0000084245371434
+ 2.9999988246128764</samp></pre></div>
+<h2 id="section-14">Integration (<code>Integrals.jl</code>)<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h2>
+<p>The <code>Integrals</code> package provides a common interface to different numeric integration packages in the <code>Julia</code> ecosystem. For example, <code>QuadGK</code> and <code>HCubature</code>. The value of this interface, over those two packages, is its non-differentiated access to other packages, which for some uses may be more performant.</p>
+<p>The package follows the same <code>problem-algorithm-solve</code> interface, as already seen.</p>
+<p>The interface is designed for <span id="math-19" class="math inline">1</span>-and-higher dimensional integrals.</p>
+<p>The package is loaded with</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="525"><code>using Integrals</code></pre></div>
+<p>For a simple definite integral, such as <span id="math-20" class="math inline">\int_0^\pi \sin(x)dx</span>, we have:</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="532"><code>f(x, p) = sin(x)
+prob = IntegralProblem(f, (0.0, 1pi))
+soln = solve(prob, QuadGKJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2.0</samp></pre></div>
+<p>To get access to the answer, we can use indexing notation:</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="541"><code>soln[]</code></pre><pre class="output"><samp>2.0</samp></pre></div>
+<p>Comparing to just using <code>QuadGK</code>, the same definite integral would be estimated with:</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="548"><code>using QuadGK
+quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p>The estimated upper bound on the error from <code>QuadGK</code>, is available through the <code>resid</code> property on the <code>Integrals</code> output:</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="556"><code>soln.resid</code></pre><pre class="output"><samp>1.7905676941154525e-12</samp></pre></div>
+<p>The <code>Integrals</code> solution is a bit more verbose, but it is more flexible. For example, the <code>HCubature</code> package provides a similar means to compute <span id="math-21" class="math inline">n</span>- dimensional integrals. For this problem, the modifications would be:</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="563"><code>f(x, p) = sin.(x)
+prob = IntegralProblem(f, (0.0, 1pi))
+soln = solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2.0</samp></pre></div>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="569"><code>soln[]</code></pre><pre class="output"><samp>2.0</samp></pre></div>
+<p>The estimated maximum error is also given by <code>resid</code>:</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="576"><code>soln.resid</code></pre><pre class="output"><samp>1.7896795156957523e-12</samp></pre></div>
+<hr>
+<p>As well, suppose we wanted to parameterize our function and then differentiate.</p>
+<p>Consider <span id="math-22" class="math inline">d/dp \int_0^\pi \sin(px) dx</span>. We can do this integral directly to get</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+\frac{d}{dp} \int_0^\pi \sin(px)dx
+&amp;= \frac{d}{dp}\left( \frac{-1}{p} \cos(px)\Big\rvert_0^\pi\right)\\
+&amp;= \frac{d}{dp}\left( -\frac{\cos(p\cdot\pi)-1}{p}\right)\\
+&amp;= \frac{\cos(p\cdot \pi) - 1}{p^2} + \frac{\pi\cdot\sin(p\cdot\pi)}{p}
+\end{align*}
+</span></p>
+<p>Using <code>Integrals</code> with <code>QuadGK</code> we have:</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="600"><code>f(x, p) = sin(p*x)
+function ∫sinpx(p)
+    prob = IntegralProblem(f, (0.0, 1pi), p)
+    solve(prob, QuadGKJL())
+end</code></pre><pre class="output"><samp>∫sinpx (generic function with 1 method)</samp></pre></div>
+<p>We can compute values at both <span id="math-24" class="math inline">p=1</span> and <span id="math-25" class="math inline">p=2</span>:</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="610"><code>∫sinpx(1), ∫sinpx(2)</code></pre><pre class="output"><samp>(fill(2.0), fill(-1.892082591466999e-16))</samp></pre></div>
+<p>To find the derivative in <span id="math-26" class="math inline">p</span> , we have:</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="617"><code>ForwardDiff.derivative(∫sinpx, 1), ForwardDiff.derivative(∫sinpx, 2)</code></pre><pre class="output"><samp>(fill(-1.9999999999999996), fill(-7.494005416219807e-16))</samp></pre></div>
+<p>(In <code>QuadGK</code>, the following can be differentiated <code>∫sinpx(p) = quadgk(x -&gt; sin(p*x), 0, pi)[1]</code> as well. <code>Integrals</code> gives a consistent interface.</p>
+<h3 id="section-15">Higher dimension integrals<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>The power of a common interface is the ability to swap backends and the uniformity for different dimensions. Here we discuss integrals of scalar-valued and vector-valued functions.</p>
+<h4 id="section-16"><span id="math-27" class="math inline">f: R^n \rightarrow R</span><a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h4>
+<p>The area under a surface generated by <span id="math-28" class="math inline">z=f(x,y)</span> over a rectangular region <span id="math-29" class="math inline">[a,b]\times[c,d]</span> can be readily computed. The two coding implementations require <span id="math-30" class="math inline">f</span> to be expressed as a function of a vector–<em>and</em> a parameter–and the interval to be expressed using two vectors, one for the left endpoints (<code>[a,c]</code>) and one for the right endpoints (<code>[b,d]</code>).</p>
+<p>For example, the area under the function <span id="math-31" class="math inline">f(x,y) = 1 + x^2 + 2y^2</span> over <span id="math-32" class="math inline">[-1/2, 1/2] \times [-1,1]</span> is computed by:</p>
+<p>XXX</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="639"><code>f(x, y) = 1 + x^2 + 2y^2  # match math
+fxp(x, p) = f(x[1], x[2]) # prepare for IntegralProblem
+ls = [-1/2, -1]           # left endpoints
+rs = [1/2, 1]             # right endpoints
+prob = IntegralProblem(fxp, (ls, rs)) # tuple of (ls, rs)
+soln = solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 3.5</samp></pre></div>
+<p>Of course, we could have directly defined the function (<code>fxp</code>) using indexing of the <code>x</code> variable.</p>
+<hr>
+<p>For non-rectangular domains a change of variable is required.</p>
+<p>For example, an integral to assist in finding the volume of a sphere might be</p>
+<p><span id="math-33" class="math display">
+V = 2 \iint_R \sqrt{\rho^2 - x^2 - y^2} dx dy
+</span></p>
+<p>where <span id="math-34" class="math inline">R</span> is the disc of radius <span id="math-35" class="math inline">\rho</span> in the <span id="math-36" class="math inline">x-y</span> plane.</p>
+<p>The usual approach is to change to polar-coordinates and write this integral as</p>
+<p><span id="math-37" class="math display">
+V = \int_0^{2\pi}\int_0^\rho \sqrt{\rho^2 - r^2} r dr d\theta
+</span></p>
+<p>the latter being an integral over a rectangular domain.</p>
+<p>To compute this transformed integral, we might have:</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="680"><code>function vol_sphere(ρ)
+    f(rθ, p) = sqrt(ρ^2 - rθ[1]^2) * rθ[1]
+    ls = [0.0,0.0]
+    rs = [ρ, 2pi]
+    prob = IntegralProblem(f, ls, rs)
+    solve(prob, HCubatureJL())
+end
+
+vol_sphere(2)</code></pre><pre class="output"><samp>retcode: Success
+u: 16.755160820242345</samp></pre></div>
+<p>If it is possible to express the region to integrate as <span id="math-38" class="math inline">G(R)</span> where <span id="math-39" class="math inline">R</span> is a rectangular region, then the change of variables formula,</p>
+<p><span id="math-40" class="math display">
+\iint_{G(R)} f(x) dA = \iint_R (f\circ G)(u) |det(J_G(u))| dU
+</span></p>
+<p>turns the integral into the non-rectangular domain <span id="math-41" class="math inline">G(R)</span> into one over the rectangular domain <span id="math-42" class="math inline">R</span>. The key is to <em>identify</em> <span id="math-43" class="math inline">G</span> and to compute the Jacobian. The latter is simply accomplished with <code>ForwardDiff.jacobian</code>.</p>
+<p>For an example, we find the moment of inertia about the axis of the unit square tilted counter-clockwise an angle <span id="math-44" class="math inline">0 \leq \alpha \leq \pi/2</span>.</p>
+<p>The counter clockwise rotation of a unit square by angle <span id="math-45" class="math inline">\alpha</span> is described by</p>
+<p><span id="math-46" class="math display">
+G(u, v) = \langle \cos(\alpha)\cdot u - \sin(\alpha)\cdot v, \sin(\alpha)\cdot u, +\cos(\alpha)\cdot v \rangle
+</span></p>
+<p>So we have <span id="math-47" class="math inline">\iint_{G(R)} x^2 dA</span> is computed by the following with <span id="math-48" class="math inline">\alpha=\pi/4</span>:</p>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="715"><code>#| eval: false
+import LinearAlgebra: det
+
+𝑓(uv) = uv[1]^2
+
+function G(uv)
+
+    α = pi/4 # could be made a parameter
+
+    u,v = uv
+    [cos(α)*u - sin(α)*v, sin(α)*u + cos(α)*v]
+
+end
+
+f(u, p) = (𝑓∘G)(u) * det(ForwardDiff.jacobian(G, u))
+
+prob = IntegralProblem(f, [0,0], [1,1])
+solve(prob, HCubatureJL())</code></pre></div>
+<h4 id="section-17"><span id="math-49" class="math inline">f: R^n \rightarrow R^m</span><a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h4>
+<p>The <code>Integrals</code> package provides an interface for vector-valued functions. By default, the number of dimensions in the output is assumed to be <span id="math-50" class="math inline">1</span>, but the <code>nout</code> argument can adjust that.</p>
+<p>Let <span id="math-51" class="math inline">f</span> be vector valued with components <span id="math-52" class="math inline">f_1, f_2, \dots, f_m</span>, then the output below is the vector with components <span id="math-53" class="math inline">\iint_R f_1 dV, \iint_R f_2 dV, \dots, \iint_R f_m dV</span>.</p>
+<p>For a trivial example, we have:</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="748"><code>f(x, p) = [x[1], x[2]^2]
+prob = IntegralProblem(f, ([0,0],[3,4]))
+solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 18.0
+ 64.0</samp></pre></div>

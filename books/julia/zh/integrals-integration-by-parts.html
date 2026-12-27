@@ -1,0 +1,476 @@
+<h2 id="section-1">分部积分法<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="15"><code>#| echo: false
+#| results: "hidden"
+using QuadGK
+nothing</code></pre></details></div>
+<hr>
+<p>到目前为止，我们已经看到，<em>求导法则</em>可以导出<em>积分法则</em>。具体来说：</p>
+<ul>
+<li><p>和的求导法则 <span id="math-1" class="math inline">[au(x) + bv(x)]' = au'(x) + bv'(x)</span> 导出积分法则 <span id="math-2" class="math inline">\int (au(x) + bv(x))dx = a\int u(x)dx + b\int v(x))dx</span>。（也就是说，求导的线性性质蕴含积分的线性性质。）</p></li>
+<li><p>由链式法则 <span id="math-3" class="math inline">[g(u(x))]' = g'(u(x)) u'(x)</span> 得 <span id="math-4" class="math inline">\int_a^b g(u(x))u'(x)dx=\int_{u(a)}^{u(b)}g(x)dx</span>。也就是说，<span id="math-5" class="math inline">u</span> 换元法是链式法则的逆用。</p></li>
+</ul>
+<p>现在考察<em>乘积求导法则</em> <span id="math-6" class="math inline">[uv]' = u'v + uv'</span> 能导出什么结果。由此得到的积分方法称为分部积分法。</p>
+<div id="definition-1" class="definition"><strong class="caption">分部积分法</strong>
+<p>由微积分基本定理得：</p>
+<p><span id="math-7" class="math display">
+\begin{align*}
+\left[u(x)\cdot v(x)\right]\Big|_a^b &amp;= \int_a^b [u(x) v(x)]' dx\\
+&amp;= \int_a^b u'(x) \cdot v(x) dx + \int_a^b u(x) \cdot v'(x) dx.
+\end{align*}
+</span></p>
+<p>即</p>
+<p><span id="math-8" class="math display">
+\int_a^b u(x) v'(x) dx = \left[u(x)v(x)\right]\Big|_a^b - \int_a^b v(x) u'(x)dx.
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p><a href="#fig-visualize-integration-by-parts">图 1</a> 画出了 <span id="math-9" class="math inline">(u(t),v(t))</span> 在 <span id="math-10" class="math inline">a \leq t \leq b</span> 时的参数曲线，用以说明分部积分法。</p>
+<div id="fig-visualize-integration-by-parts"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="59"><code>#| echo: false
+let
+    ## parts picture
+    gr()
+    u(x) = sin(x*pi/2)
+    v(x) = x
+    xs = range(0, stop=1, length=50)
+    a,b = 1/4, 3/4
+
+    p = plot(u, v, 0, 1; legend=false, axis=([], false), line=(:black,2))
+    plot!([0, u(1)], [0,0]; line=(:gray, 1), arrow=true, side=:head)
+    plot!([0, 0], [0, v(1) ]; line=(:gray, 1), arrow=true, side=:head)
+
+    xs′ = range(a, b, length=50)
+    plot!(Shape(vcat(u.(xs′), reverse(u.(xs′))),
+                vcat(zero.(xs′), v.(reverse(xs′)))),
+          fill=(:red, 0.15),
+          xlims=(-0.07, 1)
+          )
+    plot!(Shape([0,u(a),u(a),0],[0,0,v(a),v(a)]), fill=(:royalblue, 0.5))
+    scatter!(p, [u(a), u(b)], [v(a), v(b)], color=:mediumorchid3, markersize=5)
+    plot!(p, [u(a),u(a),0, 0, u(b),u(b),u(a)],
+          [0, v(a), v(a), v(b), v(b), 0, 0],
+          linetype=:polygon, fill=(:brown3, 0.25))
+
+    annotate!(p, [(0.65, .25, text(L"A")),
+                  (0.4, .55, text(L"B")),
+                  (u(a),v(a), text(L"(u(a),v(a))", :bottom, :right)),
+              (u(b),v(b), text(L"(u(b),v(b))", :bottom, :right)),
+                  (u(a),0, text(L"u(a)", :top)),
+                  (u(b),0, text(L"u(b)", :top)),
+              (0, v(a), text(L"v(a)", :right)),
+              (0, v(b), text(L"v(b)", :right)),
+			      (0,0, text(L"(0,0)", :top))
+                  ])
+
+    plotly()
+    p
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/c5f609a4b18e4d8b771b0caa927f0103eaeea6bb5077f7b125a5ce8cd5862a95.png"></div>
+<p>分部积分法示意图（<a href="http://en.wikipedia.org/wiki/Integration_by_parts#Visualization">原图</a>）</p>
+<a class="permalink" href="#fig-visualize-integration-by-parts" aria-label="链接到 fig-visualize-integration-by-parts">§</a></div>
+<p>整个阴影区域是面积为 <span id="math-11" class="math inline">u(b)v(b)</span> 的矩形。区域 <span id="math-12" class="math inline">A</span> 与 <span id="math-13" class="math inline">B</span> 的面积之和恰为 <span id="math-14" class="math inline">u(b)v(b) - u(a)v(a)</span>，即 <span id="math-15" class="math inline">[u(x)v(x)]\Big|_a^b</span>。下面将证明，<span id="math-16" class="math inline">A</span> 的面积为 <span id="math-17" class="math inline">\int_a^b v(x)u'(x)dx</span>，<span id="math-18" class="math inline">B</span> 的面积为 <span id="math-19" class="math inline">\int_a^b u(x)v'(x)dx</span>，由此即得分部积分公式。</p>
+<p>为计算 <span id="math-20" class="math inline">A</span> 的面积，作变量代换 <span id="math-21" class="math inline">x=u^{-1}(t)</span>（于是 <span id="math-22" class="math inline">u'(x)dx = dt</span>）：</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+A &amp;= \int_{u(a)}^{u(b)} v(u^{-1}(t)) dt   &amp; \text{let } x = u^{-1}(t) \text{ or }u(x) = t \\
+  &amp;= \int_{u^{-1}(u(a))}^{u^{-1}(u(b))} v(x) u'(x) dx \\
+  &amp;= \int_a^b v(x) u'(x) dx.
+\end{align*}
+</span></p>
+<p>计算 <span id="math-24" class="math inline">B</span> 的面积时，只需将 <span id="math-25" class="math inline">u</span> 与 <span id="math-26" class="math inline">v</span> 的角色互换。</p>
+<hr>
+<p>为方便起见，分部积分公式有时简写为 <span id="math-27" class="math inline">\int udv = uv - \int v du</span>，也可写成下面这种容易引起混淆的形式：</p>
+<p><span id="math-28" class="math display">
+\int f(x) g'(x) dx = f(x)g(x) - \int f'(x) g(x) dx.
+</span></p>
+<p>（容易混淆的原因在于，不定积分只在相差一个常数的意义下确定。）</p>
+<p>这个公式有什么用呢？它允许我们对被积函数的一部分求导，从而有可能使余下的积分更容易计算。</p>
+<p>下面举例说明。</p>
+<p>考虑积分 <span id="math-29" class="math inline">\int_0^\pi x\sin(x) dx</span>。若令 <span id="math-30" class="math inline">u=x</span>、<span id="math-31" class="math inline">dv=\sin(x) dx</span>，则 <span id="math-32" class="math inline">du = 1dx</span>、<span id="math-33" class="math inline">v=-\cos(x)</span>。由上述公式得：</p>
+<p><span id="math-34" class="math display">
+\begin{align*}
+\int_0^\pi x\sin(x) dx &amp;= \int_0^\pi u dv\\
+&amp;= uv\Big|_0^\pi - \int_0^\pi v du\\
+&amp;= x \cdot (-\cos(x)) \Big|_0^\pi - \int_0^\pi (-\cos(x)) dx\\
+&amp;= \pi (-\cos(\pi)) - 0(-\cos(0)) + \int_0^\pi \cos(x) dx\\
+&amp;= \pi + \sin(x)\Big|_0^\pi\\
+&amp;= \pi.
+\end{align*}
+</span></p>
+<p>分部积分法就是对一部分求导，对另一部分积分。技巧在于恰当地拆分被积函数，使一部分求导后变得更简单，另一部分积分后也不至于复杂许多。</p>
+<h4 id="section-2">例题<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h4>
+<p>考虑 <span id="math-35" class="math inline">\int_1^2 x \log(x) dx</span>。不妨尝试对 <span id="math-36" class="math inline">\log(x)</span> 求导，故令</p>
+<p><span id="math-37" class="math display">
+u=\log(x) \text{ and  } dv=xdx
+</span></p>
+<p>于是得到</p>
+<p><span id="math-38" class="math display">
+du = \frac{1}{x} dx \text{ and } v = \frac{x^2}{2}.
+</span></p>
+<p>代入公式得：</p>
+<p><span id="math-39" class="math display">
+\begin{align*}
+\int_1^2 x \log(x) dx
+&amp;= (\log(x) \cdot \frac{x^2}{2}) \Big|_1^2 - \int_1^2 \frac{x^2}{2} \frac{1}{x} dx\\
+&amp;= (2\log(2) - 0) - (\frac{x^2}{4})\Big|_1^2\\
+&amp;= 2\log(2) - (1 - \frac{1}{4}) \\
+&amp;= 2\log(2) - \frac{3}{4}.
+\end{align*}
+</span></p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>相关的积分 <span id="math-40" class="math inline">\int \log(x) dx</span> 也可用同一思路求解，只是乍看之下不易想到，因为取 <code>dv=dx</code> 实在太简单，反而容易被忽略：</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+u &amp;= \log(x) &amp; dv &amp;= dx\\
+du &amp;= \frac{1}{x}dx &amp; v &amp;= x
+\end{align*}
+</span></p>
+<p><span id="math-42" class="math display">
+\begin{align*}
+\int \log(x) dx
+&amp;= \int u dv\\
+&amp;= uv - \int v du\\
+&amp;= (\log(x) \cdot x) - \int x \cdot \frac{1}{x} dx\\
+&amp;= x \log(x) - \int dx\\
+&amp;= x \log(x) - x
+\end{align*}
+</span></p>
+<p>若要求的是定积分，则写成：</p>
+<p><span id="math-43" class="math display">
+\int_a^b \log(x) dx = (x\log(x))\Big|_a^b - \int_a^b dx = (x\log(x) - x)\Big|_a^b.
+</span></p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>有时需要两次或多次使用分部积分法。这里令 <span id="math-44" class="math inline">u=x^2</span>、<span id="math-45" class="math inline">dv = e^x dx</span>：</p>
+<p><span id="math-46" class="math display">
+\int_a^b x^2 e^x dx = (x^2 \cdot e^x)\Big|_a^b - \int_a^b 2x e^x dx.
+</span></p>
+<p>但 <span id="math-47" class="math inline">\int_a^b x e^xdx</span> 也可以用同样的方法计算：</p>
+<p><span id="math-48" class="math display">
+\int_a^b x e^x = (x\cdot e^x)\Big|_a^b - \int_a^b 1 \cdot e^xdx = (xe^x - e^x)\Big|_a^b.
+</span></p>
+<p>合并即得：</p>
+<p><span id="math-49" class="math display">
+\int_a^b x^2 e^x dx
+= (x^2 \cdot e^x)\Big|_a^b - 2( (xe^x - e^x)\Big|_a^b ) =
+e^x(x^2  - 2x + 2) \Big|_a^b.
+</span></p>
+<p>事实上，不难看出，只要 <span id="math-50" class="math inline">x^m e^x</span> 中的 <span id="math-51" class="math inline">m</span> 是正整数，就可用这种方法积分。例如，当 <span id="math-52" class="math inline">m=10</span> 时，<code>SymPy</code> 给出：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="247"><code>@syms x
+integrate(x^10 * exp(x), x)</code></pre></div>
+<p>一般结果为 <span id="math-53" class="math inline">\int x^n e^xdx = p(x) e^x</span>，其中 <span id="math-54" class="math inline">p(x)</span> 是 <span id="math-55" class="math inline">n</span> 次多项式。</p>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>对 <span id="math-56" class="math inline">e^x\sin(x)</span> 的积分也尝试使用同一方法，但最后的处理有所不同。</p>
+<p>首先令 <span id="math-57" class="math inline">u=\sin(x)</span>、<span id="math-58" class="math inline">dv=e^x dx</span>，则</p>
+<p><span id="math-59" class="math display">
+du = \cos(x)dx \quad \text{and}\quad v = e^x.
+</span></p>
+<p>因此：</p>
+<p><span id="math-60" class="math display">
+\int e^x \sin(x)dx = \sin(x) e^x - \int \cos(x) e^x dx.
+</span></p>
+<p>现在令 <span id="math-61" class="math inline">u = \cos(x)</span>，仍取 <span id="math-62" class="math inline">dv=e^x dx</span>，则</p>
+<p><span id="math-63" class="math display">
+du = -\sin(x)dx \quad \text{and}\quad v = e^x.
+</span></p>
+<p>因此：</p>
+<p><span id="math-64" class="math display">
+\begin{align*}
+\int e^x \sin(x)dx &amp;= \sin(x) e^x - \int \cos(x) e^x dx \\
+&amp;= \sin(x)e^x - \cos(x)e^x + \int (-\sin(x))e^x dx.
+\end{align*}
+</span></p>
+<p>化简得：</p>
+<p><span id="math-65" class="math display">
+\int e^x \sin(x)dx = - \int e^x \sin(x)dx +  e^x(\sin(x) - \cos(x)).
+</span></p>
+<p>解出“未知量”<span id="math-66" class="math inline">\int e^x \sin(x) dx</span>，得：</p>
+<p><span id="math-67" class="math display">
+\int e^x \sin(x) dx = \frac{1}{2} e^x (\sin(x) - \cos(x)).
+</span></p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>三角函数的正整数次幂也可以用这种方法积分。考虑 <span id="math-68" class="math inline">\int \cos(x)^n dx</span>。令 <span id="math-69" class="math inline">u=\cos(x)^{n-1}</span>、<span id="math-70" class="math inline">dv=\cos(x) dx</span>，则 <span id="math-71" class="math inline">du = (n-1)\cos(x)^{n-2}(-\sin(x))dx</span>、<span id="math-72" class="math inline">v=\sin(x)</span>。于是，</p>
+<p><span id="math-73" class="math display">
+\begin{align*}
+\int \cos(x)^n dx &amp;= \cos(x)^{n-1} \cdot (\sin(x)) + \int (\sin(x)) ((n-1)\sin(x) \cos(x)^{n-2}) dx \\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int \sin^2(x) \cos(x)^{n-2} dx\\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int (1 - \cos(x)^2) \cos(x)^{n-2} dx\\
+&amp;= \sin(x) \cos(x)^{n-1} + (n-1)\int \cos(x)^{n-2}dx - (n-1)\int \cos(x)^n dx.
+\end{align*}
+</span></p>
+<p>解出未知量（<span id="math-74" class="math inline">\int \cos(x)^{n}dx</span>），得到如下<em>降幂递推公式</em>：</p>
+<p><span id="math-75" class="math display">
+\int \cos(x)^n dx = \frac{1}{n}\sin(x) \cos(x)^{n-1} + \frac{n-1}{n}\int \cos(x)^{n-2}dx.
+</span></p>
+<p>之所以称为降幂递推公式，是因为它将幂次为 <span id="math-76" class="math inline">n</span> 的积分化为幂次为 <span id="math-77" class="math inline">n - 2</span> 的积分。反复使用这一公式，最后只需求 <span id="math-78" class="math inline">\int \cos(x) dx</span>（即 <span id="math-79" class="math inline">-\sin(x)</span>）或 <span id="math-80" class="math inline">\int \cos(x)^2 dx</span>，后者由二倍角公式可得 <span id="math-81" class="math inline">x/2 + \sin(2x)/4</span>。</p>
+<p><code>SymPy</code> 可以代为完成这些重复的推算。例如，取 <span id="math-82" class="math inline">n=10</span>：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="333"><code>integrate(cos(x)^10, x)</code></pre></div>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>在分部积分法的几何解释中，面积被分成两部分。对于 <span id="math-83" class="math inline">f</span> 的反函数，图中标为“B”的部分看起来就对应于标为“A”的部分。事实上，分部积分法确实有可能帮助我们求出反函数的原函数。</p>
+<p>令 <span id="math-84" class="math inline">uv = x f^{-1}(x)</span>，则 <span id="math-85" class="math inline">[uv]' = u'v + uv' = f^{-1}(x) + x [f^{-1}(x)]'</span>。因此，略去积分常数，有 <span id="math-86" class="math inline">uv = \int [uv]'dx = \int f^{-1}(x)dx + \int  x [f^{-1}(x)]'dx</span>。改写得：</p>
+<p><span id="math-87" class="math display">
+\begin{align*}
+\int f^{-1}(x) dx
+&amp;= xf^{-1}(x) - \int x [f^{-1}(x)]' dx\\
+&amp;= xf^{-1}(x) - \int f(u) du.\\
+\end{align*}
+</span></p>
+<p>最后一行用到了 <span id="math-88" class="math inline">u</span> 换元法：令 <span id="math-89" class="math inline">u=f^{-1}(x)</span>，则 <span id="math-90" class="math inline">du = [f^{-1}(x)]' dx</span> 且 <span id="math-91" class="math inline">x=f(u)</span>。</p>
+<p>据此求 <span id="math-92" class="math inline">\sin^{-1}(x)</span> 的一个原函数：</p>
+<p><span id="math-93" class="math display">
+\begin{align*}
+\int \sin^{-1}(x) dx &amp;= x \sin^{-1}(x) - \int \sin(u) du \\
+&amp;=  x \sin^{-1}(x) + \cos(u) \\
+&amp;= x \sin^{-1}(x) + \cos(\sin^{-1}(x)).
+\end{align*}
+</span></p>
+<p>利用直角三角形的边角关系化简，最后一项 <span id="math-94" class="math inline">\cos(\sin^{-1}(x))</span> 也可写成 <span id="math-95" class="math inline">\sqrt{1 - x^2}</span>。</p>
+<h5 id="example-6">例：梯形法的最大误差<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p><a href="http://en.wikipedia.org/wiki/Trapezoidal_rule">梯形法</a>与黎曼和一样，都用来近似计算定积分。不同的是，在区间 <span id="math-96" class="math inline">[x_i, x_i + h]</span> 上，它不用高为 <span id="math-97" class="math inline">f(c_i)</span>（其中 <span id="math-98" class="math inline">c_i</span> 为某个取样点）的矩形来近似曲线下的面积，而用由左右端点处的函数值确定的梯形。也就是说，估算时采用的面积为 <span id="math-99" class="math inline">(1/2)\cdot (f(x_i) + f(x_i+h)) \cdot h</span>。</p>
+<p>虽然我们建议数值积分时直接使用 <code>quadgk</code>，但估计梯形法的误差仍有理论意义。</p>
+<p>回顾一下，若只取 <span id="math-100" class="math inline">x_i</span> 或 <span id="math-101" class="math inline">x_{i-1}</span> <em>二者之一</em>作为 <span id="math-102" class="math inline">c_i</span>，则误差的量级为 <span id="math-103" class="math inline">1/n</span>（当 <span id="math-104" class="math inline">n</span> 充分大时），具体的收敛速度还取决于函数和区间长度。</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+以下另证，原书所引的<a href="https://www.math.ucsd.edu/~ebender/20B/77_Trap.pdf">分部积分证明</a>另见来源。设 <span id="math-note-1" class="math inline">f\in C^2[a,b]</span> 且 <span id="math-note-2" class="math inline">|f''|\le K</span>。在宽为 <span id="math-note-3" class="math inline">h</span> 的小区间上用直线 <span id="math-note-4" class="math inline">L</span> 连接两端点。固定内点 <span id="math-note-5" class="math inline">x=u+t</span>，取常数 <span id="math-note-6" class="math inline">c</span> 使 <span id="math-note-7" class="math inline">f(s)-L(s)-c(s-u)(s-u-h)</span> 在 <span id="math-note-8" class="math inline">s=x</span> 为零。它在两端也为零，连用两次罗尔定理得 <span id="math-note-9" class="math inline">c=f''(\xi)/2</span>。直线下的有向面积正好等于梯形公式的值。因此局部绝对误差至多为 <span id="math-note-10" class="math inline">K\int_0^h t(h-t)\,dt/2=Kh^3/12</span>。把 <span id="math-note-11" class="math inline">n</span> 个等长小区间的上界相加得 <span id="math-note-12" class="math inline">K(b-a)^3/(12n^2)</span>。</p>
+</div>
+<p>因此，最大误差<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>的量级为 <span id="math-105" class="math inline">1/n^2</span>，而黎曼和的误差量级为 <span id="math-106" class="math inline">1/n</span>。换句话说，要使误差估计值减半，黎曼和的项数须增至原来的两倍，梯形法只需增至原来的 <span id="math-107" class="math inline">\sqrt{2}</span> 倍，辛普森法则只需增至原来的 <span id="math-108" class="math inline">2^{1/4}</span> 倍。</p>
+<h2 id="section-3">参数曲线与面积<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>引出分部积分公式的示意图还提示我们，可以计算由参数方程（即一对函数 <span id="math-109" class="math inline">x=u(t), y=v(t)</span>，其中 <span id="math-110" class="math inline">a \le t \le b</span>）描述的区域的面积。</p>
+<p>当 <span id="math-111" class="math inline">u(t)</span> 严格<em>递增</em>时，它有反函数。用 <span id="math-112" class="math inline">\phi(t) = u^{-1}(t)</span> 重新参数化，得 <span id="math-113" class="math inline">x=u(u^{-1}(t))=t, y=v(u^{-1}(t))</span>。积分即得面积 <span id="math-114" class="math inline">A=\int_a^b v(t) u'(t) dt</span>。</p>
+<p>然而，要得出正确的结果，必须弄清负号的由来。考察 <a href="#fig-area-parameterized-curve-example">图 2</a> 中曲线 <span id="math-115" class="math inline">x(t) = \cos(t), y(t) = \sin(t)</span> 所围成的面积。</p>
+<div id="fig-area-parameterized-curve-example"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-6"><details><summary>Julia 源码</summary><pre class="julia" data-line="473"><code>#| echo: false
+let
+    r(t) = [cos(t), sin(t)]
+    p=plot_parametric(0..2pi, r, aspect_ratio=:equal, legend=false)
+    for t ∈ (pi/4, 3pi/4, 5pi/4, 7pi/4)
+	    quiver!(unzip([r(t)])..., quiver=Tuple(unzip([0.1*r'(t)])))
+    end
+    ti, tj = pi/3, pi/3+0.1
+    plot!([cos(tj), cos(ti), cos(ti), cos(tj), cos(tj)], [0,0,sin(tj), sin(tj),0])
+    quiver!([0],[0], quiver=Tuple(unzip([r(ti)])))
+    quiver!([0],[0], quiver=Tuple(unzip([r(tj)])))
+    p
+end</code></pre></details></div>
+<p>参数曲线的面积分析</p>
+<a class="permalink" href="#fig-area-parameterized-curve-example" aria-label="链接到 fig-area-parameterized-curve-example">§</a></div>
+<p>图中画出了黎曼和中对应于 <span id="math-116" class="math inline">t_i = \pi/3</span> 和 <span id="math-117" class="math inline">t_{i+1} = \pi/3 + \pi/8</span> 的一个矩形。矩形的高为 <span id="math-118" class="math inline">y(t_i)</span>。<em>考虑到</em>圆周参数化的方向（这里是逆时针方向），底边长为 <span id="math-119" class="math inline">x(t_i) - x(t_{i+1})</span>。</p>
+<p>按照这种构造黎曼和的思路，对于参数曲线 <span id="math-120" class="math inline">(u(t), v(t))</span>，可用矩形面积近似表示时间区间 <span id="math-121" class="math inline">[t_i, t_{i+1}]</span> 内的曲线下面积，矩形的高为 <span id="math-122" class="math inline">y(t_i)</span>、底边长为 <span id="math-123" class="math inline">x(t_{i}) - x(t_{i+1})</span>。于是如预期的那样得到：</p>
+<p><span id="math-124" class="math display">
+\begin{align*}
+A &amp;\approx \sum_i y(t_i) \cdot (x(t_{i}) - x(t_{i+1}))\\
+  &amp;= - \sum_i y(t_i) \cdot (x(t_{i+1}) - x(t_{i}))\\
+  &amp;= - \sum_i y(t_i) \cdot \frac{x(t_{i+1}) - x(t_i)}{t_{i+1}-t_i} \cdot (t_{i+1}-t_i)\\
+  &amp;\approx -\int_a^b y(t) x'(t) dt\\
+  &amp;= \int_a^b x(t) y'(t) dt.
+\end{align*}
+</span></p>
+<p>最后一行利用分部积分法交换了 <span id="math-125" class="math inline">x</span> 与 <span id="math-126" class="math inline">y</span> 的角色。 沿逆时针方向遍历曲线时，<span id="math-127" class="math inline">\int x(t) y'(t) dt</span> 前不加负号；沿顺时针方向遍历曲线时，<span id="math-128" class="math inline">\int y(t) x'(t) dt</span> 前不加负号。</p>
+<p>这是<a href="https://en.wikipedia.org/wiki/Green%27s_theorem#Area_calculation">格林定理</a>的一个特例，我们将在<a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integral_vector_calculus/stokes_theorem.qmd">格林定理、斯托克斯定理与散度定理</a>一节中讨论。</p>
+<p>在讨论曲线之间面积的一节中，我们还会回到这个问题，届时将把简单多边形分解成若干梯形来导出这一公式。</p>
+<h5 id="example-7">例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>将公式用于参数方程表示的圆，检验有向面积的计算是否正确。取 <span id="math-129" class="math inline">x(t) = r\cos(t)</span>、<span id="math-130" class="math inline">y(t) = r\sin(t)</span>，则运动方向为逆时针方向：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="522"><code>#| hold: true
+@syms r t
+x = r * cos(t)
+y = r * sin(t)
+integrate(x * diff(y, t), (t, 0, 2PI))</code></pre></div>
+<p>所得结果正是熟悉的圆面积公式。</p>
+<h5 id="example-8">例<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>利用公式求摆线一拱下方的面积。摆线的参数方程为 <span id="math-131" class="math inline">x(t) = t - \sin(t), y(t) = 1 - \cos(t)</span>。</p>
+<p>下面用符号运算求解。摆线的一拱沿<em>顺时针</em>方向描出，故用 <span id="math-132" class="math inline">\int y(t) x'(t) dt</span>：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="542"><code>#| hold: true
+@syms t
+x = t - sin(t)
+y = 1 - cos(t)
+integrate(y * diff(x, t), (t, 0, 2PI))</code></pre></div>
+<p>（<a href="https://mathshistory.st-andrews.ac.uk/Curves/Cycloid/">伽利略</a>未能求出精确值，只好用金属做出相应的图形来<em>估计</em>这个值。）</p>
+<h5 id="example-9">例<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>考虑 <a href="#fig-area-spiraling-curve-over-0-2pi">图 3</a> 所示的曲线 <span id="math-133" class="math inline">x(t) = \cos(t) + t\sin(t), y(t) = \sin(t) - t\cos(t)</span>，其中 <span id="math-134" class="math inline">0 \leq t \leq 2\pi</span>。</p>
+<div id="fig-area-spiraling-curve-over-0-2pi"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-9"><details><summary>Julia 源码</summary><pre class="julia" data-line="559"><code>#| echo: false
+let
+    x(t) = cos(t) + t*sin(t)
+    y(t) = sin(t) - t*cos(t)
+    ts = range(0,2pi, length=100)
+    plot(x.(ts), y.(ts))
+end</code></pre></details></div>
+<p>参数区间为 <span id="math-135" class="math inline">[0, 2\pi]</span> 的螺旋形曲线</p>
+<a class="permalink" href="#fig-area-spiraling-curve-over-0-2pi" aria-label="链接到 fig-area-spiraling-curve-over-0-2pi">§</a></div>
+<p>这条曲线与 <span id="math-136" class="math inline">x</span> 轴围成的面积是多少？由于沿逆时针方向描绘区域的边界，故有：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="575"><code>#| hold: true
+let # a let block avoids the issue that `x` has already been used as a constant
+    x(t) = cos(t) + t*sin(t)
+    y(t) = sin(t) - t*cos(t)
+    xy′(t) = x(t) * y'(t)  # xy\prime[tab]
+    quadgk(xy′, 0, 2pi)
+end</code></pre><pre class="output"><samp>(38.20010958680997, 1.8584320904402318e-7)</samp></pre></div>
+<p>本题也可以用符号运算求解，但对许多曲线而言，必须用数值方法求近似值。</p>
+<h2 id="section-4">习题<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>在积分 <span id="math-137" class="math inline">\int \log(x) dx</span> 中令 <span id="math-138" class="math inline">u=\log(x)</span>、<span id="math-139" class="math inline">dv=dx</span>。求 <span id="math-140" class="math inline">du</span> 和 <span id="math-141" class="math inline">v</span>。</p>
+<div class="code-cell" id="cell-11"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="597"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=1/x dx \\quad v = x``",
+"``du=x\\log(x) dx\\quad v = 1``",
+"``du=1/x dx\\quad v = x^2/2``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>在积分 <span id="math-142" class="math inline">\int \sec(x)^3 dx</span> 中令 <span id="math-143" class="math inline">u=\sec(x)</span>、<span id="math-144" class="math inline">dv = \sec(x)^2 dx</span>。求 <span id="math-145" class="math inline">du</span> 和 <span id="math-146" class="math inline">v</span>。</p>
+<div class="code-cell" id="cell-12"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="614"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=\\sec(x)\\tan(x)dx \\quad v=\\tan(x)``",
+"``du=\\csc(x) dx \\quad v=\\sec(x)^3 / 3``",
+"``du=\\tan(x)  dx \\quad v=\\sec(x)\\tan(x)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>在积分 <span id="math-147" class="math inline">\int e^{-x} \cos(x)dx</span> 中令 <span id="math-148" class="math inline">u=e^{-x}</span>、<span id="math-149" class="math inline">dv=\cos(x) dx</span>。求 <span id="math-150" class="math inline">du</span> 和 <span id="math-151" class="math inline">v</span>。</p>
+<div class="code-cell" id="cell-13"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="632"><code>#| hold: true
+#| echo: false
+choices = [
+"``du=-e^{-x} dx \\quad v=\\sin(x)``",
+"``du=-e^{-x} dx \\quad v=-\\sin(x)``",
+"``du=\\sin(x)dx \\quad v=-e^{-x}``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>求 <span id="math-152" class="math inline">\int_1^4 x \log(x) dx</span> 的值。可用分部积分法。</p>
+<div class="code-cell" id="cell-14"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="650"><code>#| hold: true
+#| echo: false
+f(x) = x*log(x)
+a,b = 1,4
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>求 <span id="math-153" class="math inline">\int_0^{\pi/2} x\cos(2x) dx</span> 的值。可用分部积分法。</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="665"><code>#| hold: true
+#| echo: false
+f(x) = x*cos(2x)
+a,b = 0, pi/2
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>求 <span id="math-154" class="math inline">\int_1^e (\log(x))^2 dx</span> 的值。可用分部积分法。</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="680"><code>#| hold: true
+#| echo: false
+f(x) = log(x)^2
+a,b = 1,exp(1)
+val,err = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>用分部积分法可以导出降幂递推公式，即用幂次较低的积分的原函数表示所求的原函数。下列哪一个是 <span id="math-155" class="math inline">\int (\log(x))^n dx</span> 的正确递推公式？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="695"><code>#| hold: true
+#| echo: false
+choices = [
+"``x(\\log(x))^n - n \\int (\\log(x))^{n-1} dx``",
+"``\\int (\\log(x))^{n+1}/(n+1) dx``",
+"``x(\\log(x))^n - \\int (\\log(x))^{n-1} dx``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>设 <span id="math-156" class="math inline">k</span> 为正整数。可以用分部积分法研究下列积分的值：</p>
+<p><span id="math-157" class="math display">
+I_k = \int x^k \exp(-x) dx
+</span></p>
+<p>令 <span id="math-158" class="math inline">u = x^k</span>、<span id="math-159" class="math inline">dv = \exp(-x)</span>，则 <span id="math-160" class="math inline">uv</span> 等于什么？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="717"><code>#| echo: false
+choices = [L"-kx^{k-1} \exp(-x)",
+           L"-x^{k+1}/(k+1) \exp(-x)",
+           L"-x^k \exp(-x)"]
+answer = 3
+buttonq(choices, answer)</code></pre></details></div>
+<p><span id="math-161" class="math inline">\int v du</span> 又化为什么？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="728"><code>#| echo: false
+choices = [L"\int k x^{k-1} (-\exp(-x)) dx",
+           L"\int x^{k+1}/(k+1) (-\exp(-x)) dx",
+           L"\int x^k (-\exp(-x)) dx"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>这是否说明 <span id="math-162" class="math inline">I_k = -x^k \exp(-x) + k I_{k-1}</span>？</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="739"><code>#| echo: false
+choices = ["是", "否"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>若是，重复上述步骤直至 <span id="math-163" class="math inline">k=0</span>，即可看出 <span id="math-164" class="math inline">I_k = p_k \exp(-x)</span>，其中 <span id="math-165" class="math inline">p_k</span> 是某个 <span id="math-166" class="math inline">k</span> 次多项式。</p>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p><a href="http://en.wikipedia.org/wiki/Integration_by_parts">维基百科</a>给出了一个选择 <span id="math-167" class="math inline">u</span> 的经验法则，用首字母缩写 LIATE 表示选择的先后顺序：<strong>L</strong> 对数函数、<strong>I</strong> 反函数、<strong>A</strong> 代数函数（<span id="math-168" class="math inline">x^n</span>）、<strong>T</strong> 三角函数、<strong>E</strong> 指数函数。</p>
+<p>考虑积分 <span id="math-169" class="math inline">\int x \cos(x) dx</span>。应先尝试哪个字母所代表的函数？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="762"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>考虑积分 <span id="math-170" class="math inline">\int x^2\log(x) dx</span>。应先尝试哪个字母所代表的函数？</p>
+<div class="code-cell" id="cell-22"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="776"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>考虑积分 <span id="math-171" class="math inline">\int x^2 \sin^{-1}(x) dx</span>。应先尝试哪个字母所代表的函数？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="790"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>考虑积分 <span id="math-172" class="math inline">\int e^x \sin(x) dx</span>。应先尝试哪个字母所代表的函数？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="804"><code>#| hold: true
+#| echo: false
+choices = ["L", "I", "A", "T", "E"]
+answer = 4
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>用分部积分公式求 <span id="math-173" class="math inline">\cos^{-1}(x)</span> 的一个原函数。</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="818"><code>#| hold: true
+#| echo: false
+choices = [
+"``x\\cos^{-1}(x)-\\sqrt{1 - x^2}``",
+"``x^2/2 \\cos^{-1}(x) - x\\sqrt{1-x^2}/4 - \\cos^{-1}(x)/4``",
+"``-\\sin^{-1}(x)``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p><a href="https://math.mit.edu/~stevenj/trap-iap-2011.pdf">S.G. Johnson 的讲义</a>给出了一种更简便的估计（复合）梯形法最大误差的方法。</p>
+<p>每个梯形近似都用到连接 <span id="math-174" class="math inline">x_{i-1}</span> 和 <span id="math-175" class="math inline">x_i</span> 处两个点的直线。它与泰勒多项式近似相比，偏差体现在哪里？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="836"><code>#| echo: false
+choices = ["在常数项中",
+           "在一次项中",
+           "在二次项中"]
+answer = 3
+explanation = "常数项和一次项可以相互抵消，只剩下一个二次项。"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>因此，单次近似在最坏情形下的误差约为 <span id="math-176" class="math inline">\Delta_x^2</span> 乘以一个取决于 <span id="math-177" class="math inline">f''</span> 的常数。</p>
+<p>略去常数因子，该小区间上积分的近似误差为：</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="850"><code>#| echo: false
+choices = [L"大致为 $\Delta_x$",
+           L"大致为 $\Delta_x^2$",
+           L"大致为 $\Delta_x^2 \cdot \Delta_x$"]
+answer = 3
+explanation = "最坏情形是误差*乘以*底边的长度"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>用 <span id="math-178" class="math inline">n</span> 表示，每个小区间上的误差量级为 <span id="math-179" class="math inline">1/n^3</span>。因此，近似计算的总误差为</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="862"><code>#| echo: false
+choices = [L"大致为 $1/n^3$",
+           L"大致为 $1/n^2 = 1/n^3 \cdot n$",
+           L"大致为 $1/n = 1/n^3 \cdot n^2$"]
+answer = 2
+explanation = "共有 ``n`` 项，每项的误差约为 ``1/n^3``"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<p>当然，这是按最坏情形给出的估计，因为没有考虑各项误差可能相互抵消。</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>这是按最坏情形给出的估计。对某些函数，梯形法具有指数收敛速度，见 <a href="https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf">Trefethen 和 Weiderman</a>。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

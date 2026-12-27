@@ -1,0 +1,521 @@
+<h2 id="section-1">Improper integrals<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses these add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+using QuadGK</code></pre></div>
+<hr>
+<p>A function <span id="math-1" class="math inline">f(x)</span> is Riemann integrable over an interval <span id="math-2" class="math inline">[a,b]</span> if some limit involving Riemann sums exists. This limit will fail to exist if <span id="math-3" class="math inline">f(x) = \infty</span> in <span id="math-4" class="math inline">[a,b]</span>. As well, the Riemann sum idea is undefined if either <span id="math-5" class="math inline">a</span> or <span id="math-6" class="math inline">b</span> (or both) are infinite, so the limit won't exist in this case.</p>
+<p>To define integrals when a function has a singularity or there is an infinite domains, the idea of an improper integral is introduced.</p>
+<div id="fig-area-under-sqrt-x-animation"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="26"><code>#| hold: true
+#| echo: false
+### {{{sqrt_graph}}}
+gr()
+function make_sqrt_x_graph(n)
+
+    b = 1
+    a = 1/2^n
+    xs = range(1/2^n, stop=b, length=1000)
+    x1s = range(a, stop=b, length=1000)
+    @syms x
+    f(x) = 1/sqrt(x)
+    val = N(integrate(f(x), (x, 1/2^n, b)))
+
+	title = L"area under $f$ over $[2^{-%$n}, %$b]$ is $%$(rpad(round(val, digits=2), 4, '0'))$"
+
+
+    plt = plot(f, range(a, stop=b, length=1000);
+               xlim=(0,b), ylim=(0, 15),
+               legend=false,
+               title=title)
+    plot!(plt,  [b, a, x1s...], [0, 0, map(f, x1s)...];
+          linetype=:polygon, color=:orange)
+
+    plt
+
+end
+
+caption = ""
+n = 10
+anim = @animate for i=1:n
+    make_sqrt_x_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details></div>
+<p>Area under <span id="math-7" class="math inline">1/\sqrt{x}</span> over <span id="math-8" class="math inline">[a,1]</span> increases as <span id="math-9" class="math inline">a</span> gets closer to <span id="math-10" class="math inline">0</span>. Will the area grow unbounded or have a limit?</p>
+<a class="permalink" href="#fig-area-under-sqrt-x-animation" aria-label="Link to fig-area-under-sqrt-x-animation">§</a></div>
+<h2 id="section-2">Infinite domains<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>Let <span id="math-11" class="math inline">f(x)</span> be a reasonable function, so reasonable that for any <span id="math-12" class="math inline">a &lt; b</span> the function is Riemann integrable, meaning <span id="math-13" class="math inline">\int_a^b f(x)dx</span> exists.</p>
+<p>What needs to be the case so that we can discuss the integral of <span id="math-14" class="math inline">f(x)</span> over the entire real number line?</p>
+<p>Clearly something. The function <span id="math-15" class="math inline">f(x) = 1</span> is reasonable by the idea above. Clearly the integral over <span id="math-16" class="math inline">[a,b]</span> is just <span id="math-17" class="math inline">b-a</span>, but the limit over an unbounded domain would be <span id="math-18" class="math inline">\infty</span>. Even though limits of infinity can be of interest in some cases, not so here. What will ensure that the area is finite over an infinite region?</p>
+<p>Or is that even the right question. Now consider <span id="math-19" class="math inline">f(x) = \sin(\pi x)</span>. Over every interval of the type <span id="math-20" class="math inline">[-2n, 2n]</span> the area is <span id="math-21" class="math inline">0</span>, and over any interval, <span id="math-22" class="math inline">[a,b]</span> the area never gets bigger than <span id="math-23" class="math inline">2</span>. But still this function does not have a well defined area on an infinite domain.</p>
+<p>The right approach involves a limit.</p>
+<div id="definition-1" class="definition"><strong class="caption">Definite integral over an unbounded domain</strong>
+<p>Fix a finite <span id="math-24" class="math inline">a</span>. We define the definite integral over <span id="math-25" class="math inline">[a,\infty)</span> to be</p>
+<p><span id="math-26" class="math display">
+\int_a^\infty f(x) dx = \lim_{M \rightarrow \infty} \int_a^M f(x) dx,
+</span></p>
+<p>when the limit exists.</p>
+<p>Similarly, we define the definite integral over <span id="math-27" class="math inline">(-\infty, a]</span> through</p>
+<p><span id="math-28" class="math display">
+\int_{-\infty}^a f(x) dx  = \lim_{M \rightarrow -\infty} \int_M^a f(x) dx.
+</span></p>
+<p>For the interval <span id="math-29" class="math inline">(-\infty, \infty)</span> we need <em>both</em> these limits to exist, and then:</p>
+<p><span id="math-30" class="math display">
+\int_{-\infty}^\infty f(x) dx  = \lim_{M \rightarrow -\infty} \int_M^a f(x) dx + \lim_{M \rightarrow \infty} \int_a^M f(x) dx.
+</span></p>
+<a class="permalink" href="#definition-1" aria-label="Link to definition-1">§</a></div>
+<section id="note" class="callout-note">
+<h2 id="section-3">Note<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>When the integral exists, it is said to <em>converge</em>. If it doesn't exist, it is said to <em>diverge</em>.</p>
+</section>
+<h5 id="section-4">Examples<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h5>
+<ul>
+<li>The function <span id="math-31" class="math inline">f(x) = 1/x^2</span> is integrable over <span id="math-32" class="math inline">[1, \infty)</span>, as this limit exists:</li>
+</ul>
+<p><span id="math-33" class="math display">
+\lim_{M \rightarrow \infty} \int_1^M \frac{1}{x^2}dx = \lim_{M \rightarrow \infty} -\frac{1}{x}\Big|_1^M
+= \lim_{M \rightarrow \infty} 1 - \frac{1}{M} = 1.
+</span></p>
+<ul>
+<li>The function <span id="math-34" class="math inline">f(x) = 1/x^{1/2}</span> is not integrable over <span id="math-35" class="math inline">[1, \infty)</span>, as this limit fails to exist:</li>
+</ul>
+<p><span id="math-36" class="math display">
+\lim_{M \rightarrow \infty} \int_1^M \frac{1}{x^{1/2}}dx = \lim_{M \rightarrow \infty} \frac{x^{1/2}}{1/2}\Big|_1^M
+= \lim_{M \rightarrow \infty} 2\sqrt{M} - 2 = \infty.
+</span></p>
+<p>The limit is infinite, so does not exist except in an extended sense.</p>
+<ul>
+<li>The function <span id="math-37" class="math inline">x^n e^{-x}</span> for <span id="math-38" class="math inline">n = 1, 2, \dots</span> is integrable over <span id="math-39" class="math inline">[0,\infty)</span>.</li>
+</ul>
+<p>Before showing this, we recall the fundamental theorem of calculus. The limit existing is the same as saying the limit of <span id="math-40" class="math inline">F(M) - F(a)</span> exists for an antiderivative of <span id="math-41" class="math inline">f(x)</span>.</p>
+<p>For this particular problem, it can be shown with integration by parts that for positive, integer values of <span id="math-42" class="math inline">n</span> that an antiderivative exists of the form <span id="math-43" class="math inline">F(x) = p(x)e^{-x}</span>, where <span id="math-44" class="math inline">p(x)</span> is a polynomial of degree <span id="math-45" class="math inline">n</span>. But we've seen that for any <span id="math-46" class="math inline">n&gt;0</span>, <span id="math-47" class="math inline">\lim_{x \rightarrow \infty} x^n e^{-x} = 0,</span> so the same is true for any polynomial. So, <span id="math-48" class="math inline">\lim_{M \rightarrow \infty} F(M) - F(1) = -F(1)</span>.</p>
+<ul>
+<li>The function <span id="math-49" class="math inline">e^x</span> is integrable over <span id="math-50" class="math inline">(-\infty, a]</span> but not</li>
+</ul>
+<p><span id="math-51" class="math display">
+[a, \infty)
+</span></p>
+<p>for any finite <span id="math-52" class="math inline">a</span>. This is because, <span id="math-53" class="math inline">F(M) = e^x</span> and this has a limit as <span id="math-54" class="math inline">x</span> goes to <span id="math-55" class="math inline">-\infty</span>, but not <span id="math-56" class="math inline">\infty</span>.</p>
+<ul>
+<li><p>Let <span id="math-57" class="math inline">f(x) = x e^{-x^2}</span>. This function has an integral over <span id="math-58" class="math inline">[0, \infty)</span> and more generally <span id="math-59" class="math inline">(-\infty, \infty)</span>. To see, we note that as it is an odd function, the area from <span id="math-60" class="math inline">0</span> to <span id="math-61" class="math inline">M</span> is the opposite sign of that from <span id="math-62" class="math inline">-M</span> to <span id="math-63" class="math inline">0</span>. So: <span id="math-64" class="math display">
+\lim_{M \rightarrow \infty} (F(M) - F(0)) = \lim_{M \rightarrow -\infty} (F(0) - (-F(\lvert M\lvert))).
+</span> We only then need to investigate the one limit. But we can see by substitution with <span id="math-65" class="math inline">u=x^2</span>, that an antiderivative is <span id="math-66" class="math inline">F(x) = (-1/2) \cdot e^{-x^2}</span>. Clearly, <span id="math-67" class="math inline">\lim_{M \rightarrow \infty}F(M) = 0</span>, so the answer is well defined, and the area from <span id="math-68" class="math inline">0</span> to <span id="math-69" class="math inline">\infty</span> is just <span id="math-70" class="math inline">1/2</span>. From <span id="math-71" class="math inline">-\infty</span> to <span id="math-72" class="math inline">0</span> it is <span id="math-73" class="math inline">-1/2</span> and the total area is <span id="math-74" class="math inline">0</span>, as the two sides "cancel" out.</p></li>
+<li><p>Let <span id="math-75" class="math inline">f(x) = \sin(x)</span>. Even though <span id="math-76" class="math inline">\lim_{M \rightarrow \infty} (F(M) - F(-M) ) = 0</span>, this function is not integrable. The fact is we need <em>both</em> the limit <span id="math-77" class="math inline">F(M)</span> and <span id="math-78" class="math inline">F(-M)</span> to exist as <span id="math-79" class="math inline">M</span> goes to <span id="math-80" class="math inline">\infty</span>. In this case, even though the area cancels if <span id="math-81" class="math inline">\infty</span> is approached at the same rate, this isn't sufficient to guarantee the two limits exists independently.</p></li>
+<li><p>Will the function <span id="math-82" class="math inline">f(x) = 1/(x\cdot(\log(x))^2)</span> have an integral over <span id="math-83" class="math inline">[e, \infty)</span>?</p></li>
+</ul>
+<p>We first find an antiderivative using the <span id="math-84" class="math inline">u</span>-substitution <span id="math-85" class="math inline">u(x) = \log(x)</span>:</p>
+<p><span id="math-86" class="math display">
+\begin{align*}
+\int_e^M \frac{1}{x \log(x)^{2}} dx
+&amp;= \int_{\log(e)}^{\log(M)} \frac{1}{u^{2}} du\\
+&amp;= \frac{-1}{u} \Big|_{1}^{\log(M)}\\
+&amp;= \frac{-1}{\log(M)} - \frac{-1}{1}\\
+&amp;= 1 - \frac{1}{\log(M)}.
+\end{align*}
+</span></p>
+<p>As <span id="math-87" class="math inline">M</span> goes to <span id="math-88" class="math inline">\infty</span>, this will converge to <span id="math-89" class="math inline">1</span>.</p>
+<ul>
+<li>The sinc function <span id="math-90" class="math inline">f(x) = \sin(\pi x)/(\pi x)</span> does not have a nice antiderivative. Seeing if the limit exists is a bit of a problem<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a>. However, this function is important enough that there is a built-in function, <code>Si</code>, that computes <span id="math-91" class="math inline">\int_0^x \sin(u)/u\cdot du</span>. This function can be used through <code>sympy.Si(...)</code>:</li>
+</ul>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="193"><code>@syms M
+limit(sympy.Si(M), M =&gt; oo)</code></pre></div>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>To formally find the limit as <span id="math-92" class="math inline">x\rightarrow \infty</span> of</p>
+<p><span id="math-93" class="math display">
+\text{Si}(x) = \int_0^\infty \frac{\sin(t)}{t} dt
+</span></p>
+<p>we introduce a trick and rely on some theorems that have not been discussed.</p>
+<p>First, we notice that <span id="math-94" class="math inline">\text{Si}(x)</span> is the value of <span id="math-95" class="math inline">I(\alpha)</span> when <span id="math-96" class="math inline">\alpha=0</span> where</p>
+<p><span id="math-97" class="math display">
+I(\alpha) = \int_0^\infty \exp(-\alpha t) \frac{\sin(t)}{t} dt
+</span></p>
+<p>We differentiate <span id="math-98" class="math inline">I</span> in <span id="math-99" class="math inline">\alpha</span> to get:<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p><span id="math-100" class="math display">
+\begin{align*}
+I'(\alpha) &amp;= \frac{d}{d\alpha} \int_0^\infty \exp(-\alpha t) \frac{\sin(t)}{t} dt \\
+&amp;= \int_0^\infty \frac{d}{d\alpha} \exp(-\alpha t) \frac{\sin(t)}{t} dt \\
+&amp;= \int_0^\infty (-t)  \exp(-\alpha t) \frac{\sin(t)}{t} dt \\
+&amp;= -\int_0^\infty \exp(-\alpha t) \sin(t) dt \\
+\end{align*}
+</span></p>
+<p>As illustrated previously, this integral can be integrated by parts, though here we have infinite limits and have adjusted for the minus sign:</p>
+<p><span id="math-101" class="math display">
+\begin{align*}
+-I'(\alpha) &amp;= \int_0^\infty \exp(-\alpha t) \sin(t) dt \\
+&amp;=\sin(t) \frac{-\exp(-\alpha t)}{\alpha} \Big|_0^\infty -
+\int_0^\infty \frac{-\exp(-\alpha t)}{\alpha} \cos(t) dt \\
+&amp;= 0 + \frac{1}{\alpha} \cdot  \int_0^\infty \exp(-\alpha t) \cos(t) dt \\
+&amp;= \frac{1}{\alpha} \cdot \cos(t)\frac{-\exp(-\alpha t)}{\alpha} \Big|_0^\infty -\\
+&amp;\quad\frac{1}{\alpha} \cdot \int_0^\infty  \frac{-\exp(-\alpha t)}{\alpha} (-\sin(t)) dt \\
+&amp;= \frac{1}{\alpha^2}  - \frac{1}{\alpha^2} \cdot \int_0^\infty \exp(-\alpha t) \sin(t) dt
+\end{align*}
+</span></p>
+<p>Combining gives:</p>
+<p><span id="math-102" class="math display">
+\left(1 + \frac{1}{\alpha^2}\right) \int_0^\infty \exp(-\alpha t) \sin(t) dt  = \frac{1}{\alpha^2}
+</span></p>
+<p>Solving gives the desired integral as</p>
+<p><span id="math-103" class="math display">
+I'(\alpha) = -\frac{1}{\alpha^2} / \left(1 + \frac{1}{\alpha^2}\right) = -\frac{1}{1 + \alpha^2}.
+</span></p>
+<p>This has a known antiderivative: <span id="math-104" class="math inline">I(\alpha) = -\tan^{-1}(\alpha) + C</span>. As <span id="math-105" class="math inline">\alpha \rightarrow \infty</span> <em>if</em> we can pass the limit <em>inside</em> the integral, then <span id="math-106" class="math inline">I(\alpha) \rightarrow 0</span>. So <span id="math-107" class="math inline">\lim_{x \rightarrow \infty} -\tan^{-1}(x) + C = 0</span> or <span id="math-108" class="math inline">C = \pi/2</span>.</p>
+<p>As our question is answered by <span id="math-109" class="math inline">I(0)</span>, we get <span id="math-110" class="math inline">I(0) = \tan^{-1}(0) + C = C = \pi/2</span>.</p>
+<p>The above argument requires two places where a <em>limit</em> is passed inside the integral. The first involved the derivative. The <a href="https://en.wikipedia.org/wiki/Leibniz_integral_rule">Leibniz integral rule</a> can be used to verify the first use is valid:</p>
+<div id="theorem-1" class="theorem"><strong class="caption">Leibniz integral rule</strong>
+<p>If <span id="math-111" class="math inline">f(x,t)</span> and the derivative in <span id="math-112" class="math inline">x</span> for a fixed <span id="math-113" class="math inline">t</span> is continuous (to be discussed later) in a region containing <span id="math-114" class="math inline">a(x) \leq t \leq b(x)</span> and <span id="math-115" class="math inline">x_0 &lt; x &lt; x_1</span> and both <span id="math-116" class="math inline">a(x)</span> and <span id="math-117" class="math inline">b(x)</span> are continuously differentiable, then</p>
+<p><span id="math-118" class="math display">
+\begin{align*}
+\frac{d}{dx}\int_{a(x)}^{b(x)} f(x, t) dt
+&amp;= \int_{a(x)}^{b(x)} \frac{d}{dx}f(x,t) dt \\
+&amp;\quad + f(x, b(x)) \frac{d}{dx}b(x) - f(x, a(x)) \frac{d}{dx}a(x).
+\end{align*}
+</span></p>
+<a class="permalink" href="#theorem-1" aria-label="Link to theorem-1">§</a></div>
+<p>This extends the fundamental theorem of calculus for cases where the integrand also depends on <span id="math-119" class="math inline">x</span>. In our use, both <span id="math-120" class="math inline">a'(x)</span> and <span id="math-121" class="math inline">b'(x)</span> are <span id="math-122" class="math inline">0</span>.</p>
+<p><a href="https://en.wikipedia.org/wiki/Uniform_convergence">Uniform convergence</a> can be used to establish the other.</p>
+<h3 id="section-5">Numeric integration<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>The <code>quadgk</code> function (available through <code>QuadGK</code>) is able to accept <code>Inf</code> and <code>-Inf</code> as endpoints of the interval. For example, this will integrate <span id="math-123" class="math inline">e^{-x^2/2}</span> over the real line:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="286"><code>f(x) = exp(-x^2/2)
+quadgk(f, -Inf, Inf)</code></pre><pre class="output"><samp>(2.506628274639168, 3.60843804865366e-8)</samp></pre></div>
+<p>(It may not be obvious, but this is <span id="math-124" class="math inline">\sqrt{2\pi}</span>.)</p>
+<h2 id="section-6">Singularities<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>Suppose <span id="math-125" class="math inline">\lim_{x \rightarrow c}f(x) = \infty</span> or <span id="math-126" class="math inline">-\infty</span>. Then a Riemann sum that contains an interval including <span id="math-127" class="math inline">c</span> will not be finite if the point chosen in the interval is <span id="math-128" class="math inline">c</span>. Though we could choose another point, this is not enough as the definition must hold for any choice of the <span id="math-129" class="math inline">c_i</span>.</p>
+<p>However, if <span id="math-130" class="math inline">c</span> is isolated, we can get close to <span id="math-131" class="math inline">c</span> and see how the area changes.</p>
+<p>Suppose <span id="math-132" class="math inline">a &lt; c</span>, we define <span id="math-133" class="math inline">\int_a^c f(x) dx = \lim_{M \rightarrow c-} \int_a^M f(x) dx</span>. If this limit exists, the definite integral with <span id="math-134" class="math inline">c</span> is well defined. Similarly, the integral from <span id="math-135" class="math inline">c</span> to <span id="math-136" class="math inline">b</span>, where <span id="math-137" class="math inline">b &gt; c</span>, can be defined by a right limit going to <span id="math-138" class="math inline">c</span>. The integral from <span id="math-139" class="math inline">a</span> to <span id="math-140" class="math inline">b</span> will exist if both the limits are finite.</p>
+<h5 id="section-7">Examples<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h5>
+<ul>
+<li>Consider the example of the initial illustration, <span id="math-141" class="math inline">f(x) = 1/\sqrt{x}</span> at <span id="math-142" class="math inline">0</span>. Here <span id="math-143" class="math inline">f(0)= \infty</span>, so the usual notion of a limit won't apply to <span id="math-144" class="math inline">\int_0^1 f(x) dx</span>. However,</li>
+</ul>
+<p><span id="math-145" class="math display">
+\lim_{M \rightarrow 0+} \int_M^1 \frac{1}{\sqrt{x}} dx
+= \lim_{M \rightarrow 0+} \frac{\sqrt{x}}{1/2} \Big|_M^1
+= \lim_{M \rightarrow 0+} 2(1) - 2\sqrt{M} = 2.
+</span></p>
+<section id="note-1" class="callout-note">
+<h2 id="section-8">Note<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>The cases <span id="math-146" class="math inline">f(x) = x^{-n}</span> for <span id="math-147" class="math inline">n &gt; 0</span> are tricky to keep straight. For <span id="math-148" class="math inline">n &gt; 1</span>, the functions can be integrated over <span id="math-149" class="math inline">[1,\infty)</span>, but not <span id="math-150" class="math inline">(0,1]</span>. For <span id="math-151" class="math inline">0 &lt; n &lt; 1</span>, the functions can be integrated over <span id="math-152" class="math inline">(0,1]</span> but not <span id="math-153" class="math inline">[1, \infty)</span>.</p>
+</section>
+<ul>
+<li>Now consider <span id="math-154" class="math inline">f(x) = 1/x</span>. Is this integral <span id="math-155" class="math inline">\int_0^1 1/x \cdot dx</span> defined? It will be <em>if</em> this limit exists:</li>
+</ul>
+<p><span id="math-156" class="math display">
+\lim_{M \rightarrow 0+} \int_M^1 \frac{1}{x} dx
+= \lim_{M \rightarrow 0+} \log(x) \Big|_M^1
+= \lim_{M \rightarrow 0+} \log(1) - \log(M) = \infty.
+</span></p>
+<p>As the limit does not exist, the function is not integrable around <span id="math-157" class="math inline">0</span>.</p>
+<ul>
+<li><code>SymPy</code> may give answers which do not coincide with our definitions, as it uses complex numbers as a default assumption. In this case it returns the proper answer when integrated from <span id="math-158" class="math inline">0</span> to <span id="math-159" class="math inline">1</span> and <code>NaN</code> for an integral over <span id="math-160" class="math inline">(-1,1)</span>:</li>
+</ul>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="339"><code>@syms x
+integrate(1/x, (x, 0, 1)), integrate(1/x, (x, -1, 1))</code></pre><pre class="output"><samp>(oo, nan)</samp></pre></div>
+<ul>
+<li>Suppose you know <span id="math-161" class="math inline">\int_1^\infty x^2 f(x) dx</span> exists. Does this imply <span id="math-162" class="math inline">\int_0^1 f(1/x) dx</span> exists?</li>
+</ul>
+<p>We need to consider the limit of <span id="math-163" class="math inline">\int_M^1 f(1/x) dx</span>. We try the <span id="math-164" class="math inline">u</span>-substitution <span id="math-165" class="math inline">u(x) = 1/x</span>. This gives <span id="math-166" class="math inline">du = -(1/x^2)dx = -u^2 dx</span>. So, the substitution becomes:</p>
+<p><span id="math-167" class="math display">
+\int_M^1 f(1/x) dx = \int_{1/M}^{1/1} f(u) (-u^2) du = \int_1^{1/M} u^2 f(u) du.
+</span></p>
+<p>But the limit as <span id="math-168" class="math inline">M \rightarrow 0</span> of <span id="math-169" class="math inline">1/M</span> is the same going to <span id="math-170" class="math inline">\infty</span>, so the right side will converge by the assumption. Thus we get <span id="math-171" class="math inline">f(1/x)</span> is integrable over <span id="math-172" class="math inline">(0,1]</span>.</p>
+<h3 id="section-9">Numeric integration<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h3>
+<p>So far our use of the <code>quadgk</code> function specified the region to integrate via <code>a</code>, <code>b</code>, as in <code>quadgk(f, a, b)</code>. In fact, it can specify values in between for which the function should not be sampled. For example, were we to integrate <span id="math-173" class="math inline">1/\sqrt{\lvert x\rvert}</span> over <span id="math-174" class="math inline">[-1,1]</span>, we would want to avoid <span id="math-175" class="math inline">0</span> as a point to sample. Here is how:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="363"><code>#| hold: true
+f(x) = 1 / sqrt(abs(x))
+quadgk(f, -1, 0, 1)</code></pre><pre class="output"><samp>(3.999999962817228, 5.736423044966562e-8)</samp></pre></div>
+<p>Just trying <code>quadgk(f, -1, 1)</code> leads to a <code>DomainError</code>, as <code>0</code> will be one of the points sampled. The general call is like <code>quadgk(f, a, b, c, d,...)</code> which integrates over <span id="math-176" class="math inline">(a,b)</span> and <span id="math-177" class="math inline">(b,c)</span> and <span id="math-178" class="math inline">(c,d)</span>, <span id="math-179" class="math inline">\dots</span>. The algorithm is not supposed to evaluate the function at the endpoints of the intervals.</p>
+<h2 id="section-10">Probability applications<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>A probability density is a function <span id="math-180" class="math inline">f(x) \geq 0</span> which is integrable on <span id="math-181" class="math inline">(-\infty, \infty)</span> and for which <span id="math-182" class="math inline">\int_{-\infty}^\infty f(x) dx =1</span>. The cumulative distribution function is defined by <span id="math-183" class="math inline">F(x)=\int_{-\infty}^x f(u) du</span>.</p>
+<p>Probability densities are good example of using improper integrals.</p>
+<ul>
+<li>Show that <span id="math-184" class="math inline">f(x) = (1/\pi) (1/(1 + x^2))</span> is a probability density function.</li>
+</ul>
+<p>We need to show that the integral exists and is <span id="math-185" class="math inline">1</span>. For this, we use the fact that <span id="math-186" class="math inline">(1/\pi) \cdot \tan^{-1}(x)</span> is an antiderivative. Then we have:</p>
+<p><span id="math-187" class="math display">
+\lim_{M \rightarrow \infty} F(M) = (1/\pi) \cdot \pi/2
+</span></p>
+<p>and as <span id="math-188" class="math inline">\tan^{-1}(x)</span> is odd, we must have <span id="math-189" class="math inline">F(-\infty) = \lim_{M \rightarrow -\infty} f(M) = -(1/\pi) \cdot \pi/2</span>. All told, <span id="math-190" class="math inline">F(\infty) - F(-\infty) = 1/2 - (-1/2) = 1</span>.</p>
+<ul>
+<li>Show that <span id="math-191" class="math inline">f(x) = 1/(b-a)</span> for <span id="math-192" class="math inline">a \leq x \leq b</span> and <span id="math-193" class="math inline">0</span> otherwise is a probability density.</li>
+</ul>
+<p>The integral for <span id="math-194" class="math inline">-\infty</span> to <span id="math-195" class="math inline">a</span> of <span id="math-196" class="math inline">f(x)</span> is just an integral of the constant <span id="math-197" class="math inline">0</span>, so will be <span id="math-198" class="math inline">0</span>. (This is the only constant with finite area over an infinite domain.) Similarly, the integral from <span id="math-199" class="math inline">b</span> to <span id="math-200" class="math inline">\infty</span> will be <span id="math-201" class="math inline">0</span>. This means:</p>
+<p><span id="math-202" class="math display">
+\int_{-\infty}^\infty f(x) dx = \int_a^b \frac{1}{b-a} dx = 1.
+</span></p>
+<p>(One might also comment that <span id="math-203" class="math inline">f</span> is Riemann integrable on any <span id="math-204" class="math inline">[0,M]</span> despite being discontinuous at <span id="math-205" class="math inline">a</span> and <span id="math-206" class="math inline">b</span>.)</p>
+<ul>
+<li>Show that if <span id="math-207" class="math inline">f(x)</span> is a probability density then so is <span id="math-208" class="math inline">f(x-c)</span> for any <span id="math-209" class="math inline">c</span>.</li>
+</ul>
+<p>We have by the <span id="math-210" class="math inline">u</span>-substitution <span id="math-211" class="math inline">u(x)=x-c</span> that</p>
+<p><span id="math-212" class="math display">
+\int_{-\infty}^\infty f(x-c)dx = \int_{u(-\infty)}^{u(\infty)} f(u) du = \int_{-\infty}^\infty f(u) du = 1.
+</span></p>
+<p>The key is that we can use the regular <span id="math-213" class="math inline">u</span>-substitution formula provided <span id="math-214" class="math inline">\lim_{M \rightarrow \infty} u(M) = u(\infty)</span> is defined. (The <em>informal</em> notation <span id="math-215" class="math inline">u(\infty)</span> is defined by that limit.)</p>
+<ul>
+<li>If <span id="math-216" class="math inline">f(x)</span> is a probability density, then so is <span id="math-217" class="math inline">(1/h) f((x-c)/h)</span> for any <span id="math-218" class="math inline">c, h &gt; 0</span>.</li>
+</ul>
+<p>Again, by a <span id="math-219" class="math inline">u</span> substitution with, now, <span id="math-220" class="math inline">u(x) = (x-c)/h</span>, we have <span id="math-221" class="math inline">du = (1/h) \cdot dx</span> and the result follows just as before:</p>
+<p><span id="math-222" class="math display">
+\int_{-\infty}^\infty \frac{1}{h}f(\frac{x-c}{h})dx = \int_{u(-\infty)}^{u(\infty)} f(u) du = \int_{-\infty}^\infty f(u) du = 1.
+</span></p>
+<ul>
+<li>If <span id="math-223" class="math inline">F(x) = 1 - e^{-x}</span>, for <span id="math-224" class="math inline">x \geq 0</span>, and <span id="math-225" class="math inline">0</span> otherwise, find <span id="math-226" class="math inline">f(x)</span>.</li>
+</ul>
+<p>We want to just say <span id="math-227" class="math inline">F'(x)= e^{-x}</span> so <span id="math-228" class="math inline">f(x) = e^{-x}</span>. But some care is needed. First, that isn't right. The derivative for <span id="math-229" class="math inline">x&lt;0</span> of <span id="math-230" class="math inline">F(x)</span> is <span id="math-231" class="math inline">0</span>, so <span id="math-232" class="math inline">f(x) = 0</span> if <span id="math-233" class="math inline">x &lt; 0</span>. What about for <span id="math-234" class="math inline">x&gt;0</span>? The derivative is <span id="math-235" class="math inline">e^{-x}</span>, but is that the right answer? <span id="math-236" class="math inline">F(x) = \int_{-\infty}^x f(u) du</span>, so we have to at least discuss if the <span id="math-237" class="math inline">-\infty</span> affects things. In this case, and in general, the answer is <em>no</em>. For any <span id="math-238" class="math inline">x</span> we can find <span id="math-239" class="math inline">M &lt; x</span> so that we have <span id="math-240" class="math inline">F(x) = \int_{-\infty}^M f(u) du + \int_M^x f(u) du</span>. The first part is a constant, so will have derivative <span id="math-241" class="math inline">0</span>, the second will have derivative <span id="math-242" class="math inline">f(x)</span>, if the derivative exists (and it will exist at <span id="math-243" class="math inline">x</span> if the derivative is continuous in a neighborhood of <span id="math-244" class="math inline">x</span>).</p>
+<p>Finally, at <span id="math-245" class="math inline">x=0</span> we have an issue, as <span id="math-246" class="math inline">F'(0)</span> does not exist. The left limit of the secant line approximation is <span id="math-247" class="math inline">0</span>, the right limit of the secant line approximation is <span id="math-248" class="math inline">1</span>. So, we can take <span id="math-249" class="math inline">f(x) = e^{-x}</span> for <span id="math-250" class="math inline">x &gt; 0</span> and <span id="math-251" class="math inline">0</span> otherwise, noting that redefining <span id="math-252" class="math inline">f(x)</span> at a point will not effect the integral as long as the point is finite.</p>
+<h2 id="section-11">Application to series<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h2>
+<p>In this application, we compare a series to a related integral to decide convergence or divergence of the series. <a href="#fig-integral-test-figure">Figure 2</a> motivates the following theorem.</p>
+<div id="theorem-2" class="theorem"><strong class="caption">The integral test</strong>
+<p>Consider a continuous, monotone decreasing function <span id="math-253" class="math inline">f(x)</span> defined on some interval of the form <span id="math-254" class="math inline">[N,\infty)</span>. Let <span id="math-255" class="math inline">a_n = f(n)</span> and <span id="math-256" class="math inline">s_n = \sum_{k=N}^n a_n</span>.</p>
+<ul>
+<li>If <span id="math-257" class="math inline">\int_N^\infty f(x) dx &lt; \infty</span> then the partial sums converge.</li>
+<li>If <span id="math-258" class="math inline">\int_N^\infty f(x) dx = \infty</span> then the partial sums diverge.</li>
+</ul>
+<a class="permalink" href="#theorem-2" aria-label="Link to theorem-2">§</a></div>
+<div id="fig-integral-test-figure"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="453"><code>#| echo: false
+let
+	# integral test
+    gr()
+	f(x) = 1/x
+	p1 = plot(; legend=false, framestyle=:origin, xticks=1:8, yaxis=([], false))
+	p2 = plot(; legend=false, framestyle=:origin, xticks=1:8, yaxis=([], false))
+	plot!(p1, f, 0.75, 8.25; line=(1, :black))
+	plot!(p2, f, 0.75, 8.25; line=(1, :black))
+
+	for k in 1:7
+		plot!(p1, [(k,0), (k+1,0), (k+1, f(k)), (k, f(k)), (k,0)]; line=(1, :black, :dot))
+		annotate!(p1, [(k+1/2, f(k+1)/2, latexstring("a_{$k}"))])
+	end
+
+	for k in 1:7
+		plot!(p2, [(k,0), (k+1,0), (k+1, f(k+1)), (k, f(k+1)),(k,0)]; line=(1, :black, :dot))
+		annotate!(p2, [(k+1/2, f(k+2)/2, latexstring("a_{$(k+1)}"))])
+	end
+    plotly()
+	plot(p1, p2)
+end</code></pre></details></div>
+<p>Illustration of the integral test, where a series <span id="math-259" class="math inline">a_1 + a_2 + \cdots</span> is bounded <em>below</em> by <span id="math-260" class="math inline">\int_1^\infty f(x)dx</span> and the series <span id="math-261" class="math inline">a_2 + a_3 + \cdots</span> is bounded <em>above</em> by <span id="math-262" class="math inline">\int_1^\infty f(x)dx</span> where <span id="math-263" class="math inline">a_i=f(i)</span>. In either case, converge/divergence of the integral forces convergence/divergence of the series.</p>
+<a class="permalink" href="#fig-integral-test-figure" aria-label="Link to fig-integral-test-figure">§</a></div>
+<p>By the monotone nature of <span id="math-264" class="math inline">f(x)</span>, we have on any interval of the type <span id="math-265" class="math inline">[i, i+1)</span> for <span id="math-266" class="math inline">i</span> an integer, that <span id="math-267" class="math inline">f(i) \geq f(x) \geq f(i+1)</span> when <span id="math-268" class="math inline">x</span> is in the interval. For integrals, this leads to</p>
+<p><span id="math-269" class="math display">
+f(i) = \int_i^{i+1} f(i) dx
+\geq \int_i^{i+1} f(x) dx
+\geq \int_i^{i+1} f(i+1) dx  = f(i+1)
+</span></p>
+<p>Now if <span id="math-270" class="math inline">N</span> is an integer we have</p>
+<p><span id="math-271" class="math display">
+\int_N^\infty f(x) dx = \sum_{i=N}^\infty \int_i^{i+1} f(x) dx
+</span></p>
+<p>This translates to this bound</p>
+<p><span id="math-272" class="math display">
+\sum_{i=N}^\infty f(i)
+\leq \int_N^\infty f(x) dx
+\leq \sum_{i=N}^\infty f(i+1) = \sum_{i=N+1}^\infty f(i)
+</span></p>
+<p>If the integral converges, the first inequality implies the series converges; if the integral diverges, the second inequality implies the series diverges.</p>
+<h3 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h3>
+<p>The <span id="math-273" class="math inline">p</span>-series test is an immediate consequence, as the integral</p>
+<p><span id="math-274" class="math display">
+\int_1^\infty \frac{1}{x^p} dx
+</span></p>
+<p>converges when <span id="math-275" class="math inline">p&gt;1</span> and diverges when <span id="math-276" class="math inline">p \leq 1</span>.</p>
+<h3 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h3>
+<p>Let</p>
+<p><span id="math-277" class="math display">
+a_n = \frac{1}{n \cdot \ln(n) \cdot \ln(\ln(n))^2}
+</span></p>
+<p>Does <span id="math-278" class="math inline">\sum a_n</span> <em>converge</em>?</p>
+<p>We use <code>SymPy</code> to integrate:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="526"><code>@syms x::real
+f(x) = 1 / (x * log(x) * log(log(x))^2)
+integrate(f(x), (x, 3^2, oo))</code></pre></div>
+<p>That this is finite shows the series converges.</p>
+<hr>
+<p>The integral of a power series can be computed easily for some <span id="math-279" class="math inline">x</span>:</p>
+<div id="theorem-3" class="theorem"><strong class="caption">The integral of a power series</strong>
+<p>Suppose <span id="math-280" class="math inline">f(x) = \sum_n a_n (x-c)^n</span> is a power series about <span id="math-281" class="math inline">x=c</span> with radius of convergence <span id="math-282" class="math inline">r &gt; 0</span>. <a href="https://en.wikipedia.org/wiki/Power_series#Differentiation_and_integration">Then</a> the limits of the integral and the sum can be switched around when <span id="math-283" class="math inline">x</span> is within the radius of convergence:</p>
+<p><span id="math-284" class="math display">
+\begin{align*}
+\int f(x) dx
+&amp;= \int \sum_n a_n(x-c)^n dx\\
+&amp;= \sum_{n=0}^\infty \int a_n(x-c)^n dx\\
+&amp;= \sum_{n=0}^\infty a_n \frac{(x-c)^{n+1}}{n+1}
+\end{align*}
+</span></p>
+<p>The radius of convergence of this new power series is also <span id="math-285" class="math inline">r</span>.</p>
+<a class="permalink" href="#theorem-3" aria-label="Link to theorem-3">§</a></div>
+<p>This geometric series has a well known value (<span id="math-286" class="math inline">|r| &lt; 1</span>):</p>
+<p><span id="math-287" class="math display">
+\frac{1}{1-r} = 1 + r + r^2 + \cdots
+</span></p>
+<p>This gives rise to</p>
+<p><span id="math-288" class="math display">
+\ln(1 - r) = -(r + r^2/2 + r^3/3 + \cdots).
+</span></p>
+<p>The power series for <span id="math-289" class="math inline">e^x</span> is</p>
+<p><span id="math-290" class="math display">
+e^x = \sum_{n=0}^\infty \frac{x^n}{n!}
+</span></p>
+<p>This has integral then given by</p>
+<p><span id="math-291" class="math display">
+\int e^x dx = \sum_{n=0}^\infty \frac{x^{n+1}}{n+1}\frac{1}{n!}
+= \sum_{n=0}^\infty \frac{x^{n+1}}{(n+1)!}
+= \sum_{n=1}^\infty \frac{x^n}{n!}
+= e^x - 1
+</span></p>
+<p>The <span id="math-292" class="math inline">-1</span> is just a constant so the antiderivative of <span id="math-293" class="math inline">e^x</span> is <span id="math-294" class="math inline">e^x</span>.</p>
+<h2 id="section-12">Questions<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Is <span id="math-295" class="math inline">f(x) = 1/x^{100}</span> integrable around <span id="math-296" class="math inline">0</span>?</p>
+<div class="code-cell" id="cell-9"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="595"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Is <span id="math-297" class="math inline">f(x) = 1/x^{1/3}</span> integrable around <span id="math-298" class="math inline">0</span>?</p>
+<div class="code-cell" id="cell-10"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="607"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Is <span id="math-299" class="math inline">f(x) = x\cdot\log(x)</span> integrable on <span id="math-300" class="math inline">[1,\infty)</span>?</p>
+<div class="code-cell" id="cell-11"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="619"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Is <span id="math-301" class="math inline">f(x) = \log(x)/ x</span> integrable on <span id="math-302" class="math inline">[1,\infty)</span>?</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="631"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Is <span id="math-303" class="math inline">f(x) = \log(x)</span> integrable on <span id="math-304" class="math inline">[1,\infty)</span>?</p>
+<div class="code-cell" id="cell-13"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="643"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Compute the integral <span id="math-305" class="math inline">\int_0^\infty 1/(1+x^2) dx</span>.</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="655"><code>#| hold: true
+#| echo: false
+f(x) = 1/(1+x^2)
+a, b= 0, Inf
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>Compute the integral <span id="math-306" class="math inline">\int_1^\infty \log(x)/x^2 dx</span>.</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="670"><code>#| hold: true
+#| echo: false
+f(x) =log(x)/x^2
+a, b= 1, Inf
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Compute the integral <span id="math-307" class="math inline">\int_0^2 (x-1)^{2/3} dx</span>.</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="685"><code>#| hold: true
+#| echo: false
+f(x) = cbrt((x-1)^2)
+val, _ = quadgk(f , 0, 1, 2)
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>Consider the integral <span id="math-308" class="math inline">\int_{-\infty}^\infty f(x) dx</span>. We do a change of variable with <span id="math-309" class="math inline">x = t/(1-t^2)</span>. This gives:</p>
+<p><span id="math-310" class="math display">
+\int_a^b f\left(\frac{t}{1-t^2}\right) \frac{t^2 + 1}{t^2 - 1} dt
+</span></p>
+<p>What are the values of <span id="math-311" class="math inline">a</span> and <span id="math-312" class="math inline">b</span>?</p>
+<div class="code-cell" id="cell-17"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="703"><code>#| echo: false
+choices = [
+L"$a=-1$ and $b=1$",
+L"$a=1$ and $b=-1$",
+L"$a=1$ and $b=0$",
+L"$a=0$ and $b=1$",
+]
+answer = 1
+explanation = "As ``t`` goes to ``1`` from the left, ``x`` goes to what?"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>From the relationship that if <span id="math-313" class="math inline">0 \leq f(x) \leq g(x)</span> then <span id="math-314" class="math inline">\int_a^b f(x) dx \leq \int_a^b g(x) dx</span> it can be deduced that</p>
+<ul>
+<li><p>if <span id="math-315" class="math inline">\int_a^\infty f(x) dx</span> diverges, then so does <span id="math-316" class="math inline">\int_a^\infty g(x) dx</span>.</p></li>
+<li><p>if <span id="math-317" class="math inline">\int_a^\infty g(x) dx</span> converges, then so does <span id="math-318" class="math inline">\int_a^\infty f(x) dx</span>.</p></li>
+</ul>
+<p>Let <span id="math-319" class="math inline">f(x) = \lvert \sin(x)/x^2 \rvert</span>.</p>
+<p>What can you say about <span id="math-320" class="math inline">\int_1^\infty f(x) dx</span>, as <span id="math-321" class="math inline">f(x) \leq 1/x^2</span> on <span id="math-322" class="math inline">[1, \infty)</span>?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="734"><code>#| hold: true
+#| echo: false
+choices =[
+"It is convergent",
+"It is divergent",
+"Can't say"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Let <span id="math-323" class="math inline">f(x) = \lvert \sin(x) \rvert / x</span>.</p>
+<p>What can you say about <span id="math-324" class="math inline">\int_1^\infty f(x) dx</span>, as <span id="math-325" class="math inline">f(x) \leq 1/x</span> on <span id="math-326" class="math inline">[1, \infty)</span>?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="754"><code>#| hold: true
+#| echo: false
+choices =[
+"It is convergent",
+"It is divergent",
+"Can't say"]
+answer = 3
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Let <span id="math-327" class="math inline">f(x) = 1/\sqrt{x^2 - 1}</span>. What can you say about <span id="math-328" class="math inline">\int_1^\infty f(x) dx</span>, as <span id="math-329" class="math inline">f(x) \geq 1/x</span> on <span id="math-330" class="math inline">[1, \infty)</span>?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="771"><code>#| hold: true
+#| echo: false
+choices =[
+"It is convergent",
+"It is divergent",
+"Can't say"]
+answer = 2
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Let <span id="math-331" class="math inline">f(x) = 1/(1 + 4x^2)</span>. What can you say about <span id="math-332" class="math inline">\int_1^\infty f(x) dx</span>, as <span id="math-333" class="math inline">f(x) \leq 1/x^2</span> on <span id="math-334" class="math inline">[1, \infty)</span>?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="788"><code>#| hold: true
+#| echo: false
+choices =[
+"It is convergent",
+"It is divergent",
+"Can't say"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<hr>
+<p>Let <span id="math-335" class="math inline">f(x) = \lvert \sin(x)^{10}\rvert/e^x</span>. What can you say about <span id="math-336" class="math inline">\int_1^\infty f(x) dx</span>, as <span id="math-337" class="math inline">f(x) \leq e^{-x}</span> on <span id="math-338" class="math inline">[1, \infty)</span>?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="805"><code>#| hold: true
+#| echo: false
+choices =[
+"It is convergent",
+"It is divergent",
+"Can't say"]
+answer = 1
+radioq(choices, answer, keep_order=true)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>The difference between "blowing up" at <span id="math-339" class="math inline">0</span> versus being integrable at <span id="math-340" class="math inline">\infty</span> can be seen to be related through the <span id="math-341" class="math inline">u</span>-substitution <span id="math-342" class="math inline">u=1/x</span>. With this <span id="math-343" class="math inline">u</span>-substitution, what becomes of <span id="math-344" class="math inline">\int_0^1 x^{-2/3} dx</span>?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int_1^\\infty u^{2/3}/u^2 \\cdot du``",
+"``\\int_0^1 u^{2/3} \\cdot du``",
+"``\\int_0^\\infty 1/u \\cdot du``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>The antiderivative of <span id="math-345" class="math inline">f(x) = 1/\pi \cdot 1/\sqrt{x(1-x)}</span> is <span id="math-346" class="math inline">F(x)=(2/\pi)\cdot \sin^{-1}(\sqrt{x})</span>.</p>
+<p>Find <span id="math-347" class="math inline">\int_0^1 f(x) dx</span>.</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="843"><code>#| hold: true
+#| echo: false
+f(x) = 1/pi * 1/sqrt(x*(1-x))
+a, b= 0, 1
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>Well, we could break the answer into an alternating series with clearly shrinking terms, so this is a bit of an exaggeration.<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>This is a bit of a fast one, as we move the derivative <em>inside</em> the integral.<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,598 @@
+<h2 id="section-1">The inverse of a function<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>In this section we will use this add-on package:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using Plots
+plotly();</code></pre></div>
+<hr>
+<p>A (univariate) mathematical function relates or associates values of <span id="math-1" class="math inline">x</span> to values <span id="math-2" class="math inline">y</span> using the notation <span id="math-3" class="math inline">y=f(x)</span>. A key point is a given <span id="math-4" class="math inline">x</span> is associated with just one <span id="math-5" class="math inline">y</span> value, though a given <span id="math-6" class="math inline">y</span> value may be associated with several different <span id="math-7" class="math inline">x</span> values. (Graphically, this is the horizontal line test.)</p>
+<p>We may conceptualize such a relation in many ways:</p>
+<ul>
+<li>through an algebraic rule;</li>
+<li>through the graph of <span id="math-8" class="math inline">f</span>;</li>
+<li>through a description of what <span id="math-9" class="math inline">f</span> does;</li>
+<li>or through a table of paired values, say.</li>
+</ul>
+<p>For the moment, let's consider a function as a rule that takes in a value of <span id="math-10" class="math inline">x</span> and outputs a value <span id="math-11" class="math inline">y</span>. If a rule is given defining the function, the computation of <span id="math-12" class="math inline">y</span> is straightforward. A different question is not so easy: for a given value <span id="math-13" class="math inline">y</span> what value---or <em>values</em>---of <span id="math-14" class="math inline">x</span> (if any) produce an output of <span id="math-15" class="math inline">y</span>? That is, what <span id="math-16" class="math inline">x</span> value(s) satisfy <span id="math-17" class="math inline">f(x)=y</span>?</p>
+<p><em>If</em> for each <span id="math-18" class="math inline">y</span> in some set of values there is just one <span id="math-19" class="math inline">x</span> value, then this operation associates to each value <span id="math-20" class="math inline">y</span> a single value <span id="math-21" class="math inline">x</span>, so it too is a function. When that is the case we call this an <em>inverse</em> function.</p>
+<p>Why is this useful? When available, it can help us solve equations. If we can write our equation as <span id="math-22" class="math inline">f(x) = y</span>, then we can "solve" for <span id="math-23" class="math inline">x</span> through <span id="math-24" class="math inline">x = g(y)</span>, where <span id="math-25" class="math inline">g</span> is this inverse function.</p>
+<p>Let's explore when we can "solve" for an inverse function.</p>
+<p>Consider <a href="#fig-plot-2-x-showing-x-to-y-and-y-to-x">Figure 1</a> showing a graph of the function <span id="math-26" class="math inline">f(x) = 2^x</span>.</p>
+<div id="fig-plot-2-x-showing-x-to-y-and-y-to-x"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia source</summary><pre class="julia" data-line="42"><code>#| echo: false
+p = let
+    gr()
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	f(x) = 2^x
+	a, b = 0, 2
+	plot(; empty_style...)
+	xs = range(a, b, 200)
+	ys = f.(xs)
+
+	plot!( xs,  ys; fn_style...)
+	plot!([a-1/4, b+.2], [0,0]; axis_style...)
+	plot!([0, 0], [-.1, f(2.1)]; axis_style...)
+
+	x = 1
+	y = (f(b)+f(a))/2
+	plot!([x,x,0],[0,f(x),f(x)]; line=(:black, 1, :dash), arrow=true, side=:head)
+	plot!([0,log2(y), log2(y)], [y,y,0]; line=(:black,1,:dash), arrow=true, side=:head)
+
+	annotate!([
+	(x, 0, text(L"c", 10, :top)),
+		(0,f(x), text(L"f(c)", 10, :right)),
+		(0, y, text(L"y=f(d)", 10, :right)),
+		(log2(y), 0, text(L"d",  10, :top))
+
+	])
+
+
+end
+plotly()
+p</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 1" src="/matsh/cwj/05e82825b21e2ebb8fd737cb8266fef4cc2424d53e7bacadc4a9c4555f3ae20f.png"></div>
+<p>Plot of <span id="math-27" class="math inline">f(x) = 2^x</span> illustrating how to graphically start from <span id="math-28" class="math inline">x=c</span> to find <span id="math-29" class="math inline">f(c)</span> and how to start from <span id="math-30" class="math inline">y=f(d)</span> to find <span id="math-31" class="math inline">d</span></p>
+<a class="permalink" href="#fig-plot-2-x-showing-x-to-y-and-y-to-x" aria-label="Link to fig-plot-2-x-showing-x-to-y-and-y-to-x">§</a></div>
+<p>The graph of a function is a representation of points <span id="math-32" class="math inline">(x,f(x))</span>, so to <em>find</em> <span id="math-33" class="math inline">y = f(c)</span> from the graph, we begin on the <span id="math-34" class="math inline">x</span> axis at <span id="math-35" class="math inline">c</span>, move vertically to the graph (the point <span id="math-36" class="math inline">(c, f(c))</span>), and then move horizontally to the <span id="math-37" class="math inline">y</span> axis, intersecting it at <span id="math-38" class="math inline">y = f(c)</span>. This is how an <span id="math-39" class="math inline">x</span> is associated to a single <span id="math-40" class="math inline">y</span>.</p>
+<p>If we were to <em>reverse</em> the direction, starting at <span id="math-41" class="math inline">y = f(d)</span> on the <span id="math-42" class="math inline">y</span> axis and then moving horizontally to the graph, and then vertically to the <span id="math-43" class="math inline">x</span>-axis we end up at a value <span id="math-44" class="math inline">d</span> with the correct value of <span id="math-45" class="math inline">f(d)</span>. This allows solving for <span id="math-46" class="math inline">x</span> knowing <span id="math-47" class="math inline">y</span> in <span id="math-48" class="math inline">y=f(x)</span>.</p>
+<p>The operation described will form a function <strong>if</strong> the initial movement horizontally is guaranteed to find <em>no more than one</em> value on the graph. That is, to have an inverse function, there can not be two <span id="math-49" class="math inline">x</span> values corresponding to a given <span id="math-50" class="math inline">y</span> value. This observation is often visualized through the "horizontal line test"---the graph of a function with an inverse function can only intersect a horizontal line at most in one place.</p>
+<p>More formally, a function is called <em>one-to-one</em> <em>if</em> for any two <span id="math-51" class="math inline">a \neq b</span>, it must be that <span id="math-52" class="math inline">f(a) \neq f(b)</span>. Many functions are one-to-one, many are not. Familiar one-to-one functions are linear functions (<span id="math-53" class="math inline">f(x)=a \cdot x + b</span> with <span id="math-54" class="math inline">a\neq 0</span>), odd powers of <span id="math-55" class="math inline">x</span> (<span id="math-56" class="math inline">f(x)=x^{2k+1}</span>), and functions of the form <span id="math-57" class="math inline">f(x)=x^{1/n}</span> for <span id="math-58" class="math inline">x \geq 0</span>. In contrast, all <em>even</em> functions are <em>not</em> one-to-one, as <span id="math-59" class="math inline">f(x) = f(-x)</span> for any nonzero <span id="math-60" class="math inline">x</span> in the domain of <span id="math-61" class="math inline">f</span>.</p>
+<p>A class of functions that are guaranteed to be one-to-one are the <em>strictly</em> increasing functions (which satisfy <span id="math-62" class="math inline">a &lt; b</span> implies <span id="math-63" class="math inline">f(a) &lt; f(b)</span>). Similarly, strictly decreasing functions are one-to-one. The term strictly <em>monotonic</em> is used to describe either strictly increasing or strictly decreasing. By the above observations, strictly monotonic function will have inverse functions.</p>
+<p>The function <span id="math-64" class="math inline">2^x</span>, graphed above, is strictly increasing, so it will have an inverse function. That is we can solve for <span id="math-65" class="math inline">x</span> in an equation like <span id="math-66" class="math inline">2^x = 9</span> using the inverse function of <span id="math-67" class="math inline">f(x) = 2^x</span>, provided we can identify the inverse function.</p>
+<h2 id="section-2">How to solve for an inverse function?<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>If we know an inverse function exists, how can we find it?</p>
+<p>If our function is given by a graph, the process above describes how to find the inverse function.</p>
+<p>However, typically we have a rule describing our function. What is the process then? A simple example helps illustrate. The <em>linear</em> function <span id="math-68" class="math inline">f(x) = 9/5\cdot x + 32</span> is strictly increasing, hence has an inverse function. What should it be? Let's describe the action of <span id="math-69" class="math inline">f</span>: it multiplies <span id="math-70" class="math inline">x</span> by <span id="math-71" class="math inline">9/5</span> and then adds <span id="math-72" class="math inline">32</span>. To "invert" this we <em>first</em> invert the adding of <span id="math-73" class="math inline">32</span> by subtracting <span id="math-74" class="math inline">32</span>, then we would "invert" multiplying by <span id="math-75" class="math inline">9/5</span> by <em>dividing</em> by <span id="math-76" class="math inline">9/5</span>. Hence <span id="math-77" class="math inline">g(x)=(x-32)/(9/5)</span>. We would generally simplify this, but let's not for now. If we view a function as a composition of many actions, then we find the inverse by composing the inverse of these actions in <strong>reverse</strong> order. The reverse order might seem confusing, but this is how we get dressed and undressed: to dress we put on socks and then shoes. To undress we take off the shoes and then take off the socks.</p>
+<p>When we solve algebraically for <span id="math-78" class="math inline">x</span> in <span id="math-79" class="math inline">y=9/5 \cdot x + 32</span> we do the same thing as we do verbally: we subtract <span id="math-80" class="math inline">32</span> from each side, and then divide by <span id="math-81" class="math inline">9/5</span> to isolate <span id="math-82" class="math inline">x</span>:</p>
+<p><span id="math-83" class="math display">
+\begin{align*}
+y &amp;= 9/5 \cdot x + 32\\
+y - 32 &amp;= 9/5 \cdot x\\
+(y-32) / (9/5) &amp;= x.
+\end{align*}
+</span></p>
+<p>From this, we have the function <span id="math-84" class="math inline">g(y) = (y-32) / (9/5)</span> is the inverse function of <span id="math-85" class="math inline">f(x) =  9/5\cdot x + 32</span>.</p>
+<p><em>Usually</em> univariate functions are written with <span id="math-86" class="math inline">x</span> as the dummy variable, so it is typical to write <span id="math-87" class="math inline">g(x) = (x-32) / (9/5)</span> as the inverse function.</p>
+<p><em>Usually</em> we use the name <span id="math-88" class="math inline">f^{-1}</span> for the inverse function of <span id="math-89" class="math inline">f</span>, so this would be most often <a href="http://tinyurl.com/qypbueb">seen</a> as <span id="math-90" class="math inline">f^{-1}(x) = (x-32)/(9/5)</span> or after simplification <span id="math-91" class="math inline">f^{-1}(x) = (5/9) \cdot (x-32)</span>.</p>
+<section id="note" class="callout-note">
+<h2 id="section-3">Note<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>The use of a negative exponent on the function name is <em>easily</em> confused for the notation for a reciprocal when it is used on a mathematical <em>expression</em>. An example might be the notation <span id="math-92" class="math inline">(1/x)^{-1}</span>. As this is an expression this would simplify to <span id="math-93" class="math inline">x</span> and not the inverse of the <em>function</em> <span id="math-94" class="math inline">f(x)=1/x</span> (which is <span id="math-95" class="math inline">f^{-1}(x) = 1/x</span>).</p>
+</section>
+<h5 id="example-1">Example<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>Suppose a transformation of <span id="math-96" class="math inline">x</span> is given by <span id="math-97" class="math inline">y = f(x) = (ax + b)/(cx+d)</span>. This function is invertible for most choices of the parameters. Find the inverse and describe it's domain.</p>
+<p>From the expression <span id="math-98" class="math inline">y=f(x)</span> we <em>algebraically</em> solve for <span id="math-99" class="math inline">x</span>:</p>
+<p><span id="math-100" class="math display">
+\begin{align*}
+y &amp;= \frac{ax +b}{cx+d}\\
+y \cdot (cx + d) &amp;= ax + b\\
+ycx - ax &amp;= b - yd\\
+(cy-a) \cdot x &amp;= b - dy\\
+x &amp;= -\frac{dy - b}{cy-a}.
+\end{align*}
+</span></p>
+<p>We see that to solve for <span id="math-101" class="math inline">x</span> we need to divide by <span id="math-102" class="math inline">cy-a</span>, so this expression can not be zero. So, using <span id="math-103" class="math inline">x</span> as the dummy variable, we have</p>
+<p><span id="math-104" class="math display">
+f^{-1}(x) = -\frac{dx - b}{cx-a},\quad  cx-a \neq 0.
+</span></p>
+<h5 id="example-2">Example<a class="permalink" href="#example-2" aria-label="Link to example-2">§</a></h5>
+<p>The function <span id="math-105" class="math inline">f(x) = (x-1)^5 + 2</span> is strictly increasing and so will have an inverse function. Find it.</p>
+<p>Again, we solve algebraically starting with <span id="math-106" class="math inline">y=(x-1)^5 + 2</span> and solving for <span id="math-107" class="math inline">x</span>:</p>
+<p><span id="math-108" class="math display">
+\begin{align*}
+y &amp;= (x-1)^5 + 2\\
+y - 2 &amp;= (x-1)^5\\
+(y-2)^{1/5} &amp;= x - 1\\
+(y-2)^{1/5} + 1 &amp;= x.
+\end{align*}
+</span></p>
+<p>We see that <span id="math-109" class="math inline">f^{-1}(x) = (x - 2)^{1/5} + 1</span>. The fact that the power <span id="math-110" class="math inline">5</span> is an odd power is important, as this ensures a unique (real) solution to the fifth root of a value, in the above <span id="math-111" class="math inline">y-2</span>.</p>
+<p>In the section on <a href="../precalc-polynomial-roots/">polynomial roots</a> we introduce the <code>solve</code> function of <code>SymPy</code>, which can algebraically solve for inverse functions in easier cases.</p>
+<h5 id="example-3">Example<a class="permalink" href="#example-3" aria-label="Link to example-3">§</a></h5>
+<p>The function <span id="math-112" class="math inline">f(x) = x^x,  x \geq 1/e</span> is strictly increasing. However, trying to algebraically solve for an inverse function will quickly run into problems (without using specially defined functions). The existence of an inverse does not imply there will always be luck in trying to find a mathematical rule defining the inverse.</p>
+<p>In the section on the intermediate value theorem we will see how to <em>numerically</em> solve for an inverse function.</p>
+<h2 id="section-4">Functions which are not always invertible<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>Consider the function <span id="math-113" class="math inline">f(x) = x^2</span>. The graph---a parabola---is clearly not <em>monotonic</em>. Hence no inverse function exists. Yet, we can solve equations <span id="math-114" class="math inline">y=x^2</span> quite easily: <span id="math-115" class="math inline">y=\sqrt{x}</span> <em>or</em> <span id="math-116" class="math inline">y=-\sqrt{x}</span>. We know the square root undoes the squaring, but we need to be a little more careful to say the square root is the inverse of the squaring function.</p>
+<p>The issue in this case is there are generally <em>two</em> possible answers. To avoid this, we might choose to only take the <em>non-negative</em> answer. To make this all work as above, we restrict the domain of <span id="math-117" class="math inline">f(x)</span> and now consider the related function <span id="math-118" class="math inline">f(x)=x^2, x \geq 0</span>. This is now a monotonic function, so will have an inverse function. This is clearly <span id="math-119" class="math inline">f^{-1}(x) = \sqrt{x}</span>. (The <span id="math-120" class="math inline">\sqrt{x}</span> being defined as the principle square root or the unique <em>non-negative</em> answer to <span id="math-121" class="math inline">u^2-x=0</span>.)</p>
+<p>The <a href="https://en.wikipedia.org/wiki/Inverse_function_theorem">inverse function theorem</a> basically says that if <span id="math-122" class="math inline">f</span> is <em>locally</em> monotonic, then an inverse function will exist <em>locally</em>. By "local" we mean in a neighborhood of <span id="math-123" class="math inline">c</span>.</p>
+<h5 id="example-4">Example<a class="permalink" href="#example-4" aria-label="Link to example-4">§</a></h5>
+<p>Consider the function <span id="math-124" class="math inline">f(x) = (1+x^2)^{-1}</span>. This bell-shaped function is even (symmetric about <span id="math-125" class="math inline">0</span>), so can not possibly be one-to-one. However, if the domain is restricted to <span id="math-126" class="math inline">[0,\infty)</span> it is. The restricted function is strictly decreasing and its inverse is found, as follows:</p>
+<p><span id="math-127" class="math display">
+\begin{align*}
+y &amp;= \frac{1}{1 + x^2}\\
+1+x^2 &amp;= \frac{1}{y}\\
+x^2 &amp;= \frac{1}{y} - 1\\
+x &amp;= \sqrt{(1-y)/y}, \quad 0 &lt; y \leq 1.
+\end{align*}
+</span></p>
+<p>Then <span id="math-128" class="math inline">f^{-1}(x) = \sqrt{(1-x)/x}</span> where <span id="math-129" class="math inline">0 &lt; x \leq 1</span>. The somewhat complicated restriction for the domain coincides with the range of <span id="math-130" class="math inline">f(x)</span>. We shall see next that this is no coincidence.</p>
+<h2 id="section-5">Formal properties of the inverse function<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>Consider again the graph of a monotonic function, in this case <span id="math-131" class="math inline">f(x) = x^2 + 2, x \geq 0</span>:</p>
+<div id="fig-plot-xsquared-plus-2-domain-range"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="241"><code>#| hold: true
+f(x) = x^2 + 2
+plot(f, 0, 4; yticks=[2,4,8,16],
+     legend=false, framestyle=:origin)
+plot!([(2,0), (2, f(2)), (0, f(2))])</code></pre></div>
+<p>Plot of <span id="math-132" class="math inline">f(x) = x^2 + 2</span> over <span id="math-133" class="math inline">[0,4]</span></p>
+<a class="permalink" href="#fig-plot-xsquared-plus-2-domain-range" aria-label="Link to fig-plot-xsquared-plus-2-domain-range">§</a></div>
+<p>The graph is shown over the interval <span id="math-134" class="math inline">(0,4)</span>, but the <em>domain</em> of <span id="math-135" class="math inline">f(x)</span> is all <span id="math-136" class="math inline">x \geq 0</span>. The <em>range</em> of <span id="math-137" class="math inline">f(x)</span> is clearly <span id="math-138" class="math inline">2 \leq y \leq \infty</span>.</p>
+<p>The lines layered on the plot show how to associate an <span id="math-139" class="math inline">x</span> value to a <span id="math-140" class="math inline">y</span> value or vice versa (as <span id="math-141" class="math inline">f(x)</span> is one-to-one). The domain then of the inverse function is all the <span id="math-142" class="math inline">y</span> values for which a corresponding <span id="math-143" class="math inline">x</span> value exists: this is clearly all values bigger or equal to <span id="math-144" class="math inline">2</span>. The <em>range</em> of the inverse function can be seen to be all the images for the values of <span id="math-145" class="math inline">y</span>, which would be all <span id="math-146" class="math inline">x \geq 0</span>. This gives the relationship:</p>
+<div id="relationship-1" class="relationship"><strong class="caption">The domain and range</strong>
+<p>The <em>domain</em> of <span id="math-147" class="math inline">f^{-1}(x)</span> is the <em>range</em> of <span id="math-148" class="math inline">f(x)</span>.</p>
+<p>The <em>range</em> of <span id="math-149" class="math inline">f^{-1}(x)</span> is the <em>domain</em> of <span id="math-150" class="math inline">f(x)</span>.</p>
+</div>
+<p>From this we can see if we start at <span id="math-151" class="math inline">x</span>, apply <span id="math-152" class="math inline">f</span> we get <span id="math-153" class="math inline">y</span>, if we then apply <span id="math-154" class="math inline">f^{-1}</span> we will get back to <span id="math-155" class="math inline">x</span> so we have:</p>
+<div id="relationship-2" class="relationship"><strong class="caption">Composition with an inverse</strong>
+<p>For all <span id="math-156" class="math inline">x</span> in the domain of <span id="math-157" class="math inline">f</span>: <span id="math-158" class="math inline">f^{-1}(f(x)) = x</span>.</p>
+<p>For all <span id="math-159" class="math inline">x</span> in the domain of <span id="math-160" class="math inline">f^{-1}</span>: <span id="math-161" class="math inline">f(f^{-1}(x)) = x</span>.</p>
+<p>In short <span id="math-162" class="math inline">f^{-1} \circ f</span> and <span id="math-163" class="math inline">f \circ f^{-1}</span> are both identity functions, though on possibly different domains.</p>
+</div>
+<h2 id="section-6">The graph of the inverse function<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The graph of <span id="math-164" class="math inline">f(x)</span> is a representation of all values <span id="math-165" class="math inline">(x,y)</span> where <span id="math-166" class="math inline">y=f(x)</span>. As the inverse flips around the role of <span id="math-167" class="math inline">x</span> and <span id="math-168" class="math inline">y</span> we have:</p>
+<div id="relationship-3" class="relationship"><strong class="caption">Mirror points</strong>
+<p>If <span id="math-169" class="math inline">(x,y)</span> is a point on the graph of <span id="math-170" class="math inline">f(x)</span>, then <span id="math-171" class="math inline">(y,x)</span> will be a point on the graph of <span id="math-172" class="math inline">f^{-1}(x)</span>.</p>
+</div>
+<p>Let's see this in action. Take the function <span id="math-173" class="math inline">2^x</span>. We can plot it by generating points to plot as follows:</p>
+<div id="fig-plot-2-to-x-and-inverse-with-xs-ys"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="289"><code>#| hold: true
+f(x) = 2^x
+xs = range(0, 2, length=50)
+ys = f.(xs)
+plot(xs, ys; aspect_ratio=:equal, framestyle=:origin,
+     xlims=(0,4),
+     color=:blue, label="f")
+plot!(ys, xs; color=:red, label="f⁻¹") # the inverse</code></pre></div>
+<p>Plot of <span id="math-174" class="math inline">f(x) = 2^x</span> using <code>plot(xs, ys)</code> and its inverse produced with <code>plot!(ys, xs)</code></p>
+<a class="permalink" href="#fig-plot-2-to-x-and-inverse-with-xs-ys" aria-label="Link to fig-plot-2-to-x-and-inverse-with-xs-ys">§</a></div>
+<p>By flipping around the <span id="math-175" class="math inline">x</span> and <span id="math-176" class="math inline">y</span> values in the <code>plot!</code> command, we produce the graph of the inverse function---when viewed as a function of <span id="math-177" class="math inline">x</span>. We can see that the domain of the inverse function (in red) is clearly different from that of the function (in blue).</p>
+<p>The inverse function graph can be viewed as a symmetry of the graph of the function. Flipping the graph for <span id="math-178" class="math inline">f(x)</span> around the line <span id="math-179" class="math inline">y=x</span> will produce the graph of the inverse function: <a href="#fig-plot-cbrt-and-its-inverse">Figure 4</a> show the graph of <span id="math-180" class="math inline">f(x) = x^{1/3}</span> and its inverse function:</p>
+<div id="fig-plot-cbrt-and-its-inverse"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="309"><code>#| hold: true
+f(x) = cbrt(x)
+xs = range(-2, 2, length=150)
+ys = f.(xs)
+plot(xs, ys; aspect_ratio=:equal, legend=false,
+     line=(:blue,))
+plot!(ys, xs; line=(:red,))
+plot!(identity; line=(:green, :dash))
+x = 1/4
+y = f(x)
+plot!([(x,y), (y,x)]; line=(:green, :dot))</code></pre></div>
+<p>Plot of <span id="math-181" class="math inline">f(x) = x^{1/3}</span> and its inverse</p>
+<a class="permalink" href="#fig-plot-cbrt-and-its-inverse" aria-label="Link to fig-plot-cbrt-and-its-inverse">§</a></div>
+<p>In <a href="#fig-plot-cbrt-and-its-inverse">Figure 4</a> we drew a line connecting <span id="math-182" class="math inline">(1/4, f(1/4))</span> to <span id="math-183" class="math inline">(f(1/4),1/4)</span>. We can see that this line crosses the line <span id="math-184" class="math inline">y=x</span> perpendicularly, indicating that points are symmetric about the <span id="math-185" class="math inline">y=x</span> line. (The plotting argument <code>aspect_ratio=:equal</code> ensures that the <span id="math-186" class="math inline">x</span> and <span id="math-187" class="math inline">y</span> axes are on the same scale, so that this type of line will look perpendicular.)</p>
+<p>One consequence of this symmetry, is that if <span id="math-188" class="math inline">f</span> is strictly increasing, then so is its inverse.</p>
+<section id="cbrtx-is-different-from-x13" class="callout-note">
+<h2 id="section-7"><code>cbrt(x)</code> is different from <code>x^(1/3)</code><a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p>In the above we used <code>cbrt(x)</code> and not <code>x^(1/3)</code>. The latter usage assumes that <span id="math-189" class="math inline">x \geq 0</span> as it isn't guaranteed that for all real exponents the answer will be a real number. The <code>cbrt</code> function knows there will always be a real answer and provides it.</p>
+</section>
+<h3 id="section-8">Lines<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>The slope of <span id="math-190" class="math inline">f(x) = 9/5 \cdot x + 32</span> is clearly <span id="math-191" class="math inline">9/5</span> and the slope of the inverse function <span id="math-192" class="math inline">f^{-1}(x) = 5/9 \cdot (x-32)</span> is clearly <span id="math-193" class="math inline">5/9</span> - or the reciprocal. This makes sense, as the slope is the rise over the run, and by flipping the <span id="math-194" class="math inline">x</span> and <span id="math-195" class="math inline">y</span> values we merely flip over the rise and the run.</p>
+<p>Now consider the graph of the <em>tangent line</em> to a function. This concept will be better defined later.</p>
+<p>For concreteness, we consider <span id="math-196" class="math inline">f(x) = \sqrt{x}</span> at <span id="math-197" class="math inline">c=2</span>. The tangent line will have slope <span id="math-198" class="math inline">1/(2\sqrt{2})</span> and will go through the point <span id="math-199" class="math inline">(2, f(2))</span>. In <a href="#fig-plot-sqrt-x-its-inverse-two-tangent-lines">Figure 5</a> we graph the function, its tangent line, and their inverses.</p>
+<div id="fig-plot-sqrt-x-its-inverse-two-tangent-lines"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="347"><code>#| hold: true
+f(x) = sqrt(x)
+c = 2
+tl(x) = f(c) + 1/(2 * sqrt(2)) * (x - c)
+xs = range(0, 3, length=150)
+ys = f.(xs)
+zs = tl.(xs)
+plot(xs, ys,  color=:blue, legend=false)
+plot!(xs, zs, color=:blue) # the tangent line
+plot!(ys, xs, color=:red)  # the inverse function
+plot!(zs, xs, color=:red)  # inverse of tangent line
+scatter!([(c, f(c))], marker=(:blue, 3))
+scatter!([(f(c),c)], marker=(:red, 3))</code></pre></div>
+<p>Plot of <span id="math-200" class="math inline">f(x) = \sqrt{x}</span>, its inverse, and two related tangent lines</p>
+<a class="permalink" href="#fig-plot-sqrt-x-its-inverse-two-tangent-lines" aria-label="Link to fig-plot-sqrt-x-its-inverse-two-tangent-lines">§</a></div>
+<p>What do we see? In blue, we can see the familiar square root graph along with a "tangent" line through the point <span id="math-201" class="math inline">(2, f(2))</span>. The red graph of <span id="math-202" class="math inline">f^{-1}(x) = x^2, x \geq 0</span> is seen and, perhaps surprisingly, a tangent line. This is at the point <span id="math-203" class="math inline">(f(2), 2)</span>. We know the slope of this tangent line is the reciprocal of the slope of the red tangent line. This gives this informal observation:</p>
+<blockquote>
+<p>If the graph of <span id="math-204" class="math inline">f(x)</span> has a tangent line at <span id="math-205" class="math inline">(c, f(c))</span> with slope <span id="math-206" class="math inline">m</span>, then the graph of <span id="math-207" class="math inline">f^{-1}(x)</span> will have a tangent line at <span id="math-208" class="math inline">(f(c), c)</span> with slope <span id="math-209" class="math inline">1/m</span>.</p>
+</blockquote>
+<p>This is reminiscent of the formula for the slope of a perpendicular line, <span id="math-210" class="math inline">-1/m</span>, but quite different, as this formula implies the two lines have either both positive slopes or both negative slopes, unlike the relationship in slopes between a line and a perpendicular line.</p>
+<div id="fig-inverse-normal"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia source</summary><pre class="julia" data-line="376"><code>#| echo: false
+# inverse function slope
+gr()
+p1 = let
+	f(x) = x^2
+	df(x) = 2x
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; aspect_ratio=:equal, empty_style...)
+	xs = range(0, 1.25, 100)
+	plot!(xs,f.(xs); fn_style...)
+	plot!(f.(xs), xs; fn2_style...)
+	plot!(identity, -1/4, 2; line=(:gray, 1, :dot))
+
+	#plot!([-.1, 1.35],[0,0]; axis_style...)
+	#plot!([0,0], [-0.1, f(1.3)]; axis_style...)
+
+	c = .4
+	m = df(c)
+	tl(x) = f(c) + df(c)*(x-c)
+	plot!(tl; line=(:black, 1, :dash))
+	d = c + .6
+	p1, p2, p3 = (c, tl(c)), (d, tl(c)), (d, tl(d))
+	q1, q2, q3 = (tl(c),c), (tl(c),d), (tl(d), d)
+
+	plot!([p1, p2, p3]; line=(:black, 1, :dot))
+
+
+	tl1(x) = c + (1/m)*(x - f(c))
+	plot!(tl1; line=(:red, 1, :dash))
+	plot!([q1, q2, q3]; line=(:red, 1, :dot))
+
+	annotate!([
+	  ((c+d)/2, f(c), text(L"\Delta x", 10, :top, :black)),
+		(d, (tl(c)+tl(d))/2, text(L"\Delta y", 10, :left, :black)),
+		(f(c), (c+d)/2, text(L"\Delta x", 10, :right, :red)),
+		((tl(c)+tl(d))/2, d, text(L"\Delta y", 10, :bottom, :red)),
+		(d, tl(d),
+		 	text(L"rise/run = $m = \Delta y / \Delta x$", 10, :top, :left,
+				 rotation= rad2deg(atan(m)))),
+		(tl(d), d,
+		 text(L"rise/run = $\Delta x / \Delta y = 1/m$", 10, :bottom, :left,		rotation=rad2deg(atan(1/m)))),
+        (1.9, 1.9, text(L"y=x", 10, :top, rotation=45))
+
+
+
+	])
+    current()
+end
+
+# normal line
+
+p2 = let
+	f(x) = 4 - (x-2)^2
+	df(x) = -2*(x-2)
+
+	empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+
+	plot(; aspect_ratio=:equal, empty_style...,
+         xlims=(1, 2.5), ylims=(3, 4.5))
+	xs = range(.99, 2.01, 100)
+	plot!(xs,f.(xs); fn_style...)
+
+	c = 1.5
+	tl(x) = f(c) + df(c)*(x-c)
+	nl(x) = f(c) - (x-c)/df(c)
+
+	xs = range(1, 2, 10)
+	plot!(xs, tl.(xs); fn2_style...)
+
+	xs = range(.9, 2, 10)
+	plot!(xs, nl.(xs); fn2_style...)
+
+	ylims!((f(.85), nl(.95)))
+
+	o = 1/3
+	plot!([c,c+o, c+o], [tl(c), tl(c), tl(c+o)]; mark_style...)
+	m = (tl(c+o) - tl(c))
+	plot!([c,c,c+m], [nl(c),nl(c + m),nl(c+m)]; mark_style...)
+
+	theta = rad2deg(atan(tl(c+o)-tl(c), o))
+	annotate!([
+	(c + o/2, f(c), text(L"1", :top, 10)),
+	(c + o, (f(c)+f(c+o))/2, text(L"m",  :right, 10)),
+	(c, (nl(c) + nl(c+m))/2, text(L"-1", :right, 10)),
+	(c+m/2, nl(c+m), text(L"m", :top, 10)),
+	(c + o/2, tl(c+o), text(L"rise/run $=m/1$",    10, :top,
+							rotation=theta)),
+	(c + 1.1*o, nl(c+1.1*o), text(L"rise/run $=(-1)/m$", 10, :bottom,
+							rotation=theta-90))
+	])
+    current()
+end
+
+plot(p1, p2)</code></pre></details><img loading="lazy" width="1290" height="920" alt="Figure 6" src="/matsh/cwj/6b4a2927b7f7a70c09bc137aab3d239cbaba3ab1f909dd30552743bcefe3cda8.png"></div>
+<p>The inverse function has slope at a corresponding point that is the <em>reciprocal</em>; the "normal line" for a function at a point has slope that is the <em>negative reciprocal</em> of the "tangent line" at a point.</p>
+<a class="permalink" href="#fig-inverse-normal" aria-label="Link to fig-inverse-normal">§</a></div>
+<div class="code-cell" id="cell-8"><details><summary>Julia source</summary><pre class="julia" data-line="495"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>The key here is that the shape of <span id="math-211" class="math inline">f(x)</span> near <span id="math-212" class="math inline">x=c</span> is directly related to the shape of <span id="math-213" class="math inline">f^{-1}(x)</span> at <span id="math-214" class="math inline">f(c)</span>. In this case, if we use the tangent line as a fill in for how steep a function is, we see from the relationship that if <span id="math-215" class="math inline">f(x)</span> is "steep" at <span id="math-216" class="math inline">x=c</span>, then <span id="math-217" class="math inline">f^{-1}(x)</span> will be "shallow" at <span id="math-218" class="math inline">x=f(c)</span>.</p>
+<h2 id="section-9">Questions<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Is it possible that a function have two different inverses?</p>
+<div class="code-cell" id="cell-9"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="513"><code>#| hold: true
+#| echo: false
+choices = [L"No, for all $x$ in the domain and an inverse, the value of any inverse will be the same, hence all inverse functions would be identical.",
+L"Yes, the function $f(x) = x^2, x \geq 0$ will have a different inverse than the same function $f(x) = x^2,  x \leq 0$"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>A function takes a value <span id="math-219" class="math inline">x</span> adds <span id="math-220" class="math inline">1</span>, divides by <span id="math-221" class="math inline">2</span>, and then subtracts <span id="math-222" class="math inline">1</span>. Is the function "one-to-one"?</p>
+<div class="code-cell" id="cell-10"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="528"><code>#| hold: true
+#| echo: false
+choices = [L"Yes, the function is the linear function $f(x)=(x+1)/2 - 1$ and so is monotonic.",
+L"No, the function is $1$ then $2$ then $1$, but not \"one-to-one\""
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>Is the function <span id="math-223" class="math inline">f(x) = x^5 - x - 1</span> one-to-one?</p>
+<div class="code-cell" id="cell-11"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="544"><code>#| hold: true
+#| echo: false
+choices=[L"Yes, a graph over $(-100, 100)$ will show this.",
+L"No, a graph over $(-2,2)$ will show this."
+]
+answer = 2
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>A function is given by the table</p>
+<pre class="verbatim"><code>x  |   y
+--------
+1  |   3
+2  |   4
+3  |   5
+4  |   3
+5  |   4
+6  |   5</code></pre>
+<p>Is the function one-to-one?</p>
+<div class="code-cell" id="cell-12"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="574"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>A function is defined by its graph.</p>
+<div id="fig-function-x-sinx-defined-by-graph"><strong class="caption">Figure 7</strong>
+<div class="code-cell" id="cell-13"><details><summary>Julia source</summary><pre class="julia" data-line="586"><code>#| hold: true
+#| echo: false
+f(x) = x - sin(x)
+plot(f, 0, 6pi)</code></pre></details></div>
+<p>Plot of <span id="math-224" class="math inline">f(x)</span> over <span id="math-225" class="math inline">[0, 6\pi]</span></p>
+<a class="permalink" href="#fig-function-x-sinx-defined-by-graph" aria-label="Link to fig-function-x-sinx-defined-by-graph">§</a></div>
+<p>Over the domain shown in <a href="#fig-function-x-sinx-defined-by-graph">Figure 7</a> , is the function one-to-one?</p>
+<div class="code-cell" id="cell-14"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="598"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>Suppose <span id="math-226" class="math inline">f(x) = x^{-1}</span>.</p>
+<p>What is <span id="math-227" class="math inline">g(x) = (f(x))^{-1}</span>?</p>
+<div class="code-cell" id="cell-15"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="613"><code>#| hold: true
+#| echo: false
+choices = ["``g(x) = x``", "``g(x) = x^{-1}``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>What is <span id="math-228" class="math inline">g(x) = f^{-1}(x)</span>?</p>
+<div class="code-cell" id="cell-16"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="624"><code>#| hold: true
+#| echo: false
+choices = ["``g(x) = x``", "``g(x) = x^{-1}``"]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>A function, <span id="math-229" class="math inline">f</span>, is given by its graph:</p>
+<div class="code-cell" id="cell-17"><details><summary>Julia source</summary><pre class="julia" data-line="638"><code>#| echo: false
+k(x) = sin(pi/4 * x)
+plot(k, -2, 2)</code></pre></details></div>
+<p>What is the value of <span id="math-230" class="math inline">f(1)</span>?</p>
+<div class="code-cell" id="cell-18"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="647"><code>#| hold: true
+#| echo: false
+val = k(1)
+numericq(val, 0.2)</code></pre></details></div>
+<p>What is the value of <span id="math-231" class="math inline">f^{-1}(1)</span>?</p>
+<div class="code-cell" id="cell-19"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="657"><code>#| hold: true
+#| echo: false
+val = 2
+numericq(val, 0.2)</code></pre></details></div>
+<p>What is the value of <span id="math-232" class="math inline">(f(1))^{-1}</span>?</p>
+<div class="code-cell" id="cell-20"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="667"><code>#| hold: true
+#| echo: false
+val = 1/k(1)
+numericq(val, 0.2)</code></pre></details></div>
+<p>What is the value of <span id="math-233" class="math inline">f^{-1}(1/2)</span>?</p>
+<div class="code-cell" id="cell-21"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="677"><code>#| hold: true
+#| echo: false
+val = 2/3
+numericq(val, 0.2)</code></pre></details></div>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>A function is described as follows: for <span id="math-234" class="math inline">x &gt; 0</span> it takes the square root, adds <span id="math-235" class="math inline">1</span> and divides by <span id="math-236" class="math inline">2</span>.</p>
+<p>What is the inverse of this function?</p>
+<div class="code-cell" id="cell-22"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="693"><code>#| hold: true
+#| echo: false
+choices=[
+L"The function that multiplies by $2$, subtracts $1$ and then squares the value.",
+L"The function that divides by $2$, adds $1$, and then takes the square root of the value.",
+L"The function that takes square of the value, then subtracts $1$, and finally multiplies by $2$."
+]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>A function, <span id="math-237" class="math inline">f</span>, is specified by a table:</p>
+<pre class="verbatim"><code>x  |  y
+-------
+1  |  2
+2  |  3
+3  |  5
+4  |  8
+5  |  13</code></pre>
+<p>What is <span id="math-238" class="math inline">f(3)</span>?</p>
+<div class="code-cell" id="cell-23"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="724"><code>#| hold: true
+#| echo: false
+numericq(5)</code></pre></details></div>
+<p>What is <span id="math-239" class="math inline">f^{-1}(3)</span>?</p>
+<div class="code-cell" id="cell-24"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="733"><code>#| hold: true
+#| echo: false
+numericq(2)</code></pre></details></div>
+<p>What is <span id="math-240" class="math inline">f(5)^{-1}</span>?</p>
+<div class="code-cell" id="cell-25"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="742"><code>#| hold: true
+#| echo: false
+numericq(1/13)</code></pre></details></div>
+<p>What is <span id="math-241" class="math inline">f^{-1}(5)</span>?</p>
+<div class="code-cell" id="cell-26"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="751"><code>#| hold: true
+#| echo: false
+numericq(3)</code></pre></details></div>
+<h6 id="question-10">Question<a class="permalink" href="#question-10" aria-label="Link to question-10">§</a></h6>
+<p>Find the inverse function of <span id="math-242" class="math inline">f(x) = (x^3 + 4)/5</span>.</p>
+<div class="code-cell" id="cell-27"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="763"><code>#| hold: true
+#| echo: false
+choices = [
+"``f^{-1}(x) = (5x-4)^{1/3}``",
+"``f^{-1}(x) = (5x-4)^3``",
+"``f^{-1}(x) = 5/(x^3 + 4)``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-11">Question<a class="permalink" href="#question-11" aria-label="Link to question-11">§</a></h6>
+<p>Find the inverse function of <span id="math-243" class="math inline">f(x) = x^\pi + e,  x \geq 0</span>.</p>
+<div class="code-cell" id="cell-28"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="781"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``f^{-1}(x) = (x-e)^{1/\pi}``",
+raw"``f^{-1}(x) = (x-\pi)^{e}``",
+raw"``f^{-1}(x) = (x-e)^{\pi}``"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-12">Question<a class="permalink" href="#question-12" aria-label="Link to question-12">§</a></h6>
+<p>What is the <em>domain</em> of the inverse function for <span id="math-244" class="math inline">f(x) = x^2 + 7,  x \geq 0</span>?</p>
+<div class="code-cell" id="cell-29"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="799"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``[7, \infty)``",
+raw"``(-\infty, \infty)``",
+raw"``[0, \infty)``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">Question<a class="permalink" href="#question-13" aria-label="Link to question-13">§</a></h6>
+<p>What is the <em>range</em> of the inverse function for <span id="math-245" class="math inline">f(x) =  x^2 + 7,  x \geq 0</span>?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="816"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``[7, \infty)``",
+raw"``(-\infty, \infty)``",
+raw"``[0, \infty)``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-14">Question<a class="permalink" href="#question-14" aria-label="Link to question-14">§</a></h6>
+<p>From the plot, are blue and red inverse functions?</p>
+<div id="fig-plot-of-blue-red-inverse-maybe-1"><strong class="caption">Figure 8</strong>
+<div class="code-cell" id="cell-31"><details><summary>Julia source</summary><pre class="julia" data-line="833"><code>#| hold: true
+#| echo: false
+f(x) = x^3
+xs = range(0, 2, length=100)
+ys = f.(xs)
+plot(xs, ys, color=:blue, legend=false)
+plot!(ys, xs, color=:red)
+plot!(x-&gt;x, linestyle=:dash)</code></pre></details></div>
+<p>Plot of two functions, one in blue, one in red along with the line <span id="math-246" class="math inline">y=x</span>.</p>
+<a class="permalink" href="#fig-plot-of-blue-red-inverse-maybe-1" aria-label="Link to fig-plot-of-blue-red-inverse-maybe-1">§</a></div>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="846"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>From the plot, are blue and red inverse functions?</p>
+<div id="fig-plot-of-blue-red-inverse-maybe-2"><strong class="caption">Figure 9</strong>
+<div class="code-cell" id="cell-33"><details><summary>Julia source</summary><pre class="julia" data-line="855"><code>#| hold: true
+#| echo: false
+f(x) = x^3 - x - 1
+xs = range(-2,2, length=100)
+ys = f.(xs)
+plot(xs, ys, color=:blue, legend=false)
+plot!(-xs, -ys, color=:red)
+plot!(x-&gt;x, linestyle=:dash)</code></pre></details></div>
+<p>Plot of two functions, one in blue, one in red along with the line <span id="math-247" class="math inline">y=x</span>.</p>
+<a class="permalink" href="#fig-plot-of-blue-red-inverse-maybe-2" aria-label="Link to fig-plot-of-blue-red-inverse-maybe-2">§</a></div>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="868"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-15">Question<a class="permalink" href="#question-15" aria-label="Link to question-15">§</a></h6>
+<p>The function <span id="math-248" class="math inline">f(x) = (ax + b)/(cx + d)</span> is known as a <a href="http://tinyurl.com/oemweyj">Mobius</a> transformation and can be expressed as a composition of <span id="math-249" class="math inline">4</span> functions, <span id="math-250" class="math inline">f_4 \circ f_3 \circ f_2 \circ f_1</span>:</p>
+<ul>
+<li><p>where <span id="math-251" class="math inline">f_1(x) = x + d/c</span> is a translation,</p></li>
+<li><p>where <span id="math-252" class="math inline">f_2(x) = x^{-1}</span> is inversion and reflection,</p></li>
+<li><p>where <span id="math-253" class="math inline">f_3(x) = ((bc-ad)/c^2) \cdot x</span> is scaling,</p></li>
+<li><p>and <span id="math-254" class="math inline">f_4(x) = x + a/c</span> is a translation.</p></li>
+</ul>
+<p>For <span id="math-255" class="math inline">x=10</span>, <span id="math-256" class="math inline">a=1</span>, <span id="math-257" class="math inline">b=2</span>, <span id="math-258" class="math inline">c=3</span> and <span id="math-259" class="math inline">d=5</span>, what is <span id="math-260" class="math inline">f(10)</span>?</p>
+<div class="code-cell" id="cell-35"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="892"><code>#| echo: false
+𝒂,𝒃,𝒄,𝒅 = 1,2,3,5
+f1(x) = x + 𝒅/𝒄; f2(x) = 1/x; f3(x) = (𝒃*𝒄-𝒂*𝒅)/𝒄^2 * x; f4(x)= x + 𝒂/𝒄
+𝒇(x;a=𝒂,b=𝒃,c=𝒄,d=𝒅) = (a*x+b) / (c*x + d)
+numericq(𝒇(10))</code></pre></details></div>
+<p>For <span id="math-261" class="math inline">x=10</span>, what is <span id="math-262" class="math inline">f_4(f_3(f_2(f_1(10))))</span>?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="903"><code>#| hold: true
+#| echo: false
+numericq(f4(f3(f2(f1(10)))))</code></pre></details></div>
+<p>The last two answers should be the same, why?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="912"><code>#| hold: true
+#| echo: false
+choices = [
+    L"As $f_4(f_3(f_2(f_1(x))))=(f_4 \circ f_3 \circ f_2 \circ f_1)(x)$",
+    L"As $f_4(f_3(f_2(f_1(x))))=(f_1 \circ f_2 \circ f_3 \circ f_4)(x)$",
+    "As the latter is more complicated than the former."
+]
+answer=1
+radioq(choices, answer)</code></pre></details></div>
+<p>Let <span id="math-263" class="math inline">g_1</span>, <span id="math-264" class="math inline">g_2</span>, <span id="math-265" class="math inline">g_3</span>, and <span id="math-266" class="math inline">g_4</span> denote the inverse functions. Clearly, <span id="math-267" class="math inline">g_1(x) = x- d/c</span> and <span id="math-268" class="math inline">g_4(x) = x - a/c</span>, as the inverse of adding a constant is subtracting the constant.</p>
+<p>What is <span id="math-269" class="math inline">g_2(x)=f_2^{-1}(x)</span>?</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="930"><code>#| hold: true
+#| echo: false
+choices = ["``g_2(x) = x^{-1}``", "``g_2(x) = x``", "``g_2(x) = x -1``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>What is <span id="math-270" class="math inline">g_3(x)=f_3^{-1}(x)</span>?</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="941"><code>#| hold: true
+#| echo: false
+choices = [
+    raw"``c^2/(b\cdot c - a\cdot d) \cdot  x``",
+    raw"``(b\cdot c-a\cdot d)/c^2 \cdot  x``",
+    raw"``c^2 x``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>Given these, what is the value of <span id="math-271" class="math inline">g_4(g_3(g_2(g_1(f_4(f_3(f_2(f_1(10))))))))</span>?</p>
+<div class="code-cell" id="cell-40"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="955"><code>#| echo: false
+g1(x) = x - 𝒅/𝒄; g2(x) = 1/x; g3(x) = 1/((𝒃*𝒄-𝒂*𝒅)/𝒄^2) *x; g4(x)= x - 𝒂/𝒄
+val1 = g4(g3(g2(g1(f4(f3(f2(f1(10))))))))
+numericq(val1)</code></pre></details></div>
+<p>What about the value of <span id="math-272" class="math inline">g_1(g_2(g_3(g_4(f_4(f_3(f_2(f_1(10))))))))</span>?</p>
+<div class="code-cell" id="cell-41"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="965"><code>#| hold: true
+#| echo: false
+val = g1(g2(g3(g4(f4(f3(f2(f1(10))))))))
+numericq(val)</code></pre></details></div>

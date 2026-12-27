@@ -1,0 +1,366 @@
+<h2 id="section-1">Overview of Julia commands<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia source</summary><pre class="julia" data-line="6"><code>#| echo: false
+#| results: "hidden"
+using CalculusWithJulia
+
+nothing</code></pre></details></div>
+<p>The <a href="http://www.julialang.org"><code>Julia</code></a> programming language is well suited as a computer accompaniment while learning the concepts of calculus. The following overview covers the language-specific aspects of the pre-calculus part of the <a href="https://jverzani.github.io/CalculusWithJuliaNotes.jl/">Calculus with Julia</a> notes.</p>
+<h2 id="section-2">Installing <code>Julia</code><a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p><code>Julia</code> is an <em>open source</em> project which allows anyone with a supported computer to use it free of charge.</p>
+<p>To install locally, the <a href="https://julialang.org/downloads/">downloads</a> page has directions to use the <code>Juliaup</code> utility for managing an installation. There are also links to several different binaries for manual installation. Additionally, the downloads page contains a link to a docker image. <code>Julia</code> can also be compiled from source.</p>
+<p><code>Julia</code> can also be run through the web.</p>
+<p>The <a href="https://mybinder.org/">https://mybinder.org/</a> service in particular allows free access, though limited in terms of allotted memory and with a relatively short timeout for inactivity.</p>
+<ul>
+<li><p><a href="https://mybinder.org/v2/gh/jverzani/CalculusWithJuliaBinder.jl/main?labpath=blank-notebook.ipynb"></a><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/test_files/mediabag/badge_logo.svg">Binder ↗</a> (Image without SymPy)</p></li>
+<li><p><a href="https://mybinder.org/v2/gh/jverzani/CalculusWithJuliaBinder.jl/sympy?labpath=blank-notebook.ipynb"></a><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/test_files/mediabag/badge_logo.svg">Binder ↗</a> (Image with SymPy, longer to load)</p></li>
+</ul>
+<p><a href="https://colab.research.google.com/">Google colab</a> offers a free service with more computing power than <code>binder</code>, though setup is a bit more fussy. To use <code>colab</code> along with these notes, you need to execute a command that downloads <code>Julia</code> and installs the <code>CalculusWithJulia</code> package and a plotting package. (Modify the <code>pkg"add ..."</code> command to add other desired packages; update the julia version as necessary):</p>
+<blockquote>
+<p>Go to google colab:</p>
+</blockquote>
+<p><a href="https://colab.research.google.com/">https://colab.research.google.com/</a></p>
+<blockquote>
+<p>Click on "Runtime" menu and then "Change Runtime Type"</p>
+</blockquote>
+<blockquote>
+<p>Select Julia as the "Runtime Type" then save</p>
+</blockquote>
+<blockquote>
+<p>Copy and paste then run this set of commands</p>
+</blockquote>
+<pre><code>using Pkg
+Pkg.add("Plots")
+Pkg.add("CalculusWithJulia")
+using CalculusWithJulia
+using Plots</code></pre>
+<p>This may take 2-3 minutes to load. The <code>plotly()</code> backend doesn't work out of the box. Use <code>gr()</code> to recover if that command is issued.</p>
+<h2 id="section-3">Interacting with <code>Julia</code><a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>At a basic level, <code>Julia</code> provides an interactive means to read commands or instructions, evaluate those commands, and then print or return those commands. At a user level, there are many different ways to interact with the reading and printing. For example:</p>
+<ul>
+<li>The REPL. The <code>Julia</code> terminal is the built-in means to interact with <code>Julia</code>. A <code>Julia</code> Terminal has a command prompt, after which commands are typed and then sent to be evaluated by the <code>enter</code> key. The terminal may look something like the following where <code>2+2</code> is evaluated:</li>
+</ul>
+<hr>
+<pre class="verbatim"><code>$ julia
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.11.6 (2025-07-09)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org/ release
+|__/                   |
+
+julia&gt; 2 + 2
+4</code></pre>
+<hr>
+<ul>
+<li>An IDE. For programmers, an integrated development environment is often used to manage bigger projects. <code>Julia</code> has <code>Juno</code> and <code>VSCode</code>.</li>
+<li>A notebook. The <a href="https://jupyter.org/">Project Jupyter</a> provides a notebook interface for interacting with <code>Julia</code> and a more <code>IDE</code> style <code>jupyterlab</code> interface. A jupyter notebook has cells where commands are typed and immediately following is the printed output returned by <code>Julia</code>. The output of a cell depends on the state of the kernel when the cell is computed, not the order of the cells in the notebook. Cells have a number attached, showing the execution order. The <code>Juypter</code> notebook is used by <code>binder</code> and can be used locally through the <code>IJulia</code> package. This notebook has the ability to display many different types of outputs in addition to plain text, such as images, marked up math text, etc.</li>
+<li>The <a href="https://github.com/fonsp/Pluto.jl">Pluto</a> package provides a <em>reactive</em> notebook interface. Reactive means when one "cell" is modified and executed, the new values cascade to all other dependent cells which in turn are updated. This is very useful for exploring a parameter space, say. Pluto notebooks can be exported as HTML files which make them easy to read online and – by clever design – embed the <code>.jl</code> file that can run through <code>Pluto</code> if it is downloaded.</li>
+</ul>
+<p>The <code>Pluto</code> interface has some idiosyncrasies that need explanation:</p>
+<ul>
+<li>Cells can only have one command within them. Multiple-command cells must be contained in a <code>begin</code> block or a <code>let</code> block.</li>
+<li>By default, the cells are <em>reactive</em>. This means when a variable in one cell is changed, then any references to that variable are also updated – like a spreadsheet. This is fantastic for updating several computations at once. However it means variable names can not be repeated within a page. Pedagogically, it is convenient to use variable names and function names (e.g., <code>x</code> and <code>f</code>) repeatedly, but this is only possible <em>if</em> they are within a <code>let</code> block or a function body.</li>
+<li>To not repeat names, but to be able to reference a value from cell-to-cell, some Unicode variants may be used within a page. Visually these look familiar, but typing the names requires some understanding of Unicode input. The primary usages is <em>bold italic</em> (e.g., <code>\bix[tab]</code> or <code>\bif[tab]</code>) or <em>bold face</em> (e.g. <code>\bfx[tab]</code> or <code>\bff[tab]</code>).</li>
+<li>The notebooks snapshot the packages they depend on, which is great for reproducibility, but may lead to older versions of the packages being silently used.</li>
+</ul>
+<h2 id="section-4">Augmenting base <code>Julia</code><a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The base <code>Julia</code> installation has many features, but leaves many others to <code>Julia</code>'s package ecosystem. These notes use packages to provide plotting, symbolic math, access to special functions, numeric routines, and more.</p>
+<p>Within <code>Pluto</code>, using add-on packages is very simple, as <code>Pluto</code> downloads and installs packages when they are requested through a <code>using</code> or <code>import</code> directive.</p>
+<hr>
+<p>For other interfaces to <code>Julia</code> some more detail is needed.</p>
+<p>The <code>Julia</code> package manager makes add-on packages very easy to install.</p>
+<p>Julia comes with just a few built-in packages, one being <code>Pkg</code> which manages subsequent package installation. To add more packages, we first must <em>load</em> the <code>Pkg</code> package. This is done by issuing the following command:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="130"><code>using Pkg</code></pre></div>
+<p>The <code>using</code> command loads the specified package and makes all its <em>exported</em> values available for direct use. There is also the <code>import</code> command which allows the user to select which values should be imported from the package, if any, and otherwise gives access to the new functionality through the dot syntax.</p>
+<p>Packages need to be loaded just once per session.</p>
+<p>To use <code>Pkg</code> to "add" another package, we would have a command like:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="143"><code>#| eval: false
+Pkg.add("CalculusWithJulia")</code></pre></div>
+<p>This command instructs <code>Julia</code> to look at its <em>general registry</em> for the <code>CalculusWithJulia.jl</code> package, download it, then install it. Once installed, a package only needs to be brought into play with the <code>using</code> or <code>import</code> commands.</p>
+<section id="note" class="callout-note">
+<h2 id="section-5">Note<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p>In a terminal setting, there is a package mode, entered by typing <code>]</code> as the leading character and exited by entering <code>&lt;backspace&gt;</code> at a blank line. This mode allows direct access to <code>Pkg</code> with a simpler syntax. The command above would be just <code>add CalculusWithJulia</code>. As well, when a package is not installed, calling <code>using SomePackage</code> will prompt the user if they wish to install the package in the current environment.)</p>
+</section>
+<p>Packages can be updated through the command <code>Pkg.update()</code>, and removed with <code>Pkg.rm(pkgname)</code>.</p>
+<p>By default packages are installed in a common area. It may be desirable to keep packages for projects isolated. For this the <code>Pkg.activate</code> command can be used. This feature allows a means to have reproducible environments even if <code>Julia</code> or the packages used are upgraded, possibly introducing incompatibilities.</p>
+<p>For these notes, the following packages, among others, are used:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="166"><code>#| eval: false
+Pkg.add("CalculusWithJulia") # for some convenience functions and a few packages (SpecialFunctions, ForwardDiff)
+Pkg.add("Plots")       # for basic plotting
+Pkg.add("SymPy")       # for symbolic math
+Pkg.add("Roots")       # for numerically solving  `f(x)=0` and `f(x)=g(x)`
+Pkg.add("QuadGk")      # for 1-dimensional numeric integration
+Pkg.add("HQuadrature") # for higher-dimensional integration</code></pre></div>
+<h2 id="section-6"><code>Julia</code> commands<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>In a <code>Jupyter</code> notebook or <code>Pluto</code> notebook, commands are typed into a notebook cell:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="182"><code>2 + 2   # use shift-enter to evaluate</code></pre><pre class="output"><samp>4</samp></pre></div>
+<p>Commands are executed by using <code>shift-enter</code> or a run button near the cell.</p>
+<p>In <code>Jupyter</code> multiple commands per cell are allowed. In <code>Pluto</code>, a <code>begin</code> or <code>let</code> block is used to collect multiple commands into a single cell. Commands may be separated by new lines or semicolons.</p>
+<p>On a given line, anything <strong>after</strong> a <code>#</code> is a <em>comment</em> and is not processed.</p>
+<p>The results of the last command executed will be displayed in an output area. Separating values by commas allows more than one value to be displayed. Plots are displayed when the plot object is returned by the last executed command.</p>
+<p>In <code>Jupyter</code>, the state of the notebook is determined by the cells executed along with their order. The state of a <code>Pluto</code> notebook is a result of all the cells in the notebook being executed. The cell order does not impact this and can be rearranged by the user.</p>
+<h2 id="section-7">Numbers, variable types<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<p><code>Julia</code> has many different number types beyond the floating point type employed by most calculators. These include</p>
+<ul>
+<li>Floating point numbers: <code>0.5</code></li>
+<li>Integers: <code>2</code></li>
+<li>Rational numbers: <code>1//2</code></li>
+<li>Complex numbers <code>2 + 0im</code></li>
+</ul>
+<p><code>Julia</code>'s parser finds the appropriate type for the value, when read in. The following all create the number <span id="math-1" class="math inline">1</span> first as an integer, then a rational, then a floating point number, again as floating point number, and finally as a complex number:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="216"><code>1, 1//1, 1.0, 1e0, 1 + 0im</code></pre><pre class="output"><samp>(1, 1//1, 1.0, 1.0, 1 + 0im)</samp></pre></div>
+<p>As much as possible, operations involving certain types of numbers will produce output of a given type. For example, both of these divisions produce a floating point answer, even though mathematically, they need not:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="223"><code>2/1, 1/2</code></pre><pre class="output"><samp>(2.0, 0.5)</samp></pre></div>
+<p>Some powers with negative bases, like <code>(-3.0)^(1/3)</code>, are not defined. However, <code>Julia</code> provides the special-case function <code>cbrt</code> (and <code>sqrt</code>) for handling these.</p>
+<p>Integer operations may silently overflow, producing odd answers, at first glance:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="233"><code>2^64</code></pre><pre class="output"><samp>0</samp></pre></div>
+<p>(Though the output is predictable, knowing why requires understanding of how the hardware implements these operations.)</p>
+<p>When different types of numbers are mixed, <code>Julia</code> will usually promote the values to a common type before the operation:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="243"><code>(2 + 1//2) + 0.5</code></pre><pre class="output"><samp>3.0</samp></pre></div>
+<p><code>Julia</code> will first add <code>2</code> and <code>1//2</code> promoting <code>2</code> to rational before doing so. Then add the result, <code>5//2</code> to <code>0.5</code> by promoting <code>5//2</code> to the floating point number <code>2.5</code> before proceeding.</p>
+<p><code>Julia</code> uses a special type to store a handful of irrational constants such as <code>pi</code>. The special type allows these constants to be treated without round off, until they mix with other floating point numbers. An irrational value for <code>e</code> is not exported; the <code>CalculusWithJulia</code> exports a floating point value <code>e=exp(1)</code>.</p>
+<p>There are some functions that require these be explicitly promoted to floating point. This can be done by calling <code>float</code>.</p>
+<p>The standard mathematical operations are implemented by <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code>. Parentheses are used for grouping.</p>
+<h3 id="section-8">Vectors<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h3>
+<p>A vector is an indexed collection of similarly typed values. Vectors can be constructed with square brackets (syntax for concatenation):</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="265"><code>[1, 1, 2, 3, 5, 8]</code></pre><pre class="output"><samp>6-element Vector{Int64}:
+ 1
+ 1
+ 2
+ 3
+ 5
+ 8</samp></pre></div>
+<p>Values will be promoted to a common type (or type <code>Any</code> if none exists). For example, this vector will have type <code>Float64</code> due to the <code>1/3</code> computation:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="272"><code>[1, 1//2, 1/3]</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.0
+ 0.5
+ 0.3333333333333333</samp></pre></div>
+<p>(Vectors are used as a return type from some functions, as such, some familiarity is needed.)</p>
+<p>Other common container types are variables of vectors (higher-dimensional arrays, offset arrays, etc.) tuples (for heterogeneous, immutable, indexed values); named tuples (which add a name to each value in a tuple); and dictionaries (for associative relationships between a key and a value).</p>
+<p>Regular arithmetic sequences can be defined by either:</p>
+<ul>
+<li>Range operations: <code>a:h:b</code> or <code>a:b</code> which produces a generator of values starting at <code>a</code> separated by <code>h</code> (<code>h</code> is <code>1</code> in the last form) until they reach <code>b</code>.</li>
+<li>The <code>range</code> function: <code>range(a, b, length=n)</code> which produces a generator of <code>n</code> values between <code>a</code> and <code>b</code>;</li>
+</ul>
+<p>These constructs return range objects. A range object <em>compactly</em> stores the values it references. To see all the values, they can be collected with the <code>collect</code> function, though this is rarely needed in practice.</p>
+<p>Random sequences are formed by <code>rand</code>, among others:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="295"><code>rand(3)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.2155990793696293
+ 0.7773683986270992
+ 0.18197214013557395</samp></pre></div>
+<p>The call <code>rand()</code> returns a single random number (in <span id="math-2" class="math inline">[0,1)</span>.)</p>
+<h2 id="section-9">Variables<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>Values can be assigned variable names, with <code>=</code>. There are some variants</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="308"><code>u = 2
+a_really_long_name = 3
+a0, b0 = 1, 2    # multiple assignment
+a1 = a2 = 0      # chained assignment, sets a2 and a1 to 0</code></pre><pre class="output"><samp>0</samp></pre></div>
+<p>The names can be short, as above, or more verbose. Variable names can't start with a number, but can include numbers. Variables can also include <a href="../appendix-unicode/">Unicode</a> or even be an emoji.</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="318"><code>α, β = π/3, π/4</code></pre><pre class="output"><samp>(1.0471975511965976, 0.7853981633974483)</samp></pre></div>
+<p>We can then use the variables to reference the values:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="325"><code>u + a_really_long_name + a0 - b0 + α</code></pre><pre class="output"><samp>5.047197551196597</samp></pre></div>
+<p>Within <code>Pluto</code>, names are idiosyncratic: within the global scope, only a single usage is possible per notebook; functions and variables can be freely renamed; structures can be redefined or renamed; ...</p>
+<p>Outside of <code>Pluto</code>, names may be repurposed, even with values of different types (<code>Julia</code> is a dynamic language), save for (generic) function names, which have some special rules and can only be redefined as another method for the function. Generic functions are central to <code>Julia</code>'s design. Generic functions use a method table to dispatch on, so once a name is assigned to a generic function, it can not be used as a variable name; the reverse is also true.</p>
+<h2 id="section-10">Functions<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h2>
+<p>Functions in <code>Julia</code> are first-class objects. In these notes, we often pass them as arguments to other functions. There are many built-in functions and it is easy to define new functions.</p>
+<p>We "call" a function by passing argument(s) to it, grouped by parentheses:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="344"><code>sqrt(10)
+sin(pi/3)
+log(5, 100)   # log base 5 of 100</code></pre><pre class="output"><samp>2.8613531161467867</samp></pre></div>
+<p>Without parentheses, the name (usually) refers to a generic name and the output lists the number of available implementations (methods).</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="353"><code>log</code></pre><pre class="output"><samp>log (generic function with 42 methods)</samp></pre></div>
+<h3 id="section-11">Built-in functions<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h3>
+<p><code>Julia</code> has numerous built-in <a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/">mathematical</a> functions, we review a few here:</p>
+<h4 id="section-12">Powers logs and roots<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h4>
+<p>Besides <code>^</code>, there are <code>sqrt</code> and <code>cbrt</code> for powers. In addition basic functions for exponential and logarithmic functions:</p>
+<pre><code>sqrt, cbrt
+exp
+log          # base e
+log10, log2, # also log(b, x)</code></pre>
+<h4 id="section-13">Trigonometric functions<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h4>
+<p>The <code>6</code> standard trig functions are implemented; their implementation for degree arguments; their inverse functions; and the hyperbolic analogs.</p>
+<pre><code>sin, cos, tan, csc, sec, cot
+asin, acos, atan, acsc, asec, acot
+sinh, cosh, tanh, csch, sech, coth
+asinh, acosh, atanh, acsch, asech, acoth</code></pre>
+<p>If degrees are preferred, the following are defined to work with arguments in degrees:</p>
+<pre><code>sind, cosd, tand, cscd, secd, cotd</code></pre>
+<h4 id="section-14">Useful functions<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h4>
+<p>Other useful and familiar functions are defined:</p>
+<ul>
+<li><code>abs</code>: absolute value</li>
+<li><code>sign</code>: is <span id="math-3" class="math inline">\lvert x \rvert/x</span> except at <span id="math-4" class="math inline">x=0</span>, where it is <span id="math-5" class="math inline">0</span>.</li>
+<li><code>floor</code>, <code>ceil</code>: greatest integer less or least integer greater</li>
+<li><code>max(a,b)</code>, <code>min(a,b)</code>: larger (or smaller) of <code>a</code> or <code>b</code></li>
+<li><code>maximum(xs)</code>, <code>minimum(xs)</code>: largest or smallest of the collection referred to by <code>xs</code></li>
+</ul>
+<hr>
+<p>In a Pluto session, the "Live docs" area shows inline documentation for the current object.</p>
+<p>For other uses of <code>Julia</code>, the built-in documentation for an object is accessible through a leading <code>?</code>, say, <code>?sign</code>. There is also the <code>@doc</code> macro, for example:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="418"><code>#| eval: false
+@doc sign</code></pre></div>
+<hr>
+<h3 id="section-15">User-defined functions<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>Simple mathematical functions can be defined using standard mathematical notation:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="432"><code>f(x) = -16x^2 + 100x + 2</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>The argument <code>x</code> is passed into the body of function.</p>
+<p>Other values are found from the environment where defined:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="442"><code>#| hold: true
+a = 1
+f(x) = 2*a + x
+f(3)   # 2 * 1 + 3
+a = 4
+f(3)  # now 2 * 4 + 3</code></pre><pre class="output"><samp>11</samp></pre></div>
+<p>User-defined functions can have <span id="math-6" class="math inline">0</span>, <span id="math-7" class="math inline">1</span>, or more positional arguments:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="454"><code>area(w, h) = w*h</code></pre><pre class="output"><samp>area (generic function with 1 method)</samp></pre></div>
+<p>Julia makes different <em>methods</em> for <em>generic</em> function names, so function definitions whose argument specification is different are for different uses, even if the name is the same. This is <em>polymorphism</em>. The practical use is that it means users need only remember a much smaller set of function names, as attempts are made to give common expectations to the same name. (That is, <code>+</code> should be used only for "add" ing objects, however defined.)</p>
+<p>Functions can also be defined with <em>keyword</em> arguments that may have defaults specified:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="464"><code>#| hold: true
+f(x; m=1, b=0) = m*x + b     # note ";"
+f(1)                         # uses m=1, b=0   -&gt; 1 * 1 + 0
+f(1, m=10)                   # uses m=10, b=0  -&gt; 10 * 1 + 0
+f(1, m=10, b=5)              # uses m=10, b=5  -&gt; 10 * 1 + 5</code></pre><pre class="output"><samp>15</samp></pre></div>
+<p>Keyword arguments are not considered for dispatch.</p>
+<p>Longer functions can be defined using the <code>function</code> keyword, the last command executed is returned:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="477"><code>function f(x)
+  y = x^2
+  z = y - 3
+  z
+end</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>Functions without names, <em>anonymous functions</em>, are made with the <code>-&gt;</code> syntax as in:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="488"><code>x -&gt; cos(x)^2 - cos(2x)</code></pre><pre class="output"><samp>#10 (generic function with 1 method)</samp></pre></div>
+<p>These are useful when passing a function to another function or when writing a function that <em>returns</em> a function.</p>
+<h2 id="section-16">Conditional statements<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h2>
+<p><code>Julia</code> provides the traditional <code>if-else-end</code> statements, but more conveniently has a <code>ternary</code> operator for the simplest case:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="501"><code>our_abs(x) = (x &lt; 0) ? -x : x</code></pre><pre class="output"><samp>our_abs (generic function with 1 method)</samp></pre></div>
+<h2 id="section-17">Looping<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h2>
+<p>Iterating over a collection can be done with the traditional <code>for</code> loop. However, there are list comprehensions to mimic the definition of a set:</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="511"><code>[x^2 for x in 1:10]</code></pre><pre class="output"><samp>10-element Vector{Int64}:
+   1
+   4
+   9
+  16
+  25
+  36
+  49
+  64
+  81
+ 100</samp></pre></div>
+<p>Comprehensions can be filtered through the <code>if</code> keyword</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="518"><code>[x^2 for x in 1:10 if iseven(x)]</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   4
+  16
+  36
+  64
+ 100</samp></pre></div>
+<p>This is more efficient than creating the collection then filtering, as is done with:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="525"><code>filter(iseven, [x^2 for x in 1:10])</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+   4
+  16
+  36
+  64
+ 100</samp></pre></div>
+<h2 id="section-18">Broadcasting, mapping<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h2>
+<p>A function can be applied to each element of a vector through mapping or broadcasting. The latter is implemented in a succinct notation. Calling a function with a "." before its opening "(" will apply the function to each individual value in the argument:</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="535"><code>xs = [1,2,3,4,5]
+sin.(xs)     # gives back [sin(1), sin(2), sin(3), sin(4), sin(5)]</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.9092974268256817
+  0.1411200080598672
+ -0.7568024953079282
+ -0.9589242746631385</samp></pre></div>
+<p>For "infix" operators, the dot precedes the operator, as in this example instructing pointwise multiplication of each element in <code>xs</code>:</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="543"><code>xs .* xs</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+  1
+  4
+  9
+ 16
+ 25</samp></pre></div>
+<p>Alternatively, the more traditional <code>map</code> can be used:</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="550"><code>map(sin, xs)</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  0.8414709848078965
+  0.9092974268256817
+  0.1411200080598672
+ -0.7568024953079282
+ -0.9589242746631385</samp></pre></div>
+<h2 id="section-19">Plotting<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h2>
+<p>Plotting is <em>not</em> built-in to <code>Julia</code>, rather added through add-on packages. <code>Julia</code>'s <code>Plots</code> package is an interface to several plotting packages. We mention <code>plotly</code> (built-in) for web based graphics, <code>pyplot</code>, and <code>gr</code> (also built into <code>Plots</code>) for other graphics.</p>
+<p>We must load <code>Plots</code> before we can plot (and it must be installed before we can load it):</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="563"><code>using Plots
+plotly()  # optionally change the backend from the default</code></pre><pre class="output"><samp>Plots.PlotlyBackend()</samp></pre></div>
+<p>With <code>Plots</code> loaded, we can plot a function by passing the function object by name to <code>plot</code>, specifying the range of <code>x</code> values to show, as follows:</p>
+<div id="fig-plot-sin-0-to-2pi-illustration"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="571"><code>plot(sin, 0, 2pi)</code></pre></div>
+<p>Plot of <span id="math-8" class="math inline">f(x) = \sin(x)</span> over <span id="math-9" class="math inline">[0, 2\pi]</span></p>
+<a class="permalink" href="#fig-plot-sin-0-to-2pi-illustration" aria-label="Link to fig-plot-sin-0-to-2pi-illustration">§</a></div>
+<div class="callout-note">
+<p>This plot command is in the form of <strong>the</strong> basic pattern employed throughout: <code>verb(function_object, arguments...)</code>. The verb in this example is <code>plot</code>, the object <code>sin</code>, the arguments <code>0, 2pi</code> to specify <code>[a,b]</code> domain to plot over.</p>
+</div>
+<p>Plotting more than one function over <code>[a,b]</code> is achieved through the <code>plot!</code> function, which modifies the existing plot (<code>plot</code> creates a new one) by adding a new layer:</p>
+<div id="fig-plot-example-sin-cos-zero"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="585"><code>plot(sin, 0, 2pi)
+plot!(cos)
+plot!(zero) # add the line y=0</code></pre></div>
+<p>Plot of <span id="math-10" class="math inline">f(x) = \sin(x)</span>, <span id="math-11" class="math inline">g(x) = \cos(x)</span> and $h(x) = 0 over <span id="math-12" class="math inline">[0, 2\pi]</span></p>
+<a class="permalink" href="#fig-plot-example-sin-cos-zero" aria-label="Link to fig-plot-example-sin-cos-zero">§</a></div>
+<p>(There are alternatives to plot functions or other traces all at once.)</p>
+<p>Individual points are added with <code>scatter</code> or <code>scatter!</code>. Either two vectors <code>xs</code> and <code>ys</code> with the coordinates in each <em>or</em> a vector of tuples, each tuple representing a point can be used.</p>
+<div id="fig-plot-of-sin-cos-scattered-points"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="599"><code>plot(sin, 0, 2pi, legend=false)
+plot!(cos, 0, 2pi)
+scatter!([(pi/4, sin(pi/4)), ( pi+pi/4, sin(pi + pi/4))])</code></pre></div>
+<p>Plot of <span id="math-13" class="math inline">f(x) = \sin(x)</span> and <span id="math-14" class="math inline">g(x) = \cos(x)</span> over the <span id="math-15" class="math inline">[0, 2\pi]</span> with intersection points marked with markers through <code>scatter</code></p>
+<a class="permalink" href="#fig-plot-of-sin-cos-scattered-points" aria-label="Link to fig-plot-of-sin-cos-scattered-points">§</a></div>
+<p>(The extra argument <code>legend=false</code> suppresses the automatic legend drawing. There are many other useful keyword arguments to adjust attributes of a trace of a graphic. For example, passing <code>markersize=10</code> to the <code>scatter!</code> command would draw the points larger than the default.)</p>
+<p>Plotting an <em>anonymous</em> function is a bit more immediate than the two-step approach of defining a named function then calling <code>plot</code> with this as an argument:</p>
+<div id="fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx"><strong class="caption">Figure 4</strong>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="614"><code>plot( x -&gt; exp(-x/pi) * sin(x), 0, 2pi)</code></pre></div>
+<p>Plot of <span id="math-16" class="math inline">f(x) = e^{-x/\pi}\sin(x)</span> over <span id="math-17" class="math inline">[0, 2\pi]</span> using an anonymous function</p>
+<a class="permalink" href="#fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx" aria-label="Link to fig-plot-of-anonymous-function-exp-minusx-over-pi-times-sinx">§</a></div>
+<p>The <code>scatter!</code> function used above takes two vectors of values to describe the points to plot, one for the <span id="math-18" class="math inline">x</span> values and one for the matching <span id="math-19" class="math inline">y</span> values. The <code>plot</code> function can also produce plots with this interface. For example, here we use a comprehension to produce <code>y</code> values from the specified <code>x</code> values:</p>
+<div id="fig-plot-sine-functions-using-xs-ys-approach"><strong class="caption">Figure 5</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="623"><code>#| hold: true
+xs = range(0, 2pi, length=251)
+ys = [sin(2x) + sin(3x) + sin(4x) for x in xs]
+plot(xs, ys)</code></pre></div>
+<p>Plot of <span id="math-20" class="math inline">f(x) = \sin(2x) + \sin(3x) + \sin(4x)</span> over <span id="math-21" class="math inline">[0, 2\pi]</span> made by constructing vectors <code>xs</code> , <code>ys</code> holding <span id="math-22" class="math inline">x</span> and <span id="math-23" class="math inline">y</span> coordinates of points to include</p>
+<a class="permalink" href="#fig-plot-sine-functions-using-xs-ys-approach" aria-label="Link to fig-plot-sine-functions-using-xs-ys-approach">§</a></div>
+<p>There are different plotting interfaces. Though not shown, all of these <code>plot</code> commands produce a plot of <code>f</code>, though with minor differences:</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="634"><code>#| eval: false
+xs = range(a, b, length=251)
+ys = f.(xs)
+plot(f, a, b)                   # recipe for a function
+plot(xs, f)                     # alternate recipe
+plot(xs, ys)                    # plot coordinates as two vectors
+plot([(x,f(x)) for x in xs])    # plot a vector of points</code></pre></div>
+<p>The choice should depend on convenience.</p>
+<h2 id="section-20">Equations<a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h2>
+<p>Notation for <code>Julia</code> and math is <em>similar</em> for functions---but not for equations. In math, an equation might look like:</p>
+<p><span id="math-24" class="math display">
+x^2 + y^2 = 3
+</span></p>
+<p>In <code>Julia</code> the equals sign is <strong>only</strong> for <em>assignment</em> and <em>mutation</em>. The <em>left-hand</em> side of an equals sign in <code>Julia</code> is reserved for a) variable assignment; b) function definition (via <code>f(x) = ...</code>); c) indexed mutation of a vector or array; d) mutation of fields in a structure. (Vectors are indexed by a number allowing retrieval and mutation of the stored value in the container. The notation mentioned here would be <code>xs[2] = 3</code> to mutate the 2nd element of <code>xs</code> to the value <code>3</code>.</p>
+<h2 id="section-21">Symbolic math<a class="permalink" href="#section-21" aria-label="Link to section-21">§</a></h2>
+<p>Symbolic math is available through an add-on package <code>SymPy</code> (among others). Once loaded, symbolic variables in <code>SymPy</code> are created with the macro <code>@syms</code>:</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="665"><code>using SymPy</code></pre></div>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="669"><code>@syms x a b c</code></pre><pre class="output"><samp>(x, a, b, c)</samp></pre></div>
+<p>(A macro rewrites values into other commands before they are interpreted. Macros are prefixed with the <code>@</code> sign. In this use, the "macro" <code>@syms</code> translates <code>x a b c</code> into a command involving <code>SymPy</code>s <code>symbols</code> function.)</p>
+<p>Symbolic expressions---unlike numeric expressions---are not immediately evaluated, though they may be simplified:</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="679"><code>p = a*x^2 + b*x + c</code></pre></div>
+<p>The above command illustrates that the mathematical operations of <code>*</code>, <code>^</code>, and <code>+</code> work with symbolic objects. This is the case for most mathematical functions as well.</p>
+<p>To substitute a value, we can use <code>Julia</code>'s <code>pair</code> notation (<code>variable=&gt;value</code>):</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="688"><code>p(x=&gt;2), p(x=&gt;2, a=&gt;3, b=&gt;4, c=&gt;1)</code></pre><pre class="output"><samp>(4*a + 2*b + c, 21)</samp></pre></div>
+<p>This is convenient notation for calling the <code>subs</code> function for <code>SymPy</code>.</p>
+<p>SymPy expressions of a single free variable can be plotted directly.</p>
+<div id="fig-plot-64-16-xsquared-using-sympy-recipe"><strong class="caption">Figure 6</strong>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="698"><code>plot(64 - (1/2)*32 * x^2, 0, 2)</code></pre></div>
+<p>Plot of <span id="math-25" class="math inline">f(x) = 64 - 16x^2</span> over <span id="math-26" class="math inline">[0, 2]</span> using a plot recipe</p>
+<a class="permalink" href="#fig-plot-64-16-xsquared-using-sympy-recipe" aria-label="Link to fig-plot-64-16-xsquared-using-sympy-recipe">§</a></div>
+<ul>
+<li>SymPy has functions for manipulating expressions: <code>simplify</code>, <code>expand</code>, <code>together</code>, <code>factor</code>, <code>cancel</code>, <code>apart</code>, <span id="math-27" class="math inline">...</span></li>
+<li>SymPy has functions for basic math: <code>factor</code>, <code>roots</code>, <code>solve</code>, <code>solveset</code>, <span id="math-28" class="math inline">\dots</span></li>
+<li>SymPy has functions for calculus: <code>limit</code>, <code>diff</code>, <code>integrate</code>, <span id="math-29" class="math inline">\dots</span></li>
+</ul>

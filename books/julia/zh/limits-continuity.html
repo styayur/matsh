@@ -1,0 +1,388 @@
+<h2 id="section-1">连续性<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy</code></pre></div>
+<hr>
+<div id="fig-mobius-strip-biennale"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/figures/korean-mobius.jpg">查看原图 ↗</a></p>
+<p>Koo Jeong A 创作的莫比乌斯带（Möbius strip）</p>
+<a class="permalink" href="#fig-mobius-strip-biennale" aria-label="链接到 fig-mobius-strip-biennale">§</a></div>
+<p>用 Google 查到的 <em>连续</em> 的释义是 <em>构成一个完整的整体，中间没有间断</em>。</p>
+<p>微积分中函数的连续性也有类似的含义。粗略地说，连续函数的图像可以一笔画成，中途无须提笔。</p>
+<p>观察 <a href="#fig-two-plots-one-continuous-one-not-almost-always-equal">图 2</a> 中的两幅图。</p>
+<div id="fig-two-plots-one-continuous-one-not-almost-always-equal"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="35"><code>#| hold: true
+#| echo: false
+plt1 = plot([-1,0], [-1,-1],  color=:black, legend=false, linewidth=5)
+plot!(plt1, [0, 1], [ 1, 1], color=:black, linewidth=5)
+plt1
+#| hold: true
+#| echo: false
+plt2 = plot([-1,-.1, .1, 1], [-1,-1, 1, 1], color=:black, legend=false, linewidth=5)
+
+plot(plt1, plt2)</code></pre></details></div>
+<p>两个在大多数点取值相同的函数的图像</p>
+<a class="permalink" href="#fig-two-plots-one-continuous-one-not-almost-always-equal" aria-label="链接到 fig-two-plots-one-continuous-one-not-almost-always-equal">§</a></div>
+<p>两者看起来很相似，几乎对每个 <span id="math-1" class="math inline">x</span> 都取值相同。但第一个函数从 <span id="math-2" class="math inline">-1</span> 一下子跳到 <span id="math-3" class="math inline">1</span>，不像第二个函数那样有一段过渡。第一个函数在 <span id="math-4" class="math inline">0</span> 处不连续，画到这里必须提笔；第二个函数则连续。</p>
+<p>历史上，要给出连续性的严格定义却颇费周折。<a href="http://en.wikipedia.org/wiki/Intermediate_value_theorem">起初</a>，人们认为，只要 <span id="math-5" class="math inline">y</span> 介于 <span id="math-6" class="math inline">f(x)</span> 的值域中某两个值之间，函数就应当能取到值 <span id="math-7" class="math inline">y</span>，即存在相应的 <span id="math-8" class="math inline">x</span>。这显然能区分上面两幅图：一个函数在 <span id="math-9" class="math inline">(-1,1)</span> 内不取任何值，另一个连续函数却取遍这个区间内的所有值。</p>
+<p><a href="http://en.wikipedia.org/wiki/Cours_d%27Analyse">柯西</a>则这样定义连续性：只要 <span id="math-10" class="math inline">f(x + \alpha) - f(x)</span> 的值在 <span id="math-11" class="math inline">\alpha</span> 足够小时也足够小即可。这基本上排除了“跳跃”，也更便于刻画连续性。</p>
+<p><a href="http://en.wikipedia.org/wiki/Continuous_function#History">现代</a>定义把细节都交给了极限的定义：</p>
+<div id="definition-1" class="definition"><strong class="caption">一点处连续的定义</strong>
+<p>函数 <span id="math-12" class="math inline">f(x)</span> 在 <span id="math-13" class="math inline">x=c</span> 处连续，是指 <span id="math-14" class="math inline">\lim_{x \rightarrow c}f(x) = f(c)</span>。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>这一定义包含三层意思：</p>
+<ul>
+<li><p>在 <span id="math-15" class="math inline">c</span> 处极限存在；</p></li>
+<li><p>函数在 <span id="math-16" class="math inline">c</span> 处有定义（<span id="math-17" class="math inline">c</span> 属于 <span id="math-18" class="math inline">f</span> 的定义域）；</p></li>
+<li><p>极限值等于 <span id="math-19" class="math inline">f(c)</span>。</p></li>
+</ul>
+<p>上述定义讨论的是一点处的连续性。将它推广到区间 <span id="math-20" class="math inline">(a,b)</span> 上，便有：</p>
+<div id="definition-2" class="definition"><strong class="caption">在开区间上连续的定义</strong>
+<p>函数 <span id="math-21" class="math inline">f(x)</span> 在 <span id="math-22" class="math inline">(a,b)</span> 上连续，是指对每一点 <span id="math-23" class="math inline">c</span>，只要 <span id="math-24" class="math inline">a &lt; c &lt; b</span>，就有 <span id="math-25" class="math inline">f(x)</span> 在 <span id="math-26" class="math inline">c</span> 处连续。</p>
+<a class="permalink" href="#definition-2" aria-label="链接到 definition-2">§</a></div>
+<p>最后，与单侧极限类似，有时也要讨论函数在一点处的 <em>右连续性</em> 和 <em>左连续性</em>，这时只需把定义中的极限相应地换成右极限或左极限。</p>
+<p>特别地，</p>
+<div id="definition-3" class="definition"><strong class="caption">在闭区间上连续的定义</strong>
+<p>函数在 <span id="math-27" class="math inline">[a,b]</span> 上 <em>连续</em>，是指它在 <span id="math-28" class="math inline">(a,b)</span> 上连续，在 <span id="math-29" class="math inline">b</span> 处左连续，在 <span id="math-30" class="math inline">a</span> 处右连续。</p>
+<a class="permalink" href="#definition-3" aria-label="链接到 definition-3">§</a></div>
+<section id="注意" class="callout-warning">
+<h2 id="section-2">注意<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>连续性定义中的极限是通常意义下的极限，不包括推广后所考虑的无穷极限。</p>
+</section>
+<h5 id="section-3">连续函数举例<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h5>
+<p>我们熟悉的函数大多处处连续。</p>
+<ul>
+<li>例如，单项式函数 <span id="math-31" class="math inline">f(x) = ax^n</span> 在 <span id="math-32" class="math inline">n</span> 为非负整数时处处连续。这是因为极限处处存在，<span id="math-33" class="math inline">f</span> 的定义域是整个 <span id="math-34" class="math inline">x</span>，而且没有跳跃。</li>
+<li>同样，基本三角函数 <span id="math-35" class="math inline">\sin(x)</span> 和 <span id="math-36" class="math inline">\cos(x)</span> 也处处连续。</li>
+<li>指数函数 <span id="math-37" class="math inline">f(x) = a^x, a &gt; 0</span> 也是如此。</li>
+<li>双曲正弦（<span id="math-38" class="math inline">(e^x - e^{-x})/2</span>）和双曲余弦（<span id="math-39" class="math inline">(e^x + e^{-x})/2</span>）与 <span id="math-40" class="math inline">e^x</span> 一样处处连续。</li>
+<li>双曲正切也处处连续，因为 <span id="math-41" class="math inline">\cosh(x) &gt; 0</span> 对所有 <span id="math-42" class="math inline">x</span> 都成立。</li>
+</ul>
+<p>有些常见函数在 <em>大多数点</em> 连续，却不处处连续。</p>
+<ul>
+<li>例如，<span id="math-43" class="math inline">f(x) = \sqrt{x}</span> 在 <span id="math-44" class="math inline">(0,\infty)</span> 上连续，在 <span id="math-45" class="math inline">0</span> 处右连续，但当 <span id="math-46" class="math inline">x</span> 为负时没有定义，因而不可能在那里连续。</li>
+<li>同样，<span id="math-47" class="math inline">f(x) = \log(x)</span> 在 <span id="math-48" class="math inline">(0,\infty)</span> 上连续，但在 <span id="math-49" class="math inline">x=0</span> 处没有定义，所以在 <span id="math-50" class="math inline">0</span> 处不右连续。</li>
+<li>正切函数 <span id="math-51" class="math inline">\tan(x) = \sin(x)/\cos(x)</span> 处处连续，<em>唯独</em> 在 <span id="math-52" class="math inline">x</span> 满足 <span id="math-53" class="math inline">\cos(x) = 0</span> 的点（<span id="math-54" class="math inline">\pi/2 + k\pi, k</span> 为整数）处例外。</li>
+<li>双曲余切在 <span id="math-55" class="math inline">x=0</span> 处不连续，此时 <span id="math-56" class="math inline">\sinh</span> 等于 <span id="math-57" class="math inline">0</span>。</li>
+<li>半圆 <span id="math-58" class="math inline">f(x) = \sqrt{1 - x^2}</span> 在 <span id="math-59" class="math inline">(-1, 1)</span> 上 <em>连续</em>。它在 <span id="math-60" class="math inline">-1</span> 和 <span id="math-61" class="math inline">1</span> 处不满足双侧连续的定义，但在 <span id="math-62" class="math inline">-1</span> 处右连续，在 <span id="math-63" class="math inline">1</span> 处左连续。（因此它在 <span id="math-64" class="math inline">[-1,1]</span> 上连续。）</li>
+</ul>
+<h5 id="section-4">函数间断的例子<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h5>
+<p>函数不连续的原因有多种。</p>
+<ul>
+<li><p>函数 <span id="math-65" class="math inline">f(x) = \sin(x)/x</span> 在 <span id="math-66" class="math inline">0</span> 处有极限，但在 <span id="math-67" class="math inline">0</span> 处没有定义，因而在 <span id="math-68" class="math inline">0</span> 处不连续。适当补充定义即可使它连续。</p></li>
+<li><p>函数 <span id="math-69" class="math inline">f(x) = 1/x</span> 除 <span id="math-70" class="math inline">x=0</span> 处 <em>没有</em> 极限外，处处连续。</p></li>
+<li><p>有理函数 <span id="math-71" class="math inline">f(x) = p(x)/q(x)</span> 除了满足 <span id="math-72" class="math inline">q(x)=0</span> 的点外处处连续。（若能约去公因式，函数 <span id="math-73" class="math inline">f</span> 在 <span id="math-74" class="math inline">q</span> 等于 <span id="math-75" class="math inline">0</span> 的点处仍可能有极限，但 <span id="math-76" class="math inline">f</span> 在这些点没有定义。）</p></li>
+<li><p>函数</p></li>
+</ul>
+<p><span id="math-77" class="math display">
+f(x) = \begin{cases}
+         -1 &amp;~ x &lt; 0 \\
+          0 &amp;~ x = 0 \\
+          1 &amp;~ x &gt; 0
+\end{cases}
+</span></p>
+<p>可用 <code>Julia</code> 的 <code>sign</code> 函数实现。它在 <span id="math-78" class="math inline">0</span> 处有函数值，但在 <span id="math-79" class="math inline">0</span> 处没有极限，所以在 <span id="math-80" class="math inline">0</span> 处不连续。此外，在 <span id="math-81" class="math inline">0</span> 处左右极限都存在，却都不等于 <span id="math-82" class="math inline">f(0)</span>，所以该函数在 <span id="math-83" class="math inline">0</span> 处既不左连续也不右连续。除 <span id="math-84" class="math inline">x=0</span> 外，它处处连续。</p>
+<ul>
+<li>同样，<a href="#fig-line-with-removable-discontinity-at-0">图 3</a> 所示的函数在 <span id="math-85" class="math inline">x=0</span> 处不连续。其极限为 <span id="math-86" class="math inline">0</span>，而在 <span id="math-87" class="math inline">0</span> 处的函数值为 <span id="math-88" class="math inline">f(0) =1/2</span>，两者不相等。</li>
+</ul>
+<div id="fig-line-with-removable-discontinity-at-0"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="157"><code>#| hold: true
+#| echo: false
+plot([-1,-.01], [-1,-.01], legend=false, color=:black)
+plot!([.01, 1], [.01, 1], color=:black)
+scatter!([0], [1/2], markersize=5, markershape=:circle)
+ts = range(0, 2pi, 100)
+C = Shape(0.02 * sin.(ts), 0.03 * cos.(ts))
+plot!(C, fill=(:white,1), line=(:black, 1))</code></pre></details></div>
+<p>具有可去间断点（removable discontinuity）的函数</p>
+<a class="permalink" href="#fig-line-with-removable-discontinity-at-0" aria-label="链接到 fig-line-with-removable-discontinity-at-0">§</a></div>
+<ul>
+<li>向下取整函数 <code>floor</code> 将数向下舍入到最接近的整数。它在整数处也不连续，但在整数处右连续，例如 <span id="math-89" class="math inline">\lim_{x \rightarrow 0+} f(x) = f(0)</span>。为突出右连续性，<a href="#fig-floor-function-with-left-right-limits-indicated">图 4</a> 在跳跃处用实心点表示实际的函数值，用空心点表示函数不取该值。</li>
+</ul>
+<div id="fig-floor-function-with-left-right-limits-indicated"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="175"><code>#| echo: false
+plt = let
+    empty_style = (xticks=-4:4, yticks=-4:4,
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	ts = range(0, 2pi, 100)
+	xys = sincos.(ts)
+	xys = [.1 .* xy for xy in xys]
+
+	plot(; empty_style..., aspect_ratio=:equal)
+	plot!([-4.25,4.25], [0,0]; axis_style...)
+	plot!([0,0], [-4.25, 4.25]; axis_style...)
+
+	for k in -4:4
+		P,Q = (k,k),(k+1,k)
+		plot!([P,Q], line=(:black,1))
+		S = Shape([k .+ xy for xy in xys])
+		plot!(S; fill=(:black,))
+		S = Shape([(k+1,k) .+ xy for xy in xys])
+		plot!(S; fill=(:white,), line=(:black,1))
+	end
+
+
+	current()
+end
+plt</code></pre></details></div>
+<div class="code-cell" id="cell-5"><details><summary>Julia 源码</summary><pre class="julia" data-line="212"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p><code>floor</code> 函数</p>
+<a class="permalink" href="#fig-floor-function-with-left-right-limits-indicated" aria-label="链接到 fig-floor-function-with-left-right-limits-indicated">§</a></div>
+<ul>
+<li><p>函数 <span id="math-90" class="math inline">f(x) = 1/x^2</span> 在 <span id="math-91" class="math inline">x=0</span> 处不连续：<span id="math-92" class="math inline">f(x)</span> 在 <span id="math-93" class="math inline">x=0</span> 处没有定义，且 <span id="math-94" class="math inline">f(x)</span> 在 <span id="math-95" class="math inline">x=
+0</span> 处没有通常意义下的极限。</p></li>
+<li><p>维基百科的<a href="https://en.wikipedia.org/wiki/Continuous_function">连续性</a>条目给出了狄利克雷函数（Dirichlet function）的例子：</p></li>
+</ul>
+<p><span id="math-96" class="math display">
+f(x) =
+\begin{cases}
+0 &amp;~ \text{if } x \text{ is irrational,}\\
+1 &amp;~ \text{if } x \text{ is rational.}
+\end{cases}
+</span></p>
+<p>该函数在任意 <span id="math-97" class="math inline">c</span> 处都不连续，因为 <span id="math-98" class="math inline">c</span> 的任意邻域内 <em>既有</em> 有理数 <em>又有</em> 无理数，函数值不可能全都落在任何候选极限 <span id="math-99" class="math inline">L</span> 的充分小的邻域内。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>设函数的分段定义如下：</p>
+<p><span id="math-100" class="math display">
+f(x) = \begin{cases}
+3x^2 + c &amp;~ x \geq 0,\\
+2x-3 &amp;~ x &lt; 0.
+\end{cases}
+</span></p>
+<p><span id="math-101" class="math inline">c</span> 取何值时，<span id="math-102" class="math inline">f(x)</span> 为连续函数？</p>
+<p>注意，在 <span id="math-103" class="math inline">x &lt; 0</span> 和 <span id="math-104" class="math inline">x &gt; 0</span> 时，函数分别由简单的多项式给出，因而连续。要在 <span id="math-105" class="math inline">x=0</span> 处连续，极限必须存在，<em>并且</em> 等于 <span id="math-106" class="math inline">f(0)</span>，即 <span id="math-107" class="math inline">c</span>。左右极限相等时极限就存在。因此需要求出使左右极限相等的 <span id="math-108" class="math inline">c</span>。下面给出求法（本题其实不必这么做）：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="256"><code>@syms x c
+ex1 = 3x^2 + c
+ex2 = 2x-3
+del = limit(ex1, x=&gt;0, dir="+") - limit(ex2, x=&gt;0, dir="-")</code></pre></div>
+<p>需求出 <span id="math-109" class="math inline">c</span> 使 <code>del</code> 为零：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="266"><code>solve(del ~ 0, c)</code></pre></div>
+<p>由此得到 <span id="math-110" class="math inline">c</span> 的值。</p>
+<p>上述做法稍显烦琐。左右两段的表达式（记为 <span id="math-111" class="math inline">f_l</span> 和 <span id="math-112" class="math inline">f_r</span>）都是多项式，处处连续，故直接代入即可求出左右极限。只需如下求出 <code>c</code>：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="275"><code>solve(ex1(x=&gt;0) ~ ex2(x=&gt;0), c)</code></pre></div>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>根据图像判断函数是否连续，有时会受到绘图算法的干扰。算法只是用线段连接相邻点，人眼却会把连点图看成曲线。<a href="#fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting">图 5</a> 中用默认方式绘制的 <code>floor</code> 函数图像就说明了这一问题。</p>
+<div id="fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="284"><code>plot(floor, -5/2, 5/2; legend=false)</code></pre></div>
+<p>若不特别处理间断点，画出的 <code>floor</code> 函数可能看起来是“连续”的</p>
+<a class="permalink" href="#fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting" aria-label="链接到 fig-plot-of-floor-function-minus5-halves-to-5-halves-shows-artifacts-of-plotting">§</a></div>
+<p>阶梯的“竖边”是简单连点算法造成的假象，因为算法假定相邻两点间的函数连续（先前在 <a href="#fig-floor-function-with-left-right-limits-indicated">图 4</a> 中绘制这个函数时，我们做了更细致的处理）。</p>
+<p>下面的简单函数只描点，让人眼自行连线。由于点取得很密，对于简单的图形，几乎不费力就能看出曲线。对每个描出的点，函数还在 <span id="math-113" class="math inline">x</span> 轴和 <span id="math-114" class="math inline">y</span> 轴上标出对应的投影点（用参数 <code>framestyle=:origin</code> 突出显示），以显示 <span id="math-115" class="math inline">y</span> 的取值范围如何对应于指定的 <span id="math-116" class="math inline">x</span> 值。<a href="#fig-pixel-plot-function-kinda-silly-but-just-points-loads">图 6</a> 展示了用这种方法绘制的 <code>floor</code> 函数。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="294"><code>function pixel_plot(f, a, b; kwargs...)
+
+    xs = range(a, b, 801) # lots of points
+    ys = f.(xs)
+    zs = zero.(xs)
+
+    p = plot(;framestyle=:origin, legend=false, kwargs...)
+
+    scatter!(p, xs, ys; marker=(:square, :black, 1))      # f(x)
+    scatter!(p, xs, zs; marker=(:square, :blue,  2, 0.03)) # domain, [a,b]
+    scatter!(p, zs, ys; marker=(:square, :red,   3, 0.25))  # range
+
+    p
+end</code></pre><pre class="output"><samp>pixel_plot (generic function with 1 method)</samp></pre></div>
+<div id="fig-pixel-plot-function-kinda-silly-but-just-points-loads"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="312"><code>pixel_plot(floor, -5/2, 5/2)</code></pre></div>
+<p><code>floor</code> 函数在 <span id="math-117" class="math inline">[-5/2, 5/2]</span> 上的图像，采用密集描点法而非逐点连线法绘制</p>
+<a class="permalink" href="#fig-pixel-plot-function-kinda-silly-but-just-points-loads" aria-label="链接到 fig-pixel-plot-function-kinda-silly-but-just-points-loads">§</a></div>
+<p>值域分成几段，说明函数本身不连续。下一节将换一种说法：连续函数限制在某个区间 <span id="math-118" class="math inline">[a,b]</span> 上时，值域 <em>一定</em> 不会断开。</p>
+<p>再看一例。<a href="#fig-pixel-plot-sin-sign-big-differences">图 7</a> 展示了 <code>sin</code> 和 <code>sign</code> 作为函数的差别：</p>
+<div id="fig-pixel-plot-sin-sign-big-differences"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="323"><code>p1 = pixel_plot(sin,  -pi, pi; title="sin")
+p2 = pixel_plot(sign, -pi, pi; title="sign")
+plot(p1, p2)</code></pre></div>
+<p><code>sin</code> 和 <code>sign</code> 两个函数的图像</p>
+<a class="permalink" href="#fig-pixel-plot-sin-sign-big-differences" aria-label="链接到 fig-pixel-plot-sin-sign-big-differences">§</a></div>
+<p>连续函数 <code>sin</code> 的值域连成一片，为 <span id="math-119" class="math inline">[-1,1]</span>；不连续函数 <code>sign</code> 的值域是分离的，由 <span id="math-120" class="math inline">{-1, 0, 1}</span> 组成。</p>
+<h2 id="section-5">连续函数的运算法则<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>我们已经见过几种组合函数的方法。这些运算与连续性有什么关系？</p>
+<div id="relationship-1" class="relationship"><strong class="caption">连续性法则</strong>
+<p>设 <span id="math-121" class="math inline">f(x)</span> 和 <span id="math-122" class="math inline">g(x)</span> 在 <span id="math-123" class="math inline">I</span> 上都连续，则：</p>
+<ul>
+<li><p>线性组合 <span id="math-124" class="math inline">h(x) = a f(x) + b g(x)</span> 在 <span id="math-125" class="math inline">I</span> 上连续，其中 <span id="math-126" class="math inline">a</span> 和 <span id="math-127" class="math inline">b</span> 为任意实数；</p></li>
+<li><p>乘积 <span id="math-128" class="math inline">h(x) = f(x) \cdot g(x)</span> 在 <span id="math-129" class="math inline">I</span> 上连续；</p></li>
+<li><p>商 <span id="math-130" class="math inline">h(x) = f(x) / g(x)</span> 在各点 <span id="math-131" class="math inline">c</span> 处连续，条件是这些点属于 <span id="math-132" class="math inline">I</span> 且 <strong>满足</strong> <span id="math-133" class="math inline">g(c) \neq 0</span>。</p></li>
+<li><p>复合函数 <span id="math-134" class="math inline">h(x) = f(g(x))</span> 在 <span id="math-135" class="math inline">x=c</span> 处连续，<em>只要</em> <span id="math-136" class="math inline">g(x)</span> 在 <span id="math-137" class="math inline">c</span> 处连续，<em>且</em> <span id="math-138" class="math inline">f(x)</span> 在 <span id="math-139" class="math inline">g(c)</span> 处连续。</p></li>
+</ul>
+<p>除了以 <span id="math-140" class="math inline">0</span> 为除数的情形，所有基本运算都保持连续性。</p>
+</div>
+<h5 id="section-6">例<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h5>
+<ul>
+<li><p>单项式 <span id="math-141" class="math inline">f(x) = ax^n</span>（<span id="math-142" class="math inline">n</span> 为非负整数）连续，由第一条法则可知，任意多项式都连续。</p></li>
+<li><p>由于 <span id="math-143" class="math inline">f(x) = e^x</span> 和 <span id="math-144" class="math inline">g(x)=\sin(x)</span> 都处处连续，<span id="math-145" class="math inline">h(x) = e^x \cdot \sin(x)</span> 也处处连续。</p></li>
+<li><p>由于 <span id="math-146" class="math inline">f(x) = e^x</span> 处处连续，<span id="math-147" class="math inline">g(x) = -x</span> 也处处连续，复合函数 <span id="math-148" class="math inline">h(x) = e^{-x}</span> 就处处连续。</p></li>
+<li><p>由于 <span id="math-149" class="math inline">f(x) = x</span> 处处连续，函数 <span id="math-150" class="math inline">h(x) = 1/x</span> 作为连续函数的商，除 <span id="math-151" class="math inline">x=0</span> 处可能例外之外处处连续（事实上该点确实不连续）。</p></li>
+<li><p>函数 <span id="math-152" class="math inline">h(x) = e^{x\ln(x)}</span> 在 <span id="math-153" class="math inline">(0,\infty)</span> 上连续，这也是 <span id="math-154" class="math inline">g(x) = x\ln(x)</span> 连续的区间。这个函数（可化简为 <span id="math-155" class="math inline">x^x</span>，条件是 <span id="math-156" class="math inline">x&gt;0</span>）在 <span id="math-157" class="math inline">0</span> 处有右极限（为 <span id="math-158" class="math inline">1</span>），但不右连续，因为 <span id="math-159" class="math inline">h(0)</span> 没有定义。（在 <code>Julia</code> 中，函数 <code>h(x) = exp(x*log(x))</code> 在 <code>0</code> 处没有定义，<strong>但</strong> 函数 <code>h(x) = x^x</code> 在 <code>0.0</code> 处的值定义为 <code>1.0</code>。）</p></li>
+</ul>
+<h2 id="section-7">习题<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>设 <span id="math-160" class="math inline">f(x) = \sin(x)</span>，<span id="math-161" class="math inline">g(x) = \cos(x)</span>。下列哪个函数并非处处连续？</p>
+<p><span id="math-162" class="math display">
+f+g,~ f-g,~ f\cdot g,~ f\circ g,~ f/g
+</span></p>
+<div class="code-cell" id="cell-13"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="380"><code>#| hold: true
+#| echo: false
+choices = ["``f+g``", "``f-g``", "``f\\cdot g``", "``f\\circ g``", "``f/g``"]
+answ = length(choices)
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>设 <span id="math-163" class="math inline">f(x) = \sin(x)</span>，<span id="math-164" class="math inline">g(x) = \sqrt{x}</span>。</p>
+<p><span id="math-165" class="math inline">f\circ g</span> 在什么条件下连续？</p>
+<div class="code-cell" id="cell-14"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="397"><code>#| hold: true
+#| echo: false
+choices = [L"对所有 $x$", L"对所有 $x &gt; 0$", L"对所有满足 $\sin(x) &gt; 0$ 的 $x$"]
+answ = 2
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<p><span id="math-166" class="math inline">g \circ f</span> 在什么条件下连续？</p>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="408"><code>#| hold: true
+#| echo: false
+choices = [L"对所有 $x$", L"对所有 $x &gt; 0$", L"对所有满足 $\sin(x) &gt; 0$ 的 $x$"]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>要使复合函数 <span id="math-167" class="math inline">f\circ g</span> 处处连续，只需满足：</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="422"><code>#| hold: true
+#| echo: false
+choices = [
+L"函数 $g$ 处处连续",
+L"函数 $f$ 处处连续",
+L"函数 $g$ 处处连续，且 $f$ 在 $g$ 的值域上连续",
+L"函数 $f$ 处处连续，且 $g$ 在 $f$ 的值域上连续"]
+answ = 3
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p><span id="math-168" class="math inline">f(x) = 1/\sqrt{x-2}</span> 在哪些点不连续？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="440"><code>#| hold: true
+#| echo: false
+choices=[
+L"当 $x &gt; 2$ 时",
+L"当 $x \geq 2$ 时",
+L"当 $x \leq 2$ 时",
+L"当 $x \geq 0$ 时"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>称 <span id="math-169" class="math inline">x=c</span> 为 <span id="math-170" class="math inline">f(x)</span> 的 <em>可去奇点</em>（removable singularity），是指 <span id="math-171" class="math inline">f(x)</span> 在 <span id="math-172" class="math inline">c</span> 处不连续，但将 <span id="math-173" class="math inline">f(c)</span> 重新定义为 <span id="math-174" class="math inline">\lim_{x \rightarrow c} f(x)</span> 后即连续。</p>
+<p>函数 <span id="math-175" class="math inline">f(x) = (x^2 - 4)/(x-2)</span> 在 <span id="math-176" class="math inline">x=2</span> 处有可去奇点。应将 <span id="math-177" class="math inline">f(2)</span> 重新定义为何值才能使 <span id="math-178" class="math inline">f</span> 连续？</p>
+<div class="code-cell" id="cell-18"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="461"><code>#| hold: true
+#| echo: false
+f(x) = (x^2 -4)/(x-2);
+numericq(f(2.00001), .001)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>剧烈振荡的函数</p>
+<p><span id="math-179" class="math display">
+f(x) = x^2 (\cos(1/x) - 1)
+</span></p>
+<p>在 <span id="math-180" class="math inline">x=0</span> 处有可去奇点。应将 <span id="math-181" class="math inline">f(0)</span> 重新定义为何值才能使 <span id="math-182" class="math inline">f</span> 连续？</p>
+<div class="code-cell" id="cell-19"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="481"><code>#| hold: true
+#| echo: false
+numericq(0, .001)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>设 <span id="math-183" class="math inline">f(x)</span> 定义如下：</p>
+<p><span id="math-184" class="math display">
+f(x) = \begin{cases}
+c + \sin(2x - \pi/2) &amp;~ x &gt; 0\\
+3x - 4               &amp;~ x \leq 0.
+\end{cases}
+</span></p>
+<p><span id="math-185" class="math inline">c</span> 取何值时 <span id="math-186" class="math inline">f(x)</span> 连续？</p>
+<div class="code-cell" id="cell-20"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="503"><code>#| hold: true
+#| echo: false
+val = (3*0 - 4) - (sin(2*0 - pi/2))
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>设 <span id="math-187" class="math inline">f(x)</span>、<span id="math-188" class="math inline">g(x)</span> 和 <span id="math-189" class="math inline">h(x)</span> 都是 <span id="math-190" class="math inline">(a,b)</span> 上的连续函数。若 <span id="math-191" class="math inline">a &lt; c &lt; b</span>，能否断定 <span id="math-192" class="math inline">\lim_{x \rightarrow c} f(g(x))</span> 等于 <span id="math-193" class="math inline">f(g(c))</span>？</p>
+<div class="code-cell" id="cell-21"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="516"><code>#| hold: true
+#| echo: false
+choices = [L"不一定，因为 $g(c)$ 可能不在区间 $(a,b)$ 内",
+"是，连续函数的复合仍是连续函数，所以极限就等于函数值。"
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>考虑下图所示的函数 <span id="math-194" class="math inline">f(x)</span>：</p>
+<div class="code-cell" id="cell-22"><details><summary>Julia 源码</summary><pre class="julia" data-line="532"><code>#| hold: true
+#| echo: false
+let
+	xs = range(0, stop=2, length=50)
+
+	plot(xs, [sqrt(1 - (x-1)^2) for x in xs];
+		 line=(:black,1),
+		 legend=false, xlims=(-0.1,4.1))
+	plot!([2,3], [1,0]; line=(:black,1))
+	plot!([3,4],[1,0]; line=(:black,1))
+
+	scatter!([(0,0)], markersize=5, markercolor=:black)
+	scatter!([(2,0)], markersize=5, markercolor=:white)
+	scatter!([(2, 1)], markersize=5; markercolor=:black)
+	scatter!([(3,0)], markersize=5; markercolor=:black)
+	scatter!([(3,1)], markersize=5; markercolor=:white)
+	scatter!([(4,0)], markersize=5; markercolor=:black)
+end</code></pre></details></div>
+<p>函数 <span id="math-195" class="math inline">f(x)</span> 在 <span id="math-196" class="math inline">x=1</span> 处连续吗？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="556"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>函数 <span id="math-197" class="math inline">f(x)</span> 在 <span id="math-198" class="math inline">x=2</span> 处连续吗？</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="565"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>函数 <span id="math-199" class="math inline">f(x)</span> 在 <span id="math-200" class="math inline">x=3</span> 处右连续吗？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="574"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>函数 <span id="math-201" class="math inline">f(x)</span> 在 <span id="math-202" class="math inline">x=4</span> 处左连续吗？</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="583"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>设 <span id="math-203" class="math inline">f(x)</span> 和 <span id="math-204" class="math inline">g(x)</span> 为连续函数。它们在 <span id="math-205" class="math inline">[0,1]</span> 上的图像如下：</p>
+<div class="code-cell" id="cell-27"><details><summary>Julia 源码</summary><pre class="julia" data-line="595"><code>#| hold: true
+#| echo: false
+xs = range(0, 1, length=251)
+plot(xs, [sin.(2pi*xs) cos.(2pi*xs)], layout=2, title=["f" "g"], legend=false)</code></pre></details></div>
+<p><span id="math-206" class="math inline">\lim_{x \rightarrow 0.25} f(g(x))</span> 等于多少？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="605"><code>#| hold: true
+#| echo: false
+val = sin(2pi * cos(2pi * 1/4))
+numericq(val)</code></pre></details></div>
+<p><span id="math-207" class="math inline">\lim_{x \rightarrow 0.25} g(f(x))</span> 等于多少？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="615"><code>#| hold: true
+#| echo: false
+val = cos(2pi * sin(2pi * 1/4))
+numericq(val)</code></pre></details></div>
+<p><span id="math-208" class="math inline">\lim_{x \rightarrow 0.5} f(g(x))</span> 等于多少？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="625"><code>#| hold: true
+#| echo: false
+choices = ["无法确定",
+"``-1.0``",
+"``0.0``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>参数方程由参数表示 <span id="math-209" class="math inline">(f(t), g(t)), a \leq t \leq b</span> 给出。该参数表示连续当且仅当各分量函数都连续。</p>
+<p>设 <span id="math-210" class="math inline">k_x</span> 和 <span id="math-211" class="math inline">k_y</span> 为正整数，<span id="math-212" class="math inline">a, b</span> 为正数。下列<a href="https://en.wikipedia.org/wiki/Parametric_equation#Lissajous_Curve">利萨如（Lissajous）</a> 曲线 <span id="math-213" class="math inline">(a\cos(k_x t), b\sin(k_y t))</span> 是否连续？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="646"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>下图是 <span id="math-214" class="math inline">a=1, b=2, k_x=3, k_y=4</span> 时的一个例子：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="655"><code>#| hold: true
+a,b = 1, 2
+k_x, k_y = 3, 4
+plot(t -&gt; a * cos(k_x *t), t-&gt; b * sin(k_y * t), 0, 4pi)</code></pre></div>

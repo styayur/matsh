@@ -1,0 +1,1281 @@
+<h2 id="section-1">极限<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下附加包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using Richardson  # for numeric limits
+using SymPy       # for symbolic limits</code></pre></div>
+<hr>
+<p>数学史上的一个经典问题，是求 <span id="math-1" class="math inline">f(x)=x^2</span> 的图像在 <span id="math-2" class="math inline">[0,1]</span> 之间下方区域的面积。</p>
+<p>这样的形状面积并没有像三角形或正方形那样现成的公式。然而，<a href="http://en.wikipedia.org/wiki/The_Quadrature_of_the_Parabola">阿基米德</a> 找到了一种方法，可以计算由抛物线与穿过抛物线的线段所围成的区域面积。</p>
+<div id="fig-make-archimedes-triangle-graph"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="27"><code>#| hold: true
+#| echo: false
+#| cache: true
+###{{{archimedes_parabola}}}
+gr()
+f(x) = x^2
+colors = [:black, :blue, :orange, :red, :green, :orange, :purple]
+
+## Area of parabola
+function make_triangle_graph(n)
+    title="抛物线弓形的面积……"
+    n==1 &amp;&amp; (title = L"Area $= 1/2$")
+    n==2 &amp;&amp; (title = L"Area $=$ previous $+\; \frac{1}{8}$")
+    n==3 &amp;&amp; (title = L"Area $=$ previous $+\; 2\cdot\frac{1}{8^2}$")
+    n==4 &amp;&amp; (title = L"Area $=$ previous $+\; 4\cdot\frac{1}{8^3}$")
+    n==5 &amp;&amp; (title = L"Area $=$ previous $+\; 8\cdot\frac{1}{8^4}$")
+    n==6 &amp;&amp; (title = L"Area $=$ previous $+\; 16\cdot\frac{1}{8^5}$")
+    n==7 &amp;&amp; (title = L"Area $=$ previous $+\; 32\cdot\frac{1}{8^6}$")
+
+
+
+    plt = plot(f, 0, 1;
+			   legend=false,
+			   size = fig_size,
+			   linewidth=2)
+    annotate!(plt, [
+		(0.05, 0.9, text(title,:left))
+	])  # if in title, it grows funny with gr
+    n &gt;= 1 &amp;&amp; plot!(plt, [1,0,0,1, 0], [1,1,0,1,1];
+					color=colors[1], linetype=:polygon,
+					fill=colors[1], alpha=.2)
+    n == 1 &amp;&amp; plot!(plt, [1,0,0,1, 0], [1,1,0,1,1];
+					color=colors[1], linewidth=2)
+    for k in 2:n
+        xs = range(0, stop=1, length=1+2^(k-1))
+        ys = f.(xs)
+        k &lt; n &amp;&amp; plot!(plt, xs, ys;
+					   linetype=:polygon, fill=:black, alpha=.2)
+        if k == n
+            plot!(plt, xs, ys;
+				  color=colors[k], linetype=:polygon, fill=:black, alpha=.2)
+            plot!(plt, xs, ys;
+				  color=:black, linewidth=2)
+        end
+    end
+    plt
+end
+
+
+n = 7
+anim = @animate for i=1:n
+    make_triangle_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = L"""
+"""
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 1" src="/matsh/cwj/0c79f3d4113baf5c03ee6b9619695d2f6e28e11a35777ee25a651da4ea21b887.gif"></div>
+<p>第一个三角形的面积为 <span id="math-3" class="math inline">1/2</span>，第二个为 <span id="math-4" class="math inline">1/8</span>，接着 <span id="math-5" class="math inline">2</span> 个三角形的面积各为 <span id="math-6" class="math inline">(1/8)^2</span>，<span id="math-7" class="math inline">4</span> 个的面积各为 <span id="math-8" class="math inline">(1/8)^3</span>，…… 通过一些代数运算，总面积应为 <span id="math-9" class="math inline">1/2 \cdot (1 + (1/4) + (1/4)^2 + \cdots) = 2/3</span>。</p>
+<a class="permalink" href="#fig-make-archimedes-triangle-graph" aria-label="链接到 fig-make-archimedes-triangle-graph">§</a></div>
+<p><a href="#fig-make-archimedes-triangle-graph">图 1</a> 展示了一种用三角形计算由抛物线、直线 <span id="math-10" class="math inline">y=1</span> 和直线 <span id="math-11" class="math inline">x=0</span> 所围区域面积的方法。这提示我们可以通过累加如下和式来求该面积</p>
+<p><span id="math-12" class="math display">
+A = 1/2 + 1/8 + 2 \cdot (1/8)^2 + 4 \cdot (1/8)^3 + \cdots
+</span></p>
+<p>这个值是 <span id="math-13" class="math inline">2/3</span>，因此曲线下方的面积为 <span id="math-14" class="math inline">1/3</span>。暂且忘掉这个具体的数值——借助更现代的工具它变得微不足道——而把注意力集中在方法上：一个问题通过构想一个无限过程来解决，在这里就是不断作更多三角形去逼近尚未计入的面积。这就是所谓的<a href="http://en.wikipedia.org/wiki/Method_of_exhaustion">穷竭法</a>，一种自公元前 5 世纪就为人所知的方法。</p>
+<p>阿基米德用这种方法解决了大量与基本几何图形相关的面积问题，其中包括对上述结论更一般形式的推广。</p>
+<p>和式中的 <span id="math-15" class="math inline">\cdots</span> 表明这一过程不断延续，而答案位于一个<em>无限</em>过程的终点。要使这一推理思路严格化，就需要极限的概念。因此，极限的思想由来已久，但直到微积分时代才被形式化。</p>
+<p>接下来，我们说明阿基米德如何借助可以计算周长的内接与外切多边形来逼近 <span id="math-16" class="math inline">\pi</span>（即圆的周长与直径之比），这些多边形是 <span id="math-17" class="math inline">n</span> 边形。</p>
+<div id="fig-archimedes-pi-approximation"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="116"><code>#| hold: true
+#| echo: false
+## Archimedes approximation for pi
+gr()
+blue, green, purple, red = :royalblue, :forestgreen, :mediumorchid3, :brown3
+
+
+function archimedes!(p, n, xy=(0,0), radius=1; color=blue)
+
+    x₀,y₀=xy
+    ts = range(0, 2pi, length=100)
+
+
+
+    plot!(p, x₀ .+ sin.(ts), y₀ .+ cos.(ts), linewidth=2)
+
+    α = ((2π)/n)/2
+    αs = (-pi/2 + α):2α:(3pi/2 + α)
+    r = radius/cos(α)
+
+    xs = x₀ .+ r*cos.(αs)
+    ys = y₀ .+ r*sin.(αs)
+
+    plot!(p, xs, ys, linewidth=2, alpha=0.6)
+    plot!(p, xs, ys,
+          fill=true,
+          fillcolor=color,
+          alpha=0.4)
+
+    r = radius
+    xs = x₀ .+ r*cos.(αs)
+    ys = y₀ .+ r*sin.(αs)
+
+    plot!(p, xs, ys, linewidth=2, alpha=0.6)
+    plot!(p, xs, ys,
+          fill=true,
+          fillcolor=color,
+          alpha=0.8)
+
+    p
+end
+
+ns = [4,5,7,9]
+xs = [1, 3.5, 1, 3.5]
+ys = [3.5, 3.5, 1, 1]
+p = plot(;xlims=(-.25, 4.75), ylims=(-0.25, 4.75),
+         axis=nothing,
+         xaxis=false,
+         yaxis=false,
+         legend=false,
+         padding = (0.0, 0.0),
+             background_color = :transparent,
+         foreground_color = :black,
+         aspect_ratio=:equal)
+
+for (x, y, n, col) ∈ zip(xs, ys, ns, (blue, green, purple, red))
+    archimedes!(p, n, (x, y), color=col)
+end
+
+caption = L"""
+"""
+plotly()
+ImageFile(p, caption)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/1aeabf3834a9eb4d1ad82ff5f650aa351cc497352e7af06373080241c259c5dc.png"></div>
+<p>圆的周长与直径之比 <span id="math-18" class="math inline">\pi</span>，可以通过计算内接 <span id="math-19" class="math inline">n</span> 边形的周长从上下两方面逼近。阿基米德计算了 <span id="math-20" class="math inline">n</span> 为 <span id="math-21" class="math inline">12</span>、<span id="math-22" class="math inline">24</span>、<span id="math-23" class="math inline">48</span> 和 <span id="math-24" class="math inline">96</span> 时的周长，从而确定了 <span id="math-25" class="math inline">3~10/71 \leq \pi \leq 3~1/7</span>。</p>
+<a class="permalink" href="#fig-archimedes-pi-approximation" aria-label="链接到 fig-archimedes-pi-approximation">§</a></div>
+<p>在 <a href="#fig-archimedes-pi-approximation">图 2</a> 中，阿基米德用<em>界</em>来约束一个未知值。如果他能为越来越大的 <span id="math-26" class="math inline">n</span> 计算这些界，就能更精确地确定 <span id="math-27" class="math inline">\pi</span> 的值。在“极限”之下，它会被夹逼到一个特定的值，而我们如今知道那是一个无理数。</p>
+<p>延续这些思想，<a href="http://en.wikipedia.org/wiki/Adequality">费马</a> 在 17 世纪实质上通过取极限求出了多项式曲线切线的斜率。17 世纪末的牛顿（以及莱布尼茨）在其微积分发展中利用了这一思想。然而，直到 19 世纪，<a href="http://en.wikipedia.org/wiki/Limit_of_a_function#History">波尔查诺</a>、柯西和魏尔斯特拉斯才将这一思想建立在坚实的基础上。</p>
+<p>为了使表述更精确，我们先讨论当 <span id="math-28" class="math inline">x</span> 趋近于 <span id="math-29" class="math inline">c</span> 时一元函数的极限。</p>
+<p>非正式地说，如果极限存在，它就是 <span id="math-30" class="math inline">f(x)</span> 所趋近的值——当 <span id="math-31" class="math inline">x</span> 趋近但不等于 <span id="math-32" class="math inline">c</span> 时。</p>
+<p>现代的表述归功于魏尔斯特拉斯：</p>
+<div id="definition-1" class="definition"><strong class="caption">定义：极限</strong>
+<p><span id="math-33" class="math inline">\epsilon-\delta</span> 定义把函数 <span id="math-34" class="math inline">f(x)</span> 当自变量趋于定点时的极限定义为 <span id="math-35" class="math inline">f(x)</span> 所趋近的值：当 <span id="math-36" class="math inline">x</span> 趋于 <span id="math-37" class="math inline">c</span> 时，该极限为 <span id="math-38" class="math inline">L</span>，记作，</p>
+<p><span id="math-39" class="math display">
+\lim_{x \rightarrow c} f(x) = L,
+</span></p>
+<p>即：若对任意实数 <span id="math-40" class="math inline">\epsilon &gt; 0</span>，都存在实数 <span id="math-41" class="math inline">\delta &gt; 0</span>，使得对所有实数 <span id="math-42" class="math inline">x</span>，只要 <span id="math-43" class="math inline">0 &lt; \lvert x − c \rvert &lt; \delta</span> 就有 <span id="math-44" class="math inline">\lvert f(x) − L \rvert &lt; \epsilon</span>。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<p>我们稍后再对此作出说明。</p>
+<p>柯西在其极具影响力的微积分<a href="http://gallica.bnf.fr/ark:/12148/bpt6k90196z/f17.image">论著</a> 开篇考察了两个例子：当 <span id="math-45" class="math inline">x</span> 趋于 <span id="math-46" class="math inline">0</span> 时，下列两式的极限</p>
+<p><span id="math-47" class="math display">
+\frac{\sin(x)}{x} \quad\text{and}\quad (1 + x)^{1/x}.
+</span></p>
+<p>这些式子在直接代入后会呈现未定式 <span id="math-48" class="math inline">0/0</span> 和 <span id="math-49" class="math inline">1^\infty</span>，也就是把 <span id="math-50" class="math inline">0</span> 代入 <span id="math-51" class="math inline">x</span> 所得的结果。讨论极限并不要求表达式在 <span id="math-52" class="math inline">c</span> 处有定义，正如这两式在 <span id="math-53" class="math inline">c=0</span> 处无定义一样。柯西说明了两种处理上述问题的方法。</p>
+<p>第一种方法是导出一个不等式：</p>
+<p><span id="math-54" class="math display">
+\frac{\sin(x)}{\sin(x)} &gt; \frac{\sin(x)}{x} &gt; \frac{\sin(x)}{\tan(x)}
+</span></p>
+<p>它等价于：</p>
+<p><span id="math-55" class="math display">
+1 &gt; \frac{\sin(x)}{x} &gt; \cos(x)
+</span></p>
+<p>这将表达式 <span id="math-56" class="math inline">\sin(x)/x</span> 夹在 <span id="math-57" class="math inline">1</span> 与 <span id="math-58" class="math inline">\cos(x)</span> 之间；当 <span id="math-59" class="math inline">x</span> 趋近 <span id="math-60" class="math inline">0</span> 时，<span id="math-61" class="math inline">\cos(x)</span> 的值“显然”趋于 <span id="math-62" class="math inline">1</span>，因此 <span id="math-63" class="math inline">L</span> 必为 <span id="math-64" class="math inline">1</span>。这是夹逼定理的应用，与阿基米德上述对 <span id="math-65" class="math inline">\pi</span> 的值作上下界估计时所蕴含的思想相同。</p>
+<p>上述界来自类似 <a href="#fig-sin-cos-bound">图 3</a> 中的图形，其中 <span id="math-66" class="math inline">\theta &gt; 0</span> 很小：</p>
+<div id="fig-sin-cos-bound"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-4"><details><summary>Julia 源码</summary><pre class="julia" data-line="245"><code>#| hold: true
+#| echo: false
+plt = let
+    gr()
+
+    empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+	axis_style = (arrow=true, side=:head, line=(:gray, 1))
+	text_style = (10,)
+	fn_style =  (;line=(:black, 3))
+	fn2_style =  (;line=(:red, 4))
+	mark_style = (;line=(:gray, 1, :dot))
+	domain_style = (;fill=(:orange, 0.35), line=nothing)
+	range_style = (; fill=(:blue, 0.35), line=nothing)
+
+	plot(; empty_style..., aspect_ratio=:equal)
+    plot!(x -&gt; sqrt(1 - x^2), 0, 1; line=(:black, 2))
+
+
+    θ = π/6
+    y,x = sincos(θ)
+    col=RGBA(0.0,0.0,1.0, 0.25)
+
+    plot!(range(0,x, length=2), zero, fillrange=u-&gt;y/x*u, color=col)
+    plot!(range(x, 1, length=50), zero, fillrange = u -&gt; sqrt(1 - u^2), color=col)
+
+	plot!([x,x],[0,y], line=(:dash, 2, :black))
+    plot!([x,1],[y,0], line=(:dot, 2, :black))
+    plot!([1,1], [0,y/x], line=(2, :black))
+    plot!([0,1], [0,y/x], line=(2, :black))
+    plot!([0,1], [0,0], line=(2, :black))
+    Δ = 0.05
+    annotate!([(0,0+Δ, text(L"A", 10)),
+               (x-Δ,y+Δ/4, text(L"B",10)),
+               (1+Δ/2,y/x, text(L"C", 10)),
+               (1+Δ/2,0+Δ/2, text(L"D", 10)),
+              (0.2*cos(θ/2), 0.2*sin(θ/2), text(L"\theta", 12))
+              ])
+    current()
+end
+plt</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 3" src="/matsh/cwj/64eee95721f035dff7d33468ca330240bfd4866611873a96edcd880862a76a0c.png"></div>
+<div class="code-cell" id="cell-5"><details><summary>Julia 源码</summary><pre class="julia" data-line="291"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>三角形 <span id="math-67" class="math inline">\triangle ABD</span> 的面积小于阴影扇形的面积，而后者又小于三角形 <span id="math-68" class="math inline">\triangle ACD</span> 的面积。它们的面积分别为 <span id="math-69" class="math inline">(1/2)\sin(\theta)</span>、<span id="math-70" class="math inline">(1/2)\theta</span> 和 <span id="math-71" class="math inline">(1/2)\tan(\theta)</span>。用来证明 <span id="math-72" class="math inline">\sin(\theta)/\theta</span> 以 <span id="math-73" class="math inline">\cos(\theta)</span> 为下界、以 <span id="math-74" class="math inline">1</span> 为上界的不等式，来自除以 <span id="math-75" class="math inline">(1/2) \sin(\theta)</span> 并取倒数。</p>
+<a class="permalink" href="#fig-sin-cos-bound" aria-label="链接到 fig-sin-cos-bound">§</a></div>
+<p>讨论 <span id="math-76" class="math inline">(1+x)^{1/x}</span> 的情形时，为方便起见假设 <span id="math-77" class="math inline">x = 1/m</span>，并对整数 <span id="math-78" class="math inline">m</span> 取值。在柯西的时代，可以利用对数表查出极限的近似值。柯西从对数表中算出了如下数值：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="304"><code>#| hold: true
+x = 1/10000
+(1 + x)^(1/x)</code></pre><pre class="output"><samp>2.7181459268249255</samp></pre></div>
+<p>用一张表格可以展示趋于该值的过程：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="313"><code>#| hold: true
+f(x) = (1 + x)^(1/x)
+xs = [1/10^i for i in 1:5]
+[xs f.(xs)]</code></pre><pre class="output"><samp>5×2 Matrix{Float64}:
+ 0.1     2.59374
+ 0.01    2.70481
+ 0.001   2.71692
+ 0.0001  2.71815
+ 1.0e-5  2.71827</samp></pre></div>
+<p>可以看出这一过程是递增的。柯西在论著中完整地论证了这一点：</p>
+<p><span id="math-79" class="math display">
+\begin{align*}
+(1 + \frac{1}{m})^m &amp;= 1 + \frac{1}{1} + \frac{1}{1\cdot 2}(1 - \frac{1}{m}) +  \\
+&amp; \frac{1}{1\cdot 2\cdot 3}(1 - \frac{1}{m})(1 -  \frac{2}{m}) + \cdots \\
+&amp;+
+\frac{1}{1 \cdot 2 \cdot \cdots \cdot m}(1 - \frac{1}{m}) \cdot \cdots \cdot (1 - \frac{m-1}{m}).
+\end{align*}
+</span></p>
+<p>显然，这些值随 <span id="math-80" class="math inline">m</span> 增大而递增。柯西证明了该值介于 <span id="math-81" class="math inline">2</span> 与 <span id="math-82" class="math inline">3</span> 之间，且具有上述近似值。随后他证明了限制为整数并非必要。后面我们将把这一结果用作指数函数的定义：</p>
+<p><span id="math-83" class="math display">
+e^x = \lim_{n \rightarrow \infty} \left(1 + \frac{x}{n}\right)^n,
+</span></p>
+<p>其中极限按适当方式定义。</p>
+<p>这两个例子说明：尽管极限有定义，但极限的计算通常借助其他方法完成，而对极限值的直观认识则可以通过数值计算获得。</p>
+<h3 id="section-2">未定式<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h3>
+<p>首先应当指出，对大多数遇到的函数而言，在通常的点 <span id="math-84" class="math inline">c</span> 处取极限无非就是在 <span id="math-85" class="math inline">c</span> 处求函数值。这是因为在通常的点处，函数表现良好（即我们很快要称之为“<em>连续</em>”的性质）。然而，极限问题中大多数提问涉及的都是非通常的点。对这些点，在 <span id="math-86" class="math inline">c</span> 处求函数值通常无意义，结果呈现为若干种<em>未定式</em>之一：<span id="math-87" class="math inline">0/0</span>、<span id="math-88" class="math inline">\infty/\infty</span>、<span id="math-89" class="math inline">0 \cdot \infty</span>、<span id="math-90" class="math inline">\infty - \infty</span>、<span id="math-91" class="math inline">0^0</span>、<span id="math-92" class="math inline">1^\infty</span> 和 <span id="math-93" class="math inline">\infty^0</span>。</p>
+<p><code>Julia</code> 有时能帮助识别这些未定式，因为许多此类运算会产生 <code>NaN</code>。例如：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="354"><code>0/0, Inf/Inf, 0 * Inf, Inf - Inf</code></pre><pre class="output"><samp>(NaN, NaN, NaN, NaN)</samp></pre></div>
+<p>然而，涉及幂的值一般看不出是未定式，因为 IEEE 标准规定 <code>0^0</code> 的计算结果为 1：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="361"><code>0^0, 1^Inf, Inf^0</code></pre><pre class="output"><samp>(1, 1.0, 1.0)</samp></pre></div>
+<p>但这并不可靠，因为浮点数问题可能会掩盖真实的求值结果。不过作为取巧之计它有时可行。因此，对 <span id="math-94" class="math inline">x</span> 趋于 <span id="math-95" class="math inline">1</span> 的情形，<span id="math-96" class="math inline">\sin(x)/x</span> 的极限可以直接通过求值得到：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="368"><code>#| hold: true
+x = 1
+sin(x) / x</code></pre><pre class="output"><samp>0.8414709848078965</samp></pre></div>
+<p>但在 <span id="math-97" class="math inline">x=0</span> 处，求值结果会提示我们直接求函数值存在问题：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="377"><code>#| hold: true
+x = 0
+sin(x) / x</code></pre><pre class="output"><samp>NaN</samp></pre></div>
+<p>上述做法本质上只是启发式的。对某些函数这完全不成立。例如，<span id="math-98" class="math inline">f(x) = \sqrt{x}</span> 只在 <span id="math-99" class="math inline">[0, \infty)</span> 上有定义。严格来说在 <span id="math-100" class="math inline">0</span> 处根本谈不上极限，因为函数在 <span id="math-101" class="math inline">0</span> 附近无定义。另一些函数在某些值处发生跳跃，尽管函数值有明确定义，极限却不存在。<code>floor</code> 函数是向下取整到最近整数的函数。在整数处会发生跳跃（因而无极限），尽管函数在这些点有定义。</p>
+<h2 id="section-3">极限的几何（图像）方法<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>回到函数 <span id="math-102" class="math inline">f(x) = \sin(x)/x</span>。欧拉在研究<a href="http://en.wikipedia.org/wiki/Basel_problem">巴塞尔</a> 问题的解时研究过这个函数。他知道在 <span id="math-103" class="math inline">0</span> 附近 <span id="math-104" class="math inline">\sin(x) \approx x</span>，所以该比值接近 <span id="math-105" class="math inline">1</span>——只要 <span id="math-106" class="math inline">x</span> 在 <span id="math-107" class="math inline">0</span> 附近。因此直观上如柯西所写，有 <span id="math-108" class="math inline">\lim_{x \rightarrow 0} \sin(x)/x = 1</span>。我们可以从图像上用两种方法验证这个极限。第一，画出图像并标出采样点，可以看出在 <span id="math-109" class="math inline">0</span> 处并无异常。<span id="math-110" class="math inline">y</span> 值（见图 <a href="#fig-sinx-over-x-minuspi-over-2-to-pi-over-2">图 4</a>）似乎趋于 <span id="math-111" class="math inline">1</span>，当 <span id="math-112" class="math inline">x</span> 值趋近 <span id="math-113" class="math inline">0</span> 时。（图像在 <span id="math-114" class="math inline">0</span> 处看似有定义，是因为绘图所采样的点不包含 <span id="math-115" class="math inline">0</span>。）</p>
+<div id="fig-sinx-over-x-minuspi-over-2-to-pi-over-2"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia 源码</summary><pre class="julia" data-line="393"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)/x
+plot(f, -pi/2, pi/2;
+     seriestype=[:scatter, :line], # show points and line segments
+     legend=false)</code></pre></details></div>
+<p><span id="math-116" class="math inline">f(x) = \sin(x)/x</span> 在 <span id="math-117" class="math inline">[-\pi/2, \pi2/]</span> 上的图像。由 <code>plot(f, -pi/2, pi/2</code>) 绘制的图像没有显示出 <span id="math-118" class="math inline">0</span> 处的问题，因此暗示极限为 <span id="math-119" class="math inline">1</span>。</p>
+<a class="permalink" href="#fig-sinx-over-x-minuspi-over-2-to-pi-over-2" aria-label="链接到 fig-sinx-over-x-minuspi-over-2-to-pi-over-2">§</a></div>
+<p>我们也可以通过图像（<a href="#fig-plot-sin-and-x-over-minus-pi-over-2-to-pi-over-2">图 5</a>）验证欧拉的直觉。</p>
+<div id="fig-plot-sin-and-x-over-minus-pi-over-2-to-pi-over-2"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="410"><code>#| hold: true
+plot(sin, -pi/2,  pi/2; label="f(x)=sin(x)")
+plot!(identity; label="f(x)=x")    # the function y = x, like how zero is y = 0</code></pre></div>
+<p><span id="math-120" class="math inline">f(x) = \sin(x)</span> 与直线 <span id="math-121" class="math inline">y=x</span> 在 <span id="math-122" class="math inline">[-\pi/2, \pi/2]</span> 上的图像，显示两者在 <span id="math-123" class="math inline">0</span> 附近行为相似</p>
+<a class="permalink" href="#fig-plot-sin-and-x-over-minus-pi-over-2-to-pi-over-2" aria-label="链接到 fig-plot-sin-and-x-over-minus-pi-over-2-to-pi-over-2">§</a></div>
+<p>两条曲线在 <span id="math-124" class="math inline">0</span> 附近几乎无法区分，这使我们很容易看出它们的比值应当趋于 <span id="math-125" class="math inline">1</span>。</p>
+<p>参数图也说明了同一点：下面我们能看到在 <span id="math-126" class="math inline">(0,0)</span> 处的斜率<em>基本上</em>是 <span id="math-127" class="math inline">1</span>，因为两个函数在各自接近 <span id="math-128" class="math inline">0</span> 时的变化速率相同。在 <a href="#fig-parametric-plot-of-sin-and-y-equal-x">图 6</a> 中加入了直线 <span id="math-129" class="math inline">y=x</span> 以便直观辨认斜率。</p>
+<div id="fig-parametric-plot-of-sin-and-y-equal-x"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="425"><code>#| hold: true
+plot(sin, identity, -pi/2, pi/2; label="sin")  # parametric plot
+plot!(identity; line=(:dash, :gray25), label="y=x" ) # add y-x line</code></pre></div>
+<p><span id="math-130" class="math inline">(\sin(t), t)</span> 的参数图（其中 <span id="math-131" class="math inline">t</span> 在 <span id="math-132" class="math inline">[-\pi/2, \pi/2]</span> 内变化），以及直线 <span id="math-133" class="math inline">y=x</span>。两条曲线在 <span id="math-134" class="math inline">(0,0)</span> 附近相似，说明比值的极限为 <span id="math-135" class="math inline">1</span>。</p>
+<a class="permalink" href="#fig-parametric-plot-of-sin-and-y-equal-x" aria-label="链接到 fig-parametric-plot-of-sin-and-y-equal-x">§</a></div>
+<p>求极限的图像方法——画出 <span id="math-136" class="math inline">f(x)</span> 在 <span id="math-137" class="math inline">c</span> 附近的图像，观察 <span id="math-138" class="math inline">y</span> 值是否似乎收敛到某个 <span id="math-139" class="math inline">L</span> 值——即当 <span id="math-140" class="math inline">x</span> 趋近 <span id="math-141" class="math inline">c</span> 时的表现，能让我们快速判断函数在 <span id="math-142" class="math inline">c</span> 处是否似乎有极限，尽管 <span id="math-143" class="math inline">L</span> 的精确值可能难以辨认。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>本例用另一种方式展示同一个极限。把 <span id="math-144" class="math inline">x</span> 值滑向 <span id="math-145" class="math inline">0</span>（在 <a href="#fig-jsxgraph-sinx-over-x">图 7</a> 中），可以看到 <span id="math-146" class="math inline">f(x) = \sin(x)/x</span> 趋近于值 <span id="math-147" class="math inline">1</span>。</p>
+<div id="fig-jsxgraph-sinx-over-x"><strong class="caption">图 7</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/limits.qmd#L444">查看外部示例来源</a></p>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/limits/limits.qmd#L448">查看外部示例来源</a></p>
+<p>交互式动画，示意 <span id="math-148" class="math inline">\sin(x)/x</span> 在 <span id="math-149" class="math inline">x=0</span> 处的极限</p>
+<a class="permalink" href="#fig-jsxgraph-sinx-over-x" aria-label="链接到 fig-jsxgraph-sinx-over-x">§</a></div>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>现在考虑下面的极限</p>
+<p><span id="math-150" class="math display">
+\lim_{x \rightarrow 2} \frac{x^2 - 5x + 6}{x^2 +x - 6}
+</span></p>
+<p>注意到这是两个表现良好的多项式函数之比，我们先检查是否可以直接代入：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="491"><code>#| hold: true
+f(x) = (x^2 - 5x + 6) / (x^2 + x - 6)
+c = 2
+f(c)</code></pre><pre class="output"><samp>NaN</samp></pre></div>
+<p><code>NaN</code> 表明该函数在 <span id="math-151" class="math inline">c=2</span> 处是不定（未定）的。快速作图（<a href="#fig-quick-plot-of-rational-function-over-1-to-3">图 8</a>）让我们直观感到极限存在且大致为 <span id="math-152" class="math inline">-0.2</span>。图像看起来很“连续”。事实上，值 <span id="math-153" class="math inline">c=2</span> 被称为<em>可去奇点</em>，因为把 <span id="math-154" class="math inline">f(x)</span> 重新定义为 <span id="math-155" class="math inline">-0.2</span>——在 <span id="math-156" class="math inline">x=2</span> 的条件下——就得到了一个“连续”函数。</p>
+<div id="fig-quick-plot-of-rational-function-over-1-to-3"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="502"><code>#| hold: true
+c, delta = 2, 1
+plot(f, c - delta, c + delta)</code></pre></div>
+<p>有理函数 <span id="math-157" class="math inline">f(x)</span> 在 <span id="math-158" class="math inline">[2-1, 2+1]</span>（以 <span id="math-159" class="math inline">2</span> 为中心）上的快速绘图</p>
+<a class="permalink" href="#fig-quick-plot-of-rational-function-over-1-to-3" aria-label="链接到 fig-quick-plot-of-rational-function-over-1-to-3">§</a></div>
+<p>顺带一提，我们可以用“三元运算符”重新定义 <code>f</code>：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="515"><code>#| eval: false
+f(x) = x == 2.0 ? -0.2 :  (x^2 - 5x + 6) / (x^2 + x - 6)</code></pre></div>
+<p>这个特例是教科书式的例子——很容易把 <span id="math-160" class="math inline">f(x)</span> 因式分解得到：</p>
+<p><span id="math-161" class="math display">
+f(x) = \frac{(x-2)(x-3)}{(x-2)(x+3)}
+</span></p>
+<p>写成这种形式，我们显然看出它与 <span id="math-162" class="math inline">g(x) = (x-3)/(x+3)</span> 是同一个函数——当 <span id="math-163" class="math inline">x \neq 2</span> 时。函数 <span id="math-164" class="math inline">g(x)</span> 在 <span id="math-165" class="math inline">x=2</span> 处“连续”。因此若把 <span id="math-166" class="math inline">f(x)</span> 在 <span id="math-167" class="math inline">x=2</span> 处的值重新定义为 <span id="math-168" class="math inline">g(2) = (2 - 3)/(2 + 3) = -0.2</span>，它就变为连续，这就是“可去”奇点名称的由来。</p>
+<h2 id="section-4">极限的数值方法<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>柯西当年研究 <span id="math-169" class="math inline">\lim_{x \rightarrow 0}(1 + x)^{1/x}</span> 时是通过在 <span id="math-170" class="math inline">1/10000</span> 处求函数值来考察的，如今这做起来容易得多。与图像方法一样，数值方法也能让人洞察极限，并常给出很好的数值估计。</p>
+<p>基本思路是构造一个 <span id="math-171" class="math inline">x</span> 值数列，使其趋于 <span id="math-172" class="math inline">c</span>，然后考察相应的 <span id="math-173" class="math inline">y</span> 值最终是否接近某个 <span id="math-174" class="math inline">L</span>。</p>
+<p>最好通过例子来看。假设我们要研究</p>
+<p><span id="math-175" class="math display">
+\lim_{x \rightarrow 25} \frac{\sqrt{x} - 5}{\sqrt{x - 16} - 3}.
+</span></p>
+<p>先定义一个函数，并检查在 <span id="math-176" class="math inline">25</span> 处是否有问题：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="549"><code>f(x) = (sqrt(x) - 5) / (sqrt(x-16) - 3)</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="553"><code>c = 25
+f(c)</code></pre><pre class="output"><samp>NaN</samp></pre></div>
+<p>确实有 <span id="math-177" class="math inline">0/0</span> 型未定式的问题。我们通过构造一组趋近 <span id="math-178" class="math inline">c</span> 的数来进行数值考察。最简单的办法是构造趋近 <span id="math-179" class="math inline">0</span> 的数，再把它们加到 <span id="math-180" class="math inline">c</span> 上或从其中减去。一些自然的候选是 <span id="math-181" class="math inline">10</span> 的负幂次：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="561"><code>hs = [1/10^i for i in 1:8]</code></pre><pre class="output"><samp>8-element Vector{Float64}:
+ 0.1
+ 0.01
+ 0.001
+ 0.0001
+ 1.0e-5
+ 1.0e-6
+ 1.0e-7
+ 1.0e-8</samp></pre></div>
+<p>可以把这些数加到 <span id="math-182" class="math inline">c</span> 上再求值：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="568"><code>xs = c .+ hs
+ys = f.(xs)</code></pre><pre class="output"><samp>8-element Vector{Float64}:
+ 0.6010616008415922
+ 0.6001066157341047
+ 0.6000106661569936
+ 0.6000010666430725
+ 0.6000001065281493
+ 0.6000000122568625
+ 0.5999999946709295
+ 0.6</samp></pre></div>
+<p>为了直观查看，可以用 <code>[xs ys]</code> 记法把它们放入表格：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="576"><code>[xs ys]</code></pre><pre class="output"><samp>8×2 Matrix{Float64}:
+ 25.1     0.601062
+ 25.01    0.600107
+ 25.001   0.600011
+ 25.0001  0.600001
+ 25.0     0.6
+ 25.0     0.6
+ 25.0     0.6
+ 25.0     0.6</samp></pre></div>
+<p><span id="math-183" class="math inline">y</span> 的值看起来正趋近于 <span id="math-184" class="math inline">0.6</span>。</p>
+<p>由于极限由表达式 <span id="math-185" class="math inline">0 &lt; \lvert x-c\rvert &lt; \delta</span> 定义，我们还应考察小于 <span id="math-186" class="math inline">c</span> 一侧的值。结果差别不大（注意 <code>.-</code> 符号出现在 <code>c .- hs</code> 中）：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="586"><code>#| hold: true
+xs = c .- hs
+ys = f.(xs)
+[xs ys]</code></pre><pre class="output"><samp>8×2 Matrix{Float64}:
+ 24.9     0.598928
+ 24.99    0.599893
+ 24.999   0.599989
+ 24.9999  0.599999
+ 25.0     0.6
+ 25.0     0.6
+ 25.0     0.6
+ 25.0     0.6</samp></pre></div>
+<p>情况相同。数值证据支持极限为 <span id="math-187" class="math inline">L=0.6</span>。</p>
+<section id="lim-函数" class="callout-note">
+<h3 id="section-5"><code>lim</code> 函数<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p><code>CalculusWithJulia</code> 包提供了一个便捷的 <code>lim(f, c)</code> 函数，用于生成展示极限的表格。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<p>例如：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="602"><code>lim(f, c)</code></pre><pre class="output"><samp>25.100000     0.6010616008415922
+25.010000     0.6001066157341047
+25.001000     0.6000106661569936
+25.000100     0.6000010666430725
+25.000010     0.6000001065281493
+25.000001     0.6000000122568625
+     ⋮              ⋮
+     c              L?
+     ⋮              ⋮
+24.999999     0.5999999893418593
+24.999990     0.5999998930988751
+24.999900     0.5999989333095628
+24.999000     0.5999893328251538
+24.990000     0.5998932823395853
+24.900000     0.5989282061387314</samp></pre></div>
+<p><code>f</code> 所计算的数值按递减顺序显示，因此 <span id="math-188" class="math inline">c</span> 左侧的值要从下往上读。</p>
+</section>
+<h5 id="example-3">例：割线<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>设 <span id="math-189" class="math inline">f(x) = x^x</span>，考虑比值：</p>
+<p><span id="math-190" class="math display">
+\frac{f(c + h) - f(c)}{h}
+</span></p>
+<p>当 <span id="math-191" class="math inline">h</span> 趋于 <span id="math-192" class="math inline">0</span> 时，在大多数情况下这会呈现 <span id="math-193" class="math inline">0/0</span> 型，而在 <span id="math-194" class="math inline">f(x) = x^x</span> 且 <span id="math-195" class="math inline">c=1</span> 的特例中确实如此。该式有几何意义：它是连接两点 <span id="math-196" class="math inline">(c,f(c))</span> 和 <span id="math-197" class="math inline">(c+h, f(c+h))</span> 的割线的斜率。</p>
+<p>为了考察本例中的极限，我们有（复用 <code>hs</code> 中的数值）：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="626"><code>#| hold: true
+c = 1
+f(x) = x^x
+sec_line_slope(h) = (f(c+h) - f(c)) / h
+lim(sec_line_slope, 0)</code></pre><pre class="output"><samp> 0.100000     1.1053424105457577
+ 0.010000     1.0100503341741618
+ 0.001000     1.00100050033336
+ 0.000100     1.0001000049997266
+ 0.000010     1.0000100000517875
+ 0.000001     1.000001000006634
+     ⋮              ⋮
+     c              L?
+     ⋮              ⋮
+-0.000001     0.9999990000508774
+-0.000010     0.9999900000501326
+-0.000100     0.9999000049998319
+-0.001000     0.9990004996667246
+-0.010000     0.9900496674924875
+-0.100000     0.9046742391703777</samp></pre></div>
+<p>极限看起来是 <span id="math-198" class="math inline">L=1</span>。</p>
+<h3 id="section-6">数值方法的问题<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p>数值方法常常能很好地帮助直观判断极限是否存在及其取值。然而它也可能误导人。考虑下面的极限问题：</p>
+<p><span id="math-199" class="math display">
+\lim_{x \rightarrow 0} \frac{1 - \cos(x)}{x^2}.
+</span></p>
+<p>可以看出它是 <span id="math-200" class="math inline">0/0</span> 型未定式：</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="650"><code>g(x) = (1 - cos(x)) / x^2
+g(0)</code></pre><pre class="output"><samp>NaN</samp></pre></div>
+<p>如果 <span id="math-201" class="math inline">L</span> 存在，它的值是多少？数值上比默认设置更靠近 <span id="math-202" class="math inline">0</span> 可得：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="658"><code>lim(g, 0; n=9)</code></pre><pre class="output"><samp> 0.100000     0.49958347219741783
+ 0.010000     0.4999958333473664
+ 0.001000     0.49999995832550326
+ 0.000100     0.4999999969612645
+ 0.000010     0.5000000413701854
+ 0.000001     0.5000444502911705
+ 0.000000     0.4996003610813205
+ 0.000000     0.0
+ 0.000000     0.0
+     ⋮              ⋮
+     c              L?
+     ⋮              ⋮
+-0.000000     0.0
+-0.000000     0.0
+-0.000000     0.4996003610813205
+-0.000001     0.5000444502911705
+-0.000010     0.5000000413701854
+-0.000100     0.4999999969612645
+-0.001000     0.49999995832550326
+-0.010000     0.4999958333473664
+-0.100000     0.49958347219741783</samp></pre></div>
+<p>嗯，<code>ys</code> 中的值起初似乎趋于 <span id="math-203" class="math inline">0.5</span>，但最后却到了 <span id="math-204" class="math inline">0</span>。极限到底是 <span id="math-205" class="math inline">0</span> 还是 <span id="math-206" class="math inline">1/2</span>？答案是 <span id="math-207" class="math inline">1/2</span>。最后的 <span id="math-208" class="math inline">0</span> 是浮点运算的产物，而最后几处偏离 <code>0.5</code> 则源于减法中的精度损失。为了探究，我们更仔细地考察这两个比值：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="665"><code>xs = [1/10^i for i in 1:8]
+y1s = [1 - cos(x) for x in xs]
+y2s = [x^2 for x in xs]
+[xs y1s y2s]</code></pre><pre class="output"><samp>8×3 Matrix{Float64}:
+ 0.1     0.00499583   0.01
+ 0.01    4.99996e-5   0.0001
+ 0.001   5.0e-7       1.0e-6
+ 0.0001  5.0e-9       1.0e-8
+ 1.0e-5  5.0e-11      1.0e-10
+ 1.0e-6  5.00044e-13  1.0e-12
+ 1.0e-7  4.996e-15    1.0e-14
+ 1.0e-8  0.0          1.0e-16</samp></pre></div>
+<p>看第二列的底部就能发现错误。<code>1 - cos(1.0e-8)</code> 的值是 <code>0</code>，而不是像它上方规律所预期的那样在 <code>5e-17</code> 附近。这是因为小于 <code>1.0</code> 的最小浮点数比 1 小出超过 <code>5e-17</code> 个单位，所以 <code>cos(1e-8)</code> 被求值成了 <code>1.0</code>。根本没有足够的粒度让我们靠 <span id="math-209" class="math inline">0</span> 这么近。</p>
+<p>好在并不需要那么近。其实我们若停在 <code>x=1e-6</code>（对应 <code>n=6</code>）处，答案就已经很清楚了。</p>
+<p>一般而言，有些函数会让数值方法失效。对数值结果保持警惕总是好的。至少它们应当能印证快速作图所显示的结果，尽管即便如此也并非总够。</p>
+<h3 id="section-7">Richardson 外推<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p><a href="https://github.com/JuliaMath/Richardson.jl"><code>Richardson</code></a> 包能够以一种避免上述数值问题的方式，数值计算一大类函数的极限。</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="687"><code>using Richardson
+f(x) = (1 - cos(x)) / x^2
+c, h0 = 0, 1
+extrapolate(f, h0; x0=c)</code></pre><pre class="output"><samp>(0.5000000007193545, 4.705535960880525e-11)</samp></pre></div>
+<p>这里的 <code>h0=1</code> 只是算法的起点，靠近 <code>x0</code> 即可，除此之外不必多虑。（它就像 <code>lim</code> 对右极限输出的第一行结果中左列的那个值，而不是“趋于”的那一部分。）在答案中，第一个值是估计的极限，第二个是误差，用于追踪计算值与数学预期值之间的差异。</p>
+<p>令 <span id="math-210" class="math inline">f_0(x) = f(x)</span>。基本<a href="https://en.wikipedia.org/wiki/Richardson_extrapolation">算法</a> 假设我们可以把 <span id="math-211" class="math inline">L</span> 的值写成如下形式：</p>
+<p><span id="math-212" class="math display">
+L = f_0(h) + a_0 h^{k_0} + a_1 h^{k_1} + a_2 h^{k_2} + \text{error}.
+</span></p>
+<p>这种形式称为级数展开；后面会介绍泰勒级数展开。误差对 <span id="math-213" class="math inline">h^{k_3}</span> 的依赖关系比这里描述的更精确。但关键在于 <span id="math-214" class="math inline">L - f_0(h)</span> 不为零，且偏离零的最主要项是 <span id="math-215" class="math inline">a_0 h^{k_0}</span>。Richardson 的技巧是在 <span id="math-216" class="math inline">h/t</span> 处计算上式（其中 <span id="math-217" class="math inline">t</span> 为某个数）得到 <span id="math-218" class="math inline">L</span> 的另一个估计，再把这个新估计乘以 <span id="math-219" class="math inline">t^{k_0}</span>，然后减去旧估计，得到：</p>
+<p><span id="math-220" class="math display">
+\begin{align*}
+(t^{k_0} - 1) L &amp;= (t^{k_0} f_0\left(\frac{h}{t}\right) - f_0(h)) \\
+&amp;+ (t^{k_0} a_0 \left(\frac{h}{t}\right)^{k_0} - a_0 h^{k_0}) \\
+&amp;+ (t^{k_0} a_1 \left(\frac{h}{t}\right)^{k_1} - a_1 h^{k_1}) \\
+&amp;+ (t^{k_0} a_2 \left(\frac{h}{t}\right)^{k_2} - a_2 h^{k_2}) + \text{error}
+\end{align*}
+</span></p>
+<p>这样选择的理由是，第二行中的 <span id="math-221" class="math inline">a_0</span> 会相互抵消，留下关于 <span id="math-222" class="math inline">L</span> 的新表达式：</p>
+<p><span id="math-223" class="math display">
+L = f_1(h) + \tilde{a}_1 h^{k_1} + \tilde{a}_2 h^{k_2} + \text{error}
+</span></p>
+<p>其中</p>
+<p><span id="math-224" class="math display">
+f_1(h) = \frac{t^{k_0} f_0\left(\frac{h}{t}\right) - f_0(h)}{t^{k_0} - 1}.
+</span></p>
+<p>这把 <span id="math-225" class="math inline">L</span> 与 <span id="math-226" class="math inline">f_1(h)</span> 之差中的主要项变成了关于 <span id="math-227" class="math inline">h^{k_1}</span> 的式子，而后者想必更小。这一过程可以重复进行，产生 <span id="math-228" class="math inline">f_2</span>、<span id="math-229" class="math inline">f_3</span> 等。然而如前所见，即使数学上这能越来越好，计算上却未必如此。但计算值与其数学预期之间的这些偏差可以被评估出来，使得 <code>extrapolate</code> 函数能在问题出现之前及时停止计算。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>有些问题超出了数值方法的能力。设 <span id="math-230" class="math inline">h(x)</span> 定义为</p>
+<p><span id="math-231" class="math display">
+h(x) = x^2 + 1 + \log(\lvert 11 \cdot x - 15 \rvert)/99.
+</span></p>
+<p>问题是考察</p>
+<p><span id="math-232" class="math display">
+\lim_{x \rightarrow 15/11} h(x)
+</span></p>
+<p><a href="#fig-k-obryants-sneaky-function">图 9</a> 中的图像表明答案似乎很简单。</p>
+<div id="fig-k-obryants-sneaky-function"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="748"><code>h(x) = x^2 + 1 + log(abs(11*x - 15))/99
+plot(h, 15/11 - 1, 15/11 + 1)</code></pre></div>
+<p>某函数图像：它有垂直渐近线，左、右极限均为 <span id="math-233" class="math inline">-\infty</span>，但在任意 64 位浮点数处求值函数从不为负</p>
+<a class="permalink" href="#fig-k-obryants-sneaky-function" aria-label="链接到 fig-k-obryants-sneaky-function">§</a></div>
+<p>取 <span id="math-234" class="math inline">15/11</span> 附近的值看不出什么特别异常：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="759"><code>#| hold: true
+c = 15/11
+lim(h, c; n = 16)</code></pre><pre class="output"><samp>1.463636     3.14319413404761
+1.373636     2.8645811533102963
+1.364636     2.816678263482071
+1.363736     2.7909642927447527
+1.363646     2.7674603930164814
+1.363637     2.7441774121775575
+1.363636     2.720916522338558
+1.363636     2.6976578414707397
+1.363636     2.6743993809900446
+1.363636     2.651140928572084
+1.363636     2.627882427796284
+1.363636     2.6046233399900136
+1.363636     2.581345310110671
+1.363636     2.5579552637136134
+1.363636     2.534529865784849
+1.363636     2.5164312852875934
+     ⋮              ⋮
+     c              L?
+     ⋮              ⋮
+1.363636     2.5164312852875934
+1.363636     2.5374357453045584
+1.363636     2.5581195113991324
+1.363636     2.581361641577064
+1.363636     2.604626602057928
+1.363636     2.6278825908598917
+1.363636     2.65114096065026
+1.363636     2.6743993787978617
+1.363636     2.6976577870884038
+1.363636     2.7209159769166362
+1.363635     2.744171957635366
+1.363626     2.767405847562099
+1.363536     2.7904188381993147
+1.362636     2.8112237180275277
+1.353636     2.8100356987648416
+1.263636     2.5977395885930648</samp></pre></div>
+<p>（尽管图像和表格确实暗示了某种古怪之处——图像显示出一个尖峰，表格第二列的数值则看不出趋于某个特定值。）</p>
+<p>然而本例中的极限是 <span id="math-235" class="math inline">-\infty</span>（或不存在，DNE），因为在 <span id="math-236" class="math inline">c=15/11</span> 处有一条渐近线。问题在于由对数产生的这条渐近线极其狭窄，恰好落在 <span id="math-237" class="math inline">15/11</span> 左右两侧的浮点数之间。</p>
+<h2 id="section-8">极限的符号方法<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p><code>SymPy</code> 包提供了 <code>limit</code> 函数来求给定变量下表达式的极限。必须像开头那样先加载它。使用 <code>limit</code> 函数需要给定表达式、变量以及 <span id="math-238" class="math inline">c</span> 的值（类似于记号 <span id="math-239" class="math inline">\lim_{x \rightarrow c}f(x)</span> 中的三样东西）。</p>
+<p>例如，在 <span id="math-240" class="math inline">0</span> 处求 <span id="math-241" class="math inline">(1-\cos(x))/x^2</span> 的极限很容易处理：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="780"><code>@syms x::real
+limit((1 - cos(x)) / x^2, x =&gt; 0)</code></pre></div>
+<p>成对记号（<code>x =&gt; 0</code>）用来指定变量及其趋近的值。下一节我们将介绍 <code>dir</code> 关键字参数。</p>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>我们再看那个尽管在 <span id="math-242" class="math inline">x=15/11</span> 处有垂直渐近线、但对所有浮点数都为正（从而使数值方法和图像方法都失效）的函数：</p>
+<p><span id="math-243" class="math display">
+h(x) = x^2 + 1 + \log(\lvert 11 \cdot x - 15 \rvert)/99.
+</span></p>
+<p>我们如下用符号方法求它在 <span id="math-244" class="math inline">c=15/11</span> 处的极限，注意要使用精确值 <code>15//11</code>，而不是 <code>15/11</code> 返回的<em>浮点数</em>近似值：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="801"><code>#| hold: true
+h(x) = x^2 + 1 + log(abs(11x - 15))/99
+limit(h(x), x =&gt; 15 // 11)</code></pre></div>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p>求下列<a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule">极限</a>：</p>
+<p><span id="math-245" class="math display">
+\lim_{x \rightarrow 0} \frac{2\sin(x) - \sin(2x)}{x - \sin(x)}, \quad
+\lim_{x \rightarrow 0} \frac{e^x - 1 - x}{x^2}, \quad
+\lim_{\rho \rightarrow 1} \frac{x^{1-\rho} - 1}{1 - \rho}.
+</span></p>
+<p>对第一个极限，我们有：<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="823"><code>limit( (2sin(x) - sin(2x)) / (x - sin(x)), x =&gt; 0)</code></pre></div>
+<p>第二个类似地计算，不过这次换用定义函数的方式：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="832"><code>#| hold: true
+f(x) = (exp(x) - 1 - x) / x^2
+limit(f(x), x =&gt; 0)</code></pre></div>
+<p>最后，对第三个我们定义一个新变量并继续：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="841"><code>@syms rho::real
+limit( (x^(1-rho) - 1) / (1 - rho), rho =&gt; 1)</code></pre></div>
+<p>最后一个极限说明，<code>limit</code> 函数（属于 <code>SymPy</code>）可以方便地求含参数的极限，不过有时可能需要对参数作一些假设，如通过 <code>rho::real</code> 所作的那样。</p>
+<p>然而，对某些情形这些假设仍不够，因为它们太宽泛了。（例如，某件事可能对参数的某些值成立而对另一些值不成立，而这些值并未被假设涵盖。）因此用户必须留意：涉及参数时，答案可能未反映所有可能的情形。</p>
+<h5 id="example-7">例：浮点数转换问题<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>Gruntz <a href="http://www.cybertester.com/data/gruntz.pdf">算法</a>（在 <code>SymPy</code> 中为符号极限而实现）相当强大。然而，必须格外小心，避免精确值被意外转换成浮点值。</p>
+<p>在前一个例子中，我们用了 <code>15//11</code> 而非 <code>15/11</code>，因为前者转换为用于 <code>SymPy</code> 的<em>精确</em>符号值，而后者会在转换<em>之前</em>先被近似为浮点数，从而失去精确性。</p>
+<p>为了进一步说明，我们来看 <span id="math-246" class="math inline">x</span> 趋于 <span id="math-247" class="math inline">\pi/2</span> 时 <span id="math-248" class="math inline">j(x) = \cos(x) / (x - \pi/2)</span> 的极限。沿用以往的做法：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="864"><code>j(x) = cos(x) / (x - pi/2)
+j(pi/2)</code></pre><pre class="output"><samp>Inf</samp></pre></div>
+<p>得到的值不是 <code>NaN</code>，而是 <code>Inf</code>。这是因为 <code>cos(pi/2)</code> 并不严格等于数学上应有的 <span id="math-249" class="math inline">0</span>，因为 <code>pi/2</code> 被舍入成了浮点数。这一微小差别很重要。若我们试图用 <code>PI</code> 来修正，会得到：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="872"><code>limit(j(x), x =&gt; PI/2)</code></pre></div>
+<p>这个结果不对，因为这张简单的图（<a href="#fig-simple-graph-cosx-over-x-minus-pi-over-2">图 10</a>）提示极限实际上是 <span id="math-250" class="math inline">-1</span>：</p>
+<div id="fig-simple-graph-cosx-over-x-minus-pi-over-2"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-39"><details><summary>Julia 源码</summary><pre class="julia" data-line="880"><code>#| echo: false
+plot(j,  pi/4, 3pi/4)</code></pre></details></div>
+<p><span id="math-251" class="math inline">f(x) = \cos(x) / (x - \pi/2)</span> 在 <span id="math-252" class="math inline">[-\pi/4, 3\pi/4]</span> 上的图像</p>
+<a class="permalink" href="#fig-simple-graph-cosx-over-x-minus-pi-over-2" aria-label="链接到 fig-simple-graph-cosx-over-x-minus-pi-over-2">§</a></div>
+<p><code>pi</code> 与 <code>PI</code> 之间的差别可能很大，而且虽然通常 <code>pi</code> 会被静默转换为 <code>PI</code>，这里却不会发生，因为除以 <code>2</code> 先发生，把符号变成了近似的浮点数。因此，<code>SymPy</code> 对它所收到的题目给出了正确答案，只是那并不是我们想考察的题目。</p>
+<p>再试一次，这次更清楚 <code>pi</code> 与 <code>PI</code> 的区别，我们有：</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="894"><code>#| hold: true
+j(x) = cos(x) / (x - PI/2)
+limit(j(x), x =&gt; PI/2)</code></pre></div>
+<h2 id="section-9">极限的运算法则<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p><code>limit</code> 函数并不是从定义出发计算极限，而是在一套法则内应用关于函数的已知事实。其中一些法则如下。</p>
+<div id="relationship-1" class="relationship"><strong class="caption">极限的运算法则</strong>
+<p>假设下面右侧各式中 <span id="math-253" class="math inline">f</span> 和 <span id="math-254" class="math inline">g</span> 各自的极限都存在（且有限）。则：</p>
+<p><span id="math-255" class="math display">
+\begin{align*}
+\lim_{x \rightarrow c} (a \cdot f(x) + b \cdot g(x)) &amp;= a \cdot
+  \lim_{x \rightarrow c} f(x) + b \cdot \lim_{x \rightarrow c} g(x)
+  &amp;\\
+%%
+\lim_{x \rightarrow c} f(x) \cdot g(x) &amp;= \lim_{x \rightarrow c}
+  f(x) \cdot \lim_{x \rightarrow c} g(x)
+  &amp;\\
+%%
+\lim_{x \rightarrow c} \frac{f(x)}{g(x)} &amp;=
+  \frac{\lim_{x \rightarrow c} f(x)}{\lim_{x \rightarrow c} g(x)}
+  \quad\quad(\text{provided }\lim_{x \rightarrow c} g(x) \neq 0)\\
+\end{align*}
+</span></p>
+</div>
+<p>用文字表述这些法则即：当各极限都存在且有限时，</p>
+<ul>
+<li><p>函数的线性组合（和、差或数乘）的极限<em>存在</em>，且可以通过先分别求各极限，再按适当方式组合结果来<em>计算</em>。</p></li>
+<li><p>乘积的极限存在，可以先分别求各因子的极限再组合求得。</p></li>
+<li><p>商的极限<em>存在</em>，可以先分别求各部分的极限再相除求得，<strong>前提是</strong>除数不为 <span id="math-256" class="math inline">0</span>。最后这一点非常重要，因为对于常见的未定式 <span id="math-257" class="math inline">0/0</span>，这条法则无能为力。</p></li>
+</ul>
+<p>此外</p>
+<div id="relationship-2" class="relationship"><strong class="caption">复合函数的极限法则</strong>
+<p>考虑复合函数的极限：</p>
+<p><span id="math-258" class="math display">
+\lim_{x \rightarrow c} f(g(x)).
+</span></p>
+<p>假设</p>
+<ul>
+<li><p>外层极限 <span id="math-259" class="math inline">\lim_{x \rightarrow b} f(x) = L</span> 存在，且</p></li>
+<li><p>内层极限 <span id="math-260" class="math inline">\lim_{x \rightarrow c} g(x) = b</span> 存在，<strong>并且</strong></p></li>
+<li><p>在 <span id="math-261" class="math inline">c</span> 的某个邻域内（不含 <span id="math-262" class="math inline">c</span> 本身），<span id="math-263" class="math inline">g(x)</span> 不等于 <span id="math-264" class="math inline">b</span>。</p></li>
+</ul>
+<p>那么该极限存在且等于 <span id="math-265" class="math inline">L</span>：</p>
+<p><span id="math-266" class="math display">
+\lim_{x \rightarrow c} f(g(x)) = \lim_{u \rightarrow b} f(u) = L.
+</span></p>
+</div>
+<p>另一种做法，是假设 <span id="math-267" class="math inline">f(x)</span> 在 <span id="math-268" class="math inline">b</span> 处有定义且等于 <span id="math-269" class="math inline">L</span>（这正是连续性的定义），但上面的假设并非如此，因此需要排除 <span id="math-270" class="math inline">g</span> 取到值 <span id="math-271" class="math inline">b</span> 的情形——这发生在 <span id="math-272" class="math inline">f</span> 可能没有定义之处、即 <span id="math-273" class="math inline">c</span> 附近。</p>
+<p>这些极限法则，加上我们的基本代数函数都有可通过直接代入求得的极限这一事实，意味着许多极限都很容易计算。</p>
+<h5 id="example-8">例：复合函数<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>例如，对某个非零的 <span id="math-274" class="math inline">k</span>，考虑下面的极限：</p>
+<p><span id="math-275" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(kx)}{x}.
+</span></p>
+<p>这显然与函数 <span id="math-276" class="math inline">f(x) = \sin(x)/x</span> 有关，它的极限是 <span id="math-277" class="math inline">1</span>——当 <span id="math-278" class="math inline">x \rightarrow 0</span>。我们看到 <span id="math-279" class="math inline">g(x) = k f(kx)</span> 就是本题极限中的函数。由于 <span id="math-280" class="math inline">kx \rightarrow 0</span> 的取值不是 <span id="math-281" class="math inline">0</span>（除非在 <span id="math-282" class="math inline">x=0</span> 处），上述极限为 <span id="math-283" class="math inline">k \lim_{x \rightarrow 0} f(kx) = k \lim_{u \rightarrow 0} f(u) = k</span>。</p>
+<p>基本上，当求 <span id="math-284" class="math inline">x</span> 趋于 <span id="math-285" class="math inline">0</span> 的极限时，我们可以把 <span id="math-286" class="math inline">x</span> 乘以任意常数再来求极限。（这就好像我们更快或更慢地“走向” <span id="math-287" class="math inline">0</span>，但依然是走向 <span id="math-288" class="math inline">0</span>。）</p>
+<p>类似地，</p>
+<p><span id="math-289" class="math display">
+\lim_{x \rightarrow 0} \frac{\sin(x^2)}{x^2} = 1,
+</span></p>
+<p>因为这是 <span id="math-290" class="math inline">f(g(x))</span> 的极限，其中 <span id="math-291" class="math inline">f</span> 如上而 <span id="math-292" class="math inline">g(x) = x^2</span>。我们需要 <span id="math-293" class="math inline">x \rightarrow 0</span>，而 <span id="math-294" class="math inline">g</span> 等于 <span id="math-295" class="math inline">0</span> 仅在 <span id="math-296" class="math inline">x=0</span> 处成立，这满足条件。</p>
+<h5 id="example-9">例：乘积<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>考虑这个在这个 <a href="http://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule">维基百科</a> 页面上找到的更复杂的极限：</p>
+<p><span id="math-297" class="math display">
+\lim_{x \rightarrow 1/2} \frac{\sin(\pi x)}{\pi x} \cdot \frac{\cos(\pi x)}{1 - (2x)^2}.
+</span></p>
+<p>我们知道第一个因子的极限可直接代入求得：<span id="math-298" class="math inline">2/\pi</span>，所以它其实只是一个常数。第二个我们可以计算：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="1013"><code>l(x) = cos(PI*x) / (1 - (2x)^2)
+limit(l(x), x =&gt; 1//2)</code></pre></div>
+<p>合起来就得到 <span id="math-299" class="math inline">1/2</span>。本例中我们也可以直接做：</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="1021"><code>limit(sin(PI*x)/(PI*x) * l(x), x =&gt; 1//2)</code></pre></div>
+<h5 id="example-10">例：商<a class="permalink" href="#example-10" aria-label="链接到 example-10">§</a></h5>
+<p>再次考虑 <span id="math-300" class="math inline">\cos(\pi x) / (1 - (2x)^2)</span> 在 <span id="math-301" class="math inline">c=1/2</span> 处的极限。分子和分母两个函数的图像都显示出未定式 <span id="math-302" class="math inline">0/0</span> 的形式：</p>
+<div id="fig-plot-cos-pix-and-1-minus-2x-squared"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-43"><details><summary>Julia 源码</summary><pre class="julia" data-line="1031"><code>#| echo: false
+plot(cos(pi*x), 0.4, 0.6)
+plot!(1 - (2x)^2)</code></pre></details></div>
+<p><span id="math-303" class="math inline">f(x) = \cos(\pi x)</span> 和 <span id="math-304" class="math inline">g(x) = 1 - (2x)^2</span> 在 <span id="math-305" class="math inline">[0.5 - 0.1, 0.5 + 0.1]</span> 上的图像。图中显示在 <span id="math-306" class="math inline">x=0.5</span> 处比值将是未定式。</p>
+<a class="permalink" href="#fig-plot-cos-pix-and-1-minus-2x-squared" aria-label="链接到 fig-plot-cos-pix-and-1-minus-2x-squared">§</a></div>
+<p>然而，根据欧拉的洞见：<span id="math-307" class="math inline">\sin(x)/x</span> 在 <span id="math-308" class="math inline">0</span> 处的极限将是 <span id="math-309" class="math inline">1</span>——当 <span id="math-310" class="math inline">\sin(x) \approx x</span> 时；而 <span id="math-311" class="math inline">x/x</span> 的极限是 <span id="math-312" class="math inline">1</span>，在 <span id="math-313" class="math inline">c=0</span> 处。在 <a href="#fig-plot-cos-pi-x-tangent-line-and-1-minus-2x-squared-and-tangent-line">图 12</a> 中我们可以看到，<span id="math-314" class="math inline">\cos(\pi x)</span> 看起来像 <span id="math-315" class="math inline">-\pi\cdot (x - 1/2)</span>，而 <span id="math-316" class="math inline">(1 - (2x)^2)</span> 看起来像 <span id="math-317" class="math inline">-4(x-1/2)</span>，都在 <span id="math-318" class="math inline">x=1/2</span> 附近。这些直线就是“切线”。</p>
+<div id="fig-plot-cos-pi-x-tangent-line-and-1-minus-2x-squared-and-tangent-line"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-44"><details><summary>Julia 源码</summary><pre class="julia" data-line="1045"><code>#| echo: false
+
+p1 = plot(cos(pi*x), 0.4, 0.6; label = "cos(pi*x)")
+plot!(p1, -pi*(x - 1/2); label="切线")
+
+p2 = plot(1 - (2x)^2, 0.4, 0.6; label="1 - (2x)^2")
+plot!(p2, -4(x - 1/2); label="切线")
+
+plot(p1, p2)</code></pre></details></div>
+<p><span id="math-319" class="math inline">\cos(\pi x)</span> 及其切线的图像，以及 <span id="math-320" class="math inline">1 - (2x)^2</span> 及其切线在 <span id="math-321" class="math inline">[0.5 - 0.1, 0.5 + 0.1]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-cos-pi-x-tangent-line-and-1-minus-2x-squared-and-tangent-line" aria-label="链接到 fig-plot-cos-pi-x-tangent-line-and-1-minus-2x-squared-and-tangent-line">§</a></div>
+<p>因此在 <span id="math-322" class="math inline">c=1/2</span> 附近，两函数之比应当接近两直线之比，即 <span id="math-323" class="math inline">-\pi (x-1/2) / ( -4(x -1/2)) = \pi/4</span>，而它确实如此，因为这就是极限。</p>
+<p>这就是洛必达法则的基础；等到讨论导数之后，能够用数学语言描述切线时，我们会再回到它。</p>
+<h5 id="example-11">例：和<a class="permalink" href="#example-11" aria-label="链接到 example-11">§</a></h5>
+<p>若已知通过某种方式下列极限存在：</p>
+<p><span id="math-324" class="math display">
+L = 0 = \lim_{x \rightarrow 0} \frac{e^{\csc(x)}}{e^{\cot(x)}} - (1 + \frac{1}{2}x  + \frac{1}{8}x^2)
+</span></p>
+<p>那么下面的极限也存在</p>
+<p><span id="math-325" class="math display">
+M = \lim_{x \rightarrow 0} \frac{e^{\csc(x)}}{e^{\cot(x)}}
+</span></p>
+<p>为什么？我们可以把函数 <span id="math-326" class="math inline">e^{\csc(x)}/e^{\cot(x)}</span> 表示成上面的函数加上多项式 <span id="math-327" class="math inline">1 + x/2 + x^2/8</span>。于是上式是两个极限都存在且有限的函数之和，因此我们可以得出 <span id="math-328" class="math inline">M = 0 + 1</span>。</p>
+<h3 id="section-10">夹逼定理<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p>有时可以通过用更容易分析的函数来界定较复杂的函数，从而求出极限。</p>
+<div id="theorem-1" class="theorem"><strong class="caption">定理：夹逼定理</strong>
+<p>将 <span id="math-329" class="math inline">c</span> 固定在区间 <span id="math-330" class="math inline">I=(a,b)</span> 内取值。假设对 <span id="math-331" class="math inline">x</span> 在 <span id="math-332" class="math inline">I</span> 中（<span id="math-333" class="math inline">c</span> 可能除外）的所有取值，有两个函数 <span id="math-334" class="math inline">l</span> 和 <span id="math-335" class="math inline">u</span> 满足：</p>
+<ul>
+<li><p><span id="math-336" class="math inline">l(x) \leq f(x) \leq u(x)</span>。</p></li>
+<li><p>这两个极限存在且相等：</p></li>
+</ul>
+<p><span id="math-337" class="math display">
+L = \lim_{x \rightarrow c} l(x) = \lim_{x \rightarrow c} u(x).
+</span></p>
+<p>那么</p>
+<p><span id="math-338" class="math display">
+\lim_{x\rightarrow c} f(x) = L.
+</span></p>
+<p>函数 <span id="math-339" class="math inline">l</span> 和 <span id="math-340" class="math inline">u</span> 从两侧<a href="http://en.wikipedia.org/wiki/Squeeze_theorem">夹逼</a> 函数 <span id="math-341" class="math inline">f</span>。</p>
+<a class="permalink" href="#theorem-1" aria-label="链接到 theorem-1">§</a></div>
+<p>图中展示了夹逼定理的一个用法：证明 <span id="math-342" class="math inline">\sin(x)/x \rightarrow 1</span>，借助 <span id="math-343" class="math inline">\cos(x) \leq \sin(x)/x \leq 1</span>，当 <span id="math-344" class="math inline">x</span> 接近 <span id="math-345" class="math inline">0</span> 时。</p>
+<div id="fig-animation-for-square-theorem-cos-sinx-over-x"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-45"><details><summary>Julia 源码</summary><pre class="julia" data-line="1117"><code>#| hold: true
+#| echo: false
+gr()
+function squeeze_example(x)
+	x₀ = 0.5
+	plot(cos, 0, x₀, label="cos")
+	plot!(x -&gt; sin(x)/x, label = "sin(x)/x")
+	plot!(x -&gt; 1, label = "y=1")
+	plot!([x,x], [ cos(x₀), 1], linestyle=:dash, label="")
+	scatter!([x,x,x], [cos(x), sin(x)/x, 1], label="")
+end
+
+anim = @animate for x ∈ (0.4, 0.3, 0.2, 0.1, 0.05, 0.01)
+    squeeze_example(x)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+
+
+caption = ""
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 13" src="/matsh/cwj/763b8e06b9e7419093bfe50a9f80ef463286f8f1212ccd81597e78437accba34.gif"></div>
+<p>当 <span id="math-346" class="math inline">x</span> 趋于 <span id="math-347" class="math inline">0</span> 时，<span id="math-348" class="math inline">\sin(x)/x</span> 的值被夹在 <span id="math-349" class="math inline">\cos(x)</span> 和 <span id="math-350" class="math inline">1</span> 的值之间，而后两个函数都收敛到 <span id="math-351" class="math inline">1</span>。</p>
+<a class="permalink" href="#fig-animation-for-square-theorem-cos-sinx-over-x" aria-label="链接到 fig-animation-for-square-theorem-cos-sinx-over-x">§</a></div>
+<h2 id="section-11">从定义出发求极限<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p>极限的严格定义，要把 <span id="math-352" class="math inline">f(x)</span>“接近 <span id="math-353" class="math inline">L</span>”在 <span id="math-354" class="math inline">x</span>“接近 <span id="math-355" class="math inline">c</span>”时的含义说清楚。这分别由不等式 <span id="math-356" class="math inline">0 &lt; \lvert x-c\rvert &lt; \delta</span> 和 <span id="math-357" class="math inline">\lvert f(x) - L\rvert &lt; \epsilon</span> 来量化。第二个不等式没有加上大于 <span id="math-358" class="math inline">0</span> 的限制，因为确实允许 <span id="math-359" class="math inline">f(x)</span> 等于 <span id="math-360" class="math inline">L</span>。顺序很重要：它说的是，对任何关于 <span id="math-361" class="math inline">f(x)</span> 到 <span id="math-362" class="math inline">L</span> 的接近程度，都必须能找到一个关于 <span id="math-363" class="math inline">x</span> 到 <span id="math-364" class="math inline">c</span> 的接近程度与之对应。</p>
+<p>关键在于找出 <span id="math-365" class="math inline">\delta</span> 的值，使其与给定的 <span id="math-366" class="math inline">\epsilon</span> 值相匹配。</p>
+<div id="fig-limit-e-d"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-46"><details><summary>Julia 源码</summary><pre class="julia" data-line="1156"><code>#| echo: false
+plt = let
+    gr()
+	f(x) = (x+1)^2 -1
+	a, b = -1/4, 2
+	c = 1
+	L = f(c)
+	δ = 0.2
+	ϵ = 3sqrt(δ)
+
+	plot(; empty_style...)#, aspect_ratio=:equal)
+	plot!(f, a, b; line=(:black, 2))
+	plot!([a,b],[0,0]; axis_style...)
+	plot!([0,0], [f(a), f(2)]; axis_style...)
+
+	plot!([c, c, 0], [0, f(c), f(c)]; line=(:black, 1, :dash))
+	plot!([c-δ, c-δ, 0], [0, f(c-δ), f(c-δ)]; line=(:black, 1, :dashdot))
+	plot!([c+δ, c+δ, 0], [0, f(c+δ), f(c+δ)]; line=(:black, 1, :dashdot))
+
+	S = Shape([0,b,b,0],[L-ϵ,L-ϵ,L+ϵ,L+ϵ])
+	plot!(S; fill=(:lightblue, 0.25), line=(nothing,))
+
+	domain_color=:red
+    range_color=:blue
+
+
+	S = Shape([c-δ, c+δ, c+δ, c-δ], 0.05*[-1,-1,1,1])
+	plot!(S, fill=(domain_color,0.4), line=nothing)
+	m,M = f(c-δ), f(c+δ)
+	T = Shape(0.015 * [-1,1,1,-1], [m,m,M,M])
+	plot!(T, fill=(range_color, 0.4), line=nothing)
+
+
+    C = Plots.scale(Shape(:circle), 0.02, 0.1)
+	plot!(Plots.translate(C, c, L), fill=(:white,1,0), line=(:black, 1))
+	plot!(Plots.translate(C, c, 0), fill=(:white,1,0), line=(domain_color, 1))
+	plot!(Plots.translate(C, 0, L), fill=(:white,1,0), line=(range_color, 1))
+
+	annotate!([
+	(c, 0, text(L"c", :top)),
+		(c-δ, 0, text(L"c - \delta", 10, :top)),
+		(c+δ, 0, text(L"c + \delta", 10, :top)),
+		(0, L, text(L"L", :right)),
+		(0, L+ϵ, text(L"L + \epsilon", 10, :right)),
+		(0, L-ϵ, text(L"L - \epsilon", 10, :right)),
+
+	])
+
+end
+plt</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 14" src="/matsh/cwj/dd9f828ca18d7df35c594a0f0721462a5fa1e81c62af2eeffddf6bad900430d7.png"></div>
+<div class="code-cell" id="cell-47"><details><summary>Julia 源码</summary><pre class="julia" data-line="1209"><code>#| echo: false
+plotly()
+nothing</code></pre></details></div>
+<p>说明极限 <span id="math-367" class="math inline">\epsilon-\delta</span> 定义要求的示意图（像用红色涂画在 <span id="math-368" class="math inline">y</span> 轴上）。区间内的点 <span id="math-369" class="math inline">x</span> 若落在以 <span id="math-370" class="math inline">\delta</span> 为半径、以 <span id="math-371" class="math inline">c</span> 为中心的区间内（<span id="math-372" class="math inline">c</span> 除外，对应区间在 <span id="math-373" class="math inline">x</span> 轴上涂成蓝色），其像必须落在 <span id="math-374" class="math inline">L-\epsilon</span> 与 <span id="math-375" class="math inline">L+ \epsilon</span> 的界限之内；其中 <span id="math-376" class="math inline">\delta</span> 可以基于 <span id="math-377" class="math inline">\epsilon</span> 选取，但要对每一个正的 <span id="math-378" class="math inline">\epsilon</span> 都能选取，而不仅仅是针对某一个固定的值。</p>
+<a class="permalink" href="#fig-limit-e-d" aria-label="链接到 fig-limit-e-d">§</a></div>
+<p>一个简单的情形是线性函数。考虑函数 <span id="math-379" class="math inline">f(x) = 3x + 2</span>。验证它在 <span id="math-380" class="math inline">c=1</span> 处的极限是 <span id="math-381" class="math inline">5</span>。</p>
+<p>我们用“数值”方法展示 <span id="math-382" class="math inline">\delta = \epsilon/3</span>。</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="1224"><code>#| hold: true
+f(x) = 3x + 2
+c, L = 1, 5
+epsilon = rand()                  # some number in (0,1)
+delta = epsilon / 3
+xs = c .+ delta * rand(100)       # 100 numbers, c &lt; x &lt; c + delta
+as = [abs(f(x) - L) &lt; epsilon for x in xs]
+all(as)                           # are all the as true?</code></pre><pre class="output"><samp>true</samp></pre></div>
+<p>这些代码行产生一个随机的 <span id="math-383" class="math inline">\epsilon</span>，以及相应的 <span id="math-384" class="math inline">\delta</span>，然后在 <span id="math-385" class="math inline">(c, c+\delta)</span> 内取 100 个数验证不等式 <span id="math-386" class="math inline">\lvert f(x) - L \rvert &lt; \epsilon</span> 对每个数都成立。若 <code>true</code> 总能得到——当 <span id="math-387" class="math inline">L</span> 是极限且 <span id="math-388" class="math inline">\delta</span> 选取恰当时，反复运行它们应当总是如此。当然，我们还应当验证 <span id="math-389" class="math inline">c</span> 左侧的值。</p>
+<p>（严格来说随机数落在 <span id="math-390" class="math inline">[0,1)</span> 中，因此理论上 <code>epsilon</code> 可能取到 <code>0</code>。所以如果加上某种保护，例如 <code>epsilon = max(eps(), rand())</code>，上述方法会更稳妥。不过严格定义是纸笔推导的领域，我们就不深究了。）</p>
+<p>在这个例子中，<span id="math-391" class="math inline">\delta</span> 很容易猜，因为函数是线性的，斜率为 <span id="math-392" class="math inline">3</span>。这基本上说明 <span id="math-393" class="math inline">y</span> 的尺度是 <span id="math-394" class="math inline">x</span> 尺度的 3 倍。对非线性函数，求 <span id="math-395" class="math inline">\delta</span> 对于给定的 <span id="math-396" class="math inline">\epsilon</span> 可能更具挑战性。</p>
+<h5 id="example-12">例<a class="permalink" href="#example-12" aria-label="链接到 example-12">§</a></h5>
+<p>我们用定义证明：对任意固定的 <span id="math-397" class="math inline">a</span> 和 <span id="math-398" class="math inline">n</span>， <span id="math-399" class="math display">
+\lim_{x \rightarrow a} x^n = a^n.
+</span></p>
+<p>这个证明用到基于绝对值性质的估计。</p>
+<p>我们考察 <span id="math-400" class="math inline">f(x) - L = x^n - a^n = (x-a)(x^{n-1} + x^{n-2}a + \cdots + x^1a^{n-1} + a^n)</span>。</p>
+<p>取绝对值，由三角不等式得到一个不等式：</p>
+<p><span id="math-401" class="math display">
+\lvert x^n - a^n\rvert \leq \lvert x-a\rvert\cdot
+\left(
+\lvert x^{n-1}\rvert +
+\lvert x^{n-2}\rvert\lvert a\rvert +
+\cdots +
+\lvert x^1\rvert\lvert a^{n-1}\rvert +
+\lvert a^n\rvert
+\right).
+</span></p>
+<p>现在，给定 <span id="math-402" class="math inline">\epsilon&gt;0</span>，我们要找满足极限定义之要求的 <span id="math-403" class="math inline">\delta&gt;0</span>，对应 <span id="math-404" class="math inline">f(x) = x^n</span> 和 <span id="math-405" class="math inline">L=a^n</span>。暂时假设 <span id="math-406" class="math inline">\delta &lt; 1</span>。那么我们可以假设 <span id="math-407" class="math inline">\lvert x-a\rvert &lt; \delta</span>，并且</p>
+<p><span id="math-408" class="math display">
+\lvert x\rvert = \lvert x - a + a\rvert \leq \lvert x-a\rvert + \lvert a\rvert &lt; 1 + \lvert a\rvert
+</span></p>
+<p>这说明此时</p>
+<p><span id="math-409" class="math display">
+\begin{align*}
+\lvert x^n - a^n\rvert
+&amp;\leq
+\lvert x-a\rvert\cdot \left(
+\lvert x\rvert^{n-1} +
+\lvert x\rvert^{n-2}\lvert a\rvert +
+\cdots +
+\lvert x\rvert^1\lvert a^{n-1}\rvert +
+\lvert a^n\rvert
+\right)\\
+%%
+&amp;\leq \lvert x - a\rvert
+\cdot \left(
+(\lvert a\rvert+1)^{n-1} +
+(\lvert a\rvert+1)^{n-2}\lvert a\rvert
++ \cdots +
+(\lvert a\rvert+1)^1 \lvert a^{n-1}\rvert +
+\lvert a^n \rvert
+\right)\\
+&amp;\leq \lvert x-a\rvert \cdot C,
+\end{align*}
+</span></p>
+<p>其中 <span id="math-410" class="math inline">C</span> 只是某个不依赖于 <span id="math-411" class="math inline">x</span>、只依赖于 <span id="math-412" class="math inline">a</span> 和 <span id="math-413" class="math inline">n</span> 的常数。</p>
+<p>于是若 <span id="math-414" class="math inline">\delta &lt; 1</span> 且 <span id="math-415" class="math inline">\delta &lt; \epsilon/C</span>，并且若 <span id="math-416" class="math inline">0 &lt; \lvert x - a \rvert &lt; \delta</span>，那么</p>
+<p><span id="math-417" class="math display">
+\lvert f(x) - L \rvert =
+\lvert x^n - a^n\rvert \leq \lvert x-a\rvert \cdot C \leq \delta\cdot C &lt; \frac{\epsilon}{C} \cdot C = \epsilon.
+</span></p>
+<p>有了这个结果，利用极限的运算法则就能立即把它推广到任意多项式 <span id="math-418" class="math inline">p(x),</span>：可得 <span id="math-419" class="math inline">\lim_{x \rightarrow c} p(x) = p(a)</span>。（因为 <span id="math-420" class="math inline">c_n x^n \rightarrow c_n a^n</span>，而两个有极限的函数之和的极限等于极限之和。）基于此，后面我们会说任意多项式对所有 <span id="math-421" class="math inline">x</span> 都是<em>连续</em>的。</p>
+<h2 id="section-12">习题<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>由 <a href="#fig-limit-rational-function-x-squared-minus-3x-plus-2-over-x-squared-minus-6x-plua-5">图 15</a> 中的图像，求极限：</p>
+<p><span id="math-422" class="math display">
+L = \lim_{x\rightarrow 1}  \frac{x^2−3x+2}{x^2−6x+5}
+</span></p>
+<div id="fig-limit-rational-function-x-squared-minus-3x-plus-2-over-x-squared-minus-6x-plua-5"><strong class="caption">图 15</strong>
+<div class="code-cell" id="cell-49"><details><summary>Julia 源码</summary><pre class="julia" data-line="1327"><code>#| hold: true
+#| echo: false
+f(x) = (x^2 - 3x +2) / (x^2 - 6x + 5)
+plot(f, 0,2)</code></pre></details></div>
+<p><span id="math-423" class="math inline">f(x)</span> 在 <span id="math-424" class="math inline">[1-1, 1 + 1]</span> 上的图像。</p>
+<a class="permalink" href="#fig-limit-rational-function-x-squared-minus-3x-plus-2-over-x-squared-minus-6x-plua-5" aria-label="链接到 fig-limit-rational-function-x-squared-minus-3x-plus-2-over-x-squared-minus-6x-plua-5">§</a></div>
+<div class="code-cell" id="cell-50"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1337"><code>#| hold: true
+#| echo: false
+answer = 1/4
+numericq(answer, 1e-1)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>由图像求极限 <span id="math-425" class="math inline">L</span>：</p>
+<p><span id="math-426" class="math display">
+L = \lim_{x \rightarrow -2} \frac{x}{x+1} \frac{x^2}{x^2 + 4}
+</span></p>
+<div id="fig-plot-x-over-x-plus-1-times-x-squared-over-x-squared-plus-4"><strong class="caption">图 16</strong>
+<div class="code-cell" id="cell-51"><details><summary>Julia 源码</summary><pre class="julia" data-line="1355"><code>#| hold: true
+#| echo: false
+f(x) = x/(x+1)*x^2/(x^2+4)
+plot(f, -3, -1.25)</code></pre></details></div>
+<p><span id="math-427" class="math inline">f(x)</span> 在 <span id="math-428" class="math inline">[-3, -1.25]</span> 上的图像</p>
+<a class="permalink" href="#fig-plot-x-over-x-plus-1-times-x-squared-over-x-squared-plus-4" aria-label="链接到 fig-plot-x-over-x-plus-1-times-x-squared-over-x-squared-plus-4">§</a></div>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1365"><code>#| hold: true
+#| echo: false
+f(x) = x/(x+1)*x^2/(x^2+4)
+val = f(-2)
+numericq(val, 1e-1)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>用图像方法考察下面的极限，</p>
+<p><span id="math-429" class="math display">
+L = \lim_{x \rightarrow 0} \frac{e^x - 1}{x}.
+</span></p>
+<p>利用 <a href="#fig-exp-x-minus-1-over-x">图 17</a>。<span id="math-430" class="math inline">L</span> 的值是多少？</p>
+<div id="fig-exp-x-minus-1-over-x"><strong class="caption">图 17</strong>
+<div class="code-cell" id="cell-53"><details><summary>Julia 源码</summary><pre class="julia" data-line="1386"><code>#| hold: true
+#| echo: false
+f(x) = (exp(x) - 1)/x
+p = plot(f, -1, 1)</code></pre></details></div>
+<p><span id="math-431" class="math inline">f(x) = (e^x - 1)/x</span> 在 <span id="math-432" class="math inline">[-1,1]</span> 上的图像</p>
+<a class="permalink" href="#fig-exp-x-minus-1-over-x" aria-label="链接到 fig-exp-x-minus-1-over-x">§</a></div>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1395"><code>#| hold: true
+#| echo: false
+val = N(limit((exp(x)-1)/x, x =&gt; 0))
+numericq(val, 1e-1)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>从图像上考察极限</p>
+<p><span id="math-433" class="math display">
+\lim_{x \rightarrow 0} \frac{\cos(x) - 1}{x}.
+</span></p>
+<p>极限存在，它的值是多少？</p>
+<div class="code-cell" id="cell-55"><details><summary>Julia 源码</summary><pre class="julia" data-line="1414"><code>#| hold: true
+#| echo: false
+f(x) = (cos(x) - 1)/x
+p = plot(f, -1, 1)</code></pre></details></div>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1421"><code>#| hold: true
+#| echo: false
+val = 0
+numericq(val, 1e-2)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>在 <a href="#fig-which-graph-has-no-limit-at-a">图 18</a> 中，选出在 <span id="math-434" class="math inline">a</span> 处没有极限的图像。</p>
+<div id="fig-which-graph-has-no-limit-at-a"><strong class="caption">图 18</strong>
+<div class="code-cell" id="cell-57"><details><summary>Julia 源码</summary><pre class="julia" data-line="1434"><code>#| hold: true
+#| echo: false
+gr()
+let
+    p1 = plot(;axis=nothing, legend=false)
+    title!(p1, "(a)")
+    plot!(p1, x -&gt; x^2, 0, 2, color=:black)
+    plot!(p1, zero, linestyle=:dash)
+    annotate!(p1,[(1,0,text(L"a",:top))])
+
+    p2 = plot(;axis=nothing, legend=false)
+    title!(p2, "(b)")
+    plot!(p2, x -&gt; 1/(1-x), 0, .95, color=:black)
+    plot!(p2, x-&gt; -1/(1-x), 1.05, 2, color=:black)
+    plot!(p2, zero, linestyle=:dash)
+    annotate!(p2,[(1,0,text(L"a",:top))])
+
+    p3 = plot(;axis=nothing, legend=false)
+    title!(p3, "(c)")
+    plot!(p3, sinpi, 0, 2, color=:black)
+    plot!(p3, zero, linestyle=:dash)
+    annotate!(p3,[(1,0,text("a",:top))])
+
+    p4 = plot(;axis=nothing, legend=false)
+    title!(p4, "(d)")
+    plot!(p4, x -&gt; x^x, 0, 2, color=:black)
+    plot!(p4, zero, linestyle=:dash)
+    annotate!(p4,[(1,0,text(L"a",:top))])
+
+    l = @layout[a b; c d]
+    p = plot(p1, p2, p3, p4, layout=l)
+    imgfile = tempname() * ".png"
+    savefig(p, imgfile)
+    hotspotq(imgfile, (1/2,1), (1/2,1))
+end</code></pre></details></div>
+<p>选出在 <span id="math-435" class="math inline">a</span> 处没有极限的图像</p>
+<a class="permalink" href="#fig-which-graph-has-no-limit-at-a" aria-label="链接到 fig-which-graph-has-no-limit-at-a">§</a></div>
+<div class="code-cell" id="cell-58"><details><summary>Julia 源码</summary><pre class="julia" data-line="1475"><code>#| echo: false
+plotly();</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>下面这个极限很常用：</p>
+<p><span id="math-436" class="math display">
+\lim_{h \rightarrow 0} \frac{e^{x + h} - e^x}{h} = L.
+</span></p>
+<p>从分子中提取 <span id="math-437" class="math inline">e^x</span> 并运用极限法则，可把它写成</p>
+<p><span id="math-438" class="math display">
+L = e^x \lim_{h \rightarrow 0} \frac{e^h - 1}{h}.
+</span></p>
+<p><span id="math-439" class="math inline">L</span> 是多少？</p>
+<div class="code-cell" id="cell-59"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1500"><code>#| hold: true
+#| echo: false
+choices = ["``0``", "``1``", "``e^x``"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>下面这个极限很常用：</p>
+<p><span id="math-440" class="math display">
+\lim_{h \rightarrow 0} \frac{\sin(x + h) - \sin(x)}{h} = L.
+</span></p>
+<p>答案应当依赖于 <span id="math-441" class="math inline">x</span>，不过它也有可能是一个常数。利用二倍角公式和极限法则，可以把它写成：</p>
+<p><span id="math-442" class="math display">
+L = \cos(x) \lim_{h \rightarrow 0}\frac{\sin(h)}{h} + \sin(x) \lim_{h \rightarrow 0}\frac{\cos(h)-1}{h}.
+</span></p>
+<p>利用最后一个结果，<span id="math-443" class="math inline">L</span> 的值是多少？</p>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1528"><code>#| hold: true
+#| echo: false
+choices = ["``\\cos(x)``", "``\\sin(x)``", "``1``", "``0``", "``\\sin(h)/h``"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>求当 <span id="math-444" class="math inline">x</span> 趋于 <span id="math-445" class="math inline">2</span> 时下列式子的极限</p>
+<p><span id="math-446" class="math display">
+f(x) = \frac{3x^2 - x -10}{x^2 - 4}
+</span></p>
+<div class="code-cell" id="cell-61"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1546"><code>#| hold: true
+#| echo: false
+f(x) = (3x^2 - x - 10)/(x^2 - 4);
+val = convert(Float64, N(limit(f(x), x =&gt; 2)))
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>求当 <span id="math-447" class="math inline">x</span> 趋于 <span id="math-448" class="math inline">-2</span> 时下列式子的极限</p>
+<p><span id="math-449" class="math display">
+f(x) = \frac{\frac{1}{x} + \frac{1}{2}}{x^3 + 8}
+</span></p>
+<div class="code-cell" id="cell-62"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1564"><code>#| hold: true
+#| echo: false
+f(x) = ((1/x) + (1/2))/(x^3 + 8)
+numericq(-1/48, .001)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>求当 <span id="math-450" class="math inline">x</span> 趋于 <span id="math-451" class="math inline">27</span> 时下列式子的极限</p>
+<p><span id="math-452" class="math display">
+f(x) = \frac{x - 27}{x^{1/3} - 3}
+</span></p>
+<div class="code-cell" id="cell-63"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1581"><code>#| hold: true
+#| echo: false
+f(x) = (x - 27)/(x^(1//3) - 3)
+val = N(limit(f(x), x =&gt; 27))
+numericq(val)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>求极限</p>
+<p><span id="math-453" class="math display">
+L = \lim_{x \rightarrow \pi/2} \frac{\tan (2x)}{x - \pi/2}
+</span></p>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1599"><code>#| hold: true
+#| echo: false
+f(x) = tan(2x)/(x-PI/2)
+val = N(limit(f(x), x =&gt; PI/2))
+numericq(val)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p><span id="math-454" class="math inline">\sin(x)/x</span> 在 <span id="math-455" class="math inline">0</span> 处的极限有一个数值。这依赖于 <span id="math-456" class="math inline">x</span> 以弧度度量这一事实。试着用 <code>limit(sind(x)/x, x =&gt; 0)</code> 求这个极限。它的值是多少？</p>
+<div class="code-cell" id="cell-65"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1613"><code>#| hold: true
+#| echo: false
+choices = [q"0", q"1", q"pi/180", q"180/pi"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<p>极限 <code>limit(sinpi(x)/x, x =&gt; 0)</code> 是多少？</p>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1624"><code>#| hold: true
+#| echo: false
+choices = [q"0", q"1", q"pi", q"1/pi"]
+answer = 3
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-13">问题：极限的性质<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>极限的若干性质使我们能把较复杂的问题分解成较小的子问题。例如，</p>
+<p><span id="math-457" class="math display">
+\lim (f(x) + g(x)) = \lim f(x) + \lim g(x)
+</span></p>
+<p>是一个记号，表示可以对两个函数之和取极限，也可以先分别取极限再相加，只要涉及的所有极限都存在，答案就不变。</p>
+<p>两者任选其一，求 <span id="math-458" class="math inline">f(x) = \sin(x) + \tan(x) + \cos(x)</span> 的极限，当 <span id="math-459" class="math inline">x</span> 趋于 <span id="math-460" class="math inline">0</span> 时。</p>
+<div class="code-cell" id="cell-67"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1648"><code>#| hold: true
+#| echo: false
+f(x) = sin(x) + tan(x) + cos(x)
+numericq(f(0), 1e-5)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>上面能写出</p>
+<p><span id="math-461" class="math display">
+\lim_{x\rightarrow c} f(g(x)) = L,
+</span></p>
+<p>成立的关键假设（当 <span id="math-462" class="math inline">\lim_{x\rightarrow b} f(x) = L</span> 和 <span id="math-463" class="math inline">\lim_{x\rightarrow c}g(x) = b</span> 时）是<em>连续性</em>。</p>
+<p>这个<a href="https://en.wikipedia.org/wiki/Limit_of_a_function#Limits_of_compositions_of_functions">例子</a> 说明了为什么它很重要。</p>
+<p>取</p>
+<p><span id="math-464" class="math display">
+f(x) = \begin{cases}
+0 &amp;~ x \neq 0\\
+1 &amp;~ x = 0
+\end{cases}
+</span></p>
+<p>我们有 <span id="math-465" class="math inline">\lim_{x\rightarrow 0}f(x) = 0</span>，因为 <span id="math-466" class="math inline">0</span> 显然是可去间断点。所以如果上述结论适用，我们就会有 <span id="math-467" class="math inline">\lim_{x \rightarrow 0}f(f(x)) = 0</span>。但这并不成立。在 <span id="math-468" class="math inline">0</span> 处 <span id="math-469" class="math inline">f(f(x))</span> 的极限是多少？</p>
+<div class="code-cell" id="cell-68"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1684"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>当 <span id="math-470" class="math inline">h</span> 从右侧趋于 <span id="math-471" class="math inline">0</span> 时（即假设 <span id="math-472" class="math inline">h&gt;0</span>），这个函数有极限吗？</p>
+<p><span id="math-473" class="math display">
+\frac{h^h - 1}{h}
+</span></p>
+<div class="code-cell" id="cell-69"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1700"><code>#| hold: true
+#| echo: false
+choices = [
+"是，其值为 `-9.2061`",
+"是，其值为 `-11.5123`",
+"否，该值趋向负无穷"
+];
+answer = 3;
+buttonq(choices, answer)</code></pre></details></div>
+<h6 id="question-16">问题<a class="permalink" href="#question-16" aria-label="链接到 question-16">§</a></h6>
+<p>计算极限</p>
+<p><span id="math-474" class="math display">
+\lim_{x \rightarrow 1} \frac{x}{x-1} - \frac{1}{\ln(x)}.
+</span></p>
+<div class="code-cell" id="cell-70"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1722"><code>#| hold: true
+#| echo: false
+f(x) = x/(x-1) - 1/log(x)
+val = convert(Float64, N(limit(f(x), x =&gt; 1)))
+numericq(val)</code></pre></details></div>
+<h6 id="question-17">问题<a class="permalink" href="#question-17" aria-label="链接到 question-17">§</a></h6>
+<p>计算极限</p>
+<p><span id="math-475" class="math display">
+\lim_{x \rightarrow 1/2} \frac{1}{\pi} \frac{\cos(\pi x)}{1 - (2x)^2}.
+</span></p>
+<div class="code-cell" id="cell-71"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1740"><code>#| hold: true
+#| echo: false
+f(x) =  1/PI * cos(PI*x)/(1 - (2x)^2)
+val = convert(Float64, N(limit(f(x), x =&gt; 1//2)))
+numericq(val)</code></pre></details></div>
+<h6 id="question-18">问题<a class="permalink" href="#question-18" aria-label="链接到 question-18">§</a></h6>
+<p>计算极限</p>
+<p><span id="math-476" class="math display">
+\lim_{x \rightarrow 0} \frac{x\sin(\sin(x)) - \sin^2(x)}{x^6}.
+</span></p>
+<div class="code-cell" id="cell-72"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1758"><code>#| hold: true
+#| echo: false
+f(x) =  (x * sin(sin(x))- sin(x)^2)/x^6
+val = convert(Float64, N(limit(f(x), x =&gt; 0)))
+numericq(val)</code></pre></details></div>
+<h6 id="question-19">问题<a class="permalink" href="#question-19" aria-label="链接到 question-19">§</a></h6>
+<p>计算极限</p>
+<p><span id="math-477" class="math display">
+\lim_{x \rightarrow 0} \frac{\tan(x) - 24  \tan(x/2)}{4  \sin(x) - 5  x}.
+</span></p>
+<div class="code-cell" id="cell-73"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1777"><code>#| hold: true
+#| echo: false
+f(x) = (tan(x) - 24 * tan(x/2)) / (4 * sin(x) - 5 * x)
+val = N(limit(f(x), x =&gt; 0))
+numericq(val)</code></pre></details></div>
+<h6 id="question-20">问题<a class="permalink" href="#question-20" aria-label="链接到 question-20">§</a></h6>
+<p>有些极限含有参数。例如，假设我们如下定义 <code>ex</code>：</p>
+<div class="code-cell" id="cell-74"><pre class="julia" data-line="1791"><code>#| hold: true
+@syms m::real k::real
+ex = (1 + k*x)^(m/x)</code></pre></div>
+<p><code>limit(ex, x =&gt; 0)</code> 的结果是什么？</p>
+<div class="code-cell" id="cell-75"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1800"><code>#| hold: true
+#| echo: false
+choices = ["``e^{km}``", "``e^{k/m}``", "``k/m``", "``m/k``", "``0``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-21">问题<a class="permalink" href="#question-21" aria-label="链接到 question-21">§</a></h6>
+<p>对给定的 <span id="math-478" class="math inline">a</span>，求</p>
+<p><span id="math-479" class="math display">
+L = \lim_{x \rightarrow 0+} (1 + a\cdot (e^{-x} -1))^{(1/x)}
+</span></p>
+<div class="code-cell" id="cell-76"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1818"><code>#| hold: true
+#| echo: false
+choices = ["``e^{-a}``", "``e^a``", "``a``", "``L`` 不存在"]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-22">问题<a class="permalink" href="#question-22" aria-label="链接到 question-22">§</a></h6>
+<p>对正整数 <span id="math-480" class="math inline">m</span> 和 <span id="math-481" class="math inline">n</span>，求</p>
+<p><span id="math-482" class="math display">
+\lim_{x \rightarrow 1} \frac{x^{1/m}-1}{x^{1/n}-1}?
+</span></p>
+<div class="code-cell" id="cell-77"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1835"><code>#| hold: true
+#| echo: false
+choices = ["``m/n``", "``n/m``", "``mn``", "极限不存在"]
+radioq(choices, 2)</code></pre></details></div>
+<h6 id="question-23">问题<a class="permalink" href="#question-23" aria-label="链接到 question-23">§</a></h6>
+<p><code>SymPy</code> 会求出什么极限？对这里定义的 <code>ex</code>，使用 <code>limit(ex, x =&gt; 0)</code>：</p>
+<div class="code-cell" id="cell-78"><pre class="julia" data-line="1848"><code>#| hold: true
+@syms x a
+ex = (a^x - 1)/x</code></pre></div>
+<div class="code-cell" id="cell-79"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1854"><code>#| hold: true
+#| echo: false
+choices = ["``\\log(a)``", "``a``", "``e^a``", "``e^{-a}``"]
+radioq(choices, 1)</code></pre></details></div>
+<p><code>SymPy</code> 是否本应需要类似下面的假设</p>
+<div class="code-cell" id="cell-80"><pre class="julia" data-line="1864"><code>@syms a::positive</code></pre><pre class="output"><samp>(a,)</samp></pre></div>
+<div class="code-cell" id="cell-81"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1868"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-24">问题<a class="permalink" href="#question-24" aria-label="链接到 question-24">§</a></h6>
+<p>极限</p>
+<p><span id="math-483" class="math display">
+L= \lim_{x \rightarrow 0} \left(\frac{a^x - x \log(a)}{b^x - x\log(b)}\right)^{1/x^2}
+</span></p>
+<p>当 <span id="math-484" class="math inline">a=3</span> 和 <span id="math-485" class="math inline">b=2</span> 时</p>
+<p>可以用<em>两</em>种不同的方式用符号方法计算：</p>
+<div class="code-cell" id="cell-82"><pre class="julia" data-line="1886"><code>@syms x
+a, b = 3, 2
+f(x) = ((a^x - x*log(a))/(b^x - x*log(b)))^(1/x^2)
+limit(f(x), x=&gt;0)</code></pre></div>
+<p><em>或者</em></p>
+<div class="code-cell" id="cell-83"><pre class="julia" data-line="1895"><code>@syms x a b
+f(x) = ((a^x - x*log(a))/(b^x - x*log(b)))^(1/x^2)
+L = limit(f(x), x=&gt;0)
+L(a =&gt; 3, b=&gt;2)</code></pre></div>
+<p>哪一个是正确的？</p>
+<div class="code-cell" id="cell-84"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1904"><code>#| echo: false
+choices = ["第一个", "第二个"]
+explanation = """
+第一个极限不正确，因为 `log(3)` 是按数值而非符号方式求值的。浮点近似值与符号表达式之间的差异足以使第一个极限算得无穷大，尽管实际的极限是有限的。
+"""
+buttonq(choices, 2; explanation=explanation)</code></pre></details></div>
+<h6 id="question-25">问题：夹逼定理<a class="permalink" href="#question-25" aria-label="链接到 question-25">§</a></h6>
+<p>我们来看函数 <span id="math-486" class="math inline">f(x) = x \sin(1/x)</span>。<a href="#fig-squeeze-theorem-x-sin-1-over-x-and-abs-x">图 19</a> 画出了函数在 <span id="math-487" class="math inline">0</span> 附近的图像，以及 <span id="math-488" class="math inline">\lvert x \rvert</span> 和 <span id="math-489" class="math inline">-\lvert x \rvert</span> 的图像。</p>
+<div id="fig-squeeze-theorem-x-sin-1-over-x-and-abs-x"><strong class="caption">图 19</strong>
+<div class="code-cell" id="cell-85"><details><summary>Julia 源码</summary><pre class="julia" data-line="1921"><code>#| hold: true
+#| echo: false
+f(x) = x == 0 ? NaN : x * sin(1/x)
+c, delta = 0, 1/4
+plot(f, c - delta, c + delta; legend=false, line=(:blue,))
+plot!(abs; line=(:black,))
+plot!(x -&gt; -abs(x); line=(:black,))</code></pre></details></div>
+<p><span id="math-490" class="math inline">f(x) = x \sin(1/x)</span> 在 <span id="math-491" class="math inline">[-1/4, 1/4]</span> 上的图像，以及 <span id="math-492" class="math inline">\lvert x\rvert</span> 和 <span id="math-493" class="math inline">-\lvert x \rvert</span> 的图像。</p>
+<a class="permalink" href="#fig-squeeze-theorem-x-sin-1-over-x-and-abs-x" aria-label="链接到 fig-squeeze-theorem-x-sin-1-over-x-and-abs-x">§</a></div>
+<p>这张图清楚地显示它在 <span id="math-494" class="math inline">0</span> 附近振荡。对函数 <span id="math-495" class="math inline">f</span> 的图像，我们又画上了 <span id="math-496" class="math inline">g(x) = \lvert x\rvert</span> 和 <span id="math-497" class="math inline">h(x) = - \lvert x\rvert</span> 的图像。从 <a href="#fig-squeeze-theorem-x-sin-1-over-x-and-abs-x">图 19</a> 的图中很容易用“夹逼定理”看出在 <span id="math-498" class="math inline">x=0</span> 处的极限为 <span id="math-499" class="math inline">0</span>。为什么？</p>
+<div class="code-cell" id="cell-86"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1937"><code>#| hold: true
+#| echo: false
+choices=[L"""$g$ 和 $h$ 在 $x=0$ 处的极限都是 $0$，且函数 $f$ 夹在
+$g$ 与 $h$ 之间，所以它的极限必为 $0$。
+""",
+	     L"由于 $g(x) &gt; h(x)$，函数 $g$ 和 $h$ 相互挤压",
+         L"函数 $f$ 没有极限——它在 $0$ 附近振荡得太剧烈"]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>（<a href="https://en.wikipedia.org/wiki/Squeeze_theorem">维基百科</a> 上关于夹逼定理的词条有这样一段未经证实但颇具趣味性的细节：</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+这个别名借两侧的界趋于同一终点来解释夹逼。</p>
+</div>
+<h6 id="question-26">问题<a class="permalink" href="#question-26" aria-label="链接到 question-26">§</a></h6>
+<p>阿基米德在求 <span id="math-500" class="math inline">\pi</span> 的上下界时，使用了 <span id="math-501" class="math inline">n</span> 边形，边数取 <span id="math-502" class="math inline">12, 24, 48,</span> 和 <span id="math-503" class="math inline">96</span>。这是为了让所涉及的三角学在内角上能精确求解（例如 <span id="math-504" class="math inline">n=12</span> 与 <span id="math-505" class="math inline">\pi/6</span> 的内角相关，其 <code>sin</code> 和 <code>cos</code> 可用简单几何算出。参见 <a href="https://arxiv.org/pdf/2008.07995.pdf">Damini 和 Abhishek</a>）。这些精确解导出了后续的界。一种更现代的、界定半径为 <span id="math-506" class="math inline">r</span> 的圆周长的方法，是利用 <span id="math-507" class="math inline">n</span> 边形（内角为 <span id="math-508" class="math inline">\theta</span>）并借助三角函数。上界可借助如下方式求得（使用角为 <span id="math-509" class="math inline">\theta/2</span>、对边为 <span id="math-510" class="math inline">x</span>、邻边为 <span id="math-511" class="math inline">r</span> 的三角形：</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+下文的 <span id="math-note-1" class="math inline">\theta=2\pi/n</span> 是圆心角。两个周长界的极限均为 <span id="math-note-2" class="math inline">2\pi r</span>，再除以直径才得到 <span id="math-note-3" class="math inline">\pi</span>。</p>
+</div>
+<div class="code-cell" id="cell-87"><pre class="julia" data-line="1962"><code>@syms theta::real r::real</code></pre><pre class="output"><samp>(theta, r)</samp></pre></div>
+<div class="code-cell" id="cell-88"><pre class="julia" data-line="1966"><code>#| hold: true
+x = r * tan(theta/2)
+n = 2PI/theta     # using PI to avoid floating point roundoff in 2pi
+# C &lt; n * 2x
+upper = n*2x</code></pre></div>
+<p>下界则使用角为 <span id="math-512" class="math inline">\theta/2</span>、斜边为 <span id="math-513" class="math inline">r</span>、对边为 <span id="math-514" class="math inline">x</span> 的三角形：</p>
+<div class="code-cell" id="cell-89"><pre class="julia" data-line="1977"><code>#| hold: true
+x = r*sin(theta/2)
+n = 2PI/theta
+# C &gt; n * 2x
+lower = n*2x</code></pre></div>
+<p>利用以上结果，求 <code>upper</code> 和 <code>lower</code> 的极限。它们相等吗？等于某个熟悉的值吗？</p>
+<div class="code-cell" id="cell-90"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1988"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<p>（如果相等，那么夹逼定理就会说明 <span id="math-515" class="math inline">\pi</span> 是它们共同的极限。）</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p><code>limit</code> 函数默认只计算<em>右</em>极限（下一节将介绍）；可通过 <code>dir</code> 关键字参数更改：<code>dir="+-"</code> 对应本节讨论的双侧极限，<code>dir="-"</code> 对应左极限，默认的 <code>dir="+"</code> 对应右极限。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>这次和接下来两次调用 <code>limit</code> 都应指定 <code>dir="+-"</code>，因为 SymPy 默认只从 <code>c</code> 的右侧计算极限。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

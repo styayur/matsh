@@ -1,0 +1,260 @@
+<h2 id="section-1"><code>DifferentialEquations</code> 软件包套件<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using OrdinaryDiffEq
+using DiffEqBase: terminate!
+using Plots</code></pre></div>
+<hr>
+<p><a href="https://github.com/SciML/DifferentialEquations.jl"><code>DifferentialEquations</code></a> 套件提供了多种微分方程求解器。本节只简要讨论常微分方程（ODE），因此仅需使用套件中的一小部分，即 <code>OrdinaryDiffEq</code>。要进一步了解这类方程以及套件涵盖的其他许多类型的方程，可参阅<a href="https://docs.sciml.ai/DiffEqDocs/stable/">文档</a>、配套教程等资料。</p>
+<h2 id="section-2">SIR 模型<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>我们依照 <a href="https://www.maa.org/press/periodicals/loci/joma/the-sir-model-for-spread-of-disease-introduction">Smith 和 Moore</a> 的介绍，讨论描述疾病传播的 SIR 模型。新冠疫情期间，这一模型得到了广泛应用。</p>
+<p>基本模型将人群分为三组：<strong>易感者</strong>、<strong>感染者</strong>和<strong>康复者</strong>。三组人数之和为固定的总人口数 <span id="math-1" class="math inline">N</span>，各组人数则随时间变化。分别用 <span id="math-2" class="math inline">S(t)</span>、<span id="math-3" class="math inline">I(t)</span> 和 <span id="math-4" class="math inline">R(t)</span> 表示三组人数，用 <span id="math-5" class="math inline">s(t)=S(t)/N</span>、<span id="math-6" class="math inline">i(t) = I(t)/N</span> 和 <span id="math-7" class="math inline">r(t) = R(t)/N</span> 表示各组所占的比例。</p>
+<p>Smith 和 Moore 对这三组人作出以下<em>假设</em>：</p>
+<blockquote>
+<p>由于不考虑出生和迁入，易感者组没有新成员加入。个体只有在受到感染后才会离开易感者组。</p>
+</blockquote>
+<p>因此，<span id="math-8" class="math inline">S(t)</span> 随时间的变化率取决于当前易感者人数以及易感者与感染者的接触程度。模型<em>假设</em>每名感染者每天有 <span id="math-9" class="math inline">b</span> 次足以传播疾病的接触。接触对象并非全是易感者，但若假设各组人群均匀混合，则每名感染者平均每天与易感者接触 <span id="math-10" class="math inline">b \cdot S(t)/N</span> 次。模型对每名感染者的处理相同，故 <span id="math-11" class="math inline">S(t)</span> 随时间的变化率为：</p>
+<p><span id="math-12" class="math display">
+\frac{dS}{dt} = - b \cdot \frac{S(t)}{N} \cdot I(t) = -b \cdot s(t) \cdot I(t)
+</span></p>
+<p>由于易感者只出不进，变化率为负。两边同除以 <span id="math-13" class="math inline">N</span>，也可写成 <span id="math-14" class="math inline">s'(t) = -b s(t) i(t)</span>。</p>
+<blockquote>
+<p>假设每天都有固定比例 <span id="math-15" class="math inline">k</span> 的感染者康复。</p>
+</blockquote>
+<p>这意味着康复人数随时间的变化取决于 <span id="math-16" class="math inline">k</span> 和感染人数，由此得到方程</p>
+<p><span id="math-17" class="math display">
+\frac{dR}{dt} = k \cdot I(t)
+</span></p>
+<p>用比例也可写成 <span id="math-18" class="math inline">r'(t) = k  \cdot i(t)</span>。</p>
+<p>最后，由于 <span id="math-19" class="math inline">S(t) + I(T) + R(t) = N</span> 为常量，有 <span id="math-20" class="math inline">S'(T) + I'(t) + R'(t) = 0</span> 或 <span id="math-21" class="math inline">s'(t) + i'(t) + r'(t) = 0</span>。</p>
+<p>综合以上各式，可将感染人数的变化率表示为：</p>
+<p><span id="math-22" class="math display">
+\frac{di}{dt} = b   \cdot s(t)   \cdot i(t) - k   \cdot i(t)
+</span></p>
+<p>两位作者将这一模型应用于香港的流感统计数据，其中：</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+S(0) &amp;= 7,900,000\\
+I(0) &amp;= 10\\
+R(0) &amp;= 0\\
+\end{align*}
+</span></p>
+<p>在 <code>Julia</code> 中，我们定义这些参数的值，用 <code>N</code> 表示总人口数，用 <code>u0</code> 表示各组比例。</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="85"><code>S₀, I₀, R₀ = 7_900_000, 10, 0
+N = S₀ + I₀ + R₀
+u0 = [S₀, I₀, R₀]/N       # initial proportions</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 0.9999987341788175
+ 1.2658211825048323e-6
+ 0.0</samp></pre></div>
+<p>对 <span id="math-24" class="math inline">k</span> 和 <span id="math-25" class="math inline">b</span> 的<em>估计</em>如下：平均传染期估计为三天，故取 <span id="math-26" class="math inline">k=1/3</span>；另取 <span id="math-27" class="math inline">b=1/2</span>。后一数值在平时似乎偏低，但对可能因身体很不舒服而留在家中的感染者来说并不低。（若将模型用于新冠病毒感染，<span id="math-28" class="math inline">b</span> 的值肯定会更大。）</p>
+<p>数学建模至此完成，下面尝试用 <code>DifferentialEquations</code> 求出未知函数。</p>
+<h3 id="section-3">预备例子：没有接触的情形<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h3>
+<p>先考虑简单情形。若 <span id="math-29" class="math inline">b=0</span>，则 <span id="math-30" class="math inline">i'(t) = -k   \cdot i(t)</span> 描述感染者的情况。（此时人群之间没有往来。）这是一个常微分方程，可按如下方式求解：</p>
+<div id="fig-SIR-model-HK-data-b-0"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="101"><code>#| hold: true
+k = 1/3
+
+f(u,p,t) = -k * u  # solving  u′(t) = - k u(t)
+
+uᵢ₀= I₀/N
+time_span = (0.0, 20.0)
+
+prob = ODEProblem(f, uᵢ₀, time_span)
+sol = solve(prob, Tsit5(); reltol=1e-8, abstol=1e-8)
+
+plot(sol)</code></pre></div>
+<p>当 <span id="math-31" class="math inline">b=0</span> 时，采用香港数据所给参数的 SIR 模型图像</p>
+<a class="permalink" href="#fig-SIR-model-HK-data-b-0" aria-label="链接到 fig-SIR-model-HK-data-b-0">§</a></div>
+<p><code>sol</code> 对象是一组数，带有方便的 <code>plot</code> 方法。由于感染者不与其他人接触，<a href="#fig-SIR-model-HK-data-b-0">图 1</a> 如预期那样呈现平稳的指数衰减。</p>
+<p>这里有几点需要说明。我们要求解的问题是</p>
+<p><span id="math-32" class="math display">
+\frac{di}{dt} = -k   \cdot i(t) = F(i(t), k, t)
+</span></p>
+<p>其中 <span id="math-33" class="math inline">F</span> 取决于当前值（<span id="math-34" class="math inline">i</span>）、参数（<span id="math-35" class="math inline">k</span>）和时间（<span id="math-36" class="math inline">t</span>）。上面为简便起见，没有用 <span id="math-37" class="math inline">p</span> 传递参数，不过完全可以这样做，下文就会用到。方程中没有显含时间变量 <span id="math-38" class="math inline">t</span>，因此只需写 <code>f(u, p, t) = -k * u</code>。这里 <code>u</code> 是解的通用名称，本例中解记为 <span id="math-39" class="math inline">i</span>。</p>
+<p>建立问题时需要给定初值（<span id="math-40" class="math inline">u_0</span>）和求解的时间区间。这里要模拟实际时间，因此使用浮点数。</p>
+<p>联系上一节来看，关键命令中的泛型函数 <code>solve</code> 根据问题类型（<code>ODEProblem</code>）和近似方法（用 <code>Tsit5()</code> 指定）进行分派。控制收敛的参数通过关键字参数传入。</p>
+<h3 id="section-4">引入接触<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>考虑人群之间的接触要稍复杂一些。此时得到的是一个<em>方程组</em>：</p>
+<p><span id="math-41" class="math display">
+\begin{aligned}
+\frac{ds}{dt} &amp;=-b   \cdot s(t)  \cdot  i(t)  \\
+\frac{di}{dt} &amp;= b  \cdot  s(t)  \cdot  i(t)  - k  \cdot  i(t)\\
+\frac{dr}{dt} &amp;=                                k  \cdot  i(t)\\
+\end{aligned}
+</span></p>
+<p>方程组的求法与单个常微分方程类似，但要作些调整，以便同时处理多个函数。</p>
+<p>我们采用原地更新数值的写法。注意，<code>u</code> 现在同时存放 <span id="math-42" class="math inline">3</span> 个不同函数的值：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="155"><code>function sir!(du, u, p, t)
+    k, b = p
+    s, i, r = u[1], u[2], u[3]
+
+    ds = -b * s * i
+    di =  b * s * i - k * i
+    dr =              k * i
+
+    du[1], du[2], du[3] = ds, di, dr
+end</code></pre><pre class="output"><samp>sir! (generic function with 1 method)</samp></pre></div>
+<p>记号 <code>du</code> 既能让人想到导数，也能让人想到微小的增量。数学模型用导数描述变化，数值求解时则选取时间步长，按该步内的增量更新解。这里使用的 <code>Tsit5()</code> 求解器会自适应地选择时间步长 <code>dt</code>；若改用 <code>Euler</code> 方法，则需明确指定步长。</p>
+<section id="原地修改与重新绑定的区别" class="callout-note">
+<h2 id="section-5">原地修改与重新绑定的区别<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h2>
+<p>按照惯例，函数 <code>sir!</code> 名称末尾的 <code>!</code> 表示它会<em>原地修改</em>（mutate）第一个参数 <code>du</code>。本例通过 <code>du[1]=ds</code> 这样的赋值语句完成修改。具体来说，<em>绑定</em>（binding）<code>du</code> 指向存放 <span id="math-43" class="math inline">3</span> 个值的<em>容器</em>，而 <code>du[1]</code> 指向其中的第一个值。因此，<code>du[1]=ds</code> 改变的是第一个值，并不改变 <code>du</code> 与容器之间的<em>绑定</em>关系。也就是说，<code>du</code> 进行了原地修改。若写成 <code>du = [ds,di,dr]</code>，情况就大不相同：这会建立指向新容器的新<em>绑定</em>，而不会修改原容器中的值。</p>
+</section>
+<p>定义好更新函数后，就可以像前面一样建立问题并求解：</p>
+<div id="fig-sir-k-1-third-b-1-half"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="180"><code>p = (k=1/3, b=1/2)        # parameters
+time_span = (0.0, 150.0)  # time span to solve over, 5 months
+
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol)
+plot!(x -&gt; 0.5, line=(2, :dot), label="50%") # mark 50% line</code></pre></div>
+<p><span id="math-44" class="math inline">k=1/3</span>、<span id="math-45" class="math inline">b=1/2</span> 时的 SIR 模型图像，显示超过半数的人口曾受感染</p>
+<a class="permalink" href="#fig-sir-k-1-third-b-1-half" aria-label="链接到 fig-sir-k-1-third-b-1-half">§</a></div>
+<p>下图显示了这五个月中每天的感染人数。即使在高峰期，同时处于感染状态的人也只占总人口的 6% 至 7%。然而，随着时间推移，康复者的比例超过了 50%，这意味着模型预测有半数以上的人会患病。</p>
+<p>现在改变参数 <span id="math-46" class="math inline">b</span>，观察结果有何不同。我们先前传入的 <code>p</code> 存放了两个参数，因此只需修改它并重新运行模型：</p>
+<div id="fig-sir-k-1-third-b-2"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="200"><code>#| hold: true
+p = (k=1/2, b=2) # change b from 1/2 to 2 -- more daily contact
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol; legend=:right)</code></pre></div>
+<p><span id="math-47" class="math inline">k=1/3</span>、<span id="math-48" class="math inline">b=2</span> 时的 SIR 模型图像。随着接触增多，最终几乎所有人都受到感染。</p>
+<a class="permalink" href="#fig-sir-k-1-third-b-2" aria-label="链接到 fig-sir-k-1-third-b-2">§</a></div>
+<p>图像形状有些相似，但系统达到稳态的时间大大缩短，且几乎所有人都曾受感染。</p>
+<p>如果 <span id="math-49" class="math inline">k</span> 更大，结果会怎样？</p>
+<div id="fig-sir-k-2-thirds-b-1-half"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="218"><code>#| hold: true
+p = (k=2/3, b=1/2)
+prob = ODEProblem(sir!, u0, time_span, p)
+sol = solve(prob, Tsit5())
+
+plot(sol)</code></pre></div>
+<p><span id="math-50" class="math inline">k=2/3</span>、<span id="math-51" class="math inline">b=1/2</span> 时的 SIR 模型图像。较高的康复率（<span id="math-52" class="math inline">k</span>）降低了最终受感染的人口比例。</p>
+<a class="permalink" href="#fig-sir-k-2-thirds-b-1-half" aria-label="链接到 fig-sir-k-2-thirds-b-1-half">§</a></div>
+<p>图像表明，在这些条件下，疫情始终没有蔓延开来。事实上，<span id="math-53" class="math inline">i' = (b\cdot s-k)i = k\cdot((b/k) s - 1) i</span> 由于 <code>(b/k)s &lt; 1</code> 而恒为负，故感染者比例只会下降。</p>
+<p>解对象按时间索引，每个时刻都有 <code>s</code>、<code>i</code>、<code>r</code> 的估计值。下面利用这一结构返回求解区间末端康复者比例的估计值。</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="237"><code>function recovered(k,b)
+    prob = ODEProblem(sir!, u0, time_span, (; k,b))
+    sol = solve(prob, Tsit5())
+    s,i,r = last(sol.u)
+    r
+end</code></pre><pre class="output"><samp>recovered (generic function with 1 method)</samp></pre></div>
+<p>利用这个函数，很容易看出改变参数的影响。例如，固定 <span id="math-54" class="math inline">k=1/3</span>，可得：</p>
+<div id="fig-SIR-model-recovered-function"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="249"><code>f(b) = recovered(1/3, b)
+plot(f, 0, 2; label="康复者比例")</code></pre></div>
+<p><span id="math-55" class="math inline">k=1/3</span> 且 <span id="math-56" class="math inline">b</span> 在 <span id="math-57" class="math inline">[0,2]</span> 内变化时的康复者比例。可以看出，只要 <span id="math-58" class="math inline">b</span> 足够大，几乎所有人都会先感染再康复。</p>
+<a class="permalink" href="#fig-SIR-model-recovered-function" aria-label="链接到 fig-SIR-model-recovered-function">§</a></div>
+<p>这清楚地表明结果对 <span id="math-59" class="math inline">b</span> 的取值非常敏感：低于某个阈值时，曾受感染者（即最终的康复者）所占比例始终接近 <span id="math-60" class="math inline">0</span>；超过该阈值后，这一比例可迅速上升，趋近于 <span id="math-61" class="math inline">1</span>。</p>
+<p>函数 <code>recovered</code> 有两个自变量，返回一个数值。后文将介绍此类函数常用的几种 <span id="math-62" class="math inline">3</span> 维图。这里先介绍如何在一张图中利用“<code>z</code>”值同时展示多条函数曲线。</p>
+<div id="fig-recovered-over-various-k-values"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="264"><code>#| hold: true
+k, ks = 0.1, 0.2:0.1:0.9  # first `k` and then the rest
+bs = range(0, 2, length=100)
+zs = recovered.(k, bs)    # find values for fixed k, each of bs
+p = plot(bs, k*one.(bs), zs, legend=false)  # k*one.(ks) is [k,k,...,k]
+for k in ks
+    plot!(p, bs, k*one.(bs), recovered.(k, bs))
+end
+p</code></pre></div>
+<p><span id="math-63" class="math inline">k</span> 取不同值时的康复者比例。康复率 <span id="math-64" class="math inline">k</span> 越高，<span id="math-65" class="math inline">b</span>（每日接触次数）也必须越大，才会有相当比例的人受到感染并随后康复。</p>
+<a class="permalink" href="#fig-recovered-over-various-k-values" aria-label="链接到 fig-recovered-over-various-k-values">§</a></div>
+<p>（用 <code>plotly</code> 或 <code>Makie</code> 绘制的三维图可用鼠标调整视角。俯视 <span id="math-66" class="math inline">x-y</span> 平面时，平面上的两个坐标分别表示 <code>b</code> 和 <code>k</code>，可以看到沿一条与 <span id="math-67" class="math inline">b/k</span> 有关的直线出现快速增长。）</p>
+<p>Smith 和 Moore 指出，<span id="math-68" class="math inline">k</span> 近似等于个体具有传染性的天数的倒数。疫情暴发期间可以估计这一数值。不过，他们还指出，虽然无法直接观测 <span id="math-69" class="math inline">b</span>，却可以间接估计它。</p>
+<p>比值 <span id="math-70" class="math inline">c = b/k</span> 等于每日密切接触次数乘以传染期天数，即每名感染者在传染期内的密切接触总次数。</p>
+<p>达到稳态后（即疫情结束时），可从曲线估计这个比值。</p>
+<p><span id="math-71" class="math display">
+\frac{di}{ds} = \frac{di/dt}{ds/dt} = \frac{b \cdot s(t)  \cdot i(t) - k  \cdot i(t)}{-b \cdot  s(t) \cdot  i(t)} = -1 + \frac{1}{c \cdot  s}
+</span></p>
+<p>这个方程不含 <span id="math-72" class="math inline">t</span>，因变量是 <span id="math-73" class="math inline">s</span>。可以数值求解，不过这里也能得到代数形式的解 <span id="math-74" class="math inline">i = -s + (1/c) \log(s) + q</span>，其中 <span id="math-75" class="math inline">q</span> 为常数。量 <span id="math-76" class="math inline">q = i + s - (1/c) \log(s)</span> 与时间无关，故在 <span id="math-77" class="math inline">t=0</span> 时的值与 <span id="math-78" class="math inline">t \rightarrow \infty</span> 时的极限相同。在 <span id="math-79" class="math inline">t=0</span> 时，<span id="math-80" class="math inline">s(0) \approx 1</span> 且 <span id="math-81" class="math inline">i(0) \approx 0</span>；而当 <span id="math-82" class="math inline">t \rightarrow \infty</span> 时，<span id="math-83" class="math inline">i(t) \rightarrow 0</span>，同时 <span id="math-84" class="math inline">s(t)</span> 趋于一个可以估计的稳态值。代入 <span id="math-85" class="math inline">t=0</span> 时的条件，得到 <span id="math-86" class="math inline">q=0 + 1 - (1/c)\log(1) = 1</span>。于是取极限得 <span id="math-87" class="math inline">1 = 0 + s_{\infty} - (1/c)\log(s_\infty)</span>，即 <span id="math-88" class="math inline">c = \log(s_\infty)/(s_\infty - 1)</span>。</p>
+<h2 id="section-6">有阻力时的运动轨迹<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>现在用数值方法求解考虑空气阻力时的运动轨迹问题。</p>
+<p>一般模型如下（其中 <span id="math-89" class="math inline">W =  W(t,x(t), x'(t), y(t), y'(t))</span>）：</p>
+<p><span id="math-90" class="math display">
+\begin{align*}
+x''(t) &amp;= - W \cdot x'(t)\\
+y''(t) &amp;= -g - W \cdot y'(t)\\
+\end{align*}
+</span></p>
+<p>初始条件为：</p>
+<p><span id="math-91" class="math display">
+\begin{align*}
+x(0) &amp;= y(0) = 0,  \\
+x'(0) &amp;= v_0 \cos(\theta),\\
+y'(0) &amp;= v_0 \sin(\theta).
+\end{align*}
+</span></p>
+<p>用一个常用技巧就可以把它化为一阶常微分方程组。下面定义单步更新函数。可以看到，向量 <code>u</code> 同时包含 <span id="math-92" class="math inline">\langle x,y \rangle</span> 和 <span id="math-93" class="math inline">\langle x',y' \rangle</span>。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="327"><code>function xy!(du, u, p, t)
+	(; g, γ) = p
+	x, y = u[1], u[2]
+	x′, y′ = u[3], u[4]  # unicode \prime[tab]
+
+    W = γ
+
+	du[1] = x′
+	du[2] = y′
+	du[3] =    - W * x′
+	du[4] = -g - W * y′
+end</code></pre><pre class="output"><samp>xy! (generic function with 1 method)</samp></pre></div>
+<p>上面的函数 <span id="math-94" class="math inline">W</span> 取常值，但很容易根据需要修改。</p>
+<section id="二阶常微分方程可化为耦合的一阶常微分方程组" class="callout-note">
+<h2 id="section-7">二阶常微分方程可化为耦合的一阶常微分方程组<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>所谓常用技巧，就是对形如 <span id="math-95" class="math inline">u''(t)=u</span> 的二阶常微分方程引入新变量 <span id="math-96" class="math inline">v=u'(t)</span>，于是有 <span id="math-97" class="math inline">v'(t) = u(t)</span>，从而得到两个耦合的常微分方程。本例要对 <span id="math-98" class="math inline">4</span> 个方程组成的系统求解，因为 <span id="math-99" class="math inline">x''</span> 和 <span id="math-100" class="math inline">y''</span> <em>都</em>要这样处理。<span id="math-101" class="math inline">du</span> 的前两个分量是新变量，第三、第四个分量由原方程给出。</p>
+</section>
+<p>初始条件指定如下：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="354"><code>θ = pi/4
+v₀ = 200
+xy₀ = [0.0, 0.0]
+vxy₀ = v₀ * [cos(θ), sin(θ)]
+INITIAL = vcat(xy₀, vxy₀)</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+   0.0
+   0.0
+ 141.4213562373095
+ 141.42135623730948</samp></pre></div>
+<p>可以用无阻力时的飞行时间作为<em>上界</em>来确定时间区间。根据经典物理公式，当 <span id="math-102" class="math inline">y_0=0</span> 时，有 <span id="math-103" class="math inline">(0, 2v_{y0}/g)</span></p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="365"><code>g = 9.8
+TSPAN = (0, 2*vxy₀[2] / g)</code></pre><pre class="output"><samp>(0, 28.8615012729203)</samp></pre></div>
+<p>由此可以定义一个 <code>ODEProblem</code>：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="373"><code>trajectory_problem = ODEProblem(xy!, INITIAL, TSPAN)</code></pre><pre class="output"><samp>ODEProblem with uType Vector{Float64} and tType Float64. In-place: true
+Non-trivial mass matrix: false
+timespan: (0.0, 28.8615012729203)
+u0: 4-element Vector{Float64}:
+   0.0
+   0.0
+ 141.4213562373095
+ 141.42135623730948</samp></pre></div>
+<p>当 <span id="math-104" class="math inline">\gamma = 0</span> 时，应当没有阻力，因此预计轨迹为抛物线，<a href="#fig-windy-day-gamma-0">图 7</a> 证实了这一点。</p>
+<div id="fig-windy-day-gamma-0"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="380"><code>#| hold: true
+p = (g=9.8, γ=0)
+SOL = solve(trajectory_problem, Tsit5(); p)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=0")</code></pre></div>
+<p><span id="math-105" class="math inline">\gamma=0</span>（无阻力）时的轨迹参数图。轨迹为抛物线。</p>
+<a class="permalink" href="#fig-windy-day-gamma-0" aria-label="链接到 fig-windy-day-gamma-0">§</a></div>
+<p>这是以时间为参数，用解的 <span id="math-106" class="math inline">x</span> 和 <span id="math-107" class="math inline">y</span> 两个分量绘制的<em>参数图</em>。可以看到预期的抛物线形状。</p>
+<p>在<em>有风</em>的日子里，<span id="math-108" class="math inline">k</span> 的值为正。取 <span id="math-109" class="math inline">k=1/4</span>，重复上述步骤，得到：</p>
+<div id="fig-windy-day-gamma-1-fourth"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="397"><code>#| hold: true
+p = (g=9.8, γ=1/4)
+SOL = solve(trajectory_problem, Tsit5(); p)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=1/4")</code></pre></div>
+<p><span id="math-110" class="math inline">\gamma=1/4</span>（有一定阻力）时的轨迹参数图。轨迹不再对称。</p>
+<a class="permalink" href="#fig-windy-day-gamma-1-fourth" aria-label="链接到 fig-windy-day-gamma-1-fourth">§</a></div>
+<p>可以看到，<span id="math-111" class="math inline">y</span> 的值已经变为负数。在 <code>DiffEqBase</code> 包中，可利用<em>回调函数</em>（callback）在 <span id="math-112" class="math inline">y</span> 变为负数时立即终止求解。例如：</p>
+<div id="fig-windy-day-gamma-1-fourth-callback"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="411"><code>#| hold: true
+condition(u,t,integrator) = u[2] # called when `u[2]` is negative
+affect!(integrator) = terminate!(integrator) # stop the process DiffEqBase.terminate!
+callback = ContinuousCallback(condition, affect!)
+
+p = (g=9.8, γ=1/4)
+SOL = solve(trajectory_problem, Tsit5(); p, callback)
+
+plot(t -&gt; SOL(t)[1], t -&gt; SOL(t)[2], TSPAN...; label="γ=1/4")</code></pre></div>
+<p><span id="math-113" class="math inline">\gamma=1/4</span> 时轨迹问题的参数图。利用回调函数避免 <span id="math-114" class="math inline">y</span> 取负值。</p>
+<a class="permalink" href="#fig-windy-day-gamma-1-fourth-callback" aria-label="链接到 fig-windy-day-gamma-1-fourth-callback">§</a></div>

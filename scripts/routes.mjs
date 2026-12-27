@@ -105,6 +105,17 @@ async function verify(name, engine) {
       await page.locator('[data-lesson]:visible .question').waitFor();
       assert.equal(await page.locator('[data-lesson]:visible').count(),1);
       await visit(lang+'/chapters/',lang,'chapters');
+      await visit(lang+'/read/limits-limits/#math-1',lang,'reader');
+      await page.locator('#math-1 math').waitFor();
+      const reader=await page.evaluate(()=>({
+        width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,
+        formulas:document.querySelectorAll('article math').length,
+        code:document.querySelectorAll('article pre.julia').length,
+        first:document.querySelector('article pre.output')?.textContent
+      }));
+      assert(reader.formulas>400 && reader.code>80 && reader.overflow<=1);
+      assert.equal(reader.first,'2.7181459268249255');
+      report.interactions.push({name,lang,reader});
       await visit(lang+'/experiments/',lang,'index');
       for (const row of name==='chromium' ? experiments : experiments.slice(0,1)) {
         await visit(lang+'/'+row.href+'/',lang,'experiment',row.href.split('/')[1]);

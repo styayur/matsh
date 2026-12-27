@@ -1,0 +1,682 @@
+<h2 id="section-1">弧长<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots; plotly()
+using SymPy
+using QuadGK
+using Roots</code></pre></div>
+<hr>
+<div id="fig-kids-jumprope"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="20"><code>#| hold: true
+#| echo: false
+imgfile = "figures/jump-rope.png"
+caption = """
+
+A kids' jump rope by Lifeline is comprised of little plastic segments of uniform length around a cord. The length of the rope can be computed by adding up the lengths of each segment, regardless of how the rope is arranged.
+
+"""
+# ImageFile(:integrals, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/jump-rope.png">查看原图 ↗</a></p>
+<p>Lifeline 儿童跳绳由一根细绳和套在绳上的若干等长塑料短节组成。无论跳绳怎样摆放，把各节的长度相加，就能算出绳长。</p>
+<a class="permalink" href="#fig-kids-jumprope" aria-label="链接到 fig-kids-jumprope">§</a></div>
+<p>要知道 <a href="#fig-kids-jumprope">图 1</a> 中跳绳的长度，既可以查看包装上的标注，也可以量出每一节塑料管的长度，再乘以节数。前一种方法更简便，后一种方法则直观地启发我们如何求 <span id="math-1" class="math inline">x-y</span> 平面内的曲线长度。这个想法由来已久。<a href="http://www.maa.org/external_archive/joma/Volume7/Aktumen/Polygon.html">阿基米德</a> 就曾用等边多边形的周长近似圆周长，由此估算 <span id="math-2" class="math inline">\pi</span>，得到上下界 <span id="math-3" class="math inline">3~\frac{1}{7} &gt; \pi &gt; 3~\frac{10}{71}</span>。</p>
+<p>一个较为现代的应用是 GPS 设备记录行进路线所用的算法。不过，GPS 设备并非每走过一段固定的距离就记录一次时间，而是每隔固定的时间记录一次位置（<span id="math-4" class="math inline">(x,y)</span>）或经纬度，这与使用参数方程的方式相似。随后，设备就可以用一些熟悉的公式计算路程和速率。</p>
+<h2 id="section-2">弧长公式<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>现考虑两个函数 <span id="math-5" class="math inline">g(t)</span> 和 <span id="math-6" class="math inline">f(t)</span>。当参数从 <span id="math-7" class="math inline">a</span> 变到 <span id="math-8" class="math inline">b</span> 时，点 <span id="math-9" class="math inline">(g(t), f(t))</span> 描出一条参数曲线，其中 <span id="math-10" class="math inline">a \leq t \leq b</span>。假设 <span id="math-11" class="math inline">g</span> 和 <span id="math-12" class="math inline">f</span> 在 <span id="math-13" class="math inline">(a,b)</span> 上可导，在 <span id="math-14" class="math inline">[a,b]</span> 上连续，并且 <span id="math-15" class="math inline">\sqrt{g'(t)^2 + f'(t)^2}</span> 黎曼可积。</p>
+<div id="definition-1" class="definition"><strong class="caption">参数曲线的弧长</strong>
+<p>对于上述 <span id="math-16" class="math inline">f</span> 和 <span id="math-17" class="math inline">g</span>，参数曲线的弧长为</p>
+<p><span id="math-18" class="math display">
+L = \int_a^b \sqrt{g'(t)^2 + f'(t)^2} dt.
+</span></p>
+<p>特别地，对于函数 <span id="math-19" class="math inline">f(x)</span> 在 <span id="math-20" class="math inline">a</span> 到 <span id="math-21" class="math inline">b</span> 之间的图像，公式化为 <span id="math-22" class="math inline">L = \int_a^b \sqrt{ 1 + f'(x)^2} dx</span>（取 <span id="math-23" class="math inline">g(t) = t</span>）。</p>
+<a class="permalink" href="#definition-1" aria-label="链接到 definition-1">§</a></div>
+<section id="注" class="callout-note">
+<h2 id="section-3">注<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>积分式中既有根号又有导数，乍看之下似乎很复杂。更一般的写法是用这两个函数构成一个向量：<span id="math-24" class="math inline">\phi(t) = \langle g(t), f(t) \rangle</span>。于是自然可令 <span id="math-25" class="math inline">\phi'(t) = \langle g'(t), f'(t) \rangle</span>。这样，被积函数就只是导向量的范数，即它的长度，因而 <span id="math-26" class="math inline">L=\int \| \phi'(t) \| dt</span>。这与路程等于速率的积分类似；在直线运动中，速率就是位置对时间的导数的绝对值。</p>
+</section>
+<div id="fig-arc-length-as-riemann-sum-animation"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="70"><code>#| hold: false
+#| echo: false
+## {{{arclength_graph}}}
+gr()
+function make_arclength_graph(n)
+	x(t) = cos(t)/t
+    y(t) = sin(t)/t
+	a, b = 1, 4pi
+	ns = [10,15,20, 30, 50]
+    empty_style = (xaxis=([], false),
+                    yaxis=([], false),
+                    framestyle=:origin,
+                    legend=false)
+
+	plot(; empty_style..., aspect_ratio=:equal, size=fig_size)
+	title!("用 $(ns[n]) 个点近似弧长")
+
+	ts = range(a, b, 250)
+	plot!(x.(ts), y.(ts); line=(:black,2))
+	pttn = range(a, b, ns[n])
+	plot!(x.(pttn), y.(pttn); line=(:red, 2))
+
+	ts = range(0, 2pi, 100)
+
+	λ = 0.01
+    C = Plots.scale(Shape(:circle), λ)
+
+	for (u,v) ∈ zip(x.(pttn), y.(pttn))
+        S = Plots.translate(C, u,v)
+		plot!(S; fill=(:white,), line=(:black,2))
+	end
+
+	current()
+end
+
+n = 5
+anim = @animate for i=1:n
+    make_arclength_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+caption = ""
+
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1536" height="1152" alt="图 2" src="/matsh/cwj/4cc9df83d6a370a5529da2bcfdbc9b56fc3e676bf7ef7f8170b5193b64f9fde8.gif"></div>
+<p>将参数曲线上的点依次用线段连接，就可以近似求出弧长。由此可得到用函数 <span id="math-27" class="math inline">f</span> 和 <span id="math-28" class="math inline">g</span> 定义弧长的积分表达式。</p>
+<a class="permalink" href="#fig-arc-length-as-riemann-sum-animation" aria-label="链接到 fig-arc-length-as-riemann-sum-animation">§</a></div>
+<p>回顾两点间的距离公式：</p>
+<p><span id="math-29" class="math display">
+\text{distance between points} = \sqrt{(x_1 - x_0)^2 + (y_1 - y_0)^2}.
+</span></p>
+<p>下面用这一公式说明弧长公式的由来。设 <span id="math-30" class="math inline">a = t_0 &lt; t_1 &lt; \cdots &lt; t_n =b</span> 为区间 <span id="math-31" class="math inline">[a,b]</span> 的任一分割。这个分割对应于平面上的 <span id="math-32" class="math inline">n+1</span> 个点 <span id="math-33" class="math inline">(g(t_i), f(t_i))</span>。由距离公式，点 <span id="math-34" class="math inline">(g(t_i), f(t_i))</span> 与 <span id="math-35" class="math inline">(g(t_{i-1}), f(t_{i-1}))</span> 之间的距离为</p>
+<p><span id="math-36" class="math display">
+d_i = \sqrt{(g(t_i)-g(t_{i-1}))^2 + (f(t_i)-f(t_{i-1}))^2}.
+</span></p>
+<p>因此，曲线全长的近似值为 <span id="math-37" class="math inline">L_n = d_1 + d_2 + \cdots + d_n</span>。这正是前面计算跳绳长度或根据 GPS 记录计算路程的方法。</p>
+<p>注意，像 <span id="math-38" class="math inline">f(t_i)-f(t_{i-1})</span> 这样的差正是构造导数近似值的基础。为此，将各项的分子、分母同乘以 <span id="math-39" class="math inline">t_i - t_{i-1}</span>，得到</p>
+<p><span id="math-40" class="math display">
+L_n = d_1 \cdot \frac{t_1 - t_0}{t_1 - t_0} + d_2 \cdot \frac{t_2 - t_1}{t_2 - t_1} + \cdots + d_n \cdot \frac{t_n - t_{n-1}}{t_n - t_{n-1}}.
+</span></p>
+<p>逐项考察，可将分母移入根号内：</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+d_i &amp;= d_i \cdot \frac{t_i - t_{i-1}}{t_i - t_{i-1}}
+\\
+&amp;= \sqrt{ \left(\frac{g(t_i)-g(t_{i-1})}{t_i-t_{i-1}}\right)^2 +
+\left(\frac{f(t_i)-f(t_{i-1})}{t_i-t_{i-1}}\right)^2} \cdot (t_i - t_{i-1}) \\
+&amp;= \sqrt{ g'(\xi_i)^2 + f'(\psi_i)^2} \cdot (t_i - t_{i-1}).
+\end{align*}
+</span></p>
+<p>由中值定理可知，<span id="math-42" class="math inline">\xi_i</span> 和 <span id="math-43" class="math inline">\psi_i</span> 一定存在，且都在 <span id="math-44" class="math inline">[t_{i-1}, t_i]</span> 内。</p>
+<p>于是，若如前所设，<span id="math-45" class="math inline">\sqrt{f'(t)^2 + g'(t)^2}</span> 可积，则当分割的细度趋于零时（如 <a href="#fig-arc-length-as-riemann-sum-animation">图 2</a> 所示），各 <span id="math-46" class="math inline">d_i</span> 之和 <span id="math-47" class="math inline">L_n</span> 必收敛于积分</p>
+<p><span id="math-48" class="math display">
+L = \int_a^b \sqrt{f'(t)^2 + g'(t)^2} dt.
+</span></p>
+<p>（由于这里在每个小区间内取了两个点来计算函数值，需要对黎曼积分的有关定理作一点技术性调整。一般情形的证明见<a href="https://randomproofs.files.wordpress.com/2010/11/arc_length.pdf">此处</a>。）</p>
+<section id="注-1" class="callout-note">
+<h2 id="section-4">注<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p><a href="http://www.math.harvard.edu/~knill/teaching/math1a_2011/exhibits/bressoud/">Bressoud</a> 指出，格雷戈里于 1668 年证明了函数图像的弧长公式。他证明，曲线 <span id="math-49" class="math inline">f(x)</span> 的长度可由 <span id="math-50" class="math inline">\sqrt{1 + f'(x)^2}</span> 的图像下方的面积来定义。（据说，冯·赫拉特稍早就知道这一结果。）格雷戈里还更进了一步，他的工作已经包含了微积分基本定理的部分内容。随后，他提出了如下逆问题：给定曲线 <span id="math-51" class="math inline">y=g(x)</span>，求函数 <span id="math-52" class="math inline">u(x)</span>，使 <span id="math-53" class="math inline">g</span> 的图像下方的面积等于第二条曲线的长度。他给出的答案是 <span id="math-54" class="math inline">u(x) = (1/c)\int_a^x \sqrt{g^2(t) - c^2}dt</span>。由 <span id="math-55" class="math inline">g(t) = \sqrt{1 + u'(t)^2}</span> 可知，当 <span id="math-56" class="math inline">c=1</span> 时， <span id="math-57" class="math inline">\int_a^x\sqrt{1 + u'(t)^2}dt = \int_a^x g(t)dt</span>。</p>
+<p>不妨以灌肠机为例。将绞碎的肉馅送入机器，出来的便是一长串香肠。送入的肉馅量随时间变化，可用形如 <span id="math-58" class="math inline">\int_0^t g(u) du</span> 的式子表示，而制出的香肠长度则等于一个常数（取决于横截面积）乘以 <span id="math-59" class="math inline">\int_0^t \sqrt{1 + u'(s)^2} ds</span>。</p>
+</section>
+<h4 id="section-5">例题<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h4>
+<p>设 <span id="math-60" class="math inline">f(x) = x^2</span>。则 <span id="math-61" class="math inline">f(x)</span> 的图像在 <span id="math-62" class="math inline">[0,1]</span> 上的弧长为 <span id="math-63" class="math inline">L=\int_0^1 \sqrt{1 + (2x)^2} dx</span>。作三角换元 <span id="math-64" class="math inline">2x = \sin(\theta)</span>，得到原函数：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="187"><code>@syms x
+F = integrate(sqrt(1 + (2x)^2), x)</code></pre></div>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="192"><code>F(1) - F(0)</code></pre></div>
+<p>从 <a href="#fig-plot-x-squared-bounds-are-easy-for-arclength">图 3</a> 可以看出这个数值的几何意义。图中容易读出弧长的下界 <span id="math-65" class="math inline">\sqrt{1^2 + 1^2} = 1.414...</span> 和上界 <span id="math-66" class="math inline">1 + 1 = 2</span>。</p>
+<div id="fig-plot-x-squared-bounds-are-easy-for-arclength"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-6"><details><summary>Julia 源码</summary><pre class="julia" data-line="199"><code>#| echo: false
+f(x) = x^2
+plot(f, 0, 1; legend=false,  line=(2, :black))
+plot!([(0,0), (1,1)];        line=(1, :black, :dot))
+plot!([(0,0), (1,0), (1,1)]; line=(1, :black, :dash))</code></pre></details></div>
+<p><span id="math-67" class="math inline">f(x) = x^2</span> 的图像在 <span id="math-68" class="math inline">[0,1]</span> 上的长度<em>介于</em> <span id="math-69" class="math inline">\sqrt{2}</span>（点线）与 <span id="math-70" class="math inline">2 = 1 + 1</span>（虚线段的长度之和）之间。</p>
+<a class="permalink" href="#fig-plot-x-squared-bounds-are-easy-for-arclength" aria-label="链接到 fig-plot-x-squared-bounds-are-easy-for-arclength">§</a></div>
+<section id="注-2" class="callout-note">
+<h2 id="section-6">注<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>被积函数 <span id="math-71" class="math inline">\sqrt{1 + f'(x)^2}</span> 乍看起来有些奇特，其实它可以看作一个直角三角形的斜边长，其中水平增量为 <span id="math-72" class="math inline">1</span>，竖直增量为 <span id="math-73" class="math inline">f'(x)</span>。利用 <span id="math-74" class="math inline">f(x)</span> 的图像的切线，很容易作出这个三角形。乘以 <span id="math-75" class="math inline">dx</span> 后，积分就相当于把用切线近似曲线所得的无穷小线段的长度“加起来”。</p>
+</section>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>设 <span id="math-76" class="math inline">f(t) = R\cos(t)</span>，<span id="math-77" class="math inline">g(t) = R\sin(t)</span>。则参数在 <span id="math-78" class="math inline">[0, 2\pi]</span> 上变化时，所得曲线是一个圆。由于曲线只绕行一周，弧长就是圆周长。下面验证弧长公式确实给出了我们熟悉的结果：</p>
+<p><span id="math-79" class="math display">
+\begin{align*}
+L &amp;= \int_0^{2\pi} \sqrt{(R\cos(t))^2 + (-R\sin(t))^2} dt\\
+&amp;= R\int_0^{2\pi} \sqrt{\cos(t)^2 + \sin(t)^2} dt \\
+&amp;= R\int_0^{2\pi} dt \\
+&amp;= 2\pi R.
+\end{align*}
+</span></p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>设 <span id="math-80" class="math inline">f(x) = \log(x)</span>。求 <span id="math-81" class="math inline">f</span> 的图像在 <span id="math-82" class="math inline">[1/e, e]</span> 上的长度。</p>
+<p>答案为</p>
+<p><span id="math-83" class="math display">
+L = \int_{1/e}^e \sqrt{1 + \left(\frac{1}{x}\right)^2} dx.
+</span></p>
+<p>这个被积函数的原函数<em>相当复杂</em>，因此用 <code>SymPy</code> 来计算：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="247"><code>ex = integrate(sqrt(1 + (1/x)^2), (x, 1/sympy.E, sympy.E))    # sympy.E is symbolic</code></pre></div>
+<p>这个结果还不够直观。粗略作图可见，答案应该不超过 4，而实际值为</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="254"><code>float(ex)</code></pre><pre class="output"><samp>3.1961985135995072</samp></pre></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>将一根链条的两端分别固定在两根立柱上，链条自然下垂形成的曲线称为<a href="http://en.wikipedia.org/wiki/Catenary">悬链线</a>（catenary）。两座输电塔之间的电线也呈这种形状。悬链线方程可以用双曲余弦函数（<code>cosh</code> 是它在 <code>Julia</code> 中的名称）或指数函数表示：</p>
+<p><span id="math-84" class="math display">
+y = a \cosh(x/a) = a \cdot \frac{e^{x/a} + e^{-x/a}}{2}.
+</span></p>
+<p>设一根链条悬挂在 <span id="math-85" class="math inline">x=-1</span> 与 <span id="math-86" class="math inline">x=1</span> 之间，且 <span id="math-87" class="math inline">a = 2</span>，如 <a href="#fig-catenary-with-a-equal-2-over-minus-1-1">图 4</a> 所示。</p>
+<div id="fig-catenary-with-a-equal-2-over-minus-1-1"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="271"><code>chain(x; a=2) = a * cosh(x/a)
+plot(chain, -1, 1)</code></pre></div>
+<p>当 <span id="math-88" class="math inline">a\cosh(x/a)</span> 中的参数取 <span id="math-89" class="math inline">a=2</span> 时，悬链线在 <span id="math-90" class="math inline">[-1,1]</span> 上的图像。</p>
+<a class="permalink" href="#fig-catenary-with-a-equal-2-over-minus-1-1" aria-label="链接到 fig-catenary-with-a-equal-2-over-minus-1-1">§</a></div>
+<p>链条有多长？从图像猜测，长度大概介于 <span id="math-91" class="math inline">2</span> 与 <span id="math-92" class="math inline">2.5</span> 之间。要算出数值近似值也并不难。回顾一下，本书配套的 <code>CalculusWithJulia</code> 包定义了 <code>f'</code>，可调用 <code>ForwardDiff</code> 包求导。</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="282"><code>first(quadgk(x -&gt; sqrt(1 + chain'(x)^2), -1, 1))</code></pre><pre class="output"><samp>2.0843812219749895</samp></pre></div>
+<p>这里用了数值方法，但这道题也可以手算，答案颇出人意料。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p><a href="#fig-jasper-johns-catenary-chicago">图 5</a> 展示了芝加哥艺术博物馆收藏的贾斯珀·琼斯的作品<a href="http://www.artic.edu/aic/collections/artwork/184095">《潟湖之畔》</a>。</p>
+<div id="fig-jasper-johns-catenary-chicago"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-11"><details><summary>Julia 源码</summary><pre class="julia" data-line="295"><code>#| hold: true
+#| echo: false
+imgfile = "figures/johns-catenary.jpg"
+caption = "贾斯珀·琼斯的《悬链线》系列作品之一。芝加哥艺术学院。"
+# ImageFile(:integrals, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/johns-catenary.jpg">查看原图 ↗</a></p>
+<p>贾斯珀·琼斯的《悬链线》系列作品之一（芝加哥艺术博物馆藏）。</p>
+<a class="permalink" href="#fig-jasper-johns-catenary-chicago" aria-label="链接到 fig-jasper-johns-catenary-chicago">§</a></div>
+<p>博物馆的说明中写道：</p>
+<blockquote>
+<p>在《悬链线》系列（1997—2003）中，琼斯把普通家用细绳钉在画布或支架上，形成一条条悬链线。所谓悬链线，是指绳子两端固定、自然下垂时形成的曲线。《潟湖之畔》是这一系列中尺幅最大的一幅，也是最后一幅。</p>
+</blockquote>
+<p>这条悬链线的长度是确定的。已知其跨度为 <span id="math-93" class="math inline">78</span> 英寸，垂度为 <span id="math-94" class="math inline">118</span> 英寸。平移悬链线的基本函数，使 <span id="math-95" class="math inline">f(78/2) = f(-78/2) = 0</span> 且 <span id="math-96" class="math inline">f(0) = -118</span>（曲线上端两点的连线位于 <span id="math-97" class="math inline">x</span> 轴上，中点在原点）。设平移后的函数用参数表示为</p>
+<p><span id="math-98" class="math display">
+f(x; a, b) = a \cosh(x/a) - b.
+</span></p>
+<p>在 <span id="math-99" class="math inline">0</span> 处求值得</p>
+<p><span id="math-100" class="math display">
+-118 = a - b \text{ or } b = a + 118.
+</span></p>
+<p>在 <span id="math-101" class="math inline">78/2</span> 处求值得 <span id="math-102" class="math inline">a \cdot \cosh(78/(2a)) - (a + 118) = 0</span>。由此可以用数值方法解出参数 a：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="333"><code>cat(x; a=1, b=0) = a*cosh(x/a) - b
+find_zero(a -&gt; cat(78/2, a=a, b=118 + a), 10)</code></pre><pre class="output"><samp>12.994268574805425</samp></pre></div>
+<p>四舍五入后取 <span id="math-103" class="math inline">a=13</span>。用这组参数（<span id="math-104" class="math inline">a=13</span>，<span id="math-105" class="math inline">b = 131</span>）计算琼斯作品中悬链线的长度，单位为英寸：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="341"><code>#| hold: true
+a = 13
+b = 118 + a
+f(x) = cat(x; a=13, b=118+13)
+first(quadgk(x -&gt; sqrt(1 + f'(x)^2), -78/2, 78/2))</code></pre><pre class="output"><samp>260.4647481126575</samp></pre></div>
+<h5 id="example-5">例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>维拉扎诺海峡大桥等悬索桥的主缆与自由悬挂的缆索所受的荷载不同，因而形状也不同。在均布荷载作用下，缆索呈抛物线形（参见<a href="http://calteches.library.caltech.edu/4007/1/Calculus.pdf">第 19 页</a> 的插图）。</p>
+<p>维拉扎诺海峡<a href="https://www.brownstoner.com/brooklyn-life/verrazano-narrows-bridge-anniversary-historic-photos/">大桥</a> 的跨度为 <span id="math-106" class="math inline">1298</span> 米。</p>
+<p>设主缆在这一跨内的垂度为 <span id="math-107" class="math inline">147</span> 米。于是，可用满足下列条件的抛物线来描述主缆：</p>
+<ul>
+<li><p>在 <span id="math-108" class="math inline">x</span> 轴上的截距为 <span id="math-109" class="math inline">a = 1298/2</span> 和 <span id="math-110" class="math inline">-a</span>；</p></li>
+<li><p>顶点为 <span id="math-111" class="math inline">(0,b)</span>，其中 <span id="math-112" class="math inline">b=-147</span>。</p></li>
+</ul>
+<p>过这三点的抛物线为</p>
+<p><span id="math-113" class="math display">
+y = \frac{-b}{a^2}(x^2 - a^2)
+</span></p>
+<p>求缆索的长度，单位为米。</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="376"><code>#| hold: true
+a = 1298/2;
+b = -147;
+f(x) = (-b/a^2)*(x^2 - a^2);
+val, _ = quadgk(x -&gt; sqrt(1 + f'(x)^2), -a, a)
+val</code></pre><pre class="output"><samp>1341.1191077638794</samp></pre></div>
+<div id="fig-verrazzano-bridge-unloaded-during-construction"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-15"><details><summary>Julia 源码</summary><pre class="julia" data-line="386"><code>#| hold: true
+#| echo: false
+imgfile="figures/verrazzano-unloaded.jpg"
+caption = """
+The Verrazzano-Narrows Bridge during construction. The unloaded suspension cables form a catenary.
+"""
+# ImageFile(:integrals, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/verrazzano-unloaded.jpg">查看原图 ↗</a></p>
+<p>施工中的维拉扎诺海峡大桥。尚未承受桥面荷载的悬索呈悬链线形。</p>
+<a class="permalink" href="#fig-verrazzano-bridge-unloaded-during-construction" aria-label="链接到 fig-verrazzano-bridge-unloaded-during-construction">§</a></div>
+<div id="fig-verrazzano-bridge-loaded-after-construction"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-16"><details><summary>Julia 源码</summary><pre class="julia" data-line="403"><code>#| hold: true
+#| echo: false
+imgfile="figures/verrazzano-loaded.jpg"
+caption = """
+A rendering of the Verrazzano-Narrows Bridge after construction (cf. [nycgovparks.org](https://www.nycgovparks.org/highlights/verrazano-bridge)). The uniformly loaded suspension cables would form a parabola, presumably a fact the artist of this rendering knew. (The spelling in the link is not the official spelling, which carries two zs.)
+"""
+# ImageFile(:integrals, imgfile, caption)
+nothing</code></pre></details></div>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/verrazzano-loaded.jpg">查看原图 ↗</a></p>
+<p>维拉扎诺海峡大桥建成后的效果图（参见 <a href="https://www.nycgovparks.org/highlights/verrazano-bridge">nycgovparks.org</a>）。承受均布荷载的悬索呈抛物线形，想必绘制此图的画家也知道这一点。（链接中的桥名拼写与官方拼写不同，后者有两个 z。）</p>
+<a class="permalink" href="#fig-verrazzano-bridge-loaded-after-construction" aria-label="链接到 fig-verrazzano-bridge-loaded-after-construction">§</a></div>
+<h5 id="example-6">例<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p><a href="https://mathshistory.st-andrews.ac.uk/Curves/Nephroid/">肾形线</a> 可用以下参数方程表示：</p>
+<p><span id="math-114" class="math display">
+\begin{align*}
+g(t) &amp;= a(3\cos(t) - \cos(3t)), \\
+f(t) &amp;= a(3\sin(t) - \sin(3t)).
+\end{align*}
+</span></p>
+<p>取 <span id="math-115" class="math inline">a=1</span>，得到下图：</p>
+<div id="fig-nephroid-with-a-equal-1"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="436"><code>a = 1
+g(t) = a * (3cos(t) - cos(3t))
+f(t) = a * (3sin(t) - sin(3t))
+plot(g, f, 0, 2pi)</code></pre></div>
+<p>肾形线的参数曲线图。</p>
+<a class="permalink" href="#fig-nephroid-with-a-equal-1" aria-label="链接到 fig-nephroid-with-a-equal-1">§</a></div>
+<p>求这条曲线所围成的封闭图形的周长。</p>
+<p>可得 <span id="math-116" class="math inline">\sqrt{g'(t)^2 + f'(t)^2} = \sqrt{18 - 18\cos(2t)}</span>。用 <code>SymPy</code> 未能直接求出原函数，因此先用数值方法求弧长：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="452"><code>quadgk(t -&gt; sqrt(g'(t)^2 + f'(t)^2), 0, 2pi)[1]</code></pre><pre class="output"><samp>23.999999999999993</samp></pre></div>
+<p>这个结果似乎是 <span id="math-117" class="math inline">24</span> 的浮点近似值，说明这个积分也许可以直接算出。沿着这一思路，化简被积函数：</p>
+<p><span id="math-118" class="math display">
+\begin{align*}
+\sqrt{g'(t)^2 + f'(t)^2}
+&amp;= \sqrt{(-3\sin(t) + 3\sin(3t))^2 + (3\cos(t) - 3\cos(3t))^2} \\
+&amp;= 3\sqrt{(\sin(t)^2 - 2\sin(t)\sin(3t) + \sin(3t)^2) + (\cos(t)^2 -2\cos(t)\cos(3t) + \cos(3t)^2)} \\
+&amp;= 3\sqrt{(\sin(t)^2+\cos(t)^2) + (\sin(3t)^2 + \cos(3t)^2) - 2(\sin(t)\sin(3t) + \cos(t)\cos(3t))}\\
+&amp;= 3\sqrt{2(1 - (\sin(t)\sin(3t) + \cos(t)\cos(3t)))}\\
+&amp;= 3\sqrt{2}\sqrt{1 - \cos(2t)}\\
+&amp;= 3\sqrt{2}\sqrt{2\sin(t)^2}.
+\end{align*}
+</span></p>
+<p>倒数第二行由 <span id="math-119" class="math inline">\cos(3t - t)</span> 的倍角公式展开得到，最后一行则用到了 <span id="math-120" class="math inline">\cos</span> 的半角公式。</p>
+<p>作图可见，在 <span id="math-121" class="math inline">[0,2\pi]</span> 上的积分是在 <span id="math-122" class="math inline">[0, \pi]</span> 上的积分的两倍，因而可化简为</p>
+<p><span id="math-123" class="math display">
+\begin{align*}
+L &amp;= \int_0^{2\pi} \sqrt{g'(t)^2 + f'(t)^2}dt = \int_0^{2\pi} 3\sqrt{2}\sqrt{2\sin(t)^2}\\
+&amp;= 3 \cdot 2 \cdot 2 \int_0^\pi \sin(t) dt = 3 \cdot 2 \cdot 2 \cdot 2 \\
+&amp;= 24.
+\end{align*}
+</span></p>
+<h5 id="example-7">例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>以下链接展示了一个复杂图形的周长与圆周长的关系：</p>
+<div id="fig-tweet-of-pineapple-shape-being-formed"><strong class="caption">图 9</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/arc_length.qmd#L491">查看外部示例来源</a></p>
+<p>圆周长与一个复杂图形周长的关系。</p>
+<a class="permalink" href="#fig-tweet-of-pineapple-shape-being-formed" aria-label="链接到 fig-tweet-of-pineapple-shape-being-formed">§</a></div>
+<h5 id="example-8">例<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>一位小学教师让学生数一数跳绳由多少节长 <span id="math-124" class="math inline">1</span> 英寸的短管组成，由此算出绳长。他知道，只要数得准确，无论数得快慢，答案都一样（当然，除非学生不小心掉头往回数）。他之所以有把握，是因为曲线的长度是曲线本身固有的性质，与参数化方式无关。</p>
+<p>用数学语言来说，设曲线的参数表示为 <span id="math-125" class="math inline">(g(t), f(t))</span>，其中 <span id="math-126" class="math inline">a \leq t \leq b</span>。由 <span id="math-127" class="math inline">\gamma(t)</span> 给出新的参数化。设 <span id="math-128" class="math inline">\gamma</span> 严格递增，因而存在反函数。（教师已暗中作了这一假设，它意味着学生不会掉头往回数。）于是，通过复合可将同一条曲线表示为 <span id="math-129" class="math inline">(g(\gamma(u)), f(\gamma(u)))</span>，其中 <span id="math-130" class="math inline">\gamma^{-1}(a) \leq u \leq \gamma^{-1}(b)</span>。由换元积分法可知，弧长不变：</p>
+<p><span id="math-131" class="math display">
+\begin{align*}
+\int_{\gamma^{-1}(a)}^{\gamma^{-1}(b)} \sqrt{([g(\gamma(t))]')^2 + ([f(\gamma(t))]')^2} dt
+&amp;=\int_{\gamma^{-1}(a)}^{\gamma^{-1}(b)} \sqrt{(g'(\gamma(t) )\gamma'(t))^2 + (f'(\gamma(t) )\gamma'(t))^2 } dt \\
+&amp;=\int_{\gamma^{-1}(a)}^{\gamma^{-1}(b)} \sqrt{g'(\gamma(t))^2 + f'(\gamma(t))^2} \gamma'(t) dt\\
+&amp;=\int_a^b \sqrt{g'(u)^2 + f'(u)^2} du = L
+\end{align*}
+</span></p>
+<p>（这里作了代换 <span id="math-132" class="math inline">u=\gamma(t)</span>。）</p>
+<p>旅行时有两种自然的参数化方式：一是以时间为参数，如问“我们开了多久？”；二是以路程为参数，如问“我们开了多远？”以路程为参数，更确切地说，以弧长为参数，在数学上还有其他好处。</p>
+<p>要以弧长为参数，只需考虑如下定义的特殊函数 <span id="math-133" class="math inline">\gamma</span>：</p>
+<p><span id="math-134" class="math display">
+\gamma(u) = \int_0^u \sqrt{g'(t)^2 + f'(t)^2} dt.
+</span></p>
+<p>假设 <span id="math-135" class="math inline">\sqrt{g'(t)^2 + f'(t)^2}</span> 连续且为正。由微积分基本定理，这一变换的导数为 <span id="math-136" class="math inline">\gamma'(u) = \sqrt{g'(u)^2 + f'(u)^2}</span>，按假设为正（它当然是非负的），故该变换严格递增，从而存在反函数。当然，知道反函数存在是一回事，把它实际算出来又是另一回事。</p>
+<p>举一个简单的例子，<span id="math-137" class="math inline">g(t) = R\cos(t)</span> 和 <span id="math-138" class="math inline">f(t)=R\sin(t)</span> 给出了半径为 <span id="math-139" class="math inline">R</span> 的圆的参数表示。由公式容易看出，参数从 <span id="math-140" class="math inline">0</span> 变到 <span id="math-141" class="math inline">t</span> 时的弧长就是 <span id="math-142" class="math inline">\gamma(t) = Rt</span>。这个函数的反函数为 <span id="math-143" class="math inline">\gamma^{-1}(u) = u/R</span>，于是得到参数表示 <span id="math-144" class="math inline">(g(Rt), f(Rt))</span>，其中 <span id="math-145" class="math inline">0/R \leq t \leq 2\pi/R</span>。</p>
+<p>椭圆的方程乍看之下只稍微复杂一些：<span id="math-146" class="math inline">g(t) = a\cos(t)</span>，<span id="math-147" class="math inline">f(t) = b\sin(t)</span>。取 <span id="math-148" class="math inline">a=1</span>，<span id="math-149" class="math inline">b = a + c</span>，其中 <span id="math-150" class="math inline">c &gt; 0</span>，则弧长作为 <span id="math-151" class="math inline">t</span> 的函数可写成</p>
+<p><span id="math-152" class="math display">
+\begin{align*}
+s(u) &amp;= \int_0^u \sqrt{(-\sin(t))^2 + (b\cos(t))^2} dt\\
+     &amp;= \int_0^u \sqrt{\sin(t)^2 + \cos(t)^2 + C\cos(t)^2} dt  \\
+	 &amp;=\int_0^u \sqrt{1 + C\cos(t)^2} dt.
+\end{align*}
+</span></p>
+<p>其中 <span id="math-153" class="math inline">C = 2c + c^2</span> 为常数。这个积分看似不难，却无法用我们学过的方法求出，其结果涉及椭圆积分。不过，仍可用数值方法计算。令 <span id="math-154" class="math inline">a=1</span>，<span id="math-155" class="math inline">b=2</span>，弧长可表示为</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="556"><code>a, b = 1, 2
+s(u) = first(quadgk(t -&gt; sqrt(a^2 * sin(t)^2 + b^2 * cos(t)^2), 0, u))</code></pre><pre class="output"><samp>s (generic function with 1 method)</samp></pre></div>
+<p>其图像见 <a href="#fig-plot-arc-length-parameterization">图 10</a>。虽然图像并不眼熟，但可以看出函数单调递增，因而有反函数，其定义域为 <span id="math-156" class="math inline">[0, s(2\pi)]</span>。</p>
+<div id="fig-plot-arc-length-parameterization"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="564"><code>plot(s, 0, 2pi)</code></pre></div>
+<p><span id="math-157" class="math inline">s</span> 在 <span id="math-158" class="math inline">[0, 2\pi]</span> 上的图像。这个单调函数存在反函数。</p>
+<a class="permalink" href="#fig-plot-arc-length-parameterization" aria-label="链接到 fig-plot-arc-length-parameterization">§</a></div>
+<p>可以用数值求解的方法求反函数。这里采用 <code>find_zero</code> 的区间夹逼法：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="574"><code>sinv(u) = find_zero(x -&gt; s(x) - u, (0, s(2pi)))</code></pre><pre class="output"><samp>sinv (generic function with 1 method)</samp></pre></div>
+<p><a href="#fig-plot-g-f-parameterized-by-arc-length">图 11</a> 表明，新的参数化给出的仍是同一条椭圆。</p>
+<div id="fig-plot-g-f-parameterized-by-arc-length"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="581"><code>#| hold: true
+g(t) = a * cos(t)
+f(t) = b * sin(t)
+plot(g∘s, f∘s, 0, sinv(2*pi))</code></pre></div>
+<p><span id="math-159" class="math inline">(g(s(t)), f(s(t)))</span> 的图像表明，参数化方式不影响所得曲线的形状。</p>
+<a class="permalink" href="#fig-plot-g-f-parameterized-by-arc-length" aria-label="链接到 fig-plot-g-f-parameterized-by-arc-length">§</a></div>
+<h4 id="example-9">例：凹性的一个推论<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h4>
+<p>下面严格按照 <a href="https://www.researchgate.net/publication/341676916_The_English_Galileo_and_His_Vision_of_Projectile_Motion_under_Air_Resistance">Kantorwitz 和 Neumann</a> 的思路，考察函数 <span id="math-160" class="math inline">f(x)</span>。设 <span id="math-161" class="math inline">f</span> 和 <span id="math-162" class="math inline">f'</span> 在 <span id="math-163" class="math inline">[a,b]</span> 上<strong>都</strong>严格凹向下，且 <span id="math-164" class="math inline">f(a) = f(b)</span>。进一步假设 <span id="math-165" class="math inline">f'</span> 连续。我们将看到，这些条件可以推出关于弧长及其他与 <span id="math-166" class="math inline">f</span> 有关的积分的一些结论。</p>
+<p><a href="#fig-kantorwitz-neumann">图 12</a> 中的函数显然凹向下。下面将看到，图像关于临界点左右不对称，是因为导函数也凹向下。我们将从几个不同的角度刻画这种不对称性，特别是证明从 <span id="math-167" class="math inline">(a,0)</span> 到 <span id="math-168" class="math inline">(c,f(c))</span> 的弧长大于从 <span id="math-169" class="math inline">(c,f(c))</span> 到 <span id="math-170" class="math inline">(b,0)</span> 的弧长。</p>
+<div id="fig-kantorwitz-neumann"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-24"><details><summary>Julia 源码</summary><pre class="julia" data-line="602"><code>#| hold: true
+#| echo: false
+let
+    gr()
+    function trajectory(x; g = 9.8, v0 = 50, theta = 45*pi/180, k = 1/8)
+        a = v0 * cos(theta)
+        (g/(k*a) + tan(theta))* x + (g/k^2) * log(1 - k/a*x)
+    end
+    v0 = 50; theta = 45*pi/180; k = 1/5
+    a = v0 * cos(theta)
+    Δ = a/k
+    a = find_zero(trajectory, (50, Δ-1/10))
+    plt = plot(;legend=false,  ylims=(0,90))
+    plot!(trajectory,0, a; line=(5, :blue))
+
+    u=25
+    fu = trajectory(u)
+    v = find_zero(x -&gt; trajectory(x) - fu, (50, Δ))
+    plot!([u,v], [fu,fu]; line=(1, :black))#, linestyle = :dash)
+
+    c = find_zero(trajectory', (50, 100))
+    plot!([c,c],[0, trajectory(c)]; line=(1, :black))
+
+
+    h(y)= tangent(trajectory, u)(y) - tangent(trajectory, v)(y)
+    d = find_zero(h, (u,v))
+    plot!(tangent(trajectory, u), 5, 110; line=(1, :black))
+    plot!(tangent(trajectory, v), 80, 150; line=(1, :black))
+
+    plot!(zero)
+    𝒚 = 4
+    annotate!([(0, 𝒚, text(L"a")), (152, 𝒚, text(L"b")), (u, 𝒚, text(L"u")),
+               (v, 𝒚, text(L"v")), (c, 𝒚, text(L"c",:right))])
+
+    plotly()
+    plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 12" src="/matsh/cwj/cd4e45cbed17f39194631436f5403bd72c289ddecf84c1c33a4d48539bca58dc.png"></div>
+<p>函数 <span id="math-171" class="math inline">f(x)</span> 的图像，其中 <span id="math-172" class="math inline">f</span> 与 <span id="math-173" class="math inline">f'</span> 都严格凹向下。</p>
+<a class="permalink" href="#fig-kantorwitz-neumann" aria-label="链接到 fig-kantorwitz-neumann">§</a></div>
+<p>由罗尔定理，存在临界点 <span id="math-174" class="math inline">c</span> 位于 <span id="math-175" class="math inline">(a,b)</span> 内，如图所示。由假设可知导数存在，又由 <span id="math-176" class="math inline">f</span> 的严格凹性可知导函数严格递减，故临界点唯一。</p>
+<p>取 <span id="math-177" class="math inline">a &lt; u &lt; c &lt; v &lt; b</span>，使得 <span id="math-178" class="math inline">f(u) = f(v)</span>。</p>
+<p>由 <span id="math-179" class="math inline">f'</span> <em>严格</em>凹向下的如下定义，可以证明图中所示的若干性质：对一切 <span id="math-180" class="math inline">0 \le t \le 1</span>，有</p>
+<p><span id="math-181" class="math display">
+tf'(u) + (1-t)f'(v) &lt; f'(tu + (1-t)v).
+</span></p>
+<p>首先有：</p>
+<blockquote>
+<p>在 <span id="math-182" class="math inline">u</span> 处，切线上升的坡度小于在 <span id="math-183" class="math inline">v</span> 处切线下降的坡度，即 <span id="math-184" class="math inline">f'(u) &lt; -f'(v)</span>。</p>
+</blockquote>
+<p>由于 <span id="math-185" class="math inline">f'</span> <em>严格</em>凹向下，对凹性不等式两边积分，得</p>
+<p><span id="math-186" class="math display">
+\int_0^1 (tf'(u) + (1-t)f'(v)) dt &lt; \int_0^1 f'(tu + (1-t)v) dt.
+</span></p>
+<p>计算左端的积分，并在右端作代换 <span id="math-187" class="math inline">w = tu + (1-t)v</span>，得</p>
+<p><span id="math-188" class="math display">
+\frac{f'(u) + f'(v)}{2} &lt; \frac{1}{v-u}\int_u^v f'(w) dw.
+</span></p>
+<p>用微积分基本定理计算 <span id="math-189" class="math inline">f'</span> 在 <span id="math-190" class="math inline">[u,v]</span> 上的积分，便得到 <span id="math-191" class="math inline">f'</span> 严格凹向下的如下推论：</p>
+<p><span id="math-192" class="math display">
+\frac{f'(u) + f'(v)}{2} &lt; \frac{f(v)-f(u)}{v-u}
+</span></p>
+<p>上式对任意 <span id="math-193" class="math inline">u</span> 和 <span id="math-194" class="math inline">v</span> 都成立。按假设，这里所取的 <span id="math-195" class="math inline">u</span> 和 <span id="math-196" class="math inline">v</span> 满足 <span id="math-197" class="math inline">f(u) = f(v)</span>，故必有 <span id="math-198" class="math inline">f'(u) &lt; -f'(v)</span>。</p>
+<blockquote>
+<p>临界点在 <span id="math-199" class="math inline">u</span> 与 <span id="math-200" class="math inline">v</span> 的中点右侧，即 <span id="math-201" class="math inline">(u+v)/2 &lt; c</span>。</p>
+</blockquote>
+<p>函数 <span id="math-202" class="math inline">f</span> 在 <span id="math-203" class="math inline">[a,c]</span> 和 <span id="math-204" class="math inline">[c,b]</span> 上分别严格单调，因为 <span id="math-205" class="math inline">f'</span> 只在 <span id="math-206" class="math inline">c</span> 处变号。因此，两段函数各有反函数，记为 <span id="math-207" class="math inline">f_1^{-1}</span> 和 <span id="math-208" class="math inline">f_2^{-1}</span>，它们分别将 <span id="math-209" class="math inline">[0,m]</span> 映到 <span id="math-210" class="math inline">[a,c]</span> 和 <span id="math-211" class="math inline">[c,b]</span>。由于 <span id="math-212" class="math inline">f'</span> 存在，反函数可导，且必有 <span id="math-213" class="math inline">[f_1^{-1}]'(y) &gt; 0</span>（因为 <span id="math-214" class="math inline">f'</span> 在 <span id="math-215" class="math inline">[a,c]</span> 上为正）；同理，<span id="math-216" class="math inline">[f_2^{-1}]'(y) &lt; 0</span>。由上一个结论，反函数还满足</p>
+<p><span id="math-217" class="math display">
+[f_1^{-1}]'(y) &gt; -[f_2^{-1}]'(y)
+</span></p>
+<p>（由于反函数的导数是原函数在相应点处导数的倒数，不等号的方向发生了改变。）</p>
+<p>对任意 <span id="math-218" class="math inline">0 \leq \alpha &lt; \beta \leq m</span>，有</p>
+<p><span id="math-219" class="math display">
+\int_{\alpha}^{\beta} ([f_1^{-1}]'(y) +[f_2^{-1}]'(y)) dy &gt; 0
+</span></p>
+<p>由微积分基本定理，得</p>
+<p><span id="math-220" class="math display">
+(f_1^{-1}(y) + f_2^{-1}(y))\Big|_\alpha^\beta &gt; 0
+</span></p>
+<p>整理得</p>
+<p><span id="math-221" class="math display">
+f_1^{-1}(\alpha) + f_2^{-1}(\alpha) &lt; f_1^{-1}(\beta) + f_2^{-1}(\beta)
+</span></p>
+<p>即 <span id="math-222" class="math inline">f_1^{-1} + f_2^{-1}</span> 严格递增。</p>
+<p>取 <span id="math-223" class="math inline">\beta=m</span>，便可用 <span id="math-224" class="math inline">c</span> 给出一个对任意 <span id="math-225" class="math inline">0 \leq \alpha &lt; m</span> 都成立的界：</p>
+<p><span id="math-226" class="math display">
+f_1^{-1}(\alpha) + f_2^{-1}(\alpha) &lt; 2c.
+</span></p>
+<p>令 <span id="math-227" class="math inline">\alpha=f(u)</span> 即得所要的结论；令 <span id="math-228" class="math inline">\alpha=0</span> 则得到区间 <span id="math-229" class="math inline">[a,b]</span> 上的相应结论。</p>
+<blockquote>
+<p>两条切线交点的横坐标 <span id="math-230" class="math inline">d</span> 满足 <span id="math-231" class="math inline">(u+v)/2 &lt; d</span>。</p>
+</blockquote>
+<p>当 <span id="math-232" class="math inline">f(u) = f(v)</span> 时，由前面得到的切线斜率之间的关系就能猜到这一结论。不过，该结论在更一般的情形下也成立，只需假设 <span id="math-233" class="math inline">u &lt; v</span>，不必要求 <span id="math-234" class="math inline">f(u)=f(v)</span>。</p>
+<p>由两条切线的方程解出 <span id="math-235" class="math inline">d</span>，得</p>
+<p><span id="math-236" class="math display">
+d = \frac{f(v)-f(u) + uf'(u) - vf'(v)}{f'(u) - f'(v)}
+</span></p>
+<p>因此，<span id="math-237" class="math inline">(u+v)/2 &lt; d</span> 可改写为</p>
+<p><span id="math-238" class="math display">
+\frac{f'(u) + f'(v)}{2} &lt; \frac{f(v) - f(u)}{v-u}
+</span></p>
+<p>前面已证明，这个不等式由 <span id="math-239" class="math inline">f'</span> 的严格凹性成立。</p>
+<blockquote>
+<p>令 <span id="math-240" class="math inline">h=f(u)</span>。在 <span id="math-241" class="math inline">f</span> 的图像下方，区间 <span id="math-242" class="math inline">[a,u]</span> 上的面积大于 <span id="math-243" class="math inline">[v,b]</span> 上的面积；在 <span id="math-244" class="math inline">f(x)-h</span> 的图像下方，区间 <span id="math-245" class="math inline">[u,c]</span> 上的面积大于 <span id="math-246" class="math inline">[c,v]</span> 上的面积。特别地，在 <span id="math-247" class="math inline">f</span> 的图像下方，区间 <span id="math-248" class="math inline">[a,c]</span> 上的面积大于 <span id="math-249" class="math inline">[c,b]</span> 上的面积。</p>
+</blockquote>
+<p>在相应的积分中作代换 <span id="math-250" class="math inline">x = f_i^{-1}(u)</span>，得</p>
+<p><span id="math-251" class="math display">
+\begin{align*}
+\int_a^u f(x) dx &amp;= \int_0^{f(u)} u [f_1^{-1}]'(u) du \\
+&amp;&gt; -\int_0^h u [f_2^{-1}]'(u) du \\
+&amp;= \int_h^0 u [f_2^{-1}]'(u) du \\
+&amp;= \int_v^b f(x) dx.
+\end{align*}
+</span></p>
+<p>对于后一论断，关于变量 <span id="math-252" class="math inline">y</span> 积分，得</p>
+<p><span id="math-253" class="math display">
+\begin{align*}
+\int_u^c (f(x)-h) dx &amp;= \int_h^m (c - f_1^{-1}(y)) dy\\
+&amp;&gt; \int_h^m (f_2^{-1}(y) - c) dy\\
+&amp;= \int_c^v (f(x)-h) dx
+\end{align*}
+</span></p>
+<p>现在，<span id="math-254" class="math inline">h</span> 的图像下方在 <span id="math-255" class="math inline">[u,c]</span> 上的面积大于在 <span id="math-256" class="math inline">[c,v]</span> 上的面积，因为 <span id="math-257" class="math inline">(u+v)/2 &lt; c</span>，即 <span id="math-258" class="math inline">v-c &lt; c-u</span>。这就说明，<span id="math-259" class="math inline">f</span> 的图像下方在 <span id="math-260" class="math inline">[u,c]</span> 上的面积大于在 <span id="math-261" class="math inline">[c,v]</span> 上的面积。</p>
+<blockquote>
+<p><span id="math-262" class="math inline">f</span> 的图像在 <span id="math-263" class="math inline">[a,u]</span> 上的弧长大于在 <span id="math-264" class="math inline">[v,b]</span> 上的弧长；<span id="math-265" class="math inline">f</span> 的图像在 <span id="math-266" class="math inline">[u,c]</span> 上的弧长大于在 <span id="math-267" class="math inline">[c,v]</span> 上的弧长。特别地，<span id="math-268" class="math inline">[a,c]</span> 上的弧长大于 <span id="math-269" class="math inline">[c,b]</span> 上的弧长。</p>
+</blockquote>
+<p>令 <span id="math-270" class="math inline">\phi(z) = f_2^{-1}(f_1(z))</span>，它把 <span id="math-271" class="math inline">u</span> 映到 <span id="math-272" class="math inline">v</span>，把 <span id="math-273" class="math inline">a</span> 映到 <span id="math-274" class="math inline">b</span>，并把区间 <span id="math-275" class="math inline">[a,u]</span> 映到 <span id="math-276" class="math inline">[v,b]</span>。此外，<span id="math-277" class="math inline">f(z) = f(\phi(z))</span>。该函数是可导函数的复合，因而可导。对任意 <span id="math-278" class="math inline">a \leq z \leq u</span>，有</p>
+<p><span id="math-279" class="math display">
+f'(\phi(z)) \cdot \phi'(z) = f'(z) &gt; 0
+</span></p>
+<p>因而 <span id="math-280" class="math inline">\phi'(z) &lt; 0</span>。又由第一个结论，<span id="math-281" class="math inline">f'(z) &lt; -f'(\phi(z))</span>，所以 <span id="math-282" class="math inline">|\phi'(z)| = |f'(z)/f'(\phi(z))| &lt; 1</span>。</p>
+<p>作代换 <span id="math-283" class="math inline">x = \phi(z)</span>，得</p>
+<p><span id="math-284" class="math display">
+\begin{align*}
+\int_v^b \sqrt{1 + f'(x)^2} dx &amp;=
+\int_u^a \sqrt{1 + f'(\phi(z))^2} \phi'(z) dz\\
+&amp;= \int_a^u \sqrt{1 + f'(\phi(z))^2} |\phi'(z)| dz\\
+&amp;= \int_a^u \sqrt{\phi'(z)^2 + (f'(\phi(z))\phi'(z))^2} dz\\
+&amp;= \int_a^u \sqrt{\phi'(z)^2 + f'(z)^2} dz\\
+&amp;&lt; \int_a^u \sqrt{1 + f'(z)^2} dz
+\end{align*}
+</span></p>
+<p>令 <span id="math-285" class="math inline">u \rightarrow c</span>，得到<em>不等式</em></p>
+<p><span id="math-286" class="math display">
+\int_c^b \sqrt{1 + f'(x)^2} dx \leq \int_a^c \sqrt{1 + f'(x)^2} dx,
+</span></p>
+<p>对任意一对相应的 <span id="math-287" class="math inline">u,v=\phi(u)</span>，也必有类似的不等式。因此，结合 <span id="math-288" class="math inline">[v,b]</span> 与 <span id="math-289" class="math inline">[a,u]</span> 上的严格不等式可得</p>
+<p><span id="math-290" class="math display">
+\int_c^b \sqrt{1 + f'(x)^2} dx &lt; \int_a^c \sqrt{1 + f'(x)^2} dx,
+</span></p>
+<p>对任意一对相应的 <span id="math-291" class="math inline">u, v</span>，这一结论也成立。</p>
+<p>这些结论有什么用呢？前面我们考察过有风时箭的飞行轨迹，其函数表达式为</p>
+<p><span id="math-292" class="math display">
+f(x) = \left(\frac{g}{k v_0\cos(\theta)} + \tan(\theta) \right) x + \frac{g}{k^2}\log\left(1 - \frac{k}{v_0\cos(\theta)} x \right)
+</span></p>
+<p>这是在阻力大小与速率<em>成正比</em>的条件下，解抛体运动方程得到的。这个函数满足</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="847"><code>#| hold: true
+@syms gₑ::positive, k::positive, v₀::positive, θ::positive, x::positive
+ex = (gₑ/(k*v₀*cos(θ)) + tan(θ))*x + gₑ/k^2 * log(1 - k*x/(v₀*cos(θ)))
+diff(ex, x, x)</code></pre></div>
+<p>因此二阶导数为负。进一步有</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="856"><code>diff(ex, x, x, x)</code></pre></div>
+<p>而 <code>ex</code> 中的对数项要求 <span id="math-293" class="math inline">1 - k\cdot x / (v_0\cos(\theta)) &gt; 0</span>，所以 <span id="math-294" class="math inline">f'''</span> 也为负，<span id="math-295" class="math inline">f'</span> 严格凹向下。因此，前面的结论在这里适用。</p>
+<p>也就是说，箭在上升阶段飞过的路程比下降阶段长，轨迹下方的面积也比下降阶段大。若改画高度随时间变化的曲线，也会有相同的结论，例如，箭上升所用的时间比下降所用的时间长。</p>
+<p>更一般地，Kantorwitz 和 Neumann 指出，阻力的大小不必与速率成正比，只需方向与速度向量 <span id="math-296" class="math inline">\langle x'(t), y'(t) \rangle</span> 相反，即阻力为</p>
+<p><span id="math-297" class="math display">
+-m W(t, x(t), x'(t), y(t), y'(t)) \cdot \langle x'(t), y'(t)\rangle,
+</span></p>
+<p>上述情形对应于 <span id="math-298" class="math inline">W = -m(k/m)</span>。于是运动方程组为</p>
+<p><span id="math-299" class="math display">
+\begin{align*}
+x''(t) &amp;= - W(t,x(t), x'(t), y(t), y'(t)) \cdot x'(t)\\
+y''(t) &amp;= -g - W(t,x(t), x'(t), y(t), y'(t)) \cdot y'(t)\\
+\end{align*}
+</span></p>
+<p>初始条件为 <span id="math-300" class="math inline">x(0) = y(0) = 0</span> 和 <span id="math-301" class="math inline">x'(0) = v_0 \cos(\theta), y'(0) = v_0 \sin(\theta)</span>。</p>
+<p>只有对某些特定的阻力才能求出这个方程组的精确解，不过对符合条件的 <span id="math-302" class="math inline">W</span> 可以求数值近似解。若 <span id="math-303" class="math inline">W</span> 恒正，则可证明 <span id="math-304" class="math inline">x(t)</span> 在 <span id="math-305" class="math inline">[0, x_\infty)</span> 上递增，因而可逆，并且 <span id="math-306" class="math inline">f(u) = y(x^{-1}(u))</span> 三阶可导，<span id="math-307" class="math inline">f</span> 与 <span id="math-308" class="math inline">f'</span> 都严格凹向下。这是因为可以证明下式（设 <span id="math-309" class="math inline">x(v) = u</span>，则 <span id="math-310" class="math inline">dv/du = 1/x'(v) &gt; 0</span>）：</p>
+<p><span id="math-311" class="math display">
+\begin{align*}
+f''(u) &amp;= -\frac{g}{x'(v)^2} &lt; 0\\
+f'''(u) &amp;= \frac{2gx''(v)}{x'(v)^3} \\
+&amp;= -\frac{2gW}{x'(v)^2}  \cdot \frac{dv}{du} &lt; 0
+\end{align*}
+</span></p>
+<p>后一个等式由求导得到，前一个等式则可由以下反函数求导公式推出：</p>
+<p><span id="math-312" class="math display">
+\begin{align*}
+[x^{-1}]'(u) &amp;= 1 / x'(v) \\
+[x^{-1}]''(u) &amp;= -x''(v)/(x'(v))^3
+\end{align*}
+</span></p>
+<p>事实上，此时有</p>
+<p><span id="math-313" class="math display">
+\begin{align*}
+f(u)   &amp;= y(x^{-1}(u)) \\
+f'(u)  &amp;= y'(x^{-1}(u)) \cdot {x^{-1}}'(u) \\
+f''(u) &amp;= y''(x^{-1}(u))\cdot[x^{-1}]'(u)^2 + y'(x^{-1}(u)) \cdot [x^{-1}]''(u) \\
+       &amp;= y''(v) / (x'(v))^2 - y'(v) \cdot x''(v) / x'(v)^3\\
+       &amp;= -g/(x'(v))^2 - W y'/(x'(v))^2 - y'(v) \cdot (- W \cdot x'(v)) / x'(v)^3\\
+       &amp;= -g/x'(v)^2.
+\end{align*}
+</span></p>
+<h2 id="section-7">习题<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>曲线 <span id="math-314" class="math inline">f(x) = e^x</span> 从 <span id="math-315" class="math inline">0</span> 到 <span id="math-316" class="math inline">1</span> 的弧长显然大于连接 <span id="math-317" class="math inline">(0, f(0))</span> 和 <span id="math-318" class="math inline">(1, f(1))</span> 的线段长。求该线段的长度。</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="933"><code>#| hold: true
+#| echo: false
+f(x) = exp(x)
+val = sqrt( (f(1) - f(0))^2 + (1 - 0)^2)
+numericq(val)</code></pre></details></div>
+<p>曲线的弧长显然小于从 <span id="math-319" class="math inline">(0,f(0))</span> 走到 <span id="math-320" class="math inline">(1, f(0))</span> 再向上走到 <span id="math-321" class="math inline">(1, f(1))</span> 的路程。这个弧长上界是多少？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="944"><code>#| hold: true
+#| echo: false
+val = (1 - 0) + (f(1) - f(0))
+numericq(val)</code></pre></details></div>
+<p>现在用数值方法求曲线的实际长度：</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="954"><code>#| hold: true
+#| echo: false
+a,b = 0, 1
+val, _ = quadgk(x -&gt; sqrt(1 + exp(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>求 <span id="math-322" class="math inline">f(x) = x^{3/2}</span> 的图像从 <span id="math-323" class="math inline">0</span> 到 <span id="math-324" class="math inline">4</span> 的长度。</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="968"><code>#| hold: true
+#| echo: false
+f(x) = x^(3/2)
+a, b = 0, 4
+val, _ = quadgk( x -&gt; sqrt(1 + f'(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p><a href="http://www-history.mcs.st-and.ac.uk/Curves/Pursuit.html">追踪曲线</a> 是追捕者以最优方式追赶猎物时所走的轨迹。函数 <span id="math-325" class="math inline">f(x) = x^2 - \log(x)</span> 的图像就是一例。求这条曲线从 <span id="math-326" class="math inline">1/10</span> 到 <span id="math-327" class="math inline">2</span> 的弧长。</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="983"><code>#| hold: true
+#| echo: false
+f(x) = x^2 - log(x)
+a, b= 1/10, 2
+val, _ = quadgk( x -&gt; sqrt(1 + D(f)(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>求 <span id="math-328" class="math inline">f(x) = \tan(x)</span> 的图像从 <span id="math-329" class="math inline">-\pi/4</span> 到 <span id="math-330" class="math inline">\pi/4</span> 的长度。</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="998"><code>#| hold: true
+#| echo: false
+f(x) = tan(x)
+a, b= -pi/4, pi/4
+val, _ = quadgk( x -&gt; sqrt(1 + f'(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<p>注意，连接两端点的线段长应当是弧长的良好近似，其长度为</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="1010"><code>#| hold: true
+sqrt((tan(pi/4) - tan(-pi/4))^2 + (pi/4 - -pi/4)^2)</code></pre><pre class="output"><samp>2.543108550627035</samp></pre></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>用手算或数值方法求函数 <span id="math-331" class="math inline">g(x) =\int_0^x \tan(t)dt</span> 的图像从 <span id="math-332" class="math inline">0</span> 到 <span id="math-333" class="math inline">\pi/4</span> 的长度：</p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1021"><code>#| hold: true
+#| echo: false
+fp(x) = tan(x)
+a, b = 0, pi/4
+val, _ = quadgk(x -&gt; sqrt(1 + fp(x)^2), a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>一条小船停在点 <span id="math-334" class="math inline">(a, 0)</span> 处。一个人站在原点 <span id="math-335" class="math inline">(0,0)</span>，手中拉紧一根系在船上的绳子。他沿 <span id="math-336" class="math inline">y</span> 轴行走。此时，船的纵坐标 <span id="math-337" class="math inline">y</span> 取决于其横坐标 <span id="math-338" class="math inline">x</span>。若绳子始终绷紧，船的位置满足</p>
+<p><span id="math-339" class="math display">
+y = a \ln\frac{a + \sqrt{a^2 - x^2}}{x} - \sqrt{a^2 - x^2}
+</span></p>
+<p>在 <code>julia</code> 中可输入为</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="1043"><code>h(x, a) = a * log((a + sqrt(a^2 - x^2))/x) - sqrt(a^2 - x^2)</code></pre><pre class="output"><samp>h (generic function with 1 method)</samp></pre></div>
+<p>令 <span id="math-340" class="math inline">a=12</span>，<span id="math-341" class="math inline">f(x) = h(x, a)</span>。用 <code>quadgk</code> 计算船头在 <span id="math-342" class="math inline">x=1</span> 与 <span id="math-343" class="math inline">x=a</span> 之间行进的路程。</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1050"><code>#| hold: true
+#| echo: false
+a = 12
+f(x) = h(x, a);
+val = quadgk(x -&gt; sqrt(1 + D(f)(x)^2), 1, a)[1];
+numericq(val, 1e-3)</code></pre></details></div>
+<p>（描述这条曲线最基本的方式是给出关系式 <span id="math-344" class="math inline">dy/dx = -\sqrt{a^2-x^2}/x</span>。计算时可用它代替 <code>D(f)</code>。）</p>
+<section id="注-3" class="callout-note">
+<h2 id="section-8">注<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>日常生活中也能观察到曳物线。有关实例，请参阅这篇介绍<a href="https://simonsfoundation.org/multimedia/mathematical-impressions-bicycle-tracks">自行车</a> 车辙的文章。</p>
+</section>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>用 <code>SymPy</code> 直接求悬链线的长度不会成功，但稍加引导就能算出来：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="1074"><code>#| hold: true
+@syms x::real a::real
+f(x,a) = a * cosh(x/a)
+inside = 1 + diff(f(x,a), x)^2</code></pre></div>
+<p>直接尝试 <code>integrate(sqrt(inside), x)</code> 会失败，但改用 <code>integrate(sqrt(simplify(inside)), x)</code> 就能求出一个原函数。这个原函数是什么？</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1084"><code>#| echo: false
+choices = ["``a \\sinh{\\left(\\frac{x}{a} \\right)}``",
+           "``\\frac{a \\sinh{\\left(\\frac{x}{a} \\right)} \\cosh{\\left(\\frac{x}{a} \\right)}}{2} - \\frac{x \\sinh^{2}{\\left(\\frac{x}{a} \\right)}}{2} + \\frac{x \\cosh^{2}{\\left(\\frac{x}{a} \\right)}}{2}``"
+           ]
+radioq(choices, 1)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>一条曲线的参数方程为 <span id="math-345" class="math inline">g(t) = t + \sin(t)</span>，<span id="math-346" class="math inline">f(t) = \cos(t)</span>。求参数从 <span id="math-347" class="math inline">t=0</span> 变到 <span id="math-348" class="math inline">\pi</span> 时的弧长。</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1098"><code>#| echo: false
+let
+    g(t) = t + sin(t)
+    f(t) = cos(t)
+    a, b = 0, pi
+    val, _ = quadgk( x -&gt; sqrt(D(g)(x)^2 + D(f)(x)^2), a, b)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p><a href="http://www-history.mcs.st-and.ac.uk/Curves/Astroid.html">星形线</a> 的参数方程为 <span id="math-349" class="math inline">g(t) = \cos(t)^3</span>，<span id="math-350" class="math inline">f(t) = \sin(t)^3</span>。求参数从 <span id="math-351" class="math inline">t=0</span> 变到 <span id="math-352" class="math inline">2\pi</span> 时的弧长。（可手算，也可用数值方法计算。）</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1115"><code>#| echo: false
+let
+    g(t) = cos(t)^3
+    f(t) = sin(t)^3
+    a, b = 0, 2pi
+    val, _ = quadgk( x -&gt; sqrt(D(g)(x)^2 + D(f)(x)^2), a, b)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>一条曲线的参数方程为 <span id="math-353" class="math inline">g(t) = (2t + 3)^{2/3}/3</span>，<span id="math-354" class="math inline">f(t) = t + t^2/2</span>，其中 <span id="math-355" class="math inline">0\leq t \leq 3</span>。用数值方法或手算求弧长：</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1132"><code>#| echo: false
+let
+    g(t) = (2t+3)^(2/3)/3
+    f(t) = t + t^2/2
+    a, b = 0, 3
+    val, _ = quadgk( x -&gt; sqrt(D(g)(x)^2 + D(f)(x)^2), a, b)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>摆线的参数方程为 <span id="math-356" class="math inline">g(t) = a(t - \sin(t))</span>，<span id="math-357" class="math inline">f(t) = a(1 - \cos(t))</span>，其中 <span id="math-358" class="math inline">a &gt; 0</span>。取 <span id="math-359" class="math inline">a=3</span>，求 <span id="math-360" class="math inline">t</span> 在 <span id="math-361" class="math inline">[0, 2\pi]</span> 上变化时所描出的曲线的长度。（建筑师兼博学家<a href="https://www.maa.org/sites/default/files/pdf/cmj_ftp/CMJ/January%202010/3%20Articles/3%20Martin/08-170.pdf">雷恩</a> 于 1650 年解决了这个问题。）</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1149"><code>#| echo: false
+let
+    a = 3
+    g(t) = a*(t - sin(t))
+    f(t) = a*(1 - cos(t))
+    val, _ = quadgk( x -&gt; sqrt(D(g)(x)^2 + D(f)(x)^2), 0, 2pi)
+    numericq(val)
+end</code></pre></details></div>
+<p>这样参数化的摆线可以由半径为 <span id="math-362" class="math inline">a</span> 的圆滚动生成。根据这个例子，你认为雷恩在给帕斯卡的信中是怎样描述这段弧长的？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1163"><code>#| hold: true
+#| echo: false
+choices = ["摆线拱的弧长恰好是生成圆半径的 **两** 倍。",
+           "摆线拱的弧长恰好是生成圆半径的 **四** 倍。",
+           "摆线拱的弧长恰好是生成圆半径的 **八** 倍。"]
+radioq(choices, 3, keep_order=true)</code></pre></details></div>
+<section id="注-4" class="callout-note">
+<h2 id="section-9">注<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>从 <a href="https://www.maa.org/sites/default/files/pdf/cmj_ftp/CMJ/January%202010/3%20Articles/3%20Martin/08-170.pdf">Martin</a> 的文章中，我们可以了解雷恩为何写信给帕斯卡：</p>
+<p>布莱兹·帕斯卡早年便显露出数学天赋，后来却转而研究神学，斥责研究数学是追逐虚荣之举。一天夜里，他因牙痛难以入眠，开始思考摆线问题。令他惊讶的是，牙竟然不痛了。他把这看作上帝准许他继续研究的征兆，于是接连八天钻研这条曲线，期间发现了摆线几乎所有的几何性质。<span id="math-363" class="math inline">1658</span> 年，他以竞赛的形式公布了部分成果，设头奖四十枚西班牙金币，二等奖二十枚。</p>
+</section>

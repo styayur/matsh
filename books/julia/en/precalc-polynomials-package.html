@@ -1,0 +1,340 @@
+<h2 id="section-1">The Polynomials package<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section will use the following add-on packages:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>import CalculusWithJulia
+using Plots
+plotly()
+using Polynomials
+using RealPolynomialRoots
+import SymPy # imported only: some functions, e.g. degree, need qualification</code></pre></div>
+<hr>
+<p>While <code>SymPy</code> can be used to represent polynomials, there are also native <code>Julia</code> packages available for this and related tasks. These packages include <code>Polynomials</code>, <code>MultivariatePolynomials</code>, and <code>AbstractAlgebra</code>, among many others.<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> In this section, we look at the <code>Polynomials</code> package, as it is straightforward to use and provides the features we are looking at for <em>univariate</em> polynomials.</p>
+<h2 id="section-2">Construction<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p>The polynomial expression <span id="math-1" class="math inline">p = a_0 + a_1\cdot x + a_2\cdot x^2 + \cdots + a_n\cdot x^n</span> can be viewed mathematically as a collection of numbers (<span id="math-2" class="math inline">a_0</span>, <span id="math-3" class="math inline">a_1</span>, <span id="math-4" class="math inline">\dots</span>, <span id="math-5" class="math inline">a_n</span>) with respect to some "basis", which for standard polynomials, as above, is just the set of monomials, <span id="math-6" class="math inline">1, x, x^2, \dots, x^n</span>. With this viewpoint, the polynomial <span id="math-7" class="math inline">p</span> can be identified with the vector <code>[a0, a1, a2, ..., an]</code>. The <code>Polynomials</code> package provides a wrapper for such an identification through the <code>Polynomial</code> constructor. We have previously loaded this add-on package.</p>
+<p>To illustrate, the polynomial <span id="math-8" class="math inline">p = 3 + 4x + 5x^2</span> is constructed with</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="33"><code>p = Polynomial([3,4,5])</code></pre></div>
+<p>where the vector <code>[3,4,5]</code> represents the coefficients. The polynomial <span id="math-9" class="math inline">q = 3 + 5x^2 + 7x^4</span> differs from <span id="math-10" class="math inline">p</span> in that some coefficients that are <span id="math-11" class="math inline">0</span>. These must be indicated on construction. To represent <span id="math-12" class="math inline">q</span>, we have:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="40"><code>q = Polynomial([3,0,5,0,7])</code></pre></div>
+<p>The <code>coeffs</code> function undoes <code>Polynomial</code>, returning the coefficients from a <code>Polynomial</code> object.</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="47"><code>coeffs(q)</code></pre><pre class="output"><samp>5-element Vector{Int64}:
+ 3
+ 0
+ 5
+ 0
+ 7</samp></pre></div>
+<p>Once defined, the usual arithmetic operations for polynomials follow:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="54"><code>p + q</code></pre></div>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="58"><code>p*q + p^2</code></pre></div>
+<p>A polynomial has several familiar methods, such as <code>degree</code>:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="65"><code>degree(p), degree(q)</code></pre><pre class="output"><samp>(2, 4)</samp></pre></div>
+<p>The zero polynomial has degree <code>-1</code>, by convention.</p>
+<p>Polynomials may be evaluated using function notation, that is:</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="75"><code>p(1)</code></pre><pre class="output"><samp>12</samp></pre></div>
+<p>This blurs the distinction between a polynomial expression---a formal object consisting of an indeterminate, coefficients, and the operations of addition, subtraction, multiplication, and non-negative integer powers---and a polynomial function.</p>
+<p>The polynomial variable, in this case <code>1x</code>, can be returned by <code>variable</code>:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="85"><code>x = variable(p)</code></pre></div>
+<p>This variable is a <code>Polynomial</code> object that prints as <code>x</code>. These variables can be algebraically manipulated as any polynomial. For example, wWe could construct polynomials through expressions like:</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="93"><code>r = (x-2)^2 * (x-1) * (x+1)</code></pre></div>
+<p>The product is expanded for storage by <code>Polynomials</code>, which may not be desirable for some uses. A new variable can also be produced by calling <code>variable()</code>; so we could have constructed <code>p</code> by:</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="100"><code>#| hold: true
+x = variable()
+3 + 4x + 5x^2</code></pre></div>
+<p>A polynomial in factored form, as <code>r</code> above is, can be constructed from its roots. Above, <code>r</code> has roots <span id="math-13" class="math inline">2</span> (twice), <span id="math-14" class="math inline">1</span>, and <span id="math-15" class="math inline">-1</span>. Passing these as a vector to <code>fromroots</code> re-produces <code>r</code>:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="109"><code>fromroots([2, 2, 1, -1])</code></pre></div>
+<p>The <code>fromroots</code> function is basically the <a href="https://en.wikipedia.org/wiki/Factor_theorem">factor theorem</a> which links the factored form of the polynomial with the roots of the polynomial: <span id="math-16" class="math inline">(x-k)</span> is a factor of <span id="math-17" class="math inline">p</span> if and only if <span id="math-18" class="math inline">k</span> is a root of <span id="math-19" class="math inline">p</span>. By combining a factor of the type <span id="math-20" class="math inline">(x-k)</span> for each specified root, the polynomial can be constructed by multiplying its factors. For example, using <code>prod</code> and a generarator, we would have:</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="116"><code>#| hold: true
+x = variable()
+prod(x - k for k in [2, 2, 1, -1])</code></pre></div>
+<p>The <code>Polynomials</code> package has different ways to represent polynomials, and a factored form can also be used. For example, the <code>fromroots</code> function constructs polynomials from the specified roots and <code>FactoredPolynomial</code> leaves these in a factored form:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="125"><code>fromroots(FactoredPolynomial, [2, 2, 1, -1])</code></pre></div>
+<p>This form is helpful for some operations, for example polynomial multiplication and positive integer exponentiation, but not others such as addition of polynomials, where such polynomials must first be converted to the standard basis to add and are then converted back into a factored form. (A task that may suffer from floating point roundoff.)</p>
+<hr>
+<p>The indeterminate, or polynomial symbol is a related, but different concept to <code>variable</code>. Polynomials are stored as a collection of coefficients, an implicit basis, <em>and</em> a symbol, in the above this symbol is <code>:x</code>. A polynomial's symbol is checked to ensure that polynomials with different symbols are not algebraically combined, except for the special case of constant polynomials. The symbol is specified through a second argument on construction:</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="138"><code>s = Polynomial([1,2,3], "t")</code></pre></div>
+<p>As <code>r</code> uses "<code>x</code>", and <code>s</code> a "<code>t</code>" the two can not be added, say:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="145"><code>#| error: true
+r + s</code></pre></div>
+<h2 id="section-3">Graphs<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>Polynomial objects have a plot recipe defined---plotting from the <code>Plots</code> package should be as easy as calling <code>plot</code> passing the polynomial as the first argument:</p>
+<div id="fig-plot-polynomial-using-basic-recipe"><strong class="caption">Figure 1</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="156"><code>plot(r; legend=false)  # suppress the legend</code></pre></div>
+<p>Plot of polynomial <code>r</code> using the basic plot recipe</p>
+<a class="permalink" href="#fig-plot-polynomial-using-basic-recipe" aria-label="Link to fig-plot-polynomial-using-basic-recipe">§</a></div>
+<p>The choice of domain is heuristically identified; it can be manually adjusted, as with:</p>
+<div id="fig-plot-polynomial-using-specified-interval-1point5-to-2point5"><strong class="caption">Figure 2</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="165"><code>plot(r, 1.5, 2.5; legend=false)</code></pre></div>
+<p>Plot of polynomial <code>r</code> over the interval <span id="math-21" class="math inline">[3/2, 5/2]</span></p>
+<a class="permalink" href="#fig-plot-polynomial-using-specified-interval-1point5-to-2point5" aria-label="Link to fig-plot-polynomial-using-specified-interval-1point5-to-2point5">§</a></div>
+<h2 id="section-4">Roots<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>The default <code>plot</code> recipe checks to ensure the real roots of the polynomial are included in the domain of the plot. To do this, it must identify the roots. This is done <em>numerically</em> by the <code>roots</code> function, as in this example:</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="177"><code>#| hold: true
+x = variable()
+p = x^5 - x - 1
+roots(p)</code></pre><pre class="output"><samp>5-element Vector{ComplexF64}:
+ -0.7648844336005844 - 0.35247154603172604im
+ -0.7648844336005844 + 0.35247154603172604im
+ 0.18123244446987574 - 1.0839541013177105im
+ 0.18123244446987574 + 1.0839541013177105im
+  1.1673039782614179 + 0.0im</samp></pre></div>
+<p>A consequence of the fundamental theorem of algebra and the factor theorem is that any fifth degree polynomial with integer coefficients has <span id="math-22" class="math inline">5</span> roots, where possibly some are complex. For real coefficients, these complex values must come in conjugate pairs, which can be observed from the output. The lone real root (with imaginary part that is <code>0.0im</code>) is approximately <code>1.16730397⋯</code>. This value being a numeric approximation to the irrational root.</p>
+<section id="note" class="callout-note">
+<h2 id="section-5">Note<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h2>
+<p><code>SymPy</code> also has a <code>roots</code> function. If both <code>Polynomials</code> and <code>SymPy</code> are used together, calling <code>roots</code> must be qualified, as with <code>Polynomials.roots(...)</code>. Similarly, <code>degree</code> is exported in both, so it too must be qualified.</p>
+</section>
+<p>The <code>roots</code> function numerically identifies roots. As such, it is susceptible to floating point issues. For example, the following polynomial has one root with multiplicity <span id="math-23" class="math inline">5</span>, but <span id="math-24" class="math inline">5</span> distinct roots are numerically identified:</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="196"><code>#| hold: true
+x = variable()
+p = (x-1)^5
+roots(p)</code></pre><pre class="output"><samp>5-element Vector{ComplexF64}:
+ 0.9990471549546425 + 0.0im
+ 0.9997060762327137 - 0.0009060416777928532im
+ 0.9997060762327137 + 0.0009060416777928532im
+ 1.0007703462899709 - 0.0005593477455685818im
+ 1.0007703462899709 + 0.0005593477455685818im</samp></pre></div>
+<p>Internally, the <code>Polynomials</code> package has a routine<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a> to identify multiple roots and this is used on conversion to a <code>FactoredPolynomial</code>:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="207"><code>convert(FactoredPolynomial, p)</code></pre></div>
+<p>Floating point error can also prevent the finding of real roots. For example, this polynomial has <span id="math-25" class="math inline">3</span> real roots, but <code>roots</code> finds but <span id="math-26" class="math inline">1</span>, as the two nearby ones are identified as complex:</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="215"><code>#| hold: true
+x = variable()
+p = -1 + 254x - 16129x^2 + x^9
+roots(p)</code></pre><pre class="output"><samp>9-element Vector{ComplexF64}:
+   -3.598055712463136 - 1.7316513703737964im
+   -3.598055712463136 + 1.7316513703737964im
+  -0.8903404519370784 - 3.890985317737259im
+  -0.8903404519370784 + 3.890985317737259im
+ 0.007874015748031492 - 2.1956827901729616e-10im
+ 0.007874015748031492 + 2.1956827901729616e-10im
+   2.4861252354395322 - 3.120327963573282im
+   2.4861252354395322 + 3.120327963573282im
+     3.98879382642531 + 0.0im</samp></pre></div>
+<p>The <code>RealPolynomialRoots</code> package, loaded at the top of this section, can assist in the case of identifying real roots of square-free polynomials (no multiple roots). For example:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="225"><code>#| hold: true
+ps = coeffs(-1 + 254x - 16129x^2 + x^9)
+st = ANewDsc(ps)
+refine_roots(st)</code></pre><pre class="output"><samp>3-element Vector{BigFloat}:
+ 3.988793826425306473644994382301552790989134800968682624003996826033108973825647
+ 0.007874015750717332339736939928170636780325533796494057594035959243969832505678408
+ 0.007874015745345659794492589980782894308982458977849177999793937233828918316569755</samp></pre></div>
+<h2 id="section-6">Fitting a polynomial to data<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>The fact that two distinct points determine a line is well known. Deriving the line is easy. Say we have two points <span id="math-27" class="math inline">(x_0, y_0)</span> and <span id="math-28" class="math inline">(x_1, y_1)</span>. The <em>slope</em> is then</p>
+<p><span id="math-29" class="math display">
+m = \frac{y_1 - y_0}{x_1 - x_0}, \quad x_1 \neq x_0
+</span></p>
+<p>The line is then given from the <em>point-slope</em> form by, say, <span id="math-30" class="math inline">y= y_0 + m\cdot (x-x_0)</span>. This all assumes, <span id="math-31" class="math inline">x_1 \neq x_0</span>, as were that the case the slope would be infinite (though the vertical line <span id="math-32" class="math inline">x=x_0</span> would still be determined).</p>
+<p>A line, <span id="math-33" class="math inline">y=mx+b</span> can be a linear polynomial or a constant depending on <span id="math-34" class="math inline">m</span>, so we could say <span id="math-35" class="math inline">2</span> points determine a polynomial of degree <span id="math-36" class="math inline">1</span> or less. Similarly, <span id="math-37" class="math inline">3</span> distinct points determine a degree <span id="math-38" class="math inline">2</span> polynomial or less, <span id="math-39" class="math inline">\dots</span>, <span id="math-40" class="math inline">n+1</span> distinct points determine a degree <span id="math-41" class="math inline">n</span> or less polynomial. Finding a polynomial, <span id="math-42" class="math inline">p</span> that goes through <span id="math-43" class="math inline">n+1</span> points (i.e., <span id="math-44" class="math inline">p(x_i)=y_i</span> for each <span id="math-45" class="math inline">i</span>) is called <a href="https://en.wikipedia.org/wiki/Polynomial_interpolation">polynomial interpolation</a>. The main theorem is:</p>
+<div id="theorem-1" class="theorem"><strong class="caption">Polynomial interpolation theorem</strong>
+<p>For <span id="math-46" class="math inline">n+1</span> points <span id="math-47" class="math inline">(x_0,y_0), (x_1,y_1), \dots, (x_n, y_n)</span> with distinct <span id="math-48" class="math inline">x_i</span> there exists a <em>unique</em> polynomial. <span id="math-49" class="math inline">p</span>, of degree <span id="math-50" class="math inline">n</span> or less that interpolates each point. That is, <span id="math-51" class="math inline">p(x_i) = y_i</span> for every <span id="math-52" class="math inline">i</span>.</p>
+<a class="permalink" href="#theorem-1" aria-label="Link to theorem-1">§</a></div>
+<p>(Uniqueness follows as suppose <span id="math-53" class="math inline">p</span> and <span id="math-54" class="math inline">q</span> satisfy the above, then <span id="math-55" class="math inline">(p-q)(x) = 0</span> at each of the <span id="math-56" class="math inline">x_i</span> and is of degree <span id="math-57" class="math inline">n</span> or less, so must be the <span id="math-58" class="math inline">0</span> polynomial. Existence comes by construction. See the Lagrange basis in the questions.)</p>
+<p>Suppose three points on a polynomial are <span id="math-59" class="math inline">(1,3)</span>, <span id="math-60" class="math inline">(2,1)</span>, <span id="math-61" class="math inline">(3,2)</span>. Find the degree <span id="math-62" class="math inline">2</span> (or less) polynomial that interpolates the points.</p>
+<p>Numerically, the <code>fit</code> function from the <code>Polynomials</code> package will return the interpolating polynomial.</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="263"><code>p = fit(Polynomial, [1,2,3], [3,1,2])</code></pre></div>
+<p>And note:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="270"><code>p(1) == 3, p(2) == 1, p(3) == 2</code></pre><pre class="output"><samp>(true, true, true)</samp></pre></div>
+<p>We <em>can</em> find a general formula for the interpolating polynomial using <code>SymPy</code> for three points, say <span id="math-63" class="math inline">(x_0, y_0)</span>, <span id="math-64" class="math inline">(x_1,y_1)</span>, and <span id="math-65" class="math inline">(x_2, y_2)</span>. The theorem says there is a polynomial <span id="math-66" class="math inline">p = a\cdot x^2 + b\cdot x + c</span>, with any of <span id="math-67" class="math inline">a</span>, <span id="math-68" class="math inline">b</span>, or <span id="math-69" class="math inline">c</span> <em>possibly</em> <span id="math-70" class="math inline">0</span>, satisfying <span id="math-71" class="math inline">p(x_i) = y_i</span>.</p>
+<p>The interpolating condition leads to three equations:</p>
+<p><span id="math-72" class="math display">
+\begin{align*}
+a\cdot x_0^2 + b\cdot x_0 + c &amp;= y_0\\
+a\cdot x_1^2 + b\cdot x_1 + c &amp;= y_1\\
+a\cdot x_2^2 + b\cdot x_2 + c &amp;= y_2\\
+\end{align*}
+</span></p>
+<p>Solving this with <code>SymPy</code> is tractable. A generator is used below to create the three equations:</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="291"><code>SymPy.@syms a b c xs[0:2] ys[0:2]
+eqs = [a*xi^2 + b*xi + c ~ yi for (xi,yi) in zip(xs, ys)]
+abc = SymPy.solve(eqs, (a,b,c))</code></pre></div>
+<p>As can be seen, the terms do get quite unwieldy when treated symbolically. We can compare with the numeric fit. For example, the value of <code>b</code> numerically was <code>6.5</code> and symbolically is identical and can be found as follows:</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="301"><code>abc[b]((xs .=&gt; [1,2,3])..., (ys .=&gt; [3,1,2])...)</code></pre></div>
+<p>(Ignore the tricky way of substituting in each value of <code>xs</code> and <code>ys</code> for the symbolic values in <code>x</code> and <code>y</code>, it is shortcut to <code>xs₀=&gt;1, xs₁=&gt;2, xs₂=&gt;3, ...</code>.)</p>
+<h5 id="example-1">Example: Inverse quadratic interpolation<a class="permalink" href="#example-1" aria-label="Link to example-1">§</a></h5>
+<p>A related problem, that will arise when finding iterative means to solve for zeros of functions, is <em>inverse</em> quadratic interpolation. That is finding <span id="math-73" class="math inline">q</span> that goes through the points <span id="math-74" class="math inline">(x_0,y_0), (x_1, y_1), \dots, (x_n, y_n)</span> satisfying <span id="math-75" class="math inline">q(y_i) = x_i</span>. (That is <span id="math-76" class="math inline">x</span> and <span id="math-77" class="math inline">y</span> are reversed, as with inverse functions.) For the envisioned task, where the inverse quadratic function intersects the <span id="math-78" class="math inline">x</span> axis is of interest, which is at the constant term of the polynomial (as it is like the <span id="math-79" class="math inline">y</span> intercept of typical polynomial).</p>
+<p>To find this for the points <span id="math-80" class="math inline">(1,3)</span>, <span id="math-81" class="math inline">(2,1)</span>, <span id="math-82" class="math inline">(3,2)</span> we flip around the order above and use a <code>y</code> variable to distinguish:</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="315"><code>ip = fit(Polynomial, [3,1,2], [1,2,3]; var= :y)</code></pre></div>
+<p>We see that <span id="math-83" class="math inline">-2</span> (or <code>ip(0)</code>) is the <span id="math-84" class="math inline">x</span> intercept.</p>
+<p><a href="#fig-inverse-quadratic-interpolation">Figure 3</a> shows the <span id="math-85" class="math inline">x</span> intercept of the inverse quadratic interpolating polynomial for the specific values of <code>xs</code> and <code>ys</code> as follows:</p>
+<div id="fig-inverse-quadratic-interpolation"><strong class="caption">Figure 3</strong>
+<div class="code-cell" id="cell-29"><details><summary>Julia source</summary><pre class="julia" data-line="326"><code>#| hold: true
+#| echo: false
+let
+    SymPy.@syms a b c xs[0:2] ys[0:2]
+    eqs = tuple((a*yi^2 + b*yi + c ~ xi for (xi, yi) in zip(xs,ys))...)
+    abc = SymPy.solve(eqs, (a,b,c))
+
+    𝒙s, 𝒚s = [1,2,3], [3,1,2]
+    q = fit(Polynomial, 𝒚s,  𝒙s; var=:y)  # reverse
+    # plot
+    us = range(-1/8, 3.5, length=100)
+    vs = q.(us)
+    plot(vs, us; xticks=-4:3, legend=false)
+    scatter!(𝒙s, 𝒚s; marker=(3, :blue) )
+    plot!(zero)
+    scatter!([(q(0), 0)], marker=(6,:star,:red))
+end</code></pre></details></div>
+<p>Plot of inverse quadratic interpolating polynomial through three points with the <span id="math-86" class="math inline">x</span> intercept marked with a star</p>
+<a class="permalink" href="#fig-inverse-quadratic-interpolation" aria-label="Link to fig-inverse-quadratic-interpolation">§</a></div>
+<h2 id="section-7">Questions<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h2>
+<h6 id="question-1">Question<a class="permalink" href="#question-1" aria-label="Link to question-1">§</a></h6>
+<p>Do the polynomials <span id="math-87" class="math inline">p = x^4</span> and <span id="math-88" class="math inline">q = x^2 - 2</span> intersect?</p>
+<div class="code-cell" id="cell-30"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="360"><code>#| hold: true
+#| echo: false
+x = variable()
+p,q = x^4, x^2 - 2
+st = ANewDsc(coeffs(p-q))
+yesnoq(length(st) &gt; 0)</code></pre></details></div>
+<h6 id="question-2">Question<a class="permalink" href="#question-2" aria-label="Link to question-2">§</a></h6>
+<p>Do the polynomials <span id="math-89" class="math inline">p = x^4-4</span> and <span id="math-90" class="math inline">q = x^2 - 2</span> intersect?</p>
+<div class="code-cell" id="cell-31"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="375"><code>#| hold: true
+#| echo: false
+x = variable()
+p,q = x^4-4, x^2 - 2
+st = ANewDsc(coeffs(p-q))
+yesnoq(length(st) &gt; 0)</code></pre></details></div>
+<h6 id="question-3">Question<a class="permalink" href="#question-3" aria-label="Link to question-3">§</a></h6>
+<p>How many real roots does <span id="math-91" class="math inline">p = 1 + x + x^2 + x^3 + x^4 + x^5</span> have?</p>
+<div class="code-cell" id="cell-32"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="390"><code>#| hold: true
+#| echo: false
+x = variable()
+p = 1 + x + x^2 + x^3 + x^4 + x^5
+st = (ANewDsc∘coeffs)(p)
+numericq(length(st))</code></pre></details></div>
+<h6 id="question-4">Question<a class="permalink" href="#question-4" aria-label="Link to question-4">§</a></h6>
+<p>Mathematically we say the <span id="math-92" class="math inline">0</span> polynomial has no degree. What convention does <code>Polynomials</code> use?</p>
+<div class="code-cell" id="cell-33"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="405"><code>#| hold: true
+#| echo: false
+choices = ["`nothing`", "`-1`", "`0`", "`Inf`", "`-Inf`"]
+answer = 2
+explanation = "Look at `degree(zero(Polynomial))`"
+buttonq(choices, answer; explanation)</code></pre></details></div>
+<h6 id="question-5">Question<a class="permalink" href="#question-5" aria-label="Link to question-5">§</a></h6>
+<p>Consider the polynomial <span id="math-93" class="math inline">p(x) = a_1 x - a_3 x^3 + a_5 x^5</span> where</p>
+<p><span id="math-94" class="math display">
+\begin{align*}
+a_1 &amp;= 4(\frac{3}{\pi} - \frac{9}{16}) \\
+a_3 &amp;= 2a_1 -\frac{5}{2}\\
+a_5 &amp;= a_1 - \frac{3}{2}.
+\end{align*}
+</span></p>
+<ul>
+<li>Form the polynomial <code>p</code> by first computing the <span id="math-95" class="math inline">a</span>s and forming <code>p=Polynomial([0,a1,0,-a3,0,a5])</code></li>
+<li>Form the polynomial <code>q</code> by these commands <code>x=variable(); q=p(2x/pi)</code></li>
+</ul>
+<p>The polynomial <code>q</code>, a <span id="math-96" class="math inline">5</span>th-degree polynomial, is a good approximation of for the <a href="http://www.coranac.com/2009/07/sines/">sine</a> function.</p>
+<p>Make graphs of both <code>q</code> and <code>sin</code>. Over which interval is the approximation (visually) a good one?</p>
+<div class="code-cell" id="cell-34"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="439"><code>#| hold: true
+#| echo: false
+choices = ["``[0,1]``",
+"``[0,\\pi]``",
+"``[0,2\\pi]``"]
+buttonq(choices, 1)</code></pre></details></div>
+<p>(This <a href="https://www.nullhardware.com/blog/fixed-point-sine-and-cosine-for-embedded-systems/">blog post</a> shows how this approximation is valuable under some specific circumstances.)</p>
+<h6 id="question-6">Question<a class="permalink" href="#question-6" aria-label="Link to question-6">§</a></h6>
+<p>The polynomial</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="457"><code>fromroots([1,2,3,3,5])</code></pre></div>
+<p>has <span id="math-97" class="math inline">5</span> sign changes and <span id="math-98" class="math inline">5</span> real roots. For <code>x = variable()</code> use <code>div(p, x-3)</code> to find the result of dividing <span id="math-99" class="math inline">p</span> by <span id="math-100" class="math inline">x-3</span>. How many sign changes are there in the new polynomial?</p>
+<div class="code-cell" id="cell-36"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="464"><code>#| hold: true
+#| echo: false
+numericq(4)</code></pre></details></div>
+<h6 id="question-7">Question<a class="permalink" href="#question-7" aria-label="Link to question-7">§</a></h6>
+<p>The identification of a collection of coefficients with a polynomial depends on an understood <strong>basis</strong>. A basis for the polynomials of degree <span id="math-101" class="math inline">n</span> or less, consists of a minimal collection of polynomials for which all the polynomials of degree <span id="math-102" class="math inline">n</span> or less can be expressed through a combination of sums of terms, each of which is just a coefficient times a basis member. The typical basis is the <span id="math-103" class="math inline">n+1</span> polynomials <span id="math-104" class="math inline">1, x, x^2, \dots, x^n</span>. However, though every basis must have <span id="math-105" class="math inline">n+1</span> members, they need not be these.</p>
+<p>A basis used by <a href="https://en.wikipedia.org/wiki/Lagrange_polynomial">Lagrange</a> is the following. Let there be <span id="math-106" class="math inline">n+1</span> distinct points <span id="math-107" class="math inline">x_0, x_1, \dots, x_n</span>. For each <span id="math-108" class="math inline">i</span> in <span id="math-109" class="math inline">0</span> to <span id="math-110" class="math inline">n</span> define</p>
+<p><span id="math-111" class="math display">
+\begin{align*}
+l_i(x) &amp;= \prod_{0 \leq j \leq n; j \ne i} \frac{x-x_j}{x_i - x_j}  \\
+&amp;= \frac{(x-x_0)\cdot(x-x_1)\cdot \cdots \cdot (x-x_{i-1}) \cdot (x-x_{i+1}) \cdot \cdots \cdot (x-x_n)}{(x_i-x_0)\cdot(x_i-x_1)\cdot \cdots \cdot (x_i-x_{i-1}) \cdot (x_i-x_{i+1}) \cdot \cdots \cdot (x_i-x_n)}.
+\end{align*}
+</span></p>
+<p>That is <span id="math-112" class="math inline">l_i(x)</span> is a product of terms like <span id="math-113" class="math inline">(x-x_j)/(x_i-x_j)</span> <em>except</em> when <span id="math-114" class="math inline">j=i</span>.</p>
+<p>What is the value of <span id="math-115" class="math inline">l_0(x_0)</span>?</p>
+<div class="code-cell" id="cell-37"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="492"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<p>Why?</p>
+<div class="code-cell" id="cell-38"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="501"><code>#| hold: true
+#| echo: false
+choices = ["""
+All terms like ``(x-x_j)/(x_0 - x_j)`` will be ``1`` when ``x=x_0`` and these are all the terms in the product defining ``l_0``.
+""",
+	"The term ``(x_0-x_0)`` will be ``0``, so the product will be zero"
+	]
+buttonq(choices, 1)</code></pre></details></div>
+<p>What is the value of <span id="math-116" class="math inline">l_i(x_i)</span>?</p>
+<div class="code-cell" id="cell-39"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+numericq(1)</code></pre></details></div>
+<p>What is the value of <span id="math-117" class="math inline">l_0(x_1)</span>?</p>
+<div class="code-cell" id="cell-40"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="524"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<p>Why?</p>
+<div class="code-cell" id="cell-41"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="533"><code>#| hold: true
+#| echo: false
+choices = ["""
+The term like ``(x-x_1)/(x_0 - x_1)`` will be ``0`` when ``x=x_1`` and so the product will be ``0``.
+""",
+	"The term ``(x-x_1)/(x_0-x_1)`` is omitted from the product, so the answer is non-zero."
+	]
+buttonq(choices, 1)</code></pre></details></div>
+<p>What is the value of <span id="math-118" class="math inline">l_i(x_j)</span> <em>if</em> <span id="math-119" class="math inline">i \ne j</span>?</p>
+<div class="code-cell" id="cell-42"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="547"><code>#| hold: true
+#| echo: false
+numericq(0)</code></pre></details></div>
+<p>Suppose the <span id="math-120" class="math inline">x_0, x_1, \dots, x_n</span> are the <span id="math-121" class="math inline">x</span> coordinates of <span id="math-122" class="math inline">n+1</span> distinct points <span id="math-123" class="math inline">(x_0,y_0)</span>, <span id="math-124" class="math inline">(x_1, y_1), \dots, (x_n,y_n).</span> Form the polynomial with the above basis and coefficients being the <span id="math-125" class="math inline">y</span> values. That is consider:</p>
+<p><span id="math-126" class="math display">
+p(x) = \sum_{i=0}^n y_i l_i(x) = y_0l_0(x) + y_1l_1(x) + \dots + y_nl_n(x)
+</span></p>
+<p>What is the value of <span id="math-127" class="math inline">p(x_j)</span>?</p>
+<div class="code-cell" id="cell-43"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="563"><code>#| hold: true
+#| echo: false
+choices = ["``0``", "``1``", "``y_j``"]
+buttonq(choices, 3)</code></pre></details></div>
+<p>This last answer is why <span id="math-128" class="math inline">p</span> is called an <em>interpolating</em> polynomial and this question shows an alternative way to identify interpolating polynomials from solving a system of linear equations.</p>
+<h6 id="question-8">Question<a class="permalink" href="#question-8" aria-label="Link to question-8">§</a></h6>
+<p>Symbolically, the inverse quadratic polynomial through three points can be identified symbolically using a pattern similar to that shown for polynomial interpolation. This shows the formula for the <span id="math-129" class="math inline">x</span> intercept:</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="578"><code>#| hold: true
+SymPy.@syms a b c xs[0:2] ys[0:2]
+eqs = [a*yi^2 + b*yi + c ~ xi for (xi, yi) in zip(xs,ys)]
+abc = SymPy.solve(eqs, (a,b,c))
+abc[c]</code></pre></div>
+<p>As with the example, plug in the following values for the <span id="math-130" class="math inline">x</span> and <span id="math-131" class="math inline">y</span> coordinates of the three points in the example above:</p>
+<div class="code-cell" id="cell-45"><details><summary>Julia source</summary><pre class="julia" data-line="588"><code>#| echo: false
+abc[c]((xs .=&gt; [1,2,3])..., (ys .=&gt; [3,1,2])...) # answer not shown</code></pre></details></div>
+<p>What value is identified?</p>
+<div class="code-cell" id="cell-46"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="595"><code>#| echo: false
+val = -2
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">Question<a class="permalink" href="#question-9" aria-label="Link to question-9">§</a></h6>
+<p>The Chebyshev (<span id="math-132" class="math inline">T</span>) polynomials are polynomials which use a different basis from the standard basis. Denote the basis elements <span id="math-133" class="math inline">T_0</span>, <span id="math-134" class="math inline">T_1</span>, ... where we have <span id="math-135" class="math inline">T_0(x) = 1</span>, <span id="math-136" class="math inline">T_1(x) = x</span>, and for bigger indices <span id="math-137" class="math inline">T_{i+1}(x) = 2xT_i(x) - T_{i-1}(x)</span>. The first others are then:</p>
+<p><span id="math-138" class="math display">
+\begin{align*}
+T_2(x) &amp;= 2xT_1(x) - T_0(x) = 2x^2 - 1\\
+T_3(x) &amp;= 2xT_2(x) - T_1(x) = 2x(2x^2-1) - x = 4x^3 - 3x\\
+T_4(x) &amp;= 2xT_3(x) - T_2(x) = 2x(4x^3-3x) - (2x^2-1) = 8x^4 - 8x^2 + 1
+\end{align*}
+</span></p>
+<p>With these definitions what is the polynomial associated to the coefficients <span id="math-139" class="math inline">[0,1,2,3]</span> with this basis?</p>
+<div class="code-cell" id="cell-47"><details><summary>Answer and Julia check</summary><pre class="julia" data-line="623"><code>#| hold: true
+#| echo: false
+choices = [
+		raw"""
+		It is ``0\cdot 1 + 1 \cdot x + 2 \cdot x^2 + 3\cdot x^3 = x + 2x^2 + 3x^3``
+		"""
+	    raw"""
+It is ``0\cdot T_0(x) +	1\cdot T_1(x) + 2\cdot T_2(x) + 3\cdot T_3(x) = 0``
+"""
+	    raw"""
+It is ``0\cdot T_0(x) +	1\cdot T_1(x) + 2\cdot T_2(x) + 3\cdot T_3(x) = -2 - 8\cdot x + 4\cdot x^2 + 12\cdot x^3``
+"""]
+buttonq(choices, 3)</code></pre></details></div>
+<section id="note-1" class="callout-note">
+<h2 id="section-8">Note<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p>The <code>Polynomials</code> package has an implementation, so you can check your answer through <code>convert(Polynomial, ChebyshevT([0,1,2,3]))</code>. Similarly, the <code>SpecialPolynomials</code> package has these and many other polynomial bases represented.</p>
+<p>The <code>ApproxFun</code> package is built on top of polynomials expressed in this basis, as the Chebyshev polynomials have special properties which make them very suitable when approximating functions with polynomials. The <code>ApproxFun</code> package uses easier-to-manipulate polynomials to approximate functions very accurately, thereby being useful for investigating properties of non-linear functions leveraging properties for polynomials.</p>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>A search on <a href="https://juliahub.com">juliahub.com</a> found over <span id="math-140" class="math inline">50</span> packages matching "polynomial".<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>Polynomials.Multroot.multroot</code><a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

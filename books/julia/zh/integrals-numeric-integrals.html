@@ -1,0 +1,468 @@
+<h2 id="section-1">定积分的数值近似<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="10"><code>using CalculusWithJulia
+using Plots; plotly()
+using QuadGK
+using Roots</code></pre></div>
+<h2 id="section-2">数值积分<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>微积分基本定理在<em>能够</em>找到可计算的（初等）原函数时，为定积分的值提供了易于计算的答案。但并非总是如此。请参阅<a href="https://en.wikipedia.org/wiki/Liouville's_theorem_(differential_algebra)">刘维尔定理</a>以了解更多。如果不存在可计算的原函数，则可以按本节所述对定积分进行数值<em>近似</em>，我们先从黎曼和方法入手，最后介绍一种更高效的高斯求积方法，并将在后续章节中使用它。</p>
+<p>黎曼和方法给出了一种近似定积分值的方法。我们只需对很大的 <span id="math-1" class="math inline">n</span> 计算近似和，大到极限值与近似和足够接近。</p>
+<p>为了解其计算机制，让我们再次回到阿基米德的问题，并<em>近似</em> <span id="math-2" class="math inline">\int_0^1 x^2 dx</span>。</p>
+<p>我们固定一些取值，<span id="math-3" class="math inline">a</span>、<span id="math-4" class="math inline">b,</span> 和 <span id="math-5" class="math inline">f</span> 是问题本身给定的，<span id="math-6" class="math inline">n</span> 与近似有关。</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="31"><code>a, b = 0, 1
+f(x) = x^2
+
+n = 5</code></pre><pre class="output"><samp>5</samp></pre></div>
+<p>那么对于给定的 <span id="math-7" class="math inline">n</span>，我们有以下步骤：构造分割、求出 <span id="math-8" class="math inline">c_i</span>、将各部分相乘并相加。下面是一种完成这一切的方法：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="41"><code>xs = a:(b-a)/n:b       # also range(a, b, length=n)
+deltas = diff(xs)      # forms x2-x1, x3-x2, ..., xn-xn-1
+cs = xs[1:end-1]       # finds left-hand end points. xs[2:end] would be right-hand ones.</code></pre><pre class="output"><samp>0.0:0.2:0.8</samp></pre></div>
+<p>我们想要求乘积之和 <span id="math-9" class="math inline">f(c_i)\Delta_i</span>。下面是一种利用 <code>zip</code> 遍历 <code>cs</code> 和 <code>deltas</code> 中成对数值的方法。</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="50"><code>sum(f(ci)*Δi for (ci, Δi) in zip(cs, deltas))</code></pre><pre class="output"><samp>0.24000000000000002</samp></pre></div>
+<p>我们的答案与 <span id="math-10" class="math inline">1/3</span> 的值相差不算小，但这也在意料之中——我们只用了 <span id="math-11" class="math inline">n=5</span> 个区间。用 <span id="math-12" class="math inline">50,000</span> 再试一次得到：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="57"><code>#| hold: true
+n = 50_000
+xs = a:(b-a)/n:b
+deltas = diff(xs)
+cs = xs[1:end-1]
+sum(f(ci)*Δi for (ci, Δi) in zip(cs, deltas))</code></pre><pre class="output"><samp>0.3333233333999998</samp></pre></div>
+<p>这个值存在约 <span id="math-13" class="math inline">10^{-5}</span> 的偏差，而实际答案为 <span id="math-14" class="math inline">1/3</span>。</p>
+<p>我们可以预期，只要数值计算问题不介入，更大的 <span id="math-15" class="math inline">n</span> 值会产生更好的近似值。</p>
+<p>在继续之前，我们定义一个函数来计算近似和，并增加一个参数来指定估算 <span id="math-16" class="math inline">\int_{x_{i-1}}^{x_i}f(x)dx</span> 的四种常用方法之一。解释留待稍后，<a href="#fig-various-integration-methods">图 1</a> 展示了不同的近似结果。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="75"><code>#| eval: false
+function riemann(f, xs; method="right")
+    Ms = (left      = (f,a,b) -&gt; f(a),
+          right     = (f,a,b) -&gt; f(b),
+          trapezoid = (f,a,b) -&gt; (f(a) + f(b))/2,
+          simpsons  = (f,a,b) -&gt; (c = a/2 + b/2; (1/6) * (f(a) + 4*f(c) + f(b)))
+          )
+    M = Ms[Symbol(method)}
+    xs′ = zip(xs[1:end-1], xs[2:end])
+    sum(M(f, a, b) * (b-a) for (a,b) ∈ xs′)
+end
+
+riemann(f, a, b, n; method="right") =
+    riemann(f, range(a,b,n+1); method)</code></pre></div>
+<p>（该函数已在 <code>CalculusWithJulia</code> 中定义，如果加载了该包则无需重复复制。）</p>
+<div id="fig-various-integration-methods"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-7"><details><summary>Julia 源码</summary><pre class="julia" data-line="95"><code>#| echo: false
+let
+	gr()
+    f(x) = sin(x/3) + sin(x/1.5)
+	plt = plot(; legend=false, xaxis=([], false),
+                yaxis=([], false))#, empty_style...)
+	plot!(plt, [(-0.5, 0), (6.5,0)]; line=(1, :black), arrow=true)
+	plot!(f, 0, 6)
+	left = [(1,0), (2,0), (2, f(1)), (1, f(1))]
+	push!(left, first(left))
+
+	right = [(2,0), (3,0), (3, f(3)), (2, f(3))]
+	push!(right, first(right))
+
+	trapezoid = [(3,0), (4,0), (4, f(4)), (3, f(3))]
+	push!(trapezoid, first(trapezoid))
+
+	l1(x) = (x-4.5)*(x-5) / (4 - 4.5) / (4 - 5)
+	l2(x) = (x-4) * (x-5) / (4.5-4) / (4.5 - 5)
+	l3(x) = (x-4) * (x-4.5) / (5-4) / (5-4.5)
+	s(x) = f(4)*l1(x) + f(4.5)*l2(x) + f(5)*l3(x)
+	ts = range(4,5, 15)
+	simpsons = [(4,0), tuple.(ts, s.(ts))..., (5, 0)]
+	push!(simpsons, first(simpsons))
+
+	plot!(plt, left; line=(1, :blue))
+	plot!(plt, right; line=(1, :red))
+	plot!(plt, trapezoid, line=(1, :green))
+	plot!(plt, simpsons; line=(1, :brown))
+
+    annotate!(plt, [
+    (1.5, .5, text("左黎曼和", 90.0)),
+    (2.5, .5, text("右黎曼和", 90.0)),
+    (3.5, .5, text("梯形法", 90.0)),
+    (4.5, .5, text("辛普森法", 90.0))])
+
+	plotly()
+	plt
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/5243f6a3baf14b6a414daa6762e5e1e2f418fa338ac175f603df9e8053211ee0.png"></div>
+<p><span id="math-17" class="math inline">f(x)</span> 图展示了（从左到右）左黎曼和近似、右黎曼和近似、梯形近似以及辛普森近似。辛普森近似的误差（几乎难以察觉）似乎小于梯形近似的误差，而后者又小于左或右黎曼和近似的误差。</p>
+<a class="permalink" href="#fig-various-integration-methods" aria-label="链接到 fig-various-integration-methods">§</a></div>
+<p>有了它，我们可以轻松求出定积分的近似答案。我们编写该函数时采用了熟悉的模板 <code>action(function, arguments...)</code>，因此传入一个函数以及描述问题的参数（<code>a</code>、<code>b</code> 和 <code>n</code>，以及可选的 <code>method</code>）：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="144"><code>f(x) = exp(x)
+riemann(f, 0, 5, 10)</code></pre><pre class="output"><samp>187.324835773627</samp></pre></div>
+<p>或者分割中使用更多区间</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="152"><code>riemann(f, 0, 5, 50_000)</code></pre><pre class="output"><samp>147.42052988337647</samp></pre></div>
+<p>（答案是 <span id="math-18" class="math inline">e^5 - e^0 = 147.4131591025766\dots</span>，这表明即使使用 <span id="math-19" class="math inline">50,000</span> 个分割也不足以保证许多位数字的精度。）</p>
+<h5 id="example-1">示例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>数值估计定积分 <span id="math-20" class="math inline">\int_0^2 x\log(x) dx</span>。</p>
+<p>这个特定的被积函数在 <span id="math-21" class="math inline">(0,2]</span> 上连续，<em>但</em>我们可以把它的定义改为 <span id="math-22" class="math inline">0</span>（在 <span id="math-23" class="math inline">0</span> 这一点处），使其在 <span id="math-24" class="math inline">[0,2]</span> 上连续，因此上述积分是良定义的。不过在数值计算上，黎曼和必须稍微小心一些，因为左黎曼和在 <span id="math-25" class="math inline">0=x_0</span> 处会出问题——<code>0*log(0)</code> 返回 <code>NaN</code>，这会污染后续所有算术运算，因此返回的值将是 <code>NaN</code> 而不是近似答案。我们可以在定义函数时加入检查，但这里我们改用右黎曼和以避开该取值：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="169"><code>h(x) = x * log(x)
+riemann(h, 0, 2, 50_000; method="right")</code></pre><pre class="output"><samp>0.38632208884775826</samp></pre></div>
+<p>（默认是 <code>"right"</code>，因此不指定方法也可以。）</p>
+<h2 id="section-3">误差估计<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>上面的黎曼和实际上效率极低，因为即使对于性质良好的函数，也可能需要大量矩形才能得到定积分的“精确”近似。为了看看低效到何种程度，我们可以推导使用等差数列作为分割时近似值的误差估计。假设函数 <span id="math-26" class="math inline">f(x)</span> 单调递增，因此右和给出上估计、左和给出下估计，于是任何黎曼和估计的误差都小于这两个值之间的距离：</p>
+<p><span id="math-27" class="math display">
+\begin{align*}
+\text{error}
+&amp;\leq \text{upper sum} - \text{lower sum}\\
+&amp;=
+\left(f(x_1) \cdot (x_{1} - x_0)  + f(x_2) \cdot  (x_{2} - x_1) + \cdots \right.\\
+&amp;\quad + \left. f(x_{n-1})(x_{n-1} - x_{n-2}) + f(x_n) \cdot (x_n - x_{n-1})\right)\\
+&amp;\quad -
+\left(f(x_0) \cdot (x_{1} - x_0)  + f(x_1) \cdot  (x_{2} - x_1) + \cdots \right.\\
+&amp;\quad + \left. f(x_{n-1})(x_n - x_{n-1}) \right)\\
+&amp;=
+\left(f(x_1) \cdot \Delta  + f(x_2) \cdot  \Delta + \cdots + f(x_{n-1})\Delta + f(x_n) \cdot \Delta y\right)\\
+&amp;\quad -
+\left(f(x_0) \cdot \Delta + f(x_1) \cdot  \Delta + \cdots + f(x_{n-1})\Delta\right) \\
+&amp;= \left(\left[f(x_1) + f(x_2) + \cdots + f(x_n)\right] - \left[f(x_0) + \cdots + f(x_{n-1})\right]\right) \cdot \Delta \\
+&amp;= \left(f(b) - f(a)\right) \cdot \frac{b-a}{n}.
+\end{align*}
+</span></p>
+<p>我们看到误差趋于 <span id="math-28" class="math inline">0</span> 的速度为 <span id="math-29" class="math inline">1/n</span>，常数取决于 <span id="math-30" class="math inline">b-a</span> 和函数 <span id="math-31" class="math inline">f</span>。一般而言，当 <span id="math-32" class="math inline">f</span> 非单调时也成立类似的界。</p>
+<h3 id="section-4">梯形法则<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h3>
+<p>还有其他近似积分的方法，在分割中使用更少的点。黎曼和用矩形来近似定积分在分割的每个“小块”上的值——<span id="math-33" class="math inline">\int_{x_{i-1}}^{x_i} f(x) dx</span>。也可以采用其他几何形状。</p>
+<p><em>梯形</em>法则用一个梯形来近似这块面积，即由 <span id="math-34" class="math inline">(x_{i-1}, 0)</span>、<span id="math-35" class="math inline">(x_{i-1}, f(x_{i-1}))</span>、<span id="math-36" class="math inline">(x_i, f(x_i))</span> 和 <span id="math-37" class="math inline">(x_i, 0)</span> 围成的梯形，其面积为</p>
+<p><span id="math-38" class="math display">
+\frac{1}{2} \left(f(x_{i-1}) + f(x_i) \right) \cdot (x_i - x_{i-1}).
+</span></p>
+<p>如果使用等距分割（<span id="math-39" class="math inline">\Delta=(b-a)/n</span>）并将所有 <span id="math-40" class="math inline">n</span> 项相加，端点只贡献一次，其余项贡献两次，从而得到</p>
+<p><span id="math-41" class="math display">
+A \approx (\frac{f(x_0)}{2} + \frac{f(x_n)}{2})\Delta + \sum_{i=1}^{n-1}  f(x_i) \Delta/
+</span></p>
+<p>在后面的章节中，我们将看到用梯形估计面积的误差有界，对于某个常数 <span id="math-42" class="math inline">K</span> 有：</p>
+<p><span id="math-43" class="math display">
+\text{error} \leq \frac{K (b-a)^3}{12n^2}.
+</span></p>
+<p><span id="math-44" class="math inline">n^2</span> 大致意味着：使用含 <span id="math-45" class="math inline">n</span> 项的黎曼和估计的误差，与使用含 <span id="math-46" class="math inline">\sqrt{n}</span> 项的梯形法则估计的误差相近。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>考虑积分</p>
+<p><span id="math-47" class="math display">
+\int_0^2 x e^{-x} dx = 1 - 3 e^{-2} = 0.59399415\cdots
+</span></p>
+<p>为了便于比较，我们将精确答案定义为一个常数：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="241"><code>A = 1 - 3 * exp(-2)</code></pre><pre class="output"><samp>0.5939941502901619</samp></pre></div>
+<p><span id="math-48" class="math inline">n=10^4</span> 的黎曼和误差则为：</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="247"><code>a, b = 0, 2
+f(x) = x * exp(-x)
+riemann(f, a, b, 10^4; method="right") - A</code></pre><pre class="output"><samp>2.7063272193594834e-5</samp></pre></div>
+<p>这与 <span id="math-49" class="math inline">n=10^2</span> 的梯形方法误差相当：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="255"><code>riemann(f, a, b, 10^2; method="trapezoid") - A</code></pre><pre class="output"><samp>-3.7843872858767114e-5</samp></pre></div>
+<h3 id="section-5">辛普森法则<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p><a href="http://tinyurl.com/7b9pmu">辛普森</a>法则不再用经过某些 <span id="math-50" class="math inline">c_i</span>（在 <span id="math-51" class="math inline">[x_{i-1}, x_i]</span> 内）的矩形来近似面积，而是用经过 <span id="math-52" class="math inline">x_{i-1}</span>、<span id="math-53" class="math inline">(x_i + x_{i-1})/2</span> 和 <span id="math-54" class="math inline">x_i</span> 的二次多项式来近似函数，并在近似中使用该多项式下方的精确面积。单个分割的显式公式为<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<p><span id="math-55" class="math display">
+\int_{x_{i-1}}^{x_i} f(x) dx \approx \frac{x_i - x_{i-1}}{6}\left(f(x_{i-1}) + 4f(\frac{x_{i-1} + x_i}{2}) + f(x_i)\right)
+</span></p>
+<p>该近似的误差可以证明为</p>
+<p><span id="math-56" class="math display">
+\text{error} \leq \frac{(b-a)^5}{180n^4} \text{max}_{\xi \text{ in } [a,b]} \lvert f^{(4)}(\xi) \rvert.
+</span></p>
+<p>也就是说，误差类似于 <span id="math-57" class="math inline">1/n^4</span>，常数取决于区间长度 <span id="math-58" class="math inline">(b-a)^5</span> 以及四阶导数在 <span id="math-59" class="math inline">[a,b]</span> 上的最大值。这一点很重要：对于性质良好的函数，<span id="math-60" class="math inline">10</span> 步辛普森法则的误差量级相当于 <span id="math-61" class="math inline">10,000</span> 步黎曼和的误差量级。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-6">注意<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>维基百科词条提到，开普勒在辛普森之前 <span id="math-62" class="math inline">100</span> 年就使用了类似的公式，或者大约在黎曼发表其工作 <span id="math-63" class="math inline">200</span> 年之前。同样，黎曼工作的价值不在于计算答案，而在于它提供了判断一个函数是否黎曼可积的框架。</p>
+</section>
+<h5 id="example-3">示例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>继续前面的例子，<span id="math-64" class="math inline">10</span> 步辛普森法则的精度与 <span id="math-65" class="math inline">10^4</span> 步黎曼和的精度相当：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="292"><code>riemann(f, a, b, 10; method="simpsons") - A</code></pre><pre class="output"><samp>-1.5884464277249322e-6</samp></pre></div>
+<h2 id="section-7">高斯求积<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>对于某些函数类型，上述近似实际上是精确的：</p>
+<ul>
+<li>黎曼和对<em>常数</em>函数（次数为 <span id="math-66" class="math inline">0</span> 的多项式）是精确的</li>
+<li>梯形方法对<em>线性</em>函数（次数为 <span id="math-67" class="math inline">1</span> 的多项式）是精确的</li>
+<li>辛普森法则对<em>二次</em>函数（次数为 <span id="math-68" class="math inline">2</span> 的多项式）是精确的</li>
+</ul>
+<p>这一规律可以通过取更多中间点来推广。事实上，可以利用 <span id="math-69" class="math inline">n</span> 个点构造一整族类似的近似，使其对任何次数不超过 <span id="math-70" class="math inline">n-1</span> 的多项式都精确。然而，通过审慎地选择点——不一定等距，也不一定包含端点——<span id="math-71" class="math inline">n</span> 个点就可以对次数高于 <span id="math-72" class="math inline">n</span> 的多项式精确。（辛普森法则实际上对<em>三次</em>多项式精确，这一点正暗示了这种可能性。）</p>
+<p>到目前为止讨论的积分 <span id="math-73" class="math inline">\int_{-1}^1 f(x) dx</span> 近似公式可以写成：</p>
+<p><span id="math-74" class="math display">
+\begin{align*}
+S &amp;= f(x_1) \Delta_1 + f(x_2) \Delta_2 + \cdots + f(x_n) \Delta_n\\
+  &amp;= w_1 f(x_1) + w_2 f(x_2) + \cdots + w_n f(x_n)\\
+  &amp;= \sum_{i=1}^n w_i f(x_i).
+\end{align*}
+</span></p>
+<p><span id="math-75" class="math inline">w</span> 是“权重”，<span id="math-76" class="math inline">x</span> 是节点。限制在区间 <span id="math-77" class="math inline">[-1,1]</span> 上不损失一般性。</p>
+<p><a href="http://en.wikipedia.org/wiki/Gaussian_quadrature">高斯</a><em>求积法则</em>是 <span id="math-78" class="math inline">i=1, \dots n</span> 的一组权重和节点，使得对任何多项式 <span id="math-79" class="math inline">f</span>（次数不超过 <span id="math-80" class="math inline">2n-1</span>），该和式都<em>精确</em>。这样的选择同样能很好地近似非 <span id="math-81" class="math inline">2n-1</span> 次及以下多项式函数的积分，只要 <span id="math-82" class="math inline">f</span> 在 <span id="math-83" class="math inline">[-1,1]</span> 上能被多项式很好地近似。（我们遇到的“良好”函数都属于这种情况，但高频振荡函数则不然。）更多细节将在<em>正交多项式</em>一节讨论，一些问题中也给出了示例。</p>
+<h3 id="section-8">quadgk 函数<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h3>
+<p>在 <code>Julia</code> 中，高斯求积法则的一种改进版本在 <code>quadgk</code> 函数（来自 <code>QuadGK</code> 包）中实现，用于给出积分的数值近似。<code>quadgk</code> 函数同样具有熟悉的接口 <code>action(function, arguments...)</code>。与我们之前的 <code>riemann</code> 函数不同，这里没有指定 <code>n</code>，因为步数是<em>自适应</em>确定的。（函数变化剧烈的地方会进行更多的分割。）作为替代，算法在给出答案的同时输出一个可能误差的估计。某些更棘手的问题需要指定误差阈值，而不是 <span id="math-84" class="math inline">n</span>。</p>
+<p>要用该函数计算 <code>f</code> 在区间 <code>[a,b]</code> 上的积分，我们有：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="333"><code>#| hold: true
+f(x) = x * log(x)
+quadgk(f, 0, 2)</code></pre><pre class="output"><samp>(0.38629436103070175, 4.856575112145755e-9)</samp></pre></div>
+<p>如前所述，返回两个值：一个近似答案和一个误差估计。在这个例子中，我们看到 <span id="math-85" class="math inline">0.3862943610307017</span> 的值精确到了 <span id="math-86" class="math inline">10^{-9}</span> 以内。（实际答案是 <span id="math-87" class="math inline">-1 + 2\cdot \log(2)</span>，误差仅为 <span id="math-88" class="math inline">10^{-11}</span>。报告的误差是一个估计上界，可能偏保守，本题就是如此。）我们之前用 <span id="math-89" class="math inline">50,000</span> 个右黎曼和得到的答案是 <span id="math-90" class="math inline">0.38632208884775737</span>，只精确到 <span id="math-91" class="math inline">10^{-5}</span>。相比之下，上述方法在这个问题上只用了 <span id="math-92" class="math inline">256</span> 次函数求值。</p>
+<p>该方法对多项式函数应当是精确的：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="345"><code>#| hold: true
+f(x) = x^5 - x + 1
+quadgk(f, -2, 2)</code></pre><pre class="output"><samp>(3.9999999999999973, 1.3322676295501878e-15)</samp></pre></div>
+<p>误差项是 <span id="math-93" class="math inline">0</span>，答案在最后一个精度单位（1 ulp）之内等于 <span id="math-94" class="math inline">4</span>，因此任何误差都只来自浮点近似。</p>
+<p>对于定积分的数值近似，应优先选用 <code>quadgk</code> 函数，而不是前面讨论的其他方法。</p>
+<p>下面是用 <code>quadgk</code> 计算的一些示例积分：</p>
+<hr>
+<p><span id="math-95" class="math display">
+\int_0^\pi \sin(x) dx
+</span></p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="365"><code>quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p>（同样，实际答案只在最后一位数字上有偏差，误差估计是一个上界。）</p>
+<hr>
+<p><span id="math-96" class="math display">
+\int_0^5 e^x dx
+</span></p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="377"><code>quadgk(exp, 0, 5)</code></pre><pre class="output"><samp>(147.41315910257657, 2.6594506152832764e-8)</samp></pre></div>
+<hr>
+<p><span id="math-97" class="math display">
+\int_0^2 x^x dx
+</span></p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="387"><code>u(x) = x^x
+quadgk(u, 0, 2)</code></pre><pre class="output"><samp>(2.8338767448900546, 1.948175154531384e-8)</samp></pre></div>
+<p>函数 <span id="math-98" class="math inline">x^x</span> 在 <span id="math-99" class="math inline">0</span> 处不连续，但可以定义成连续的。在这种情况下，<code>0^0</code> 的数值定义与极限一致，因此无需像前面处理函数 <span id="math-100" class="math inline">x\cdot \log(x)</span> 那样讨论如何重新定义函数。</p>
+<p>事实上，传给 <code>quadgk</code> 的指定端点<em>绝不会</em>被求值，因此不必担心这类问题。（这一特点在讨论涉及具有竖直渐近线函数的积分时可以加以利用。）这就是为什么第一个例子——积分 <code>x*log(x)</code>——没有返回 <code>NaN</code>，而是返回了积分的估计值。</p>
+<h4 id="section-9">去掉误差项<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h4>
+<p>当要把答案与其他函数组合使用时，可能希望去掉结果中的误差，我们讨论三种可采用的写法。第一种是直接给两个返回值命名：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="401"><code>#| hold: true
+A, err = quadgk(cos, 0, pi/4)
+A</code></pre><pre class="output"><samp>0.7071067811865475</samp></pre></div>
+<p>第二种是只取返回值中的第一个分量：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="410"><code>#| hold: true
+A = first(quadgk(tan, 0, pi/4))</code></pre><pre class="output"><samp>0.3465735902799726</samp></pre></div>
+<p>最后，也可以直接索引，例如</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="417"><code>quadgk(tan, 0, pi/4)[1]</code></pre><pre class="output"><samp>0.3465735902799726</samp></pre></div>
+<p>不过在方便明确表达时，我们尽量避免这种风格，而倾向于更清晰的写法。</p>
+<h5 id="example-4">示例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>在概率论中，<em>单变量密度</em>是一个函数 <span id="math-101" class="math inline">f(x)</span>，满足 <span id="math-102" class="math inline">f(x) \geq 0</span> 和 <span id="math-103" class="math inline">\int_a^b f(x) dx = 1</span>，其中 <span id="math-104" class="math inline">a</span> 和 <span id="math-105" class="math inline">b</span> 是该分布的取值范围。</p>
+<p><a href="http://en.wikipedia.org/wiki/Von_Mises_distribution">冯·米塞斯</a>分布的形式为</p>
+<p><span id="math-106" class="math display">
+k(x) = C \cdot \exp(\cos(x)), \quad -\pi \leq x \leq \pi.
+</span></p>
+<p>计算 <span id="math-107" class="math inline">C</span>（数值计算）。</p>
+<p><span id="math-108" class="math inline">1 = \int_{-\pi}^\pi C \cdot \exp(\cos(x)) dx = C \int_{-\pi}^\pi \exp(\cos(x)) dx</span> 这一事实意味着 <span id="math-109" class="math inline">C</span> 是该定积分的倒数：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="440"><code>k(x) = exp(cos(x))
+A, err = quadgk(k, -pi, pi)</code></pre><pre class="output"><samp>(7.954926521012919, 3.9023298370466364e-8)</samp></pre></div>
+<p>因此，</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="448"><code>C = 1/A
+k₁(x) = C * exp(cos(x))</code></pre><pre class="output"><samp>k₁ (generic function with 1 method)</samp></pre></div>
+<p><em>累积分布函数</em>（对 <span id="math-110" class="math inline">k(x)</span> 而言）是 <span id="math-111" class="math inline">K(x) = \int_{-\pi}^x k(u) du</span>，<span id="math-112" class="math inline">-\pi \leq x \leq \pi</span>。我们刚证明了 <span id="math-113" class="math inline">K(\pi) = 1</span>，而显然有 <span id="math-114" class="math inline">K(-\pi) = 0</span>。该分布的分位数是 <span id="math-115" class="math inline">q_1</span>、<span id="math-116" class="math inline">q_2</span> 和 <span id="math-117" class="math inline">q_3</span> 这些值，它们满足 <span id="math-118" class="math inline">K(q_i) = i/4</span>。我们能求出它们吗？</p>
+<p>首先我们定义一个函数来计算 <span id="math-119" class="math inline">K(x)</span>。我们只需要 <code>quadgk</code> 给出的两个答案中的第一个。</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="459"><code>K(x) = first(quadgk(k₁, -pi, x))</code></pre><pre class="output"><samp>K (generic function with 1 method)</samp></pre></div>
+<p>问题要求我们解 <span id="math-120" class="math inline">K(x) = 0.25</span>、<span id="math-121" class="math inline">K(x) = 0.5</span> 和 <span id="math-122" class="math inline">K(x) = 0.75</span>。<code>Roots</code> 包可以用于这类工作，特别是其中的 <code>find_zero</code>。我们将使用一种区间夹逼方法，因为显然 <span id="math-123" class="math inline">K(x)</span> 单调递增（由于 <span id="math-124" class="math inline">k(u)</span> 为正），所以只需用 <span id="math-125" class="math inline">-\pi</span> 和 <span id="math-126" class="math inline">\pi</span> 把答案夹在中间。（我们解的是 <span id="math-127" class="math inline">K(x) - p = 0</span>，因此有 <span id="math-128" class="math inline">K(\pi) - p &gt; 0</span> 和 <span id="math-129" class="math inline">K(-\pi)-p &lt; 0</span>。）我们可以用推导式来做，但为了多样性与向量化风格，下面改用 <code>solve</code> 的广播运算。</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="467"><code>#| hold: true
+Z = ZeroProblem((x,p) -&gt; K(x) - p, (-pi, pi))
+solve.(Z, (1/4, 1/2, 3/4))</code></pre><pre class="output"><samp>(-0.8097673745015915, 0.0, 0.8097673745016285)</samp></pre></div>
+<p>中间那个显然是 <span id="math-130" class="math inline">0</span>。该分布关于 <span id="math-131" class="math inline">0</span> 对称，因此一半的面积在 <span id="math-132" class="math inline">0</span> 右侧，一半在左侧，所以当 <span id="math-133" class="math inline">p=0.5</span> 时，<span id="math-134" class="math inline">x</span> 显然是 <span id="math-135" class="math inline">0</span>。另外两个结果表明，<span id="math-136" class="math inline">-0.809767</span> 左侧的面积等于 <span id="math-137" class="math inline">0.809767</span> 右侧的面积，且都等于 <span id="math-138" class="math inline">0.25</span>。</p>
+<h4 id="section-10">可视化 <code>quadgk</code> 选择的节点<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h4>
+<p>为了可视化算法对节点的选择，<a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">图 2</a> 中展示了 <span id="math-139" class="math inline">f(x)=\sin(x)</span> 在 <span id="math-140" class="math inline">[0,\pi]</span> 上所选出的节点。只用了相对较少的节点就得到了高精度的估计。</p>
+<div id="fig-visualize-node-choice-quadgk-algorithm-sin-x"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-27"><details><summary>Julia 源码</summary><pre class="julia" data-line="481"><code>#| echo: false
+function FnWrapper(f)
+	xs=Any[]
+	ys=Any[]
+	x -&gt; begin
+		fx = f(x)
+		push!(xs, x)
+		push!(ys, fx)
+		fx
+	end
+end
+nothing</code></pre></details></div>
+<div class="code-cell" id="cell-28"><details><summary>Julia 源码</summary><pre class="julia" data-line="496"><code>#| hold: true
+#| echo: false
+let
+	a, b= 0, pi
+	f(x) = sin(x)
+	F = FnWrapper(f)
+	ans,err = quadgk(F, a, b)
+	plot(f, a, b, legend=false, title="误差 ≈ $(round(err,sigdigits=2))")
+	scatter!(F.xs, F.ys)
+end</code></pre></details></div>
+<p><code>quadgk</code> 为 <span id="math-141" class="math inline">f(x) = \sin(x)</span> 在区间 <span id="math-142" class="math inline">[0, \pi]</span> 上所选的节点</p>
+<a class="permalink" href="#fig-visualize-node-choice-quadgk-algorithm-sin-x" aria-label="链接到 fig-visualize-node-choice-quadgk-algorithm-sin-x">§</a></div>
+<p>对于振荡更剧烈的函数，会选出更多节点，如 <a href="#fig-visualize-quadgk-nodes-more-osciallations">图 3</a> 所示。</p>
+<div id="fig-visualize-quadgk-nodes-more-osciallations"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-29"><details><summary>Julia 源码</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+let
+	a, b= 0, pi
+	f(x) = exp(-x)*sinpi(x)
+	F = FnWrapper(f)
+	ans,err = quadgk(F, a, b)
+	plot(f, a, b, legend=false, title="误差 ≈ $(round(err,sigdigits=2))")
+	scatter!(F.xs, F.ys)
+end</code></pre></details></div>
+<p><code>quadgk</code> 为 <span id="math-143" class="math inline">f(x) = e^{x} \sin(\pi x)</span> 在 <span id="math-144" class="math inline">[0, \pi]</span> 上所选节点的可视化。与 <span id="math-145" class="math inline">\sin(x)</span> 函数相比，这里选出的节点更多，后者如 <a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">图 2</a> 所示。</p>
+<a class="permalink" href="#fig-visualize-quadgk-nodes-more-osciallations" aria-label="链接到 fig-visualize-quadgk-nodes-more-osciallations">§</a></div>
+<p>在 <a href="#fig-visualize-node-choice-quadgk-algorithm-sin-x">图 2</a> 和 <a href="#fig-visualize-quadgk-nodes-more-osciallations">图 3</a> 中都可以验证，没有任何节点是端点之一。</p>
+<h5 id="example-5">示例：高斯节点<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p><code>QuadGK.gauss(n)</code> 函数返回一对 <span id="math-146" class="math inline">n</span> 求积点和权重，用于在区间 <span id="math-147" class="math inline">(-1,1)</span> 上积分函数，并可选择使用不同的区间 <span id="math-148" class="math inline">(a,b)</span>。对于给定的 <span id="math-149" class="math inline">n</span>，这些值能精确积分任何次数不超过 <span id="math-150" class="math inline">2n-1</span> 的多项式。在这个例子中，这 <span id="math-151" class="math inline">5</span> 个点给出的答案已经精确到小数点后第 <span id="math-152" class="math inline">5</span> 位。</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="538"><code>xs, ws = QuadGK.gauss(5)</code></pre><pre class="output"><samp>([-0.906179845938664, -0.5384693101056831, 0.0, 0.5384693101056831, 0.906179845938664], [0.2369268850561892, 0.4786286704993663, 0.5688888888888887, 0.4786286704993663, 0.2369268850561892])</samp></pre></div>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="542"><code>f(x) = exp(cos(x))
+sum(w * f(x) for (x, w) in zip(xs, ws))</code></pre><pre class="output"><samp>4.68315881456892</samp></pre></div>
+<p>积分的计算模式可以用其他方式表达，但使用 <code>zip</code> 函数把 <code>xs</code> 和 <code>ws</code> 作为成对的值来遍历相当直接。</p>
+<h2 id="section-11">问题<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>对于函数 <span id="math-153" class="math inline">f(x) = \sin(\pi x)</span>，使用左黎曼和在区间 <span id="math-154" class="math inline">-1</span> 到 <span id="math-155" class="math inline">1</span> 上按分割 <span id="math-156" class="math inline">-1 &lt; -1/2 &lt; 0 &lt; 1/2 &lt; 1</span> 估计积分。</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="558"><code>#| hold: true
+#| echo: false
+f(x) = sin(pi*x)
+xs = -1:1/2:1
+deltas = diff(xs)
+val = sum(map(f, xs[1:end-1]) .* deltas)
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>对于以 <span id="math-157" class="math inline">\int_0^{10} e^x dx</span> 在 <span id="math-158" class="math inline">n=100</span> 个子区间上的右黎曼和近似，误差的良好估计是多少？</p>
+<div class="code-cell" id="cell-33"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="575"><code>#| hold: true
+#| echo: false
+choices = [
+"``(10 - 0)/100 \\cdot (e^{10} - e^{0})``",
+"``10/100``",
+"``(10 - 0) \\cdot e^{10} / 100^4``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>使用 <code>quadgk</code> 求下列定积分：</p>
+<p><span id="math-159" class="math display">
+\int_1^4 x^x dx   .
+</span></p>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="597"><code>#| hold: true
+#| echo: false
+f(x) = x^x
+a, b = 1, 4
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>使用 <code>quadgk</code> 求下列定积分：</p>
+<p><span id="math-160" class="math display">
+\int_0^3 e^{-x^2} dx   .
+</span></p>
+<div class="code-cell" id="cell-35"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="616"><code>#| hold: true
+#| echo: false
+f(x) = exp(-x^2)
+a, b = 0, 3
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>使用 <code>quadgk</code> 求下列定积分：</p>
+<p><span id="math-161" class="math display">
+\int_0^{9/10} \tan(u \frac{\pi}{2}) du.
+</span></p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="635"><code>#| hold: true
+#| echo: false
+f(x) = tan(x*pi/2)
+a, b = 0, 9/10
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>使用 <code>quadgk</code> 求下列定积分：</p>
+<p><span id="math-162" class="math display">
+\int_{-1/2}^{1/2} \frac{1}{\sqrt{1 - x^2}} dx
+</span></p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="654"><code>#| hold: true
+#| echo: false
+f(x) = 1/sqrt(1 - x^2)
+a, b =-1/2, 1/2
+val, _ = quadgk(f, a, b)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>设 <span id="math-163" class="math inline">A=1.98</span> 和 <span id="math-164" class="math inline">B=1.135</span>，以及</p>
+<p><span id="math-165" class="math display">
+f(x) = \frac{1 - e^{-Ax}}{B\sqrt{\pi}x} e^{-x^2}.
+</span></p>
+<p>求 <span id="math-166" class="math inline">\int_0^1 f(x) dx</span></p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="673"><code>#| echo: false
+let
+    A,B = 1.98, 1.135
+    f(x) = (1 - exp(-A*x))*exp(-x^2)/(B*sqrt(pi)*x)
+    val,_ = quadgk(f, 0, 1)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>互补误差函数（正值函数）的一个界为</p>
+<p><span id="math-167" class="math display">
+\text{erfc}(x)  \leq \frac{1}{2}e^{-2x^2} + \frac{1}{2}e^{-x^2} \leq e^{-x^2}
+\quad x \geq 0.
+</span></p>
+<p>令 <span id="math-168" class="math inline">f(x)</span> 为第一个界，<span id="math-169" class="math inline">g(x)</span> 为第二个界。假设该式成立，使用 <code>quadgk</code> 在数值上验证</p>
+<p><span id="math-170" class="math display">
+\int_0^3 f(x) dx \leq \int_0^3 g(x) dx
+</span></p>
+<p><span id="math-171" class="math inline">\int_0^3 f(x) dx</span> 的值为</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="701"><code>#| echo: false
+let
+    f(x) = 1/2 * exp(-2x^2) + 1/2 * exp(-x^2)
+    val,_ = quadgk(f, 0, 3)
+    numericq(val)
+end</code></pre></details></div>
+<p><span id="math-172" class="math inline">\int_0^3 g(x) dx</span> 的值为</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="712"><code>#| echo: false
+let
+    g(x) = exp(-x^2)
+    val,_ = quadgk(g, 0, 3)
+    numericq(val)
+end</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<div id="fig-jsxgraph-riemann-sum-illustration"><strong class="caption">图 4</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/numeric_integrals.qmd#L726">查看外部示例来源</a></p>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/numeric_integrals.qmd#L730">查看外部示例来源</a></p>
+<p>交互式图形展示了不同分割下右黎曼和的面积。</p>
+<a class="permalink" href="#fig-jsxgraph-riemann-sum-illustration" aria-label="链接到 fig-jsxgraph-riemann-sum-illustration">§</a></div>
+<p><a href="#fig-jsxgraph-riemann-sum-illustration">图 4</a> 交互式图形中的函数是</p>
+<p><span id="math-173" class="math display">
+f(x) = \frac{1}{\sqrt{ x^4 +  10x^2 - 60x + 100}}.
+</span></p>
+<p>当 <span id="math-174" class="math inline">n=5</span> 时，黎曼和的面积是多少？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="776"><code>#| hold: true
+#| echo: false
+numericq(0.1224)</code></pre></details></div>
+<p>当 <span id="math-175" class="math inline">n=50</span> 时，黎曼和的面积是多少？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="785"><code>#| hold: true
+#| echo: false
+numericq(0.1187)</code></pre></details></div>
+<p>使用 <code>quadgk</code> 时，曲线下方的面积是多少？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="794"><code>#| hold: true
+#| echo: false
+g(x) = 1/sqrt(x^4 + 10x^2 - 60x + 100)
+val, tmp = quadgk(g, 0, 1)
+numericq(val)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>用于近似积分 <span id="math-176" class="math inline">\int_{-1}^1 f(x) dx</span>（其中 <span id="math-177" class="math inline">n=4</span>）的高斯节点为：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="808"><code>ns = [-0.861136, -0.339981, 0.339981, 0.861136]</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ -0.861136
+ -0.339981
+  0.339981
+  0.861136</samp></pre></div>
+<p>相应的权重为</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="815"><code>wts = [0.347855, 0.652145, 0.652145, 0.347855]</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ 0.347855
+ 0.652145
+ 0.652145
+ 0.347855</samp></pre></div>
+<p>试估计积分 <span id="math-178" class="math inline">\int_{-1}^1 \cos(\pi/2 \cdot x)dx</span> 的值，所用的加权和近似式为 <span id="math-179" class="math inline">w_1f(x_1) + w_2 f(x_2) + w_3 f(x_3) + w_4 f(x_4)</span>。</p>
+<div class="code-cell" id="cell-46"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="822"><code>#| hold: true
+#| echo: false
+f(x) = cos(pi/2*x)
+val = sum([f(ni)*wi for (wi, ni) in zip(wts, ns)])
+numericq(val)</code></pre></details></div>
+<p>实际答案是 <span id="math-180" class="math inline">4/\pi</span>。基于 4 个点的近似偏差有多大？</p>
+<div class="code-cell" id="cell-47"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="833"><code>#| hold: true
+#| echo: false
+choices = [
+L"约为 $10^{-1}$",
+L"约为 $10^{-2}$",
+L"约为 $10^{-4}$",
+L"约为 $10^{-6}$",
+L"约为 $10^{-8}$"]
+answ = 4
+radioq(choices, answ, keep_order=true)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>使用上一题的高斯节点和权重，估计 <span id="math-181" class="math inline">f(x) = e^x</span> 在 <span id="math-182" class="math inline">[-1, 1]</span> 上的积分。其值为：</p>
+<div class="code-cell" id="cell-48"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="852"><code>#| hold: true
+#| echo: false
+f(x) = exp(x)
+val = sum([f(ni)*wi for (wi, ni) in zip(wts, ns)])
+numericq(val)</code></pre></details></div>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>有些函数的梯形方法收敛快得多，甚至呈指数收敛。（参见<a href="https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf">这篇文章</a>和<a href="https://math.mit.edu/~stevenj/trap-iap-2011.pdf">这些笔记</a>了解相关背景。）<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p><code>riemann</code> 函数对该表达式求和，但这种做法在计算上效率不高。建议采用其他等价形式。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

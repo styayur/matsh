@@ -1,0 +1,240 @@
+<h2 id="section-1">积分中值定理<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<div id="fig-ice-cream-shop"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/integrals/figures/ice-cream.jpg">查看原图 ↗</a></p>
+<p>在冰淇淋店里，怎样比较两桶冰淇淋剩下的多少？</p>
+<a class="permalink" href="#fig-ice-cream-shop" aria-label="链接到 fig-ice-cream-shop">§</a></div>
+<p>店里的香草和巧克力冰淇淋都很畅销。由于有的地方挖过，有的地方没有，两桶冰淇淋的表面都凹凸不平。哪一桶剩得多呢？只要把冰淇淋摊平，就很容易比较了。若两桶底面积相同，摊平后较高的那桶体积就较大。这里能把表面摊到同一高度，正体现了积分中值定理在体积问题中的应用：桶中冰淇淋的体积等于桶底面积乘以反映冰淇淋总量的<em>某个</em>高度。</p>
+<hr>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="18"><code>using CalculusWithJulia
+using Plots; plotly()
+using QuadGK</code></pre></div>
+<h2 id="section-2">函数的平均值<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>设 <span id="math-1" class="math inline">f(x)</span> 是区间 <span id="math-2" class="math inline">[a,b]</span> 上的连续函数，且 <span id="math-3" class="math inline">a &lt; b</span>。</p>
+<p><span id="math-4" class="math inline">f</span> 在 <span id="math-5" class="math inline">[a,b]</span> 上的平均值定义为：</p>
+<p><span id="math-6" class="math display">
+\frac{1}{b-a} \int_a^b f(x) dx.
+</span></p>
+<p>若 <span id="math-7" class="math inline">f</span> 为常函数，其平均值自然就是该常数。若 <span id="math-8" class="math inline">f</span> 为<em>分段</em>常函数，则平均值是各段常数的加权平均值。</p>
+<h4 id="section-3">例题<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h4>
+<h5 id="example-1">例：平均速度<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>两时刻 <span id="math-9" class="math inline">a &lt; b</span> 之间的平均速度等于这段时间内的位移除以所用时间，记作 <span id="math-10" class="math inline">(x(b) - x(a)) / (b-a)</span>。若 <span id="math-11" class="math inline">v(t) = x'(t)</span> 表示速度，则由微积分基本定理第二部分可得下式，与上述定义一致：</p>
+<p><span id="math-12" class="math display">
+\text{average velocity} = \frac{x(b) - x(a)}{b-a} = \frac{1}{b-a} \int_a^b v(t) dt.
+</span></p>
+<p>平均速率等于<em>总</em>路程除以所用时间，即</p>
+<p><span id="math-13" class="math display">
+\text{average speed} =  \frac{1}{b-a} \int_a^b \lvert v(t)\rvert dt.
+</span></p>
+<p>设 <span id="math-14" class="math inline">\bar{v}</span> 为平均速度。由 <span id="math-15" class="math inline">\bar{v} \cdot(b-a) = x(b) - x(a)</span> 可知，位移可写成常数（<span id="math-16" class="math inline">\bar{v}</span>）与时间的乘积，如同物体做匀速运动一样。这一直观认识由来已久。<a href="http://www.math.harvard.edu/~knill/teaching/math1a_2011/exhibits/bressoud/">Bressoud</a> 提到，早在 <span id="math-17" class="math inline">1350</span> 前后，默顿学院的学者就已知道一个特例：若物体的速度从 <span id="math-18" class="math inline">v_0</span> 均匀增至 <span id="math-19" class="math inline">v_t</span>，则它走过的路程与以恒定速度 <span id="math-20" class="math inline">(v_0 + v_t)/2</span> 在相同时间内走过的路程相等。</p>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p><span id="math-21" class="math inline">f(x)=\sin(x)</span> 在 <span id="math-22" class="math inline">[0, \pi]</span> 上的平均值是多少？</p>
+<p><span id="math-23" class="math display">
+\text{average} = \frac{1}{\pi-0} \int_0^\pi \sin(x) dx = \frac{1}{\pi} (-\cos(x)) \Big|_0^\pi = \frac{2}{\pi}
+</span></p>
+<p>见 <a href="#fig-integral-mean-value">图 2</a>。</p>
+<div id="fig-integral-mean-value"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="80"><code>#| echo: false
+plot(sin, 0, pi, legend=false, fill=(:forestgreen, 0.25, 0))
+plot!(x -&gt; 2/pi,               fill=(:royalblue,   0.25, 0))</code></pre></details></div>
+<p>在 <span id="math-24" class="math inline">[0, \pi]</span> 上，正弦曲线下方的面积等于图中矩形的面积，即常函数 <span id="math-25" class="math inline">f(x) = 2/\pi</span> 图像下方的面积。</p>
+<a class="permalink" href="#fig-integral-mean-value" aria-label="链接到 fig-integral-mean-value">§</a></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>函数 <span id="math-26" class="math inline">f</span> 的值在以下三段上分别为 <span id="math-27" class="math inline">3</span>（区间 <span id="math-28" class="math inline">[0,3]</span>）、<span id="math-29" class="math inline">2</span>（区间 <span id="math-30" class="math inline">(3,5]</span>）和 <span id="math-31" class="math inline">1</span>（区间 <span id="math-32" class="math inline">(5,6]</span>）。求其平均值。</p>
+<p>虽然 <span id="math-33" class="math inline">f(x)</span> 不连续，但它只有跳跃间断点，因而可积。用几何方法计算 <span id="math-34" class="math inline">[0,6]</span> 上的积分得 <span id="math-35" class="math inline">3\cdot 3 + 2 \cdot 2 + 1 \cdot 1 = 14</span>。于是平均值为 <span id="math-36" class="math inline">14/(6-0) = 7/3</span>，也可写成加权和 <span id="math-37" class="math inline">3 \cdot 3/6 + 2 \cdot 2/6 + 1 \cdot 1/6</span>，其中权重由相应区间的长度决定。</p>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>函数 <span id="math-38" class="math inline">e^{-x}</span> 在 <span id="math-39" class="math inline">0</span> 与 <span id="math-40" class="math inline">\log(2)</span> 之间的平均值是多少？</p>
+<p><span id="math-41" class="math display">
+\begin{align*}
+\text{average} &amp;= \frac{1}{\log(2) - 0} \int_0^{\log(2)} e^{-x} dx\\
+&amp;= \frac{1}{\log(2)} (-e^{-x}) \Big|_0^{\log(2)}\\
+&amp;= -\frac{1}{\log(2)} (\frac{1}{2} - 1)\\
+&amp;= \frac{1}{2\log(2)}.
+\end{align*}
+</span></p>
+<p>图示见 <a href="#fig-area-exp-x-0-log2-as-rectangle">图 3</a>。</p>
+<div id="fig-area-exp-x-0-log2-as-rectangle"><strong class="caption">图 3</strong>
+<p>#| echo: false</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="119"><code>plot(x -&gt; exp(-x), 0, log(2), legend=false, fill=(:forestgreen, 0.25, 0))
+plot!(x -&gt; 1/(2*log(2)),                    fill=(:royalblue, 0.25, 0))</code></pre></div>
+<p>与 <span id="math-42" class="math inline">f(x) = e^{-x}</span> 在 <span id="math-43" class="math inline">[0,\log(2)]</span> 上的图像下方区域面积相等的矩形</p>
+<a class="permalink" href="#fig-area-exp-x-0-log2-as-rectangle" aria-label="链接到 fig-area-exp-x-0-log2-as-rectangle">§</a></div>
+<h2 id="section-4">积分中值定理<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>只要 <span id="math-44" class="math inline">f(x)</span> 可积，就可按上述定义求出 <span id="math-45" class="math inline">f(x)</span> 的平均值。改写定义式可知，存在 <span id="math-46" class="math inline">K</span>，使得</p>
+<p><span id="math-47" class="math display">
+K \cdot (b-a) = \int_a^b f(x) dx.
+</span></p>
+<p>若再假设 <span id="math-48" class="math inline">f(x)</span> 连续，则 <span id="math-49" class="math inline">K</span> 必为 <span id="math-50" class="math inline">f</span> 的值域中的一个值：</p>
+<div id="theorem-1" class="theorem"><strong class="caption">积分中值定理</strong>
+<p>设 <span id="math-51" class="math inline">f(x)</span> 在 <span id="math-52" class="math inline">[a,b]</span> 上连续，且 <span id="math-53" class="math inline">a &lt; b</span>。则存在 <span id="math-54" class="math inline">c</span>，满足 <span id="math-55" class="math inline">a \leq c \leq b</span>，使得</p>
+<p><span id="math-56" class="math display">
+f(c) \cdot (b-a) = \int_a^b f(x) dx.
+</span></p>
+<a class="permalink" href="#theorem-1" aria-label="链接到 theorem-1">§</a></div>
+<p>证明利用介值定理和最值定理。由于 <span id="math-57" class="math inline">f</span> 在闭区间上连续，故存在 <span id="math-58" class="math inline">m</span> 和 <span id="math-59" class="math inline">M</span>，使得 <span id="math-60" class="math inline">f(c_m) = m \leq f(x) \leq M=f(c_M)</span>，其中 <span id="math-61" class="math inline">c_m</span> 和 <span id="math-62" class="math inline">c_M</span> 均在区间 <span id="math-63" class="math inline">[a,b]</span> 内。由 <span id="math-64" class="math inline">m \leq f(x) \leq M</span> 必有：</p>
+<p><span id="math-65" class="math display">
+m \cdot (b-a) \leq K\cdot(b-a) \leq M\cdot(b-a).
+</span></p>
+<p>特别地，<span id="math-66" class="math inline">K</span> 属于 <span id="math-67" class="math inline">[m, M]</span>。又因 <span id="math-68" class="math inline">m</span> 和 <span id="math-69" class="math inline">M</span> 都是 <span id="math-70" class="math inline">f(x)</span> 的函数值，由介值定理可知，<span id="math-71" class="math inline">K=f(c)</span> 对某个 <span id="math-72" class="math inline">c</span> 成立，该点介于 <span id="math-73" class="math inline">c_m</span> 与 <span id="math-74" class="math inline">c_M</span> 之间，因而也属于 <span id="math-75" class="math inline">[a,b]</span>。</p>
+<h5 id="section-5">微积分基本定理第二部分的证明<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h5>
+<p>利用积分中值定理，恰可严格证明微积分基本定理的第二部分。仍设 <span id="math-76" class="math inline">f(x)</span> 在 <span id="math-77" class="math inline">[a,b]</span> 上连续，且 <span id="math-78" class="math inline">a &lt; b</span>。对任意 <span id="math-79" class="math inline">a &lt; x &lt; b</span>，定义 <span id="math-80" class="math inline">F(x) = \int_a^x f(u) du</span>。则 <span id="math-81" class="math inline">F</span> 的导数存在且等于 <span id="math-82" class="math inline">f</span>。</p>
+<p>设 <span id="math-83" class="math inline">h&gt;0</span>。考虑向前差分 <span id="math-84" class="math inline">(F(x+h) - F(x))/h</span>。改写得：</p>
+<p><span id="math-85" class="math display">
+\frac{\int_a^{x+h} f(u) du - \int_a^x f(u) du}{h}  =\frac{\int_x^{x+h} f(u) du}{h} = f(\xi(h)).
+</span></p>
+<p>这里的 <span id="math-86" class="math inline">\xi(h)</span> 就是中值定理所保证的 <span id="math-87" class="math inline">c</span>，它对应于 <span id="math-88" class="math inline">[x, x+h]</span> 中给定的值。我们只知道 <span id="math-89" class="math inline">x \leq \xi(h) \leq x+h</span>，但这已足够，因为这意味着 <span id="math-90" class="math inline">\lim_{h \rightarrow 0+} \xi(h) = x</span>。由 <span id="math-91" class="math inline">f</span> 的连续性及复合函数的极限性质可得 <span id="math-92" class="math inline">\lim_{h \rightarrow 0+} f(\xi(h)) = f(x)</span>。于是割线斜率的右极限存在且等于 <span id="math-93" class="math inline">f(x)</span>，这正是所要证明的。对 <span id="math-94" class="math inline">h &lt; 0</span> 的情形作类似论证，证明即告完成。</p>
+<p>基本思想是：当 <span id="math-95" class="math inline">h</span> 很小时，在 <span id="math-96" class="math inline">[x, x+h]</span> 上取左端点黎曼和即可得到该式的良好近似：</p>
+<p><span id="math-97" class="math display">
+f(\xi(h)) \cdot h = \int_x^{x+h} f(u) du.
+</span></p>
+<h2 id="section-6">习题<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>某函数在 <span id="math-98" class="math inline">0</span> 与 <span id="math-99" class="math inline">1</span> 之间恒为 <span id="math-100" class="math inline">1</span>，在 <span id="math-101" class="math inline">1</span> 与 <span id="math-102" class="math inline">2</span> 之间恒为 <span id="math-103" class="math inline">2</span>。求它在区间 <span id="math-104" class="math inline">[0,2]</span> 上的平均值。</p>
+<div class="code-cell" id="cell-4"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="192"><code>#| hold: true
+#| echo: false
+f(x) = x &lt; 1 ? 1.0 : 2.0
+a,b = 0, 2
+val, _ = quadgk(f, a, b)
+numericq(val/(b-a))</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>某函数在 <span id="math-105" class="math inline">0</span> 与 <span id="math-106" class="math inline">2</span> 之间恒为 <span id="math-107" class="math inline">1</span>，在 <span id="math-108" class="math inline">2</span> 与 <span id="math-109" class="math inline">3</span> 之间恒为 <span id="math-110" class="math inline">2</span>。求它在区间 <span id="math-111" class="math inline">[0,3]</span> 上的平均值。</p>
+<div class="code-cell" id="cell-5"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="207"><code>#| hold: true
+#| echo: false
+f(x) = x &lt; 2 ? 1.0 : 2.0
+a, b= 0, 3
+val, _ = quadgk(f, a, b)
+numericq(val/(b-a))</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>哪个积分能验证默顿学院学者的直观判断：物体的速度从 <span id="math-112" class="math inline">v_0</span> 均匀增至 <span id="math-113" class="math inline">v_t</span> 时走过的路程，等于它以恒定速度 <span id="math-114" class="math inline">(v_0 + v_t)/2</span> 在相同时间内走过的路程？</p>
+<div class="code-cell" id="cell-6"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="222"><code>#| hold: true
+#| echo: false
+choices = [
+"``\\int_0^t (v_0 + au) du = (v_0 t + a\\cdot u^2/2)\\Big|_0^t``",
+"``\\int_0^t (v(0) + v(u))/2 du = v(0)/2\\cdot t + x(u)/2\\ \\Big|_0^t``",
+"``(v(0) + v(t))/2 \\cdot \\int_0^t du = (v(0) + v(t))/2 \\cdot t``"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>求 <span id="math-115" class="math inline">\cos(x)</span> 在区间 <span id="math-116" class="math inline">[-\pi/2, \pi/2]</span> 上的平均值。</p>
+<div class="code-cell" id="cell-7"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="240"><code>#| hold: true
+#| echo: false
+f(x) = cos(x)
+a,b = -pi/2,pi/2
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>求 <span id="math-117" class="math inline">\cos(x)</span> 在区间 <span id="math-118" class="math inline">[0, \pi]</span> 上的平均值。</p>
+<div class="code-cell" id="cell-8"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="256"><code>#| hold: true
+#| echo: false
+f(x) = cos(x)
+a,b = 0, pi
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>求 <span id="math-119" class="math inline">f(x) = e^{-2x}</span> 在 <span id="math-120" class="math inline">0</span> 与 <span id="math-121" class="math inline">2</span> 之间的平均值。</p>
+<div class="code-cell" id="cell-9"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="272"><code>#| hold: true
+#| echo: false
+f(x) = exp(-2x)
+a, b = 0, 2
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>求 <span id="math-122" class="math inline">f(x) = \sin(x)^2</span> 在 <span id="math-123" class="math inline">0</span> 与 <span id="math-124" class="math inline">\pi</span> 之间的区间上的平均值。</p>
+<div class="code-cell" id="cell-10"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="288"><code>#| hold: true
+#| echo: false
+f(x) = sin(x)^2
+a, b = 0, pi
+val, _ = quadgk(f, a, b)
+val = val/(b-a)
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>在给定区间上，<span id="math-125" class="math inline">f(x) = x^{10}</span> 与 <span id="math-126" class="math inline">g(x) = \lvert x \rvert</span> 的平均值哪个较大？区间为 <span id="math-127" class="math inline">[0,1]</span>。</p>
+<div class="code-cell" id="cell-11"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="304"><code>#| hold: true
+#| echo: false
+choices = [
+L"$f(x) = x^{10}$ 的情形。",
+L"$g(x) = \lvert x \rvert$ 的情形。"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>在区间 <span id="math-128" class="math inline">[0,1]</span> 上定义函数族 <span id="math-129" class="math inline">f(x; a,b) = x^a \cdot (1-x)^b</span>。<span id="math-130" class="math inline">f(x; 2,3)</span> 与 <span id="math-131" class="math inline">f(x; 3,4)</span> 中哪个函数的平均值较大？</p>
+<div class="code-cell" id="cell-12"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="320"><code>#| hold: true
+#| echo: false
+choices = [
+"``f(x; 2,3)``",
+"``f(x; 3,4)``"
+]
+n1, _ = quadgk(x -&gt; x^2 *(1-x)^3, 0, 1)
+n2, _ = quadgk(x -&gt; x^3 *(1-x)^4, 0, 1)
+answ = 1 + (n1 &lt; n2)
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>设 <span id="math-132" class="math inline">f(x)</span> 在 <span id="math-133" class="math inline">[a,b]</span> 上的平均值为 <span id="math-134" class="math inline">100</span>。求 <span id="math-135" class="math inline">100 f(x)</span> 在 <span id="math-136" class="math inline">[a,b]</span> 上的平均值。</p>
+<div class="code-cell" id="cell-13"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="339"><code>#| hold: true
+#| echo: false
+numericq(100 * 100)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>设 <span id="math-137" class="math inline">f(x)</span> 在 <span id="math-138" class="math inline">[a,b]</span> 上连续且为正。</p>
+<ul>
+<li>说明为什么对任意 <span id="math-139" class="math inline">x &gt; a</span> 必有：</li>
+</ul>
+<p><span id="math-140" class="math display">
+F(x) = \int_a^x f(x) dx &gt; 0
+</span></p>
+<div class="code-cell" id="cell-14"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="358"><code>#| hold: true
+#| echo: false
+choices = [
+L"因为中值定理表明对于某个 $c$，这就是 $f(c) (x-a)$，并且由假设两项均为正",
+"因为定积分只对正面积有定义，所以它总是正的"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<ul>
+<li>说明为什么 <span id="math-141" class="math inline">F(x)</span> 单调递增。</li>
+</ul>
+<div class="code-cell" id="cell-15"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="372"><code>#| hold: true
+#| echo: false
+choices = [
+L"由最值定理，$F(x)$ 必定达到其最大值，因此它必定递增。",
+L"由介值定理，因为 $F(x) &gt; 0$，所以 $F(x)$ 必定递增",
+L"由微积分基本定理第一部分，$F'(x) = f(x) &gt; 0$，因此 $F(x)$ 递增"
+]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>对于 <span id="math-142" class="math inline">f(x) = x^2</span>，函数 <span id="math-143" class="math inline">f(x)</span> 在 <span id="math-144" class="math inline">[0,1]</span> 上的平均值与其几何平均值哪个较大？几何平均值是将 <span id="math-145" class="math inline">f</span> 的对数在同一区间上取平均后再取指数所得的值。</p>
+<div class="code-cell" id="cell-16"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="390"><code>#| hold: true
+#| echo: false
+f(x) = x^2
+a,b = 0, 1
+val1 = quadgk(f, a, b)[1] / (b-a)
+val2 = exp(quadgk(x -&gt; log(f(x)), a, b)[1] / (b - a))
+
+choices = [
+L"$f$ 的平均值",
+L"$\log(f)$ 的平均值的指数"
+]
+answ = val1 &gt; val2 ? 1 : 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>上文利用积分中值定理证明了微积分基本定理的一部分。假设已用其他方法证明了微积分基本定理，且 <span id="math-146" class="math inline">f(x)</span> 连续，则有</p>
+<p><span id="math-147" class="math display">
+F(b) - F(a) = \int_a^b f(x) dx
+</span></p>
+<p>若 <span id="math-148" class="math inline">f(x)</span> 连续，则 <span id="math-149" class="math inline">F(x)</span> 可导，从而可应用微分中值定理。由此可得什么结论？</p>
+<div class="code-cell" id="cell-17"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="417"><code>#| echo: false
+choices = [L"F'(\xi) = f(\xi) = (F(b) - F(a))/(b-a)",
+           L"f'(\xi) = (F(b) - F(a))/(b-a)",
+           L"F'(\xi) = (f(b) - f(a))/(b-a)"
+           ]
+answer = 1
+buttonq(choices, answer)</code></pre></details></div>
+<p>根据正确答案整理可知，存在 <span id="math-150" class="math inline">\xi</span> 属于 <span id="math-151" class="math inline">[a,b]</span>，使得：</p>
+<p><span id="math-152" class="math display">
+\int_a^b f(x) dx = f(\xi) \cdot (b-a)
+</span></p>

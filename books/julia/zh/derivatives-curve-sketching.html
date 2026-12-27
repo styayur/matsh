@@ -1,0 +1,452 @@
+<h2 id="section-1">曲线草图<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<p>本节使用以下扩展包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using CalculusWithJulia
+using Plots
+plotly()
+using SymPy
+using Roots
+import Polynomials: variable, Polynomial, RationalFunction # avoid name clash</code></pre></div>
+<hr>
+<p>要画好函数的草图，可先尽量确定下列特征，再画出表示函数的曲线：</p>
+<ul>
+<li><p>渐近性态（当 <span id="math-1" class="math inline">x \rightarrow \pm \infty</span> 时）；</p></li>
+<li><p>周期性；</p></li>
+<li><p>铅直渐近线；</p></li>
+<li><p><span id="math-2" class="math inline">y</span> 轴截距；</p></li>
+<li><p>所有 <span id="math-3" class="math inline">x</span> 轴截距；</p></li>
+<li><p>局部峰谷（相对极值）；</p></li>
+<li><p>凹凸性。</p></li>
+</ul>
+<p><a href="#fig-animation-sketch-sin-plot">图 1</a> 和 <a href="#fig-animation-sketch-rational-function-plot">图 2</a> 分别以两类函数说明这种方法。</p>
+<div id="fig-animation-sketch-sin-plot"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="42"><code>#| hold: true
+#| echo: false
+#| cache: true
+### {{{ sketch_sin_plot }}}
+gr()
+
+function sketch_sin_plot_graph(i)
+    f(x) = 10*sin(pi/2*x)  # [0,4]
+    deltax = 1/10
+    deltay = 5/10
+
+    zs = find_zeros(f, 0-deltax, 4+deltax)
+    cps = find_zeros(D(f), 0-deltax, 4+deltax)
+    xs = range(0, stop=4*(i-2)/6, length=50)
+    if i == 1
+        ## plot zeros
+        title="绘制零点"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+    elseif i == 2
+        ## plot extrema
+        title="绘制局部极值点"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+        scatter!(p, cps, f.(cps))
+    else
+        ##  sketch graph
+        title="画出草图"
+        p = scatter(zs, 0*zs, title=title, xlim=(-deltax,4+deltax), ylim=(-10-deltay,10+deltay), legend=false)
+        scatter!(p, cps, f.(cps))
+        plot!(p, xs, f.(xs))
+    end
+    p
+end
+
+
+caption = ""
+n = 8
+anim = @animate for i=1:n
+    sketch_sin_plot_graph(i)
+end
+
+imgfile = tempname() * ".gif"
+gif(anim, imgfile, fps = 1)
+plotly()
+ImageFile(imgfile, caption)</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 1" src="/matsh/cwj/02d5823a052697d8bff5e4c1e88ef2419300383329cfe6162f32e1c5a9757034.gif"></div>
+<p>确定渐近性态后，若有 <span id="math-4" class="math inline">y</span> 轴截距，就求出它；尽可能求出各 <span id="math-5" class="math inline">x</span> 轴截距，再确定局部极值及凹凸性的变化，最后在各点间补画曲线。本例画出周期函数 <span id="math-6" class="math inline">f(x) = 10\cdot\sin(\pi/2\cdot x)</span> 在 <span id="math-7" class="math inline">[0,4]</span> 上的草图。</p>
+<a class="permalink" href="#fig-animation-sketch-sin-plot" aria-label="链接到 fig-animation-sketch-sin-plot">§</a></div>
+<div id="fig-animation-sketch-rational-function-plot"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-3"><details><summary>Julia 源码</summary><pre class="julia" data-line="95"><code>#| echo: false
+#| cache: true
+### {{{ sketch_sin_plot }}}
+let
+    gr()
+
+    function sketch_rational_plot_graph(i)
+        f(x) = 1/2 + (x-1)^2/((x-2)^2 * (x+1))
+
+        plt = plot(; xlim=(-4, 5), ylim=(-5, 5), xticks = -4:5, legend=false, framestyle=:origin)
+
+        title="绘制有理函数的草图"
+        # (1) asymptotic behaviour (as $x \rightarrow \pm \infty$),
+        i == 1 &amp;&amp; (title = L"一条水平渐近线 $y=1/2$")
+        if i &gt;= 1
+            hline!(plt, [1/2]; line=(:dash, :gray50))
+        end
+
+        # (2)  periodic behaviour,
+        i == 2 &amp;&amp; (title="无周期性")
+        if i &gt;= 2
+
+        end
+
+        # (3)  vertical asymptotes,
+        i == 3 &amp;&amp; (title = L"在 $x=-1$ 和 $x=2$ 处有竖直渐近线")
+        if i &gt;= 3
+            vline!(plt, [-1, 2]; line=(:dash, :gray50))
+        end
+
+        # (4)  the $y$ intercept,
+        i == 4 &amp;&amp; (title = L"f(0) = 3/4")
+        if i &gt;= 4
+            scatter!(plt, [(0, f(0))]; marker=(5, :green))
+        end
+
+        # (5) any $x$ intercept(s)
+        i == 5 &amp;&amp; (title = L"零点在 $x=-2.1527576\cdots$")
+        if i &gt;= 5
+            z = -2.1527576
+            scatter!(plt, [(z, 0)]; marker=(5, :red))
+        end
+
+        # (6) local peaks and valleys (relative extrema).
+        i == 6 &amp;&amp; (title = L"在 $(1, f(1))$ 处有相对极小值")
+        if i &gt;= 6
+            scatter!(plt, [(1,f(1))]; marker = (5, :blue))
+        end
+
+        # (7) concavity
+        i == 7 &amp;&amp; (title = L"在 $(-1, 2)$、$(2, 3)$ 上向上凹"        )
+        if i == 7
+            xs = range(-0.4, 0.4, 100)
+            ys = 1 .+ sec.(xs.* pi)
+            plot!(xs .- 2.5, -1 .* ys; line=(3, 0.25, :blue), arrow=true, side=:right)
+            plot!(xs .+ 1.0, 1 .* ys;  line=(3, 0.25, :blue), arrow=true, side=:right)
+            plot!(xs .+ 3.5, 1 .* ys;  line=(3, 0.25, :blue), arrow=true, side=:right)
+
+        end
+
+        # connect the dots
+        if i &gt;= 8
+            title="Sketch"
+            plot!(plt, rangeclamp(f, 5); line = (1, :black))
+        end
+        title!(plt, title)
+        plt
+
+    end
+
+    caption = ""
+    n = 10
+    anim = @animate for i=1:n
+        sketch_rational_plot_graph(i)
+    end
+
+    imgfile = tempname() * ".gif"
+    gif(anim, imgfile, fps = 1)
+    plotly()
+
+    ImageFile(imgfile, caption)
+end</code></pre></details><img loading="lazy" width="1290" height="920" alt="图 2" src="/matsh/cwj/9632818b2123974270dde672c458825fef2c0acd5f7eb860ce3fa3bd546d5c4e.gif"></div>
+<p>确定渐近性态后，若有 <span id="math-8" class="math inline">y</span> 轴截距，就求出它；尽可能求出各 <span id="math-9" class="math inline">x</span> 轴截距，再确定局部极值及凹凸性的变化，最后在各点间补画曲线。本例画出有理函数 <span id="math-10" class="math inline">f(x) = 1/2 + (x-1)^2/((x-2)^2 \cdot (x+1))</span> 的草图。</p>
+<a class="permalink" href="#fig-animation-sketch-rational-function-plot" aria-label="链接到 fig-animation-sketch-rational-function-plot">§</a></div>
+<p>这种方法虽对手绘草图最有用，但其基本思想对计算机绘图时恰当选取视窗也很重要。</p>
+<p>画出函数在指定区间上的图形很容易，选取能突出所关注特征的区间却未必容易。<a href="../precalc-rational-functions/">有理函数</a>一节讨论过如何绘图才能看清水平和铅直渐近线。这些是整体性态。本节在此基础上着重考察函数的局部性质。</p>
+<h5 id="example-1">例<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>画出函数 <span id="math-11" class="math inline">f(x) = x^4 -13x^3 + 56x^2-92x + 48</span> 的图形。</p>
+<p>这是一个首项系数为正的四次多项式，图形从整体看呈 <span id="math-12" class="math inline">U</span> 形。绘图区间过宽时，只能看到这一轮廓。我们希望图形还能显示 <span id="math-13" class="math inline">f(x)</span> 的零点和峰谷，因此要知道零点的分布范围。可以从理论入手，但这里先猜一猜，若不成功再作深入分析：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="199"><code>f(x) = x^4 - 13x^3 + 56x^2 -92x + 48
+rts = find_zeros(f, -10, 10)</code></pre><pre class="output"><samp>4-element Vector{Float64}:
+ 0.9999999999999999
+ 2.000000000000005
+ 4.000000000000004
+ 6.000000000000003</samp></pre></div>
+<p>已求得 <span id="math-14" class="math inline">4</span> 个根，由代数基本定理知这就是全部的根。因此绘图时无须关注远大于 <span id="math-15" class="math inline">6</span> 或远小于 <span id="math-16" class="math inline">1</span> 的值。</p>
+<p>为确定峰谷的位置，先找临界点：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="210"><code>cps = find_zeros(f', 1, 6)</code></pre><pre class="output"><samp>3-element Vector{Float64}:
+ 1.4257862014364733
+ 3.0704645527012464
+ 5.253749245862282</samp></pre></div>
+<p>由于有 <span id="math-17" class="math inline">4</span> 个不同的零点，峰谷必然交替出现。因此在 <span id="math-18" class="math inline">[1,6]</span> 上搜索就能找到全部三个临界点，而且无须检验就知道它们都是极值点。</p>
+<p>接着确定<em>拐点</em>。二阶导数存在时，拐点的横坐标必为二阶导数的零点：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="220"><code>ips = find_zeros(f'', 1, 6)</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 2.1413221086958276
+ 4.358677891304171</samp></pre></div>
+<p>若 <span id="math-19" class="math inline">f'</span> 和 <span id="math-20" class="math inline">f''</span> 在 <span id="math-21" class="math inline">[a,b]</span> 上均不变号，则 <span id="math-22" class="math inline">f</span> 在该区间上的图形必呈下列形态之一：</p>
+<ul>
+<li>递增且向上弯曲（若 <span id="math-23" class="math inline">f' &gt; 0</span> 且 <span id="math-24" class="math inline">f'' &gt; 0</span>）；</li>
+<li>递增且向下弯曲（若 <span id="math-25" class="math inline">f' &gt; 0</span> 且 <span id="math-26" class="math inline">f'' &lt; 0</span>）；</li>
+<li>递减且向上弯曲（若 <span id="math-27" class="math inline">f' &lt; 0</span> 且 <span id="math-28" class="math inline">f'' &gt; 0</span>）；</li>
+<li>递减且向下弯曲（若 <span id="math-29" class="math inline">f' &lt; 0</span> 且 <span id="math-30" class="math inline">f'' &lt; 0</span>）。</li>
+</ul>
+<p>据此可在临界点和拐点之间画出曲线。</p>
+<p>最后还要检验，以 <span id="math-31" class="math inline">[0,7]</span> 为绘图区间时，函数值是否大到掩盖曲线的起伏。由于图中的像素数有限，若端点处的 <span id="math-32" class="math inline">y</span> 值远大于峰谷处的 <span id="math-33" class="math inline">y</span> 值，就可能出现这种情况。为此计算：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="239"><code>f.([0, cps..., 7])</code></pre><pre class="output"><samp>5-element Vector{Float64}:
+  48.0
+  -2.8788980209096167
+   6.035382559783841
+ -12.949453288874281
+  90.0</samp></pre></div>
+<p>与相对极值相比，<span id="math-34" class="math inline">0</span> 和 <span id="math-35" class="math inline">7</span> 处的函数值偏大。已知图形从整体看呈 <span id="math-36" class="math inline">U</span> 形，显示这些值并无助益。因此画 <a href="#fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48">图 3</a> 的图形时略微缩小区间。</p>
+<div id="fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="246"><code>plot(f, 0.5, 6.5)</code></pre></div>
+<p><span id="math-37" class="math inline">f(x) = x^4 - 13x^3 + 56x^2 -92x + 48</span> 在 <span id="math-38" class="math inline">[0.5, 6.5]</span> 上的图形</p>
+<a class="permalink" href="#fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48" aria-label="链接到 fig-plot-poly-x-4-minus-13-x-3-plus-56-x-2-minus92-x-plus-48">§</a></div>
+<hr>
+<p>这类分析可以自动完成。<code>Polynomials</code> 包中多项式的绘图配方（plot recipe）就是根据类似的考虑选取视窗的：</p>
+<div id="fig-plot-polynomial-f-of-x-not-f"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="259"><code>𝐱 = variable(Polynomial)
+plot(f(𝐱))   # f(𝐱) of Polynomial type</code></pre></div>
+<p>用绘图配方画出的多项式 <code>f(x)</code> 的图形</p>
+<a class="permalink" href="#fig-plot-polynomial-f-of-x-not-f" aria-label="链接到 fig-plot-polynomial-f-of-x-not-f">§</a></div>
+<h5 id="example-2">例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>画出下列有理函数的图形：</p>
+<p><span id="math-39" class="math display">
+f(x) = \frac{(x-1)\cdot(x-3)^2}{x \cdot (x-2)}.
+</span></p>
+<p>若只想了解这个有理函数的渐近线，绘图就很简单（<a href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one">图 5</a>）。</p>
+<div id="fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="280"><code>f(x) = ( (x-1)*(x-3)^2 ) / (x * (x-2) )
+plot(f, -50, 50)</code></pre></div>
+<p>有理函数在 $[-50, 50] 上的图形显示了部分而非全部常见的重要特征</p>
+<a class="permalink" href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one" aria-label="链接到 fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-bad-one">§</a></div>
+<p>可以看出斜渐近线，也能隐约看出铅直渐近线，但我们还想看到更多基本特征。</p>
+<p>前面讨论过有理函数及其渐近线。此函数的分子次数为 <span id="math-40" class="math inline">3</span>，分母次数为 <span id="math-41" class="math inline">2</span>，故有斜渐近线。此外，分母的零点 <span id="math-42" class="math inline">0</span> 和 <span id="math-43" class="math inline">2</span> 对应铅直渐近线。</p>
+<p>绘图视窗应取多宽？对有理函数，越过所有极值点且凹凸性不再改变后，渐近性态就确定了。因此应选取包含所有可能的拐点和临界点的区间：</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="298"><code>cps = find_zeros(f', -10, 10)
+poss_ips = find_zeros(f'', (-10, 10))
+extrema(union(cps, poss_ips))</code></pre><pre class="output"><samp>(-2.1527576020103956, 3.0)</samp></pre></div>
+<p>所以在 <span id="math-44" class="math inline">[-5,5]</span> 上绘图应能看到包括斜渐近线在内的主要特征。</p>
+<p>前面曾用函数 <code>rangeclamp</code>（定义见 <code>CalculusWithJulia</code>）避免铅直渐近线可能造成的图形失真：</p>
+<div id="fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-12"><details><summary>Julia 源码</summary><pre class="julia" data-line="310"><code>#| echo: false
+plot(rangeclamp(f), -5, 5; legend=false)</code></pre></details></div>
+<p>在选定的定义区间 <span id="math-45" class="math inline">[-5, 5]</span> 上绘制有理函数的图形，并借助 <code>rangeclamp</code> 避免出现虚假连线</p>
+<a class="permalink" href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window" aria-label="链接到 fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window">§</a></div>
+<p>在 <a href="#fig-plot-x-minus-1-times-x-minus-3-squared-over-x-over-x-minus-2-after-settling-on-viewing-window">图 6</a> 中，现在可以清楚地看到两个零点 <span id="math-46" class="math inline">x=1</span> 和 <span id="math-47" class="math inline">x=3</span>、位于 <span id="math-48" class="math inline">x=0</span> 和 <span id="math-49" class="math inline">x=2</span> 处的铅直渐近线以及斜渐近线。</p>
+<hr>
+<p>这类分析同样可以系统化。<code>Polynomials</code> 包的有理函数类型对此作了尝试，但显示斜渐近线的效果不够理想：</p>
+<div id="fig-plot-of-rational-function-using-plot-recipe"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="327"><code>x = variable(RationalFunction)
+plot(f(x))  # f(x) of RationalFunction type</code></pre></div>
+<p>用绘图配方画出的有理函数图形</p>
+<a class="permalink" href="#fig-plot-of-rational-function-using-plot-recipe" aria-label="链接到 fig-plot-of-rational-function-using-plot-recipe">§</a></div>
+<h5 id="example-3">例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p>考虑函数 <span id="math-50" class="math inline">V(t) = 170 \sin(2\pi\cdot 60 \cdot t)</span>，它模拟美国电源插座的交流电波形。画出其图形。</p>
+<p>如果不加分析就绘图（<a href="#fig-plot-of-170-sin-2-pi-60-t-oscillates">图 8</a>），马上会发现问题。</p>
+<div id="fig-plot-of-170-sin-2-pi-60-t-oscillates"><strong class="caption">图 8</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="344"><code>V(t) = 170 * sin(2*pi*60*t)
+plot(V, -2pi, 2pi)</code></pre></div>
+<p>电流函数 <span id="math-51" class="math inline">V(t)</span> 的图形显示出剧烈振荡</p>
+<a class="permalink" href="#fig-plot-of-170-sin-2-pi-60-t-oscillates" aria-label="链接到 fig-plot-of-170-sin-2-pi-60-t-oscillates">§</a></div>
+<p>这个周期函数振荡得<em>太快</em>，不能随意选取绘图区间。它具有 <span id="math-52" class="math inline">V(t) = a\cdot\sin(c\cdot t)</span> 的形式，正弦函数的周期是 <span id="math-53" class="math inline">2\pi</span>，因此该函数的周期为 <span id="math-54" class="math inline">2\pi/c</span>，即 <span id="math-55" class="math inline">1/60</span>。所以绘图区间不宜取 <span id="math-56" class="math inline">(-2\pi, 2\pi)</span>，而应小得多：</p>
+<div id="fig-plot-of-170-sin-2-pi-60-t-two-periods"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="355"><code>plot(V, -1/60, 1/60)</code></pre></div>
+<p>高频振荡函数 <span id="math-57" class="math inline">V(t)</span> 在两个周期内的图形</p>
+<a class="permalink" href="#fig-plot-of-170-sin-2-pi-60-t-two-periods" aria-label="链接到 fig-plot-of-170-sin-2-pi-60-t-two-periods">§</a></div>
+<h5 id="example-4">例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p>画出函数 <span id="math-58" class="math inline">f(x) = \ln(x/100)/x</span> 的图形。</p>
+<p>猜想函数在 <span id="math-59" class="math inline">x=0+</span> 处有<em>铅直</em>渐近线，当 <span id="math-60" class="math inline">x \rightarrow \infty</span> 时有水平渐近线。验证如下：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="371"><code>@syms x
+ex = log(x/100)/x
+limit(ex, x=&gt;0, dir="+"), limit(ex, x=&gt;oo)</code></pre><pre class="output"><samp>(-oo, 0)</samp></pre></div>
+<p>其中 <span id="math-61" class="math inline">\ln(x/100)</span> 这一项在 <span id="math-62" class="math inline">f</span> 中趋于 <span id="math-63" class="math inline">-\infty</span>（当 <span id="math-64" class="math inline">x \rightarrow 0+</span> 时）；然而 <span id="math-65" class="math inline">f(x)</span> 最终为正（当 <span id="math-66" class="math inline">x \rightarrow \infty</span> 时）。因此图形应满足以下要求：</p>
+<ul>
+<li><p>不必显示过长的铅直渐近线；</p></li>
+<li><p>显示 <span id="math-67" class="math inline">f(x)</span> 必然穿过 <span id="math-68" class="math inline">0</span> 的位置；</p></li>
+<li><p>显示 <span id="math-69" class="math inline">f(x)</span> 取得相对极大值的位置；</p></li>
+<li><p>在极大值点之后延伸足够远，使读者能看出曲线最终趋近的水平渐近线。</p></li>
+</ul>
+<p>为此需要找出 <span id="math-70" class="math inline">x</span> 轴截距和临界点。由于 <span id="math-71" class="math inline">x/100</span> 影响图形的尺度，先在 <span id="math-72" class="math inline">0</span> 和 <span id="math-73" class="math inline">200</span> 之间搜索：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="392"><code>find_zeros(ex, 0, 200)  # domain is (0, oo)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 100.0</samp></pre></div>
+<p>在同一区间搜索临界点却一无所获。已知存在一个临界点，但它在 <span id="math-74" class="math inline">200</span> 以外。扩大搜索范围，得到：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="399"><code>find_zeros(diff(ex,x), 0, 500)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 271.8281828459045</samp></pre></div>
+<p>不妨先在 <span id="math-75" class="math inline">[50, 300]</span> 上绘图，结果见 <a href="#fig-plot-log-x-over-100-over-x-take-1">图 10</a>。</p>
+<div id="fig-plot-log-x-over-100-over-x-take-1"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-19"><details><summary>Julia 源码</summary><pre class="julia" data-line="406"><code>#| echo: false
+plot(ex, 50, 300)</code></pre></details></div>
+<p><span id="math-76" class="math inline">f(x) = \ln(x/100)/x</span> 在 <span id="math-77" class="math inline">[50, 200]</span> 上的图形</p>
+<a class="permalink" href="#fig-plot-log-x-over-100-over-x-take-1" aria-label="链接到 fig-plot-log-x-over-100-over-x-take-1">§</a></div>
+<p>效果却不理想！函数回趋 <span id="math-78" class="math inline">0</span> 的速度很慢。由于有水平渐近线，当 <span id="math-79" class="math inline">x \rightarrow \infty</span> 时凹凸性必有变化。为确保图中包含预期的拐点，先求出它：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="417"><code>find_zeros(diff(ex, x, x), 1, 5000)</code></pre><pre class="output"><samp>1-element Vector{Float64}:
+ 448.1689070338064</samp></pre></div>
+<p>因此绘图区间应远远越过拐点，效果才会更好。<a href="#fig-plot-log-x-over-100-over-x-take-1">图 10</a> 取绘图区间为 <span id="math-80" class="math inline">[75, 1500]</span>。</p>
+<div id="fig-plot-log-x-over-100-over-x-take-2"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-21"><details><summary>Julia 源码</summary><pre class="julia" data-line="424"><code>#| echo: false
+plot(ex, 75, 1500)</code></pre></details></div>
+<p><span id="math-81" class="math inline">f(x) = \ln(x/100)/x</span> 在 <span id="math-82" class="math inline">[75, 1500]</span> 上的图形</p>
+<a class="permalink" href="#fig-plot-log-x-over-100-over-x-take-2" aria-label="链接到 fig-plot-log-x-over-100-over-x-take-2">§</a></div>
+<h2 id="section-2">习题<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>考察 <a href="#fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1">图 12</a> 中有理函数的图形。</p>
+<div id="fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-22"><details><summary>Julia 源码</summary><pre class="julia" data-line="441"><code>#| hold: true
+#| echo: false
+f(x) = (x-2)* (x-2.5)*(x-3) / ((x-1)*(x+1))
+p = plot(f, -20, -1-.3, legend=false, xlim=(-15, 15), color=:blue)
+plot!(p, f, -1 + .2, 1 - .02, color=:blue)
+plot!(p, f, 1 + .05, 20, color=:blue)</code></pre></details></div>
+<p>有理函数的图形</p>
+<a class="permalink" href="#fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1" aria-label="链接到 fig-rational-function-x-minus-2-times-x-2point5-times-x-minus-3-over-x-minus-1-x-plus-1">§</a></div>
+<p>从图上看，它有哪些类型的<em>渐近线</em>？</p>
+<div class="code-cell" id="cell-23"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="456"><code>#| hold: true
+#| echo: false
+choices = [
+L"只有一条水平渐近线 $y=0$",
+L"只有在 $x=-1$ 和 $x=1$ 处的竖直渐近线",
+L"在 $x=-1$ 和 $x=1$ 处有竖直渐近线，并有水平渐近线 $y=1$",
+L"在 $x=-1$ 和 $x=1$ 处有竖直渐近线，并有一条斜渐近线"
+]
+answer = 4
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>考虑函数 <span id="math-83" class="math inline">p(x) = x + 2x^2 + 3x^3 + 4x^4 + 5x^5 +6x^6</span>。在哪个区间上绘图，才能看到不止是 <span id="math-84" class="math inline">U</span> 形的轮廓？当 <span id="math-85" class="math inline">x</span> 很大时，首项 <span id="math-86" class="math inline">6x^6</span> 起主导作用，图形便呈这种形状。</p>
+<p>（找一个包含零点、临界点和拐点的区间。）</p>
+<div class="code-cell" id="cell-24"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="478"><code>#| hold: true
+#| echo: false
+choices = ["``(-5,5)``，计算器的默认范围",
+"``(-3.5, 3.5)``，柯西给出的 ``p`` 的实根界限",
+"``(-1, 1)``，因为许多特殊多项式的根都在这个区间内",
+"``(-1.1, .25)``，因为它包含所有的根、临界点和拐点，并略多一点"
+]
+radioq(choices, 4, keep_order=true)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>设 <span id="math-87" class="math inline">f(x) = x^3/(9-x^2)</span>。</p>
+<p>哪些点<em>不</em>属于 <span id="math-88" class="math inline">f</span> 的定义域？</p>
+<div class="code-cell" id="cell-25"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="498"><code>#| echo: false
+qchoices = [
+    "`find_zeros(f, -10, 10)` 的值：`[-3, 0, 3]`",
+    "`find_zeros(f', -10, 10)` 的值：`[-5.19615, 0, 5.19615]`",
+    "`find_zeros(f'', -10, 10)` 的值：`[-3, 0, 3]`",
+    "分子的零点：`[0]`",
+    "分母的零点：`[-3, 3]`",
+    "`f(0)` 的值：`0`",
+    "以上选项都不对"
+]
+radioq(qchoices, 5, keep_order=true)</code></pre></details></div>
+<p><span id="math-89" class="math inline">x</span> 轴截距为：</p>
+<div class="code-cell" id="cell-26"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="515"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 4, keep_order=true)</code></pre></details></div>
+<p><span id="math-90" class="math inline">y</span> 轴截距为：</p>
+<div class="code-cell" id="cell-27"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="524"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 6, keep_order=true)</code></pre></details></div>
+<p>在 <span id="math-91" class="math inline">x=\dots</span> 处是否有<em>铅直渐近线</em>？</p>
+<div class="code-cell" id="cell-28"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="533"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 5)</code></pre></details></div>
+<p><em>斜渐近线</em>的斜率是多少？</p>
+<div class="code-cell" id="cell-29"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="542"><code>#| hold: true
+#| echo: false
+numericq(-1)</code></pre></details></div>
+<p>函数的临界点在哪里？</p>
+<div class="code-cell" id="cell-30"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="551"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 2, keep_order=true)</code></pre></details></div>
+<p>函数在哪里取得相对极值？</p>
+<div class="code-cell" id="cell-31"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="560"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 7, keep_order=true)</code></pre></details></div>
+<p>函数的拐点在哪里？</p>
+<div class="code-cell" id="cell-32"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="569"><code>#| hold: true
+#| echo: false
+radioq(qchoices, 7, keep_order=true)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>已知函数 <span id="math-92" class="math inline">f</span> 具有以下特征：</p>
+<ul>
+<li><p>零点为 <span id="math-93" class="math inline">\{-0.7548\dots, 2.0\}</span>；</p></li>
+<li><p>临界点在 <span id="math-94" class="math inline">\{-0.17539\dots, 1.0, 1.42539\dots\}</span> 处；</p></li>
+<li><p>拐点在 <span id="math-95" class="math inline">\{0.2712\dots,1.2287\}</span> 处。</p></li>
+</ul>
+<p><a href="#fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2">图 13</a> 是否可能是 <span id="math-96" class="math inline">f</span> 的图形？</p>
+<div id="fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-33"><details><summary>Julia 源码</summary><pre class="julia" data-line="590"><code>#| hold: true
+#| echo: false
+f(x) = x^4 - 3x^3 + 2x^2 + x - 2
+plot(f, -1, 2.5, legend=false)</code></pre></details></div>
+<p><span id="math-97" class="math inline">f(x)</span> 在 <span id="math-98" class="math inline">[-1, 1.25]</span> 上的图形</p>
+<a class="permalink" href="#fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2" aria-label="链接到 fig-function-x-4-minus-3-x-3-plus-2-x-2-plus-x-minus-2">§</a></div>
+<div class="code-cell" id="cell-34"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="600"><code>#| hold: true
+#| echo: false
+yesnoq("yes")</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>两种人口增长模型分别是<em>指数增长</em>模型 <span id="math-99" class="math inline">P(t) = P_0 a^t</span> 和<a href="https://en.wikipedia.org/wiki/Logistic_function#In_ecology:_modeling_population_growth">逻辑斯蒂增长（logistic growth）</a>模型 <span id="math-100" class="math inline">P(t) = K P_0 a^t / (K + P_0(a^t - 1))</span>。指数增长模型的增长率与当前人口成正比。逻辑斯蒂模型的增长率取决于当前人口<em>和</em>可用资源（资源可能限制增长）。</p>
+<p>取 <span id="math-101" class="math inline">K=50</span>、<span id="math-102" class="math inline">P_0=5</span> 和 <span id="math-103" class="math inline">a= e^{1/4}</span>，见 <a href="#fig-plot-exponential-and-logistic-growth-over-0-5">图 14</a> 在 <span id="math-104" class="math inline">[0,5]</span> 上的图像表现出大致相似的行为。</p>
+<div id="fig-plot-exponential-and-logistic-growth-over-0-5"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="615"><code>K, P0, a = 50, 5, exp(1/4)
+exponential_growth(t) = P0 * a^t
+logistic_growth(t) = K * P0 * a^t / (K + P0*(a^t-1))
+
+plot(exponential_growth, 0, 5; label="指数增长")
+plot!(logistic_growth; label="逻辑斯蒂增长")</code></pre></div>
+<p>指数增长模型和逻辑斯蒂增长模型在 <span id="math-105" class="math inline">[0,5]</span> 上的图形</p>
+<a class="permalink" href="#fig-plot-exponential-and-logistic-growth-over-0-5" aria-label="链接到 fig-plot-exponential-and-logistic-growth-over-0-5">§</a></div>
+<p>在 <span id="math-106" class="math inline">[0,50]</span> 上绘图，两者在定性上是否仍表现出相似的性态？</p>
+<div class="code-cell" id="cell-36"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="630"><code>#| hold: true
+#| echo: false
+yesnoq("no")</code></pre></details></div>
+<p>指数增长满足 <span id="math-107" class="math inline">P''(t) = P_0 a^t \log(a)^2 &gt; 0</span>，故无拐点。在足够宽的区间上绘图，能否判断逻辑斯蒂增长模型有无拐点？</p>
+<div class="code-cell" id="cell-37"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="639"><code>#| hold: true
+#| echo: false
+yesnoq(true)</code></pre></details></div>
+<p>若有，用数值方法求出：</p>
+<div class="code-cell" id="cell-38"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="648"><code>#| hold: true
+#| echo: false
+val = find_zero(D(logistic_growth,2), (0, 20))
+numericq(val)</code></pre></details></div>
+<p>可用资源以 <span id="math-108" class="math inline">K</span> 衡量。当 <span id="math-109" class="math inline">K \rightarrow \infty</span> 时，逻辑斯蒂增长模型的极限是多少？</p>
+<div class="code-cell" id="cell-39"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="658"><code>#| hold: true
+#| echo: false
+choices = [
+"指数增长模型",
+"极限不存在",
+"极限是 ``P_0``"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>函数绘图算法先在指定区间（<span id="math-110" class="math inline">31</span>）上选取少量初始点，再对判定为二阶导数较大的子区间加密取点。</p>
+<p>二阶导数较大的子区间与二阶导数较小的子区间有何不同？</p>
+<div class="code-cell" id="cell-40"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="678"><code>#| hold: true
+#| echo: false
+choices = [
+"当二阶导数较大时，函数会快速增长（或下降），因此需要更多点来捕捉其形状",
+"当二阶导数较大时，函数的曲率更大，因此需要更多点来捕捉其形状",
+"当二阶导数较大时，函数值的绝对值会大得多，因此需要更多点来捕捉其形状",
+]
+answer = 2
+radioq(choices, answer)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>有没有好的算法能确定绘图范围，使图形充分反映函数的特征？<a href="https://www.cs.uic.edu/~wilkinson/Publications/plotfunc.pdf">Wilkinson</a> 提出了一些建议。（在 <code>R</code> 社群中，Wilkinson 以提出图形语法而闻名。）文中指出：“为给定函数选取能充分显示其特征的定义区间，至少取决于三个方面：周期性、渐近性和单调性。”</p>
+<p>为什么要考虑周期性？</p>
+<div class="code-cell" id="cell-41"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="699"><code>#| hold: true
+#| echo: false
+choices = [
+"有信息量的图形只需展示一到两个周期，其余周期可以推知。",
+"有信息量的图形只需展示一个周期的一部分，其余部分可以推知。",
+L"有信息量的图形需要展示几个周期，这样才能正确计算 $y$ 轴的范围。"]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>为什么要考虑渐近性？</p>
+<div class="code-cell" id="cell-42"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="713"><code>#| hold: true
+#| echo: false
+choices = [
+L"竖直渐近线可能使 $y$ 范围失真，因此避免过大的取值很重要",
+L"水平渐近线必须从 $-\infty$ 画到 $\infty$",
+"斜渐近线必须在非常宽的定义域上绘制，才能辨认出来。"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>
+<p>单调性是指递增或递减。为什么它很重要？</p>
+<div class="code-cell" id="cell-43"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="728"><code>#| hold: true
+#| echo: false
+choices = [
+"在单调区间上，斜率很大或凹凸性很强的函数在绘图时可能需要更仔细的处理",
+"在单调区间上，函数基本上就是一条直线",
+"在单调区间上，函数会有竖直渐近线，因此不应绘制该区域"
+]
+answer = 1
+radioq(choices, answer)</code></pre></details></div>

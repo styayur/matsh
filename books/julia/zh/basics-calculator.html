@@ -1,0 +1,600 @@
+<h2 id="section-1">从计算器到计算机<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="../common-code/">Julia 公共初始化代码</a></p>
+<div class="code-cell" id="cell-1"><details><summary>Julia 源码</summary><pre class="julia" data-line="6"><code>#| echo: false
+using CalculusWithJulia
+nothing</code></pre></details></div>
+<p>让我们来考虑一种基本的计算器，它有加、减、乘、除和开平方根的按键。对于本书的读者来说，使用这样简单的工具当然非常熟悉。事实上，我们预期读者对<em>图形</em>计算器也很熟悉。<code>Julia</code> 让这些熟悉的任务变得同样简单，并在此过程中提供了许多便利。在本节中，我们将说明如何实现。</p>
+<div id="fig-google-calculator-screenshot-1"><strong class="caption">图 1</strong>
+<p><a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/calculator.png">查看原图 ↗</a></p>
+<p>谷歌搜索引擎提供的计算器截图</p>
+<a class="permalink" href="#fig-google-calculator-screenshot-1" aria-label="链接到 fig-google-calculator-screenshot-1">§</a></div>
+<p><a href="#fig-google-calculator-screenshot-1">图 1</a> 是在谷歌中搜索“计算器”时呈现的计算器截图。这个计算器的外观应该很眼熟：有一个数字键盘、一组算术运算按钮、一组常用数学函数按钮、一个角度/弧度切换开关，以及与计算器交互的按钮：<code>Ans</code>、<code>AC</code>（还有 <code>CE</code>）和 <code>=</code>。</p>
+<p>这里的目的是看看这些功能在 <code>Julia</code> 中的对应物。</p>
+<hr>
+<p>要见识一台<em>真正</em>基础的计算器，不妨观看这个有趣的视频：</p>
+<p><a href="https://www.youtube.com/embed/sxLdGjV-_yg">查看外部示例来源</a></p>
+<h2 id="section-2">运算<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>在计算器上进行简单计算通常涉及按顺序按下按键，例如按“<code>1</code>”、“<code>+</code>”、“<code>2</code>”、“<code>=</code>”来计算 <code>3</code>（通过加上 <code>1 + 2</code>）。在 <code>Julia</code> 中，过程也差不多。只是不再按按钮，而是直接键入各个数值。因此，我们会写：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="53"><code>1 + 2</code></pre><pre class="output"><samp>3</samp></pre></div>
+<p>将表达式发送给 <code>Julia</code> 的解释器——相当于在计算器上按下“<code>=</code>”键——是在命令行中通过按 <code>Enter</code> 或 <code>Return</code> 键完成的。如果当前表达式完整，<code>Julia</code> 就会对其进行求值并显示输出。如果表达式不完整，<code>Julia</code> 在命令行中的响应会暂停以等待更多输入。其他界面的行为可能与此略有不同。</p>
+<p>计算器上的基本算术运算是 +、-、×、÷ 和 xʸ。它们在 <code>Julia</code> 中有对应的<em>二元</em>运算符：<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code> 和 <code>^</code>：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="62"><code>1 + 2, 2 - 3, 3 * 4, 4 / 5, 5 ^ 6</code></pre><pre class="output"><samp>(3, -1, 12, 0.8, 15625)</samp></pre></div>
+<p>在一些计算器上，减号是有区分的——二元减号与用来构造诸如 <span id="math-1" class="math inline">-1</span> 这类数值的一元减号。</p>
+<p>在 <code>Julia</code> 中，两者使用同一个符号“<code>-</code>”：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="72"><code>-1 - 2</code></pre><pre class="output"><samp>-3</samp></pre></div>
+<p>像 <span id="math-2" class="math inline">6 - -3</span> 这样的表达式（从六中减去负三）必须小心处理。使用谷歌计算器时，必须用括号把这个表达式输入为：<span id="math-3" class="math inline">6 -(-3)</span>。在 <code>Julia</code> 中，可以使用括号，但不是必需的。不过，如果省略括号，两个减号之间必须有一个空格：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="79"><code>6 - -3</code></pre><pre class="output"><samp>9</samp></pre></div>
+<p>（如果不包含空格，值“<code>--</code>”会被解析成另一种无效的操作。）</p>
+<section id="警告" class="callout-warning">
+<h2 id="section-3">警告<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p><code>Julia</code> 只用一个符号表示减号，但网页不一定如此！复制粘贴带减号的表达式可能会导致难以理解的错误，例如：<code>invalid character "−"</code>。有几个 Unicode 符号看起来与 ASCII 减号相似但并不相同。本书中，排版数学公式的减号使用的字符（例如 <span id="math-4" class="math inline">1 - \pi</span>）与代码单元格中的字符（例如 <code>1 - 2</code>）不同。因此，复制粘贴排版好的数学公式可能无法按预期工作。</p>
+</section>
+<h5 id="example-1">示例：摄氏度与华氏度<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>对于日常温度，从摄氏度到华氏度（<span id="math-5" class="math inline">9/5\cdot C + 32</span>）的换算可以很好地近似为简单地将数值翻倍再加上 <span id="math-6" class="math inline">30</span>。请比较平均室温 <span id="math-7" class="math inline">C=20</span> 和相对寒冷的一天 <span id="math-8" class="math inline">C=5</span> 下的这些数值：</p>
+<p>对于 <span id="math-9" class="math inline">C=20</span>：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="100"><code>9 / 5 * 20 + 32</code></pre><pre class="output"><samp>68.0</samp></pre></div>
+<p>容易计算的近似值是：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="107"><code>2 * 20 + 30</code></pre><pre class="output"><samp>70</samp></pre></div>
+<p>差值是：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="114"><code>(9/5*20 + 32) - (2 * 20 + 30)</code></pre><pre class="output"><samp>-2.0</samp></pre></div>
+<p>对于 <span id="math-10" class="math inline">C=5</span>，实际值是：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="121"><code>9 / 5 * 5 + 32</code></pre><pre class="output"><samp>41.0</samp></pre></div>
+<p>而容易计算的数值就是 <span id="math-11" class="math inline">40 = 10 + 30</span>。差值是</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="128"><code>(9 / 5 * 5 + 32) - 40</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p>将数字 <span id="math-12" class="math inline">1 + 2 + 3 + 4 + 5</span> 相加。</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="138"><code>1 + 2 + 3 + 4 + 5</code></pre><pre class="output"><samp>15</samp></pre></div>
+<h5 id="example-3">示例<a class="permalink" href="#example-3" aria-label="链接到 example-3">§</a></h5>
+<p><span id="math-13" class="math inline">1/2/3/4/5/6</span> 有多小？大约是 <span id="math-14" class="math inline">14/10,000</span>，正如下面将要展示的：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="148"><code>1/2/3/4/5/6</code></pre><pre class="output"><samp>0.001388888888888889</samp></pre></div>
+<h5 id="example-4">示例<a class="permalink" href="#example-4" aria-label="链接到 example-4">§</a></h5>
+<p><span id="math-15" class="math inline">4^3</span> 和 <span id="math-16" class="math inline">3^4</span> 哪个更大？我们可以通过计算它们的差来检验：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="158"><code>4^3 - 3^4</code></pre><pre class="output"><samp>-17</samp></pre></div>
+<p>所以 <span id="math-17" class="math inline">3^4</span> 更大。</p>
+<h5 id="example-5">示例<a class="permalink" href="#example-5" aria-label="链接到 example-5">§</a></h5>
+<p>一个直角三角形的两条边长为 <span id="math-18" class="math inline">a=11</span> 和 <span id="math-19" class="math inline">b=12</span>。求斜边长度的平方。由于 <span id="math-20" class="math inline">c^2 = a^2 + b^2</span>，我们有：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="171"><code>11^2 + 12^2</code></pre><pre class="output"><samp>265</samp></pre></div>
+<h5 id="example-6">示例：有多少只蚂蚁？<a class="permalink" href="#example-6" aria-label="链接到 example-6">§</a></h5>
+<p><a href="https://theconversation.com/earth-harbours-20-000-000-000-000-000-ants-and-they-weigh-more-than-wild-birds-and-mammals-combined-190831">theconversation.com</a> 上的一篇文章综述了六位作者关于估计目前地球上蚂蚁数量的研究工作。此事也曾被<a href="https://www.washingtonpost.com/climate-environment/2022/09/19/ants-population-20-quadrillion/">《华盛顿邮报》</a>的一篇文章报道。</p>
+<p>作者用两种方式描述了蚂蚁的数量：</p>
+<ul>
+<li><p>有 <span id="math-21" class="math inline">20 \cdot 10^{15}</span> 只蚂蚁（20 <em>千万亿</em>，即 20 千百万百万）。</p></li>
+<li><p>估计总生物量（以<em>干</em>碳计）为 <span id="math-22" class="math inline">12</span> 百万吨。</p></li>
+</ul>
+<p>作者在论文的补充材料中指出，已被命名的蚂蚁物种和亚种超过 15,700 个。为了得到良好的估计，研究综合了 489 项蚂蚁种群研究，涵盖所有大洲和主要栖息地。这些研究确定了<em>觅食</em>蚂蚁的数量，合并后得出<em>地表蚂蚁丰度</em>（<span id="math-23" class="math inline">3.02 \cdot 10^{15}</span>）和<em>树栖蚂蚁丰度</em>（<span id="math-24" class="math inline">1.34\cdot 10^{15}</span>）的估计值。利用蚁群中 22% 的蚂蚁在觅食这一估计，他们得到了如下蚂蚁数量估计：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="189"><code>(3.02 * 10^15 + 1.34*10^15) * 100 / 22</code></pre><pre class="output"><samp>1.981818181818182e16</samp></pre></div>
+<p>答案以<em>科学记数法</em>给出，读作 <span id="math-25" class="math inline">1.98\ldots \cdot 10^{16}</span>。移动小数点，这给出了四舍五入为 <span id="math-26" class="math inline">20\cdot 10^{15}</span> 只蚂蚁的数值。</p>
+<p>作者使用了单只平均（且具有代表性）蚂蚁的<em>干重</em>数值。那个数值是多少？（他们指出这可能不可靠，例如，小型蚂蚁可能比大型蚂蚁数量多得多）。下面假设一“百万吨”是 <span id="math-27" class="math inline">1</span> 百万<em>公</em>吨；一公吨是 <span id="math-28" class="math inline">1,000</span> 千克；一千克是 <span id="math-29" class="math inline">1,000</span> 克：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="197"><code>(12 * 1_000_000 * 1_000 * 1_000) / 20_000_000_000_000_000</code></pre><pre class="output"><samp>0.0006</samp></pre></div>
+<p>这换算为每只蚂蚁<em>平均</em>干<em>碳</em>重 <span id="math-30" class="math inline">0.6/1000</span> 克，即 <span id="math-31" class="math inline">0.6</span> 毫克（实际使用的是 <span id="math-32" class="math inline">0.62</span> mg C）。<code>20_000_000_000_000_000</code> 中的下划线在解析时会被<em>忽略</em>，只是为了便于阅读。对于大数而言，这是一种比科学记数法更易读的替代形式。</p>
+<p>作者写道，昆虫的干重通常被认为是湿重的 30%，碳重则被认为是干重的 50%，因此一只<em>平均</em>活体蚂蚁的克重需要乘以 <span id="math-33" class="math inline">2</span>，然后再乘以 <span id="math-34" class="math inline">10/3</span>：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="205"><code>(12 * 1_000_000 * 1_000 * 1_000) / 20_000_000_000_000_000 * (2 * 10/3)</code></pre><pre class="output"><samp>0.004</samp></pre></div>
+<p>也就是 4 毫克，平均相当于每克 250 只蚂蚁。</p>
+<p>像上面这样的数值组合，如果给相应的数值赋予变量名，会更容易检查正确性。</p>
+<h2 id="section-4">运算顺序<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>当涉及两个或更多运算时，计算器必须使用某些规则来定义如何对其指令求值。我们从数学上知道，在计算 <span id="math-35" class="math inline">1 + 2 \cdot 3</span> 时，先做乘法，再做加法。</p>
+<p>使用谷歌计算器，输入 <code>1 + 2 x 3 =</code> 会得到值 <span id="math-36" class="math inline">7</span>，但<em>如果</em>我们先计算 <code>+</code> 号键，通过 <code>1</code> <code>+</code> <code>2</code> <code>=</code> <code>x</code> <code>3</code> <code>=</code>，答案就会是 9，因为那将迫使在乘法之前先计算 <code>1+2</code> 的加法。执行这种计算更传统的方式是使用<em>括号</em>来强制先求值。也就是说，<code>(1 + 2) * 3 =</code> 会产生 <code>9</code>（不过必须键入，而不能用鼠标输入）。除了最原始的计算器外，都有专门的括号按钮来对表达式分组。</p>
+<p>在 <code>Julia</code> 中，整个表达式先被完整键入，然后再求值，因此可以使用数学中与运算顺序相关的通常约定。这些约定在口语中常被概括为缩写词 <a href="http://en.wikipedia.org/wiki/Order_of_operations">PEMDAS</a>。</p>
+<blockquote>
+<p><strong>PEMDAS</strong>。这个缩写词代表括号（Parentheses）、指数（Exponents）、乘法（Multiplication）、除法（Division）、加法（Addition）、减法（Subtraction）。这个顺序指示哪个运算优先级更高，或者应该先执行。情况并不完全如此，因为“M”和“D”具有相同的优先级，“A”和“S”也是如此。对于两个优先级相等的运算，会使用<em>结合性</em>来决定先做哪一个。对于运算 <code>-</code>、<code>/</code>，结合性是从左到右，即先做左边，再做右边。然而，<code>^</code> 具有右结合性，所以 <code>4^3^2</code> 是 <code>4^(3^2)</code> 而不是 <code>(4^3)^2</code>（请注意，有些计算器以及电子表格，如 Excel，会按左结合性处理这个表达式）。运算符 <code>+</code> 和 <code>*</code> 被称为可结合的，这意味着顺序无关紧要，因此 <code>1+2+3</code> 可以是 <code>(1+2)+3</code> 或 <code>1+(2+3)</code>。<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a></p>
+</blockquote>
+<p>有了优先级规则，像下面这样的表达式对 <code>Julia</code> 就有清晰的解释，而不需要括号：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="235"><code>1 + 2 - 3 * 4 / 5 ^ 6</code></pre><pre class="output"><samp>2.999232</samp></pre></div>
+<p>按照 PEMDAS 逐步分析，我们看到先算 <code>^</code>，然后算 <code>*</code>，再算 <code>/</code>（这是由结合性以及 <code>*</code> 是两个表达式中靠左的一个决定的），最后算 <code>+</code> 再算 <code>-</code>，同样依据结合律规则。所以用下面的写法应该得到相同的值：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="242"><code>(1 + 2) - ((3 * 4) / (5 ^ 6))</code></pre><pre class="output"><samp>2.999232</samp></pre></div>
+<p>如果使用不同的括号，答案很可能不同。例如，下面的写法强制运算顺序为：先 <code>-</code>，然后 <code>*</code>，再然后 <code>+</code>。然后将结果除以 <code>5^6</code>：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="249"><code>(1 + ((2 - 3) * 4)) / (5 ^ 6)</code></pre><pre class="output"><samp>-0.000192</samp></pre></div>
+<h5 id="example-7">示例<a class="permalink" href="#example-7" aria-label="链接到 example-7">§</a></h5>
+<p>表达式 <span id="math-37" class="math inline">x</span> 在 <span id="math-38" class="math inline">y</span> 为正确值时的百分比误差是 <span id="math-39" class="math inline">(x-y)/y \cdot 100</span>。当 <span id="math-40" class="math inline">x=100</span> 且 <span id="math-41" class="math inline">y=98.6</span> 时计算该误差。</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="260"><code>(100 - 98.6) / 98.6 * 100</code></pre><pre class="output"><samp>1.4198782961460505</samp></pre></div>
+<h5 id="example-8">示例<a class="permalink" href="#example-8" aria-label="链接到 example-8">§</a></h5>
+<p>一件商品的<em>降价百分比</em>为 <span id="math-42" class="math inline">(o-n)/o \cdot 100</span>，其中 <span id="math-43" class="math inline">o</span> 是原价，<span id="math-44" class="math inline">n</span> 是现价。如果一种原价 60 美元的药现在卖 55 美元，降价百分比是多少？</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="268"><code>(60 - 50) / 60 * 100</code></pre><pre class="output"><samp>16.666666666666664</samp></pre></div>
+<p>那种“另类的数学做法”会把它计算为 <span id="math-45" class="math inline">(o-n)/n \cdot 100</span>。用那种不寻常的写法，这个不符合数学的结果为：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="274"><code>(60 - 50)/50 * 100</code></pre><pre class="output"><samp>20.0</samp></pre></div>
+<h5 id="example-9">示例<a class="permalink" href="#example-9" aria-label="链接到 example-9">§</a></h5>
+<p>生产一单位产品的边际成本可以通过计算生产 <span id="math-46" class="math inline">n+1</span> 单位的成本减去生产 <span id="math-47" class="math inline">n</span> 单位的成本得到。如果生产 <span id="math-48" class="math inline">n</span> 单位的成本是 <span id="math-49" class="math inline">n^2 + 10</span>，求当 <span id="math-50" class="math inline">n=100</span> 时的边际成本。</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="284"><code>(101^2 + 10) - (100^2 + 10)</code></pre><pre class="output"><samp>201</samp></pre></div>
+<h5 id="example-10">示例<a class="permalink" href="#example-10" aria-label="链接到 example-10">§</a></h5>
+<p>每单位的平均成本是总成本除以单位数量。同样地，如果 <span id="math-51" class="math inline">n</span> 单位的成本是 <span id="math-52" class="math inline">n^2 + 10</span>，求 <span id="math-53" class="math inline">n=100</span> 单位的平均成本。</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="294"><code>(100^2 + 10) / 100</code></pre><pre class="output"><samp>100.1</samp></pre></div>
+<h5 id="example-11">示例<a class="permalink" href="#example-11" aria-label="链接到 example-11">§</a></h5>
+<p>经过两点的直线的斜率为 <span id="math-54" class="math inline">m=(y_1 - y_0) / (x_1 - x_0)</span>。对于两点 <span id="math-55" class="math inline">(1,2)</span> 和 <span id="math-56" class="math inline">(3,4)</span>，求经过它们的直线的斜率。</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="304"><code>(4 - 2) / (3 - 1)</code></pre><pre class="output"><samp>1.0</samp></pre></div>
+<h3 id="section-5">写除法的两种方式<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>由于运算顺序，表达式 <span id="math-57" class="math inline">a + b / c + d</span> 等价于 <span id="math-58" class="math inline">a + (b/c) + d</span>。它通常会给出与 <span id="math-59" class="math inline">(a + b) / (c + d)</span> 不同的答案。</p>
+<p>如果下面这个式子写成行内形式，该如何表达：</p>
+<p><span id="math-60" class="math display">
+\frac{1 + 2}{3 + 4}?
+</span></p>
+<p>它必须通过 <span id="math-61" class="math inline">(1 + 2) / (3 + 4)</span> 来计算。这是因为与 <code>/</code> 不同，带有<em>水平分数线</em>（即 <a href="http://tinyurl.com/y9tj6udl">vinculum</a>）的数学记号所隐含的运算顺序是先计算上方和下方的部分，然后再相除。也就是说，分数线是一种分组记号，就像括号一样，只是隐式的。因此，上面的表达式实际上表示更冗长写法：</p>
+<p><span id="math-62" class="math display">
+\frac{(1 + 2)}{(3 + 4)}.
+</span></p>
+<p>这很容易翻译成：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="331"><code>(1 + 2) / (3 + 4)</code></pre><pre class="output"><samp>0.42857142857142855</samp></pre></div>
+<p>需要强调的是，这与不带括号时的值并不相同：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="338"><code>1 + 2 / 3 + 4</code></pre><pre class="output"><samp>5.666666666666666</samp></pre></div>
+<section id="警告-1" class="callout-warning">
+<h2 id="section-6">警告<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>分数线在与平方根（上划线）以及复共轭一起使用时，也表示分组。那种用法通常足够清楚，但分数线在除法中的用法常常引起混淆。上面的例子就是人们常常错误地省略括号的情形。然而，当存在不止一条分数线时，可能会引起更多混淆。像 <span id="math-63" class="math inline">a/b/c</span> 这样的表达式写成行内形式没有歧义，它是：<span id="math-64" class="math inline">(a/b) / c</span>，因为使用左结合；但当用一对分数线书写时，常常有使用稍长一点的分数线来指明先考虑哪一条的排版惯例。如果没有这种区分，通常暗示按从上到下结合。</p>
+</section>
+<h3 id="section-7">中缀、后缀与前缀记号<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>谷歌计算器上的阶乘按钮会生成一个类似 <code>14!</code> 的表达式，随后对其求值。运算符 <code>!</code> 出现在它所作用的值（<code>14</code>）之后。这被称为<em>后缀记号</em>。当使用一元减号时，如 <code>-14</code>，减号出现在它所作用的值之前。这使用的是<em>前缀记号</em>。这些概念可以扩展到二元运算，对于二元运算提供了第三种可能：<em>中缀记号</em>，即运算符位于两个值之间。中缀记号在我们熟悉的数学运算中很常见。我们写 <code>14 + 2</code>，而不写 <code>+ 14 2</code> 或 <code>14 2 +</code>。（不过如果我们有一台老式逆波兰记号计算器，我们会输入 <code>14 2 +</code>！）在 <code>Julia</code> 中，有几个中缀运算符，比如 <code>+</code>、<code>-</code>……以及其他一些我们可能不熟悉的运算符。它们对应着大多数数学教材中熟悉的记号。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-8">注意<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>在 <code>Julia</code> 中，许多中缀运算也可以用前缀方式完成。例如 <code>14 + 2</code> 也可以通过 <code>+(14,2)</code> 来求值。<em>后缀</em>运算非常少，不过在本书中我们会重载一个 <code>'</code> 运算来表示导数。</p>
+</section>
+<h2 id="section-9">常数<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>谷歌计算器有两个内置常数 <code>e</code> 和 <code>π</code>。Julia 也提供这些常数，只是没那么直观，因为它们有名称而不是专门的按钮。首先，<code>π</code> 就是 <code>pi</code>：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="366"><code>pi</code></pre><pre class="output"><samp>π = 3.1415926535897...</samp></pre></div>
+<p>而 <code>e</code> 并不只是字符 <code>e</code>，<em>而是</em>一个 <a href="../appendix-unicode/">Unicode</a> 字符，输入方式为 <code>\euler[tab]</code>。</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="373"><code>ℯ</code></pre><pre class="output"><samp>ℯ = 2.7182818284590...</samp></pre></div>
+<section id="注意-1" class="callout-note">
+<h2 id="section-10">注意<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h2>
+<p>然而，当加载配套软件包 <code>CalculusWithJulia</code> 时，字符 <code>e</code> 将表示欧拉常数的浮点近似值。</p>
+</section>
+<p>在后文中，我们将只使用 <code>e</code> 来表示这个常数（尽管更常用的是 <code>exp</code> 函数），同时提醒读者，仅启动基础 <code>Julia</code> 并不会保留这个符号。</p>
+<p>从数学上讲，这些是无理数，其十进制展开不重复。<code>Julia</code> 在内部以超出显示精度的额外精度来表示这些值。数学常数可以像普通数字一样使用，正如下面这个表达式所做的：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="389"><code>ℯ^(1/(2*pi))</code></pre><pre class="output"><samp>1.17251960642002</samp></pre></div>
+<section id="警告-2" class="callout-warning">
+<h2 id="section-11">警告<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p>在大多数情况下。偶尔（基本上很罕见）会出现单独使用 <code>pi</code> 导致错误而 <code>1*pi</code> 不会的情形。原因是 <code>1*pi</code> 会从无理数对象 <code>pi</code> 创建一个浮点值。</p>
+</section>
+<h3 id="section-12">数值字面量<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h3>
+<p>对于一些特殊情况，Julia 会在没有乘号的情况下解析<em>乘法</em>。其中一种情况是左边的值是一个数字，如 <code>2pi</code>，它与 <code>2*pi</code> 的值相等。<em>然而</em>两者并不等价，因为与<em>数值字面量</em>的乘法不具有与普通乘法相同的优先级——<strong>它的优先级更高</strong>。这一点在用于除法或乘方时具有实际意义。例如，这两个表达式<strong>不</strong>相同：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="405"><code>1/2pi, 1/2*pi</code></pre><pre class="output"><samp>(0.15915494309189535, 1.5707963267948966)</samp></pre></div>
+<p>为什么？因为第一个 <code>2pi</code> 在除法之前执行，由于与数值字面量的乘法比普通乘法优先级更高，而普通乘法与除法处于同一优先级。</p>
+<p>为了把问题搞得更复杂，考虑</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="415"><code>2pi^2pi</code></pre><pre class="output"><samp>2658.978166443007</samp></pre></div>
+<p>这与 <code>2 * (pi^2) * pi</code> 相同，还是与 <code>(2pi)^(2pi)</code> 相同？如果乘方的优先级高于字面量乘法，就是前者；反之，则是后者。事实上，正确的答案是 <code>2 * (pi^(2*pi))</code>：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="422"><code>2pi^2pi, 2 * (pi/2) * pi, (2pi)^(2pi), 2 * (pi^(2pi))</code></pre><pre class="output"><samp>(2658.978166443007, 9.869604401089358, 103540.92043427199, 2658.978166443007)</samp></pre></div>
+<p>这遵循通常的数学惯例，但也是潜在混淆的来源。除了最简单的情形外，最好明确写出乘法。</p>
+<h2 id="section-13">函数<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h2>
+<p>在谷歌计算器上，平方根按钮只有一个用途：对当前值求平方根（如果可能的话），如果不可能则报错（比如该值为负数时）。对于更一般的乘方，可以使用 <span id="math-65" class="math inline">x^y</span> 键。</p>
+<p>在 <code>Julia</code> 中，函数用于执行计算器上专用按钮所执行的操作。<code>Julia</code> 提供了许多标准数学函数——比计算器上能容纳的按钮多得多——并允许用户轻松定义自己的函数。例如，<code>Julia</code> 提供与谷歌计算器相同的一组函数，尽管名称不同。对于对数，<span id="math-66" class="math inline">\ln</span> 变成 <code>log</code>，<span id="math-67" class="math inline">\log</span> 是 <code>log10</code>（计算机程序几乎无一例外地将 <code>log</code> 保留给自然对数）；对于阶乘 <span id="math-68" class="math inline">x!</span>，有 <code>factorial</code>；对于乘方，<span id="math-69" class="math inline">\sqrt{...}</span> 变成 <code>sqrt</code>，<span id="math-70" class="math inline">EXP</span> 变成 <code>exp</code>，而 <span id="math-71" class="math inline">x^y</span> 用中缀运算符 <code>^</code> 计算。对于三角函数，基本名称相似：<code>sin</code>、<code>cos</code>、<code>tan</code>。它们以弧度为输入。对于角度制的角，提供了便利函数 <code>sind</code>、<code>cosd</code> 和 <code>tand</code>。在计算器上，像 <span id="math-72" class="math inline">\sin^{-1}(x)</span> 这样的反函数是通过组合 <span id="math-73" class="math inline">Inv</span> 与 <span id="math-74" class="math inline">\sin</span> 来完成的。在 <code>Julia</code> 中，函数名是 <code>asin</code>，是“arcsine”（反正弦）的缩写。（这是好事，因为用上标 <span id="math-75" class="math inline">-1</span> 的记号常常引起混淆。）类似地，还有 <code>asind</code>、<code>acos</code>、<code>acosd</code>、<code>atan</code> 和 <code>atand</code> 函数可供 <code>Julia</code> 用户使用。</p>
+<p><a href="#tbl-calculator-and-julia-counterparts">表 1</a> 展示了计算器专用按钮与 <code>Julia</code> 函数之间的对应关系。</p>
+<div id="tbl-calculator-and-julia-counterparts" class="striped hover"><strong class="caption">表 1</strong>
+<table>
+<caption>将科学计算器上的常见按钮与 <code>Julia</code> 函数匹配起来的对照表</caption>
+<colgroup>
+<col>
+<col>
+</colgroup>
+<thead>
+<tr>
+<th>计算器</th>
+<th>Julia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="math-76" class="math inline">+</span>, <span id="math-77" class="math inline">-</span>, <span id="math-78" class="math inline">\times</span>, <span id="math-79" class="math inline">\div</span></td>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td>
+</tr>
+<tr>
+<td><span id="math-80" class="math inline">x^y</span></td>
+<td><code>^</code></td>
+</tr>
+<tr>
+<td><span id="math-81" class="math inline">\sqrt{...}</span>, <span id="math-82" class="math inline">\sqrt[3]{...}</span></td>
+<td><code>sqrt</code>, <code>cbrt</code></td>
+</tr>
+<tr>
+<td><span id="math-83" class="math inline">EXP</span>, <span id="math-84" class="math inline">e^x</span></td>
+<td><code>exp</code></td>
+</tr>
+<tr>
+<td><span id="math-85" class="math inline">\ln</span>, <span id="math-86" class="math inline">\log</span></td>
+<td><code>log</code>, <code>log10</code></td>
+</tr>
+<tr>
+<td><span id="math-87" class="math inline">\sin, \cos, \tan, \sec, \csc, \cot</span></td>
+<td><code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sec</code>, <code>csc</code>, <code>cot</code></td>
+</tr>
+<tr>
+<td>角度制（而非弧度制）</td>
+<td><code>sind</code>, <code>cosd</code>, <code>tand</code>, <code>secd</code>, <code>cscd</code>, <code>cotd</code></td>
+</tr>
+<tr>
+<td><span id="math-88" class="math inline">\sin^{-1}, \cos^{-1}, \tan^{-1}</span></td>
+<td><code>asin</code>, <code>acos</code>, <code>atan</code></td>
+</tr>
+<tr>
+<td><span id="math-89" class="math inline">n!</span></td>
+<td><code>factorial</code></td>
+</tr>
+</tbody>
+</table>
+<a class="permalink" href="#tbl-calculator-and-julia-counterparts" aria-label="链接到 tbl-calculator-and-julia-counterparts">§</a></div>
+<p>使用函数非常直接。函数通过括号来调用，方式在视觉上类似于数学中调用函数的方式。因此，如果我们考虑 <code>sqrt</code> 函数，我们有：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="460"><code>sqrt(4), sqrt(5)</code></pre><pre class="output"><samp>(2.0, 2.23606797749979)</samp></pre></div>
+<p>通过名称（<code>sqrt</code>）引用函数，并用括号调用它。</p>
+<p>任何参数都通过将数值用逗号分隔的方式传入函数（如果参数不止一个）。当函数有大量参数时，参数可能需要按特定顺序给出，或者可以用<em>关键字</em>来指定。（可以用分号代替逗号来将关键字参数与位置参数分隔开。）</p>
+<p>更多例子：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="472"><code>exp(2), log(10), sqrt(100), 10^(1/2)</code></pre><pre class="output"><samp>(7.38905609893065, 2.302585092994046, 10.0, 3.1622776601683795)</samp></pre></div>
+<section id="注意-2" class="callout-note">
+<h2 id="section-14">注意<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p>括号有很多作用。我们刚刚看到括号可以用于分组，现在又看到它们用于表示正在调用函数。这些作用在它们与传统数学记号中相似用法的对应中都很熟悉。在 <code>Julia</code> 中，第三种用法很常见，即构造一个“元组”（tuple），或者说不同对象的容器，例如 <code>(1, sqrt(2), pi)</code>。在本书中，由逗号分隔的多个命令的输出会打印为一个元组，就像前面的输出一样。</p>
+</section>
+<h3 id="section-15">多个参数<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p>对于对数，我们提到 <code>log</code> 是自然对数，<code>log10</code> 实现以 10 为底的对数。此外还有 <code>log2</code>。然而，一般情况下并没有这样的 <code>logb</code> 能适用于任意底数 <code>b</code>。相反，基本的 <code>log</code> 函数可以接受<em>两个</em>参数。当它接受两个参数时，第一个是底数，第二个是要求对数的值。这避免了强迫用户记住 <span id="math-90" class="math inline">\log_b(x) = \log(x)/\log(b)</span>。</p>
+<p>因此，我们有所有这些不同但相关的求对数用法：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="491"><code>log(e), log(2, e), log(10, e), log(e, 2)</code></pre><pre class="output"><samp>(1.0, 1.4426950408889634, 0.43429448190325176, 0.6931471805599453)</samp></pre></div>
+<p>在 <code>Julia</code> 中，“泛型”函数 <code>log</code> 不仅针对不同类型的参数（实数或复数）有不同的实现，而且根据参数的数量也有不同的实现。</p>
+<h5 id="example-12">示例<a class="permalink" href="#example-12" aria-label="链接到 example-12">§</a></h5>
+<p>一个直角三角形的两条直角边为 <span id="math-91" class="math inline">a=11</span> 和 <span id="math-92" class="math inline">b=12</span>。求斜边的长度。由于 <span id="math-93" class="math inline">c^2 = a^2 + b^2</span>，我们有：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="505"><code>sqrt(11^2 + 12^2)</code></pre><pre class="output"><samp>16.278820596099706</samp></pre></div>
+<h5 id="example-13">示例<a class="permalink" href="#example-13" aria-label="链接到 example-13">§</a></h5>
+<p>统计学中计算参数为 <span id="math-94" class="math inline">p</span> 和 <span id="math-95" class="math inline">n</span> 的二项随机变量方差的公式是 <span id="math-96" class="math inline">\sqrt{n p (1-p)}</span>。当 <span id="math-97" class="math inline">p=1/4</span> 且 <span id="math-98" class="math inline">n=10</span> 时计算这个值。</p>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="515"><code>sqrt(10 * 1/4 * (1 - 1/4))</code></pre><pre class="output"><samp>1.3693063937629153</samp></pre></div>
+<h5 id="example-14">示例<a class="permalink" href="#example-14" aria-label="链接到 example-14">§</a></h5>
+<p>求点 <span id="math-99" class="math inline">(-3, -4)</span> 与点 <span id="math-100" class="math inline">(5,6)</span> 之间的距离。利用距离公式 <span id="math-101" class="math inline">\sqrt{(x_1-x_0)^2+(y_1-y_0)^2}</span>，我们有：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="525"><code>sqrt((5 - -3)^2 + (6 - -4)^2)</code></pre><pre class="output"><samp>12.806248474865697</samp></pre></div>
+<h5 id="example-15">示例<a class="permalink" href="#example-15" aria-label="链接到 example-15">§</a></h5>
+<p>计算两个并联电阻阻值的公式为：<span id="math-102" class="math inline">1/(1/r_1 + 1/r_2)</span>。假设一个电阻的阻值为 <span id="math-103" class="math inline">10</span>，另一个为 <span id="math-104" class="math inline">20</span>。并联后的阻值是多少？</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="535"><code>1 / (1/10 + 1/20)</code></pre><pre class="output"><samp>6.666666666666666</samp></pre></div>
+<h2 id="section-16">错误<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h2>
+<p>并非计算器上的所有计算都有效。例如，谷歌计算器会将 <code>Error</code> 显示为 <span id="math-105" class="math inline">0/0</span> 或 <span id="math-106" class="math inline">\sqrt{-1}</span> 的输出。这些在数学上也是错误，尽管第二个如果考虑复数就不是错误。</p>
+<p>在 <code>Julia</code> 中，有一组更丰富的错误类型。值 <code>0/0</code> 实际上不会报错，而是会给出值 <code>NaN</code>。这是一个特殊的浮点值，表示“非数字”（not a number），是各种运算的结果。</p>
+<p><span id="math-107" class="math inline">\sqrt{-1}</span>（通过 <code>sqrt(-1)</code> 计算）的输出将指示一个定义域错误：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="550"><code>#| error: true
+sqrt(-1)</code></pre></div>
+<p>其他调用可能导致溢出错误：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="557"><code>#| error: true
+factorial(1000)</code></pre></div>
+<p><code>Julia</code> 如何处理溢出是一个关于权衡的研究。对于要求高性能的整数运算，<code>Julia</code> 不检查溢出。所以，例如，如果我们不小心，可能会得到奇怪的结果。考虑 2 的这些次幂之间的差异：</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="565"><code>2^62, 2^63, 2^64</code></pre><pre class="output"><samp>(4611686018427387904, -9223372036854775808, 0)</samp></pre></div>
+<p>在一台机器上，对于 <span id="math-108" class="math inline">64</span> 位整数，这两个值中的第一个是正确的，第三个明显“错误”，而第二个也明显“错误”，因为给出的答案是负数。</p>
+<p>“错误”之所以加引号，是因为虽然它们在数学上不正确，但在计算上是正确的。最后两个是由于溢出造成的。检查的成本被认为太高，因此不会抛出错误，而这些值表示的是机器层面上实际发生的情况。</p>
+<p>用户应当意识到，当数值非常大时需要小心。但更好的建议是用户改用浮点数，这只需要键入 <code>2.0^63</code> 即可。尽管不总是精确的，浮点值可以表示大得多的数值范围，并且在相当宽的整数范围内是精确的。</p>
+<section id="位级细节" class="callout-note">
+<h2 id="section-17">位级细节<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h2>
+<p>在下面的例子中，使用较小的 8 位类型，我们可以看到 <code>2</code> 的连续次幂在内部发生了什么：位模式是通过将前一个位模式向左移动一位得到的，这与乘以 <code>2</code> 时在位级别上发生的情况一致：</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="581"><code>[bitstring(Int8(2)^i) for i in 1:8]</code></pre><pre class="output"><samp>8-element Vector{String}:
+ "00000010"
+ "00000100"
+ "00001000"
+ "00010000"
+ "00100000"
+ "01000000"
+ "10000000"
+ "00000000"</samp></pre></div>
+<p>最后一行与 <code>2^64</code> 发生的情况相似，它也等于 <code>0</code>，正如所见。倒数第二行需要理解整数在内部是如何表示的。在 8 个比特位中，后 7 位表示包含哪些 <code>2</code> 的幂（<code>2^6</code>、<code>2^5</code>、……、<code>2^1</code>、<code>2^0</code>）。第一个 <code>1</code> 表示 <code>-2^7</code>。因此，正如我们所见 <code>2^8</code> 全为零，意味着 <code>0</code>，但 <code>"10000000"</code> 意味着 <code>-2^7</code>。最大的<em>正</em>数将表示为 <code>"01111111"</code> 或 <span id="math-109" class="math inline">2^6 + 2^5 + \cdots + 2^1 + 2^0 = 2^7 - 1</span>。这些值可以通过 <code>typemin</code> 和 <code>typemax</code> 看到：</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="587"><code>typemin(Int8), typemax(Int8)</code></pre><pre class="output"><samp>(-128, 127)</samp></pre></div>
+<p>对于 64 位整数，这些值是：</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="592"><code>typemin(Int), typemax(Int)</code></pre><pre class="output"><samp>(-9223372036854775808, 9223372036854775807)</samp></pre></div>
+<p>我们看到，<code>2^63</code> 也只是 <code>typemin(Int)</code>。</p>
+</section>
+<section id="警告-3" class="callout-warning">
+<h2 id="section-18">警告<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h2>
+<p>借用一首经典蓝调歌曲的反话，我们可以把 <code>Julia</code> 想成“为速度而生，不为舒适而生”。上面所有这些错误都可以设法绕过，使最终用户看不到它们。然而，这需要通过检查运算或允许相似类型的输入产生不同类型的输出来放慢速度。这些都是为了性能而做出的权衡。在大多数情况下，这些权衡不会造成妨碍，但了解在哪里需要小心需要一些时间。错误消息常常会建议合适的替代方案。</p>
+</section>
+<h5 id="example-16">示例<a class="permalink" href="#example-16" aria-label="链接到 example-16">§</a></h5>
+<p>霍默·辛普森（Homer Simpson）推翻<a href="http://www.npr.org/sections/krulwich/2014/05/08/310818693/did-homer-simpson-actually-solve-fermat-s-last-theorem-take-a-look">费马大定理</a>了吗？</p>
+<p>费马大定理指出，方程 <span id="math-110" class="math inline">a^n + b^n = c^n</span> 在 <span id="math-111" class="math inline">n &gt; 2</span> 时不存在整数解。在链接文章附带的照片中，我们看到：</p>
+<p><span id="math-112" class="math display">
+3987^{12} + 4365^{12} - 4472^{12}.
+</span></p>
+<p>如果你在大多数计算器上做这个计算，答案会是 <span id="math-113" class="math inline">0</span>。如果这是真的，就将表明 <span id="math-114" class="math inline">a^{12} + b^{12} = c^{12}</span> 在整数范围内至少有一个解——因此费马错了。那么答案是 <span id="math-115" class="math inline">0</span> 吗？</p>
+<p>好吧，让我们用 <code>Julia</code> 试试看看。聪明一点，我们检查 <span id="math-116" class="math inline">(3987^{12} + 4365^{12})^{1/12} = 4472</span> 是否成立：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="625"><code>(3987^12 + 4365^12)^(1/12)</code></pre><pre class="output"><samp>28.663217591132355</samp></pre></div>
+<p>差远了。结案。但等等？要找到的这个数必须<em>至少</em>和 <span id="math-117" class="math inline">3987</span> 一样大，而我们得到的是 <span id="math-118" class="math inline">28</span>。哎呀！肯定哪里不对。嗯，也许是整数乘方在作怪。（最大的 <span id="math-119" class="math inline">64</span> 位整数小于 <span id="math-120" class="math inline">10^{19}</span>，而我们能看到 <span id="math-121" class="math inline">(4\cdot 10^3)^{12}</span> 比 <span id="math-122" class="math inline">10^{36})</span> 大。）改用浮点值作为底数再试一次，我们看到：</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="632"><code>(3987.0^12 + 4365.0^12)^(1/12)</code></pre><pre class="output"><samp>4472.000000007058</samp></pre></div>
+<p>啊，我们看到一个与 <span id="math-123" class="math inline">4472</span> 非常接近，但并不精确相等的数。为什么大多数计算器把最后这一步算错了？不是因为它们不使用浮点数，而是因为这两个数之间的差：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="639"><code>(3987.0^12 + 4365.0^12)^(1/12) - 4472</code></pre><pre class="output"><samp>7.057678885757923e-9</samp></pre></div>
+<p>小于 <span id="math-124" class="math inline">10^{-8}</span>，因此在显示 <span id="math-125" class="math inline">8</span> 位数字时可能会被舍入为 <span id="math-126" class="math inline">0</span>。</p>
+<p>启示：使用 <code>Julia</code> 和计算器时，我们仍然必须谨记不能盲目接受答案。</p>
+<h2 id="section-19">问题<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h2>
+<h6 id="question-1">问题<a class="permalink" href="#question-1" aria-label="链接到 question-1">§</a></h6>
+<p>计算 <span id="math-127" class="math inline">22/7</span>（使用 <code>Julia</code>）。</p>
+<div class="code-cell" id="cell-52"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="658"><code>#| hold: true
+#| echo: false
+val = 22/7
+numericq(val)</code></pre></details></div>
+<h6 id="question-2">问题<a class="permalink" href="#question-2" aria-label="链接到 question-2">§</a></h6>
+<p>计算 <span id="math-128" class="math inline">\sqrt{220}</span>（使用 <code>Julia</code>）。</p>
+<div class="code-cell" id="cell-53"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="671"><code>#| hold: true
+#| echo: false
+val = sqrt(220)
+numericq(val)</code></pre></details></div>
+<h6 id="question-3">问题<a class="permalink" href="#question-3" aria-label="链接到 question-3">§</a></h6>
+<p>计算 <span id="math-129" class="math inline">2^8</span>（使用 <code>Julia</code>）。</p>
+<div class="code-cell" id="cell-54"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="684"><code>#| hold: true
+#| echo: false
+val = 2^8
+numericq(val)</code></pre></details></div>
+<h6 id="question-4">问题<a class="permalink" href="#question-4" aria-label="链接到 question-4">§</a></h6>
+<p>计算下列表达式的值</p>
+<p><span id="math-130" class="math display">
+\frac{9 - 5 \cdot (3-4)}{6 - 2}.
+</span></p>
+<div class="code-cell" id="cell-55"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="701"><code>#| hold: true
+#| echo: false
+val = (9-5*(3-4)) / (6-2)
+numericq(val)</code></pre></details></div>
+<h6 id="question-5">问题<a class="permalink" href="#question-5" aria-label="链接到 question-5">§</a></h6>
+<p>使用 <code>Julia</code> 计算下列各式：</p>
+<p><span id="math-131" class="math display">
+\frac{(.25 - .2)^2}{(1/4)^2 + (1/3)^2}
+</span></p>
+<div class="code-cell" id="cell-56"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="718"><code>#| hold: true
+#| echo: false
+val = (.25 - .2)^2/((1/4)^2 + (1/3)^2);
+numericq(val)</code></pre></details></div>
+<h6 id="question-6">问题<a class="permalink" href="#question-6" aria-label="链接到 question-6">§</a></h6>
+<p>使用 <code>Julia</code> 计算下列各式的十进制表示：</p>
+<p><span id="math-132" class="math display">
+1 + \frac{1}{2} + \frac{1}{2^2} + \frac{1}{2^3} + \frac{1}{2^4}
+</span></p>
+<div class="code-cell" id="cell-57"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="735"><code>#| hold: true
+#| echo: false
+val = sum((1/2).^(0:4));
+numericq(val)</code></pre></details></div>
+<h6 id="question-7">问题<a class="permalink" href="#question-7" aria-label="链接到 question-7">§</a></h6>
+<p>使用 <code>Julia</code> 计算下列各式：</p>
+<p><span id="math-133" class="math display">
+\frac{3 - 2^2}{4 - 2\cdot3}
+</span></p>
+<div class="code-cell" id="cell-58"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="752"><code>#| hold: true
+#| echo: false
+val = (3 - 2^2)/(4 - 2*3);
+numericq(val)</code></pre></details></div>
+<h6 id="question-8">问题<a class="permalink" href="#question-8" aria-label="链接到 question-8">§</a></h6>
+<p>使用 <code>Julia</code> 计算下列各式：</p>
+<p><span id="math-134" class="math display">
+(1/2) \cdot 32 \cdot 3^2 + 100 \cdot 3 - 20
+</span></p>
+<div class="code-cell" id="cell-59"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="769"><code>#| hold: true
+#| echo: false
+val = (1/2)*32*3^2 + 100*3 - 20;
+numericq(val)</code></pre></details></div>
+<h6 id="question-9">问题<a class="permalink" href="#question-9" aria-label="链接到 question-9">§</a></h6>
+<p>你被要求在一个不熟悉的厨房里做鸡。你的食谱说把烤箱调到 200 摄氏度，但烤箱是按华氏度校准的。哪个数值最接近？</p>
+<div class="code-cell" id="cell-60"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="780"><code>#| echo: false
+choices = [350, 375, 400, 425, 450]
+v = 9/5*200 + 32
+_, answer = findmin(abs.(choices .- v))
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<p>食谱说烤到内部温度达到 165 华氏度。然而，厨房里的食物温度计是按摄氏度校准的。哪个数值最接近？</p>
+<div class="code-cell" id="cell-61"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="790"><code>#| echo: false
+choices = [68,70,72,74,76,78,80]
+v = 5/9*(165 - 32)
+_, answer = findmin(abs.(choices .- v))
+radioq(choices, answer; keep_order=true)</code></pre></details></div>
+<p>（使用 <span id="math-135" class="math inline">F = 9/5\cdot C + 32</span> 和 <span id="math-136" class="math inline">C = 5/9(F-32)</span>。）</p>
+<h6 id="question-10">问题<a class="permalink" href="#question-10" aria-label="链接到 question-10">§</a></h6>
+<p>下列哪一个是下面表达式的有效 <code>Julia</code> 表达式</p>
+<p><span id="math-137" class="math display">
+\frac{3 - 2}{4 - 1}
+</span></p>
+<p>并且使用的括号数量最少？</p>
+<div class="code-cell" id="cell-62"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="813"><code>#| hold: true
+#| echo: false
+choices = [
+q"(3 - 2)/ 4 - 1",
+q"3 - 2 / (4 - 1)",
+q"(3 - 2) / (4 - 1)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-11">问题<a class="permalink" href="#question-11" aria-label="链接到 question-11">§</a></h6>
+<p>下列哪一个是下面表达式的有效 <code>Julia</code> 表达式</p>
+<p><span id="math-138" class="math display">
+\frac{3\cdot2}{4}
+</span></p>
+<p>并且使用的括号数量最少？</p>
+<div class="code-cell" id="cell-63"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="837"><code>#| hold: true
+#| echo: false
+choices = [
+q"3 * 2 / 4",
+q"(3 * 2) / 4"
+]
+answ = 1
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-12">问题<a class="permalink" href="#question-12" aria-label="链接到 question-12">§</a></h6>
+<p>下列哪一个是下面表达式的有效 <code>Julia</code> 表达式</p>
+<p><span id="math-139" class="math display">
+2^{4 - 2}
+</span></p>
+<p>并且使用的括号数量最少？</p>
+<div class="code-cell" id="cell-64"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="861"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 ^ 4 - 2",
+q"(2 ^ 4) - 2",
+q"2 ^ (4 - 2)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-13">问题<a class="permalink" href="#question-13" aria-label="链接到 question-13">§</a></h6>
+<p>在美国版《办公室》（The Office）中，片头字幕里包含一个计算器算式。展示的按键序列是 <code>9653 +</code>，它产生 <code>11532</code>。在 <code>9653</code> 上加上了什么值？</p>
+<div class="code-cell" id="cell-65"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="878"><code>#| hold: true
+#| echo: false
+val = 11532 - 9653
+numericq(val)</code></pre></details></div>
+<h6 id="question-14">问题<a class="permalink" href="#question-14" aria-label="链接到 question-14">§</a></h6>
+<p>我们看到 <code>1 / 2 / 3 / 4 / 5 / 6</code> 大约是 <span id="math-140" class="math inline">14</span> 除以 <span id="math-141" class="math inline">10,000</span>。但用下面哪一个更熟悉的表达式来表示它呢：</p>
+<div class="code-cell" id="cell-66"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="891"><code>#| hold: true
+#| echo: false
+choices = [
+q"1 / (2 / 3 / 4 / 5 / 6)",
+q"1 / 2 * 3 / 4  * 5 / 6",
+q"1 /(2 * 3 * 4 * 5 * 6)"]
+answ = 3
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-15">问题<a class="permalink" href="#question-15" aria-label="链接到 question-15">§</a></h6>
+<p>这三个表达式中有一个会产生不同的答案，请选出那一个：</p>
+<div class="code-cell" id="cell-67"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="908"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 - 3 - 4",
+q"(2 - 3) - 4",
+q"2 - (3 - 4)"
+];
+answ = 3;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-16">问题<a class="permalink" href="#question-16" aria-label="链接到 question-16">§</a></h6>
+<p>这三个表达式中有一个会产生不同的答案，请选出那一个：</p>
+<div class="code-cell" id="cell-68"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="926"><code>#| hold: true
+#| echo: false
+choices = [
+q"2 - 3 * 4",
+q"(2 - 3) * 4",
+q"2 - (3 * 4)"
+];
+answ = 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-17">问题<a class="permalink" href="#question-17" aria-label="链接到 question-17">§</a></h6>
+<p>这三个表达式中有一个会产生不同的答案，请选出那一个：</p>
+<div class="code-cell" id="cell-69"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="944"><code>#| hold: true
+#| echo: false
+choices = [
+q"-1^2",
+q"(-1)^2",
+q"-(1^2)"
+];
+answ = 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-18">问题<a class="permalink" href="#question-18" aria-label="链接到 question-18">§</a></h6>
+<p><span id="math-142" class="math inline">\sin(\pi/10)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-70"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="962"><code>#| hold: true
+#| echo: false
+val = sin(pi/10)
+numericq(val)</code></pre></details></div>
+<h6 id="question-19">问题<a class="permalink" href="#question-19" aria-label="链接到 question-19">§</a></h6>
+<p><span id="math-143" class="math inline">\sin(52^\circ)</span> 的值是多少？</p>
+<div class="code-cell" id="cell-71"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="975"><code>#| hold: true
+#| echo: false
+val = sind(52)
+numericq(val)</code></pre></details></div>
+<h6 id="question-20">问题<a class="permalink" href="#question-20" aria-label="链接到 question-20">§</a></h6>
+<p>下列表达式的值是多少</p>
+<p><span id="math-144" class="math display">
+\frac{\sin(\pi/3) - 1/2}{\pi/3 - \pi/6}
+</span></p>
+<div class="code-cell" id="cell-72"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="992"><code>#| hold: true
+#| echo: false
+val = (sin(pi/3) - 1/2)/(pi/3 - pi/6)
+numericq(val)</code></pre></details></div>
+<h6 id="question-21">问题<a class="permalink" href="#question-21" aria-label="链接到 question-21">§</a></h6>
+<p><span id="math-145" class="math inline">\sin^{-1}(\sin(3\pi/2))</span> 等于 <span id="math-146" class="math inline">3\pi/2</span> 吗？（“arc”系列函数不使用乘方记号，而是使用前缀 <code>a</code>。）</p>
+<div class="code-cell" id="cell-73"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1005"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<h6 id="question-22">问题<a class="permalink" href="#question-22" aria-label="链接到 question-22">§</a></h6>
+<p><code>round(3.5000)</code> 的值是多少</p>
+<div class="code-cell" id="cell-74"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1017"><code>#| hold: true
+#| echo: false
+numericq(round(3.5))</code></pre></details></div>
+<h6 id="question-23">问题<a class="permalink" href="#question-23" aria-label="链接到 question-23">§</a></h6>
+<p><code>sqrt(32 - 12)</code> 的值是多少</p>
+<div class="code-cell" id="cell-75"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1029"><code>#| hold: true
+#| echo: false
+numericq(sqrt(32-12))</code></pre></details></div>
+<h6 id="question-24">问题<a class="permalink" href="#question-24" aria-label="链接到 question-24">§</a></h6>
+<p><span id="math-147" class="math inline">e^\pi</span> 和 <span id="math-148" class="math inline">\pi^e</span> 哪个更大？</p>
+<div class="code-cell" id="cell-76"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1041"><code>#| hold: true
+#| echo: false
+choices = [
+raw"``e^{\pi}``",
+raw"``\pi^{e}``"
+];
+answ = exp(pi) - pi^exp(1) &gt; 0 ? 1 : 2;
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-25">问题<a class="permalink" href="#question-25" aria-label="链接到 question-25">§</a></h6>
+<p><span id="math-149" class="math inline">\pi - (x - \sin(x)/\cos(x))</span> 在 <span id="math-150" class="math inline">x=3</span> 时的值是多少？</p>
+<div class="code-cell" id="cell-77"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1058"><code>#| hold: true
+#| echo: false
+x = 3;
+answ = x - sin(x)/cos(x);
+numericq(pi - answ)</code></pre></details></div>
+<h6 id="question-26">问题<a class="permalink" href="#question-26" aria-label="链接到 question-26">§</a></h6>
+<p><code>Julia</code> 中的阶乘用函数 <code>factorial</code> 计算，而不是像数学记号中那样用后缀运算符 <code>!</code>。<span id="math-151" class="math inline">10!</span> 是多少？</p>
+<div class="code-cell" id="cell-78"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1072"><code>#| hold: true
+#| echo: false
+val = factorial(10)
+numericq(val)</code></pre></details></div>
+<h6 id="question-27">问题<a class="permalink" href="#question-27" aria-label="链接到 question-27">§</a></h6>
+<p><code>-2^2</code> 会产生 <code>4</code>（即一个一元 <code>-</code> 在 <code>^</code> <em>之前</em>求值）还是 <code>-4</code>（即一个一元 <code>-</code> 在 <code>^</code> <em>之后</em>求值）？</p>
+<div class="code-cell" id="cell-79"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1085"><code>#| hold: true
+#| echo: false
+choices = [q"4", q"-4"]
+answ = 2
+radioq(choices, answ)</code></pre></details></div>
+<h6 id="question-28">问题<a class="permalink" href="#question-28" aria-label="链接到 question-28">§</a></h6>
+<p>《大众机械》（Popular Mechanics）的一篇推文引起了一些关注。</p>
+<figure>
+<a class="external-figure" href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/basics/figures/order_operations_pop_mech.png">运算顺序 ↗</a>
+<figcaption>运算顺序</figcaption>
+</figure>
+<p>答案是什么？</p>
+<div class="code-cell" id="cell-80"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1105"><code>#| hold: true
+#| echo: false
+val = 8/2*(2+2)
+numericq(val)</code></pre></details></div>
+<p>使用正确的运算顺序，这个表达式返回的是<em>正确的</em>答案吗？</p>
+<div class="code-cell" id="cell-81"><pre class="julia" data-line="1115"><code>8÷2(2+2)</code></pre><pre class="output"><samp>1</samp></pre></div>
+<div class="code-cell" id="cell-82"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1119"><code>#| hold: true
+#| echo: false
+yesnoq(false)</code></pre></details></div>
+<p>为什么是或为什么不是：</p>
+<div class="code-cell" id="cell-83"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1128"><code>#| hold: true
+#| echo: false
+choices = [
+"用于隐式乘法的数值字面量系数的优先级高于其他二元运算符，例如乘法（`*`）和除法（`/`、`\\` 和 `//`）",
+"它当然正确。"
+]
+answ=1
+radioq(choices, answ)</code></pre></details></div>
+<h5 id="question-29">问题<a class="permalink" href="#question-29" aria-label="链接到 question-29">§</a></h5>
+<p><a href="https://en.wiktionary.org/wiki/Sagan%27s_number">Sagan 数</a> 的定义是可观测宇宙中恒星的总数。它有多大？一<em>sextillion</em>（十亿万亿，美式十亿兆）是首位 1 后面跟 7 组三个 0。一个估计值是 <span id="math-152" class="math inline">10</span> sextillion。可以怎样把它输入到 <code>Julia</code> 中？请选出<em>不能</em>正常输入的那一个：</p>
+<div class="code-cell" id="cell-84"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1143"><code>#| echo: false
+choices = [
+    "`10*10^21`",
+    "`10*10.0^21`",
+    "`10e21`",
+    "`1e22`",
+    "`10_000_000_000_000_000_000_000`"]
+explanation = "当底数为*整数*时，`10^21` 会溢出。对于典型的整数，只有 `10^18` 能按预期定义。一旦输入 `10^19`，其数学值就大于 `Int64` 的 `typemax`，因此该值会*回绕*。用下划线分隔各组 0 写出的数字会被解析为 128 位整数，而不是 64 位整数。"
+buttonq(choices, 1; explanation=explanation)</code></pre></details></div>
+<p>1980 年对 Sagan 数的估计为 10 sextillion，而更现代的估计要大 30 倍。</p>
+<h5 id="question-30">问题<a class="permalink" href="#question-30" aria-label="链接到 question-30">§</a></h5>
+<p>（来自 <a href="https://discourse.julialang.org/t/the-speed-of-light-is-an-integer-why-should-we-care/40108/">stackoverflow</a>。）</p>
+<p>自 1983 年以来，光速被定义为精确等于每秒 299,792,458 米。这可以用来通过下面的公式求普朗克<a href="https://en.wikipedia.org/wiki/Planck_units#Planck_length">长度</a>的值</p>
+<p><span id="math-153" class="math display">
+l_p = \sqrt{\frac{\hbar\cdot G}{c^3}}
+</span></p>
+<p>尝试计算它，我们有：</p>
+<div class="code-cell" id="cell-85"><pre class="julia" data-line="1169"><code>c = 299_792_458;     # the speed of light
+G = 6.67430e-11;     # Gravitational constant
+h = 6.62607015e-34;  # Planck's constant
+h_bar = h / (2*pi);
+planck_length = sqrt(h_bar * G / c^3)</code></pre><pre class="output"><samp>3.5793584153084007e-32</samp></pre></div>
+<p>这一切看起来都很好，但维基百科文章说该值约为 <span id="math-154" class="math inline">10^{-35}</span>，而<strong>不是</strong> <span id="math-155" class="math inline">10^{-32}</span>。一个可能的答案是什么？</p>
+<div class="code-cell" id="cell-86"><details><summary>原书答案与 Julia 检验</summary><pre class="julia" data-line="1179"><code>#| echo: false
+choices = ["维基百科的文章一定是错的。",
+           "差值非常*小*。一定是舍入误差造成的",
+           "`Julia` 把这个值算错了"
+           ]
+explanation = raw"""
+是的，这里计算错了。`c^3` 的值*溢出*了，因为实际值约为 $10^{25}$，但计算出的值只有约 $10^{18}$。像上面那样定义 `c` 时，它会被解析为整数，而整数默认（在大多数机器上）以 $64$ 位存储。对于 64 位整数，那些在数学上会产生大于约 $10^{18}$ 的结果的运算都会被错误地计算，因为 `Julia` 采用了一种静默的方式来处理[溢出](https://docs.julialang.org/en/v1/manual/integers-and-floating-point-numbers/#Overflow-behavior)。（这样做可以让整数运算更快。）建议的做法是使用浮点数值来定义这类量。浮点数可以精确存储最大到 $2^{53}$（约 $10^{15}$）的整数值，对于更大的值（例如本题中的 $c^3$）也能妥善处理而不会报错。若按 `c = 299792458.0` 定义 `c`，计算出的普朗克长度值为 `1.6162550244237053e-35`，与维基百科给出的值一致。
+"""
+buttonq(choices, 3; explanation=explanation)</code></pre></details></div>
+<h2 id="section-20">附录<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h2>
+<p>常见运算符的运算顺序总结在 <code>Julia</code> 的<a href="https://docs.julialang.org/en/v1/manual/mathematical-operations/">手册</a>中的“Operator Precedence and Associativity”（运算符优先级与结合性）一节。<a href="#tbl-precedence-associativity">表 2</a> 是其中列出的一个表格的编辑版本。</p>
+<div id="tbl-precedence-associativity"><strong class="caption">表 2</strong>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+原表请见上方手册。试算 <code>2 + 3 * 4</code> 与 <code>(2 + 3) * 4</code>，前者先乘得 14，后者先加得 20。幂运算从右结合，故 <code>2^3^2</code> 得 512。可用 <code>Base.operator_precedence(:*)</code> 和 <code>Base.operator_associativity(:^)</code> 核对当前 Julia 版本。</p>
+</div>
+<a class="permalink" href="#tbl-precedence-associativity" aria-label="链接到 tbl-precedence-associativity">§</a></div>
+<p>括号强制求值，因此未列在表中。此外，我们用斜体突出了 <code>⋅EM⋅A⋅</code>。<code>DS</code> 在运算符列表中。</p>
+<p>比较、配对和赋值运算符的低优先级确保了左右两侧在这些二元运算之前被解析和求值，从而减少了所需括号的数量。</p>
+<p><code>?</code> 的低优先级很有帮助。这个符号用于 <code>ternary</code> 运算，而这种低优先级使得在大多数使用中需要更少的括号。</p>
+<p><strong>一元</strong>运算的高优先级为乘方提供了自然的语法，其中 <code>2^-3</code> 先计算 <code>-3</code> 再取乘方。但请注意，<code>2^1/2</code> 会先求 <code>2^1</code>，然后再除以 <code>2</code>。</p>
+<p>定义运算顺序的代码在 <a href="https://github.com/JuliaLang/JuliaSyntax.jl/blob/main/src/julia/kinds.jl">Julia Syntax</a> 中。浏览一下就会发现，上面 <a href="#tbl-precedence-associativity">表 2</a> 中未列出的 Unicode 运算有<strong>非常多</strong>。</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>当然，在数学上，浮点运算有众所周知的例外情形 <code>+</code>，其中结合律不成立，例如 <code>(0.1 + 0.2) + 0.3</code> 并不完全等于 <code>0.1 + (0.2 + 0.3)</code><a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,441 @@
+<h2 id="section-1">JavaScript based plotting libraries<a class="permalink" href="#section-1" aria-label="Link to section-1">§</a></h2>
+<p><a href="../common-code/">Shared Julia setup</a></p>
+<p>This section uses this add-on package:</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="9"><code>using PlotlyLight</code></pre></div>
+<p>To avoid a dependence on the <code>CalculusWithJulia</code> package, we load two utility packages:</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="16"><code>using PlotUtils
+using SplitApplyCombine</code></pre></div>
+<hr>
+<p><code>Julia</code> has different interfaces to a few JavaScript plotting libraries, notably the <a href="https://vega.github.io/vega/">vega</a> and <a href="https://vega.github.io/vega-lite/">vega-lite</a> through the <a href="https://github.com/queryverse/VegaLite.jl">VegaLite.jl</a> package, and <a href="https://plotly.com/javascript/">plotly</a> through several interfaces: <code>Plots.jl</code>, <code>PlotlyJS.jl</code>, and <code>PlotlyLight.jl</code>. These all make web-based graphics, for display through a web browser.</p>
+<p>The <code>Plots.jl</code> interface is a backend for the familiar <code>Plots</code> package, making the calling syntax familiar, as is used throughout these notes. The <code>plotly()</code> command, from <code>Plots</code>, switches to this backend.</p>
+<p>The <code>PlotlyJS.jl</code> interface offers direct translation from <code>Julia</code> structures to the underlying <code>JSON</code> structures needed by plotly, and has mechanisms to call back into <code>Julia</code> from <code>JavaScript</code>. This allows complicated interfaces to be produced.</p>
+<p>Here we discuss <code>PlotlyLight</code> which conveniently provides the translation from <code>Julia</code> structures to the <code>JSON</code> structures needed in a light-weight package, which plots quickly, without the delays due to compilation of the more complicated interfaces. Minor modifications would be needed to adjust the examples to work with <code>PlotlyJS</code> or <code>PlotlyBase</code>. The documentation for the <code>JavaScript</code> <a href="https://plotly.com/javascript/">library</a> provides numerous examples which can easily be translated. The <a href="https://plotly.com/javascript/reference/">one-page-reference</a> gives specific details, and is quoted from below, at times.</p>
+<p>This discussion covers the basic of graphing for calculus purposes. It does not cover, for example, the faceting common in statistical usages, or the chart types common in business and statistics uses. The <code>plotly</code> library is much more extensive than what is reviewed below.</p>
+<h2 id="section-2">Julia dictionaries to JSON<a class="permalink" href="#section-2" aria-label="Link to section-2">§</a></h2>
+<p><code>PlotlyLight</code> uses the <code>JavaScript</code> interface for the <code>plotly</code> libraries. Unlike more developed interfaces, like the one for <code>Python</code>, <code>PlotlyLight</code> only manages the translation from <code>Julia</code> structures to <code>JavaScript</code> structures and the display of the results.</p>
+<p>The key to translation is the mapping for <code>Julia</code>'s dictionaries to the nested <code>JSON</code> structures needed by the <code>JavaScript</code> library.</p>
+<p>For example, an introductory <a href="https://plotly.com/javascript/line-and-scatter/">example</a> for a scatter plot includes this <code>JSON</code> structure:</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="51"><code>#| eval: false
+var trace1 = {
+  x: [1, 2, 3, 4],
+  y: [10, 15, 13, 17],
+  mode: 'markers',
+  type: 'scatter'
+};</code></pre></div>
+<p>The <code>{}</code> create a list, the <code>[]</code> an Array (or vector, as it does with <code>Julia</code>), the <code>name:</code> are keys. The above is simply translated via:</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="64"><code>Config(x = [1,2,3,4],
+       y = [10, 15, 13, 17],
+       mode = "markers",
+       type = "scatter"
+       )</code></pre><pre class="output"><samp>Config with 4 entries:
+  :x    =&gt; [1, 2, 3, 4]
+  :y    =&gt; [10, 15, 13, 17]
+  :mode =&gt; "markers"
+  :type =&gt; "scatter"</samp></pre></div>
+<p>The <code>Config</code> constructor (from the <code>EasyConfig</code> package loaded with <code>PlotlyLight</code>) is an interface for a dictionary whose keys are symbols, which are produced by the named arguments passed to <code>Config</code>. By nesting <code>Config</code> statements, nested <code>JavaScript</code> structures can be built up. As well, these can be built on the fly using <code>.</code> notation, as in:</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="75"><code>cfg = Config()
+cfg.key1.key2.key3 = "value"
+cfg</code></pre><pre class="output"><samp>Config with 1 entry:
+  :key1 =&gt; Config(:key2=&gt;Config(:key3=&gt;"value"))</samp></pre></div>
+<p>To produce a figure with <code>PlotlyLight</code> then is fairly straightforward: data and, optionally, a layout are created using <code>Config</code>, then passed along to the <code>Plot</code> command producing a <code>Plot</code> object which has <code>display</code> methods defined for it. This will be illustrated through the examples.</p>
+<h2 id="section-3">Scatter plot<a class="permalink" href="#section-3" aria-label="Link to section-3">§</a></h2>
+<p>A basic scatter plot of points <span id="math-1" class="math inline">(x,y)</span> is created as follows:</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="90"><code>xs = 1:5
+ys = rand(5)
+data = Config(x = xs,
+              y = ys,
+              type="scatter",
+              mode="markers"
+              )
+Plot(data)</code></pre></div>
+<p>The symbols <code>x</code> and <code>y</code> (and later <code>z</code>) specify the data to <code>plotly</code>. Here the <code>mode</code> is specified to show markers.</p>
+<p>The <code>type</code> key specifies the chart or trace type. The <code>mode</code> specification sets the drawing mode for the trace. Above it is "markers". It can be any combination of "lines", "markers", or "text" joined with a "+" if more than one is desired.</p>
+<h2 id="section-4">Line plot<a class="permalink" href="#section-4" aria-label="Link to section-4">§</a></h2>
+<p>A line plot is very similar, save for a different <code>mode</code> specification:</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="113"><code>xs = 1:5
+ys = rand(5)
+data = Config(x = xs,
+              y = ys,
+              type="scatter",
+              mode="lines"
+              )
+Plot(data)</code></pre></div>
+<p>The difference is solely the specification of the <code>mode</code> value, for a line plot it is "lines," for a scatter plot it is "markers" The <code>mode</code> "lines+markers" will plot both. The default for the "scatter" types is to use "lines+markers" for small data sets, and "lines" for others, so for this example, <code>mode</code> could be left off.</p>
+<h3 id="section-5">Nothing<a class="permalink" href="#section-5" aria-label="Link to section-5">§</a></h3>
+<p>The line graph plays connect-the-dots with the points specified by paired <code>x</code> and <code>y</code> values. <em>Typically</em>, when <code>x</code> value is <code>NaN</code> that "dot" (or point) is skipped. However, <code>NaN</code> doesn't pass through the JSON conversion – <code>nothing</code> can be used.</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="133"><code>data = Config(
+    x=[0,1,nothing,3,4,5],
+	y = [0,1,2,3,4,5],
+    type="scatter", mode="markers+lines")
+Plot(data)</code></pre></div>
+<h2 id="section-6">Multiple plots<a class="permalink" href="#section-6" aria-label="Link to section-6">§</a></h2>
+<p>More than one graph or layer can appear on a plot. The <code>data</code> argument can be a vector of <code>Config</code> values, each describing a plot. For example, here we make a scatter plot and a line plot:</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="147"><code>data = [Config(x = 1:5,
+               y = rand(5),
+               type = "scatter",
+               mode = "markers",
+               name = "scatter plot"),
+        Config(x = 1:5,
+               y = rand(5),
+               type = "scatter",
+               mode = "lines",
+               name = "line plot")
+        ]
+Plot(data)</code></pre></div>
+<p>The <code>name</code> argument adjusts the name in the legend referencing the plot. This is produced by default.</p>
+<h3 id="section-7">Adding a layer<a class="permalink" href="#section-7" aria-label="Link to section-7">§</a></h3>
+<p>In <code>PlotlyLight</code>, the <code>Plot</code> object has a field <code>data</code> for storing a vector of configurations, as above. After a plot is made, this field can have values pushed onto it and the corresponding layers will be rendered when the plot is redisplayed.</p>
+<p>For example, here we plot the graphs of both the <span id="math-2" class="math inline">\sin(x)</span> and <span id="math-3" class="math inline">\cos(x)</span> over <span id="math-4" class="math inline">[0,2\pi]</span>. We used the utility <code>PlotUtils.adapted_grid</code> to select the points to use for the graph.</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="174"><code>a, b = 0, 2pi
+
+xs, ys = PlotUtils.adapted_grid(sin, (a,b))
+p = Plot(Config(x=xs, y=ys, name="sin"))
+
+xs, ys = PlotUtils.adapted_grid(cos, (a,b))
+push!(p.data, Config(x=xs, y=ys, name="cos"))
+
+p   # to display the plot</code></pre></div>
+<p>The values for <code>a</code> and <code>b</code> are used to generate the <span id="math-5" class="math inline">x</span>- and <span id="math-6" class="math inline">y</span>-values. These can also be gathered from the existing plot object. Here is one way, where for each trace with an <code>x</code> key, the extrema are consulted to update a list of left and right ranges.</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="189"><code>xs, ys = PlotUtils.adapted_grid(x -&gt; x^5 - x - 1, (0, 2))  # answer is (0,2)
+p = Plot([Config(x=xs, y=ys, name="Polynomial"),
+         Config(x=xs, y=0 .* ys, name="x-axis", mode="lines", line=Config(width=5))]
+         )
+ds = filter(d -&gt; !isnothing(get(d, :x, nothing)), p.data)
+a=reduce(min, [minimum(d.x) for d ∈ ds]; init=Inf)
+b=reduce(max, [maximum(d.x) for d ∈ ds]; init=-Inf)
+(a, b)</code></pre><pre class="output"><samp>(0.0, 2.0)</samp></pre></div>
+<h2 id="section-8">Interactivity<a class="permalink" href="#section-8" aria-label="Link to section-8">§</a></h2>
+<p><code>JavaScript</code> allows interaction with a plot as it is presented within a browser. (Not the <code>Julia</code> process which produced the data or the plot. For that interaction, <code>PlotlyJS</code> may be used.) The basic <em>default</em> features are:</p>
+<ul>
+<li>The data producing a graphic are displayed on hover using flags.</li>
+<li>The legend may be clicked to toggle whether the corresponding graph is displayed.</li>
+<li>The viewing region can be narrowed using the mouse for selection.</li>
+<li>The toolbar has several features for panning and zooming, as well as adjusting the information shown on hover.</li>
+</ul>
+<p>Later we will see that <span id="math-7" class="math inline">3</span>-dimensional surfaces can be rotated interactively.</p>
+<h2 id="section-9">Plot attributes<a class="permalink" href="#section-9" aria-label="Link to section-9">§</a></h2>
+<p>Attributes of the markers and lines may be adjusted when the data configuration is specified. A selection is shown below. Consult the reference for the extensive list.</p>
+<h3 id="section-10">Marker attributes<a class="permalink" href="#section-10" aria-label="Link to section-10">§</a></h3>
+<p>A marker's attributes can be adjusted by values passed to the <code>marker</code> key. Labels for each marker can be assigned through a <code>text</code> key and adding <code>text</code> to the <code>mode</code> key. For example:</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="227"><code>data = Config(x = 1:5,
+              y = rand(5),
+              mode="markers+text",
+              type="scatter",
+              name="scatter plot",
+              text = ["marker $i" for i in 1:5],
+              textposition = "top center",
+              marker = Config(size=12, color=:blue)
+              )
+Plot(data)</code></pre></div>
+<p>The <code>text</code> mode specification is necessary to have text be displayed on the chart, and not just appear on hover. The <code>size</code> and <code>color</code> attributes are recycled; they can be specified using a vector for per-marker styling. Here the symbol <code>:blue</code> is used to specify a color, which could also be a name, such as <code>"blue"</code>.</p>
+<h4 id="section-11">RGB Colors<a class="permalink" href="#section-11" aria-label="Link to section-11">§</a></h4>
+<p>The <code>ColorTypes</code> package is the standard <code>Julia</code> package providing an <code>RGB</code> type (among others) for specifying red-green-blue colors. To make this work with <code>Config</code> and <code>JSON3</code> requires some type-piracy (modifying <code>Base.string</code> for the <code>RGB</code> type) to get, say, <code>RGB(0.5, 0.5, 0.5)</code> to output as <code>"rgb(0.5, 0.5, 0.5)"</code>. (RGB values in JavaScript are integers between <span id="math-8" class="math inline">0</span> and <span id="math-9" class="math inline">255</span> or floating point values between <span id="math-10" class="math inline">0</span> and <span id="math-11" class="math inline">1</span>.) A string with this content can be specified.</p>
+<h4 id="section-12">Marker symbols<a class="permalink" href="#section-12" aria-label="Link to section-12">§</a></h4>
+<p>The <code>marker_symbol</code> key can be used to set a marker shape, with the basic values being: <code>circle</code>, <code>square</code>, <code>diamond</code>, <code>cross</code>, <code>x</code>, <code>triangle</code>, <code>pentagon</code>, <code>hexagram</code>, <code>star</code>, <code>diamond</code>, <code>hourglass</code>, <code>bowtie</code>, <code>asterisk</code>, <code>hash</code>, <code>y</code>, and <code>line</code>. Add <code>-open</code> or <code>-open-dot</code> modifies the basic shape.</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="254"><code>markers = ["circle", "square", "diamond", "cross", "x", "triangle", "pentagon",
+           "hexagram", "star", "diamond", "hourglass", "bowtie", "asterisk",
+           "hash", "y", "line"]
+n = length(markers)
+data = [Config(x=1:n, y=1:n, mode="markers",
+               marker = Config(symbol=markers, size=10)),
+        Config(x=1:n, y=2 .+ (1:n), mode="markers",
+               marker = Config(symbol=markers .* "-open", size=10)),
+        Config(x=1:n, y=4 .+ (1:n), mode="markers",
+               marker = Config(symbol=markers .* "-open-dot", size=10))
+        ]
+Plot(data)</code></pre></div>
+<h3 id="section-13">Line attributes<a class="permalink" href="#section-13" aria-label="Link to section-13">§</a></h3>
+<p>The <code>line</code> key can be used to specify line attributes, such as <code>width</code> (pixel width), <code>color</code>, or <code>dash</code>.</p>
+<p>The <code>width</code> key specifies the line width in pixels.</p>
+<p>The <code>color</code> key specifies the color of the line drawn.</p>
+<p>The <code>dash</code> key specifies the style for the drawn line. Values can be set by string from "solid", "dot", "dash", "longdash", "dashdot", or "longdashdot" or set by specifying a pattern in pixels, e.g. "5px,10px,2px,2px".</p>
+<p>The <code>shape</code> attribute determine how the points are connected. The default is <code>linear</code>, but other possibilities are <code>hv</code>, <code>vh</code>, <code>hvh</code>, <code>vhv</code>, <code>spline</code> for various patterns of connectivity. The following example, from the plotly documentation, shows the differences:</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="287"><code>shapes = ["linear", "hv", "vh", "hvh", "vhv", "spline"]
+data = [Config(x = 1:5, y = 5*(i-1) .+ [1,3,2,3,1], mode="lines+markers", type="scatter",
+               name=shape,
+               line=Config(shape=shape)
+               ) for (i, shape) ∈ enumerate(shapes)]
+Plot(data)</code></pre></div>
+<h3 id="section-14">Text<a class="permalink" href="#section-14" aria-label="Link to section-14">§</a></h3>
+<p>The text associated with each point can be drawn on the chart, when "text" is included in the <code>mode</code> or shown on hover.</p>
+<p>The onscreen text is passed to the <code>text</code> attribute. The <a href="https://plotly.com/javascript/reference/scatter/#scatter-texttemplate"><code>texttemplate</code></a> key can be used to format the text with details in the accompanying link.</p>
+<p>Similarly, the <code>hovertext</code> key specifies the text shown on hover, with <a href="https://plotly.com/javascript/reference/scatter/#scatter-hovertemplate"><code>hovertemplate</code></a> used to format the displayed text.</p>
+<h3 id="section-15">Filled regions<a class="permalink" href="#section-15" aria-label="Link to section-15">§</a></h3>
+<p>The <code>fill</code> key for a chart of mode <code>line</code> specifies how the area around a chart should be colored, or filled. The specification are declarative, with values in "none", "tozeroy", "tozerox", "tonexty", "tonextx", "toself", and "tonext". The value of "none" is the default, unless stacked traces are used.</p>
+<p>In the following, to highlight the difference between <span id="math-12" class="math inline">f(x) = \cos(x)</span> and <span id="math-13" class="math inline">p(x) = 1 - x^2/2</span> the area from <span id="math-14" class="math inline">f</span> to the next <span id="math-15" class="math inline">y</span> is declared; for <span id="math-16" class="math inline">p</span>, the area to <span id="math-17" class="math inline">0</span> is declared.</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="317"><code>xs = range(-1, 1, 100)
+data = [
+    Config(
+		x=xs, y=[1 - x^2/2 for x ∈ xs ],
+		fill = "tozeroy",
+		fillcolor = "rgba(255,0,0,0.25)", # to get transparency
+		line = Config(color=:red)
+	  ),
+    Config(
+	    x=xs, y=cos.(xs),
+	    fill = "tonexty",
+	    fillcolor = "rgba(0,0,255,0.25)", # to get transparency
+	    line = Config(color=:blue)
+    )
+]
+Plot(data)</code></pre></div>
+<p>The <code>toself</code> declaration is used below to fill in a polygon:</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="339"><code>data = Config(
+	x=[-1,1,1,-1,-1], y = [-1,1,-1,1,-1],
+	fill="toself",
+	type="scatter")
+Plot(data)</code></pre></div>
+<h2 id="section-16">Layout attributes<a class="permalink" href="#section-16" aria-label="Link to section-16">§</a></h2>
+<p>The <code>title</code> key sets the main title; the <code>title</code> key in the <code>xaxis</code> configuration sets the <span id="math-18" class="math inline">x</span>-axis title (similarly for the <span id="math-19" class="math inline">y</span> axis).</p>
+<p>The legend is shown when <span id="math-20" class="math inline">2</span> or more charts or specified, by default. This can be adjusted with the <code>showlegend</code> key, as below. The legend shows the corresponding <code>name</code> for each chart.</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="356"><code>data = Config(x=1:5, y=rand(5), type="scatter", mode="markers", name="legend label")
+lyt = Config(title="Main chart title",
+             xaxis = Config(title="x-axis label"),
+             yaxis = Config(title="y-axis label"),
+             showlegend=true
+             )
+Plot(data, lyt)</code></pre></div>
+<p>The <code>xaxis</code> and <code>yaxis</code> keys have many customizations. For example: <code>nticks</code> specifies the maximum number of ticks; <code>range</code> to set the range of the axis; <code>type</code> to specify the axis type from "linear", "log", "date", "category", or "multicategory"; and <code>visible</code>.</p>
+<p>The aspect ratio of the chart can be set to be equal through the <code>scaleanchor</code> key, which specifies another axis to take a value from. For example, here is a parametric plot of a circle:</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="372"><code>ts = range(0, 2pi, length=100)
+data = Config(x = sin.(ts), y = cos.(ts), mode="lines", type="scatter")
+lyt = Config(title="A circle",
+             xaxis = Config(title="x"),
+             yaxis = Config(title="y",
+                            scaleanchor = "x")
+             )
+Plot(data, lyt)</code></pre></div>
+<h4 id="section-17">Annotations<a class="permalink" href="#section-17" aria-label="Link to section-17">§</a></h4>
+<p>Text annotations may be specified as part of the layout object. Annotations may or may not show an arrow. Here is a simple example using a vector of annotations.</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="389"><code>data = Config(x = [0, 1], y = [0, 1], mode="markers", type="scatter")
+layout = Config(title="Annotations",
+                xaxis = Config(title="x",
+                               range = (-0.5, 1.5)),
+                yaxis = Config(title="y",
+                               range = (-0.5, 1.5)),
+                annotations = [
+                    Config(x=0, y=0, text = "(0,0)"),
+                    Config(x=1, y=1.2, text = "(1,1)", showarrow=false)
+                ]
+                )
+Plot(data, layout)</code></pre></div>
+<p>The following example is more complicated use of the elements previously described. It mimics an image from <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities">Wikipedia</a> for trigonometric identities. The use of <code>LaTeX</code> does not seem to be supported through the <code>JavaScript</code> interface; unicode symbols are used instead. The <code>xanchor</code> and <code>yanchor</code> keys are used to position annotations away from the default. The <code>textangle</code> key is used to rotate text, as desired.</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="407"><code>alpha = pi/6
+beta = pi/5
+xₘ = cos(alpha)*cos(beta)
+yₘ = sin(alpha+beta)
+r₀ = 0.1
+
+data = [
+	Config(
+		x = [0,xₘ, xₘ, 0, 0],
+		y = [0, 0, yₘ, yₘ, 0],
+		type="scatter", mode="line"
+	),
+	Config(
+		x = [0, xₘ],
+		y = [0, sin(alpha)*cos(beta)],
+		fill = "tozeroy",
+		fillcolor = "rgba(100, 100, 100, 0.5)"
+	),
+	Config(
+		x = [0, cos(alpha+beta), xₘ],
+		y = [0, yₘ, sin(alpha)*cos(beta)],
+		fill = "tonexty",
+		fillcolor = "rgba(200, 0, 100, 0.5)",
+	),
+	Config(
+		x = [0, cos(alpha+beta)],
+		y = [0, yₘ],
+		line = Config(width=5, color=:black)
+	)
+]
+
+lyt = Config(
+	height=450,
+	showlegend=false,
+	xaxis=Config(visible=false),
+	yaxis = Config(visible=false, scaleanchor="x"),
+	annotations = [
+
+		Config(x = r₀*cos(alpha/2), y = r₀*sin(alpha/2),
+			   text="α", showarrow=false),
+		Config(x = r₀*cos(alpha+beta/2), y = r₀*sin(alpha+beta/2),
+			   text="β", showarrow=false),
+		Config(x = cos(alpha+beta) + r₀*cos(pi+(alpha+beta)/2),
+			   y = yₘ + r₀*sin(pi+(alpha+beta)/2),
+			   xanchor="center", yanchor="center",
+			   text="α+β", showarrow=false),
+		Config(x = xₘ + r₀*cos(pi/2+alpha/2),
+			   y = sin(alpha)*cos(beta) + r₀ * sin(pi/2 + alpha/2),
+			   text="α", showarrow=false),
+		Config(x = 1/2 * cos(alpha+beta),
+               y = 1/2 * sin(alpha+beta),
+			   text = "1"),
+		Config(x = xₘ/2*cos(alpha), y = xₘ/2*sin(alpha),
+			   xanchor="center", yanchor="bottom",
+			   text = "cos(β)",
+			   textangle=-rad2deg(alpha),
+			   showarrow=false),
+		Config(x = xₘ + sin(beta)/2*cos(pi/2 + alpha),
+			   y = sin(alpha)*cos(beta) + sin(beta)/2*sin(pi/2 + alpha),
+			   xanchor="center", yanchor="top",
+			   text = "sin(β)",
+			   textangle = rad2deg(pi/2-alpha),
+			   showarrow=false),
+
+		Config(x = xₘ/2,
+               y = 0,
+			   xanchor="center", yanchor="top",
+			   text = "cos(α)⋅cos(β)", showarrow=false),
+		Config(x = 0,
+               y = yₘ/2,
+			   xanchor="right", yanchor="center",
+			   text = "sin(α+β)",
+			   textangle=-90,
+			   showarrow=false),
+		Config(x = cos(alpha+beta)/2,
+               y = yₘ,
+			   xanchor="center", yanchor="bottom",
+			   text = "cos(α+β)", showarrow=false),
+		Config(x = cos(alpha+beta) + (xₘ - cos(alpha+beta))/2,
+               y = yₘ,
+			   xanchor="center", yanchor="bottom",
+			   text = "sin(α)⋅sin(β)", showarrow=false),
+		Config(x = xₘ, y=sin(alpha)*cos(beta) + (yₘ - sin(alpha)*cos(beta))/2,
+			   xanchor="left", yanchor="center",
+			   text = "cos(α)⋅sin(β)",
+			   textangle=90,
+			   showarrow=false),
+		Config(x = xₘ,
+               y = sin(alpha)*cos(beta)/2,
+			   xanchor="left", yanchor="center",
+			   text = "sin(α)⋅cos(β)",
+			   textangle=90,
+			   showarrow=false)
+	]
+)
+
+Plot(data, lyt)</code></pre></div>
+<h2 id="section-18">Parameterized curves<a class="permalink" href="#section-18" aria-label="Link to section-18">§</a></h2>
+<p>In <span id="math-21" class="math inline">2</span>-dimensions, the plotting of a parameterized curve is similar to that of plotting a function. In <span id="math-22" class="math inline">3</span>-dimensions, an extra <span id="math-23" class="math inline">z</span>-coordinate is included.</p>
+<p>To help, we define an <code>unzip</code> function as an interface to <code>SplitApplyCombine</code>'s <code>invert</code> function:</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="516"><code>unzip(v) = SplitApplyCombine.invert(v)</code></pre><pre class="output"><samp>unzip (generic function with 1 method)</samp></pre></div>
+<p>Earlier, we plotted a two dimensional circle, here we plot the related helix.</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="523"><code>helix(t) = [cos(t), sin(t), t]
+
+ts = range(0, 4pi, length=200)
+
+xs, ys, zs = unzip(helix.(ts))
+
+data = Config(x=xs, y=ys, z=zs,
+              type = "scatter3d",  # &lt;&lt;- note the 3d
+              mode = "lines",
+              line=(width=2,
+                    color=:red)
+              )
+
+Plot(data)</code></pre></div>
+<p>The main difference is the chart type, as this is a <span id="math-24" class="math inline">3</span>-dimensional plot, "scatter3d" is used.</p>
+<h3 id="section-19">Quiver plots<a class="permalink" href="#section-19" aria-label="Link to section-19">§</a></h3>
+<p>There is no <code>quiver</code> plot for <code>plotly</code> using JavaScript. In <span id="math-25" class="math inline">2</span>-dimensions a text-less annotation could be employed. In <span id="math-26" class="math inline">3</span>-dimensions, the following (from <a href="https://stackoverflow.com/questions/43164909/plotlypython-how-to-plot-arrows-in-3d">stackoverflow.com</a>) is a possible workaround where a line segment is drawn and capped with a small cone. Somewhat opaquely, we use <code>NamedTuple</code> for an iterator to create the keys for the data below:</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="549"><code>helix(t) = [cos(t), sin(t), t]
+helix′(t) = [-sin(t), cos(t), 1]
+ts = range(0, 4pi, length=200)
+xs, ys, zs = unzip(helix.(ts))
+helix_trace = Config(; NamedTuple(zip((:x,:y,:z), unzip(helix.(ts))))...,
+                     type = "scatter3d",  # &lt;&lt;- note the 3d
+                     mode = "lines",
+                     line=(width=2,
+                           color=:red)
+                     )
+
+tss = pi/2:pi/2:7pi/2
+rs, r′s = helix.(tss), helix′.(tss)
+
+arrows = [
+	Config(x = [x[1], x[1]+x′[1]],
+		   y = [x[2], x[2]+x′[2]],
+		   z = [x[3], x[3]+x′[3]],
+		   mode="lines", type="scatter3d")
+	for (x, x′) ∈ zip(rs, r′s)
+]
+
+tips = rs .+ r′s
+lengths = 0.1 * r′s
+
+caps = Config(;
+		NamedTuple(zip([:x,:y,:z], unzip(tips)))...,
+		NamedTuple(zip([:u,:v,:w], unzip(lengths)))...,
+		type="cone", anchor="tail")
+
+data = vcat(helix_trace, arrows, caps)
+
+Plot(data)</code></pre></div>
+<p>If several arrows are to be drawn, it might be more efficient to pass multiple values in for the <code>x</code>, <code>y</code>, ... values. They expect a vector. In the above, we create <span id="math-27" class="math inline">1</span>-element vectors.</p>
+<h2 id="section-20">Contour plots<a class="permalink" href="#section-20" aria-label="Link to section-20">§</a></h2>
+<p>A contour plot is created by the "contour" trace type. The data is prepared as a vector of vectors, not a matrix. The following has the interior vector corresponding to slices ranging over <span id="math-28" class="math inline">x</span> for a fixed <span id="math-29" class="math inline">y</span>. With this, the construction is straightforward using a comprehension:</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="594"><code>f(x,y) = x^2 - 2y^2
+
+xs = range(0,2,length=25)
+ys = range(0,2, length=50)
+zs = [[f(x,y) for x in xs] for y in ys]
+
+data = Config(
+	x=xs, y=ys, z=zs,
+	type="contour"
+)
+
+Plot(data)</code></pre></div>
+<p>The same <code>zs</code> data can be achieved by broadcasting and then collecting as follows:</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="612"><code>f(x,y) = x^2 - 2y^2
+
+xs = range(0,2,length=25)
+ys = range(0,2, length=50)
+zs = collect(eachrow(f.(xs', ys)))
+
+data = Config(
+	x=xs, y=ys, z=zs,
+	type="contour"
+)
+
+Plot(data)</code></pre></div>
+<p>The use of just <code>f.(xs', ys)</code> or <code>f.(xs, ys')</code>, as with other plotting packages, is not effective, as <code>JSON3</code> writes matrices as vectors (with linear indexing).</p>
+<h2 id="section-21">Surface plots<a class="permalink" href="#section-21" aria-label="Link to section-21">§</a></h2>
+<p>The chart type "surface" allows surfaces in <span id="math-30" class="math inline">3</span> dimensions to be plotted.</p>
+<h3 id="section-22">Surfaces defined by <span id="math-31" class="math inline">z = f(x,y)</span><a class="permalink" href="#section-22" aria-label="Link to section-22">§</a></h3>
+<p>Surfaces defined through a scalar-valued function are drawn quite naturally, save for needing to express the height data (<span id="math-32" class="math inline">z</span> axis) using a vector of vectors, and not a matrix.</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="642"><code>peaks(x,y) = 3 * (1-x)^2 * exp(-(x^2) - (y+1)^2) -
+    10*(x/5 - x^3 - y^5) * exp(-x^2-y^2) - 1/3 * exp(-(x+1)^2 - y^2)
+
+xs = range(-3,3, length=50)
+ys = range(-3,3, length=50)
+zs = [[peaks(x,y) for x in xs] for y in  ys]
+
+data = Config(x=xs, y=ys, z=zs,
+              type="surface")
+
+Plot(data)</code></pre></div>
+<h3 id="section-23">Parametrically defined surfaces<a class="permalink" href="#section-23" aria-label="Link to section-23">§</a></h3>
+<p>For parametrically defined surfaces, the <span id="math-33" class="math inline">x</span> and <span id="math-34" class="math inline">y</span> values also correspond to matrices. Her we see a pattern to plot a torus. The <a href="https://plotly.com/javascript/reference/layout/scene/#layout-scene-aspectmode"><code>aspectmode</code></a> instructs the scene's axes to be drawn in proportion with the axes' ranges.</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="662"><code>r, R = 1, 5
+X(theta,phi) = [(r*cos(theta)+R)*cos(phi),
+                (r*cos(theta)+R)*sin(phi),
+                r*sin(theta)]
+
+us = range(0, 2pi, length=25)
+vs = range(0, pi, length=25)
+
+xs = [[X(u,v)[1] for u in us] for v in vs]
+ys = [[X(u,v)[2] for u in us] for v in vs]
+zs = [[X(u,v)[3] for u in us] for v in vs]
+
+data = Config(
+	x = xs, y = ys, z = zs,
+	type="surface",
+	mode="scatter3d"
+)
+
+lyt = Config(scene=Config(aspectmode="data"))
+
+Plot(data, lyt)</code></pre></div>

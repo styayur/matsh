@@ -1,0 +1,738 @@
+<h2 id="section-1">使用 Makie 绘制微积分图形<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><a href="https://github.com/JuliaPlots/Makie.jl">Makie.jl 网页</a>写道</p>
+<div class="editorial">
+<p><strong>Matsh · 编者注</strong><br>
+名称源自日本的莳绘漆艺。</p>
+</div>
+<p><code>Makie</code> 本身是一个丰富生态系统的元包。下面展示如何使用 <code>CairoMakie</code> 后端提供的接口来绘制微积分中常见的图形。</p>
+<section id="示例与教程" class="callout-note">
+<h2 id="section-2">示例与教程<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p><code>Makie</code> 是一个功能强大的绘图包，能够绘制极其丰富的图形（参见<a href="https://makie.juliaplots.org/stable/examples/plotting_functions/">示例</a>）。<code>Makie</code> 也有许多可供学习的<a href="https://makie.juliaplots.org/stable/tutorials/">教程</a>。这些资源比本节介绍的内容详尽得多，因为本节只聚焦于微积分中的图形。</p>
+</section>
+<h2 id="section-3">图<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>Makie 将图形绘制在一块画布上，在 Makie 文档中这块画布称为“场景”。场景属于内部实现细节，下面介绍的基本（非修改式）绘图命令会返回一个 <code>FigureAxisPlot</code> 对象，这是一个把图、坐标轴和绘图对象组合在一起的复合对象。我们也会简要展示单独构建图和坐标轴的细节。图上的 <code>show</code> 方法用于显示生成的图形。</p>
+<p>对于 <code>Makie</code>，不同类型的画布对应不同的后端。下文中我们使用 <code>CairoMakie</code>。</p>
+<p>我们先加载主包和 <code>norm</code> 函数，以及标准 <code>LinearAlgebra</code> 包中的内容：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="30"><code>using CairoMakie
+import LinearAlgebra: norm</code></pre></div>
+<div class="code-cell" id="cell-2"><details><summary>Julia 源码</summary><pre class="julia" data-line="35"><code>#| echo: false
+set_theme!(Figure = (size = (width, height),))
+nothing</code></pre></details></div>
+<p>近期版本的 <code>Makie</code> 加载时间对于一个如此复杂的项目来说相当合理。（在一台普通机器上，首次绘图的时间约为五秒。）</p>
+<h2 id="section-4">点（<code>scatter</code>）<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>绘制点（例如 <span id="math-1" class="math inline">(1,2)</span>、<span id="math-2" class="math inline">(2,3)</span>、<span id="math-3" class="math inline">(3,2)</span>）的任务可以用不同方式完成。</p>
+<ul>
+<li>我们可以绘制分别存放 <code>x</code> 和 <code>y</code> 坐标的两个向量，例如 <code>[1,2,3]</code> 和 <code>[2,3,2]</code>。</li>
+<li>用元组表示一个点，就可以绘制元组向量，例如 <code>[(1,2), (2,3), (3,2)]</code>。</li>
+<li>更符合惯例的做法是用 <code>Point2</code> 对象表示点，这样可以绘制点对象的向量，例如 <code>[Point2(1,2), Point2(2,3), Point2(3,2)]</code>。</li>
+</ul>
+<p><code>Point2</code> 函数也接受向量或元组作为输入来描述点。此外还有用于三维绘图的 <code>Point3</code>。当存在 GPU 时，<code>Makie</code> 会利用 GPU 加速图形渲染。GPU 使用 32 位数值。Julia 用 <code>f0</code> 表示 32 位浮点数。因此在 Makie 文档中会看到用于以 32 位数值存储二维点的替代类型 <code>Point2f0</code>，以及用于以 32 位数值存储三维点的 <code>Points3f0</code>。</p>
+<p>在这些存储格式之间转换并不难。例如从下面的代码出发</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="56"><code>xs = [1, 2, 3]
+ys = [2, 3, 2]</code></pre><pre class="output"><samp>3-element Vector{Int64}:
+ 2
+ 3
+ 2</samp></pre></div>
+<p>我们可以用广播或 <code>zip</code> 将其转换为元组向量：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="63"><code>tuple.(xs, ys), collect(zip(xs, ys))</code></pre><pre class="output"><samp>([(1, 2), (2, 3), (3, 2)], [(1, 2), (2, 3), (3, 2)])</samp></pre></div>
+<p>类似地可以生成点向量：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="69"><code>Point2.(xs, ys), Point2.(zip(xs, ys))</code></pre><pre class="output"><samp>(Point{2, Int64}[[1, 2], [2, 3], [3, 2]], Point{2, Int64}[[1, 2], [2, 3], [3, 2]])</samp></pre></div>
+<p><code>unzip</code> 函数（来自 <code>CalculusWithJulia</code> 包）可以反向进行这一转换：</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="75"><code>using CalculusWithJulia: unzip # just SplitApplyCombine.invert
+unzip(Point2.(xs, ys))</code></pre><pre class="output"><samp>([1, 2, 3], [2, 3, 2])</samp></pre></div>
+<p>我们在 <a href="#fig-makie-plot-of-points-in-2-and-3">图 1</a> 中演示这一点，其中用这两个函数生成点向量：</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="82"><code>r(t) = [cos(t), sin(t)]
+h(t) = (cos(t), sin(t), t)
+ts = range(0, 2pi, 25)</code></pre><pre class="output"><samp>0.0:0.2617993877991494:6.283185307179586</samp></pre></div>
+<div id="fig-makie-plot-of-points-in-2-and-3"><strong class="caption">图 1</strong>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="89"><code>scatter(Point2.(r.(ts)))</code></pre><img loading="lazy" width="1200" height="900" alt="图 1" src="/matsh/cwj/d6fdf02c30dce60fa55c5b9d1bbe73b386e2bd27bbb8382d9c2a6d03f8e344a8.png"></div>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="93"><code>scatter(Point3.(h.(ts)))</code></pre><img loading="lazy" width="1200" height="900" alt="图 1" src="/matsh/cwj/1400a6641c25c1971e10bf59dd91e6e60c40e0021ef4f804976513628d89035d.png"></div>
+<p>通过对二维分量向量组成的向量广播 <code>Point2</code>，以及对三分量元组组成的向量广播 <code>Point3</code> 而生成的二维和三维散点图。</p>
+<a class="permalink" href="#fig-makie-plot-of-points-in-2-and-3" aria-label="链接到 fig-makie-plot-of-points-in-2-and-3">§</a></div>
+<h3 id="section-5">标记的属性<a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p>一个点用具有特定大小和颜色的“标记”绘制出来。这些属性可以调整，如 <a href="#fig-makie-scatter-with-marker-attributes">图 2</a> 所示。</p>
+<div id="fig-makie-scatter-with-marker-attributes"><strong class="caption">图 2</strong>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="108"><code>scatter(xs, ys;
+        marker=[:x,:cross, :circle],
+        markersize=25,
+        color=:blue)</code></pre><img loading="lazy" width="1200" height="900" alt="图 2" src="/matsh/cwj/e0e21fd7a3c5b83ce707312fef6181b62155b6a19fc4f97bf2f6bd4341835700.png"></div>
+<p>不同的标记属性</p>
+<a class="permalink" href="#fig-makie-scatter-with-marker-attributes" aria-label="链接到 fig-makie-scatter-with-marker-attributes">§</a></div>
+<p>标记属性包括</p>
+<ul>
+<li><code>marker</code> 一个符号，表示形状</li>
+<li><code>markersize</code> 标记的大小（半径像素）</li>
+<li><code>marker_offset</code> 偏移坐标</li>
+<li><code>color</code> 用于调整颜色</li>
+</ul>
+<p>单个值会被重复使用。大小匹配的数值向量则会为每个点分别指定该属性。</p>
+<h2 id="section-6">曲线<a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h2>
+<p>微积分中可视化的曲线由线段组成。<code>lines</code> 命令（属于 <code>Makie</code>）通过用直线段连接一系列点来绘制曲线。只要取足够多的点，连点成线的图形看起来就会是弯曲的。</p>
+<h3 id="section-7">一元函数的图像<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h3>
+<p>一元微积分最基本的图形是函数 <span id="math-4" class="math inline">f</span> 在区间 <span id="math-5" class="math inline">[a,b]</span> 上的图像。实现它采用一种熟悉的策略：在 <span id="math-6" class="math inline">a</span> 和 <span id="math-7" class="math inline">b</span> 之间生成一系列有代表性的取值；生成对应的 <span id="math-8" class="math inline">f(x)</span> 值；将这些点绘制出来并用直线连接。</p>
+<p>要在 <code>a</code> 和 <code>b</code> 之间生成等间距取值，通常使用 <code>range</code> 函数或区间运算符（<code>a:h:b</code>）。相关的 <code>LinRange</code> 函数也是一个选择。</p>
+<p>例如：</p>
+<div id="fig-makie-basic-f-a-b-plot"><strong class="caption">图 3</strong>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="145"><code>f(x) = sin(x)
+a, b = 0, 2pi
+xs = range(a, b, length=250)
+lines(xs, f.(xs))</code></pre></div>
+<p>使用 <code>lines</code> 生成曲线</p>
+<a class="permalink" href="#fig-makie-basic-f-a-b-plot" aria-label="链接到 fig-makie-basic-f-a-b-plot">§</a></div>
+<p>Makie 有一个绘图配方，允许 <code>y</code> 位置直接传入函数——<code>lines(xs, f)</code> 同样会生成 <a href="#fig-makie-basic-f-a-b-plot">图 3</a>。</p>
+<p><code>Makie</code> 还会读取 <code>IntervalSets</code> 的区间记法并自行选取一组中间点，因此这条命令也会绘制出与 <a href="#fig-makie-basic-f-a-b-plot">图 3</a>: <code>lines(a..b, f)</code> 相同的图形。</p>
+<p>与 <code>scatter</code> 一样，<code>lines</code> 也可以用点向量绘制。（尽管这里的优势尚不明显，但当点以不同方式生成时这会很有用。）在这种情况下，这种做法会用到类似 <code>lines(Point2.(xs, f.(xs)))</code> 的命令。</p>
+<p>与 <code>scatter</code> 一样，<code>lines</code> 返回一个显示时会产生图形的对象。</p>
+<p>当 <code>y</code> 值为 <code>NaN</code> 或无穷大时，不绘制连接线段：</p>
+<div id="fig-makie-nan-disrupts-plotting"><strong class="caption">图 4</strong>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="168"><code>xs = 1:5
+ys = [1,2,NaN, 4, 5]
+lines(xs, ys)</code></pre></div>
+<p><code>NaN</code> 值在 <code>y</code> 向量中对应的位置没有连接线段</p>
+<a class="permalink" href="#fig-makie-nan-disrupts-plotting" aria-label="链接到 fig-makie-nan-disrupts-plotting">§</a></div>
+<p>与其他绘图包一样，这有助于表示不连续函数，例如垂直渐近线处或阶跃函数的情形。</p>
+<h4 id="section-8">向图中添加内容（<code>lines!</code>、<code>scatter!</code> 等）<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h4>
+<p>要<em>添加</em>或<em>修改</em>图，可以使用绘图原语的修改式版本，例如 <code>lines!</code> 或 <code>scatter!</code>。其命名遵循 <code>Julia</code> 的惯例，用 <code>!</code> 表示函数会修改参数，在这里被修改的是底层的图。</p>
+<p>下面是一次显示两个图形的一种方法：</p>
+<div id="fig-makie-example-adding-a-layer"><strong class="caption">图 5</strong>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="187"><code>xs = range(0, 2pi, length=100)
+lines(xs, sin)       # use function, not values from sin.(xs)
+lines!(xs, cos)
+current_figure()</code></pre></div>
+<p>使用 <code>lines!</code> 添加一层</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer" aria-label="链接到 fig-makie-example-adding-a-layer">§</a></div>
+<section id="当前图" class="callout-note">
+<h2 id="section-9">当前图<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h2>
+<p>需要调用 <code>current_figure</code> 才能让图显示出来，因为 <code>lines!</code> 的返回值不是一个图对象。（图对象在作为代码单元输出而显示时会自行显示。）</p>
+</section>
+<p>很快我们会看到如何修改线条属性，以便区分各条曲线。</p>
+<p><a href="#fig-makie-example-adding-a-layer-scatter">图 6</a> 展示了生成该图形的构建细节。</p>
+<div id="fig-makie-example-adding-a-layer-scatter"><strong class="caption">图 6</strong>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="209"><code>xs = range(0, 2pi, length=10)
+lines(xs, sin)
+scatter!(xs, sin;
+         markersize=10)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 6" src="/matsh/cwj/f8375c191c9364c09d11584f3cae4e6e65d0e8b164b20e3d048d1c7be73a166e.png"></div>
+<p>使用 <code>scatter!</code> 展示创建连点成线图时所用的点</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-scatter" aria-label="链接到 fig-makie-example-adding-a-layer-scatter">§</a></div>
+<p>作为一个例子，<a href="#fig-makie-example-adding-a-layer-tangent-line">图 7</a> 展示了如何向图形添加切线。切线的斜率由 <code>ForwardDiff.derivative</code> 计算。</p>
+<div id="fig-makie-example-adding-a-layer-tangent-line"><strong class="caption">图 7</strong>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="223"><code>using ForwardDiff: derivative
+f(x) = x^x
+a, b= 0, 2
+c = 0.5
+xs = range(a, b, length=200)
+
+tl(x) = f(c) + derivative(f, c) * (x-c)
+
+lines(xs, f)
+lines!(xs, tl, color=:blue)
+current_figure()</code></pre></div>
+<p>在一点处向曲线添加切线</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-tangent-line" aria-label="链接到 fig-makie-example-adding-a-layer-tangent-line">§</a></div>
+<p>这个例子<a id="fnref1" class="footnote-ref" href="#fn1"><sup>1</sup></a> 展示了如何绘制阶跃函数（<code>floor</code>），借助 <code>NaN</code> 制造线段断开。为 <code>scatter!</code> 设置的标记颜色使用 <code>:white</code> 来与背景色匹配。</p>
+<div id="fig-makie-example-adding-a-layer-step-function"><strong class="caption">图 8</strong>
+<p><a href="https://github.com/jverzani/CalculusWithJuliaNotes.jl/blob/9916ae48a3ea873d47d9c50b9bad3439af3de409/quarto/alternatives/makie_plotting.qmd#L243">查看外部示例来源</a></p>
+<p>用图层绘制阶跃函数</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-step-function" aria-label="链接到 fig-makie-example-adding-a-layer-step-function">§</a></div>
+<h3 id="section-10">文本（<code>annotations</code>）<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p>文本可以像标记一样放置在某个点上。要放置文本，需要指定所需文本和位置，以及任何对默认属性的调整。</p>
+<p>例如 <a href="#fig-makie-example-adding-a-layer-annotations">图 9</a> 展示了如何添加注释，以及如何使用 <code>fontsize</code> 调整显示文本的大小。</p>
+<div id="fig-makie-example-adding-a-layer-annotations"><strong class="caption">图 9</strong>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="268"><code>xs = 1:5
+pts = Point2.(xs, xs)
+scatter(pts)
+annotation!(pts;
+            text = "Point " .* string.(xs),
+            fontsize = 30 .- 5*xs)
+
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 9" src="/matsh/cwj/166bf6b44d528e0a3ca55afa74e8cbab79091c1012cc3d17ecef493a64835507.png"></div>
+<p>使用 <code>annotation!</code> 在图形内添加文本</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-annotations" aria-label="链接到 fig-makie-example-adding-a-layer-annotations">§</a></div>
+<p><code>text</code> 的属性很多，其中包括：</p>
+<ul>
+<li><p><code>align</code> 通过 <code>(:pos, :pos)</code> 指定文本对齐方式，其中 <code>:pos</code> 可以是 <code>:left</code>、<code>:center</code> 或 <code>:right</code>。</p></li>
+<li><p><code>fontsize</code> 文本的字号（磅值）</p></li>
+<li><p><code>font</code> 用于指定所需字体</p></li>
+</ul>
+<p>带箭头的注释可用于突出图形的某个特征。生成 <a href="#fig-makie-example-adding-a-layer-annotations-arrows">图 10</a> 的代码修改自 Makie 文档；它利用了一些区间函数来绘制带弧线的箭头。<a id="fnref2" class="footnote-ref" href="#fn2"><sup>2</sup></a></p>
+<div id="fig-makie-example-adding-a-layer-annotations-arrows"><strong class="caption">图 10</strong>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="296"><code>g(x) = cos(6x) * exp(x)
+xs = 0:0.01:4
+
+# this next line gets the Axis object from the FigureAxisPlot object
+_, ax, _ = lines(xs, g;
+                 axis = (; xgridvisible = false, ygridvisible = false))
+
+annotation!(ax, 1, 20, 2.1, g(2.1), # annotate an Axis object
+    text = "一个相对极大值",
+    path = Ann.Paths.Arc(0.3),
+    style = Ann.Styles.LineArrow(),
+    labelspace = :data
+)
+
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 10" src="/matsh/cwj/dd21961bcdcfc0c5698c0c46afb0af4b7c86cf2790593ad53d175f6db5044c0a.png"></div>
+<p>使用 <code>path</code> 和 <code>style</code> 属性（属于 <code>annotation!</code>）绘制箭头</p>
+<a class="permalink" href="#fig-makie-example-adding-a-layer-annotations-arrows" aria-label="链接到 fig-makie-example-adding-a-layer-annotations-arrows">§</a></div>
+<h4 id="section-11">线条属性<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h4>
+<p>在前面的例子中，我们添加了参数 <code>color=:blue</code>，用于 <code>lines!</code> 调用。这是为了设置所绘线条的属性。线条还有其他属性可以让不同的线条彼此区分，正如上例中用颜色区分不同图形那样。</p>
+<p>其他属性可以从 <code>lines</code> 的帮助页面看到，包括：</p>
+<ul>
+<li><p><code>color</code> 像上面那样用符号设置，或用字符串设置</p></li>
+<li><p><code>label</code> 在图例中显示的线条标签</p></li>
+<li><p><code>linestyle</code> 可用样式通过符号设置，取值为 <code>:dash</code>、<code>:dot</code>、<code>:dashdot</code> 或 <code>:dashdotdot</code> 之一。</p></li>
+<li><p><code>linewidth</code> 线宽</p></li>
+<li><p><code>transparency</code> <code>alpha</code> 值，即 <span id="math-9" class="math inline">0</span> 和 <span id="math-10" class="math inline">1</span> 之间的一个数，数值越小越透明。</p></li>
+</ul>
+<h4 id="section-12">简单图例<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h4>
+<p>使用 <code>axislegend</code> 可以生成一个简单图例来显示为每条曲线给定的标签。例如：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="341"><code>xs = 0..pi
+lines(xs, x -&gt; sin(x^2), label="sin(x^2)")
+lines!(xs, x -&gt; sin(x)^2, label = "sin(x)^2")
+axislegend()
+
+current_figure()</code></pre></div>
+<p>稍后我们将看到如何控制图例在图中的位置。</p>
+<h4 id="section-13">标题、坐标轴标签、坐标轴刻度<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h4>
+<p>我们见过的基本图形属于 <code>FigureAxisPlot</code> 类型。“坐标轴”部分控制标题、标签、刻度位置等图形属性。这些值可以用不同方式设置。在构建时，我们可以用命名元组向命名参数 <code>axis</code> 传值。</p>
+<p>例如：</p>
+<div id="fig-makie-title-axis-label-xlabel-ylabel"><strong class="caption">图 11</strong>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="362"><code>xs = 0..2pi
+lines(xs, sin;
+      axis=(title="sin(x) 的图像", xlabel="x", ylabel="sin(x)")
+      )</code></pre></div>
+<p>向底层坐标轴传入 <code>title</code>、<code>xlabel</code> 和 <code>ylabel</code> 值</p>
+<a class="permalink" href="#fig-makie-title-axis-label-xlabel-ylabel" aria-label="链接到 fig-makie-title-axis-label-xlabel-ylabel">§</a></div>
+<p>要在图形构建<strong>之后</strong>访问其 <code>axis</code> 元素，可以给 <code>axis</code> 属性（属于 <code>FigureAxisPlot</code> 对象）赋值。例如：</p>
+<div id="fig-makie-title-axis-label-xlabel-ylabel-after-construction"><strong class="caption">图 12</strong>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="377"><code>xs = 0..2pi
+p = lines(xs, sin;
+          axis=(title="sin(x) 的图像", xlabel="x", ylabel="sin(x)")
+          )
+p.axis.xticks = MultiplesTicks(5, pi, "π") # label 5 times using `pi`
+
+current_figure()</code></pre></div>
+<p>一种在构建后访问底层坐标轴的方法。（更系统的方法是生成一个 <code>Figure</code> 并构建一个 <code>Axis</code> 对象来修改。）</p>
+<a class="permalink" href="#fig-makie-title-axis-label-xlabel-ylabel-after-construction" aria-label="链接到 fig-makie-title-axis-label-xlabel-ylabel-after-construction">§</a></div>
+<p>刻度最容易设置为一组取值。上面使用了 <code>MultiplesTicks</code> 函数，以 <span id="math-11" class="math inline">\pi</span> 的倍数作为标签。</p>
+<p>稍后我们将讨论 <code>Makie</code> 如何允许对图形的多个部分（不仅是刻度）进行后续修改，包括数据。</p>
+<h4 id="section-14">图的大小、<span id="math-12" class="math inline">x</span> 和 <span id="math-13" class="math inline">y</span> 范围<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h4>
+<p>正如刚才提到的，我们见过的基本图形属于 <code>FigureAxisPlot</code> 类型。“图”部分可用于调整背景颜色或大小。与坐标轴属性一样，这些值也可以传给一个简单的构造函数：</p>
+<div id="fig-makie-title-axis-figure-size"><strong class="caption">图 13</strong>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="399"><code>lines(xs, sin;
+      axis=(title="sin(x) 的图像", xlabel="x", ylabel="sin(x)"),
+      figure=(;size=(300, 300))
+      )</code></pre></div>
+<p>调整 <code>size</code> 值（针对外层 <code>Figure</code> 对象）</p>
+<a class="permalink" href="#fig-makie-title-axis-figure-size" aria-label="链接到 fig-makie-title-axis-figure-size">§</a></div>
+<p><code>;</code>（在传给 <code>figure</code> 的元组中）是创建只含单个元素的<em>命名</em>元组的一种方法。</p>
+<p>要设置图形的范围，有简写函数 <code>xlims!</code>、<code>ylims!</code> 和 <code>zlims!</code>。如果遇到垂直渐近线，这会很有用，正如生成 <a href="#fig-makie-xlims-ylims">图 14</a> 的代码所示。</p>
+<div id="fig-makie-xlims-ylims"><strong class="caption">图 14</strong>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="416"><code>f(x) = 1/x
+a,b = -1, 1
+xs = range(-1, 1, length=200)
+lines(xs, f)
+ylims!(-10, 10)
+
+current_figure()</code></pre></div>
+<p>调整可能的 <code>y</code> 取值范围（用 <code>ylims!</code>）</p>
+<a class="permalink" href="#fig-makie-xlims-ylims" aria-label="链接到 fig-makie-xlims-ylims">§</a></div>
+<p>调整 <code>y</code> 范围后，由于 <span id="math-14" class="math inline">0</span> 处垂直渐近线左右两侧的取值不同，仍会留下一处伪影。</p>
+<h3 id="section-15">参数函数的图像<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p>空间曲线是函数 <span id="math-15" class="math inline">f:R^2 \rightarrow R</span> 或 <span id="math-16" class="math inline">f:R^3 \rightarrow R</span> 的图像。</p>
+<p>要从一组点构造曲线，在 <span id="math-17" class="math inline">2</span> 维和 <span id="math-18" class="math inline">3</span> 维中有相似的模式：</p>
+<div id="fig-makie-parametric-plot-examples"><strong class="caption">图 15</strong>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="440"><code>r(t) = [sin(2t), cos(3t)]
+ts = range(0, 2pi, length=200)
+pts = Point2.(r.(ts))  # or (Point2∘r).(ts)
+lines(pts)</code></pre></div>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="447"><code>r(t) = [sin(2t), cos(3t), t]
+ts = range(0, 2pi, length=200)
+pts = Point3.(r.(ts))
+lines(pts)</code></pre></div>
+<p>二维和三维参数图</p>
+<a class="permalink" href="#fig-makie-parametric-plot-examples" aria-label="链接到 fig-makie-parametric-plot-examples">§</a></div>
+<p>或者，也可以生成 <span id="math-19" class="math inline">x</span>、<span id="math-20" class="math inline">y</span> 和 <span id="math-21" class="math inline">z</span> 分量的向量，然后按 <code>lines(xs, ys)</code> 或 <code>lines(xs, ys, zs)</code> 的模式绘制。例如，像上面那样使用 <code>unzip</code>，我们本可以用 <code>lines(unzip(r.(ts))...)</code> 完成前面的例子。</p>
+<h4 id="section-16">纵横比<a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h4>
+<p>对参数定义的圆作简单绘图会显示出一个椭圆，因为 <span id="math-22" class="math inline">x</span> 轴和 <span id="math-23" class="math inline">y</span> 轴的纵横比不是 <span id="math-24" class="math inline">1</span>。要强制满足这一点，可以向底层“Axis”对象传入值 <code>aspect=1</code>。<a href="#fig-makie-aspect-ratio-1">图 16</a> 给出了一个例子。</p>
+<div id="fig-makie-aspect-ratio-1"><strong class="caption">图 16</strong>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="465"><code>ts = range(0, 2pi, length=100)
+lines(sin.(ts), cos.(ts);
+      axis=(; aspect = 1))</code></pre></div>
+<p>向坐标轴传入 <code>aspect=1</code> 使 <code>x</code> 轴和 <code>y</code> 轴的刻度比例相等</p>
+<a class="permalink" href="#fig-makie-aspect-ratio-1" aria-label="链接到 fig-makie-aspect-ratio-1">§</a></div>
+<h4 id="section-17">切向量（<code>arrows</code>）<a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h4>
+<p>沿曲线的切向量可以用 <code>arrows</code> 函数相当容易地画出来。<code>arrows</code> 有不同的接口，但我们展示使用位置向量和“向量”向量这一种。对于后者，我们使用 <code>derivative</code> 函数（来自 <code>ForwardDiff</code>）。在三维中差别很小，正如生成 <a href="#fig-makie-parametric-plot-tangent-vectors">图 17</a> 的代码所示。</p>
+<div id="fig-makie-parametric-plot-tangent-vectors"><strong class="caption">图 17</strong>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="482"><code>r(t) = [sin(t), cos(t)] # vector, not tuple
+ts = range(0, 4pi, length=200)
+lines(Point2.(r.(ts)))
+
+nts = 0:pi/4:2pi
+us = r.(nts)
+dus = derivative.(r, nts)
+
+arrows2d!(Point2.(us), Point2.(dus))
+
+current_figure()</code></pre></div>
+<p>以及</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="498"><code>r(t) = [sin(t), cos(t), t] # vector, not tuple
+ts = range(0, 4pi, length=200)
+lines(Point3.(r.(ts)))
+
+nts = 0:pi/2:(4pi-pi/2)
+us = r.(nts)
+dus = derivative.(r, nts)
+
+arrows3d!(Point3.(us), Point3.(dus))
+
+current_figure()</code></pre></div>
+<p>二维和三维中的切线图像</p>
+<a class="permalink" href="#fig-makie-parametric-plot-tangent-vectors" aria-label="链接到 fig-makie-parametric-plot-tangent-vectors">§</a></div>
+<h4 id="section-18">箭头属性<a class="permalink" href="#section-18" aria-label="链接到 section-18">§</a></h4>
+<p><code>arrows</code> 的属性包括</p>
+<ul>
+<li><p><code>arrowsize</code> 用于调整大小</p></li>
+<li><p><code>lengthscale</code> 用于缩放大小</p></li>
+<li><p><code>arrowcolor</code> 用于设置颜色</p></li>
+<li><p><code>arrowhead</code> 用于调整箭头头部</p></li>
+<li><p><code>arrowtail</code> 用于调整箭尾</p></li>
+</ul>
+<h2 id="section-19">曲面<a class="permalink" href="#section-19" aria-label="链接到 section-19">§</a></h2>
+<p><span id="math-25" class="math inline">3</span> 维曲面的图像有助于理解多元函数的行为。有几种常见的可视化形式。</p>
+<h4 id="section-20">由 <span id="math-26" class="math inline">z=f(x,y)</span> 定义的曲面<a class="permalink" href="#section-20" aria-label="链接到 section-20">§</a></h4>
+<p>下面定义的“<code>peaks</code>”函数有几个明显的峰：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="539"><code>function peaks(x, y)
+    p = 3*(1-x)^2*exp(-x^2 - (y+1)^2)
+    p -= 10(x/5-x^3-y^5)*exp(-x^2-y^2)
+    p -= 1/3*exp(-(x+1)^2-y^2)
+    p
+end</code></pre><pre class="output"><samp>peaks (generic function with 1 method)</samp></pre></div>
+<p><a href="#fig-makie-surface-peaks">图 18</a> 展示了 <code>peaks</code> 如何在区域 <span id="math-27" class="math inline">[-5,5]\times[-5,5]</span> 上可视化：</p>
+<div id="fig-makie-surface-peaks"><strong class="caption">图 18</strong>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="551"><code>xs = ys = range(-5, 5, length=25)
+surface(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="图 18" src="/matsh/cwj/541ce74f3468747af8c27d82a8c863960e30f6118942ff584e81f2c7e7350349.png"></div>
+<p>由 <code>surface(xs, ys, f)</code> 生成的曲面图</p>
+<a class="permalink" href="#fig-makie-surface-peaks" aria-label="链接到 fig-makie-surface-peaks">§</a></div>
+<p>调用模式 <code>surface(xs, ys, f)</code> 意味着在 <span id="math-28" class="math inline">x</span>-<span id="math-29" class="math inline">y</span> 平面上的一个矩形网格，该平面由 <code>xs</code> 和 <code>ys</code> 定义，其 <span id="math-30" class="math inline">z</span> 值由 <span id="math-31" class="math inline">f(x,y)</span> 给出。</p>
+<p>或者也可以指定一个由 <span id="math-32" class="math inline">z</span> 值组成的“矩阵”。对于函数 <code>f</code>，用模式 <code>f.(xs, ys')</code> 可以方便地生成它，其中 <code>'</code> 很重要，而所有 <span id="math-33" class="math inline">x</span>-<span id="math-34" class="math inline">y</span> 对的矩阵则通过 <code>Julia</code> 的广播语法得到。</p>
+<div id="fig-makie-surface-using-broadcasting"><strong class="caption">图 19</strong>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="565"><code>zs = peaks.(xs, ys')
+surface(xs, ys, zs);</code></pre></div>
+<p>由 <code>surface(xs, ys, zs)</code> 生成的曲面，其中 <code>zs</code> 是一个数值矩阵</p>
+<a class="permalink" href="#fig-makie-surface-using-broadcasting" aria-label="链接到 fig-makie-surface-using-broadcasting">§</a></div>
+<h5 id="example-1">示例：曲面图的构建<a class="permalink" href="#example-1" aria-label="链接到 example-1">§</a></h5>
+<p>为了看清曲面图是如何构建的，先把网格上的点 <span id="math-35" class="math inline">(x,y,f(x,y))</span> 绘制出来并显示。</p>
+<p>在这个例子中，我们进行降采样以便演示。</p>
+<div id="fig-makie-surface-plot-scatter"><strong class="caption">图 20</strong>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="582"><code>xs = ys = range(-5, 5, length=5)
+pts = [Point3(x, y, peaks(x,y)) for x in xs for y in ys]
+scatter(pts, markersize=25)</code></pre><img loading="lazy" width="1200" height="900" alt="图 20" src="/matsh/cwj/2e0667ca710aa631d1e2defe0fe6117e4a9aeb1a52537d824ded8a2227327fee.png"></div>
+<p>降采样图形中使用的点</p>
+<a class="permalink" href="#fig-makie-surface-plot-scatter" aria-label="链接到 fig-makie-surface-plot-scatter">§</a></div>
+<p>然后把 <a href="#fig-makie-surface-plot-scatter">图 20</a> 中的点连接起来。<code>wireframe</code> 函数在 <a href="#fig-makie-surface-plot-wireframe">图 21</a> 中只展示线框。</p>
+<div id="fig-makie-surface-plot-wireframe"><strong class="caption">图 21</strong>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="595"><code>wireframe(xs, ys, peaks.(xs, ys'); linewidth=5)</code></pre></div>
+<p>降采样图形中使用的线框</p>
+<a class="permalink" href="#fig-makie-surface-plot-wireframe" aria-label="链接到 fig-makie-surface-plot-wireframe">§</a></div>
+<p><code>surface</code> 调用对框架进行三角剖分并填充着色。</p>
+<div id="fig-makie-surface-plot-surface"><strong class="caption">图 22</strong>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="606"><code>surface!(xs, ys, peaks.(xs, ys'))
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 22" src="/matsh/cwj/a3544f71bc60319b8370cea00c694d7993df8070ff6026e94ff0113818f4ae70.png"></div>
+<p>降采样图形中使用的 <code>surface</code> 着色</p>
+<a class="permalink" href="#fig-makie-surface-plot-surface" aria-label="链接到 fig-makie-surface-plot-surface">§</a></div>
+<h4 id="section-21">参数定义的曲面<a class="permalink" href="#section-21" aria-label="链接到 section-21">§</a></h4>
+<p>曲面可以通过函数 <span id="math-36" class="math inline">r(u,v) = (x(u,v), y(u,v), z(u,v))</span> 参数化定义。例如，由 <span id="math-37" class="math inline">z=f(x,y)</span> 生成的曲面形式为 <span id="math-38" class="math inline">r(u,v) = (u,v,f(u,v))</span>。</p>
+<p><code>surface</code> 函数和 <code>wireframe</code> 函数都可用于显示这类曲面。在之前的用法中，<code>x</code> 和 <code>y</code> 值是向量，由它们构成二维网格。对于参数曲面，必须生成 <code>x</code> 值和 <code>y</code> 值的网格。这个函数可以实现这一点：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="623"><code>function parametric_grid(us, vs, r)
+    n,m = length(us), length(vs)
+    xs, ys, zs = zeros(n,m), zeros(n,m), zeros(n,m)
+    for (i, uᵢ) in pairs(us)
+        for (j, vⱼ) in pairs(vs)
+            x,y,z = r(uᵢ, vⱼ)
+            xs[i,j] = x
+            ys[i,j] = y
+            zs[i,j] = z
+        end
+    end
+    (xs, ys, zs)
+end</code></pre><pre class="output"><samp>parametric_grid (generic function with 1 method)</samp></pre></div>
+<p>把数据适当整理后，我们可以直接绘制 <code>surface</code> 图或 <code>wireframe</code> 图。</p>
+<hr>
+<p>顺便一提，上面还可以用嵌套列表推导式更紧凑地完成：</p>
+<pre><code>xs, ys, zs = [[pt[i] for pt in r.(us, vs')] for i in 1:3]</code></pre>
+<p>或者在广播之后直接使用 <code>unzip</code> 函数：</p>
+<pre><code>xs, ys, zs = unzip(r.(us, vs'))</code></pre>
+<hr>
+<p>例如，球面可以用 <span id="math-39" class="math inline">r(u,v) = (\sin(u)\cos(v), \sin(u)\sin(v), \cos(u))</span> 参数化，并通过这些命令可视化，生成 <a href="#fig-makie-parametric-sphere">图 23</a>。</p>
+<div id="fig-makie-parametric-sphere"><strong class="caption">图 23</strong>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="663"><code>r(u,v) = [sin(u)*cos(v), sin(u)*sin(v), cos(u)]
+
+us = range(0, pi, length=25)
+vs = range(0, pi/2, length=25)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 23" src="/matsh/cwj/c303aea6d4913dcb1b5e8eb20de864d7bcbd49597c51fe015237aca1f9ea451d.png"></div>
+<p>使用参数化数据描述的球面一部分</p>
+<a class="permalink" href="#fig-makie-parametric-sphere" aria-label="链接到 fig-makie-parametric-sphere">§</a></div>
+<p>函数 <span id="math-40" class="math inline">g(u)</span> 绕 <span id="math-41" class="math inline">z</span> 轴旋转得到的旋转曲面可以用生成 <a href="#fig-makie-parametric-surface-revolution">图 24</a> 的命令可视化。</p>
+<div id="fig-makie-parametric-surface-revolution"><strong class="caption">图 24</strong>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="682"><code>g(u) = u^2 * exp(-u)
+r(u,v) = (g(u)*sin(v), g(u)*cos(v), u)
+
+us = range(0, 3, length=10)
+vs = range(0, 2pi, length=10)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 24" src="/matsh/cwj/e282bc1bba7a2e46477a5f5bb2323caec42478cd92b951c2aa37eec171b377e9.png"></div>
+<p>由 <code>g</code> 绕 <code>z</code> 轴旋转形成的旋转曲面。</p>
+<a class="permalink" href="#fig-makie-parametric-surface-revolution" aria-label="链接到 fig-makie-parametric-surface-revolution">§</a></div>
+<p>大半径为 <span id="math-42" class="math inline">2</span>、内半径为 <span id="math-43" class="math inline">1/2</span> 的环面在 <a href="#fig-makie-parametric-surface-torus">图 25</a> 中可视化。</p>
+<div id="fig-makie-parametric-surface-torus"><strong class="caption">图 25</strong>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="701"><code>r1, r2 = 2, 1/2
+r(u,v) = ((r1 + r2*cos(v))*cos(u), (r1 + r2*cos(v))*sin(u), r2*sin(v))
+
+us = vs = range(0, 2pi, length=25)
+xs, ys, zs = parametric_grid(us, vs, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 25" src="/matsh/cwj/461b3b9f71a4c3adbcea8820b303800a1b638333ad3654e730216822ef35fdc7.png"></div>
+<p>作为参数定义曲面绘制的环面</p>
+<a class="permalink" href="#fig-makie-parametric-surface-torus" aria-label="链接到 fig-makie-parametric-surface-torus">§</a></div>
+<p><a href="#fig-makie-parametric-surface-mobius-strip">图 26</a> 中生成了一个莫比乌斯带。</p>
+<div id="fig-makie-parametric-surface-mobius-strip"><strong class="caption">图 26</strong>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="718"><code>r(w, θ) = ((1+w*cos(θ/2))*cos(θ), (1+w*cos(θ/2))*sin(θ), w*sin(θ/2))
+
+ws = range(-1/4, 1/4, length=8)
+thetas = range(0, 2pi, length=30)
+xs, ys, zs = parametric_grid(ws, thetas, r)
+
+surface(xs, ys, zs)
+wireframe!(xs, ys, zs)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 26" src="/matsh/cwj/3811a43cddc6eb28555636956561fe952a8768111e4c075c2efab3f04601919b.png"></div>
+<p>莫比乌斯带可以参数化并显示出来</p>
+<a class="permalink" href="#fig-makie-parametric-surface-mobius-strip" aria-label="链接到 fig-makie-parametric-surface-mobius-strip">§</a></div>
+<h2 id="section-22">等高线图（<code>contour</code>、<code>contourf</code>、<code>heatmap</code>）<a class="permalink" href="#section-22" aria-label="链接到 section-22">§</a></h2>
+<p>对于函数 <span id="math-44" class="math inline">z = f(x,y)</span>，曲面图之外的一种替代选择是等高线图。也就是说，针对不同的 <span id="math-45" class="math inline">c</span> 值绘制等值线 <span id="math-46" class="math inline">f(x,y)=c</span>。</p>
+<p>对于函数 <span id="math-47" class="math inline">f(x,y)</span>，生成等高线图的语法与 <code>surface</code> 相同。</p>
+<p>例如，使用前面定义的 <code>peaks</code> 函数，可以在区域 <span id="math-48" class="math inline">[-5,5]\times[-5,5]</span> 上通过 <code>contour(xs, ys, peaks)</code> 生成等高线图。图见 <a href="#fig-makie-contour-peaks">图 27</a>`</p>
+<div id="fig-makie-contour-peaks"><strong class="caption">图 27</strong>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="746"><code>xs = ys = range(-5, 5, length=100)
+contour(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="图 27" src="/matsh/cwj/a2d12ee1e99003e77a683c12f57537584299885ea6e4bdd2af1210fe69cddd9a.png"></div>
+<p><code>peaks</code> 的等高线图</p>
+<a class="permalink" href="#fig-makie-contour-peaks" aria-label="链接到 fig-makie-contour-peaks">§</a></div>
+<p><span id="math-49" class="math inline">5</span> 的默认等高线层数可以用等高线函数的 <code>levels</code> 关键字调整。<a href="#fig-makie-contour-peaks-levels">图 28</a> 展示了 <code>peaks</code> 函数带 <code>levels = 20</code> 的情形。<code>levels</code> 参数还可以精确指定要绘制哪些层。</p>
+<div id="fig-makie-contour-peaks-levels"><strong class="caption">图 28</strong>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="759"><code>contour(xs, ys, peaks; levels = 20)</code></pre><img loading="lazy" width="1200" height="900" alt="图 28" src="/matsh/cwj/78eec7e75a08308d0a782bb54c5fd3573b5e64b29bf78d181233419559b2339a.png"></div>
+<p><code>peaks</code> 的等高线图，指定显示 20 层</p>
+<a class="permalink" href="#fig-makie-contour-peaks-levels" aria-label="链接到 fig-makie-contour-peaks-levels">§</a></div>
+<p>等高线图让峰和谷很容易辨认，因为它们对应着嵌套等高线图案的极限位置。</p>
+<p>由 <code>contourf</code> 生成<em>填充</em>等高线图，如 <a href="#fig-makie-contour-peaks-filled">图 29</a> 所示。</p>
+<div id="fig-makie-contour-peaks-filled"><strong class="caption">图 29</strong>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="772"><code>contourf(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="图 29" src="/matsh/cwj/ac39dca95c0d7541d8df47ebb70d16b4f3c0c9ff09f42560cadfaa5d750c33a0.png"></div>
+<p><code>contourf</code> 命令生成填充等高线图</p>
+<a class="permalink" href="#fig-makie-contour-peaks-filled" aria-label="链接到 fig-makie-contour-peaks-filled">§</a></div>
+<p>另一种相关的替代可视化方法是用颜色表示数值大小，即热图，由 <code>heatmap</code> 函数生成。调用语法与 <code>contour</code> 和 <code>surface</code> 相似。<a href="#fig-makie-heatmatp-peaks">图 30</a> 通过图上的“热点”展示峰和谷。</p>
+<div id="fig-makie-heatmatp-peaks"><strong class="caption">图 30</strong>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="783"><code>heatmap(xs, ys, peaks)</code></pre><img loading="lazy" width="1200" height="900" alt="图 30" src="/matsh/cwj/aeb1ed7215c3c7ae6ef3243428aedf4f7849d1eb64ad99148ce464cd895019da.png"></div>
+<p><code>peaks</code> 函数的热图</p>
+<a class="permalink" href="#fig-makie-heatmatp-peaks" aria-label="链接到 fig-makie-heatmatp-peaks">§</a></div>
+<h5 id="example-2">示例<a class="permalink" href="#example-2" aria-label="链接到 example-2">§</a></h5>
+<p><code>MakieGallery</code> 包包含一个同时带有线框和二维等高线图的曲面图示例。这里我们用 <code>peaks</code> 函数按 <span id="math-50" class="math inline">5</span> 缩放来重现它。</p>
+<p>要绘制的函数和定义域描述如下：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="798"><code>xs = ys = range(-5, 5, length=51)
+zs = peaks.(xs, ys') / 5;</code></pre></div>
+<p>这些数据是 <code>zs</code> 生成的，因为 <code>wireframe</code> 不提供传入函数的接口。</p>
+<p><code>surface</code> 和 <code>wireframe</code> 图形按如下方式生成。下面我们用 <code>Figure</code> 和 <code>Axis</code> 手动创建图和坐标轴对象（如图所示）。这样做是为了通过坐标轴对象的 <code>elevation</code> 参数设置观察角度。我们在 <a href="#fig-makie-peaks-surface-wireframe">图 31</a> 中把图形绘制到这个坐标轴上，然后显示 <code>Figure</code> 对象。</p>
+<div id="fig-makie-peaks-surface-wireframe"><strong class="caption">图 31</strong>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="809"><code>fig = Figure()
+ax3 = Axis3(fig[1,1];   # upper left of `fig`
+            elevation=pi/9, azimuth=pi/16)
+
+surface!(ax3, xs, ys, zs)
+wireframe!(ax3, xs, ys, zs;
+           overdraw = true, transparency = true,
+           color = (:black, 0.1))
+
+fig                    # Figure object displays graphic</code></pre><img loading="lazy" width="1200" height="900" alt="图 31" src="/matsh/cwj/a0a52bb1e68541f0c1f216f71a7cd07637f313a7272f6d4b924369fde8408245.png"></div>
+<p><code>peaks</code> 函数的曲面与线框</p>
+<a class="permalink" href="#fig-makie-peaks-surface-wireframe" aria-label="链接到 fig-makie-peaks-surface-wireframe">§</a></div>
+<p>接下来，我们向 <a href="#fig-makie-peaks-surface-wireframe">图 31</a> 添加等高线图以生成 <a href="#fig-makie-peaks-surface-wireframe-contour">图 32</a>。简单调用 <code>contour!(scene, xs, ys, zs)</code> 会把等高线放在 <span id="math-51" class="math inline">z=0</span> 高度，这会很难看清。相反，把它放在图的“底部”更为理想。</p>
+<p>为了确定最小值，我们找出它（并四舍五入），并把参数 <code>transformation = (:xy, zmin)</code> 传给 <code>contour!</code>：</p>
+<div id="fig-makie-peaks-surface-wireframe-contour"><strong class="caption">图 32</strong>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="830"><code>zmin, zmax = extrema(zs)
+zmin, zmax = floor(zmin), ceil(zmax) # round down/up
+contour!(ax3, xs, ys, zs;
+         levels = 15, linewidth = 2,
+         transformation = (:xy, zmin))
+zlims!(ax3, zmin, zmax)
+
+fig</code></pre><img loading="lazy" width="1200" height="900" alt="图 32" src="/matsh/cwj/d70420c8e48430d811913e08fd6cc2c16ab33de8817298601d6414e6394aff88.png"></div>
+<p><code>peaks</code> 函数的曲面、线框与等高线</p>
+<a class="permalink" href="#fig-makie-peaks-surface-wireframe-contour" aria-label="链接到 fig-makie-peaks-surface-wireframe-contour">§</a></div>
+<p><code>transformation</code> 绘图属性在某一位置设置一个“平面”（<code>:xy</code>、<code>:yz</code> 或 <code>:xz</code> 之一），本例中为 <code>zmin</code>。</p>
+<p>稍后会更详细地讨论手动构建图和坐标轴对象。</p>
+<h3 id="section-23">三维等高线图<a class="permalink" href="#section-23" aria-label="链接到 section-23">§</a></h3>
+<p><code>contour</code> 函数也能绘制 <span id="math-52" class="math inline">3</span> 维等高线图。同心球面，即 <span id="math-53" class="math inline">x^2 + y^2 + z^2 = c</span> 对于 <span id="math-54" class="math inline">c &gt; 0</span> 的等高面，展示在 <a href="#fig-makie-contour-three-d">图 33</a> 中。</p>
+<div id="fig-makie-contour-three-d"><strong class="caption">图 33</strong>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="856"><code>f(x,y,z) = x^2 + y^2 + z^2
+xs = ys = zs = range(-3, 3, length=100)
+
+contour(xs, ys, zs, f)</code></pre><img loading="lazy" width="1200" height="900" alt="图 33" src="/matsh/cwj/da6898105fc94b73f0ce169462f098adaba989e1c709dd725a3cb29e303cb85b.png"></div>
+<p>三维等高线图</p>
+<a class="permalink" href="#fig-makie-contour-three-d" aria-label="链接到 fig-makie-contour-three-d">§</a></div>
+<h3 id="section-24">隐式定义的曲线和曲面<a class="permalink" href="#section-24" aria-label="链接到 section-24">§</a></h3>
+<p>假设 <span id="math-55" class="math inline">f</span> 是一个标量值函数。如果 <code>f</code> 以两个变量为输入，那么方程 <span id="math-56" class="math inline">f(x,y) = 0</span> 把 <span id="math-57" class="math inline">y</span> 隐式定义为 <span id="math-58" class="math inline">x</span> 的函数；<span id="math-59" class="math inline">y</span> 可以<em>在局部</em>用一条曲线可视化。如果 <span id="math-60" class="math inline">f</span> 以三个变量为输入，那么方程 <span id="math-61" class="math inline">f(x,y,z)=0</span> 把 <span id="math-62" class="math inline">z</span> 隐式定义为 <span id="math-63" class="math inline">x</span> 和 <span id="math-64" class="math inline">y</span> 的函数；<span id="math-65" class="math inline">z</span> 可以<em>在局部</em>用一个曲面可视化。</p>
+<h4 id="section-25">隐式定义的曲线<a class="permalink" href="#section-25" aria-label="链接到 section-25">§</a></h4>
+<p>一个方程的图像是满足该方程的所有 <span id="math-66" class="math inline">(x,y)</span> 值的集合。这比函数的图像更一般，后者可以看作方程 <span id="math-67" class="math inline">y=f(x)</span> 的图像。如果一个 <span id="math-68" class="math inline">x</span>-<span id="math-69" class="math inline">y</span> 方程的相关方程 <span id="math-70" class="math inline">f(x,y)=0</span> 的解集能够被确定，那么这个方程就可以画出来，因为我们可以把方程中的所有项移到一边，并定义 <span id="math-71" class="math inline">f</span> 为有项那一侧的规则。隐函数定理保证在某些条件下，在点 <span id="math-72" class="math inline">(x, y)</span> 附近的<em>局部</em>范围内，值 <span id="math-73" class="math inline">y</span> 可以表示为 <span id="math-74" class="math inline">x</span> 的函数。因此，方程 <span id="math-75" class="math inline">f(x,y)=0</span> 的图像可以通过把这些局部函数表示拼接起来而得到。</p>
+<p>把 <code>levels</code> 参数设置为 <code>[0]</code>，等高线图就能生成这些图像。</p>
+<div id="fig-makie-implicit-plot"><strong class="caption">图 34</strong>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="881"><code>f(x,y) = x^3 + x^2 + x + 1 - x*y        # solve x^3 + x^2 + x + 1 = x*y
+xs = range(-5, 5, length=100)
+ys = range(-10, 10, length=100)
+
+contour(xs, ys, f; levels=[0])</code></pre><img loading="lazy" width="1200" height="900" alt="图 34" src="/matsh/cwj/83f44573aad77f77623b117595bbe66aab3c71459ce5698665462cacfe3de91c.png"></div>
+<p>使用 <code>contour</code> 绘制隐式定义的函数图像</p>
+<a class="permalink" href="#fig-makie-implicit-plot" aria-label="链接到 fig-makie-implicit-plot">§</a></div>
+<p><code>implicitPlots.jl</code> 函数结合 <code>Contour</code> 包和一个 <code>Plots</code> 绘图配方来绘制这类图像。这里我们看看如何以类似方式使用 <code>Makie</code>：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="894"><code>#| eval: false
+import Contour
+
+function implicit_plot(xs, ys, f; kwargs...)
+    fig = Figure()
+    ax = Axis(fig[1,1])
+    implicit_plot!(ax, xs, ys, f; kwargs...)
+    fig
+end
+
+function implicit_plot!(ax, xs, ys, f; kwargs...)
+    z = [f(x, y) for x in xs, y in ys]
+    cs = Contour.contour(collect(xs), collect(ys), z, 0.0)
+    ls = Contour.lines(cs)
+
+    isempty(ls) &amp;&amp; error("empty")
+
+    for l ∈ ls
+        us, vs = Contour.coordinates(l)
+        lines!(ax, us, vs; kwargs...)
+    end
+
+end</code></pre></div>
+<h4 id="section-26">隐式定义的曲面，<span id="math-76" class="math inline">F(x,y,z)=0</span><a class="permalink" href="#section-26" aria-label="链接到 section-26">§</a></h4>
+<p>要绘制方程 <span id="math-77" class="math inline">F(x,y,z)=0</span>，其中 <span id="math-78" class="math inline">F</span> 是标量值函数，隐函数定理再次说明，在一定条件下，在任何解 <span id="math-79" class="math inline">(x,y,z)</span> 附近，<span id="math-80" class="math inline">z</span> 都可以表示为 <span id="math-81" class="math inline">x</span> 和 <span id="math-82" class="math inline">y</span> 的函数，因此其图像看起来就像拼接在一起的多个曲面。</p>
+<p>使用 <code>Makie</code>，许多隐式定义的曲面都可以用 <code>contour</code> 加属性 <code>levels=[0]</code> 来充分表示。我们将演示这项技术。</p>
+<section id="glmakie" class="callout-note">
+<h2 id="section-27">GLMakie<a class="permalink" href="#section-27" aria-label="链接到 section-27">§</a></h2>
+<p><code>CairoMakie</code> 后端无法处理接下来的几幅图，因此在导入之后，下面使用 <code>GLMakie.contour</code>：</p>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="932"><code>import GLMakie</code></pre></div>
+</section>
+<p>首先，我们把球面作为 <span id="math-83" class="math inline">F(x,y,z) = x^2 + y^2 + z^2 - 1 = 0</span> 的解在 <a href="#fig-makie-implicit-plot-3d">图 35</a> 中隐式地绘制出来。</p>
+<div id="fig-makie-implicit-plot-3d"><strong class="caption">图 35</strong>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="940"><code>f(x) = norm(x)^2 - 1
+ϕ(x,y,z) = (x,y,z)
+xs = ys = zs = range(-3/2, 3/2, 100)
+GLMakie.contour(xs, ys, zs, f∘ϕ; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="图 35" src="/matsh/cwj/b395aefe78ff07b11781766ae6225c13c2d3dd80545415be1e29fa802c3395de.png"></div>
+<p>用 <code>contour</code> 绘制的三维隐式定义曲面</p>
+<a class="permalink" href="#fig-makie-implicit-plot-3d" aria-label="链接到 fig-makie-implicit-plot-3d">§</a></div>
+<p><a href="#fig-makie-implicit-plot-3d-intersection">图 36</a> 展示了一个球面与另一个曲面的交叠情形。为区分不同的曲面，选择了不同的颜色映射。</p>
+<div id="fig-makie-implicit-plot-3d-intersection"><strong class="caption">图 36</strong>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="954"><code>r₂(x) = sum(x.^2) - 2 # a sphere
+r₄(x) = sum(x.^4) - 1
+ϕ(x,y,z) = (x,y,z)
+
+xs = ys = zs = range(-2, 2, 100)
+GLMakie.contour(xs, ys, zs, r₂∘ϕ; levels = [0], colormap=:RdBu)
+GLMakie.contour!(xs, ys, zs, r₄∘ϕ; levels = [0], colormap=:viridis)
+current_figure()</code></pre><img loading="lazy" width="1200" height="900" alt="图 36" src="/matsh/cwj/8f67cc0af67862ab8492384399757e1bbcf339501d7bc731c37b4051dddb35ec.png"></div>
+<p>三维中的两个隐式定义曲面，通过不同颜色映射加以区分</p>
+<a class="permalink" href="#fig-makie-implicit-plot-3d-intersection" aria-label="链接到 fig-makie-implicit-plot-3d-intersection">§</a></div>
+<p><a href="#fig-makie-implicit-genus-2-function">图 37</a> 给出了一个来自 <a href="https://en.wikipedia.org/wiki/Implicit_surface">Wikipedia</a> 的例子，展示了一个亏格为 <span id="math-84" class="math inline">2</span> 的隐式曲面。</p>
+<div id="fig-makie-implicit-genus-2-function"><strong class="caption">图 37</strong>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="971"><code>f(x,y,z) = 2y*(y^2 -3x^2)*(1-z^2) + (x^2 +y^2)^2 - (9z^2-1)*(1-z^2)
+xs = ys = zs = range(-5/2, 5/2, 100)
+GLMakie.contour(xs, ys, zs, f; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="图 37" src="/matsh/cwj/b31f055be0edec843d3a12102f3623826c2756f5de2e175cd61f69143e7839d3.png"></div>
+<p>亏格为 2 的函数的隐式曲面。不过这幅图渲染效果不好，因为孔洞没有显示出来。</p>
+<a class="permalink" href="#fig-makie-implicit-genus-2-function" aria-label="链接到 fig-makie-implicit-genus-2-function">§</a></div>
+<p><code>Implicit3DPlotting</code> 包采用类似 <code>ImplicitPlots</code> 的方法来表示这类曲面。它把 <code>Contour</code> 包的计算替换为 <span id="math-85" class="math inline">3</span> 维替代方案（通过 <code>Meshing</code> 和 <code>GeometryBasics</code> 包提供）。这个包有一个 <code>plot_implicit_surface</code> 函数，作用与刚才演示的类似，但能处理 <a href="#fig-makie-implicit-genus-2-function">图 37</a> 中未显示的“孔洞”。</p>
+<p><code>plot_implicit_surface</code> 接受单参数函数，因此我们把 <code>f</code> 包在 <code>splat</code> 里面，后者接收这个单一参数并把它们“展开”，以便使用 <code>f</code>。结果见 <a href="#fig-makie-implicit-genus-2-function-Implicit3DPlotting">图 38</a>。</p>
+<div id="fig-makie-implicit-genus-2-function-Implicit3DPlotting"><strong class="caption">图 38</strong>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="986"><code>using Implicit3DPlotting
+plot_implicit_surface(splat(f); xlims=(-5/2, 5/2), ylims=(-5/2, 5/2))</code></pre><img loading="lazy" width="1600" height="1600" alt="图 38" src="/matsh/cwj/7a2a49a9e194b18a9955fb2f796b63606e051b458d31d705758a28e774eb5287.png"></div>
+<p>亏格为 2 的函数的隐式曲面。这个用 <code>Implicit3DPlotting</code> 包渲染的曲面显示出了曲面上的孔洞。</p>
+<a class="permalink" href="#fig-makie-implicit-genus-2-function-Implicit3DPlotting" aria-label="链接到 fig-makie-implicit-genus-2-function-Implicit3DPlotting">§</a></div>
+<p>最后一个例子来自 Wikipedia，是卡西尼卵形线，它“可以定义为到 <span id="math-86" class="math inline">n</span> 个给定点的距离之<em>积</em>为常数的点集。”</p>
+<div id="fig-makie-implicit-cassini-oval"><strong class="caption">图 39</strong>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="1000"><code>function cassini(λ, ps = ((1,0,0), (-1, 0, 0))) # cassini returns a function
+    n = length(ps)
+    x -&gt; prod(norm(x .- p) for p ∈ ps) - λ^n
+end
+xs = ys = zs = range(-3/2, 3/2, 100)
+GLMakie.contour(xs, ys, zs, cassini(0.80) ∘ ϕ; levels=[0], colormap=:RdBu)</code></pre><img loading="lazy" width="1200" height="900" alt="图 39" src="/matsh/cwj/81c00fb7ab190e471d12120370151ede21cd6228cd170ed556dd4c1c93d15b40.png"></div>
+<p>隐式定义的卡西尼卵形线</p>
+<a class="permalink" href="#fig-makie-implicit-cassini-oval" aria-label="链接到 fig-makie-implicit-cassini-oval">§</a></div>
+<h2 id="section-28">向量场：<span id="math-87" class="math inline">f:R^2 \rightarrow R^2</span> 的可视化<a class="permalink" href="#section-28" aria-label="链接到 section-28">§</a></h2>
+<p>向量场 <span id="math-88" class="math inline">f(x,y) = \langle y, -x \rangle</span> 可以可视化为位于网格上的一组向量 <span id="math-89" class="math inline">f(x,y)</span>。这些箭头可以用 <code>arrows</code> 函数可视化。<code>arrows</code> 函数接收一个表示锚点的点向量和一个表示向量的点向量。</p>
+<p>我们可以通过以下代码在规则网格上生成它们：</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="1021"><code>f(x, y) = [y, -x]
+xs = ys = -5:5
+pts = vec(Point2.(xs, ys'))
+dus = vec(Point2.(f.(xs, ys')));
+first(pts), first(dus)  # show an example</code></pre><pre class="output"><samp>([-5, -5], [-5, 5])</samp></pre></div>
+<p>对 <code>(xs, ys')</code> 广播确保每一对可能的取值都会被遍历到。<code>vec</code> 调用把数组重塑为向量。</p>
+<p>在处理好的数据上调用 <code>arrows</code> 会生成该图形：</p>
+<div id="fig-makie-arrows-vector-field"><strong class="caption">图 40</strong>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="1035"><code>arrows2d(pts, dus)</code></pre></div>
+<p>由 <code>arrows2d</code> 生成的向量场图。还需要修改。</p>
+<a class="permalink" href="#fig-makie-arrows-vector-field" aria-label="链接到 fig-makie-arrows-vector-field">§</a></div>
+<p>网格乍看似乎旋转了，但也令人困惑。这是因为当 <span id="math-90" class="math inline">(x,y)</span> 值离原点越远时向量长度越大。绘制<em>归一化</em>后的值（每个长度都是 <span id="math-91" class="math inline">1</span>）可以很容易地借助 <code>norm</code> 完成（它位于标准库 <code>LinearAlgebra</code> 中）：</p>
+<div id="fig-makie-arrows-vector-field-modified"><strong class="caption">图 41</strong>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="1045"><code>dvs = dus ./ norm.(dus)
+arrows2d(pts, dvs)</code></pre></div>
+<p>修改后由 <code>arrows2d</code> 生成的向量场图</p>
+<a class="permalink" href="#fig-makie-arrows-vector-field-modified" aria-label="链接到 fig-makie-arrows-vector-field-modified">§</a></div>
+<p><a href="#fig-makie-arrows-vector-field-modified">图 41</a> 中的旋转模式比 <a href="#fig-makie-arrows-vector-field">图 40</a> 中清晰得多。</p>
+<p><code>streamplot</code> 函数也展示了这一现象。它实现了一个“把箭头放在某处，并从那里向两个方向延伸流线的算法。然后，它（从剩余位置中）选择一个新的位置，重复这一过程，直到流线被阻断；此后选取新的起点，再次重复该过程。”</p>
+<p><code>streamplot</code> 函数期望的是 <code>Point</code> 而不是一对值，因此我们稍微调整 <code>f</code> 并按 <code>streamplot(g, xs, ys)</code> 的模式调用该函数：</p>
+<div id="fig-makie-arrows-vector-field-streamplot"><strong class="caption">图 42</strong>
+<div class="code-cell" id="cell-59"><pre class="julia" data-line="1062"><code>f(x, y) = [y, -x]
+g(xs) = Point2(f(xs...))
+
+streamplot(g, -5..5, -5..5)</code></pre><img loading="lazy" width="1200" height="900" alt="图 42" src="/matsh/cwj/6a35dc3390d026120b9065ed9d6ad681dc150683b1a66553995e0e67e034f0b7.png"></div>
+<p>由 <code>streamplot</code> 生成的图形</p>
+<a class="permalink" href="#fig-makie-arrows-vector-field-streamplot" aria-label="链接到 fig-makie-arrows-vector-field-streamplot">§</a></div>
+<p>（我们使用区间记法设置观察范围，也可以使用范围。）</p>
+<section id="注意" class="callout-note">
+<h2 id="section-29">注意<a class="permalink" href="#section-29" aria-label="链接到 section-29">§</a></h2>
+<p><code>streamplot</code> 的调用模式与其他函数（例如 <code>surface</code>）不同，在于函数放在第一位。</p>
+</section>
+<h2 id="section-30">可布局对象<a class="permalink" href="#section-30" aria-label="链接到 section-30">§</a></h2>
+<p><code>FigureAxisPlot</code> 由一个外层图和一个或多个坐标轴组成。可以直接用如下模式构建它们：</p>
+<div id="fig-makie-figure-axis"><strong class="caption">图 43</strong>
+<div class="code-cell" id="cell-60"><pre class="julia" data-line="1086"><code>F = Figure()        # can pass size=(w,h)
+ax = Axis(F[1,1])   # can pass title, xlabel, ylabel, ...
+ylims!(ax, (-5, 5)) # can limit viewing window size for an axis
+
+xs = range(-8, 8, 100)
+ys = xs .+ sin.(xs)
+lines!(ax, xs, ys)  # layer on the axis, not the figure
+
+F                   # display figure</code></pre></div>
+<p>构建图和用于叠加的坐标轴的基本模式</p>
+<a class="permalink" href="#fig-makie-figure-axis" aria-label="链接到 fig-makie-figure-axis">§</a></div>
+<p><code>Makie</code> 让把各个单独绘图拼成组合图变得非常容易。为了演示，我们创建一幅由函数的图像、其导数图像及其二阶导数图像组成的图形。在这幅图形中，我们还为标签留出空间。</p>
+<section id="注意-1" class="callout-note">
+<h2 id="section-31">注意<a class="permalink" href="#section-31" aria-label="链接到 section-31">§</a></h2>
+<p>布局<a href="https://makie.juliaplots.org/stable/tutorials/layout-tutorial/">教程</a> 对这一主题有<em>多得多</em>的细节介绍。</p>
+</section>
+<p>为了布局我们自己的组合图形，我们手动管理图和坐标轴。下面的命令创建一个图，然后把坐标轴分配到图的特定区域：</p>
+<div class="code-cell" id="cell-61"><pre class="julia" data-line="1114"><code>F = Figure()
+#af   = F[2,1:2]   = Axis(F)
+#afp  = F[3,1:end] = Axis(F)
+#afpp = F[4,:]     = Axis(F)
+af   = Axis(F[2,1:2])
+afp  = Axis(F[3,1:end])
+afpp = Axis(F[4,:])</code></pre><pre class="output"><samp>Makie.Axis with 0 plots:</samp></pre></div>
+<p>坐标轴命名为 <code>af</code>、<code>afp</code> 和 <code>afpp</code>，因为它们将分别容纳对应的图像。这里的关键是使用矩阵记法把图形布局成网格。第一个位于第 2 行、第 1 到第 2 列；第二个位于第 3 行，同样占所有列；第三个位于第 4 行、占所有列。</p>
+<p>在这幅图中，我们希望三幅图形的 <span id="math-92" class="math inline">x</span> 轴相互关联。这条命令确保这一点：</p>
+<div class="code-cell" id="cell-62"><pre class="julia" data-line="1130"><code>linkxaxes!(af, afp, afpp);</code></pre></div>
+<p>通过关联坐标轴，如果其中一个被更新，例如通过 <code>xlims!</code> 更新，其他的也会一并更新。</p>
+<p>现在我们绘制函数。这里的关键是 <code>lines!</code> 的修改形式把要修改的坐标轴对象作为第一个参数：</p>
+<div class="code-cell" id="cell-63"><pre class="julia" data-line="1140"><code>f(x) = 8x^4 - 8x^2 + 1
+fp(x) = 32x^3 - 16x
+fpp(x) = 96x^2 - 16
+
+xs = -1..1
+lines!(af,   xs, f)
+lines!(afp,  xs, fp)
+lines!(afp,  xs, zero, color=:blue)
+lines!(afpp, xs, fpp)
+lines!(afpp, xs, zero, color=:blue);</code></pre></div>
+<p>我们可以在构建每个坐标轴时或构建之后给它添加标题信息，使用类似下面的命令：</p>
+<div class="code-cell" id="cell-64"><pre class="julia" data-line="1156"><code>af.title="f"
+afp.title="fp"
+afpp.title="fpp";</code></pre></div>
+<p>最后，我们在第一行添加一个标签，但为了演示，只使用第一列。</p>
+<div class="code-cell" id="cell-65"><pre class="julia" data-line="1165"><code>Label(F[1,1], """
+Plots of f and its first and second derivatives.
+When the first derivative is zero, the function
+f has relative extrema. When the second derivative
+is zero, the function f has an inflection point.
+""");</code></pre></div>
+<p>我们在 <a href="#fig-makie-layoutables">图 44</a> 中显示这幅图</p>
+<div id="fig-makie-layoutables"><strong class="caption">图 44</strong>
+<div class="code-cell" id="cell-66"><pre class="julia" data-line="1177"><code>F</code></pre></div>
+<p>包含多个坐标轴的图</p>
+<a class="permalink" href="#fig-makie-layoutables" aria-label="链接到 fig-makie-layoutables">§</a></div>
+<h2 id="section-32">可观察对象<a class="permalink" href="#section-32" aria-label="链接到 section-32">§</a></h2>
+<section id="本节内容需要更新" class="callout-note">
+<h2 id="section-33">本节内容需要更新<a class="permalink" href="#section-33" aria-label="链接到 section-33">§</a></h2>
+<p>随着 <code>v"0.24"</code> 版 Makie 的变化，使用 <code>Observables</code> 之外也有了替代方案。这些笔记需要更新以反映这一变化。</p>
+</section>
+<p><code>Makie</code> 中绘图的基本组件可以<a href="https://makie.juliaplots.org/stable/documentation/nodes/index.html#observables_interaction">交互式</a>地更新。历史上 <code>Makie</code> 使用 <code>Observables</code> 包，它能让复杂的交互非常自然地建模。下面我们给出一个简单例子，不过较新版本的 <code>Makie</code> 依赖于另一种机制。</p>
+<p>在 Makie 中，<code>Observable</code> 是一种允许更新其值的结构，类似于数组。当值改变时，可观察对象可以触发事件。可观察对象可以依赖其他可观察对象，因此事件可以级联。</p>
+<p>这个简单示例展示了如何使用可观察对象 <code>h</code> 创建表示一条割线的点集合。图中显示了 <code>h=3/2</code> 的值。</p>
+<div id="fig-makie-observable"><strong class="caption">图 45</strong>
+<div class="code-cell" id="cell-67"><pre class="julia" data-line="1203"><code>begin
+f(x) = sqrt(x)
+c = 1
+xs = 0..3
+h′ = Observable(3/2)
+
+points = lift(h′) do h
+    xs = [0,c,c+h,3]
+    tl = x -&gt; f(c) + (f(c+h)-f(c))/h * (x-c)
+    [Point2(x, tl(x)) for x ∈ xs]
+end
+
+lines(xs, f)
+lines!(points)
+current_figure()
+end</code></pre></div>
+<p>使用 <code>Observable</code> 的示意图</p>
+<a class="permalink" href="#fig-makie-observable" aria-label="链接到 fig-makie-observable">§</a></div>
+<p>我们可以更新 <code>h</code> 的值，使用 <code>setindex!</code> 记法（方括号）。例如，要看到当 <span id="math-93" class="math inline">h \rightarrow 0</span> 时割线是对切线的良好近似，我们可以把 <code>h</code> 设为 <code>1/4</code> 并在 <a href="#fig-makie-observable-updated">图 46</a> 中重新绘图。</p>
+<div id="fig-makie-observable-updated"><strong class="caption">图 46</strong>
+<div class="code-cell" id="cell-68"><pre class="julia" data-line="1228"><code>h′[] = 1/4
+current_figure()</code></pre></div>
+<p>与 <a href="#fig-makie-observable">图 45</a> 相同的图，但 <code>h'</code> 值已更新</p>
+<a class="permalink" href="#fig-makie-observable-updated" aria-label="链接到 fig-makie-observable-updated">§</a></div>
+<p><code>h[] = 1/4</code> 这一行更新了 <code>h</code>，它又更新了 <code>points</code>（一个点从 <code>h</code> 被提升出来），进而更新了图形。（在这些笔记中，我们重新绘图来查看变化；但在交互式会话中，当前<em>已显示</em>的图会被更新，无需重新绘图。）</p>
+<p>最后，这个示例展示了如何添加一个滑块，用鼠标调整 <code>h</code> 的值。与之前一样，滑块对象与标签一起通过网格位置来摆放。</p>
+<div id="fig-makie-slider-added"><strong class="caption">图 47</strong>
+<div class="code-cell" id="cell-69"><pre class="julia" data-line="1242"><code>let
+f(x) = sqrt(x)
+c = 1
+xs = 0..3
+
+F = Figure()
+ax = Axis(F[1,1:2])
+h = Slider(F[2,2], range = 0.01:0.01:1.5, startvalue = 1.5)
+Label(F[2,1], "调整滑块以改变 `h`";
+      justification = :left)
+
+points = lift(h.value) do h
+    xs = [0,c,c+h,3]
+    tl = x-&gt; f(c) + (f(c+h)-f(c))/h * (x-c)
+    [Point2(x, tl(x)) for x ∈ xs]
+end
+
+lines!(ax, xs, f)
+lines!(ax, points)
+scatter!(ax, points; markersize=10)
+    current_figure()
+end</code></pre><img loading="lazy" width="1200" height="900" alt="图 47" src="/matsh/cwj/4bcf7f286e70f4926a044064f31b078a0e9eea198b23218948aa915de09f373a.png"></div>
+<p>在位置 <code>F[2,2]</code> 添加并通过 <code>lift</code> 连接的滑块</p>
+<a class="permalink" href="#fig-makie-slider-added" aria-label="链接到 fig-makie-slider-added">§</a></div>
+<p>滑块的值通过其 <code>value</code> 分量被“提升”，如图所示。除此之外，上面的代码与只对 <code>h</code> 使用可观察对象非常相似。</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document">
+<hr>
+<ol>
+<li id="fn1"><p>本例修改自 <a href="https://discourse.julialang.org/t/how-to-plot-step-functions-x-correctly-in-julia/84087/5">discourse</a> 上用户 <code>@rafael.guerra</code> 的一篇帖子。<a class="footnote-back" href="#fnref1">↩︎</a></p></li>
+<li id="fn2"><p>本例为底层的 <code>Axis</code> 对象添加注释，该对象通过元组解构提取。稍后我们将展示一种更直接的方法，即先创建 <code>Figure</code> 对象再创建 <code>Axis</code> 对象。<a class="footnote-back" href="#fnref2">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,410 @@
+<h2 id="section-1">SciML 系列包<a class="permalink" href="#section-1" aria-label="链接到 section-1">§</a></h2>
+<p><code>Julia</code> 生态系统发展迅速，其中许多进展得益于 <a href="https://github.com/SciML">SciML</a>（科学机器学习，Scientific Machine Learning）组织的推动。</p>
+<p>本节介绍该组织提供的一些包，可用来替代本讲义中采用的相应工具。该组织的成员开发了许多求解各类微分方程的包，并在此基础上拓展到其他领域。近来的许多工作是为生态系统中的其他包编写统一接口，下文将介绍其中几种。由于不涉及原位修改、稀疏性等特性，这里不讨论 SciML 的一项重要承诺：“性能优先，性能问题视为程序缺陷。”有兴趣的读者可参阅相关包的文档。</p>
+<p>这些包的基本用法遵循<a href="../odes-solve/">“问题—算法—求解”接口</a>一节介绍的模式。<a href="../odes-differential-equations/">常微分方程</a>一节也简要讨论过这一接口。</p>
+<section id="注意" class="callout-note">
+<h2 id="section-2">注意<a class="permalink" href="#section-2" aria-label="链接到 section-2">§</a></h2>
+<p>这些包正在快速开发中，今后很可能有所变动。</p>
+</section>
+<p>本节使用 <code>SciML</code> 的以下几个包：</p>
+<div class="code-cell" id="cell-1"><pre class="julia" data-line="21"><code>using NonlinearSolve
+using ModelingToolkit
+using Optimization
+using OptimizationOptimJL
+using Integrals</code></pre></div>
+<p>此外还使用下列包：</p>
+<div class="code-cell" id="cell-2"><pre class="julia" data-line="31"><code>using ForwardDiff
+using QuadGK
+using Plots
+using StaticArrays
+using BenchmarkTools</code></pre></div>
+<h2 id="section-3">符号计算（<code>Symbolics</code>）<a class="permalink" href="#section-3" aria-label="链接到 section-3">§</a></h2>
+<p>该组织提供了 <code>Symbolics</code>、<code>SymbolicUtils</code> 和 <code>ModelingToolkit</code> 包，可用来替代本讲义各处采用的 <code>SymPy</code>。更多细节见 <a href="../alternatives-symbolics/">Symbolics</a> 一节、该包的<a href="https://symbolics.juliasymbolics.org/stable/">文档</a>或 <a href="https://github.com/JuliaSymbolics/SymbolicUtils.jl">SymbolicsUtils</a> 的文档。</p>
+<h2 id="section-4">解方程<a class="permalink" href="#section-4" aria-label="链接到 section-4">§</a></h2>
+<p>求解一个方程或联立求解多个方程时，线性情形与非线性情形有所不同。线性方程通常容易求解，但不同方法的效率可能有差别；非线性方程在多数情况下需要用数值方法求解。</p>
+<h3 id="section-5"><code>LinearSolve</code><a class="permalink" href="#section-5" aria-label="链接到 section-5">§</a></h3>
+<p><code>LinearSolve</code> 包旨在推广线性方程的求解方法。许多线性方程组可以直接写成矩阵方程 <code>Ax=b</code>。对此，<code>Julia</code> 借鉴 MATLAB，提供了 <code>A \ b</code> 接口以求出 <code>x</code>。有些问题不便写成这种形式，另一些问题可能需要指定不同的容差。<code>LinearSolve</code> 包旨在为这些情形提供统一接口。本讲义未遇到这类问题，故不作介绍。符号计算方面，<code>Symbolics.solve_for</code> 函数已在 <a href="../alternatives-symbolics/">Symbolics</a> 一节介绍。</p>
+<h3 id="section-6"><code>NonlinearSolve</code><a class="permalink" href="#section-6" aria-label="链接到 section-6">§</a></h3>
+<p><code>NonlinearSolve</code> 包可用来替代本讲义所用的 <code>Roots</code> 包。它的自我介绍是：“用 Julia 高效实现符合 SciML 通用接口的求根算法。”</p>
+<p>用以下命令加载该包：</p>
+<div class="code-cell" id="cell-3"><pre class="julia" data-line="67"><code>using NonlinearSolve</code></pre></div>
+<p>与 <code>Roots</code> 不同，这个包还可以处理多元问题，因此即使最简单的问题也要多做一点准备。</p>
+<p>例如，设要用该包求 <span id="math-1" class="math inline">f(x) = x^5 - x - 1</span> 的零点。可以有几种不同的做法。</p>
+<p>与 <code>Roots</code> 用法最相近的做法如下：</p>
+<div class="code-cell" id="cell-4"><pre class="julia" data-line="78"><code>f(x, p) = x^5 - x - 1
+prob = NonlinearProblem(f, 1.0)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.1673039782614396</samp></pre></div>
+<p><code>NewtonRaphson</code> 方法需要用到 <code>f</code> 的导数，<code>NonlinearSolve</code> 通过自动微分（automatic differentiation）计算该导数。</p>
+<p>不过，采用初值向量效率更高，也不多费多少事。为此，可将 <code>f</code> 定义为：</p>
+<div class="code-cell" id="cell-5"><pre class="julia" data-line="88"><code>f(u, p) = @. (u^5 - u - 1)</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>此函数要求用一个容器存放各个 <code>x</code> 变量，还允许传入一个存放参数的容器。</p>
+<p>由于 <code>u</code> 是存放数值的容器，可以对幂运算和每个减法运算使用点语法，使这些基本运算向量化。如上所示，利用 <code>@.</code> 宏可以方便地加上这些点。它会“把表达式中的每个函数调用或运算符转换成 <code>dot call</code>”。</p>
+<p>用该函数和一个初始猜测值构造问题。为提高效率，初值用 <code>@SVector</code> 指定，它由 <code>StaticArrays</code> 包提供。</p>
+<div class="code-cell" id="cell-6"><pre class="julia" data-line="100"><code>using StaticArrays
+u0 = @SVector[1.0]
+prob = NonlinearProblem(f, u0)</code></pre><pre class="output"><samp>NonlinearProblem with uType SVector{1, Float64}. In-place: false
+u0: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.0</samp></pre></div>
+<p>指定适当的方法并调用 <code>solve</code> 即可求解。这里用牛顿法。</p>
+<div class="code-cell" id="cell-7"><pre class="julia" data-line="109"><code>soln = solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.1673039782614396</samp></pre></div>
+<p>同样，<code>f</code> 的导数由系统自动计算。</p>
+<p>从解对象中提取数值解的基本方法是使用空下标：</p>
+<div class="code-cell" id="cell-8"><pre class="julia" data-line="118"><code>soln[]</code></pre><pre class="output"><samp>1.1673039782614396</samp></pre></div>
+<hr>
+<section id="注意-1" class="callout-note">
+<h2 id="section-7">注意<a class="permalink" href="#section-7" aria-label="链接到 section-7">§</a></h2>
+<p>这个接口比 <code>Roots</code> 更高效，不过两者采用不同的停止准则，比较时须注意这一点。为便于比较，在调用 <code>NonlinearProblem</code> 时加入 <code>false</code>，明确指出问题不涉及原位修改，如下所示：</p>
+<div class="code-cell" id="cell-9"><pre class="julia" data-line="129"><code>using BenchmarkTools
+@btime solve(NonlinearProblem{false}(f, @SVector[1.0]), NewtonRaphson())</code></pre><pre class="output"><samp>  234.726 ns (13 allocations: 1.80 KiB)</samp></pre><pre class="output"><samp>retcode: Success
+u: 1-element SVector{1, Float64} with indices SOneTo(1):
+ 1.1673039782614396</samp></pre></div>
+<p>与之比较的是：</p>
+<div class="code-cell" id="cell-10"><pre class="julia" data-line="137"><code>import Roots
+import ForwardDiff
+g(x) = x^5 - x - 1
+gp(x) = ForwardDiff.derivative(g, x)
+@btime solve(Roots.ZeroProblem((g, gp), 1.0), Roots.Newton())</code></pre><pre class="output"><samp>  63.121 ns (0 allocations: 0 bytes)</samp></pre><pre class="output"><samp>1.1673039782614187</samp></pre></div>
+</section>
+<p>这个问题也可用区间夹逼法（bracketing method）求解。包中可选的方法有 <code>Bisection</code> 和 <code>Falsi</code>。使用夹逼法时必须指定初始夹逼区间。</p>
+<div class="code-cell" id="cell-11"><pre class="julia" data-line="152"><code>u0 = (1.0, 2.0)
+prob = IntervalNonlinearProblem(f, u0)</code></pre><pre class="output"><samp>IntervalNonlinearProblem with uType nothing. In-place: false
+Interval: (1.0, 2.0)</samp></pre></div>
+<p>以及</p>
+<div class="code-cell" id="cell-12"><pre class="julia" data-line="160"><code>solve(prob, Bisection())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.1673039782615433</samp></pre></div>
+<hr>
+<p>引入参数也很容易。例如，要对不同参数值求 <span id="math-2" class="math inline">f(x) = \cos(x) - x/p</span> 的零点，可让 <span id="math-3" class="math inline">p</span> 取不同的值，写成：</p>
+<div class="code-cell" id="cell-13"><pre class="julia" data-line="170"><code>f(x, p) = @. cos(x) - x/p
+u0 = (0.0, pi/2)
+p = 2.0
+prob = IntervalNonlinearProblem(f, u0, p)
+solve(prob, Bisection())</code></pre><pre class="output"><samp>retcode: Success
+u: 1.0298665293224118</samp></pre></div>
+<section id="注意-2" class="callout-note">
+<h2 id="section-8">注意<a class="permalink" href="#section-8" aria-label="链接到 section-8">§</a></h2>
+<p>下例说明 <code>NonlinearSolve</code> 与 <code>Roots</code> 的停止准则有多么<em>细微</em>的差别：<code>NonlinearSolve</code> 返回的结果与另一个结果仅相差一个相邻浮点数的间距：</p>
+<div class="code-cell" id="cell-14"><pre class="julia" data-line="183"><code>an = solve(IntervalNonlinearProblem{false}(f, u0, p), Bisection())
+ar = solve(Roots.ZeroProblem(f, u0), Roots.Bisection(); p=p)
+nextfloat(an[]) == ar, f(an[], p), f(ar, p)</code></pre><pre class="output"><samp>(false, -2.077227279073668e-13, 0.0)</samp></pre></div>
+</section>
+<p>只要给出相同个数的初始位置，就能对多个参数值同时求解，如下所示：</p>
+<div class="code-cell" id="cell-15"><pre class="julia" data-line="196"><code>ps = [1, 2, 3, 4]
+u0 = [1, 1, 1, 1]
+prob = NonlinearProblem(f, u0, ps)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 4-element Vector{Float64}:
+ 0.7390851332151607
+ 1.0298665293222589
+ 1.170120950002626
+ 1.2523532340025887</samp></pre></div>
+<h3 id="section-9">高维情形<a class="permalink" href="#section-9" aria-label="链接到 section-9">§</a></h3>
+<p>现在求下列 <code>peaks</code> 函数的图面上梯度为 <span id="math-4" class="math inline">0</span> 的点。（这里的梯度是从 <span id="math-5" class="math inline">R^2</span> 到 <span id="math-6" class="math inline">R^2.</span> 的向量值函数。）先定义函数：</p>
+<div class="code-cell" id="cell-16"><pre class="julia" data-line="209"><code>function _peaks(x, y)
+    p = 3 * (1 - x)^2 * exp(-x^2 - (y + 1)^2)
+    p -= 10 * (x / 5 - x^3 - y^5) * exp(-x^2 - y^2)
+    p -= 1/3 * exp(-(x + 1)^2 - y^2)
+    p
+end
+peaks(u) = _peaks(u[1], u[2])  # pass container, take first two components</code></pre><pre class="output"><samp>peaks (generic function with 1 method)</samp></pre></div>
+<p>在 <code>Julia</code> 中计算梯度有多种方法。这里利用 <code>ForwardDiff</code> 包已由 <code>NonlinearSolve</code> 加载这一点。定义函数后，步骤与前面相似：给出起点、构造问题，然后求解：</p>
+<div class="code-cell" id="cell-17"><pre class="julia" data-line="222"><code>∇peaks(x, p=nothing) = ForwardDiff.gradient(peaks, x)
+u0 = @SVector[1.0, 1.0]
+prob = NonlinearProblem(∇peaks, u0)
+u = solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element SVector{2, Float64} with indices SOneTo(2):
+ 1.098272834335093
+ 0.8544609795247524</samp></pre></div>
+<p>下面可验证所得的值确为一个“零点”：</p>
+<div class="code-cell" id="cell-18"><pre class="julia" data-line="232"><code>#| error: true
+∇peaks(u.u)</code></pre><pre class="output"><samp>2-element SVector{2, Float64} with indices SOneTo(2):
+ -8.257283745649602e-16
+ -6.951904329977054e-16</samp></pre></div>
+<h3 id="section-10">用 <code>ModelingToolkit</code> 建立非线性问题的模型<a class="permalink" href="#section-10" aria-label="链接到 section-10">§</a></h3>
+<p>也可以借助 <code>ModelingToolkit</code> 包用符号方法处理非线性问题。这时还要多做一步。</p>
+<p>例如，要用数值方法求 <span id="math-7" class="math inline">x^5-x-\alpha</span> 的零点，其中 <span id="math-8" class="math inline">\alpha</span> 是参数。可如下描述方程：</p>
+<div class="code-cell" id="cell-19"><pre class="julia" data-line="246"><code>using ModelingToolkit
+
+@variables x
+@parameters α
+
+eq = x^5 - x - α ~ 0</code></pre><pre class="output"><samp>-x - α + x^5 ~ 0</samp></pre></div>
+<p>额外的一步是指定一个 <code>NonlinearSystem</code>。之所以称为方程组，是因为实际问题可以包含一个或多个方程。<code>NonlinearSystem</code> 构造函数负责处理指定方程、变量和参数的细节。下例用的都是只有一个元素的向量：</p>
+<div class="code-cell" id="cell-20"><pre class="julia" data-line="258"><code>@mtkcompile sys = NonlinearSystem([eq], [x], [α])</code></pre><pre class="output"><samp>Model sys:
+Equations (1):
+  1 standard: see equations(sys)
+Unknowns (1): see unknowns(sys)
+  x
+Parameters (1): see parameters(sys)
+  α</samp></pre></div>
+<p>对象名（<code>sys</code>）通过 <code>=</code> 赋予，但系统本身也必须知道这个名字。由于右边需要该名称时左边的名称尚不可知，便用 <code>@mtkcompile</code> 宏来处理这一细节（另一种选择是 <code>@named</code>），并构建和编译系统。</p>
+<p>定义系统后，可像传入函数那样将它传给 <code>NonlinearProblem</code>。参数在此指定，本例为 <code>α =&gt; 1.0</code>。初始猜测值为 <code>[1.0]</code>：</p>
+<p>系统包含未知量、参数和可观测量（observable）：</p>
+<div class="code-cell" id="cell-21"><pre class="julia" data-line="268"><code>[:u=&gt;unknowns(sys), :p=&gt;parameters(sys), :o=&gt;observables(sys)]</code></pre><pre class="output"><samp>3-element Vector{Pair{Symbol, Vector{SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}}}}:
+ :u =&gt; [x]
+ :p =&gt; [α]
+ :o =&gt; []</samp></pre></div>
+<p>初始条件和参数用将变量映射到数值的字典给出，例如：</p>
+<div class="code-cell" id="cell-22"><pre class="julia" data-line="274"><code>op = Dict(x =&gt; 1.5, α =&gt; 1.0)</code></pre><pre class="output"><samp>Dict{Num, Float64} with 2 entries:
+  α =&gt; 1.0
+  x =&gt; 1.5</samp></pre></div>
+<p>然后就可以像前面一样构造问题并求解：</p>
+<div class="code-cell" id="cell-23"><pre class="julia" data-line="280"><code>prob = NonlinearProblem(sys, op)
+solve(prob, NewtonRaphson())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 1.1673039782614187</samp></pre></div>
+<h2 id="section-11">最优化（<code>Optimization.jl</code>）<a class="permalink" href="#section-11" aria-label="链接到 section-11">§</a></h2>
+<p>这里简要介绍 <code>Optimization</code> 包，它为<em>众多</em>最优化包提供统一接口。这些包属于 <code>Julia</code> 生态系统。这里只讨论 <code>Optim.jl</code> 的接口，定义在 <code>OptimizationOptimJL</code> 中。</p>
+<p>先看微积分第一学期的一个经典例题：</p>
+<blockquote>
+<p>在周长一定的所有矩形中，求面积<em>最大</em>的矩形。</p>
+</blockquote>
+<p>设周长为 <span id="math-9" class="math inline">25</span>，则数学模型包含一个约束条件（<span id="math-10" class="math inline">P=25=2x+2y</span>）和一个待最大化的目标函数（<span id="math-11" class="math inline">A=xy</span>）。此时要求<em>最大值</em>的函数为 <span id="math-12" class="math inline">A(x) = x \cdot (25-2x)/2</span>。解法很多，也都不难，例如求出唯一的临界点，再判定它是最大值点。</p>
+<p>要用 <code>Optimization</code> 包完成最后一步，首先须加载这个包，<strong>还要</strong>加载与所选底层后端衔接的代码：</p>
+<div class="code-cell" id="cell-24"><pre class="julia" data-line="304"><code>using Optimization
+using OptimizationOptimJL</code></pre></div>
+<p>利用由约束条件导出的中间函数定义目标函数：</p>
+<div class="code-cell" id="cell-25"><pre class="julia" data-line="311"><code>height(x) = @. (25 - 2x)/2
+A(x, p=nothing) = @.(- x * height(x))</code></pre><pre class="output"><samp>A (generic function with 2 methods)</samp></pre></div>
+<p>这里需要负号，因为最优化程序求的是<em>最小值</em>而非最大值。</p>
+<p>接着定义最优化函数，并指明如何计算其导数。</p>
+<div class="code-cell" id="cell-26"><pre class="julia" data-line="323"><code>F = OptimizationFunction(A)
+x0 = [4.0]
+prob = OptimizationProblem(F, x0)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 1-element Vector{Float64}:
+ 4.0</samp></pre></div>
+<p>通过通用接口求解问题，须指定一种方法，这里用 <code>NelderMead</code>：</p>
+<div class="code-cell" id="cell-27"><pre class="julia" data-line="332"><code>soln = solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 6.249945068359375</samp></pre></div>
+<section id="注意-3" class="callout-note">
+<h2 id="section-12">注意<a class="permalink" href="#section-12" aria-label="链接到 section-12">§</a></h2>
+<p>上面用的是 <code>NelderMead</code>，既不是效率更高的 <code>Newton</code>，也不是前面用过的 <code>NewtonRaphson</code>。后两种方法相似，但来自不同的包：后者用于解非线性方程（组），前者用于求解最优化问题。</p>
+</section>
+<p>返回的解对象除所求的结果外还包含其他信息。要取出结果，同样使用空下标：</p>
+<div class="code-cell" id="cell-28"><pre class="julia" data-line="345"><code>soln[]</code></pre><pre class="output"><samp>6.249945068359375</samp></pre></div>
+<p>相应的 <span id="math-13" class="math inline">y</span> 值和面积可如下求得：</p>
+<div class="code-cell" id="cell-29"><pre class="julia" data-line="352"><code>xstar = soln[]
+height(xstar), A(xstar)</code></pre><pre class="output"><samp>(6.250054931640625, -39.06249999698252)</samp></pre></div>
+<p><code>minimum</code> 属性也保存了求得的最小值：</p>
+<div class="code-cell" id="cell-30"><pre class="julia" data-line="359"><code>soln.objective  # compare with A(soln[], nothing)</code></pre><pre class="output"><samp>-39.06249999698252</samp></pre></div>
+<p>这个包封装了其他包。底层包的输出保存在 <code>original</code> 属性中：</p>
+<div class="code-cell" id="cell-31"><pre class="julia" data-line="366"><code>soln.original</code></pre><pre class="output"><samp> * Status: success
+
+ * Candidate solution
+    Final objective value:     -3.906250e+01
+
+ * Found with
+    Algorithm:     Nelder-Mead
+
+ * Convergence measures
+    √(Σ(yᵢ-ȳ)²)/n ≤ 1.0e-08
+
+ * Work counters
+    Seconds run:   0  (vs limit Inf)
+    Iterations:    9
+    f(x) calls:    21</samp></pre></div>
+<hr>
+<p>还可以借助 <code>ModelingToolkit</code> 用符号方法处理这个问题。</p>
+<p>例如，加载包并如下建立问题：</p>
+<div class="code-cell" id="cell-32"><pre class="julia" data-line="379"><code>using ModelingToolkit
+@parameters P
+@variables x
+y = (P - 2x)/2
+Area = - x*y</code></pre><pre class="output"><samp>(-1//2)*(P - 2x)*x</samp></pre></div>
+<p>以上步骤一目了然。为了得到可传给 <code>solve</code> 的形式，我们指定目标函数、变量和参数，定义一个“系统”，然后用 <code>mtkcompile</code> 对它进行“编译”。与前面一样，这里使用宏的形式：</p>
+<div class="code-cell" id="cell-33"><pre class="julia" data-line="390"><code>@mtkcompile sys = OptimizationSystem(Area, [x], [P]);</code></pre></div>
+<p>把该系统连同初始条件（先传给 <code>OptimizationProblem</code> 的初值为 <span id="math-14" class="math inline">x=4</span>）和周长（<span id="math-15" class="math inline">P=25</span>）一起传入。下面使用字典：</p>
+<div class="code-cell" id="cell-34"><pre class="julia" data-line="397"><code>op = Dict(x =&gt; 4.0, P =&gt; 25.0)
+prob = OptimizationProblem(sys, op)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 1-element Vector{Float64}:
+ 4.0</samp></pre></div>
+<p>接下来按前面相同的步骤求解：</p>
+<div class="code-cell" id="cell-35"><pre class="julia" data-line="405"><code>solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 6.249945068359375</samp></pre></div>
+<p>这里采用无需求导的方法 <code>NelderMead()</code>。其他方法的效率更高，但用此方法就不必像使用 <code>Newton()</code> 时那样讨论自动微分。</p>
+<hr>
+<p>另一个相关的微积分问题是：</p>
+<blockquote>
+<p>在面积一定的所有矩形中，求周长<em>最小</em>的矩形。</p>
+</blockquote>
+<p>可用类似的方法处理：</p>
+<div class="code-cell" id="cell-36"><pre class="julia" data-line="425"><code>@parameters Area
+@variables x
+y = Area/x  # from A = xy
+P = 2x + 2y
+@mtkcompile sys = OptimizationSystem(P, [x], [Area]);
+
+op = Dict(x =&gt; 4.0, Area =&gt; 25.0)
+
+prob = OptimizationProblem(sys, op; grad=true, hess=true)
+soln = solve(prob, LBFGS())</code></pre><pre class="output"><samp>retcode: Success
+u: 1-element Vector{Float64}:
+ 5.000000006091576</samp></pre></div>
+<p>上面采用的初始猜测值为 <span id="math-16" class="math inline">x=4</span>。<code>LBFGS</code> 方法是 Broyden–Fletcher–Goldfarb–Shanno 算法的一种高效变体，属于拟牛顿法（quasi-Newton method）。它利用以往的近似值和梯度更新海森矩阵的近似值。在本题中，它与 <code>Newton</code> 的表现相近，但对于高维问题，通常可能更适用。</p>
+<h3 id="section-13">二维情形<a class="permalink" href="#section-13" aria-label="链接到 section-13">§</a></h3>
+<p>对于含两个自变量的标量函数，同样可以用 <code>Optimization.jl</code> 求最小值。</p>
+<p>例如，考虑函数</p>
+<p><span id="math-17" class="math display">
+f(x,y) = (x + 2y - 7)^2 + (2x + y - 5)^2
+</span></p>
+<p>我们要求这个函数的最小值。</p>
+<p>先在 <code>Julia</code> 中定义函数：</p>
+<div class="code-cell" id="cell-37"><pre class="julia" data-line="460"><code>function f(u, p)
+    x, y = u
+    (x + 2y - 7)^2 + (2x + y - 5)^2
+end</code></pre><pre class="output"><samp>f (generic function with 1 method)</samp></pre></div>
+<p>下面要使用 <code>LBFGS</code> 算法，因此须指定求导方式，将上述函数转换为最优化函数：</p>
+<div class="code-cell" id="cell-38"><pre class="julia" data-line="470"><code>ff = OptimizationFunction(f, Optimization.AutoForwardDiff())</code></pre><pre class="output"><samp>OptimizationFunction{true, AutoForwardDiff{nothing, Nothing}, typeof(f), Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, typeof(SciMLBase.DEFAULT_OBSERVED_NO_TIME), Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing}(f, AutoForwardDiff(), nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, SciMLBase.DEFAULT_OBSERVED_NO_TIME, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing, nothing)</samp></pre></div>
+<p>从原点开始搜索。这里要注意使用浮点数：</p>
+<div class="code-cell" id="cell-39"><pre class="julia" data-line="477"><code>u0 = [0.0, 0.0] # or zeros(2)</code></pre><pre class="output"><samp>2-element Vector{Float64}:
+ 0.0
+ 0.0</samp></pre></div>
+<div class="code-cell" id="cell-40"><pre class="julia" data-line="481"><code>prob = OptimizationProblem(ff, u0)</code></pre><pre class="output"><samp>OptimizationProblem. In-place: true
+u0: 2-element Vector{Float64}:
+ 0.0
+ 0.0</samp></pre></div>
+<p>最后求解：</p>
+<div class="code-cell" id="cell-41"><pre class="julia" data-line="488"><code>solve(prob, LBFGS())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 1.0000000000000038
+ 2.9999999999999964</samp></pre></div>
+<p>结果 <span id="math-18" class="math inline">(1, 3)</span> 与等高线图相符，因为该点位于图中对应最小函数值的等高线内部。</p>
+<div class="code-cell" id="cell-42"><pre class="julia" data-line="495"><code>using Plots
+
+xs = range(0, 2, length=100)
+ys = range(2, 4, length=100)
+contour(xs, ys,  (x,y) -&gt; f((x,y), nothing))</code></pre><img loading="lazy" width="1290" height="920" alt="Julia 绘图" src="/matsh/cwj/89ef9a028936e2183f8680eae14605f0ce9fc90189a6a04f8b4d763cd84558e3.png"></div>
+<p>也可以使用<em>无需求导</em>的方法，省去一步：</p>
+<div class="code-cell" id="cell-43"><pre class="julia" data-line="506"><code>prob = OptimizationProblem(f, u0) # skip making an OptimizationFunction
+solve(prob, NelderMead())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 1.0000084245371434
+ 2.9999988246128764</samp></pre></div>
+<h2 id="section-14">积分（<code>Integrals.jl</code>）<a class="permalink" href="#section-14" aria-label="链接到 section-14">§</a></h2>
+<p><code>Integrals</code> 包为 <code>Julia</code> 生态系统中的不同数值积分包（如 <code>QuadGK</code> 和 <code>HCubature</code>）提供统一接口。与直接使用这两个包相比，这一接口的优点是能以相同方式调用其他包，而后者在某些场合可能效率更高。</p>
+<p>这个包也采用前面见过的 <code>problem-algorithm-solve</code> 接口。</p>
+<p>该接口适用于 <span id="math-19" class="math inline">1</span> 维及更高维的积分。</p>
+<p>用以下命令加载包：</p>
+<div class="code-cell" id="cell-44"><pre class="julia" data-line="525"><code>using Integrals</code></pre></div>
+<p>对于简单的定积分，如 <span id="math-20" class="math inline">\int_0^\pi \sin(x)dx</span>，可写成：</p>
+<div class="code-cell" id="cell-45"><pre class="julia" data-line="532"><code>f(x, p) = sin(x)
+prob = IntegralProblem(f, (0.0, 1pi))
+soln = solve(prob, QuadGKJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2.0</samp></pre></div>
+<p>可以用下标记法取得结果：</p>
+<div class="code-cell" id="cell-46"><pre class="julia" data-line="541"><code>soln[]</code></pre><pre class="output"><samp>2.0</samp></pre></div>
+<p>作为比较，若只用 <code>QuadGK</code>，可如下估算同一个定积分：</p>
+<div class="code-cell" id="cell-47"><pre class="julia" data-line="548"><code>using QuadGK
+quadgk(sin, 0, pi)</code></pre><pre class="output"><samp>(2.0000000000000004, 1.7901236049056024e-12)</samp></pre></div>
+<p><code>QuadGK</code> 给出的误差上界估计可从 <code>resid</code> 属性取得，该属性属于 <code>Integrals</code> 的输出对象：</p>
+<div class="code-cell" id="cell-48"><pre class="julia" data-line="556"><code>soln.resid</code></pre><pre class="output"><samp>1.7905676941154525e-12</samp></pre></div>
+<p>用 <code>Integrals</code> 的写法稍长，但更灵活。例如，<code>HCubature</code> 包提供了计算 <span id="math-21" class="math inline">n</span> 维积分的类似方法。对本题只需作如下改动：</p>
+<div class="code-cell" id="cell-49"><pre class="julia" data-line="563"><code>f(x, p) = sin.(x)
+prob = IntegralProblem(f, (0.0, 1pi))
+soln = solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2.0</samp></pre></div>
+<div class="code-cell" id="cell-50"><pre class="julia" data-line="569"><code>soln[]</code></pre><pre class="output"><samp>2.0</samp></pre></div>
+<p>误差上界的估计同样由 <code>resid</code> 给出：</p>
+<div class="code-cell" id="cell-51"><pre class="julia" data-line="576"><code>soln.resid</code></pre><pre class="output"><samp>1.7896795156957523e-12</samp></pre></div>
+<hr>
+<p>再设要在函数中引入参数，然后对参数求导。</p>
+<p>考虑 <span id="math-22" class="math inline">d/dp \int_0^\pi \sin(px) dx</span>。直接计算这个积分可得</p>
+<p><span id="math-23" class="math display">
+\begin{align*}
+\frac{d}{dp} \int_0^\pi \sin(px)dx
+&amp;= \frac{d}{dp}\left( \frac{-1}{p} \cos(px)\Big\rvert_0^\pi\right)\\
+&amp;= \frac{d}{dp}\left( -\frac{\cos(p\cdot\pi)-1}{p}\right)\\
+&amp;= \frac{\cos(p\cdot \pi) - 1}{p^2} + \frac{\pi\cdot\sin(p\cdot\pi)}{p}
+\end{align*}
+</span></p>
+<p>将 <code>Integrals</code> 与 <code>QuadGK</code> 配合使用，得到：</p>
+<div class="code-cell" id="cell-52"><pre class="julia" data-line="600"><code>f(x, p) = sin(p*x)
+function ∫sinpx(p)
+    prob = IntegralProblem(f, (0.0, 1pi), p)
+    solve(prob, QuadGKJL())
+end</code></pre><pre class="output"><samp>∫sinpx (generic function with 1 method)</samp></pre></div>
+<p>可以分别计算 <span id="math-24" class="math inline">p=1</span> 和 <span id="math-25" class="math inline">p=2</span> 时的值：</p>
+<div class="code-cell" id="cell-53"><pre class="julia" data-line="610"><code>∫sinpx(1), ∫sinpx(2)</code></pre><pre class="output"><samp>(fill(2.0), fill(-1.892082591466999e-16))</samp></pre></div>
+<p>对 <span id="math-26" class="math inline">p</span> 求导，可写成：</p>
+<div class="code-cell" id="cell-54"><pre class="julia" data-line="617"><code>ForwardDiff.derivative(∫sinpx, 1), ForwardDiff.derivative(∫sinpx, 2)</code></pre><pre class="output"><samp>(fill(-1.9999999999999996), fill(-7.494005416219807e-16))</samp></pre></div>
+<p>（在 <code>QuadGK</code> 中，下面的函数也可以求导：<code>∫sinpx(p) = quadgk(x -&gt; sin(p*x), 0, pi)[1]</code>。使用 <code>Integrals</code> 则有统一的接口。）</p>
+<h3 id="section-15">高维积分<a class="permalink" href="#section-15" aria-label="链接到 section-15">§</a></h3>
+<p>统一接口的优点在于可以更换后端，而且不同维数的用法一致。这里讨论标量值函数与向量值函数的积分。</p>
+<h4 id="section-16"><span id="math-27" class="math inline">f: R^n \rightarrow R</span><a class="permalink" href="#section-16" aria-label="链接到 section-16">§</a></h4>
+<p>由 <span id="math-28" class="math inline">z=f(x,y)</span> 给出的曲面在矩形区域 <span id="math-29" class="math inline">[a,b]\times[c,d]</span> 上方所围的体积很容易计算。两种代码实现都要求把 <span id="math-30" class="math inline">f</span> 写成以向量<em>和</em>参数为自变量的函数，并用两个向量表示积分区间，一个存放各左端点（<code>[a,c]</code>），另一个存放各右端点（<code>[b,d]</code>）。</p>
+<p>例如，函数 <span id="math-31" class="math inline">f(x,y) = 1 + x^2 + 2y^2</span> 的图面在 <span id="math-32" class="math inline">[-1/2, 1/2] \times [-1,1]</span> 上方所围的体积可如下计算：</p>
+<p>XXX</p>
+<div class="code-cell" id="cell-55"><pre class="julia" data-line="639"><code>f(x, y) = 1 + x^2 + 2y^2  # match math
+fxp(x, p) = f(x[1], x[2]) # prepare for IntegralProblem
+ls = [-1/2, -1]           # left endpoints
+rs = [1/2, 1]             # right endpoints
+prob = IntegralProblem(fxp, (ls, rs)) # tuple of (ls, rs)
+soln = solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 3.5</samp></pre></div>
+<p>当然，也可以直接定义函数（<code>fxp</code>），用下标取变量 <code>x</code> 的各分量。</p>
+<hr>
+<p>对于非矩形区域，需要进行变量代换。</p>
+<p>例如，求球体体积时可以用如下积分：</p>
+<p><span id="math-33" class="math display">
+V = 2 \iint_R \sqrt{\rho^2 - x^2 - y^2} dx dy
+</span></p>
+<p>其中 <span id="math-34" class="math inline">R</span> 是半径为 <span id="math-35" class="math inline">\rho</span>、位于 <span id="math-36" class="math inline">x-y</span> 平面内的圆盘。</p>
+<p>通常的做法是改用极坐标，将该积分写成</p>
+<p><span id="math-37" class="math display">
+V = \int_0^{2\pi}\int_0^\rho \sqrt{\rho^2 - r^2} r dr d\theta
+</span></p>
+<p>后一个积分的积分区域为矩形。</p>
+<p>可用以下代码计算变换后的积分：</p>
+<div class="code-cell" id="cell-56"><pre class="julia" data-line="680"><code>function vol_sphere(ρ)
+    f(rθ, p) = sqrt(ρ^2 - rθ[1]^2) * rθ[1]
+    ls = [0.0,0.0]
+    rs = [ρ, 2pi]
+    prob = IntegralProblem(f, ls, rs)
+    solve(prob, HCubatureJL())
+end
+
+vol_sphere(2)</code></pre><pre class="output"><samp>retcode: Success
+u: 16.755160820242345</samp></pre></div>
+<p>若积分区域可以表示为 <span id="math-38" class="math inline">G(R)</span>，其中 <span id="math-39" class="math inline">R</span> 为矩形区域，则利用换元公式</p>
+<p><span id="math-40" class="math display">
+\iint_{G(R)} f(x) dA = \iint_R (f\circ G)(u) |det(J_G(u))| dU
+</span></p>
+<p>可将非矩形区域 <span id="math-41" class="math inline">G(R)</span> 上的积分化为矩形区域 <span id="math-42" class="math inline">R</span> 上的积分。关键在于<em>确定</em>变换 <span id="math-43" class="math inline">G</span> 并计算雅可比矩阵。后者用 <code>ForwardDiff.jacobian</code> 即可完成。</p>
+<p>例如，将单位正方形逆时针旋转角度 <span id="math-44" class="math inline">0 \leq \alpha \leq \pi/2</span>，求旋转后的正方形关于纵轴的转动惯量。</p>
+<p>将单位正方形逆时针旋转角度 <span id="math-45" class="math inline">\alpha</span> 的变换为</p>
+<p><span id="math-46" class="math display">
+G(u, v) = \langle \cos(\alpha)\cdot u - \sin(\alpha)\cdot v, \sin(\alpha)\cdot u, +\cos(\alpha)\cdot v \rangle
+</span></p>
+<p>因此，积分 <span id="math-47" class="math inline">\iint_{G(R)} x^2 dA</span> 在 <span id="math-48" class="math inline">\alpha=\pi/4</span> 时可如下计算：</p>
+<div class="code-cell" id="cell-57"><pre class="julia" data-line="715"><code>#| eval: false
+import LinearAlgebra: det
+
+𝑓(uv) = uv[1]^2
+
+function G(uv)
+
+    α = pi/4 # could be made a parameter
+
+    u,v = uv
+    [cos(α)*u - sin(α)*v, sin(α)*u + cos(α)*v]
+
+end
+
+f(u, p) = (𝑓∘G)(u) * det(ForwardDiff.jacobian(G, u))
+
+prob = IntegralProblem(f, [0,0], [1,1])
+solve(prob, HCubatureJL())</code></pre></div>
+<h4 id="section-17"><span id="math-49" class="math inline">f: R^n \rightarrow R^m</span><a class="permalink" href="#section-17" aria-label="链接到 section-17">§</a></h4>
+<p><code>Integrals</code> 包为向量值函数提供了接口。输出维数默认为 <span id="math-50" class="math inline">1</span>，可用参数 <code>nout</code> 调整。</p>
+<p>设 <span id="math-51" class="math inline">f</span> 是向量值函数，分量为 <span id="math-52" class="math inline">f_1, f_2, \dots, f_m</span>，则下面输出的向量的各分量为 <span id="math-53" class="math inline">\iint_R f_1 dV, \iint_R f_2 dV, \dots, \iint_R f_m dV</span>。</p>
+<p>举一个简单的例子：</p>
+<div class="code-cell" id="cell-58"><pre class="julia" data-line="748"><code>f(x, p) = [x[1], x[2]^2]
+prob = IntegralProblem(f, ([0,0],[3,4]))
+solve(prob, HCubatureJL())</code></pre><pre class="output"><samp>retcode: Success
+u: 2-element Vector{Float64}:
+ 18.0
+ 64.0</samp></pre></div>
