@@ -2,6 +2,12 @@
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {parseFragment} from 'parse5';
+function prose(n){
+ if(n.tagName==='pre'||n.tagName==='code'||/^h\d$/.test(n.tagName))return '';
+ if(n.nodeName==='#text')return n.value;
+ return (n.childNodes??[]).map(prose).join('');
+}
 const read=f=>readFileSync(f,'utf8').replaceAll('\r\n','\n');
 const index=JSON.parse(read('books/julia/index.json'));
 const {active,sources,rev}=JSON.parse(read('docs/corpus/source.json'));
@@ -25,8 +31,9 @@ const docs=index.map(page=>{
   if(lang==='en')english=formulas;
   else assert.deepEqual(formulas,english,page.file);
   if(page.kind==='chapter'||page.kind==='appendix'){
-    assert(body.replace(/<[^>]*>/g,'').length>300,page.file);
-    if(lang==='zh')assert(/[\u4e00-\u9fff]{2}/.test(body.replace(/<pre[\s\S]*?<\/pre>/g,'')),page.file);
+    const text=prose(parseFragment(body)).trim();
+    assert(text.length>300,page.file);
+    if(lang==='zh')assert(/[\u4e00-\u9fff]{2}/.test(text),page.file);
   }
  }
  const row={file:page.file,kind:page.kind,slug:page.slug,en:page.en.sha256,zh:page.zh.sha256};
