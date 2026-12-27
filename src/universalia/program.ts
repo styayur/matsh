@@ -91,6 +91,34 @@ export function executeProgram(program:unknown):Value{
    const result=args.map(value);requireValue(result.every(x=>!Array.isArray(x)));
    return result as Scalar[];
   }
+  if(head==='comprehension'||(head==='call'&&(lhs==='sum'||lhs==='prod')&&Array.isArray(rhs)&&rhs[0]==='generator')){
+   const gen=head==='call'?rhs:lhs;
+   requireValue(args.length===(head==='call'?2:1)&&Array.isArray(gen)&&gen.length===3&&gen[0]==='generator');
+   const [,body,binding]=gen;
+   requireValue(Array.isArray(binding)&&binding[0]==='='&&binding.length===3);
+   const [,target,sequence]=binding;
+   const names=Array.isArray(target)&&target[0]==='tuple'?target.slice(1):[target];
+   requireValue(names.length>0&&names.length<=16&&names.every(p=>typeof p==='string')&&new Set(names).size===names.length);
+   let columns:Value[];
+   if(Array.isArray(sequence)&&sequence[0]==='call'&&['enumerate','zip'].includes(sequence[1])){
+    columns=sequence.slice(2).map(value);
+    if(sequence[1]==='enumerate'){
+     requireValue(columns.length===1&&Array.isArray(columns[0]));
+     columns.unshift(columns[0].map((_,i)=>i+1));
+    }
+   }else columns=[value(sequence)];
+   requireValue(columns.every(Array.isArray)&&columns.length===names.length);
+   const count=Math.min(...columns.map(col=>col.length));
+   requireValue(count>0&&count<=256);
+   const items=Array.from({length:count},(_,i)=>{
+    const local=new Map(env);
+    columns.forEach((col,j)=>local.set(names[j],col[i]));
+    const item=evaluate(body,local,depth+1);
+    requireValue(typeof item==='number');
+    return item;
+   });
+   return head==='call'?apply(lhs==='sum'?'+':'*',items):items;
+  }
   if(head==='ref'){
    const list=value(lhs),i=numeric(value(rhs));
    requireValue(args.length===2&&Array.isArray(list)&&Number.isInteger(i)&&i>=1&&i<=list.length);

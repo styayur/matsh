@@ -19,7 +19,7 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
-        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.)||error("grammar")
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator)||error("grammar")
         args=[clean(a,d+1) for a in x.args if !(a isa LineNumberNode)]
         isempty(args)&&error("empty")
         return Expr(x.head,args...)
@@ -82,6 +82,34 @@ function interpret(e,vars,defs,budget,depth=0)
         v=map(f,args)
         all(x->x isa Number,v)||error("flat")
         return check(head===:tuple ? tuple(v...) : v)
+    elseif head===:comprehension || (head===:call && args[1] in (:sum,:prod) && length(args)==2 && args[2] isa Expr && args[2].head===:generator)
+        g=last(args)
+        g isa Expr && g.head===:generator && length(g.args)==2||error("iterator")
+        body,binding=g.args
+        binding isa Expr && binding.head===:(=) && length(binding.args)==2||error("binding")
+        target,collection=binding.args
+        names=target isa Symbol ? [target] : target isa Expr && target.head===:tuple ? target.args : error("iterator")
+        all(n->n isa Symbol && !haskey(defs,n) && !haskey(functions,string(n)),names)||error("binding")
+        allunique(names)||error("duplicate")
+        cols=if collection isa Expr && collection.head===:call && collection.args[1] in (:zip,:enumerate)
+            arrays=map(f,collection.args[2:end])
+            collection.args[1]===:zip ? arrays : [collect(1:length(only(arrays))),only(arrays)]
+        else
+            [f(collection)]
+        end
+        length(cols)==length(names) && all(c->c isa AbstractVector,cols)||error("columns")
+        count=minimum(length,cols)
+        out=map(1:count) do i
+            localvars=merge(copy(vars),Env(zip(names,[c[i] for c in cols])))
+            x=interpret(body,localvars,copy(defs),budget,depth+1)
+            x isa Union{Int,Float64}||error("element")
+            x
+        end
+        head===:comprehension && return check(out)
+        if all(x->x isa Int,out)
+            abs(reductions[string(args[1])](big.(out)))<=2^52||error("overflow")
+        end
+        return check(reductions[string(args[1])](out))
     elseif head===:ref
         length(args)==2||error("index")
         a,i=map(f,args)
@@ -120,17 +148,34 @@ function interpret(e,vars,defs,budget,depth=0)
     end
     return primitive(name,v)
 end
+function evaluate_cell(ast)
+    vars=Env(:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
+    defs=Env()
+    value=check(interpret(ast,vars,defs,Ref(1024)))
+    all(d->d[3][],values(defs))||error("uncalled definition")
+    value
+end
 open(ARGS[2],"w") do dest
+    previous=nothing
     for (i,line) in enumerate(eachline(ARGS[1]))
+        prior=previous
+        previous=nothing
         try
             src=String(base64decode(line))
             ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||continue
             ast=clean(Meta.parseall(src))
-            vars=Env(:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
-            defs=Env()
-            value=check(interpret(ast,vars,defs,Ref(1024)))
-            all(d->d[3][],values(defs))||continue
-            println(dest,i,'\t',encode(ast),'\t',encode(value))
+            all(s->s isa Expr && s.head===:(=),ast.args) && (previous=ast)
+            mode="local"
+            value=try
+                evaluate_cell(ast)
+            catch problem
+                problem isa InterruptException && rethrow()
+                prior===nothing && continue
+                mode="previous"
+                ast=Expr(:toplevel,prior,ast)
+                evaluate_cell(ast)
+            end
+            println(dest,i,'\t',encode(ast),'\t',encode(value),'\t',mode)
         catch ex
             ex isa InterruptException && rethrow()
         end

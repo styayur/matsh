@@ -38,6 +38,10 @@ test('executes a complete multi-statement cell in a worker',async({page})=>{
  await cell.evaluate((el:HTMLDetailsElement)=>el.open=true);
  await cell.getByRole('button',{name:'Run cell'}).click();
  await expect(cell.locator('output')).toHaveText(String((1+2*3**4)/(5-6/7)),{timeout:10000});
+ const dependent=page.locator('details:has(pre[data-previous])').filter({hasText:'x = x^2'}).first();
+ await dependent.evaluate((el:HTMLDetailsElement)=>el.open=true);
+ await dependent.getByRole('button',{name:'Run cell'}).click();
+ await expect(dependent.locator('output')).toHaveText('9',{timeout:11000});
 });
 
 test('checks sets independently of order and distinguishes interval endpoints',async({page})=>{

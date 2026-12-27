@@ -1,6 +1,6 @@
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {parseFragment,serialize} from 'parse5';
-import {readFileSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync,renameSync,unlinkSync} from 'node:fs';
 import {roots,cache,attr,walk,plain,body,read,toc,fetchFiles,assets} from './upstream.mjs';
 import {corrections,redirects,external,credits} from './review.mjs';
 import {pathToFileURL} from 'node:url';
@@ -14,6 +14,18 @@ const metadata={
   terms:'https://creativecommons.org/licenses/by/2.0/',notice:'Probability, Mathematical Statistics, Stochastic Processes. See Credits for contributors and the additional CC BY 1.0 notice.'}
 };
 export const hash=x=>createHash('sha256').update(x).digest('hex');
+function existing(path){
+ try{return readFileSync(path)}
+ catch(error){if(error.code!=='ENOENT')throw error}
+}
+function replaceFile(path,data){
+ const before=existing(path);
+ if(before&&hash(before)===hash(data))return;
+ const temporary=path+'.'+randomUUID()+'.tmp';
+ writeFileSync(temporary,data,{flag:'wx'});
+ try{renameSync(temporary,path)}
+ catch(error){unlinkSync(temporary);throw error}
+}
 const slug=file=>file.replace(/\.html$/,'').replaceAll('/','-').toLowerCase();
 const safeID=s=>'s-'+Buffer.from(s).toString('base64url');
 function image(bytes,path){
@@ -157,11 +169,11 @@ export function generate(id,write=false,probe=false){
  const issues=[],resources={},chapters=[];
  const dir='books/'+id;
  const current=dir+'/manifest.json';
- const approved=existsSync(current)?JSON.parse(readFileSync(current,'utf8')).resources:{};
+ const approved=JSON.parse(existing(current)?.toString()??'{}').resources??{};
  const pending=[];
  const save=(path,data)=>{
   if(probe)return;
-  if(write){if(!existsSync(path)||hash(readFileSync(path))!==hash(data))writeFileSync(path,data)}
+  if(write)replaceFile(path,data);
   else assert.equal(hash(readFileSync(path)),hash(data),'Upstream or conversion drift: '+path);
  };
  if(write){mkdirSync(dir+'/en',{recursive:true});mkdirSync('public/texts',{recursive:true})}

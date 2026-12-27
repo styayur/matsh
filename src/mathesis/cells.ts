@@ -186,6 +186,7 @@ export function initCells(){
      panel.className='ms-editor';
      details.append(panel);
      if(pre.dataset.program){
+      if(pre.dataset.previous)panel.append(element('p',t('先在本地重算上一单元的定义和赋值。','Recomputes the preceding cell’s definitions and assignments locally.')));
       const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
       const program=pre.dataset.program;
       let cancel:(()=>void)|undefined;

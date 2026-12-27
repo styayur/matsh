@@ -21,6 +21,18 @@ it('isolates locals, evaluates tuple swaps and broadcasts, and only takes the se
   ['call','/',1,0],['call',':',0,1e9],['call','^',10,1000],['ref',['vect',5],0]])expect(()=>run(node)).toThrow();
  expect(()=>run(['=',['call','f','x'],['call','f','x']],['call','f',1])).toThrow();
 });
+it('scopes bounded generators and pins cross-cell dependencies to the previous source',async()=>{
+ const {classify}=await import('../src/mathesis/document');
+ const code=classify('x = x^2',1,'cell','x = 3');
+ expect(code.program?.previous).toMatch(/^[a-f0-9]{64}$/);
+ expect(executeProgram(code.program!.ast)).toBe(9);
+ for(const prev of [undefined,'x = 4','x = 3\ninclude("local")'])expect(classify('x = x^2',1,'cell',prev).program).toBeUndefined();
+ const loop=['generator',['call','*','x','x'],['=','x',['call',':',1,3]]];
+ expect(executeProgram(['call','sum',loop])).toBe(14);
+ expect(executeProgram(['toplevel',['=','x',7],['comprehension',loop],'x'])).toBe(7);
+ expect(()=>executeProgram(['comprehension',['generator','x',['=','x',['call',':',1,257]]]])).toThrow();
+ expect(()=>executeProgram(['comprehension',['generator','x',['=','x',['call','read',1]]]])).toThrow();
+});
 it('distinguishes syntax, ambiguity, scoped assumptions and ordered matrix products',()=>{
  expect(migrateIR({schema:1,source:'f(x)',anchor:'sec#a'}).semantics.confidence).toBe('ambiguous');
  expect(mathIR('2+3','a').semantics).toMatchObject({confidence:'determined',sort:'scalar'});

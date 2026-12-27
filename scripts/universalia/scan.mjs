@@ -32,6 +32,7 @@ for(const page of pages){
  const aligned=new Map(zh.units.map(u=>[u.id,u]));
  const location='read/'+page.slug+'/';
  const anchors=new Set(en.units.map(u=>u.id));
+ let previous;
  for(const u of en.units){
   if(['definition','theorem','example','question','math','cell'].includes(u.kind)&&!u.id.startsWith('math-note-')){
    const parent=u.parent&&anchors.has(u.parent)?location+'#'+u.parent:location;
@@ -50,8 +51,14 @@ for(const page of pages){
   if(u.code){
    if(page.kind==='setup'){data.setup++;continue}
     if(u.code.program)assert(agrees(executeProgram(u.code.program.ast),u.code.program.ref),page.slug+'#'+u.id);
+    if(u.code.program?.previous){
+     assert.equal(u.code.program.previous,previous?.digest);
+     graph.push([location+'#'+u.id,'requires',location+'#'+previous.id]);
+    }
     evidence.push({source:page.file,anchor:u.id,sha256:u.digest,line:u.code.line,grade:u.code.grade,
-      method:u.code.reason,program:u.code.program,expression:u.code.converted??u.code.expression,references:u.code.references??u.code.outputs.filter(o=>o.status==='verified')});
+      method:u.code.reason,program:u.code.program,requires:u.code.program?.previous?previous.id:undefined,
+      expression:u.code.converted??u.code.expression,references:u.code.references??u.code.outputs.filter(o=>o.status==='verified')});
+    previous=u;
    assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
    if(u.code.fragment)data.isolatedFunctions++;

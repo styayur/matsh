@@ -41,7 +41,8 @@ export function renderEdition(book:Textbook,index:number,language:Language,lang:
     if(!dest)throw Error('Unknown chapter '+a.page);
     const paired=dest.editions.zh&&dest.editions.en;
     const local=a.page===sections[index].id&&a.target;
-    const href=(local?'':base+lang+'/'+dest.route)+(a.target?'#'+(paired?prefix:'')+a.target:'');
+    const destPrefix=paired&&lang==='bilingual'&&language==='en'?'alt-':'';
+    const href=(local?'':base+lang+'/'+dest.route)+(a.target?'#'+destPrefix+a.target:'');
     attributes+=' href="'+escape(href)+'"';
    }else if(a.href){
     const url=new URL(a.href);

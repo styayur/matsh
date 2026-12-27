@@ -33,7 +33,7 @@ const title=label(i)+' · '+m.name;
     {s.editions.en&&s.editions.zh?' · 中 / EN':s.editions.en?' · EN':' · 中文'}</li>)}</ol>
   </details>
   <p class="meta">{m.version} · {m.author} · <a href={m.url}>{t('原书','Original')}</a> · <a href={m.terms}>{m.license}</a></p>
-  {chosen.length===1&&<p class="availability">{chosen[0]==='en'?t('本章提供英文原文，暂无中文译文。','English only for this chapter.'):t('本章仅提供中文。','Chinese only for this chapter.')}</p>}
+  <p class="availability">{section.editions.zh&&section.editions.en?t('本章提供中文和英文。','Available in English and Chinese.'):section.editions.en?t('本章提供英文原文，暂无中文译文。','English only for this chapter.'):t('本章仅提供中文。','Chinese only for this chapter.')}</p>
   {chosen.map((language,j)=>{
    const content=renderEdition(book,i,language,lang,base(),j>0);
    const edition=section.editions[language]!;
@@ -60,10 +60,12 @@ const title=label(i)+' · '+m.name;
 <script>
  const links=document.querySelectorAll<HTMLAnchorElement>('.vc-lang a');
  function keepPosition(){
+  let enclosing:HTMLElement|undefined;
   const visible=Array.from(document.querySelectorAll<HTMLElement>('[data-edition] [id]')).find(el=>{
    const box=el.getBoundingClientRect();
+   if(box.top<60&&box.bottom>60)enclosing=el;
    return box.height>0&&box.top>=60&&box.top<innerHeight;
-  });
+  })??enclosing;
   if(!visible)return;
   const anchor=visible.id.replace(/^alt-/,'');
   for(const a of links){

@@ -23,7 +23,7 @@ export interface Unit {
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
   grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
   converted?:string; fragment?:string; references?:number[];
-  program?:{ast:unknown;ref:unknown};
+  program?:{ast:unknown;ref:unknown;previous?:string};
   answerKey?:[string,number,number];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
@@ -55,7 +55,7 @@ const curves=new Map<string,[string,number]>([
  ['plot(sin, 0, 4pi)',['sin(x)',13]],
  ['@syms x\nplot(x^3 - x + 1, -3, 3)',['x^3-x+1',14]]
 ]);
-export function classify(src:string,line:number,id:string):NonNullable<Unit['code']>{
+export function classify(src:string,line:number,id:string,previous?:string):NonNullable<Unit['code']>{
  const body=src.replace(/^#\|[^\n]*\n/gm,'').trim();
  const requires=Array.from(body.matchAll(/^(?:using|import)\s+([\w.]+)/gm),m=>m[1]);
  const outputs:Output[]=[];
@@ -75,7 +75,8 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
   return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
  }
  const entry=translations[digest(src) as keyof typeof translations];
- const program=programs[digest(src) as keyof typeof programs];
+ const program:NonNullable<Unit['code']>['program']=programs[digest(src) as keyof typeof programs]??
+  (previous?programs[(digest(src)+':'+digest(previous)) as keyof typeof programs]:undefined);
  if(program){
   return {...base,grade:'translated',program,capabilities:['browser','verified'],reason:'program'};
  }
@@ -110,6 +111,7 @@ export function formula(tex:string):NonNullable<Unit['formula']>{
 }
 export function extract(html:string,slug:string){
  const units:Unit[]=[];
+ let previous:string|undefined;
  let section:string|undefined,paragraph=0,image=0;
  function visit(n:Node,parent?:string,cell?:Unit['code']){
   if(!('tagName' in n))return;
@@ -131,7 +133,8 @@ export function extract(html:string,slug:string){
     if(!pre)throw Error(slug+' '+id);
     const src=content(pre);
     unit.digest=digest(src);
-    unit.code=cell=classify(src,Number(props(pre)['data-line']),id);
+    unit.code=cell=classify(src,Number(props(pre)['data-line']),id,previous);
+    previous=src;
    }
    units.push(unit);parent=id;
   }
