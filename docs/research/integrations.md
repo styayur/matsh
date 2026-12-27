@@ -25,3 +25,12 @@
 每次替换算法前按 lab/catalog.json 的 id 追溯记录，在原始论文或维护者文档核查边界和许可证。先保留可反驳的输入与期望，再在 lab 独立实现。将对照结果放入 benchmarks，记录环境、预算、失败条件和决定。更新清单与课程解释，同时运行 npm test 校验唯一标识、来源、阶段、字段和证据文件。候选退回或淘汰时保留失败结果，避免重复试错。
 
 后续优先比较高频区间包围与别名检测、可微编程的反向模式、受限证明助手，以及约束生成的最小反例。程序合成和神经符号系统须先提供可检查的证据与资源上限。本地小模型需要得到授权的真实学习数据才能校准，当前实验不作学习效果推断。
+
+## 1.0 静态接口
+
+- Pearlite727 可链接 [轴向伸长](https://styayur.github.io/matsh/zh-CN/practice/#case-bar)。传递材料状态或几何数据仍需单独协定，默认不交换。
+- Jielliuq 可引用 [投影与残差](https://styayur.github.io/matsh/zh-CN/library/#projection) 的方向约定。使用实验室导出时，先核实参数化、定义域与坐标单位。
+- AnamaAura 可在用户选择后读取 [library.json](https://styayur.github.io/matsh/library.json)。按 schema、课程、书目和篇目 ID 关联，区分 book、experimental 和独立的 references。链接相对语言根目录解析。
+- Atelier 可使用带锚点的只读深链。需要固定内容时记录 [revision.json](https://styayur.github.io/matsh/revision.json) 的版本和提交，并链接相应的 GitHub 标签。生产 URL 随发布更新。
+
+以上接口只需静态文件或普通链接。没有安装跨项目依赖、引入自动同步或写入相邻项目。外部应用未做端到端联调。

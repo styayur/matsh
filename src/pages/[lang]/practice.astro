@@ -1,4 +1,5 @@
 ---
+import ModelEquation from '@/components/ModelEquation.astro';
 import Base from '@/layouts/Base.astro';
 import {LANGS,localePath,pick} from '@/i18n';
 import {problems} from '@/cognition/practice';
@@ -44,7 +45,7 @@ const t=(zh:string,en:string)=>lang==='en'?en:zh;
   {cases.map(c=><section id={'case-'+c.id} data-case={c.id}>
     <h3>{pick(c.name,lang)}</h3>
     <p>{pick(c.premise,lang)}</p>
-    <p class="equation">{c.formula}</p>
+    <ModelEquation id={c.id}/>
     <label>{pick(c.control,lang)} ({c.unit}) <input type="range" min={c.min} max={c.max} value={c.start}/></label>
     <output aria-live="polite">{c.start} → {Number(c.value(c.start).toPrecision(7))} {c.output}</output>
     <p>{pick(c.explore,lang)}</p>
@@ -75,6 +76,6 @@ const t=(zh:string,en:string)=>lang==='en'?en:zh;
 .practice summary{cursor:pointer;font-weight:600}
 .numbers{display:flex;flex-wrap:wrap;gap:.4rem}
 .numbers a{padding:.5rem .85rem;background:var(--surface)}
-.practice output,.equation{font:1rem/1.7 var(--mono)}
+.practice output{font:1rem/1.7 var(--mono)}
 .practice input[type=range]{accent-color:var(--accent);width:min(24rem,100%)}
 </style>

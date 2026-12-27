@@ -39,6 +39,7 @@ const localeUrls: Record<Lang, string> = {
     <script is:inline>(function(){try{var m=location.pathname.match(/\/(zh-CN|en|bilingual)(?:\/|\.|$)/);if(m){localStorage.setItem('visualcalculus.lang',m[1]);}}catch(e){}})();</script>
   </head>
   <body>
+    <a class="skip-content" href="#main">{lang==='en'?'Skip to content':'跳至正文'}</a>
     <header class="vc-top">
       <a class="vc-brand" href={localePath(lang)}>
         <span class="vc-brand__mark">Visual<span style="color:var(--accent)">Calculus</span></span>
@@ -65,16 +66,29 @@ const localeUrls: Record<Lang, string> = {
 
     <div class="vc-shell">
       <aside class="vc-toc"><slot name="aside" /></aside>
-      <main class="vc-main" id="main"><slot /></main>
+      <main class="vc-main" id="main" tabindex="-1"><slot /></main>
     </div>
 
     <!-- search modal -->
     <div class="vc-modal" id="vc-search" role="dialog" aria-modal="true" aria-label={t('search', lang)}>
       <div class="vc-modal__bg" data-close></div>
       <div class="vc-modal__box">
-        <button class="vc-iconbtn vc-modal__close" data-close type="button">✕</button>
+        <button class="vc-iconbtn vc-modal__close" aria-label={lang==="en"?"Close":"关闭"} data-close type="button">✕</button>
         <h2>{t('search', lang)}</h2>
-        <input class="vc-search__input" id="vc-search-input" type="search" placeholder={lang === 'en' ? 'Search experiments and chapters…' : '搜索实验与章节…'} />
+        <input class="vc-search__input" id="vc-search-input" type="search" maxlength="160" aria-label={t('search',lang)} placeholder={lang==='en'?'Find a topic, exercise or formula':'查找知识点、练习或公式'}/>
+        <div class="scope">
+          <label>{lang==='en'?'Look in':'范围'}　<select id="vc-search-scope">
+            {[
+             ['all','全站标题与关键词','Topics and keywords'],
+             ['text','教材全文','Textbook text'],['tex','教材公式 TeX','Textbook formulas (TeX)'],
+             ['book','教材篇目','Book sections'],['study','跨学科专题','Studies'],
+             ['practice','原创练习','Practice'],['engineering','工程数学','Engineering'],
+             ['investigation','随书实验','Investigations'],['experiment','实验目录','Experiments'],
+             ['path','自学路径','Study paths']
+            ].map(row=><option value={row[0]}>{row[lang==='en'?2:1]}</option>)}
+          </select></label>
+          <span id="vc-search-status" role="status"></span>
+        </div>
         <div class="vc-search__results" id="vc-search-results"></div>
       </div>
     </div>
@@ -83,11 +97,11 @@ const localeUrls: Record<Lang, string> = {
     <div class="vc-modal" id="vc-info" role="dialog" aria-modal="true" aria-label={t('info', lang)}>
       <div class="vc-modal__bg" data-close></div>
       <div class="vc-modal__box">
-        <button class="vc-iconbtn vc-modal__close" data-close type="button">✕</button>
+        <button class="vc-iconbtn vc-modal__close" aria-label={lang==="en"?"Close":"关闭"} data-close type="button">✕</button>
         <h2>VisualCalculus · matsh</h2>
         <p class="vc-p">
-          {lang === 'en' ? '' : '以数学可视化为核心的交互式微积分教材。'}
-          A visualization-first interactive calculus textbook.
+          {lang==='en'?'Read Calculus with Julia, explore a model and work through a proof.':'阅读《Julia 微积分》，动手检验模型，逐步核对论证。'}
+          <a href={localePath(lang,'library')}>{lang==='en'?'Library and credits':'书架与来源'} →</a>
         </p>
         <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px">
           <dt style="color:var(--muted)">Project</dt><dd>matsh · VisualCalculus {VERSION} — {CODENAME}</dd>
@@ -97,7 +111,8 @@ const localeUrls: Record<Lang, string> = {
           <dt style="color:var(--muted)">Repo</dt><dd><a href="https://github.com/styayur/matsh">styayur/matsh</a></dd>
         </dl>
         <p class="vc-p" style="font-size:13px;color:var(--muted)">
-          实验在浏览器计算。教材中的 Julia 图表为静态快照，独立插图链接至出处。
+          {lang==='en'?'Search stays in your browser. Shared URLs may reveal expressions to the host. Practice and reading data can be exported or deleted on Practice.':'搜索在本地进行。分享链接中的表达式会随请求发送给托管方。练习和阅读数据可在练习页导出与清除。'}
+          <br/>实验在浏览器计算。教材中的 Julia 图表为静态快照，独立插图链接至出处。
           Experiments run locally. The textbook includes Julia output snapshots and links to independent illustrations.
         </p>
       </div>
@@ -152,7 +167,7 @@ const localeUrls: Record<Lang, string> = {
       }
       addEventListener('keydown', e => {
         if (e.key !== 'Tab') return;
-        const items = document.querySelectorAll<HTMLElement>('.vc-modal.is-open :is(input,button,a[href])');
+        const items = document.querySelectorAll<HTMLElement>('.vc-modal.is-open :is(input,button,select,a[href])');
         const start = items[0], end = items[items.length - 1];
         if (start && document.activeElement === (e.shiftKey ? start : end)) {
           e.preventDefault();
@@ -164,35 +179,8 @@ const localeUrls: Record<Lang, string> = {
       document.querySelectorAll('[data-close]').forEach((x) => (x as HTMLElement).addEventListener('click', closeModals));
       addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openModal('vc-search'); } });
 
-      // full-text search over a build-time index
-      const input = document.getElementById('vc-search-input') as HTMLInputElement | null;
-      const results = document.getElementById('vc-search-results');
-      let INDEX: any[] | null = null;
-      async function loadIndex() {
-        if (INDEX) return;
-        try { INDEX = await (await fetch(base() + 'search-index.json')).json(); } catch { INDEX = []; }
-      }
-      function hl(text: string, q: string) {
-        if (!q) return text.replace(/[&<>]/g, '');
-        const safe = text.replace(/[&<>]/g, '');
-        const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
-        return safe.replace(re, '<mark>$1</mark>');
-      }
-      async function runSearch() {
-        await loadIndex();
-        if (!results) return;
-        const q = (input?.value || '').trim().toLowerCase();
-        if (!q) { results.innerHTML = ''; return; }
-        const hits = (INDEX || []).filter((r) => (r.en + ' ' + r.zh + ' ' + (r.tags || '')).toLowerCase().includes(q)).slice(0, 24);
-        results.innerHTML = hits.length ? hits.map((r) => {
-          const href = base() + (document.documentElement.dataset.lang || 'zh-CN') + '/' + r.href;
-          return `<a class="vc-search__item" href="${href}"><div style="font-weight:600">${hl(r.zh || r.en, q)}</div><div style="color:var(--muted);font-size:13px">${hl(r.en, q)} · ${hl(r.kind, q)}</div></a>`;
-        }).join('') : `<div class="vc-search__empty">${q ? 'no match / 无结果' : ''}</div>`;
-      }
-      input?.addEventListener('keydown', e => {
-        if (e.key === 'Enter') results?.querySelector('a')?.click();
-      });
-      input && input.addEventListener('input', runSearch);
+      import {initSearch} from '@/lib/site-search';
+      initSearch();
 
       // julia copy + download
       document.querySelectorAll<HTMLElement>('.vc-code').forEach((block) => {

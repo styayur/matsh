@@ -2,12 +2,16 @@
 
 [Explore](https://styayur.github.io/matsh/en/) · [Function lab](https://styayur.github.io/matsh/en/lab/) · [Guided study](https://styayur.github.io/matsh/en/learn/)
 
-Move a point and compare nearby samples, derivatives, error estimates and symbolic steps. Three reading modes cover a map of 78 chapters from John Verzani’s Calculus with Julia and its Chinese translation, 37 classic experiments, 8 original lessons, 16 questions and 6 applied models. Learning suggestions are optional. Records stay in the browser and can be viewed, exported and cleared.
+[Read Calculus with Julia](https://styayur.github.io/matsh/en/chapters/) · [Library](https://styayur.github.io/matsh/en/library/) · [Practice](https://styayur.github.io/matsh/en/practice/)
+
+Read all 73 formal entries of Calculus with Julia 0.27 in English and Simplified Chinese. Navigate between explanations, experiments, engineering applications and worked problems. The six experimental studies are original lessons. External readings have their own terms. Search with Ctrl or Cmd + K. No sign-up is needed. Practice records stay on the device. The study profile has separate export and clear controls.
+
+[Release scope](docs/releases/mathematica/README.md) · [Chapter evidence](docs/chapter-coverage.json) · [Source review](docs/research/textbooks.md)
 
 [Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
 ## Status
-Source version **0.10.0 — Universalis**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+Source version **1.0.0 — Mathematica**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 The [bilingual textbook](https://styayur.github.io/matsh/en/chapters/) includes all 73 active entries, with full-text and TeX search, local bookmarks, progress and print support. See [scope and reproduction](docs/releases/corpus/README.md).

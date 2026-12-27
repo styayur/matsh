@@ -17,7 +17,7 @@ export function renderRich(text: string): string {
     const display = m[1] !== undefined;
     const tex = (display ? m[1] : m[2]) as string;
     try {
-      out += katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html' });
+      out += katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' });
     } catch {
       out += escapeHtml('$' + tex + '$');
     }
@@ -29,7 +29,7 @@ export function renderRich(text: string): string {
 
 export function renderTex(tex: string, display = true): string {
   try {
-    return katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html' });
+    return katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' });
   } catch {
     return escapeHtml(tex);
   }

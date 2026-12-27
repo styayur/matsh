@@ -1,16 +1,27 @@
 import { EXPERIMENTS } from '@/data/experiments';
 import { PARTS } from '@/data/chapters';
+import { lessons } from '@/math/chapters';
+import { reading } from '@/lib/book';
+import { units } from '@/cognition/units';
+import { problems } from '@/cognition/practice';
+import { cases } from '@/cognition/cases';
+import { studies } from '@/library/studies';
 
 export const prerender = true;
-
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
-
-export function GET(): Response {
-  const rows: Row[] = [];
-  for (const e of EXPERIMENTS)
-    rows.push({ en: e.title.en, zh: e.title.zh, kind: 'experiment', href: 'experiments/' + e.id, tags: [e.chapterId, e.summary.en, e.summary.zh].join(' ') });
-  for (const p of PARTS)
-    for (const c of p.chapters)
-      rows.push({ en: c.title.en, zh: c.title.zh, kind: 'chapter', href: 'chapters#' + c.id, tags: [p.id, p.title.en, c.file].join(' ') });
-  return new Response(JSON.stringify(rows), { headers: { 'content-type': 'application/json' } });
+export function GET():Response{
+ const rows:Row[]=[];
+ for(const b of reading)rows.push({en:b.en.title,zh:b.zh.title,kind:'book',href:'read/'+b.slug+'/',tags:b.file+' '+b.id});
+ for(const s of studies)rows.push({...s.title,kind:'study',href:'library/#'+s.id,tags:[s.field.en,s.field.zh,s.question.en,s.question.zh,s.tex,s.id].join(' ')});
+ for(const p of problems)rows.push({...p.ask,kind:'practice',href:'practice/#'+p.id,tags:[p.concept,p.kind.en,p.kind.zh,units[p.concept].title.zh,units[p.concept].title.en].join(' ')});
+ for(const c of cases)rows.push({...c.name,kind:'engineering',href:'practice/#case-'+c.id,tags:[c.premise.zh,c.premise.en,c.formula,c.id].join(' ')});
+ for(const l of lessons)rows.push({...l.goal,kind:'investigation',href:'read/'+l.slug+'/#investigate',tags:[l.topic,l.expression,l.why.en,l.why.zh,l.derivation].join(' ')});
+ for(const [id,u] of Object.entries(units))rows.push({...u.title,kind:'path',href:'learn/?goal='+id,tags:[id,u.intro.en,u.intro.zh,u.formula].join(' ')});
+ rows.push({en:'Function lab',zh:'函数与计算实验室',tags:'derivatives functions graphs 导数 计算 曲线',kind:'lab',href:'lab/'});
+ for(const e of EXPERIMENTS)
+   rows.push({en:e.title.en,zh:e.title.zh,kind:'experiment',href:'experiments/'+e.id,tags:[e.chapterId,e.summary.en,e.summary.zh,e.formula].join(' ')});
+ for(const p of PARTS)
+   for(const c of p.chapters)
+     rows.push({en:c.title.en,zh:c.title.zh,kind:'chapter',href:'chapters#'+c.id,tags:[p.id,p.title.en,c.file].join(' ')});
+ return Response.json(rows);
 }

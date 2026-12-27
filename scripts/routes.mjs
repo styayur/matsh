@@ -101,6 +101,10 @@ async function verify(name, engine) {
       assert.match(await page.locator('#application').innerText(),/0\.25 m\/s/);
       assert.equal(new URL(page.url()).searchParams.get('expression'),'1/x^2');
       report.interactions.push({name,lang,table:await page.locator('#rows').getAttribute('data-engine'),pipe:await page.locator('#application').innerText()});
+      await visit(lang+'/library/',lang,'library');
+      assert.equal(await page.locator('[data-study]').count(),6);
+      await visit(lang+'/practice/',lang,'practice');
+      assert.equal(await page.locator('#original .numbers a').count(),650);
       await visit(lang+'/learn/',lang,'learn');
       await page.locator('[data-lesson]:visible .question').waitFor();
       assert.equal(await page.locator('[data-lesson]:visible').count(),1);
