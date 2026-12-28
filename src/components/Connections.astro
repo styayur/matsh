@@ -1,0 +1,32 @@
+---
+import {localePath} from '@/i18n';
+import {concepts,paths,edges,concept} from '@/universalia/concepts';
+import type {Lang} from '@/lib/types';
+const {lang,route}=Astro.props as {lang:Lang;route?:string};
+const en=lang==='en';
+const label=(item:{en:string;zh:string})=>en?item.en:item.zh;
+const local=localePath(lang);
+const items=concepts.filter(v=>!route||v.route===route);
+const trails=paths.filter(p=>!route||p.steps.some(step=>step.route===route));
+const book=(source:string)=>source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
+const kinds:Record<string,string>={requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
+---
+{items.length>0&&<details class="connections" id="connections">
+ <summary>{en?'Across textbooks':'跨教材阅读'} · {items.length}</summary>
+ {trails.length>0&&<ol>{trails.map(path=><li>
+  <strong>{label(path)}</strong>
+  <div>{path.steps.map((v,i)=><>{i>0&&' → '}<a href={local+v.route} aria-current={v.route===route?'page':undefined}>{book(v.book)} · {label(v)}</a></>)}</div>
+ </li>)}</ol>}
+ {!route&&<p>{en?'Reading sequences suggest an order of study. Check the assumptions in the linked section before using a theorem.':'路径提供阅读顺序。应用定理前，请核对章节中的适用条件。'}</p>}
+ {items.map(item=><div class="entry" id={'concept-'+item.id}>
+  <a href={route?local+'library/#concept-'+item.id:local+item.route}>{item.zh} · {item.en}</a>
+  {edges.filter(edge=>edge.from===item.id).map(({to,type})=>
+   <span>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a></span>)}
+ </div>)}
+</details>}
+<style>
+.connections{margin:1em 0;line-height:1.7;overflow-wrap:anywhere}
+.connections summary{cursor:pointer}
+.entry,.connections li{margin-block:.65em}
+.entry:target{border-inline-start:3px solid currentColor;padding-inline-start:.6em}
+</style>

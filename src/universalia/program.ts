@@ -14,6 +14,9 @@ function numeric(a:Value){
  requireValue(typeof a==='number');return checked(a);
 }
 const unary=new Map<string,(x:number)=>number>([
+ ['sind',x=>Math.sin(x*Math.PI/180)],['cosd',x=>Math.cos(x*Math.PI/180)],['tand',x=>Math.tan(x*Math.PI/180)],
+ ['sinpi',x=>Math.sin(Math.PI*x)],['cospi',x=>Math.cos(Math.PI*x)],['abs2',x=>x*x],
+ ['exp2',x=>2**x],['log2',Math.log2],['expm1',Math.expm1],['log1p',Math.log1p],['cbrt',Math.cbrt],
  ['abs',Math.abs],['sqrt',Math.sqrt],['sin',Math.sin],['cos',Math.cos],['tan',Math.tan],['exp',Math.exp],
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
@@ -29,10 +32,17 @@ function apply(op:string,args:Value[]):Scalar{
  if(op==='min')return Math.min(...nums);
  if(nums.length===1){
   if(op==='-')return -a;
+  if(op==='isodd'||op==='iseven'){
+   requireValue(Number.isInteger(a));
+   return (a%2===0)===(op==='iseven');
+  }
+  if(op==='tand')requireValue(Math.abs(Math.cos(a*Math.PI/180))>=1e-8);
   const fn=unary.get(op);requireValue(fn);return checked(fn(a));
  }
  requireValue(nums.length===2);
  switch(op){
+  case 'rem':return checked(a%b);
+  case 'hypot':return checked(Math.hypot(a,b));
   case 'log':requireValue(a>0&&a!==1&&b>0);return checked(Math.log(b)/Math.log(a));
   case '-':return checked(a-b);
   case '/':return checked(a/b);
@@ -136,10 +146,28 @@ export function executeProgram(program:unknown):Value{
   }
   const def=defs.get(lhs);
   if(def){
+   if(head==='.'){
+    const xs=operands[0];
+    requireValue(operands.length===1&&def.params.length===1&&Array.isArray(xs));
+    return xs.map(x=>{
+     const result=evaluate(def.body,new Map(scope).set(def.params[0],x),depth+1);
+     requireValue(result!==undefined&&!Array.isArray(result));
+     return result;
+    });
+   }
    requireValue(def.params.length===operands.length&&head==='call');
    const local=new Map(scope);
    def.params.forEach((name,i)=>local.set(name,operands[i]));
    return evaluate(def.body,local,depth+1);
+  }
+  if(head==='call'&&!lhs.startsWith('.')&&operands.length===2&&operands.some(Array.isArray)){
+   const [a,b]=operands;
+   if(Array.isArray(a)&&Array.isArray(b)){
+    requireValue((lhs==='+'||lhs==='-')&&a.length===b.length);
+    return a.map((v,i)=>apply(lhs,[v,b[i]]));
+   }
+   requireValue(lhs==='*');
+   return Array.isArray(a)?a.map(v=>apply('*',[v,b])):(b as Scalar[]).map(v=>apply('*',[a,v]));
   }
   if(head==='.'||lhs.startsWith('.')){
    const size=Math.max(1,...operands.map(v=>Array.isArray(v)?v.length:1));

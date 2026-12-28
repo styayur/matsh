@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {operators} from '../../src/universalia/ir.ts';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
 import {references} from './assessment-refs.mjs';
+import {concepts,paths,edges} from '../../src/universalia/concepts.ts';
 const evidence=[];
 const explorations=[];
 const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
@@ -12,6 +13,10 @@ const index=[];
 const graph=[];
 const subjects=JSON.parse(readFileSync('dist/volumes.json')).volumes;
 const links=new Set(subjects.flatMap(v=>v.chapters.map(c=>c.route)));
+assert.equal(new Set(concepts.map(c=>c.id)).size,concepts.length);
+for(const c of concepts)assert(links.has(c.route),c.route);
+assert.equal(new Set(edges.map(e=>[e.from,e.to].sort().join('/'))).size,edges.length);
+writeFileSync('dist/concepts.json',JSON.stringify({schema:1,concepts,paths,edges}));
 for(const {metadata,chapters} of subjects)for(const c of chapters){
  if(c.prerequisite){
   assert(links.has(c.prerequisite),c.route);

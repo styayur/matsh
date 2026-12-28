@@ -1,0 +1,87 @@
+import {expect,it} from 'vitest';
+import {mathIR,migrateIR,scalarSource} from '../src/universalia/ir';
+import {assess,tasks} from '../src/universalia/assessment';
+import {executeProgram} from '../src/universalia/program';
+import {concepts,edges,paths,concept} from '../src/universalia/concepts';
+import {textbooks} from '../src/library/editions';
+import julia from '../books/julia/index.json';
+import {verifyRenderedFormulas} from '../scripts/universalia/formula-audit.mjs';
+
+const notation={book:'random',macros:{'\\bs':'\\boldsymbol','\\E':'\\mathbb{E}','\\P':'\\mathbb{P}','\\R':'\\mathbb{R}','\\cov':'\\text{cov}'}};
+const read=(s:string)=>mathIR(s,'random/test#formula',{},notation);
+it('resolves only declared chapter macros and preserves ambiguous notation',()=>{
+ const conditional=read('\\P(X \\gt 0 \\mid Y=1)');
+ expect(conditional.tree?.op).toBe('Conditional');
+ expect(conditional.dependencies).toEqual(['X','Y']);
+ expect(conditional.semantics.risks).toContain('conditioning-context');
+ expect(migrateIR(JSON.parse(JSON.stringify(conditional)))).toEqual(conditional);
+ expect(mathIR(conditional.source,'other').status).not.toBe('complete');
+ expect(read('\\cov(X,Y)').tree?.op).toBe('Covariance');
+ expect(read('\\E[\\bs X]').tree?.args[0].op).toBe('BoldSymbol');
+ expect(read('(a,b)').semantics.risks).toContain('pair-or-interval');
+ expect(read('x \\in [0,1)').tree?.args[1]).toMatchObject({op:'HalfOpenInterval',value:'[)'});
+ expect(scalarSource(conditional)).toBeUndefined();
+ expect(mathIR('\\int x dx','a',{},{book:'random',macros:{'\\int':'\\text{int}'}}).status).not.toBe('complete');
+});
+it.each([
+ ['\\{x \\in \\R: x \\gt a\\}','SetBuilder',['a']],
+ ['\\{X_t: t \\in T\\}','SetImage',['T','X']],
+ ['\\bigcup_{i \\in I} A_i','BigUnionOver',['A','I']],
+ ['\\int_A f(x) d\\mu(x)','MeasureIntegral',['A','\\mu','f']],
+ ['x \\mapsto a x','Mapping',['a']],
+ ['\\sum_{j \\in J} \\E(X_j)','SumOver',['J','X']]
+] as const)('keeps scope and source for %s',(s,op,free)=>{
+ const ir=read(s);
+ expect(ir.status,ir.diagnostic).toBe('complete');
+ expect(ir.source).toBe(s);
+ expect(ir.tree?.op).toBe(op);
+ expect(ir.dependencies).toEqual(free);
+ expect(ir.semantics.bindings).toHaveLength(1);
+});
+it('keeps guards inside their binder and distinguishes branches',()=>{
+ expect(read('\\sum_{i=1}^n 1/i').constraints?.[0].bound).toEqual(['i']);
+ expect(read('\\log(x)').constraints?.[0].test).toBe('positive');
+ expect(mathIR('\\sqrt{z}','a',{z:{sort:'complex',role:'variable'}}).constraints).toBeUndefined();
+ expect(read('x^{-2}').constraints?.[0].test).toBe('nonzero');
+ expect(read('\\int_A f \\, d\\mu').semantics.risks).toContain('measure-or-variable');
+});
+it('detects changed source and displaced translated anchors',()=>{
+ const span='<span id="alt-m1" class="formula" data-tex="x &lt; 0">';
+ const expected=[{id:'m1',tex:'x < 0'}];
+ verifyRenderedFormulas(span,expected,'alt-');
+ expect(()=>verifyRenderedFormulas(span.replace('0','1'),expected,'alt-')).toThrow();
+ expect(()=>verifyRenderedFormulas(span,expected,'')).toThrow();
+});
+it('compares exact numbers, domains, arbitrary constants and matrix shapes',()=>{
+ const check=(id:string,s:string)=>assess(tasks.find(t=>t.id===id)!,s);
+ expect(check('project-line','[[1/2,.50],[5e-1,2/4]]')).toBe('correct');
+ expect(check('coupling','[3/10,0.600000000000000001]')).toBe('retry');
+ expect(check('sample-variance','2.333333333333333')).toBe('retry');
+ expect(check('conditional-coin','1/3')).toBe('correct');
+ expect(check('conditional-coin','1/0')).toBe('invalid');
+ expect(check('continuous-atom','-1e-18')).toBe('retry');
+ expect(check('rounding-cancellation','1e-13')).toBe('retry');
+ expect(check('tangent-polynomial','(3*x-2)*(x^2+1)/(x^2+1)')).toBe('correct');
+ expect(check('primitive-family','x^3/3-x')).toBe('constant');
+ expect(check('primitive-family','(x^3-3*x)/3+c')).toBe('correct');
+ expect(check('primitive-family','x^3/3-x+x/x-1+C')).toBe('domain');
+ expect(check('chain-rule','sin(x)')).toBe('unknown');
+ expect(check('radical-extraneous','{0,3}')).toBe('retry');
+ expect(check('root-domain','[-2,3]')).toBe('retry');
+ expect(check('corner-sides','[1,-1]')).toBe('retry');
+ expect(check('jordan-square','['.repeat(50000))).toBe('invalid');
+});
+it('executes local function broadcasts and vector operations with shape checks',()=>{
+ const xs=['vect',1,2,3];
+ expect(executeProgram(['toplevel',['=',['call','f','x'],['call','abs2','x']],['.','f',['tuple',xs]]])).toEqual([1,4,9]);
+ expect(executeProgram(['call','+',xs,['call','*',2,xs]])).toEqual([3,6,9]);
+ expect(()=>executeProgram(['call','+',xs,['vect',2]])).toThrow();
+ expect(()=>executeProgram(['call','tand',90])).toThrow();
+});
+it('connects the three editions to real sections and practice',()=>{
+ const routes=new Set([...julia.map(p=>'read/'+p.slug+'/'),...textbooks.flatMap(b=>b.sections.map(s=>s.route))]);
+ for(const c of concepts)expect(routes.has(c.route),c.route).toBe(true);
+ for(const edge of edges)expect(edge.sources).toEqual([concept(edge.from).route,concept(edge.to).route]);
+ for(const path of paths)expect(new Set(path.steps.map(s=>s.book)).size).toBeGreaterThan(1);
+ for(const task of tasks)if(task.concept)expect(concept(task.concept)).toBeDefined();
+});

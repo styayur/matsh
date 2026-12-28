@@ -20,6 +20,21 @@ const [re,im]=derivative;
 // Any nonzero term above degree 2 would survive on the left.
 const c=1,slope=2*c,constant=slope;
 export const references={
+ 'primitive-family':'x*(x^2-3)/3+C', // powers 2 and 0 integrate to powers 3 and 1
+ 'root-domain':'(-2,3]', // x+2>0 and 3-x>=0
+ 'corner-sides':'['+[-1,1].map(x=>Math.abs(x)/x)+']',
+ 'radical-extraneous':'{'+[0,3].filter(x=>Math.sqrt(x+1)===x-1)+'}',
+ 'chain-rule':'6*x^5+12*x^3+6*x', // differentiate the binomial expansion
+ 'simpson-cubic':String(1/(3+1)),
+ 'residual-bound':String(.06/3),
+ 'bayes-screen':(1*90)+'/'+(1*90+99*5),
+ 'continuous-atom':String(2*(.25-.25)),
+ 'sample-variance':((1-2)**2+(1-4)**2+(2-4)**2)+'/6',
+ 'normal-ci':JSON.stringify([-1,1].map(sign=>10+sign*1.96*Math.sqrt(4/16))),
+ 'regression-coefficients':JSON.stringify([(5*6-3*9)/6,(3*9-3*6)/6]), // normal equations
+ 'jordan-square':JSON.stringify([[2,1],[0,2]].map(v=>[[2,0],[1,2]].map(w=>dot(v,w)))),
+ 'principal-square':JSON.stringify([0,Math.sqrt(9)]),
+ 'ode-initial':'4-3*x+4*x^2/2',
  'critical-points':'{'+[roots,-roots]+'}',
  'tangent-polynomial':'1+3*(x-1)',
  'project-line':JSON.stringify(projection),

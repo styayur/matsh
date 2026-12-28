@@ -3,7 +3,7 @@ const root=self.registration.scope;
 const prefix='matsh-reader-';
 const current=prefix+revision;
 const url=path=>new URL(path,root).href;
-const allowedPage=/^(?:en|zh-CN|bilingual)\/(?:read|fields|texts\/[a-z0-9-]+)\/[a-z0-9-]+\/$/;
+const allowedPage=/^(?:en|zh-CN|bilingual)\/(?:practice|(?:read|fields|texts\/[a-z0-9-]+)\/[a-z0-9-]+)\/$/;
 const allowedImage=/^(?:cwj\/[a-f0-9]{64}\.(?:png|gif)|texts\/[a-f0-9]{64}\.(?:png|jpe?g|svg))$/;
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{

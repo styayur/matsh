@@ -7,6 +7,7 @@ import {studies} from '@/library/studies';
 import StudyPlot from '@/components/StudyPlot.astro';
 import {fields,terms} from '../../universalia/books';
 import Kernel from '../../components/Kernel.astro';
+import Connections from '@/components/Connections.astro';
 import katex from 'katex';
 export function getStaticPaths(){return LANGS.map(lang=>({params:{lang},props:{lang}}))}
 const {lang}=Astro.props;
@@ -28,6 +29,7 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
   <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
   <details><summary>{t('展开全部篇目','Browse all sections')} · {b.sections.length}</summary>
   <ol>{b.sections.map(c=><li><a href={localePath(lang)+c.route}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
+ <Connections lang={lang}/>
  <h2 class="vc-h2" id="fields">{t('六科模型与练习','Models and exercises')}</h2>
  <p>{t('每科 21 个原创模型。先选一个问题，再比较真实变化与切线预测。收藏和练习进度随阅读档案保存在本机。','Each subject has 21 original models. Compare a measured change with its tangent estimate. Bookmarks and progress stay in local reading data.')}</p>
  <ol>{fields.map(f=><li><a href={localePath(lang,'fields/'+f.id)}>{pick(f.title,lang)} →</a></li>)}</ol>

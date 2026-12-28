@@ -5,19 +5,20 @@ const fields:Record<string,[string,string]>={
  calculus:['微积分','Calculus'],linear:['线性代数','Linear algebra'],probability:['概率','Probability'],
  complex:['复变函数','Complex analysis'],ode:['常微分方程','Differential equations'],numerical:['数值分析','Numerical analysis']
 };
-const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}',interval:'(a,b), [a,b], …',real:en?'Decimal':'小数'};
+const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}',interval:'(a,b), [a,b], …',real:en?'Number or fraction':'数值或分数'};
 ---
 <section id="structured">
  <h2 class="vc-h2">{en?'Six-subject practice':'六科练习'}</h2>
- <p>{en?'Use decimals for numbers and array entries. Tolerance is 10⁻¹⁰ × max(1, |answer|). Polynomial identities require a domain check.':'数值和数组元素用小数表示，容差为 10⁻¹⁰ × max(1, |答案|)。多项式恒等式同时检查定义域。'}</p>
+ <p>{en?'Use integers, decimals or fractions, including in arrays. Answers are exact unless a tolerance is shown. Polynomial identities require a domain check.':'可输入整数、小数或分数，数组内也可使用。未标容差的答案按精确值核验。多项式恒等式同时检查定义域。'}</p>
  {tasks.map(task=><details id={task.id}>
   <summary>{fields[task.field][en?1:0]} · {en?'Level':'难度'} {task.level} · {en?task.en:task.zh}</summary>
   <form data-task={task.id}>
-   <label>{formats[task.kind]} <input type="text" required maxlength="160" autocomplete="off"/></label>
+   <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
    <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
    <span role="status"></span>
   </form>
   <details><summary>{en?'Reasoning':'参考解法'}</summary>{task.why[en?1:0]} <code>{task.answer}</code></details>
+  {task.concept&&<a href={'../library/#concept-'+task.concept}>{en?'Related reading':'关联阅读'} →</a>}
  </details>)}
 </section>
 <script>
@@ -31,6 +32,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  addEventListener('hashchange',showTask);
  const messages={
   correct:en?'Correct.':'正确。',
+  constant:en?'End with +C for the arbitrary constant.':'请在末尾加上任意常数 +C。',
   retry:en?'Check the values, order and boundaries.':'请核对数值、顺序和边界。',
   invalid:en?'Check the input format.':'请核对填写格式。',
   unknown:en?'Identity unproved. Check the solution.':'未能证明等价，请核对解法。',
@@ -42,7 +44,9 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   form.oninput=()=>out.textContent='';
   form.onsubmit=e=>{
    e.preventDefault();
-   out.textContent=messages[assess(task,form.querySelector('input')!.value)];
+   const result=assess(task,form.querySelector('input')!.value);
+   out.textContent=messages[result];
+   form.dispatchEvent(new CustomEvent('assessed',{detail:result}));
   };
  }
 </script>

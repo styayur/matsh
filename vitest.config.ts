@@ -10,6 +10,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', ...(process.env.MATSH_JULIA ? ['tests/*.julia.ts'] : [])],
   },
 });

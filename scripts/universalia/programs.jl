@@ -5,6 +5,9 @@ const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=
     "sin"=>sin,"cos"=>cos,"tan"=>tan,"exp"=>exp,"log"=>log,"log10"=>log10,
     "asin"=>asin,"acos"=>acos,"atan"=>atan,"sinh"=>sinh,"cosh"=>cosh,"tanh"=>tanh,
     "floor"=>floor,"ceil"=>ceil,"max"=>max,"min"=>min,"sign"=>sign,"!"=>!,
+    "sind"=>sind,"cosd"=>cosd,"tand"=>tand,"sinpi"=>sinpi,"cospi"=>cospi,
+    "log2"=>log2,"log1p"=>log1p,"expm1"=>expm1,"exp2"=>exp2,"cbrt"=>cbrt,
+    "abs2"=>abs2,"hypot"=>hypot,"rem"=>rem,"isodd"=>isodd,"iseven"=>iseven,
     "<"=>(<),">"=>(>),"<="=>(<=),">="=>(>=),"=="=>(==),"!="=>(!=))
 const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimum,"maximum"=>maximum)
 const Env=Dict{Symbol,Any}
@@ -31,6 +34,9 @@ function clean(x,d=0)
 end
 function primitive(op,args)
     all(x->x isa Union{Float64,Int,Bool},args)||error("scalar")
+    op=="abs2" && abs(big(only(args)))>2^26 && error("square overflow")
+    op in ("sinpi","cospi","sind","cosd","tand") && abs(only(args))>360 && error("angle")
+    op=="tand" && abs(cosd(only(args)))<1e-8 && error("pole")
     if op=="^"
         a,b=args
         abs(b)<=16 && !(a==0 && b<=0) || error("power")
@@ -61,7 +67,8 @@ function interpret(e,vars,defs,budget,depth=0)
             all(x->x isa Symbol,lhs.args)||error("signature")
             name=first(lhs.args)
             haskey(functions,string(name))||haskey(reductions,string(name))||haskey(vars,name)||haskey(defs,name) ? error("collision") : nothing
-            defs[name]=(lhs.args[2:end],rhs,Ref(false))
+            allunique(lhs.args) || error("duplicate parameter")
+            defs[name]=(lhs.args[2:end],rhs,Ref(false),vars)
             return nothing
         end
         v=check(f(rhs))
@@ -128,11 +135,20 @@ function interpret(e,vars,defs,budget,depth=0)
         1<=length(r)<=256||error("range")
         return collect(r)
     elseif haskey(defs,fn)
-        head===:call||error("function broadcast")
-        params,body,called=defs[fn]
+        params,body,called,globals=defs[fn]
         called[]=true
         length(params)==length(v)||error("arguments")
-        localvars=merge(copy(vars),Env(zip(params,v)))
+        if head===:.
+            a=only(v)
+            a isa AbstractVector || error("vector")
+            return check(map(a) do x
+                localvars=merge(copy(globals),Env(only(params)=>x))
+                y=interpret(body,localvars,copy(defs),budget,depth+1)
+                y isa Number || error("non-scalar")
+                y
+            end)
+        end
+        localvars=merge(copy(globals),Env(zip(params,v)))
         return interpret(body,localvars,copy(defs),budget,depth+1)
     elseif haskey(reductions,name)
         a=only(v)
@@ -145,6 +161,11 @@ function interpret(e,vars,defs,budget,depth=0)
         op=lstrip(name,'.')
         any(x->x isa Tuple,v)&&error("tuple broadcast")
         return check(broadcast((a...)->primitive(op,a),v...))
+    elseif name in ("+","-") && length(v)==2 && all(x->x isa AbstractVector,v)
+        length(v[1])==length(v[2]) || error("shape")
+        return check(map((a,b)->primitive(name,[a,b]),v...))
+    elseif name=="*" && length(v)==2 && Base.count(x->x isa AbstractVector,v)==1
+        return check(broadcast((a,b)->primitive(name,[a,b]),v...))
     end
     return primitive(name,v)
 end

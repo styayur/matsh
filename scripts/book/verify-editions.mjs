@@ -1,3 +1,5 @@
+import {formulaAudit,verifyRenderedFormulas} from '../universalia/formula-audit.mjs';
+const auditFormulas=formulaAudit();
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -35,11 +37,14 @@ for(const b of textbooks){
  for(const [i,s] of sections.entries()){
   const doc=chapter(b,i,m.original);
   stats.changes+=doc.changes.length;
+  const originals=[];
   let formulas=0,images=0;
   for(const [tag,a] of elements(doc.tree)){
    if(tag==='math'){
     formulas++;
-    const ir=mathIR(a.tex,m.id+'/'+s.id+'#'+a.id);
+    const ir=mathIR(a.tex,m.id+'/'+s.id+'#'+a.id,{},{book:m.id,macros:doc.macros});
+    originals.push(a);
+    auditFormulas.record(m,s,ir);
     stats.structures[ir.status]++;
     if(ir.status==='complete')structures.push([s.route,a.id,a.tex,operators(ir.tree).join(' '),ir.dependencies]);
     search.push([s.route,s.editions[m.original].title,a.id,'tex',a.tex]);
@@ -76,7 +81,8 @@ for(const b of textbooks){
    const articles=[...page.matchAll(/<article\b[^>]*data-edition="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
    assert.deepEqual(articles.map(a=>a[1]),selectEditions(s.editions,lang),route);
    targets.add(route);
-   for(const [,,content] of articles){
+   for(const [j,[,,content]] of articles.entries()){
+    verifyRenderedFormulas(content,originals,j?'alt-':'');
     assert(!/<(?:script|iframe|object|embed|style|form)\b|<[^>]*\son\w+=/i.test(content),route);
     assert.equal((content.match(/<math\b/g)??[]).length,formulas,route);
     assert.equal((content.match(/<img\b/g)??[]).length,images,route);
@@ -106,4 +112,5 @@ assert.deepEqual(textbooks.map(b=>b.manifest.id).sort(),Object.keys(pinned).sort
 const audit={schema:2,books:report,assets:assets.size,links:links.length};
 requireLibrary(report);
 writeFileSync('dist/editions-audit.json',JSON.stringify(audit,null,2)+'\n');
+writeFileSync('dist/formula-audit.json',JSON.stringify(auditFormulas.report()));
 console.log(audit);

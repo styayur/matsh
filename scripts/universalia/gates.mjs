@@ -16,6 +16,9 @@ export function releaseGates(){
  const load=file=>JSON.parse(readFileSync('dist/'+file+'.json'));
  const {books}=load('editions-audit');
  requireLibrary(books);
+ const audit=load('formula-audit');
+ assert.equal(audit.formulas,books.reduce((n,b)=>n+(b.formulas??0),0));
+ assert(audit.formulas>0&&audit.totals.complete/audit.formulas>=.8,'Insufficient imported formula coverage');
  const s=load('semantics');
  assert.equal(s.complete+s.partial+s.unsupported,13602);
  assert(s.complete/13602>=.8);

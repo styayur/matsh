@@ -1,5 +1,6 @@
 import {cases,evaluateCase} from './cases';
 import {checkAnswer,problems} from './practice';
+import {tasks} from '../universalia/assessment';
 
 interface Entry {attempts:number; mistakes:number; done:boolean}
 type History=Record<string,Entry>;
@@ -14,7 +15,7 @@ export function startPractice(){
    remember.checked=localStorage.getItem(key+':on')==='1';
    if(remember.checked){
     const raw=JSON.parse(localStorage.getItem(key)||'{}');
-    for(const p of problems){
+    for(const p of [...problems,...tasks]){
      const row=raw?.[p.id];
      if(row&&Number.isSafeInteger(row.attempts)&&Number.isSafeInteger(row.mistakes)&&row.attempts>=row.mistakes&&row.mistakes>=0&&typeof row.done==='boolean'){
       history[p.id]={attempts:row.attempts,mistakes:row.mistakes,done:row.done};
@@ -28,7 +29,8 @@ export function startPractice(){
    for(const [id,row] of Object.entries(history)){
      const li=document.createElement('li'),a=document.createElement('a');
      a.href='#'+id;
-     a.textContent=tr('第 '+(problems.findIndex(p=>p.id===id)+1)+' 题','Problem '+(problems.findIndex(p=>p.id===id)+1))+
+     const task=tasks.find(t=>t.id===id);
+     a.textContent=(task?tr(task.zh,task.en):tr('第 '+(problems.findIndex(p=>p.id===id)+1)+' 题','Problem '+(problems.findIndex(p=>p.id===id)+1)))+
        tr(' · 尝试 ',' · Attempts ')+row.attempts+tr(' · 错误 ',' · Mistakes ')+row.mistakes+
        (row.done?tr(' · 已回顾',' · Reviewed'):tr(' · 待回顾',' · Review'));
      li.append(a);list.append(li);
@@ -47,6 +49,18 @@ export function startPractice(){
     }
    }catch{unavailable()}
  };
+ for(const task of tasks){
+  const form=el(task.id).querySelector('form')!;
+  form.addEventListener('assessed',event=>{
+   const result=(event as CustomEvent).detail;
+   if(result!=='correct'&&result!=='retry')return;
+   const row=history[task.id]??={attempts:0,mistakes:0,done:false};
+   row.attempts++;
+   row.done=result==='correct';
+   if(!row.done)row.mistakes++;
+   save();
+  });
+ }
  for(const p of problems){
   const section=el(p.id);
   const done=section.querySelector<HTMLInputElement>('.complete')!;

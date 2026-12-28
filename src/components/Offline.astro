@@ -1,8 +1,8 @@
 ---
-const {en}=Astro.props;
+const {en,page=false}=Astro.props;
 ---
 <div class="offline">
- <button type="button" class="vc-btn" data-action="save">{en?'Save this chapter for offline use':'离线保存本章'}</button>
+ <button type="button" class="vc-btn" data-action="save">{page?(en?'Save this page for offline use':'离线保存本页'):(en?'Save this chapter for offline use':'离线保存本章')}</button>
  <button type="button" class="vc-btn" data-action="clear">{en?'Remove all offline copies':'清除全部离线副本'}</button>
  <output role="status"></output>
 </div>

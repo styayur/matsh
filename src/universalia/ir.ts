@@ -1,35 +1,39 @@
+import {resolveToken,type Notation} from './notation.ts';
 import {semantics,type Semantics} from './semantics.ts';
 export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable';
 export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;assumptions?:string[]}>;
 export type Tree={op:string;args:Tree[];value?:string;bind?:string;implicit?:boolean;grouped?:boolean};
 export interface MathIR{
- schema:2; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
- constraints?:{test:'nonzero'|'nonnegative'|'positive';argument:Tree}[];
+ schema:2; notation?:Notation; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
+ constraints?:{test:'nonzero'|'nonnegative'|'positive';argument:Tree;bound?:string[]}[];
  status:'complete'|'partial'|'unsupported';diagnostic?:string; assumptions:string[];
 }
 const node=(op:string,args:Tree[]=[],value?:string):Tree=>({op,args,value});
 const ops=new Map(Object.entries({'=':'Equal','<':'Less','>':'Greater','\\le':'LessEqual','\\leq':'LessEqual','\\ge':'GreaterEqual','\\geq':'GreaterEqual','\\ne':'NotEqual','\\neq':'NotEqual','\\in':'In','\\approx':'Approx','\\to':'To','\\rightarrow':'To','+':'Add','-':'Subtract','*':'Multiply','\\cdot':'Dot','\\times':'Times','/':'Divide','\\circ':'Compose'}));
-const greek=/^\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|pi|rho|mu|sigma|xi|theta|lambda|omega|phi|psi|tau|nu|eta|varphi|Delta|Gamma|Omega|Phi|Sigma|Theta)$/;
+const setOps=new Map(Object.entries({'\\cap':'Intersection','\\cup':'Union','\\setminus':'SetDifference'}));
+for(const [token,op] of Object.entries({'\\lt':'Less','\\gt':'Greater','\\notin':'NotIn','\\subseteq':'SubsetEqual','\\subset':'Subset','\\supseteq':'SupersetEqual','\\equiv':'Equivalent','\\preceq':'Precedes','\\downarrow':'DownArrow','\\uparrow':'UpArrow','\\sim':'TildeRelation'}))ops.set(token,op);
+const greek=/^\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|pi|rho|mu|sigma|xi|theta|lambda|omega|phi|psi|tau|nu|eta|varphi|Delta|Gamma|Omega|Phi|Sigma|Theta|chi|zeta|kappa|Psi|Xi|upsilon|Upsilon|vartheta)$/;
 const builtins=/^\\(?:sin|cos|tan|exp|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|sec|csc|cot|min|max|det)$/;
-const accents=new Map(Object.entries({'\\vec':'Vector','\\hat':'Hat','\\bar':'Bar','\\overline':'Overline','\\tilde':'Tilde','\\sqrt':'Sqrt','\\mathcal':'Calligraphic','\\mathbf':'Bold'}));
+const accents=new Map(Object.entries({'\\vec':'Vector','\\hat':'Hat','\\bar':'Bar','\\overline':'Overline','\\tilde':'Tilde','\\sqrt':'Sqrt','\\mathcal':'Calligraphic','\\mathbf':'Bold','\\boldsymbol':'BoldSymbol','\\mathscr':'Script','\\mathfrak':'Fraktur'}));
 const groups=new Map(Object.entries({'(' :')','[':']','{':'}','\\{':'\\}','\\langle':'\\rangle','\\lvert':'\\rvert','\\lVert':'\\rVert','\\lfloor':'\\rfloor'}));
 const symbol=(s:string)=>/^[a-zA-Z]$/.test(s)||greek.test(s);
 const number=(s:string)=>/^(?:\d+(\.\d+)?|\.\d+)$/.test(s);
 const relation=(s:string)=>ops.has(s)&&!['+','-','*','/','\\cdot','\\times','\\circ'].includes(s);
-const starts=(s:string)=>symbol(s)||number(s)||groups.has(s)||builtins.test(s)||accents.has(s)||['\\pi','\\infty','\\frac','\\dfrac','\\tfrac','\\sum','\\prod','\\lim','\\int','\\iint','\\partial','\\nabla'].includes(s);
-function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
+const starts=(s:string)=>symbol(s)||number(s)||groups.has(s)||builtins.test(s)||accents.has(s)||s.startsWith('@')||['\\bigcup','\\bigcap','\\emptyset','\\cdots','\\ldots','\\dots','\\binom','\\mathbb','\\pi','\\infty','\\frac','\\dfrac','\\tfrac','\\sum','\\prod','\\lim','\\int','\\iint','\\partial','\\nabla'].includes(s);
+function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,depth=0):Tree{
  if(depth>12)throw Error('nesting');
  const block=/^\\begin\{(bmatrix|pmatrix|matrix|cases|aligned|align\*?)\}([\s\S]+)\\end\{\1\}$/.exec(source.trim());
  if(block){
   const kind=block[1],lines=block[2].trim().replace(/\\\\$/,'').split('\\\\');
   const rows=lines.map(line=>{
    const parts=kind.startsWith('align')?[line.replace(/&/g,'')]:line.split('&');
-   return node('Row',parts.map(s=>parse(s,context,accepted,depth+1)));
+   return node('Row',parts.map(s=>parse(s,context,accepted,notation,depth+1)));
   });
   if(rows.some(r=>r.args.length!==rows[0].args.length)||(kind==='cases'&&rows[0].args.length!==2))throw Error('shape');
   return node(kind==='cases'?'Piecewise':kind.startsWith('align')?'Derivation':'Matrix',rows);
  }
  const tokens=(source.match(/\\[a-zA-Z]+|\\[^\n]|\d+(?:\.\d+)?|\.\d+|[^\s]/g)??[])
+  .map(s=>resolveToken(s,notation))
   .filter(s=>!['\\left','\\right','\\,','\\;','\\!','\\ ','\\quad','\\qquad','\\big','\\Big'].includes(s));
  if(tokens.length>384)throw Error('budget');
  let i=0;
@@ -39,6 +43,7 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
  const remember=(t:Tree)=>{accepted.push(t);return t};
  const argument=()=>{
   if(number(cur())&&cur().length>1)throw Error('ungrouped script');
+  if(['+','-','*','\\prime','\\star'].includes(cur()))return node('ScriptMark',[],take());
   return atom();
  };
  function limits(){
@@ -49,6 +54,29 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
  }
  function atom():Tree{
   const s=take();
+  if(s.startsWith('@Blackboard'))return node('Blackboard',[],s.slice(-1));
+  if(s.startsWith('@')){
+   const op=s.slice(1);
+   if(cur()!=='('&&cur()!=='[')return node('StatisticOperator',[],op);
+   const end=take()==='('?')':']';
+   const args=[expr()];
+   while(cur()===','){take();args.push(expr())}
+   if(cur()==='\\mid'||cur()===';'){
+    const separator=take();
+    const event=expr();
+    need(end);
+    return node(separator===';'?'RestrictedMoment':'Conditional',[node(op,args),event],separator);
+   }
+   need(end);
+   return node(op,args);
+  }
+  if(s==='\\emptyset')return node('Set');
+  if(s==='\\cdots')return node('Ellipsis',[],s);
+  if(s==='\\ldots'||s==='\\dots')return node('Ellipsis',[],s);
+  if(s==='\\binom'){
+   need('{');const top=expr();need('}');need('{');const bottom=expr();need('}');
+   return node('Binomial',[top,bottom]);
+  }
   if(number(s))return remember(node('Number',[],s));
   if(['\\pi','\\infty'].includes(s))return remember(node('Constant',[],s));
   if(symbol(s))return remember(node('Symbol',[],s));
@@ -72,40 +100,76 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
    if(name!=='Var'||cur()!=='(')throw Error('operator');
    return node('Variance',[atom()]);
   }
-  if(groups.has(s)||s==='|'){
+  if(s==='\\#'&&notation?.book==='random'&&cur()==='(')return node('Cardinality',[atom()]);
+  if(groups.has(s)||s==='|'||s==='\\|'){
    const args=[expr()];
    while(cur()===','){take();args.push(expr())}
-   need(groups.get(s)??'|');
+   if(s==='\\{'&&args.length===1&&cur()===':'){
+    take();const predicate=expr();need('\\}');
+    const variable=args[0];
+    if(variable.op==='In'&&variable.args[0].op==='Symbol')
+     return {...node('SetBuilder',[variable.args[1],predicate]),bind:variable.args[0].value};
+    if(predicate.op==='In'&&predicate.args[0].op==='Symbol')
+     return {...node('SetImage',[predicate.args[1],variable]),bind:predicate.args[0].value};
+    throw Error('set builder scope');
+   }
+   if(args.length===2&&((s==='['&&cur()===')')||(s==='('&&cur()===']')))
+    return node('HalfOpenInterval',args,s+take());
+   if(s==='('&&notation&&cur()==='\\mid'){
+    take();const given=expr();need(')');
+    return node('Given',[...args,given]);
+   }
+   need(groups.get(s)??s);
    if(s==='\\{')return node('Set',args);
    if(s==='\\langle')return node('Vector',args);
    if(args.length>1){
     if(s==='['&&args.length===2)return node('ClosedInterval',args);
     if(s==='(')return node('Tuple',args);
+    if(s==='{'&&notation)return node('Sequence',args);
     throw Error('ambiguous group');
    }
+   if(s==='['&&notation)return node('Bracket',args);
    if(s==='[')throw Error('ambiguous brackets');
    if(s==='\\lfloor')return node('Floor',args);
-   if(s==='\\lVert')return node('Norm',args);
+   if(s==='\\lVert'||s==='\\|')return node('Norm',args);
    return s==='|'||s==='\\lvert'?node('Abs',args):args[0];
   }
   if(builtins.test(s)){
    const {lo,hi}=limits();
    if(lo&&s!=='\\log')throw Error('function subscript');
-   if(cur()!=='('&&cur()!=='{')throw Error('function extent');
+   if(cur()!=='('&&cur()!=='{'&&!(notation&&(cur()==='['||cur()==='\\{')))throw Error('function extent');
    const input=atom();
    const call=node('Apply',[node('Function',lo?[lo]:[],s),...(input.op==='Tuple'?input.args:[input])]);
    if(hi?.op==='Negate')throw Error('inverse notation');
    return hi?node('Power',[call,hi]):call;
   }
-  if(s==='\\sum'||s==='\\prod'||s==='\\lim'){
+  if(s==='\\sum'||s==='\\prod'||s==='\\lim'||s==='\\bigcup'||s==='\\bigcap'){
+   const op=s==='\\bigcup'?'BigUnion':s==='\\bigcap'?'BigIntersection':s==='\\sum'?'Sum':'Product';
    const {lo,hi}=limits(),lim=s==='\\lim';
+   if(!lim&&lo?.op==='In'&&lo.args[0].op==='Symbol'&&!hi){
+    const body=expr(3);
+    if(['+','-'].includes(cur()))throw Error('binder extent');
+    return {...node(op+'Over',[lo.args[1],body]),bind:lo.args[0].value};
+   }
    if(lo?.op!==(lim?'To':'Equal')||lo.args[0].op!=='Symbol'||lim===!!hi)throw Error('bounds');
    const body=expr(3);
    if(['+','-'].includes(cur()))throw Error('binder extent');
-   return {...node(lim?'Limit':s==='\\sum'?'Sum':'Product',hi?[lo.args[1],hi,body]:[lo.args[1],body]),bind:lo.args[0].value};
+   return {...node(lim?'Limit':op,hi?[lo.args[1],hi,body]:[lo.args[1],body]),bind:lo.args[0].value};
   }
   if(s==='\\int'||s==='\\iint'){
    const {lo,hi}=limits();
+   if(lo&&!hi&&notation&&s==='\\int'){
+    const body=expr(2,true);
+    need('d');
+    if(!symbol(cur()))throw Error('differential');
+    const differential=take();
+    if(cur()==='('){
+     const v=atom();
+     if(v.op!=='Symbol')throw Error('measure argument');
+     return {...node('MeasureIntegral',[lo,node('Symbol',[],differential),body]),bind:v.value};
+    }
+    return node('RegionIntegral',[lo,body,node('Symbol',[],differential)]);
+   }
    if(!!lo!==!!hi)throw Error('integral bounds');
    const body=expr(2,true);
    let result=body;
@@ -144,13 +208,14 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
   while(cur()){
    const s=cur();
    if(integrand&&s==='d'&&symbol(tokens[i+1]??''))break;
-   const implicit=starts(s),op=implicit?'Multiply':ops.get(s);
+   const implicit=starts(s),op=implicit?'Multiply':ops.get(s)??setOps.get(s);
    if(!op)break;
-   const priority=relation(s)?1:s==='+'||s==='-'?2:3;
+   const priority=setOps.has(s)?2:relation(s)?1:s==='+'||s==='-'?2:3;
    if(priority<min)break;
    if(!implicit)take();
    else if(number(s)||a.op==='Divide'&&tokens[i-1]!=='}')throw Error('ambiguous juxtaposition');
    const b=expr(priority+1,integrand);
+   if(setOps.has(s)&&[a.op,b.op].some(k=>['Union','Intersection','SetDifference'].includes(k)&&k!==op))throw Error('set precedence');
    if(priority===1&&a.op==='Chain')a.args.push(node(op),b);
    else if(priority===1&&[...ops].some(([key,v])=>relation(key)&&a.op===v)){
     a=node('Chain',[a.args[0],node(a.op),a.args[1],node(op),b]);
@@ -161,12 +226,26 @@ function parse(source:string,context:Context,accepted:Tree[],depth=0):Tree{
   }
   return a;
  }
- const t=expr();
+ let t=expr();
+ if(notation&&cur()==='\\mapsto'){
+  if(t.op!=='Symbol')throw Error('mapping parameter');
+  take();t={...node('Mapping',[expr()]),bind:t.value};
+ }
+ if(notation&&cur()===':'){
+  take();const rhs=expr();
+  if(rhs.op!=='To')throw Error('annotation');
+  t=node('FunctionType',[t,...rhs.args]);
+ }
+ if(notation&&cur()===','){
+  const args=[t];
+  while(cur()===','){take();args.push(expr())}
+  t=node('Sequence',args);
+ }
  if(i!==tokens.length)throw Error('trailing '+cur());
  return t;
 }
-function structural(source:string,anchor:string,context:Context):Omit<MathIR,'semantics'>{
- const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
+function structural(source:string,anchor:string,context:Context,notation?:Notation):Omit<MathIR,'semantics'>{
+ const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,notation,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
  const accepted:Tree[]=[];
  try{
   if(source.length>2048)throw Error('budget');
@@ -180,16 +259,21 @@ function structural(source:string,anchor:string,context:Context):Omit<MathIR,'se
    ir.tree={...node('Derivative',[node('Symbol',[],d[1])]),bind:d[2]};
    ir.dependencies=[d[1]];ir.status='complete';return ir;
   }
-  const tree=parse(source,context,accepted);
+  const tree=parse(source,context,accepted,notation);
   const free=new Set<string>();
   const constraints:NonNullable<MathIR['constraints']>=[];
   function visit(n:Tree,bound:string[]){
    if(n.op==='Constant'&&n.value==='e'&&!ir.assumptions.includes('e as exponential base'))ir.assumptions.push('e as exponential base');
-   if(n.op==='Divide')constraints.push({test:'nonzero',argument:n.args[1]});
+   const scope=bound.length?{bound:[...bound]}:{};
+   if(n.op==='Divide')constraints.push({test:'nonzero',...scope,argument:n.args[1]});
    const real=Object.values(context).every(s=>s.sort==='scalar');
-   if(n.op==='Sqrt'&&real)constraints.push({test:'nonnegative',argument:n.args[0]});
-   if(n.op==='Apply'&&n.args[0].value==='\\ln'&&real)constraints.push({test:'positive',argument:n.args[1]});
-   if(n.op==='Tuple'&&n.args.length===2)throw Error('pair or open interval');
+   if(n.op==='Sqrt'&&real)constraints.push({test:'nonnegative',...scope,argument:n.args[0]});
+   if(n.op==='Apply'&&n.args[0].op==='Function'&&['\\ln','\\log'].includes(n.args[0].value!)&&n.args.length===2&&real)constraints.push({test:'positive',...scope,argument:n.args[1]});
+   if(n.op==='Power'&&n.args[1].op==='Negate'&&real)constraints.push({test:'nonzero',...scope,argument:n.args[0]});
+   if(n.op==='Tuple'&&n.args.length===2){
+    if(!notation)throw Error('pair or open interval');
+    n.op='ParenthesizedPair';
+   }
    if(n.op==='Symbol'&&!bound.includes(n.value!))free.add(n.value!);
    n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound));
   }
@@ -201,13 +285,13 @@ function structural(source:string,anchor:string,context:Context):Omit<MathIR,'se
  }
  return ir;
 }
-export function mathIR(source:string,anchor:string,context:Context={}):MathIR{
- const ir=structural(source,anchor,context);
+export function mathIR(source:string,anchor:string,context:Context={},notation?:Notation):MathIR{
+ const ir=structural(source,anchor,context,notation);
  return {...ir,semantics:semantics(ir.tree,context,ir.status)};
 }
-export function migrateIR(old:{schema:number;source:string;anchor:string;context?:Context}){
+export function migrateIR(old:{schema:number;source:string;anchor:string;context?:Context;notation?:Notation}){
  if(![1,2].includes(old.schema))throw Error('Unknown MathIR version');
- return mathIR(old.source,old.anchor,old.context);
+ return mathIR(old.source,old.anchor,old.context,old.notation);
 }
 export function operators(tree:Tree):string[]{
  return [tree.op,...tree.args.flatMap(operators)];
@@ -215,7 +299,7 @@ export function operators(tree:Tree):string[]{
 // Lower only elementary scalar subtrees to the existing restricted grammar.
 // No implicit variable renaming and no unknown function execution.
 export function scalarSource(ir:MathIR):string|undefined{
- if(ir.status!=='complete'||!ir.tree||Object.keys(ir.context).length)return;
+ if(ir.notation||ir.status!=='complete'||!ir.tree||Object.keys(ir.context).length)return;
  const infix=new Map(Object.entries({Power:'^',Multiply:'*',Dot:'*',Divide:'/',Add:'+',Subtract:'-'}));
  function emit(n:Tree):string{
   if(n.op==='Number')return n.value!;

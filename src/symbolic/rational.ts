@@ -91,12 +91,28 @@ export function exact(g:Graph,x:string):string {
   const [n,m]=rational(a*d,b*c);
   return m===1n?String(n):n+'/'+m;
 }
+// A nonzero constant, a definite quadratic or an even polynomial with
+// same-sign coefficients and a nonzero constant has no real roots.
+function everywhere(p:P){
+ let n=p.length-1;
+ while(n>0&&!p[n][0])n--;
+ if(!p[0][0])return false;
+ if(n===2){
+  const [a]=add(times(p[1],p[1]),times(rational(-4n),times(p[0],p[2])));
+  return a<0;
+ }
+ return p.every(([v],i)=>!v||i%2===0&&v*p[0][0]>0n);
+}
+export function compareRational(a:string,b:string):'exact'|'conditional'|'different'|'unknown' {
+ try{
+  const x=normalize(compile(a).graph),y=normalize(compile(b).graph);
+  if(!isZero(sum(mul(x.n,y.d),neg(mul(y.n,x.d)))))return 'different';
+  return [...x.excluded,...y.excluded].every(everywhere)?'exact':'conditional';
+ }catch{return 'unknown'}
+}
 // All exclusions are carried through a rewrite even if the result has a
 // removable singularity. Cross multiplication proves equality on the common domain.
 export function equivalence(a:string,b:string):Evidence {
-  try{
-    const x=normalize(compile(a).graph),y=normalize(compile(b).graph);
-    if(!isZero(sum(mul(x.n,y.d),neg(mul(y.n,x.d))))) return 'unknown';
-    return [...x.excluded,...y.excluded].some(p=>p.length>1)?'conditional':'exact';
-  }catch{return 'unknown';}
+  const result=compareRational(a,b);
+  return result==='different'?'unknown':result;
 }

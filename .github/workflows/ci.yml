@@ -32,7 +32,14 @@ jobs:
       - run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
       - run: node scripts/mathesis/check-references.mjs
       - run: node scripts/universalia/translate.mjs
-      - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts
+      - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts tests/models.julia.ts
+        env:
+          MATSH_JULIA: '1'
+          MATSH_MODEL_REPORT: model-validation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-validation
+          path: model-validation.json
 
   security:
     runs-on: ubuntu-latest
@@ -101,6 +108,10 @@ jobs:
             routes.json
             dist/revision.json
             dist/book-audit.json
+            dist/formula-audit.json
+            dist/semantics.json
+            dist/assessment-audit.json
+            dist/editions-audit.json
             test-results/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

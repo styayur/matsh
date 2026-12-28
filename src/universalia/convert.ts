@@ -5,11 +5,12 @@ import {mathIR,type MathIR,type Context} from './ir';
 // Only accept an exact round trip through the local, pinned KaTeX renderer.
 // Arbitrary presentation MathML cannot uniquely identify the expression.
 export function toLatex(ir:MathIR){
- const rebuilt=mathIR(ir.source,ir.anchor,ir.context);
+ const rebuilt=mathIR(ir.source,ir.anchor,ir.context,ir.notation);
  if(ir.schema!==2||ir.status!=='complete'||JSON.stringify(rebuilt.tree)!==JSON.stringify(ir.tree))throw Error('unverified tree');
  return ir.source;
 }
 export function toMathML(ir:MathIR){
+ if(ir.notation)throw Error('chapter renderer required');
  return katex.renderToString(toLatex(ir),{output:'mathml',strict:'ignore',trust:false,maxExpand:128,throwOnError:true});
 }
 // Only emit operators with unambiguous MathJSON equivalents. Never reorder products.

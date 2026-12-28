@@ -29,13 +29,25 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
   const args=n.args.map((child,i)=>infer(child,[...path,i],i===n.args.length-1?body:scope));
   const scalar=args.every(a=>a==='scalar');
   const complex=args.includes('complex')&&args.every(a=>a==='scalar'||a==='complex');
-  if(n.op==='Multiply'&&n.implicit&&n.args[0].op==='Symbol'&&n.grouped&&!context[n.args[0].value!])risks.add('call-or-product');
+  if(n.op==='Multiply'&&n.implicit&&n.grouped&&n.args[0].op!=='Number'&&
+     (n.args[0].op!=='Symbol'||!context[n.args[0].value!]))risks.add('call-or-product');
   switch(n.op){
    case 'Number':return 'scalar';
    case 'Constant':if(name==='\\infty')return 'unknown';if(name==='e')inferred=true;return 'scalar';
+   case 'RegionIntegral':risks.add('measure-or-variable');break;
+   case 'Given':risks.add('conditioning-context');break;
+   case 'ParenthesizedPair':risks.add('pair-or-interval');break;
+   case 'Sequence':case 'Ellipsis':case 'ScriptMark':risks.add('notation-context');break;
+   case 'Bracket':risks.add('group-or-index');break;
+   case 'Conditional':case 'RestrictedMoment':risks.add('conditioning-context');break;
+   case 'Mapping':inferred=true;return 'function';
+   case 'Probability':risks.add('event-space');break;
+   case 'Covariance':case 'Correlation':case 'StandardDeviation':
+    risks.add('distribution-and-moments');break;
+   case 'SetBuilder':case 'HalfOpenInterval':inferred=true;return 'set';
    case 'Set':return 'set';
    case 'ClosedInterval':risks.add('interval-or-vector');return 'set';
-   case 'Blackboard':if(name!=='E')return 'set';break;
+   case 'Blackboard':if('RNZQC'.includes(name)){inferred=true;return 'set'}break;
    case 'Function':return 'function';
    case 'Matrix':return 'matrix';
    case 'Vector':return 'vector';

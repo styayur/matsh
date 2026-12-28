@@ -1,6 +1,7 @@
 ---
 import ModelEquation from '@/components/ModelEquation.astro';
 import Assessment from '@/components/Assessment.astro';
+import Offline from '@/components/Offline.astro';
 import Base from '@/layouts/Base.astro';
 import {LANGS,localePath,pick} from '@/i18n';
 import {problems} from '@/cognition/practice';
@@ -42,6 +43,7 @@ const t=(zh:string,en:string)=>lang==='en'?en:zh;
   <button class="vc-btn vc-btn--ghost" id="forget-study">{t('清除此组练习和阅读书签进度','Clear this set and all reading bookmarks and progress')}</button>
  </section>
  <Assessment en={lang==='en'}/>
+ <Offline en={lang==='en'} page/>
  <section id="cases">
   <h2 class="vc-h2">{t('工程数学实验','Engineering mathematics')}</h2>
   {cases.map(c=><section id={'case-'+c.id} data-case={c.id}>
