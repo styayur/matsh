@@ -1,3 +1,10 @@
+import {foundations,applications} from './topics.ts';
+import calculus from '../../books/fields/calculus.json' with {type:'json'};
+import linear from '../../books/fields/linear.json' with {type:'json'};
+import probability from '../../books/fields/probability.json' with {type:'json'};
+import complex from '../../books/fields/complex.json' with {type:'json'};
+import ode from '../../books/fields/ode.json' with {type:'json'};
+import numerical from '../../books/fields/numerical.json' with {type:'json'};
 // Explicit editorial links. Terms alone never infer an edge.
 type Source='read'|'texts/random'|'texts/ims';
 type Entry=[id:string,zh:string,en:string,book:Source,section:string,aliases?:string];
@@ -50,7 +57,31 @@ const entries:Entry[]=[
  ['slope','回归斜率推断','Inference for the slope',i,'inf-model-slr'],
  ['logistic','逻辑回归','Logistic regression',i,'model-logistic']
 ];
-export const concepts=entries.map(([id,zh,en,book,section,aliases=''])=>({id,zh,en,aliases,book,route:book+'/'+section+'/'}));
+const topics:{from:string;to:string;type:string;condition:string}[]=[];
+const settings:Record<string,Source>={c,r,i};
+for(const row of foundations){
+ const [meta,targets,condition]=row.split('|');
+ const [id,source,section,zh,...en]=meta.trim().split(' ');
+ entries.push([id,zh,en.join(' '),settings[source],section]);
+ for(const to of targets.split(' '))topics.push({from:id,to,type:'uses',condition});
+}
+const models:Record<string,string[][]>={calculus,linear,probability,complex,ode,numerical};
+let field='';
+const applied:{id:string;en:string;zh:string;book:string;route:string;aliases:string}[]=[];
+for(const row of applications){
+ const [key,...targets]=row.split(' ');
+ if(!targets.length){field=key;continue}
+ const [,zh,en,expression,,reason]=models[field].find(v=>v[0]===key)!;
+ const id=field+'-'+key;
+ applied.push({id,en,zh,book:'fields/'+field,route:'fields/'+field+'/#'+key,aliases:expression});
+ for(const to of targets){
+  const type=id==='linear-dual'&&to==='linear-basis'?'dual':
+   id==='numerical-newton'&&to==='newton'?'implements':
+   id==='probability-bin'&&to==='binomial'?'specializes':'uses';
+  topics.push({from:id,to,type,condition:reason});
+ }
+}
+export const concepts=[...applied,...entries.map(([id,zh,en,book,section,aliases=''])=>({id,zh,en,aliases,book,route:book+'/'+section+'/'}))];
 export function concept(id:string){
  const item=concepts.find(v=>v.id===id);
  if(!item)throw Error('Unknown concept '+id);
@@ -64,11 +95,44 @@ const connections={
  theorem:['normal-approximation clt','confidence clt','lln mean','clt mean'],
  contrasts:['density mass','lln clt','randomization bootstrap','expectation mean','variance covariance']
 };
-export const edges=Object.entries(connections).flatMap(([type,rows])=>rows.map(row=>{
+const conditions:Record<string,string>={
+ 'normal-approximation':'standardized sums in the central limit regime',
+ confidence:'independent observations with finite positive variance, known SD or consistent estimate for large samples',
+ clt:'iid summands with finite nonzero variance and standardization',
+ lln:'iid integrable real summands',
+ regression:'least squares with intercept and a nonconstant predictor',
+ slope:'independent normal errors with constant positive variance for exact t inference',
+ logistic:'binary response and logistic link, finite identifiable fit',
+ sampling:'sampling distribution of a mean with finite variance',
+ bootstrap:'independent sampling and a statistic admitting bootstrap approximation',
+ randomization:'exchangeability under the null',
+ likelihood:'specified parametric model with an attainable maximum',
+ covariance:'random variables with finite second moments',
+ density:'absolutely continuous real distribution',
+ binomial:'independent trials with common success probability',
+ newton:'differentiable function at an iterate with nonzero derivative',
+ taylor:'derivatives through the requested order at the center',
+ optimum:'interior differentiable extremum for the stationary point test',
+ variance:'square integrable random variable',
+ 'conditional-mean':'integrable random variable',
+ conditional:'conditioning on an event with positive probability',
+ mean:'nonempty sample of real observations',
+ power:'specified decision rule and alternative distribution'
+};
+export const edges=[...topics,...Object.entries(connections).flatMap(([type,rows])=>rows.map(row=>{
  const [from,to]=row.split(' ');
- return {from,to,type,status:'authored',sources:[concept(from).route,concept(to).route]};
-}));
+ return {from,to,type,condition:conditions[from]??'Definition of '+concept(from).en+' in the cited chapter'};
+}))].map(edge=>({...edge,status:'authored',sources:[concept(edge.from).route,concept(edge.to).route]}));
 export const paths=[
+ ['从正交投影到回归','From projection to regression','linear-dot linear-column linear-normal regression slope'],
+ ['从计数到样本比例','From counting to proportions','counting binomial bernoulli proportion'],
+ ['从局部近似到迭代','From local approximation to iteration','derivative linearization newton numerical-newton'],
+ ['从复指数到振动','From exponentials to oscillations','trig complex-expmap complex-euler ode-harmonic'],
+ ['从常微分方程到步长稳定性','From ODEs to stability','ode euler numerical-euler numerical-implicit'],
+ ['从方差到模拟精度','From variance to simulation precision','variance sampling probability-standard numerical-mc'],
+ ['从正态样本到配对检验','From normal samples to paired tests','normal chi-square student paired'],
+ ['从特征方向到鞍点动力学','From eigenlines to saddle dynamics','vector linear-eigen ode-saddle'],
+
  ['从面积到正态近似','From area to normal approximation','integral density normal normal-approximation'],
  ['从总体矩到样本不确定性','From population moments to sampling uncertainty','expectation variance mean sampling bootstrap'],
  ['从极限定理到区间估计','From the central limit theorem to estimation','clt normal-approximation confidence'],

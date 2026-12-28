@@ -1,5 +1,14 @@
 import {formulaAudit,verifyRenderedFormulas} from '../universalia/formula-audit.mjs';
 const auditFormulas=formulaAudit();
+import {bookChapter,alignmentKey,importFragment} from '../../src/universalia/book-ir.ts';
+import {concepts} from '../../src/universalia/concepts.ts';
+const registry=[];
+function register(doc){
+ const counts={};
+ for(const block of doc.blocks)counts[block.kind]=(counts[block.kind]??0)+1;
+ registry.push({origin:doc.origin,key:alignmentKey(doc),concepts:doc.concepts,counts});
+}
+const conceptsAt=route=>concepts.filter(c=>c.route===route).map(c=>c.id);
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -14,11 +23,27 @@ const read=path=>readFileSync('dist/'+path,'utf8');
 const catalog=JSON.parse(read('volumes.json')).volumes;
 const original=json('books/julia/index.json').filter(p=>p.kind!=='setup');
 assert.equal(original.length,73);
+const calculus=catalog.find(v=>v.metadata.id==='calculus-with-julia').metadata;
+const selection=json('books/diffyqs/selection.json');
+for(const b of selection.blocks){
+ const origin={book:selection.id,chapter:b.anchor,language:'en',license:selection.license,source:b.source,revision:selection.revision};
+ const doc=importFragment(origin,'latex','\\label{'+b.anchor+'}\\['+b.tex+'\\]');
+ assert.equal(doc.blocks[0].source,b.tex);
+ register(doc);
+}
 for(const p of original){
  const doc=JSON.parse(read('documents/'+p.slug+'.json'));
  for(const language of ['en','zh']){
   assert.equal(sha(readFileSync('books/julia/'+language+'/'+p.slug+'.html')),doc[language].sha256);
   assert(doc[language].units.length>0);
+  const origin={book:calculus.id,chapter:p.slug,language,source:p.file,revision:calculus.revision,license:calculus.license};
+  const blocks=doc[language].units.map(u=>{
+   if(u.ir)return {id:u.id,kind:'math',source:u.ir.source,ir:u.ir};
+   if(u.code)return {id:u.id,kind:'cell',digest:u.digest};
+   const kind=['paragraph','definition','theorem','proof','example','solution','image','figure','table'].includes(u.kind)?u.kind:u.kind==='question'?'exercise':'unit';
+   return {id:u.id,kind};
+  });
+  register(bookChapter(origin,blocks,conceptsAt('read/'+p.slug+'/')));
  }
 }
 report.push({id:'calculus-with-julia',chapters:original.length,coverage:{en:original.length,zh:original.length}});
@@ -37,17 +62,23 @@ for(const b of textbooks){
  for(const [i,s] of sections.entries()){
   const doc=chapter(b,i,m.original);
   stats.changes+=doc.changes.length;
-  const originals=[];
+  const originals=[],blocks=[];
+  const origin={book:m.id,chapter:s.id,language:m.original,source:s.file,license:m.license,revision:m.revision};
   let formulas=0,images=0;
   for(const [tag,a] of elements(doc.tree)){
    if(tag==='math'){
     formulas++;
     const ir=mathIR(a.tex,m.id+'/'+s.id+'#'+a.id,{},{book:m.id,macros:doc.macros});
     originals.push(a);
+    blocks.push({id:a.id,kind:'math',source:a.tex,ir});
     auditFormulas.record(m,s,ir);
     stats.structures[ir.status]++;
     if(ir.status==='complete')structures.push([s.route,a.id,a.tex,operators(ir.tree).join(' '),ir.dependencies]);
     search.push([s.route,s.editions[m.original].title,a.id,'tex',a.tex]);
+   }
+   if(tag!=='math'&&a.id){
+    const kind=['paragraph','heading','exercise','figure','image'].includes(a.kind)?a.kind:'unit';
+    blocks.push({id:a.id,kind,digest:tag==='img'?sha(a.src):undefined});
    }
    if(tag==='img'){
     const resource=m.resources[a.src];
@@ -66,6 +97,7 @@ for(const b of textbooks){
    }
    if(a.kind==='exercise')stats.exercises++;
   }
+  register(bookChapter(origin,blocks,conceptsAt(s.route)));
   function prose(n){
    if(typeof n==='string')return n;
    const [tag,a,...children]=n;
@@ -113,4 +145,5 @@ const audit={schema:2,books:report,assets:assets.size,links:links.length};
 requireLibrary(report);
 writeFileSync('dist/editions-audit.json',JSON.stringify(audit,null,2)+'\n');
 writeFileSync('dist/formula-audit.json',JSON.stringify(auditFormulas.report()));
+writeFileSync('dist/book-ir.json',JSON.stringify({schema:1,chapters:registry}));
 console.log(audit);

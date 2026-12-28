@@ -5,11 +5,19 @@ import {operators} from '../../src/universalia/ir.ts';
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const count=(obj,k)=>obj[k]=(obj[k]??0)+1;
 export function formulaAudit(){
+ const byBook={};
  const totals={complete:0,partial:0,unsupported:0},confidence={},diagnostics={},risks={},chapters={},sample=new Map();
  function record(book,section,ir){
   const {anchor,status,source,tree,semantics,dependencies,diagnostic}=ir;
   assert.equal(anchor,book.id+'/'+section.id+'#'+anchor.split('#')[1]);
   assert(source.trim()&&anchor.split('#')[1]);
+  const stats=byBook[book.id]??={formulas:0,determined:0,executable:0,diagnostics:{},failures:[]};
+  stats.formulas++;
+  if(semantics.confidence==='determined')stats.determined++;
+  if(status!=='complete'){
+   count(stats.diagnostics,diagnostic);
+   stats.failures.push({anchor,diagnostic,sha256:hash(source)});
+  }
   const path=book.id+'/'+section.id;
   const chapter=chapters[path]??={revision:book.revision,license:book.license,source:section.editions[book.original].digest,complete:0,partial:0,unsupported:0};
   count(chapter,status);
@@ -34,7 +42,7 @@ export function formulaAudit(){
  }
  function report(){
   const formulas=Object.values(totals).reduce((s,n)=>s+n,0);
-  return {schema:1,formulas,totals,confidence,diagnostics,risks,chapters,
+  return {schema:1,byBook,formulas,totals,confidence,diagnostics,risks,chapters,
    misparses:null,review:'Automated integrity and structure checks. No corpus-wide semantic oracle.',
    samples:[...new Map([...sample.values()].map(({key,...row})=>[key,row])).values()]};
  }

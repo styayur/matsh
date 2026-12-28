@@ -126,3 +126,39 @@ export function equivalence(a:string,b:string):Evidence {
   const result=compareRational(a,b);
   return result==='different'?'unknown':result;
 }
+
+// Check a constant-coefficient linear ODE on R without sampling.
+// The unknown and the forcing are polynomials. Coefficients start at y.
+export function residual(input:string,coefficients:number[],forcing:string,initial:number[]=[]){
+ try{
+  if(!coefficients.length||coefficients.length>6||!coefficients.at(-1)||
+     initial.length>=coefficients.length||![...coefficients,...initial].every(Number.isSafeInteger))return 'unknown';
+  function polynomial(source:string){
+   const f=normalize(compile(source).graph);
+   if(!f.excluded.every(everywhere))return;
+   if(f.d.slice(1).some(([c])=>c))throw RangeError('nonconstant denominator');
+   const [a,b]=f.d[0];
+   return f.n.map(c=>times(c,rational(b,a)));
+  }
+  let y=polynomial(input);
+  const rhs=polynomial(forcing);
+  if(!y||!rhs)return 'conditional';
+  let error=neg(rhs);
+  for(const [order,k] of coefficients.entries()){
+   if(order<initial.length&&add(y[0],rational(-BigInt(initial[order])))[0])return 'initial';
+   error=sum(error,mul(y,[rational(BigInt(k))]));
+   y=y.length===1?[zero]:y.slice(1).map((c,i)=>times(c,rational(BigInt(i+1))));
+  }
+  return isZero(error)?'exact':'different';
+ }catch{return 'unknown'}
+}
+export function checkSteps(start:string,steps:string[]){
+ if(!steps.length||steps.length>12||[start,...steps].some(x=>!x.trim()||x.length>160))return {status:'unknown',index:0};
+ let prior=start;
+ for(const [index,step] of steps.entries()){
+  const status=compareRational(prior,step);
+  if(status!=='exact')return {status,index};
+  prior=step;
+ }
+ return {status:'exact',index:steps.length};
+}

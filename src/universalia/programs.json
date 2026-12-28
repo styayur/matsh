@@ -3368,7 +3368,7 @@
   ],
   "ref": 22.22222222222222
  },
- "64f5e13ddc7c1d3f2b2655f94d9683756289e3269eef5ce6b8c3c528231a082b:e5f97fda25f405c3aa94e1032c36379dd75a90b7cbac85f59e8ac8dbda2e1299": {
+ "cd862c16ea00517d05913a5750a419fc031b598cdfac2f494b708905021b44b7:cc3e372b5cd4a0d003675cd418493aa2f4d61c4bf232e91ee5cfa3cc89175e59": {
   "ast": [
    "toplevel",
    [
@@ -3376,35 +3376,121 @@
     [
      "=",
      [
-      "tuple",
-      "m",
-      "b"
-     ],
-     [
-      "tuple",
-      2,
-      3
-     ]
-    ],
-    [
-     "=",
-     [
       "call",
-      "mxb",
+      "trajectory",
       "x"
      ],
      [
       "block",
+      [
+       "=",
+       [
+        "tuple",
+        "g",
+        "v0",
+        "theta",
+        "k"
+       ],
+       [
+        "tuple",
+        9.8,
+        200,
+        [
+         "call",
+         "/",
+         [
+          "call",
+          "*",
+          45,
+          "pi"
+         ],
+         180
+        ],
+        [
+         "call",
+         "/",
+         1,
+         2
+        ]
+       ]
+      ],
+      [
+       "=",
+       "a",
+       [
+        "call",
+        "*",
+        "v0",
+        [
+         "call",
+         "cos",
+         "theta"
+        ]
+       ]
+      ],
       [
        "call",
        "+",
        [
         "call",
         "*",
-        "m",
+        [
+         "call",
+         "+",
+         [
+          "call",
+          "/",
+          "g",
+          [
+           "call",
+           "*",
+           "k",
+           "a"
+          ]
+         ],
+         [
+          "call",
+          "tan",
+          "theta"
+         ]
+        ],
         "x"
        ],
-       "b"
+       [
+        "call",
+        "*",
+        [
+         "call",
+         "/",
+         "g",
+         [
+          "call",
+          "^",
+          "k",
+          2
+         ]
+        ],
+        [
+         "call",
+         "log",
+         [
+          "call",
+          "-",
+          1,
+          [
+           "call",
+           "*",
+           [
+            "call",
+            "/",
+            "k",
+            "a"
+           ],
+           "x"
+          ]
+         ]
+        ]
+       ]
       ]
      ]
     ]
@@ -3412,25 +3498,14 @@
    [
     "toplevel",
     [
-     "tuple",
-     [
-      "call",
-      "mxb",
-      0
-     ],
-     [
-      "call",
-      "mxb",
-      2
-     ]
+     "call",
+     "trajectory",
+     100
     ]
    ]
   ],
-  "ref": [
-   3,
-   7
-  ],
-  "previous": "e5f97fda25f405c3aa94e1032c36379dd75a90b7cbac85f59e8ac8dbda2e1299"
+  "ref": 96.7577179163216,
+  "previous": "cc3e372b5cd4a0d003675cd418493aa2f4d61c4bf232e91ee5cfa3cc89175e59"
  },
  "06a59832d4fe955f93e15fcc074b97b8baf2d4a82a8f9d4b6502e4d1560ef4cc": {
   "ast": [
@@ -3546,6 +3621,135 @@
    ]
   ],
   "ref": 41252.96124941928
+ },
+ "9bb96cdd046506abf419cca2673bfb4dc74a1860572cc3df48eb957789d66f87:06a59832d4fe955f93e15fcc074b97b8baf2d4a82a8f9d4b6502e4d1560ef4cc:d9a630ebc6eaef65d6de344f21effb0a50ef717522fa99adf72d21b2e35689fd": {
+  "ast": [
+   "toplevel",
+   [
+    "toplevel",
+    [
+     "=",
+     [
+      "call",
+      "q",
+      "m"
+     ],
+     [
+      "block",
+      [
+       "call",
+       "-",
+       [
+        "call",
+        "+",
+        [
+         "call",
+         "*",
+         -0.0003,
+         [
+          "call",
+          "^",
+          "m",
+          3
+         ]
+        ],
+        [
+         "call",
+         "*",
+         0.0019,
+         [
+          "call",
+          "^",
+          "m",
+          2
+         ]
+        ],
+        [
+         "call",
+         "*",
+         0.484,
+         "m"
+        ]
+       ],
+       3.82
+      ]
+     ]
+    ],
+    [
+     "=",
+     [
+      "call",
+      "N",
+      "m"
+     ],
+     [
+      "block",
+      [
+       "call",
+       "^",
+       10,
+       [
+        "call",
+        "q",
+        "m"
+       ]
+      ]
+     ]
+    ],
+    [
+     "=",
+     "n_6",
+     [
+      "call",
+      "N",
+      6
+     ]
+    ]
+   ],
+   [
+    "toplevel",
+    [
+     "=",
+     "total_square_degrees",
+     [
+      "call",
+      "*",
+      [
+       "call",
+       "*",
+       4,
+       "pi"
+      ],
+      [
+       "call",
+       "^",
+       [
+        "call",
+        "/",
+        180,
+        "pi"
+       ],
+       2
+      ]
+     ]
+    ]
+   ],
+   [
+    "toplevel",
+    [
+     "call",
+     "*",
+     "n_6",
+     "total_square_degrees"
+    ]
+   ]
+  ],
+  "ref": 5047.253627524539,
+  "previous": "d9a630ebc6eaef65d6de344f21effb0a50ef717522fa99adf72d21b2e35689fd",
+  "dependencies": [
+   "06a59832d4fe955f93e15fcc074b97b8baf2d4a82a8f9d4b6502e4d1560ef4cc",
+   "d9a630ebc6eaef65d6de344f21effb0a50ef717522fa99adf72d21b2e35689fd"
+  ]
  },
  "15ede1d351507a4f318fb0ad88f6e729236e90a4bb9ebdb1220405c59fe9d488": {
   "ast": [
@@ -5117,99 +5321,6 @@
   ],
   "ref": 1030
  },
- "efcd231a1bb60fd7b56539c5899abb2b507de20ff61a33fbdf69586a5622f315:70cbcc43e63ab6d1d4f46e8467cd2cc9ef505e70a841a3b9fdabea31b717fcb2": {
-  "ast": [
-   "toplevel",
-   [
-    "toplevel",
-    [
-     "=",
-     [
-      "call",
-      "fp",
-      "x"
-     ],
-     [
-      "block",
-      [
-       "call",
-       "*",
-       3,
-       [
-        "call",
-        "^",
-        "x",
-        2
-       ]
-      ]
-     ]
-    ],
-    [
-     "=",
-     [
-      "tuple",
-      "c₀",
-      "Delta"
-     ],
-     [
-      "tuple",
-      10,
-      0.1
-     ]
-    ],
-    [
-     "=",
-     "approx₀",
-     [
-      "call",
-      "+",
-      1000,
-      [
-       "call",
-       "*",
-       [
-        "call",
-        "fp",
-        "c₀"
-       ],
-       "Delta"
-      ]
-     ]
-    ]
-   ],
-   [
-    "toplevel",
-    [
-     "=",
-     "actual₀",
-     [
-      "call",
-      "^",
-      10.1,
-      3
-     ]
-    ],
-    [
-     "call",
-     "*",
-     [
-      "call",
-      "/",
-      [
-       "call",
-       "-",
-       "actual₀",
-       "approx₀"
-      ],
-      "actual₀"
-     ],
-     100
-    ]
-   ]
-  ],
-  "ref": 0.029214763452615394,
-  "previous": "70cbcc43e63ab6d1d4f46e8467cd2cc9ef505e70a841a3b9fdabea31b717fcb2"
- },
  "6c117aa1019aa5b524e665828e11f8f6d4b318c0d25dbf3bb80d40b39638bdc4": {
   "ast": [
    "toplevel",
@@ -5924,6 +6035,85 @@
    0.31440769948782343
   ]
  },
+ "186052d4be506767a205778e3507bcefecf97eabe36bd7bc76d2fef0386de416": {
+  "ast": [
+   "toplevel",
+   [
+    "=",
+    "xs",
+    [
+     "vect",
+     6,
+     54,
+     150,
+     294,
+     486,
+     726
+    ]
+   ],
+   [
+    "=",
+    "ds",
+    [
+     "call",
+     "diff",
+     "xs"
+    ]
+   ]
+  ],
+  "ref": [
+   48,
+   96,
+   144,
+   192,
+   240
+  ]
+ },
+ "0dc62f8005d6d720e284d75c37b2510bf8405f1fdbe2b952c739038c089d07a6:186052d4be506767a205778e3507bcefecf97eabe36bd7bc76d2fef0386de416": {
+  "ast": [
+   "toplevel",
+   [
+    "toplevel",
+    [
+     "=",
+     "xs",
+     [
+      "vect",
+      6,
+      54,
+      150,
+      294,
+      486,
+      726
+     ]
+    ],
+    [
+     "=",
+     "ds",
+     [
+      "call",
+      "diff",
+      "xs"
+     ]
+    ]
+   ],
+   [
+    "toplevel",
+    [
+     "call",
+     "diff",
+     "ds"
+    ]
+   ]
+  ],
+  "ref": [
+   48,
+   48,
+   48,
+   48
+  ],
+  "previous": "186052d4be506767a205778e3507bcefecf97eabe36bd7bc76d2fef0386de416"
+ },
  "cd6093fa09adacbe35b18b75ba0e07c6da7acbe549b44ca7878197ffefdbb83f": {
   "ast": [
    "toplevel",
@@ -6076,6 +6266,137 @@
    0.22314355131420976,
    0.22314355131420976,
    0
+  ]
+ },
+ "f97f01b0df09ea7f8e0a288771febac7e107dba79bf6aee4e2307533be3db2ef": {
+  "ast": [
+   "toplevel",
+   [
+    "=",
+    "xs",
+    [
+     "call",
+     "range",
+     -1,
+     1,
+     5
+    ]
+   ],
+   [
+    "=",
+    "deltas",
+    [
+     "call",
+     "diff",
+     "xs"
+    ]
+   ],
+   [
+    "=",
+    "cs",
+    [
+     "vect",
+     [
+      "call",
+      "/",
+      -3,
+      4
+     ],
+     [
+      "call",
+      "/",
+      -1,
+      4
+     ],
+     [
+      "call",
+      "/",
+      1,
+      4
+     ],
+     [
+      "call",
+      "/",
+      3,
+      4
+     ]
+    ]
+   ],
+   [
+    "=",
+    [
+     "call",
+     "j",
+     "x"
+    ],
+    [
+     "block",
+     [
+      "call",
+      "sqrt",
+      [
+       "call",
+       "-",
+       1,
+       [
+        "call",
+        "^",
+        "x",
+        2
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "=",
+    "a",
+    [
+     "call",
+     "sum",
+     [
+      "generator",
+      [
+       "call",
+       "*",
+       [
+        "call",
+        "j",
+        "c"
+       ],
+       "delta"
+      ],
+      [
+       "=",
+       [
+        "tuple",
+        "c",
+        "delta"
+       ],
+       [
+        "call",
+        "zip",
+        "cs",
+        "deltas"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "tuple",
+    "a",
+    [
+     "call",
+     "/",
+     "pi",
+     2
+    ]
+   ]
+  ],
+  "ref": [
+   1.629683664318002,
+   1.5707963267948966
   ]
  },
  "001782e12aabe42514d8c0018f5d429c79d69219038af4000e56dafdace140dd": {
@@ -6634,6 +6955,25 @@
    8,
    9,
    10
+  ]
+ },
+ "be63cdbf8b5b60962fb47227e7a33a7ea2820c6ec11c649c313131cbe2f3e208": {
+  "ast": [
+   "toplevel",
+   [
+    "call",
+    "range",
+    0,
+    "pi",
+    5
+   ]
+  ],
+  "ref": [
+   0,
+   0.7853981633974483,
+   1.5707963267948966,
+   2.356194490192345,
+   3.141592653589793
   ]
  },
  "42d4c3a13bbfea2a669e9be5835745a125104c032ec5787c7b445b27d9797d69": {

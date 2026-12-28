@@ -1,6 +1,8 @@
 // Data-only Julia subset. No object property access, dynamic imports, or host callbacks.
 type Scalar=number|boolean;
-type Value=Scalar|Scalar[];
+type Matrix={rows:number[][]};
+type Value=Scalar|Scalar[]|Matrix;
+const matrix=(a:Value):a is Matrix=>typeof a==='object'&&!Array.isArray(a);
 type Scope=Map<string,Value>;
 type Definition={params:string[];body:unknown};
 function requireValue(condition:unknown):asserts condition{
@@ -57,7 +59,7 @@ function apply(op:string,args:Value[]):Scalar{
   default:throw RangeError('Unknown operator');
  }
 }
-export function executeProgram(program:unknown):Value{
+export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
  let budget=4096;
  const defs=new Map<string,Definition>();
  const scope:Scope=new Map([['π',Math.PI],['pi',Math.PI],['ℯ',Math.E]]);
@@ -94,12 +96,32 @@ export function executeProgram(program:unknown):Value{
    }
    return v;
   }
+  if(head==='for'){
+   requireValue(env!==scope&&args.length===2&&Array.isArray(lhs)&&lhs[0]==='='&&typeof lhs[1]==='string');
+   const sequence=value(lhs[2]);
+   requireValue(Array.isArray(sequence)&&sequence.length<=256);
+   for(const item of sequence){
+    const local=new Map(env).set(lhs[1],item);
+    evaluate(rhs,local,depth+1);
+    for(const key of env.keys())if(key!==lhs[1])env.set(key,local.get(key)!);
+   }
+   return;
+  }
+  if(head==='vcat'){
+   requireValue(args.length<=16);
+   const rows=args.map(row=>{
+    requireValue(Array.isArray(row)&&row[0]==='row'&&row.length>=2&&row.length<=17);
+    return row.slice(1).map(v=>numeric(value(v)));
+   });
+   requireValue(rows.every(row=>row.length===rows[0].length));
+   return {rows};
+  }
   if(head==='if'){
    const test=value(lhs);requireValue(typeof test==='boolean'&&args.length===3);
    return value(test?rhs:args[2]);
   }
   if(head==='tuple'||head==='vect'){
-   const result=args.map(value);requireValue(result.every(x=>!Array.isArray(x)));
+   const result=args.map(value);requireValue(result.every(x=>typeof x!=='object'));
    return result as Scalar[];
   }
   if(head==='comprehension'||(head==='call'&&(lhs==='sum'||lhs==='prod')&&Array.isArray(rhs)&&rhs[0]==='generator')){
@@ -142,6 +164,12 @@ export function executeProgram(program:unknown):Value{
   }
   if(head==='ref'){
    const list=value(lhs),i=numeric(value(rhs));
+   if(matrix(list)){
+    requireValue(args.length===3&&Number.isInteger(i)&&i>=1&&i<=list.rows.length);
+    const j=numeric(value(args[2]));
+    requireValue(Number.isInteger(j)&&j>=1&&j<=list.rows[0].length);
+    return list.rows[i-1][j-1];
+   }
    requireValue(args.length===2&&Array.isArray(list)&&Number.isInteger(i)&&i>=1&&i<=list.length);
    return list[i-1];
   }
@@ -177,7 +205,7 @@ export function executeProgram(program:unknown):Value{
     requireValue(operands.length===1&&def.params.length===1&&Array.isArray(xs));
     return xs.map(x=>{
      const result=evaluate(def.body,new Map(scope).set(def.params[0],x),depth+1);
-     requireValue(result!==undefined&&!Array.isArray(result));
+     requireValue(result!==undefined&&typeof result!=='object');
      return result;
     });
    }
@@ -185,6 +213,14 @@ export function executeProgram(program:unknown):Value{
    const local=new Map(scope);
    def.params.forEach((name,i)=>local.set(name,operands[i]));
    return evaluate(def.body,local,depth+1);
+  }
+  if(operands.some(matrix)){
+   const [a,b]=operands;
+   requireValue(head==='call'&&operands.length===2&&matrix(a)&&lhs==='*'&&(matrix(b)||Array.isArray(b)));
+   const rows=matrix(b)?b.rows:b.map(v=>[numeric(v)]);
+   requireValue(a.rows[0].length===rows.length&&(budget-=a.rows.length*rows.length*rows[0].length)>0);
+   const product=a.rows.map(row=>rows[0].map((_,j)=>row.reduce((sum,x,k)=>checked(sum+checked(x*rows[k][j])),0)));
+   return matrix(b)?{rows:product}:product.map(row=>row[0]);
   }
   if(head==='call'&&!lhs.startsWith('.')&&operands.length===2&&operands.some(Array.isArray)){
    const [a,b]=operands;
@@ -207,6 +243,17 @@ export function executeProgram(program:unknown):Value{
   }
   if(operands.length===1&&Array.isArray(operands[0])){
    const list=operands[0];
+   if(lhs==='unique')return [...new Set(list)];
+   if(lhs==='sort')return list.map(numeric).sort((a,b)=>a-b);
+   if(lhs==='extrema')return [apply('min',list),apply('max',list)];
+   if(lhs==='diff'){
+    requireValue(list.length>1);
+    return list.slice(1).map((v,i)=>checked(numeric(v)-numeric(list[i])));
+   }
+   if(lhs==='cumsum'){
+    let sum=0;
+    return list.map(v=>sum=checked(sum+numeric(v)));
+   }
    if(lhs==='collect')return list.slice();
    if(lhs==='reverse')return list.slice().reverse();
    if(lhs==='first')return list[0];
@@ -220,7 +267,7 @@ export function executeProgram(program:unknown):Value{
  }
  const answer=evaluate(program,scope,0);
  requireValue(answer!==undefined);
- return answer;
+ return matrix(answer)?answer.rows:answer;
 }
 export function agrees(actual:ReturnType<typeof executeProgram>,reference:unknown):boolean{
  if(Array.isArray(actual))return Array.isArray(reference)&&actual.length===reference.length&&actual.every((v,i)=>agrees(v,reference[i]));

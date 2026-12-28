@@ -188,7 +188,10 @@ export function initCells(){
      panel.className='ms-editor';
      details.append(panel);
      if(pre.dataset.program){
-      if(pre.dataset.previous)panel.append(element('p',t('先在本地重算上一单元的定义和赋值。','Recomputes the preceding cell’s definitions and assignments locally.')));
+      if(pre.dataset.previous){
+       const count=Number(pre.dataset.depth);
+       panel.append(element('p',t('先在本地重算前 '+count+' 个单元的定义和赋值。','Recomputes definitions from '+count+' preceding cell(s) locally.')));
+      }
       const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
       const program=pre.dataset.program;
       let cancel:(()=>void)|undefined;
@@ -196,7 +199,7 @@ export function initCells(){
       stop.onclick=()=>cancel?.();
       go.onclick=()=>{
        go.disabled=true;stop.disabled=false;out.textContent='…';
-       cancel=run({op:'kernel',target:'program',src:JSON.stringify([JSON.parse(program)]),x:0,a:0,b:0},r=>{
+       cancel=run({op:'kernel',target:Number(pre.dataset.depth)>1?'linked':'program',src:JSON.stringify([JSON.parse(program)]),x:0,a:0,b:0},r=>{
         go.disabled=false;stop.disabled=true;
         out.textContent=r.status==='ok'?r.value:r.status;
        });

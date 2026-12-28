@@ -1,9 +1,21 @@
 import {compareAnswer} from './answer';
-import {compareRational} from '../symbolic/rational';
+import {compareRational,residual} from '../symbolic/rational';
 
 type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real';
-export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string};
+export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string;ode?:[number[],string,number[]];hint?:[string,string]};
 export const tasks:Task[]=[
+ {id:'removable-hole',concept:'limit',field:'calculus',level:1,kind:'real',answer:'4',zh:'求 (x²−4)/(x−2) 在 x 趋于 2 时的极限。',en:'Find the limit of (x²−4)/(x−2) as x tends to 2.',hint:['分解平方差，保留 x≠2。','Factor the difference of squares with x≠2.'],why:['在去心邻域内商等于 x+2，延拓值为 4。','On the punctured neighborhood the quotient is x+2, with extension value 4.']},
+ {id:'integral-substitution',concept:'substitution',field:'calculus',level:2,kind:'real',answer:'7/6',zh:'计算 x(1+x²)² 在 [0,1] 上的积分。',en:'Integrate x(1+x²)² from 0 to 1.',hint:['换元后别忘记改上下限。','Transform both bounds.'],why:['取 u=1+x²，积分化为 u² 在 [1,2] 上积分的一半。','Set u=1+x² and integrate half of u² from 1 to 2.']},
+ {id:'dual-coordinate',concept:'linear-dual',field:'linear',level:2,kind:'vector',answer:'[3,-2]',zh:'基为 (1,1),(2,3)。求提取第一坐标的行向量。',en:'For the basis (1,1),(2,3), give the row extracting the first coordinate.',hint:['它在两个基向量上的值分别为 1 和 0。','Its values on the basis are 1 and 0.'],why:['求解 a+b=1 与 2a+3b=0 得 a=3，b=−2。','Solve a+b=1 and 2a+3b=0.']},
+ {id:'singular-stretch',concept:'linear-svd',field:'linear',level:2,kind:'real',answer:'5',zh:'实行矩阵 [3,4] 作用于单位向量时，输出绝对值的最大值是多少？',en:'What is the largest absolute output of the real row [3,4] on a unit vector?',hint:['使用柯西不等式。','Apply Cauchy–Schwarz.'],why:['行向量的长度为 5，取同向单位向量即取等号。','The row norm is 5 and alignment attains it.']},
+ {id:'order-maximum',concept:'order-stat',field:'probability',probability:true,level:2,kind:'real',answer:'1/8',zh:'三个独立 [0,1] 均匀变量的最大值不超过 1/2 的概率是多少？',en:'For three independent uniform draws on [0,1], find the probability that their maximum is at most 1/2.',hint:['将最大值的事件写成交集。','Express the event as an intersection.'],why:['三个值均需不超过 1/2，概率相乘。','All three draws must be at most 1/2. Multiply their probabilities.']},
+ {id:'poisson-empty',concept:'probability-poisson',field:'probability',probability:true,level:1,kind:'real',answer:'0.1353352832366127',tolerance:'0.00005',zh:'一个时间窗内的到达次数服从均值为 2 的泊松分布。求无到达概率，保留四位小数。',en:'The number of arrivals in a window is Poisson with mean 2. Give the probability of no arrivals to four decimal places.',hint:['取 k=0。','Set k=0.'],why:['概率质量函数在零处为 exp(−2)。','Evaluate the mass function at zero to obtain exp(−2).']},
+ {id:'simple-pole',concept:'complex-residue',field:'complex',level:2,kind:'real',answer:'-1/3',zh:'求 1/[(z−1)(z−4)] 在 z=1 的留数。',en:'Find the residue of 1/[(z−1)(z−4)] at z=1.',hint:['先乘 z−1。','Multiply by z−1 first.'],why:['消去一次因子后取极限 1/(1−4)。','Cancel the simple factor and take the limit 1/(1−4).']},
+ {id:'unit-rotation',concept:'complex-rotation',field:'complex',level:1,kind:'matrix',answer:'[[0,-1],[1,0]]',zh:'在实基 (1,i) 下写出乘以 i 的矩阵。',en:'Give the matrix of multiplication by i in the real basis (1,i).',hint:['根据基向量的像填列。','Use the images of basis vectors as columns.'],why:['1 映到 i，i 映到 −1。','The basis maps to i and −1.']},
+ {id:'ode-primitives',concept:'ode-linear',field:'ode',level:2,kind:'polynomial',answer:'x^3-x',ode:[[0,1],'3*x^2-1',[0]],zh:'求 y′=3x²−1 且 y(0)=0 的解。',en:'Solve y′=3x²−1 with y(0)=0.',hint:['初值决定积分常数。','The initial value fixes the constant.'],why:['积分得 x³−x+C，代入零点得 C=0。','Integrate to get x³−x+C and impose C=0.']},
+ {id:'ode-jerk',concept:'ode',field:'ode',level:3,kind:'polynomial',answer:'x^3+x^2+1',ode:[[0,0,0,1],'6',[1,0,2]],zh:'质点的三阶位置导数恒为 6。初始位置、速度、加速度依次为 1、0、2，求位置多项式。',en:'A particle has constant jerk 6 and initial position, speed along the axis and acceleration 1, 0 and 2. Find its position polynomial.',hint:['先恢复加速度。','Recover the acceleration first.'],why:['加速度 6x+2，速度 3x²+2x，再积分并加上 1。','Acceleration is 6x+2 and velocity is 3x²+2x. Integrate and add 1.']},
+ {id:'extrapolate',concept:'numerical-richardson',field:'numerical',level:2,kind:'real',answer:'3',zh:'已知 D(h)=L+ch²，D(1)=7，D(1/2)=4。求 L。',en:'Given D(h)=L+ch² with D(1)=7 and D(1/2)=4, recover L.',hint:['消去 c。','Eliminate c.'],why:['计算 [4D(1/2)−D(1)]/3。','Form [4D(1/2)−D(1)]/3.']},
+ {id:'interpolation-weight',concept:'numerical-lagrange',field:'numerical',level:2,kind:'polynomial',answer:'x*(3-x)/2',zh:'对节点 0、1、3，求节点 1 对应的拉格朗日基多项式。',en:'For the nodes 0, 1 and 3, find the Lagrange basis polynomial associated with 1.',hint:['另两个节点必须是根。','The other two nodes must be roots.'],why:['将 x(x−3) 除以它在 1 的值 −2。','Divide x(x−3) by its value −2 at 1.']},
  {id:'critical-points',field:'calculus',level:2,kind:'set',answer:'{-2,2}',zh:'求实函数 x³−12x 的全部驻点横坐标。',en:'Find every real stationary abscissa of x³−12x.',why:['令 3x²−12=0，导数在其余实数处非零。','The derivative 3x²−12 vanishes precisely at these two points.']},
  {id:'tangent-polynomial',field:'calculus',level:1,kind:'polynomial',answer:'3*x-2',zh:'写出 x³ 在 x=1 处的一阶泰勒多项式。',en:'Give the first Taylor polynomial of x³ at x=1.',why:['函数值为 1，斜率为 3，故得 1+3(x−1)。','The value is 1 and the slope is 3, giving 1+3(x−1).']},
  {id:'project-line',field:'linear',level:2,kind:'matrix',answer:'[[0.5,0.5],[0.5,0.5]]',zh:'写出欧氏平面上向直线 y=x 正交投影的标准矩阵。',en:'Give the standard matrix for orthogonal projection onto y=x in the Euclidean plane.',why:['投影把两个坐标都换成它们的平均值。','The image has both coordinates equal to their mean.']},
@@ -12,7 +24,7 @@ export const tasks:Task[]=[
  {id:'coupling',probability:true,field:'probability',level:3,kind:'interval',answer:'[0.3,0.6]',zh:'已知 P(A)=0.7，P(B)=0.6，未假设独立。求 P(A∩B) 所有可取值。',en:'Given P(A)=0.7 and P(B)=0.6, without independence, give the attainable interval for P(A∩B).',why:['并集概率不超过 1，交集概率不超过 0.6。在两端点的联合分布间混合可取遍中间值。','Bound the union by 1 and the intersection by 0.6. Mixtures of the endpoint laws attain the interior.']},
  {id:'mobius-value',field:'complex',level:1,kind:'vector',answer:'[0,1]',zh:'将 (1+i)/(1−i) 表示为 [实部,虚部]。',en:'Express (1+i)/(1−i) as [real part, imaginary part].',why:['分子分母同乘 1+i，得到 2i/2。','Multiply both parts by 1+i to obtain 2i/2.']},
  {id:'square-jacobian',field:'complex',level:2,kind:'matrix',answer:'[[2,-4],[4,2]]',zh:'按实部、虚部排列，求 z² 在 1+2i 的实雅可比矩阵。',en:'Find the real Jacobian of z² at 1+2i in real, imaginary order.',why:['对 (x²−y²,2xy) 分别求偏导。','Differentiate (x²−y²,2xy) with respect to x and y.']},
- {id:'forced-ode',field:'ode',level:2,kind:'polynomial',answer:'x^2+2*x+2',zh:'求 y′=y−x² 的多项式解。',en:'Find the polynomial solution of y′=y−x².',why:['代入二次式比较系数，齐次项 C exp(x) 只能取 C=0。','Match coefficients of a quadratic. The homogeneous term C exp(x) requires C=0.']},
+ {id:'forced-ode',ode:[[-1,1],'-x^2',[]],concept:'ode-forcing',field:'ode',level:2,kind:'polynomial',answer:'x^2+2*x+2',zh:'求 y′=y−x² 的多项式解。',en:'Find the polynomial solution of y′=y−x².',why:['代入二次式比较系数，齐次项 C exp(x) 只能取 C=0。','Match coefficients of a quadratic. The homogeneous term C exp(x) requires C=0.']},
  {id:'logistic-fixed',field:'ode',level:2,kind:'set',answer:'{0,1,3}',zh:'对 y′=y(1−y)(3−y)，列出所有实平衡点。',en:'List all real equilibria of y′=y(1−y)(3−y).',why:['常数解要求右端为零。','Constant solutions require a zero of the right side.']},
  {id:'damping-step',field:'numerical',level:2,kind:'interval',answer:'(0,0.5)',zh:'对 y′=−4y 求显式欧拉法使每个非零解的绝对值严格减小的正步长区间。',en:'For y′=−4y, which positive explicit Euler steps strictly reduce the magnitude of every nonzero state?',why:['需要 |1−4h|<1，两个端点均排除。','Require |1−4h|<1. Neither endpoint contracts.']},
  {id:'rounding-cancellation',field:'numerical',level:3,kind:'real',answer:'0',zh:'IEEE 二进制双精度就近舍入，平局取偶。逐步求 (2⁵³+1)−2⁵³ 的浮点结果。',en:'In binary64 with nearest-even rounding after each operation, evaluate (2⁵³+1)−2⁵³.',why:['加法结果在相邻浮点数正中，舍入到 2⁵³。','The sum is a midpoint and rounds to 2⁵³.']},
@@ -30,10 +42,10 @@ export const tasks:Task[]=[
  {id:'regression-coefficients',field:'linear',level:2,kind:'vector',answer:'[1/2,3/2]',concept:'regression',zh:'给定 (0,1),(1,1),(2,4)，求最小二乘直线的 [截距,斜率]。',en:'Fit a least squares line to (0,1),(1,1),(2,4). Give [intercept,slope].',why:['横纵均值为 1 和 2。离差乘积和 3 除以横向离差平方和 2，直线经过均值点。','The means are 1 and 2. Divide the cross sum 3 by the horizontal sum of squares 2 and pass the line through the means.']},
  {id:'jordan-square',field:'linear',level:2,kind:'matrix',answer:'[[4,4],[0,4]]',zh:'写出矩阵 [[2,1],[0,2]] 的平方。',en:'Square the matrix [[2,1],[0,2]].',why:['分解为 2I+N，其中 N²=0，展开得到 4I+4N。','Write 2I+N with N²=0 and expand to get 4I+4N.']},
  {id:'principal-square',field:'complex',level:2,kind:'vector',answer:'[0,3]',zh:'采用辐角 (−π,π]，将 −9 的主平方根写成 [实部,虚部]。',en:'With argument in (−π,π], write the principal square root of −9 as [real,imaginary].',why:['模开平方，辐角 π 减半。−3i 是另一个根。','Take the square root of the modulus and halve the argument π. The other root is −3i.']},
- {id:'ode-initial',field:'ode',level:2,kind:'polynomial',answer:'2*x^2-3*x+4',zh:'求初值问题 y″=4，y(0)=4，y′(0)=−3 的解。',en:'Solve y″=4 with y(0)=4 and y′(0)=−3.',why:['积分两次，斜率初值确定一次项，函数初值确定常数项。','Integrate twice. Initial velocity fixes the linear coefficient and initial position fixes the constant.']}
+ {id:'ode-initial',ode:[[0,0,1],'4',[4,-3]],concept:'ode',field:'ode',level:2,kind:'polynomial',answer:'2*x^2-3*x+4',zh:'求初值问题 y″=4，y(0)=4，y′(0)=−3 的解。',en:'Solve y″=4 with y(0)=4 and y′(0)=−3.',why:['积分两次，斜率初值确定一次项，函数初值确定常数项。','Integrate twice. Initial velocity fixes the linear coefficient and initial position fixes the constant.']}
 ];
 
-export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'domain'|'unknown'|'constant'{
+export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'domain'|'unknown'|'constant'|'initial'{
  if(!input||input.length>160)return 'invalid';
  const s=input.trim().replaceAll('−','-');
  if(!s)return 'invalid';
@@ -42,8 +54,8 @@ export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'doma
    const suffix=/\s*\+\s*[cC]$/;
    if(task.family&&!suffix.test(s))return 'constant';
    const strip=(v:string)=>task.family?v.replace(suffix,''):v;
-   const evidence=compareRational(strip(s),strip(task.answer),task.family);
-   return evidence==='exact'?'correct':evidence==='conditional'?'domain':evidence==='different'?'retry':'unknown';
+   const evidence=task.ode?residual(s,...task.ode):compareRational(strip(s),strip(task.answer),task.family);
+   return evidence==='exact'?'correct':evidence==='initial'?'initial':evidence==='conditional'?'domain':evidence==='different'?'retry':'unknown';
   }
   return compareAnswer(task.kind,s,task.answer,task.tolerance,task.probability)?'correct':'retry';
  }catch{return 'invalid'}

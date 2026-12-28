@@ -12,6 +12,34 @@ export function requireLibrary(books){
  }
  assert(ids.size>=3&&bilingual>=1,'Require three verified full texts and one complete bilingual edition');
 }
+export function requireStructures(books,s){
+ const imports=books.filter(b=>b.id!=='calculus-with-julia');
+ let total=13602,complete=s.complete;
+ assert(complete/total>=.8,'Calculus structure coverage');
+ for(const b of imports){
+  assert(b.formulas>0&&b.structures.complete/b.formulas>=.8,b.id+' structure coverage');
+  total+=b.formulas;complete+=b.structures.complete;
+ }
+ assert(complete/total>=.9,'Library structure coverage');
+}
+export function requireGraph({concepts,edges,paths}){
+ const nodes=new Map(concepts.map(c=>[c.id,c]));
+ assert(nodes.size===concepts.length&&nodes.size>=200,'Insufficient unique concepts');
+ const pairs=new Set();
+ for(const e of edges){
+  assert(e.from!==e.to&&nodes.has(e.from)&&nodes.has(e.to)&&e.condition?.trim()&&e.type?.trim(),'Incomplete edge');
+  assert.deepEqual(e.sources,[nodes.get(e.from).route,nodes.get(e.to).route]);
+  pairs.add([e.from,e.to].sort().join('/'));
+ }
+ assert(pairs.size===edges.length&&pairs.size>=300,'Duplicate or missing relations');
+ const routes=new Set();
+ for(const p of paths){
+  const ids=p.steps.map(c=>c.id);
+  assert(ids.length>=2&&new Set(ids).size===ids.length&&new Set(ids.map(k=>nodes.get(k).book)).size>1);
+  routes.add(ids.join('/'));
+ }
+ assert(routes.size>=12,'Insufficient learning paths');
+}
 export function releaseGates(){
  const load=file=>JSON.parse(readFileSync('dist/'+file+'.json'));
  const {books}=load('editions-audit');
@@ -21,7 +49,8 @@ export function releaseGates(){
  assert(audit.formulas>0&&audit.totals.complete/audit.formulas>=.8,'Insufficient imported formula coverage');
  const s=load('semantics');
  assert.equal(s.complete+s.partial+s.unsupported,13602);
- assert(s.complete/13602>=.8);
+ requireStructures(books,s);
+ requireGraph(load('concepts'));
  assert.equal(Object.values(s.cells).reduce((a,b)=>a+b,0),3006);
  assert(s.cells.native+s.cells.translated>=1000,'Insufficient complete Julia cells');
  const eligible=load('cells').cells.filter(c=>['native','translated'].includes(c.grade));

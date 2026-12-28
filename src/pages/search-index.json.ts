@@ -16,7 +16,7 @@ export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
 export function GET():Response{
  const rows:Row[]=[];
- for(const {id,en,zh,aliases} of concepts)rows.push({en,zh,kind:'study',href:'library/#concept-'+id,tags:aliases});
+ for(const {id,en,zh,aliases} of concepts.filter(c=>!c.book.startsWith('fields/')))rows.push({en,zh,kind:'study',href:'library/#concept-'+id,tags:aliases});
  for(const {zh,en,id,field,kind} of tasks)rows.push({zh,en,kind:'practice',href:'practice/#'+id,tags:field+' '+kind});
  for(const {manifest,sections} of textbooks)for(const s of sections){
   rows.push({...s.title,kind:'book',href:s.route,tags:manifest.name+' '+manifest.author+' '+s.file});

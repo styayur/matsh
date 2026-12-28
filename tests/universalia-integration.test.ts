@@ -4,6 +4,7 @@ import {assess,tasks} from '../src/universalia/assessment';
 import {executeProgram} from '../src/universalia/program';
 import {concepts,edges,paths,concept} from '../src/universalia/concepts';
 import {textbooks,chapter,elements} from '../src/library/editions';
+import {fields} from '../src/universalia/books';
 import julia from '../books/julia/index.json';
 import {verifyRenderedFormulas} from '../scripts/universalia/formula-audit.mjs';
 
@@ -120,7 +121,7 @@ it('executes local function broadcasts and vector operations with shape checks',
  expect(()=>executeProgram(['call','filter','eval',xs])).toThrow();
 });
 it('connects the three editions to real sections and practice',()=>{
- const routes=new Set([...julia.map(p=>'read/'+p.slug+'/'),...textbooks.flatMap(b=>b.sections.map(s=>s.route))]);
+ const routes=new Set([...fields.flatMap(f=>f.lessons.map(l=>l.route)),...julia.map(p=>'read/'+p.slug+'/'),...textbooks.flatMap(b=>b.sections.map(s=>s.route))]);
  for(const c of concepts)expect(routes.has(c.route),c.route).toBe(true);
  for(const edge of edges)expect(edge.sources).toEqual([concept(edge.from).route,concept(edge.to).route]);
  for(const path of paths)expect(new Set(path.steps.map(s=>s.book)).size).toBeGreaterThan(1);

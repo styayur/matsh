@@ -20,6 +20,18 @@ const [re,im]=derivative;
 // Any nonzero term above degree 2 would survive on the left.
 const c=1,slope=2*c,constant=slope;
 export const references={
+ 'removable-hole':String(2*2), // derivative of x² at 2
+ 'integral-substitution':'14/12', // integrate x + 2x³ + x⁵
+ 'dual-coordinate':JSON.stringify([3,-2].map(x=>x/(3-2))),
+ 'singular-stretch':String(Math.sqrt(3**2+4**2)),
+ 'order-maximum':'1/'+(2**3),
+ 'poisson-empty':String(1/Math.exp(2)),
+ 'simple-pole':'1/'+(2*1-5), // derivative of expanded denominator
+ 'unit-rotation':JSON.stringify([[0,-1],[1,0]]), // (a,b) maps to (-b,a)
+ 'ode-primitives':'x*(x-1)*(x+1)',
+ 'ode-jerk':'1+2*x^2/2+6*x^3/6',
+ 'extrapolate':String(7-(7-4)/(1-.25)),
+ 'interpolation-weight':'1.5*x-0.5*x^2',
  'primitive-family':'x*(x^2-3)/3+C', // powers 2 and 0 integrate to powers 3 and 1
  'root-domain':'(-2,3]', // x+2>0 and 3-x>=0
  'corner-sides':'['+[-1,1].map(x=>Math.abs(x)/x)+']',

@@ -24,6 +24,14 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
+        if x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
+            return clean(Expr(:(=),x.args...),d+1)
+        elseif x.head===:call && length(x.args)==4 && x.args[1]===:range
+            kw=x.args[end]
+            if kw isa Expr && kw.head===:kw && kw.args[1]===:length
+                return clean(Expr(:call,:range,x.args[2:3]...,kw.args[2]),d+1)
+            end
+        end
         x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter)||error("grammar")
         if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
             return Expr(:call,:collect,clean(x.args[2],d+1))
@@ -178,6 +186,11 @@ function interpret(e,vars,defs,budget,depth=0)
         end
         localvars=merge(copy(globals),Env(zip(params,v)))
         return interpret(body,localvars,copy(defs),budget,depth+1)
+    elseif name in ("sort","unique","cumsum","diff","extrema") && head===:call
+        a=only(v)
+        a isa AbstractVector && all(x->x isa Union{Int,Float64},a)||error("input")
+        name=="cumsum" && sum(abs,big.(a))>2^52 && error("overflow")
+        return check(Dict("sort"=>sort,"unique"=>unique,"cumsum"=>cumsum,"diff"=>diff,"extrema"=>extrema)[name](a))
     elseif haskey(reductions,name)
         a=only(v)
         a isa Union{Tuple,AbstractVector}||error("reduction")
@@ -205,28 +218,62 @@ function evaluate_cell(ast)
     all(d->d[3][],values(defs))||error("uncalled definition")
     value
 end
+# Preserve the order of the source. A gap, an unsupported construct or a
+# chapter boundary closes the previous sequence of pure definitions.
+function names(ast)
+    result=Symbol[]
+    for a in ast.args
+        a isa Expr && a.head===:(=)||return Symbol[]
+        lhs=first(a.args)
+        name=lhs isa Symbol ? lhs : lhs isa Expr && lhs.head===:call ? first(lhs.args) : nothing
+        name isa Symbol ||return Symbol[]
+        push!(result,name)
+    end
+    result
+end
+function linked(history,ast)
+    targets=names(ast)
+    for count in 1:length(history)
+        prev=history[end-count+1:end]
+        count>1 && !allunique(vcat(names.(prev)...,targets)) && break
+        candidate=Expr(:toplevel,prev...,ast)
+        try
+            return candidate,evaluate_cell(candidate),string(count)
+        catch ex
+            ex isa InterruptException && rethrow()
+        end
+    end
+    error("missing context")
+end
 open(ARGS[2],"w") do dest
-    previous=nothing
+    history=Expr[]
+    starts=Set(parse.(Int,readlines(ARGS[3])))
     for (i,line) in enumerate(eachline(ARGS[1]))
-        prior=previous
-        previous=nothing
+        i in starts && empty!(history)
         try
             src=String(base64decode(line))
-            ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||continue
+            ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||error("disabled")
             ast=clean(Meta.parseall(src))
-            all(s->s isa Expr && s.head===:(=),ast.args) && (previous=ast)
-            mode="local"
-            value=try
-                evaluate_cell(ast)
-            catch problem
-                problem isa InterruptException && rethrow()
-                prior===nothing && continue
-                mode="previous"
-                ast=Expr(:toplevel,prior,ast)
-                evaluate_cell(ast)
+            prior=copy(history)
+            if isempty(names(ast))
+                empty!(history)
+            else
+                push!(history,ast)
+                length(history)>8 && popfirst!(history)
             end
-            println(dest,i,'\t',encode(ast),'\t',encode(value),'\t',mode)
+            try
+                program,value,mode=try
+                    ast,evaluate_cell(ast),"0"
+                catch problem
+                    problem isa InterruptException && rethrow()
+                    linked(prior,ast)
+                end
+                println(dest,i,'\t',encode(program),'\t',encode(value),'\t',mode)
+            catch ex
+                ex isa InterruptException && rethrow()
+            end
         catch ex
+            empty!(history)
             ex isa InterruptException && rethrow()
         end
     end

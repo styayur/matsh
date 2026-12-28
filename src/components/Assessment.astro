@@ -1,6 +1,11 @@
 ---
 import {tasks} from '@/universalia/assessment';
+import {edges,concept} from '@/universalia/concepts';
 const {en}=Astro.props;
+function prerequisite(id?:string){
+ const edge=edges.find(e=>e.from===id&&['requires','uses','implements'].includes(e.type));
+ return edge?concept(edge.to):undefined;
+}
 const fields:Record<string,[string,string]>={
  calculus:['微积分','Calculus'],linear:['线性代数','Linear algebra'],probability:['概率','Probability'],
  complex:['复变函数','Complex analysis'],ode:['常微分方程','Differential equations'],numerical:['数值分析','Numerical analysis']
@@ -16,7 +21,11 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
    <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
    <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
    <span role="status"></span>
+   {[prerequisite(task.concept)].map(item=>item&&<a hidden data-review href={'../'+item.route}>
+    {en?'Review first · '+item.en:'建议先复习 · '+item.zh}
+   </a>)}
   </form>
+  {task.hint&&<details><summary>{en?'Hint':'提示'}</summary>{task.hint[en?1:0]}</details>}
   <details><summary>{en?'Reasoning':'参考解法'}</summary>{task.why[en?1:0]} <code>{task.answer}</code></details>
   {task.concept&&<a href={'../library/#concept-'+task.concept}>{en?'Related reading':'关联阅读'} →</a>}
  </details>)}
@@ -32,6 +41,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  addEventListener('hashchange',showTask);
  const messages={
   correct:en?'Correct.':'正确。',
+  initial:en?'Check the initial values and derivatives at zero.':'请核对零点处的初值及各阶导数。',
   constant:en?'End with +C for the arbitrary constant.':'请在末尾加上任意常数 +C。',
   retry:en?'Check the values, order and boundaries.':'请核对数值、顺序和边界。',
   invalid:en?'Check the input format.':'请核对填写格式。',
@@ -46,6 +56,8 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
    e.preventDefault();
    const result=assess(task,form.querySelector('input')!.value);
    out.textContent=messages[result];
+   const link=form.querySelector<HTMLAnchorElement>('[data-review]');
+   if(link)link.hidden=!['retry','domain','initial','constant'].includes(result);
    form.dispatchEvent(new CustomEvent('assessed',{detail:result}));
   };
  }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {operators} from '../../src/universalia/ir.ts';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
+import {calculate} from '../../src/universalia/kernel.ts';
 import {references} from './assessment-refs.mjs';
 import {concepts,paths,edges} from '../../src/universalia/concepts.ts';
 const evidence=[];
@@ -39,6 +40,7 @@ for(const page of pages){
  const location='read/'+page.slug+'/';
  const anchors=new Set(en.units.map(u=>u.id));
  let previous;
+ const history=[];
  for(const u of en.units){
   if(['definition','theorem','example','question','math','cell'].includes(u.kind)&&!u.id.startsWith('math-note-')){
    const parent=u.parent&&anchors.has(u.parent)?location+'#'+u.parent:location;
@@ -59,12 +61,16 @@ for(const page of pages){
     if(u.code.program)assert(agrees(executeProgram(u.code.program.ast),u.code.program.ref),page.slug+'#'+u.id);
     if(u.code.program?.previous){
      assert.equal(u.code.program.previous,previous?.digest);
-     graph.push([location+'#'+u.id,'requires',location+'#'+previous.id]);
+     const hashes=u.code.program.dependencies??[previous.digest];
+     if(hashes.length>1)assert(agrees(JSON.parse(calculate('linked',JSON.stringify([u.code.program.ast]))),u.code.program.ref));
+     const parents=history.slice(-hashes.length);
+     assert.deepEqual(parents.map(p=>p.digest),hashes);
+     for(const p of parents)graph.push([location+'#'+u.id,'requires',location+'#'+p.id]);
     }
     evidence.push({source:page.file,anchor:u.id,sha256:u.digest,line:u.code.line,grade:u.code.grade,
       method:u.code.reason,program:u.code.program,requires:u.code.program?.previous?previous.id:undefined,
       expression:u.code.converted??u.code.expression,references:u.code.references??u.code.outputs.filter(o=>o.status==='verified')});
-    previous=u;
+    history.push(u);previous=u;
    assert(Object.hasOwn(data.cells,u.code.grade));
    inc(data.cells,u.code.grade);
    if(u.code.fragment)data.isolatedFunctions++;

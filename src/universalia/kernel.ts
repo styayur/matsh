@@ -1,3 +1,4 @@
+import {runNotebook} from './reactive.ts';
 import {elimination,qr,svd,eigen2,lu} from './linear.ts';
 import {executeProgram} from './program.ts';
 export const protocol=1;
@@ -126,7 +127,15 @@ export function exponential(x:number,y:number,n:number){
  for(let i=1;i<=n;i++){v=product(v,[x/i,y/i]);sum=[sum[0]+v[0],sum[1]+v[1]]}
  return {sum,order:n,assumption:'Maclaurin polynomial for exp(x+iy)'};
 }
-const methods={program:executeProgram,elimination,qr,lu,svd,eigen2,distribution,sampleStats,simulate,mapping,contour,ode,interpolate,exponential};
+function linked(program:unknown){
+ if(!Array.isArray(program)||program[0]!=='toplevel'||program.length<3)throw Error('notebook shape');
+ const cells=program.slice(1).map((ast,i)=>({id:String(i),ast}));
+ const results=runNotebook(cells);
+ const target=results.find(r=>r.id===String(cells.length-1));
+ if(target?.status!=='ok'||target.value===undefined)throw Error('dependency failure');
+ return target.value;
+}
+const methods={linked,notebook:runNotebook,program:executeProgram,elimination,qr,lu,svd,eigen2,distribution,sampleStats,simulate,mapping,contour,ode,interpolate,exponential};
 export function calculate(op:string,input:string){
  range(input.length<=16384&&Object.hasOwn(methods,op));
  const args:unknown=JSON.parse(input);

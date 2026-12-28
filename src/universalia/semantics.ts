@@ -27,17 +27,29 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    body.add(n.bind);
   }
   const args=n.args.map((child,i)=>infer(child,[...path,i],i===n.args.length-1?body:scope));
+  // An annotation on a free symbol does not apply to a shadowing binder.
+  const dimensions=n.args.map(a=>a.op==='Symbol'&&!scope.has(a.value!)?context[a.value!]?.dimension:undefined);
+  if(['Add','Subtract','Equal','Less','Greater','GreaterEqual','LessEqual'].includes(n.op)&&
+     dimensions.every(Boolean)&&new Set(dimensions).size>1)risks.add('incompatible-dimensions');
+  if(['Equal','NotEqual'].includes(n.op)&&args.length===2&&!args.includes('unknown')&&
+     args[0]!==args[1]&&!args.every(a=>a==='scalar'||a==='complex'))risks.add('incompatible-types');
   const scalar=args.every(a=>a==='scalar');
   const complex=args.includes('complex')&&args.every(a=>a==='scalar'||a==='complex');
   if(n.op==='Multiply'&&n.implicit&&n.grouped&&n.args[0].op!=='Number'&&
      (n.args[0].op!=='Symbol'||!context[n.args[0].value!]))risks.add('call-or-product');
   switch(n.op){
+   case 'Statistic':case 'DataColumn':case 'Label':case 'Currency':case 'Starred':
+    risks.add('local-notation');break;
+   case 'Hypothesis':case 'Hypotheses':risks.add('test-context');return 'boolean';
+   case 'Percent':if(scalar)return 'scalar';break;
+   case 'PlusMinus':risks.add('range-or-alternatives');break;
    case 'Number':return 'scalar';
    case 'Constant':if(name==='\\infty')return 'unknown';if(name==='e')inferred=true;return 'scalar';
    case 'RegionIntegral':risks.add('measure-or-variable');break;
    case 'AngleGroup':risks.add('inner-product-or-vector');break;
-   case 'Complement':assumptions.add('ambient set required');return 'set';
+   case 'Complement':assumptions.add('ambient set required');return args[0]==='event'?'event':'set';
    case 'SetDifference':case 'Union':case 'Intersection':
+    if(args.every(a=>a==='event'))return 'event';
     if(args.every(a=>a==='set'))return 'set';
     risks.add('set-operands');break;
    case 'Given':risks.add('conditioning-context');break;
@@ -46,7 +58,7 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    case 'Bracket':risks.add('group-or-index');break;
    case 'Conditional':case 'RestrictedMoment':risks.add('conditioning-context');break;
    case 'Mapping':inferred=true;return 'function';
-   case 'Probability':risks.add('event-space');break;
+   case 'Probability':if(args.length===1&&args[0]==='event'){assumptions.add('probability measure on the declared event space');return 'scalar'}risks.add('event-space');break;
    case 'Covariance':case 'Correlation':case 'StandardDeviation':
     risks.add('distribution-and-moments');break;
    case 'SetBuilder':case 'HalfOpenInterval':inferred=true;return 'set';

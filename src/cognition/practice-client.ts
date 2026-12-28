@@ -33,7 +33,14 @@ export function startPractice(){
      a.textContent=(task?tr(task.zh,task.en):tr('第 '+(problems.findIndex(p=>p.id===id)+1)+' 题','Problem '+(problems.findIndex(p=>p.id===id)+1)))+
        tr(' · 尝试 ',' · Attempts ')+row.attempts+tr(' · 错误 ',' · Mistakes ')+row.mistakes+
        (row.done?tr(' · 已回顾',' · Reviewed'):tr(' · 待回顾',' · Review'));
-     li.append(a);list.append(li);
+     li.append(a);
+     const review=el(id).querySelector<HTMLAnchorElement>('a[data-review]');
+     if(!row.done&&review){
+      const recommendation=review.cloneNode(true) as HTMLAnchorElement;
+      recommendation.hidden=false;
+      li.append(' · ',recommendation);
+     }
+     list.append(li);
    }
  }
  function save(){
@@ -53,7 +60,7 @@ export function startPractice(){
   const form=el(task.id).querySelector('form')!;
   form.addEventListener('assessed',event=>{
    const result=(event as CustomEvent).detail;
-   if(result!=='correct'&&result!=='retry')return;
+   if(!['correct','retry','domain','initial','constant'].includes(result))return;
    const row=history[task.id]??={attempts:0,mistakes:0,done:false};
    row.attempts++;
    row.done=result==='correct';

@@ -1,7 +1,7 @@
-import {resolveToken,type Notation} from './notation.ts';
+import {resolveToken,statisticalTokens,type Notation} from './notation.ts';
 import {semantics,type Semantics} from './semantics.ts';
-export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable';
-export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;assumptions?:string[]}>;
+export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable'|'event';
+export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;dimension?:string;assumptions?:string[]}>;
 export type Tree={op:string;args:Tree[];value?:string;bind?:string;implicit?:boolean;grouped?:boolean};
 export interface MathIR{
  schema:2; notation?:Notation; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
@@ -20,14 +20,30 @@ const symbol=(s:string)=>/^[a-zA-Z]$/.test(s)||greek.test(s);
 const number=(s:string)=>/^(?:\d+(\.\d+)?|\.\d+)$/.test(s);
 const relation=(s:string)=>ops.has(s)&&!['+','-','*','/','\\cdot','\\times','\\circ'].includes(s);
 const starts=(s:string)=>symbol(s)||number(s)||groups.has(s)||builtins.test(s)||accents.has(s)||s.startsWith('@')||['\\bigcup','\\bigcap','\\emptyset','\\cdots','\\ldots','\\dots','\\binom','\\mathbb','\\pi','\\infty','\\frac','\\dfrac','\\tfrac','\\sum','\\prod','\\lim','\\int','\\iint','\\partial','\\nabla'].includes(s);
-function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,depth=0):Tree{
+function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,depth=0,terms=new Map<string,{op:string;value:string}>()):Tree{
  if(depth>12)throw Error('nesting');
+ const stats=notation?.book==='ims';
+ if(stats){
+  const hypotheses=source.trim().split(/(?:\\q?quad\s*)+(?=H_\{?[0A1]\}?\s*:)/);
+  if(hypotheses.length>1){
+   const pair=hypotheses.map(x=>parse(x,context,accepted,notation,depth+1,terms));
+   if(!pair.every(x=>x.op==='Hypothesis'))throw Error('hypothesis list');
+   return node('Hypotheses',pair);
+  }
+  const label=/^\s*H_\{?([0A1])\}?\s*:/.exec(source);
+  if(label){
+   if(!/^H_(?:[0A1]|\{[0A1]\})\s*:$/.test(label[0].trim()))throw Error('hypothesis label');
+   const test=parse(source.slice(label[0].length),context,accepted,notation,depth+1,terms);
+   if(!['Equal','NotEqual','Less','Greater','LessEqual','GreaterEqual','Chain'].includes(test.op))throw Error('hypothesis relation');
+   return node('Hypothesis',[test],label[1]);
+  }
+ }
  const block=/^\\begin\{(bmatrix|pmatrix|matrix|cases|aligned|align\*?)\}([\s\S]+)\\end\{\1\}$/.exec(source.trim());
  if(block){
   const kind=block[1],lines=block[2].trim().replace(/\\\\$/,'').split('\\\\');
   const rows=lines.map(line=>{
    const parts=kind.startsWith('align')?[line.replace(/&/g,'')]:line.split('&');
-   return node('Row',parts.map(s=>parse(s,context,accepted,notation,depth+1)));
+   return node('Row',parts.map(s=>parse(s,context,accepted,notation,depth+1,terms)));
   });
   if(rows.some(r=>r.args.length!==rows[0].args.length)||(kind==='cases'&&rows[0].args.length!==2))throw Error('shape');
   return node(kind==='cases'?'Piecewise':kind.startsWith('align')?'Derivation':'Matrix',rows);
@@ -54,6 +70,9 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
  }
  function atom():Tree{
   const s=take();
+  const termInfo=terms.get(s);
+  if(termInfo)return remember(node(termInfo.op,[],termInfo.value));
+  if(stats&&s==='\\$'&&number(cur()))return node('Currency',[atom()],s);
   if(s.startsWith('@Blackboard'))return node('Blackboard',[],s.slice(-1));
   if(s.startsWith('@')){
    const op=s.slice(1);
@@ -197,9 +216,15 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
    take();
    if(a.op==='Symbol'&&a.value==='e'&&!context.e)a=node('Constant',[],'e');
    if((a.op==='Symbol'||a.op==='Subscript')&&cur()==='{'&&tokens[i+1]==='(')throw Error('derivative or exponent');
-   a=node('Power',[a,argument()]);
+   if(stats&&cur()==='{'&&tokens[i+1]==='\\star'&&tokens[i+2]==='}'){
+    i+=3;a=node('Starred',[a]);
+   }else a=node('Power',[a,argument()]);
    if(cur()==='('&&a.args[1].op==='Negate')throw Error('inverse or reciprocal');
   }
+  if(stats&&a.op==='Starred'&&cur()==='_'){
+   take();a=node('Subscript',[a,argument()]);
+  }
+  if(stats&&cur()==='\\%'){take();a=node('Percent',[a])}
   if(cur()==='!'){take();a=node('Factorial',[a])}
   return a;
  }
@@ -208,9 +233,9 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
   while(cur()){
    const s=cur();
    if(integrand&&s==='d'&&symbol(tokens[i+1]??''))break;
-   const implicit=starts(s),op=implicit?'Multiply':ops.get(s)??setOps.get(s);
+   const implicit=starts(s)||terms.has(s),op=stats&&s==='\\pm'?'PlusMinus':implicit?'Multiply':ops.get(s)??setOps.get(s);
    if(!op)break;
-   const priority=setOps.has(s)?2:relation(s)?1:s==='+'||s==='-'?2:3;
+   const priority=setOps.has(s)?2:relation(s)?1:s==='+'||s==='-'||op==='PlusMinus'?2:3;
    if(priority<min)break;
    if(!implicit)take();
    else if(number(s)||a.op==='Divide'&&tokens[i-1]!=='}')throw Error('ambiguous juxtaposition');
@@ -253,6 +278,8 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
  const accepted:Tree[]=[];
  try{
   if(source.length>2048)throw Error('budget');
+  const dialect=notation?.book==='ims'?statisticalTokens(source):undefined;
+  if(dialect)source=dialect.text;
   if((source.match(/\\left\b/g)?.length??0)!==(source.match(/\\right\b/g)?.length??0))throw Error('unmatched delimiter');
   if(/\bx\s*\(\s*\d+\s*[+\-*/]/.test(source))throw Error('ambiguous juxtaposition');
   if(/\b[fgFhH]\s*\^\s*\{\s*-1\s*\}/.test(source))throw Error('inverse or reciprocal');
@@ -263,7 +290,7 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
    ir.tree={...node('Derivative',[node('Symbol',[],d[1])]),bind:d[2]};
    ir.dependencies=[d[1]];ir.status='complete';return ir;
   }
-  const tree=parse(source,context,accepted,notation);
+  const tree=parse(source,context,accepted,notation,0,dialect?.terms);
   const free=new Set<string>();
   const constraints:NonNullable<MathIR['constraints']>=[];
   function visit(n:Tree,bound:string[],parent?:Tree,position=0){
@@ -274,7 +301,7 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
     const declared=base.op==='Symbol'&&!bound.includes(base.value!)?context[base.value!]?.sort:undefined;
     const inSetPosition=parent&&(['Union','Intersection','SetDifference','Probability','SubsetEqual','Subset'].includes(parent.op)||
      parent.op==='In'&&position===1||parent.op==='Conditional'&&parent.args[0].op==='Probability'&&position===1);
-    if(declared==='set'||explicitSet(base)||inSetPosition&&!declared&&!context.c&&!bound.includes('c')){
+    if(declared==='event'||declared==='set'||explicitSet(base)||inSetPosition&&!declared&&!context.c&&!bound.includes('c')){
      n.op='Complement';
      n.args=[base];
      ir.assumptions.push('superscript c denotes complement relative to the ambient space');
@@ -300,6 +327,7 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
     if(!notation)throw Error('pair or open interval');
     n.op='ParenthesizedPair';
    }
+   if(n.op==='DataColumn'||n.op==='Statistic')free.add(n.value!);
    if(n.op==='Symbol'&&!bound.includes(n.value!))free.add(n.value!);
    n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound,n,i));
   }

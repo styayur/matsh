@@ -8,8 +8,8 @@ const label=(item:{en:string;zh:string})=>en?item.en:item.zh;
 const local=localePath(lang);
 const items=concepts.filter(v=>!route||v.route===route);
 const trails=paths.filter(p=>!route||p.steps.some(step=>step.route===route));
-const book=(source:string)=>source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
-const kinds:Record<string,string>={requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
+const book=(source:string)=>source.startsWith('fields/')?(en?'Model':'模型'):source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
+const kinds:Record<string,string>={dual:en?'Dual of':'对偶',requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
 ---
 {items.length>0&&<details class="connections" id="connections">
  <summary>{en?'Across textbooks':'跨教材阅读'} · {items.length}</summary>
@@ -20,8 +20,8 @@ const kinds:Record<string,string>={requires:en?'Prerequisite':'先修',uses:en?'
  {!route&&<p>{en?'Reading sequences suggest an order of study. Check the assumptions in the linked section before using a theorem.':'路径提供阅读顺序。应用定理前，请核对章节中的适用条件。'}</p>}
  {items.map(item=><div class="entry" id={'concept-'+item.id}>
   <a href={route?local+'library/#concept-'+item.id:local+item.route}>{item.zh} · {item.en}</a>
-  {edges.filter(edge=>edge.from===item.id).map(({to,type})=>
-   <span>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a></span>)}
+  {edges.filter(edge=>edge.from===item.id).map(({to,type,condition})=>
+   <span title={condition}>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a></span>)}
  </div>)}
 </details>}
 <style>

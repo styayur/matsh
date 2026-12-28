@@ -54,17 +54,21 @@ else{
  }
 }
 console.log('Distinct restricted translations',Object.keys(records).length);
-execFileSync('julia',['--startup=no','scripts/universalia/programs.jl',input,out],{timeout:120000});
+const boundaries=join(dir,'starts');
+writeFileSync(boundaries,[...starts].map(i=>i+1).join('\n'));
+execFileSync('julia',['--startup=no','scripts/universalia/programs.jl',input,out,boundaries],{timeout:180000});
 const programs={};
 for(const line of readFileSync(out,'utf8').trim().split(/\r?\n/)){
  const [id,program,value,mode]=line.split('\t');
  const index=Number(id)-1,src=rows[index];
- if(mode==='previous'&&starts.has(index))continue;
- const previous=mode==='previous'?createHash('sha256').update(rows[index-1]).digest('hex'):undefined;
- const key=createHash('sha256').update(src).digest('hex')+(previous?':'+previous:'');
+ const n=Number(mode);
+ assert(Number.isInteger(n)&&n>=0&&n<=8);
+ const chain=rows.slice(index-n,index).map(row=>createHash('sha256').update(row).digest('hex'));
+ const previous=chain.at(-1);
+ const key=[createHash('sha256').update(src).digest('hex'),...chain].join(':');
  const ast=JSON.parse(program),ref=JSON.parse(value);
  assert(agrees(executeProgram(ast),ref),'Julia comparison failed '+id);
- programs[key]={ast,ref,previous};
+ programs[key]={ast,ref,previous,dependencies:n>1?chain:undefined};
 }
 const programFile='src/universalia/programs.json';
 if(process.argv.includes('--write-programs'))writeFileSync(programFile,JSON.stringify(programs,null,1)+'\n');
@@ -73,6 +77,7 @@ else{
  assert.deepEqual(Object.keys(programs),Object.keys(saved));
  for(const [key,{ast,ref}] of Object.entries(saved)){
   assert.deepEqual(ast,programs[key].ast);
+  assert.deepEqual(saved[key].dependencies,programs[key].dependencies);
   assert.equal(saved[key].previous,programs[key].previous);
   assert(agrees(ref,programs[key].ref));
  }
