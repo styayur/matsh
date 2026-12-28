@@ -104,6 +104,12 @@ jobs:
         uses: styayur/portfolio-governance/actions/pages@7ee9c3edb9829c1c8d81e135580f819583f7d179
         with:
           directory: dist
+      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          directory: dist
+          inputs: |
+            package-lock.json
+            LICENSE
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
