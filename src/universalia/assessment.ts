@@ -1,8 +1,8 @@
-import {compareAnswer} from './answer';
-import {checkSteps,compareRational,residual} from '../symbolic/rational';
+import {compareAnswer,explainDifference,solutions} from './answer';
+import {checkSteps,compareRational,residual,counterexample} from '../symbolic/rational';
 
-type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real';
-export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string;ode?:[number[],string,number[]];hint?:[string,string]};
+type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real'|'truth';
+export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string;ode?:[number[],string,number[]];equation?:[string,string];hint?:[string,string]};
 export const tasks:Task[]=[
  {id:'removable-hole',concept:'limit',field:'calculus',level:1,kind:'real',answer:'4',zh:'求 (x²−4)/(x−2) 在 x 趋于 2 时的极限。',en:'Find the limit of (x²−4)/(x−2) as x tends to 2.',hint:['分解平方差，保留 x≠2。','Factor the difference of squares with x≠2.'],why:['在去心邻域内商等于 x+2，延拓值为 4。','On the punctured neighborhood the quotient is x+2, with extension value 4.']},
  {id:'integral-substitution',concept:'substitution',field:'calculus',level:2,kind:'real',answer:'7/6',zh:'计算 x(1+x²)² 在 [0,1] 上的积分。',en:'Integrate x(1+x²)² from 0 to 1.',hint:['换元后别忘记改上下限。','Transform both bounds.'],why:['取 u=1+x²，积分化为 u² 在 [1,2] 上积分的一半。','Set u=1+x² and integrate half of u² from 1 to 2.']},
@@ -57,6 +57,12 @@ export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'doma
    const evidence=task.ode?residual(s,...task.ode):compareRational(strip(s),strip(task.answer),task.family);
    return evidence==='exact'?'correct':evidence==='initial'?'initial':evidence==='conditional'?'domain':evidence==='different'?'retry':'unknown';
   }
+  if(task.kind==='set'&&task.equation){
+   const proof=solutions(s,task.equation);
+   if(proof==='unknown'||proof==='infinite')return 'unknown';
+   if(proof==='domain')return 'domain';
+   return proof==='exact'?'correct':'retry';
+  }
   return compareAnswer(task.kind,s,task.answer,task.tolerance,task.probability)?'correct':'retry';
  }catch{return 'invalid'}
 }
@@ -70,4 +76,21 @@ export function assessChain(task:Task,input:string){
  const {status,index}=checkSteps(first,steps);
  if(status!=='exact')return {result:status==='conditional'?'domain' as const:status==='different'?'retry' as const:'unknown' as const,step:index+1};
  return {result:assess(task,steps.at(-1)!)};
+}
+
+export function diagnose(task:Task,input:string,verdict:ReturnType<typeof assessChain>){
+ if(verdict.result!=='retry'&&verdict.result!=='domain')return;
+ const s=input.trim().replaceAll('−','-');
+ if(task.kind!=='polynomial'){
+  if(verdict.result==='domain')return;
+  return explainDifference(task.kind,s,task.answer,task.probability);
+ }
+ if(task.family)return;
+ const expr=s.split('=>').map(t=>t.trim());
+ const index='step' in verdict?verdict.step:undefined;
+ if(index)return counterexample(expr[index-1],expr[index]);
+ // An ODE can have more than one solution. A mismatch against one
+ // representative is not a counterexample to the differential equation.
+ if(task.ode)return;
+ return counterexample(expr.at(-1)!,task.answer);
 }

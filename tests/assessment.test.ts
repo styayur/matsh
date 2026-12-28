@@ -1,13 +1,64 @@
 import {expect,it} from 'vitest';
-import {assess,assessChain,tasks} from '../src/universalia/assessment';
+import {assess,assessChain,diagnose,tasks} from '../src/universalia/assessment';
+import {solutions} from '../src/universalia/answer';
+import {compareRational,counterexample} from '../src/symbolic/rational';
+import sympy from './fixtures/assessment-sympy.json';
 import {references} from '../scripts/universalia/assessment-refs.mjs';
 it('matches independent derivations and rejects a wrong result of each shape',()=>{
- const wrong={real:'7',matrix:'[[1,0],[0,1]]',vector:'[2,2]',polynomial:'x+4',interval:'(0,1)',set:'{0}'};
+ const wrong={real:'7',matrix:'[[1,0],[0,1]]',vector:'[2,2]',polynomial:'x+4',interval:'(0,1)',set:'{0}',truth:'false'};
+ expect(Object.keys(sympy).sort()).toEqual(tasks.map(t=>t.id).sort());
  for(const [id,answer] of Object.entries(references)){
   const task=tasks.find(t=>t.id===id)!;
   expect(assess(task,answer),id).toBe('correct');
-  expect(assess(task,wrong[task.kind]),id).not.toBe('correct');
+  expect(assess(task,sympy[id as keyof typeof sympy]),id).toBe('correct');
+  const error=task.kind==='truth'&&answer==='false'?'true':wrong[task.kind];
+  expect(assess(task,error),id).not.toBe('correct');
  }
+});
+it('certifies every real solution with repeated roots, irrational factors and cancelled holes',()=>{
+ const check=(expr:string,answer:string)=>solutions(answer,[expr,'0']);
+ expect(check('(x-1)^2*(x+2)^3','{1,-2,1}')).toBe('exact');
+ expect(check('(x-1)^2*(x+2)^3','{1}')).toBe('missing');
+ expect(check('x*(x^2-2)^2','{0}')).toBe('missing');
+ expect(check('x*(x^2+2)^2','{0}')).toBe('exact');
+ expect(check('((x-1)^4*(x+3))/(x-1)','{-3}')).toBe('exact');
+ expect(check('((x-1)^4*(x+3))/(x-1)','{-3,1}')).toBe('domain');
+ expect(check('x*(x-2)/(1/(x-2))','{0}')).toBe('exact');
+ expect(check('(x^2-2)^2/(x^2-2)','{}')).toBe('exact');
+ expect(check('1/(x-2)','∅')).toBe('exact');
+ expect(check('0/x','{}')).toBe('infinite');
+ expect(check('1/(x-x)','{}')).toBe('unknown');
+ expect(check('sqrt(x)','{0}')).toBe('unknown');
+ expect(check('x^13','{0}')).toBe('unknown');
+ expect(check('x^2-4','{-2,2,3}')).toBe('extra');
+ for(let i=-4;i<=4;i++)for(let j=-3;j<=3;j++){
+  const eq='(x-('+i+'))^2*(x-('+j+'))^3*((x+1)^2+1)';
+  expect(check(eq,'{'+i+','+j+'}')).toBe('exact');
+  expect(check(eq,'{'+i+'}')).toBe(i===j?'exact':'missing');
+ }
+});
+it('treats root-free quartics as everywhere defined and supplies exact refutations',()=>{
+ const p='((x-2)^4+(x+1)^2)';
+ expect(compareRational(p+'/'+p,'1')).toBe('exact');
+ expect(compareRational('((x-2)^4)/((x-2)^4)','1')).toBe('conditional');
+ expect(counterexample('x/x','1')).toEqual({x:0,left:null,right:'1'});
+ expect(counterexample('x/3','x/4')).toEqual({x:1,left:'1/3',right:'1/4'});
+ expect(counterexample('sin(x)','x')).toBeUndefined();
+ expect(counterexample('x+x','2*x')).toBeUndefined();
+});
+it('reports only observed differences and uses the first invalid rewrite',()=>{
+ const why=(id:string,input:string)=>{
+  const task=tasks.find(t=>t.id===id)!;
+  return diagnose(task,input,assessChain(task,input));
+ };
+ expect(why('principal-square','[0,-3]')).toBe('sign');
+ expect(why('critical-points','{2}')).toBe('missing');
+ expect(why('radical-extraneous','{0,3}')).toBe('extra');
+ expect(why('root-domain','[-2,3]')).toBe('endpoint');
+ expect(why('sample-variance','2.33333')).toBe('precision');
+ expect(why('continuous-atom','1.1')).toBe('probability');
+ expect(why('project-line','[[1]]')).toBe('shape');
+ expect(why('tangent-polynomial','1+3*(x-1) => x => 3*x-2')).toEqual({x:0,left:'-2',right:'0'});
 });
 it('checks shape, endpoint inclusion and preservation of the domain',()=>{
  const check=(id:string,s:string)=>assess(tasks.find(t=>t.id===id)!,s);

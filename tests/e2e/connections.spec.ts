@@ -11,7 +11,7 @@ for(const language of ['en','zh-CN']){
     const id=form.dataset.task!;
     const good=values[id];
     if(!good)throw Error('Missing reference for '+id);
-    const wrong=good.startsWith('[[')?'[[99,1],[1,2]]':good.startsWith('{')?'{888}':
+    const wrong=good==='true'?'false':good==='false'?'true':good.startsWith('[[')?'[[99,1],[1,2]]':good.startsWith('{')?'{888}':
      good.startsWith('[')?'[101,102]':good.startsWith('(')?'(101,102)':good.endsWith('+C')?'x+C':'121';
     const outcomes:string[]=[];
     form.addEventListener('assessed',e=>outcomes.push((e as CustomEvent<string>).detail));

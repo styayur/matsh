@@ -10,7 +10,7 @@ const fields:Record<string,[string,string]>={
  calculus:['微积分','Calculus'],linear:['线性代数','Linear algebra'],probability:['概率','Probability'],
  complex:['复变函数','Complex analysis'],ode:['常微分方程','Differential equations'],numerical:['数值分析','Numerical analysis']
 };
-const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}',interval:'(a,b), [a,b], …',real:en?'Number or fraction':'数值或分数'};
+const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}, ∅',interval:'(a,b), [a,b], …',real:en?'Number or fraction':'数值或分数',truth:en?'True or false':'真或假'};
 ---
 <section id="structured">
  <h2 class="vc-h2">{en?'Six-subject practice':'六科练习'}</h2>
@@ -32,7 +32,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  </details>)}
 </section>
 <script>
- import {assessChain,tasks} from '@/universalia/assessment';
+ import {assessChain,diagnose,tasks} from '@/universalia/assessment';
  const en=document.documentElement.lang==='en';
  function showTask(){
   const task=document.getElementById(location.hash.slice(1));
@@ -49,6 +49,17 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   unknown:en?'Identity unproved. Check the solution.':'未能证明等价，请核对解法。',
   domain:en?'Check the domain and any excluded points before claiming equivalence.':'请先核对定义域和被排除的点，再判断是否等价。'
  };
+ const details={
+  sign:en?'A sign is reversed. Check the orientation or sign convention.':'有一处正负号相反，请检查方向或符号约定。',
+  shape:en?'Check the number of entries and the matrix dimensions.':'请核对分量个数和矩阵行列数。',
+  endpoint:en?'Check which endpoints belong to the interval.':'请核对端点是否属于区间。',
+  extra:en?'The set contains an extra value. Substitute each value back into the problem.':'集合中有多余的值，请逐项代回原题检查。',
+  missing:en?'The set is incomplete. Check every branch.':'集合不完整，请检查是否漏掉了分支。',
+  probability:en?'Each probability must lie in [0,1].':'概率必须在 [0,1] 内。',
+  precision:en?'The result is close. Keep exact fractions until the last step.':'结果接近，请保留精确分数到最后一步。',
+  concept:en?'Recheck the assumptions and look for a counterexample.':'请重新检查前提并尝试寻找反例。',
+  value:messages.retry
+ };
  for(const form of document.querySelectorAll<HTMLFormElement>('form[data-task]')){
   const task=tasks.find(t=>t.id===form.dataset.task)!;
   const out=form.querySelector<HTMLElement>('[role=status]')!;
@@ -56,10 +67,17 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   form.oninput=()=>{out.textContent='';if(link)link.hidden=true};
   form.onsubmit=e=>{
    e.preventDefault();
-   const verdict=assessChain(task,form.querySelector('input')!.value);
+   const input=form.querySelector('input')!.value;
+   const verdict=assessChain(task,input);
    const {result}=verdict;
    const step='step' in verdict?verdict.step:undefined;
-   out.textContent=(step?(en?'Rewrite '+step+' · ':'第 '+step+' 步变形 · '):'')+messages[result];
+   const reason=diagnose(task,input,verdict);
+   let message=typeof reason==='string'?details[reason]:messages[result];
+   if(reason&&typeof reason==='object'){
+    const missing=en?'undefined':'无定义';
+    message+=' x = '+reason.x+(en?' gives ':' 时，')+(reason.left??missing)+' ≠ '+(reason.right??missing);
+   }
+   out.textContent=(step?(en?'Rewrite '+step+' · ':'第 '+step+' 步变形 · '):'')+message;
    if(link)link.hidden=!['retry','domain','initial','constant'].includes(result);
    form.dispatchEvent(new CustomEvent('assessed',{detail:result}));
   };

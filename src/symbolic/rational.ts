@@ -91,8 +91,56 @@ export function exact(g:Graph,x:string):string {
   const [n,m]=rational(a*d,b*c);
   return m===1n?String(n):n+'/'+m;
 }
-// A nonzero constant, a definite quadratic or an even polynomial with
-// same-sign coefficients and a nonzero constant has no real roots.
+// Coefficients in ascending order. Trim only exact zeroes. Use [] for
+// zero during long division so each iteration strictly decreases degree.
+function trim(p:P) {
+ let n=p.length;
+ while(n&&!p[n-1][0])n--;
+ return p.slice(0,n);
+}
+function divmod(p:P,q:P) {
+ const r=trim(p),d=trim(q);
+ if(!d.length)throw new RangeError('division by zero polynomial');
+ const quotient:P=Array(Math.max(0,r.length-d.length+1)).fill(zero);
+ const [a,b]=d.at(-1)!;
+ while(r.length>=d.length){
+  const offset=r.length-d.length;
+  const k=times(r.at(-1)!,rational(b,a));
+  quotient[offset]=k;
+  d.forEach((c,i)=>{r[i+offset]=add(r[i+offset],times(c,[-k[0],k[1]]))});
+  while(r.length&&!r.at(-1)![0])r.pop();
+ }
+ return {quotient,remainder:r};
+}
+function gcd(p:P,q:P) {
+ let a=trim(p),b=trim(q);
+ while(b.length)[a,b]=[b,divmod(a,b).remainder];
+ return a;
+}
+// Sturm variations at ±infinity count distinct real roots, even when
+// the final remainder is a nonconstant gcd. All coefficient size limits
+// are still enforced by rational(). Overflow never certifies equality.
+function realRoots(p:P) {
+ const f=trim(p);
+ if(!f.length)throw new RangeError('zero polynomial');
+ if(f.length===1)return 0;
+ const chain=[f,f.slice(1).map((v,i)=>times(v,rational(BigInt(i+1))))];
+ while(chain.at(-1)!.length>1){
+  const r=divmod(chain.at(-2)!,chain.at(-1)!).remainder;
+  if(!r.length)break;
+  chain.push(neg(r));
+ }
+ function variations(left:boolean) {
+  let last=0,n=0;
+  for(const q of chain){
+   const sign=(q.at(-1)![0]>0n?1:-1)*(left&&q.length%2===0?-1:1);
+   if(last&&last!==sign)n++;
+   last=sign;
+  }
+  return n;
+ }
+ return variations(true)-variations(false);
+}
 function everywhere(p:P){
  let n=p.length-1;
  while(n>0&&!p[n][0])n--;
@@ -101,7 +149,52 @@ function everywhere(p:P){
   const [a]=add(times(p[1],p[1]),times(rational(-4n),times(p[0],p[2])));
   return a<0;
  }
- return p.every(([v],i)=>!v||i%2===0&&v*p[0][0]>0n);
+ return p.every(([v],i)=>!v||i%2===0&&v*p[0][0]>0n)||realRoots(p)===0;
+}
+
+// Certify all and only the real solutions of left=right represented by a
+// finite set of rational numbers. Strip *every* multiplicity of a forbidden
+// root before testing completeness. Irrational real roots also count.
+export function checkRealSolutions(left:string,right:string,submitted:Rational[]){
+ try{
+  if(submitted.length>40)return 'unknown';
+  const a=normalize(compile(left).graph),b=normalize(compile(right).graph);
+  let p=trim(sum(mul(a.n,b.d),neg(mul(b.n,a.d))));
+  if(!p.length)return 'infinite';
+  const excluded=[...a.excluded,...b.excluded];
+  const roots=new Map(submitted.map(v=>rational(...v)).map(v=>[v.join('/'),v]));
+  for(const v of roots.values()){
+   if(excluded.some(q=>!at(q,v)[0]))return 'domain';
+   if(at(p,v)[0])return 'extra';
+  }
+  for(const q of excluded){
+   while(p.length>1){
+    const divisor=gcd(p,q);
+    if(divisor.length<=1)break;
+    p=divmod(p,divisor).quotient;
+   }
+  }
+  return realRoots(p)===roots.size?'exact':'missing';
+ }catch{return 'unknown'}
+}
+
+// A witness is a refutation only. Failure to find one proves nothing.
+export function counterexample(left:string,right:string){
+ try{
+  if(left.length>160||right.length>160)return;
+  const a=normalize(compile(left).graph),b=normalize(compile(right).graph);
+  function value(f:Fraction,x:Rational){
+   if(f.excluded.some(q=>!at(q,x)[0]))return null;
+   const [n,d]=at(f.n,x),[u,v]=at(f.d,x);
+   const [p,q]=rational(n*v,d*u);
+   return q===1n?String(p):p+'/'+q;
+  }
+  for(const k of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+   const x=rational(BigInt(k)),l=value(a,x),r=value(b,x);
+   if(l!==r)return {x:k,left:l,right:r};
+  }
+  return;
+ }catch{return}
 }
 export function compareRational(a:string,b:string,moduloConstant=false):'exact'|'conditional'|'different'|'unknown' {
  try{
