@@ -8,7 +8,7 @@ const names=new Map(Object.entries({
  Equal:['relation1','eq'],Less:['relation1','lt'],Greater:['relation1','gt']
 }));
 export function contentExpression(input:MathIR,format:'OpenMath'|'ContentMathML'){
- const ir=mathIR(input.source,input.anchor,input.context,input.notation);
+ const ir=mathIR(input.source,input.anchor,input.context,input.notation,input.scope);
  if(ir.status!=='complete'||ir.semantics.confidence!=='determined'||!ir.tree||
     JSON.stringify(ir.tree)!==JSON.stringify(input.tree))throw Error('unresolved meaning');
  const om=format==='OpenMath';

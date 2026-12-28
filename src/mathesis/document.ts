@@ -7,7 +7,7 @@ import replay from './replay.json';
 import translations from '../universalia/translations.json';
 import keys from '../universalia/keys.json';
 import programs from '../universalia/programs.json';
-import {mathIR,scalarSource,type MathIR} from '../universalia/ir';
+import {mathIR,scalarSource,type MathIR,type Statement} from '../universalia/ir';
 import source from '../../docs/corpus/source.json';
 
 type Edition='zh'|'en';
@@ -122,9 +122,11 @@ export function extract(html:string,slug:string){
  let previous:string|undefined;
  const history:string[]=[];
  let section:string|undefined,paragraph=0,image=0;
- function visit(n:Node,parent?:string,cell?:Unit['code']){
+ function visit(n:Node,parent?:string,cell?:Unit['code'],statement:Statement='formula'){
   if(!('tagName' in n))return;
   const a=props(n),tag=n.tagName;
+  const role=a.class?.split(/\s+/).find((kind:string)=>['definition','theorem','proposition','proof','derivation'].includes(kind));
+  if(role)statement=role as Statement;
   let id=a.id as string|undefined;
   if(/^h[2-6]$/.test(tag))section=id;
   if(tag==='p')id??='para-'+(++paragraph);
@@ -135,7 +137,8 @@ export function extract(html:string,slug:string){
    if(kind==='math'){
     const tex=content(n);
     unit.formula=id.startsWith('math-note-')?{level:'display'}:formula(tex);
-    if(!id.startsWith('math-note-'))unit.ir=mathIR(tex,slug+'#'+id);
+    if(!id.startsWith('math-note-'))unit.ir=mathIR(tex,slug+'#'+id,{},undefined,
+     {book:'calculus-with-julia',chapter:slug,statement});
    }
    if(a.class==='code-cell'){
     const pre=n.childNodes.flatMap(c=>'tagName' in c&&c.tagName==='details'?c.childNodes:[c]).find(c=>props(c).class==='julia');
@@ -152,7 +155,7 @@ export function extract(html:string,slug:string){
    if(cell.grade==='source'||cell.grade==='unsupported')cell.grade='snapshot';
    cell.outputs.push({id:tag==='img'?id!:parent+'-out-'+cell.outputs.length,type:tag==='img'?'figure':'text',source:a.src??'translation-build',status:'snapshot'});
   }
-  for(const child of n.childNodes)visit(child,parent,cell);
+  for(const child of n.childNodes)visit(child,parent,cell,statement);
  }
  for(const n of parseFragment(html).childNodes)visit(n);
  return units;

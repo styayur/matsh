@@ -5,7 +5,7 @@ import {mathIR,type MathIR,type Context} from './ir';
 // Only accept an exact round trip through the local, pinned KaTeX renderer.
 // Arbitrary presentation MathML cannot uniquely identify the expression.
 export function toLatex(ir:MathIR){
- const rebuilt=mathIR(ir.source,ir.anchor,ir.context,ir.notation);
+ const rebuilt=mathIR(ir.source,ir.anchor,ir.context,ir.notation,ir.scope);
  if(ir.schema!==2||ir.status!=='complete'||JSON.stringify(rebuilt.tree)!==JSON.stringify(ir.tree))throw Error('unverified tree');
  return ir.source;
 }

@@ -1,10 +1,21 @@
 import {resolveToken,statisticalTokens,type Notation} from './notation.ts';
 import {semantics,type Semantics} from './semantics.ts';
-export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable'|'event';
-export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;dimension?:string;assumptions?:string[]}>;
+export type Sort='scalar'|'vector'|'matrix'|'tensor'|'set'|'boolean'|'complex'|'function'|'distribution'|'random-variable'|'event'|'pair';
+export type Declaration={
+ role:'parameter'|'variable'|'constant'|'function';sort:Sort;domain?:string;range?:string;
+ dimension?:string;assumptions?:string[];shape?:number[];
+ inputs?:Sort[];output?:Sort;subscript?:'index'|'label';element?:Sort;
+};
+export type Context=Record<string,Declaration>;
+export type Statement='formula'|'definition'|'theorem'|'proposition'|'proof'|'derivation';
+export type MathScope={
+ book:string;chapter:string;statement:Statement;origins?:Record<string,'book'|'chapter'|'local'>;
+ // Resolve only the outermost pair, never a nested delimiter or an argument list.
+ pair?:'ordered'|'interval';
+};
 export type Tree={op:string;args:Tree[];value?:string;bind?:string;implicit?:boolean;grouped?:boolean};
 export interface MathIR{
- schema:2; notation?:Notation; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
+ schema:2; notation?:Notation; scope?:MathScope; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
  constraints?:{test:'nonzero'|'nonnegative'|'positive'|'unit'|'not-one';argument:Tree;bound?:string[]}[];
  status:'complete'|'partial'|'unsupported';diagnostic?:string; assumptions:string[];
 }
@@ -204,7 +215,15 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
  function term():Tree{
   if(cur()==='-'||cur()==='+')return node(take()==='-'?'Negate':'Positive',[term()]);
   let a=atom();
-  if(cur()==='_'){take();a=node('Subscript',[a,argument()])}
+  if(cur()==='_'){
+   take();
+   if(a.op==='Symbol'&&context[a.value!]?.subscript==='index'&&cur()==='{'){
+    take();const indices=[expr()];
+    while(cur()===','){take();indices.push(expr())}
+    need('}');
+    a=node('Subscript',[a,...indices]);
+   }else a=node('Subscript',[a,argument()]);
+  }
   while(cur()==="'"){take();a=node('Prime',[a])}
   if(stats&&a.op==='Statistic'&&['SE','SD','median','IQR'].includes(a.value!)&&cur()==='('){
    const input=atom();
@@ -283,15 +302,19 @@ function explicitSet(x:Tree){
  return ['Set','SetBuilder','SetImage','HalfOpenInterval','SetDifference','Union','Intersection','Complement'].includes(x.op)||
   x.op==='Blackboard'&&/^[RNZQC]$/.test(x.value??'');
 }
-function structural(source:string,anchor:string,context:Context,notation?:Notation):Omit<MathIR,'semantics'>{
- const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,notation,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
+function structural(source:string,anchor:string,context:Context,notation?:Notation,scopeInfo?:MathScope):Omit<MathIR,'semantics'>{
+ const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,notation,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation']};
  const accepted:Tree[]=[];
  try{
+  if(scopeInfo){
+   ir.scope=scopeInfo;
+   if(notation&&scopeInfo.book!==notation.book)throw Error('notation book mismatch');
+  }
   if(source.length>2048)throw Error('budget');
   const dialect=notation?.book==='ims'?statisticalTokens(source):undefined;
   if(dialect)source=dialect.text;
   if((source.match(/\\left\b/g)?.length??0)!==(source.match(/\\right\b/g)?.length??0))throw Error('unmatched delimiter');
-  if(/\bx\s*\(\s*\d+\s*[+\-*/]/.test(source))throw Error('ambiguous juxtaposition');
+  if(!context.x&&/\bx\s*\(\s*\d+\s*[+\-*/]/.test(source))throw Error('ambiguous juxtaposition');
   if(/\b[fgFhH]\s*\^\s*\{\s*-1\s*\}/.test(source))throw Error('inverse or reciprocal');
   if(/(^|[^\\a-zA-Z])[a-zA-Z]{3}/.test(source.replace(/\\(?:begin|end|operatorname)\{[A-Za-z*]+\}/g,' ')))throw Error('word or product');
   if(/(^|[^\\a-zA-Z])d[a-zA-Z]/.test(source)&&!source.includes('\\int')&&!source.includes('\\iint')){
@@ -304,6 +327,15 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
   const free=new Set<string>();
   const constraints:NonNullable<MathIR['constraints']>=[];
   function visit(n:Tree,bound:string[],parent?:Tree,position=0){
+   if(n.op==='Subscript'&&n.args[0].op==='Symbol'&&!bound.includes(n.args[0].value!)){
+    const use=context[n.args[0].value!]?.subscript;
+    if(use==='index')n.op='Index';
+    if(use==='label'){
+     if(!['Symbol','Number'].includes(n.args[1].op))throw Error('compound subscript label');
+     n.op='Labeled';n.value=n.args[1].value;n.args.length=1;
+    }
+   }
+   if(n.op==='Constant'&&n.value==='e'&&bound.includes('e'))n.op='Symbol';
    // Random uses a superscript c for complements as well as scalar powers.
    // Only consume the letter as notation with evidence that the base is a set.
    if(notation?.book==='random'&&n.op==='Power'&&n.args[1].op==='Symbol'&&n.args[1].value==='c'){
@@ -320,7 +352,7 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
    if(n.op==='Constant'&&n.value==='e'&&!ir.assumptions.includes('e as exponential base'))ir.assumptions.push('e as exponential base');
    const scope=bound.length?{bound:[...bound]}:{};
    if(n.op==='Divide')constraints.push({test:'nonzero',...scope,argument:n.args[1]});
-   const real=Object.values(context).every(s=>s.sort==='scalar');
+   const real=(n.op==='Sqrt'||n.op==='Apply'||n.op==='Power')&&realDomain(n,bound,context);
    if(n.op==='Sqrt'&&real)constraints.push({test:'nonnegative',...scope,argument:n.args[0]});
    if(n.op==='Apply'&&n.args[0].op==='Function'&&n.args.length===2&&real){
     const [fn,x]=n.args;
@@ -333,7 +365,11 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
     if(fn.value==='\\arcsin'||fn.value==='\\arccos')constraints.push({test:'unit',...scope,argument:x});
    }
    if(n.op==='Power'&&n.args[1].op==='Negate'&&real)constraints.push({test:'nonzero',...scope,argument:n.args[0]});
-   if(n.op==='Tuple'&&n.args.length===2){
+   if(!parent&&scopeInfo?.pair&&(n.op==='Tuple'||n.op==='ClosedInterval')&&n.args.length===2){
+    if(scopeInfo.pair==='ordered'&&n.op==='ClosedInterval')throw Error('ordered pair delimiters');
+    n.op=scopeInfo.pair==='ordered'?'OrderedPair':n.op==='Tuple'?'OpenInterval':'RealInterval';
+    ir.assumptions.push('outer pair declared as '+scopeInfo.pair);
+   }else if(n.op==='Tuple'&&n.args.length===2){
     if(!notation)throw Error('pair or open interval');
     n.op='ParenthesizedPair';
    }
@@ -349,13 +385,25 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
  }
  return ir;
 }
-export function mathIR(source:string,anchor:string,context:Context={},notation?:Notation):MathIR{
- const ir=structural(source,anchor,context,notation);
+function realDomain(tree:Tree,bound:string[],context:Context):boolean{
+ if(tree.op==='Symbol'&&!bound.includes(tree.value!)){
+  const sort=context[tree.value!]?.sort;
+  return !sort||sort==='scalar';
+ }
+ if(tree.op==='Apply'&&tree.args[0].op==='Symbol'){
+  const name=tree.args[0].value!;
+  return !bound.includes(name)&&context[name]?.output==='scalar';
+ }
+ if(tree.op==='Matrix'||tree.op==='Vector')return false;
+ return tree.args.every((a,i)=>realDomain(a,tree.bind&&i===tree.args.length-1?[...bound,tree.bind]:bound,context));
+}
+export function mathIR(source:string,anchor:string,context:Context={},notation?:Notation,scope?:MathScope):MathIR{
+ const ir=structural(source,anchor,context,notation,scope);
  return {...ir,semantics:semantics(ir.tree,context,ir.status)};
 }
-export function migrateIR(old:{schema:number;source:string;anchor:string;context?:Context;notation?:Notation}){
+export function migrateIR(old:{schema:number;source:string;anchor:string;context?:Context;notation?:Notation;scope?:MathScope}){
  if(![1,2].includes(old.schema))throw Error('Unknown MathIR version');
- return mathIR(old.source,old.anchor,old.context,old.notation);
+ return mathIR(old.source,old.anchor,old.context,old.notation,old.scope);
 }
 export function operators(tree:Tree):string[]{
  return [tree.op,...tree.args.flatMap(operators)];
