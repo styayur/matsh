@@ -121,7 +121,10 @@ end
 function interpret(e,vars,defs,budget,depth=0)
     (budget[]-=1)>0 && depth<36 || error("budget")
     f(x)=interpret(x,vars,defs,budget,depth+1)
-    e isa Symbol && return vars[e]
+    # Keep a direct pi binding distinguishable for Julia's Irrational methods
+    # while exposing binary64 to arithmetic and to the wire format.
+    ispi(s)=s isa Symbol && get(vars,s,nothing)===pi
+    e isa Symbol && return ispi(e) ? Float64(pi) : vars[e]
     e isa Expr || return check(e)
     head,args=e.head,e.args
     if head in (:&&,:||)
@@ -185,9 +188,11 @@ function interpret(e,vars,defs,budget,depth=0)
         targets=lhs isa Symbol ? [lhs] : lhs.head===:tuple&&v isa Union{Tuple,AbstractVector} ? lhs.args : error("target")
         values=lhs isa Symbol ? (v,) : v
         length(targets)==length(values)||error("unpack")
-        for (key,val) in zip(targets,values)
+        raw=lhs isa Symbol ? (rhs,) : rhs isa Expr && rhs.head===:tuple ? rhs.args : fill(nothing,length(targets))
+        markers=map(ispi,raw)
+        for (i,(key,val)) in enumerate(zip(targets,values))
             key isa Symbol && key ∉ (:pi,:π,:ℯ) && !haskey(defs,key) && !reserved(key) || error("binding")
-            vars[key]=val
+            vars[key]=markers[i] ? pi : val
         end
         return v
     elseif head===:if
@@ -266,6 +271,9 @@ function interpret(e,vars,defs,budget,depth=0)
     fn isa Symbol||error("indirect")
     name=string(fn)
     rest=head===:. ? args[2].args : args[2:end]
+    if head===:call && name in ("sin","tan") && length(rest)==1 && ispi(only(rest))
+        return functions[name](pi)
+    end
     if name=="rand" && head===:call && !haskey(vars,:rand) && !haskey(defs,:rand)
         rng=vars[Symbol("#rng")]
         isempty(rest) && return rand(rng)
@@ -327,6 +335,9 @@ function interpret(e,vars,defs,budget,depth=0)
             end)
         end
         localvars=merge(copy(globals),Env(zip(params,v)))
+        for (param,arg) in zip(params,rest)
+            ispi(arg) && (localvars[param]=pi)
+        end
         return interpret(body,localvars,copy(lexical),budget,depth+1)
     elseif name in ("sort","unique","cumsum","diff","extrema") && head===:call
         a=only(v)
@@ -354,7 +365,7 @@ function interpret(e,vars,defs,budget,depth=0)
     return primitive(name,v)
 end
 function evaluate_cell(ast)
-    vars=Env(Symbol("#rng")=>Xoshiro(2026),:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
+    vars=Env(Symbol("#rng")=>Xoshiro(2026),:pi=>pi,:π=>pi,:ℯ=>exp(1.0))
     defs=Env()
     value=check(interpret(ast,vars,defs,Ref(1024)))
     all(d->d[3][],values(defs))||error("uncalled definition")

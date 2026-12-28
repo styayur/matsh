@@ -3,7 +3,10 @@ type Scalar=number|boolean;
 type Matrix={rows:number[][]};
 type Value=Scalar|Scalar[]|Matrix;
 const matrix=(a:Value):a is Matrix=>typeof a==='object'&&!Array.isArray(a);
-type Scope=Map<string,Value>;
+// Julia dispatches sin(pi) and tan(pi) specially. Arithmetic such as 1pi
+// promotes the irrational to binary64 and must keep its small residual.
+const irrationalPi=Symbol('π');
+type Scope=Map<string,Value|typeof irrationalPi>;
 type Definition={params:string[];body:unknown;scope:Scope;lexical:Definitions};
 type Definitions=Map<string,Definition>;
 function requireValue(condition:unknown):asserts condition{
@@ -97,16 +100,17 @@ function apply(op:string,args:Value[]):Scalar{
 export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
  let budget=4096;
  const draw=xoshiro();
- const scope:Scope=new Map([['π',Math.PI],['pi',Math.PI],['ℯ',Math.E]]);
+ const scope:Scope=new Map<string,Value|typeof irrationalPi>([['π',irrationalPi],['pi',irrationalPi],['ℯ',Math.E]]);
  function evaluate(node:unknown,env:Scope,depth:number,defs:Definitions):Value|undefined{
   requireValue(--budget>0&&depth<36);
   if(typeof node==='number')return checked(node);
   if(typeof node==='boolean')return node;
   if(typeof node==='string'){
-   const value=env.get(node);requireValue(value!==undefined);return value;
+   const value=env.get(node);requireValue(value!==undefined);return value===irrationalPi?Math.PI:value;
   }
   requireValue(Array.isArray(node)&&node.length>=2&&node.length<=128);
   const [head,...args]=node;
+  const isPi=(n:unknown)=>typeof n==='string'&&env.get(n)===irrationalPi;
   const value=(n:unknown):Value=>{
    const v=evaluate(n,env,depth+1,defs);requireValue(v!==undefined);return v;
   };
@@ -125,10 +129,11 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     defs.set(name,{params,body:rhs,scope:env,lexical:defs});return;
    }
    const v=value(rhs);
-   if(typeof lhs==='string'){requireValue(!defs.has(lhs));env.set(lhs,v)}
+   if(typeof lhs==='string'){requireValue(!defs.has(lhs));env.set(lhs,isPi(rhs)?irrationalPi:v)}
    else{
     requireValue(Array.isArray(lhs)&&lhs[0]==='tuple'&&Array.isArray(v)&&lhs.length===v.length+1);
-    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string'&&!defs.has(k));env.set(k,x)});
+    const markers=Array.isArray(rhs)&&rhs[0]==='tuple'?rhs.slice(1).map(isPi):[];
+    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string'&&!defs.has(k));env.set(k,markers[i]?irrationalPi:x)});
    }
    return v;
   }
@@ -246,6 +251,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return list[i-1];
   }
   requireValue((head==='call'||head==='.')&&typeof lhs==='string');
+  if(head==='call'&&args.length===2&&(lhs==='sin'||lhs==='tan')&&isPi(rhs))return 0;
   if(head==='call'&&lhs==='rand'){
    requireValue(!defs.has(lhs)&&!env.has(lhs));
    if(args.length===1)return draw();
@@ -313,7 +319,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    }
    requireValue(def.params.length===operands.length&&head==='call');
    const local=new Map(def.scope);
-   def.params.forEach((name,i)=>local.set(name,operands[i]));
+   def.params.forEach((name,i)=>local.set(name,isPi(args[i+1])?irrationalPi:operands[i]));
    return evaluate(def.body,local,depth+1,new Map(def.lexical));
   }
   if(operands.some(matrix)){

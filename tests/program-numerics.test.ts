@@ -6,6 +6,14 @@ const op=(name:string,...args:unknown[])=>['call',name,...args];
 const arrow=(body:unknown)=>['->','x',['block',body]];
 const integrate=(fn:unknown,a:number,b:number)=>executeProgram(op('quadgk',fn,a,b)) as number[];
 
+it('distinguishes a direct irrational argument from its rounded numerical product',()=>{
+ const rounded=op('*',1,'π');
+ const x=['toplevel',['=',['tuple','a','b'],['tuple','pi',rounded]],
+  ['=',op('f','t'),op('sin','t')],
+  ['tuple',op('sin','pi'),op('tan','π'),op('f','a'),op('sin','b'),op('sin',rounded)]];
+ expect(executeProgram(x)).toEqual([0,0,0,Math.sin(Math.PI),Math.sin(Math.PI)]);
+});
+
 it('checks quadrature against closed forms and rejects a pole and unbounded callbacks',()=>{
  const [area,error]=integrate('sin',0,Math.PI);
  expect(area).toBeCloseTo(2,14);

@@ -1,47 +1,102 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {executeProgram} from '../../src/universalia/program.ts';
+import {executeProgram,agrees} from '../../src/universalia/program.ts';
 const fixture='tests/fixtures/whole-cells.json';
+const oracle='scripts/universalia/objectives.jl';
 const read=name=>JSON.parse(readFileSync(name,'utf8'));
+const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const oracleSha256=createHash('sha256').update(readFileSync(oracle,'utf8').replaceAll('\r\n','\n')).digest('hex');
+const dependenciesOf=p=>p.dependencies??(p.previous?[p.previous]:[]);
+function fingerprints(reference,program,dependencies){
+ return {programSha256:digest(program.ast),dependencySha256:digest(dependencies),
+  referenceSha256:digest([oracleSha256,reference])};
+}
+// Subtract decimal significands before rounding the discrepancy to binary64.
+// Converting a 256-bit oracle directly to Number would hide final-ulp errors.
+function decimal(s){
+ const m=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(s);
+ assert(m&&s.length<=160,'Invalid decimal');
+ const fraction=m[3]??'',exponent=Number(m[4]??0)-fraction.length;
+ assert(Math.abs(exponent)<=512);
+ return {n:BigInt(m[1]+m[2]+fraction),exponent};
+}
+function difference(x,y){
+ const a=decimal(x.toPrecision(100)),b=decimal(y);
+ const e=Math.min(a.exponent,b.exponent);
+ const delta=a.n*10n**BigInt(a.exponent-e)-b.n*10n**BigInt(b.exponent-e);
+ return Math.abs(Number(String(delta)+'e'+e));
+}
+function resultShape(x){
+ if(!Array.isArray(x))return [];
+ if(x.every(Array.isArray)){
+  assert(x.every(row=>row.length===x[0].length));
+  return [x.length,x[0].length];
+ }
+ return [x.length];
+}
 export function verifiedObjectives(cells,entries=read(fixture)){
  const goals=new Set(),sources=new Set(),report=[];
- for(const {index,goal,expected,atol,sha256,location,dependencies} of entries){
+ for(const entry of entries){
+  const {index,goal,expected,atol,comparison,shape,sha256,location,dependencies}=entry;
   const cell=cells[index];
   assert(goal.trim()&&!goals.has(goal)&&!sources.has(sha256),'Repeated objective or source');
   assert.equal(cell.sha256,sha256);
   assert.equal(location,cell.source+'#'+cell.anchor);
   assert.equal(cell.grade,'translated');
   assert.equal(cell.method,'program');
-  assert.deepEqual(cell.program.dependencies??(cell.program.previous?[cell.program.previous]:[]),dependencies);
-  const actual=[executeProgram(cell.program.ast)].flat();
+  assert.deepEqual(dependenciesOf(cell.program),dependencies);
+  const parents=cells.slice(index-dependencies.length,index);
+  assert(parents.every(c=>c.source===cell.source),'Cross-chapter reference');
+  assert.deepEqual(parents.map(c=>c.sha256),dependencies);
+  const fingerprintsHere=fingerprints({index,goal,expected,atol,comparison,shape},cell.program,dependencies);
+  for(const [key,value] of Object.entries(fingerprintsHere))assert.equal(entry[key],value,key+' at '+location);
+  const result=executeProgram(cell.program.ast);
+  assert(agrees(result,cell.program.ref),'Julia replay failed at '+location);
+  assert.deepEqual(resultShape(result),shape,location);
+  const actual=[result].flat(2);
   assert(actual.length>0&&actual.length===expected.length&&atol>0&&atol<=1e-6);
-  const error=Math.max(...actual.map((x,i)=>{
-   assert(Number.isFinite(x)&&Number.isFinite(Number(expected[i])));
-   return Math.abs(x-Number(expected[i]));
-  }));
+  assert(comparison==='exact'||comparison==='approximate');
+  const components=actual.map((x,i)=>{
+   const target=expected[i];
+   if(typeof x==='boolean'){
+    assert.equal(comparison,'exact');
+    assert.equal(String(x),target,location);
+    return {absolute:0,relative:null,scaled:0};
+   }
+   const y=Number(target);
+   assert(Number.isFinite(x)&&Number.isFinite(y));
+   const absolute=difference(x,target);
+   if(comparison==='exact')assert.equal(absolute,0,location);
+   return {absolute,relative:y===0?null:absolute/Math.abs(y),scaled:absolute/Math.max(1,Math.abs(y))};
+  });
+  const error=Math.max(...components.map(c=>c.absolute));
   assert(error<=atol,location+' error '+error);
   goals.add(goal);sources.add(sha256);
-  report.push({index,location,goal,sha256,error,atol});
+  report.push({index,location,goal,sha256,error,atol,comparison,shape,...fingerprintsHere,oracleSha256,components});
  }
  return report;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const lines=execFileSync('julia',['--startup=no','scripts/universalia/objectives.jl'],{encoding:'utf8',timeout:90000}).trim().split(/\r?\n/);
+ const lines=execFileSync('julia',['--startup=no',oracle],{encoding:'utf8',timeout:90000}).trim().split(/\r?\n/);
  const regenerate=process.argv.includes('--write');
  const cells=regenerate?read('dist/cells.json').cells:null;
  const records=regenerate?[]:read(fixture);
  if(!regenerate)assert.equal(lines.length,records.length);
  for(const [i,line] of lines.entries()){
-  const [id,goal,values,tol]=line.split('\t'),index=Number(id);
-  const reference={index,goal,expected:values.split(','),atol:Number(tol)};
+  const [id,goal,values,tol,comparison,dims]=line.split('\t'),index=Number(id);
+  const reference={index,goal,expected:values.split(','),atol:Number(tol),comparison,shape:JSON.parse(dims)};
   if(regenerate){
    const {sha256,source,anchor,program}=cells[index];
-   records.push({...reference,sha256,location:source+'#'+anchor,dependencies:program.dependencies??(program.previous?[program.previous]:[])});
+   assert(program,'Rebuild before pinning '+index);
+   const dependencies=dependenciesOf(program);
+   records.push({...reference,sha256,location:source+'#'+anchor,dependencies,...fingerprints(reference,program,dependencies)});
   }else{
-   const {index,goal,expected,atol}=records[i];
-   assert.deepEqual(reference,{index,goal,expected,atol});
+   const {index,goal,expected,atol,comparison,shape,referenceSha256}=records[i];
+   assert.deepEqual(reference,{index,goal,expected,atol,comparison,shape});
+   assert.equal(referenceSha256,digest([oracleSha256,reference]));
   }
  }
  if(regenerate){
