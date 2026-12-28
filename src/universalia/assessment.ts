@@ -1,9 +1,11 @@
 import {compareAnswer,explainDifference,solutions} from './answer';
 import {checkSteps,compareRational,residual,counterexample} from '../symbolic/rational';
+import {advancedTasks} from './advanced-tasks';
 
 type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real'|'truth';
 export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string;ode?:[number[],string,number[]];equation?:[string,string];hint?:[string,string]};
 export const tasks:Task[]=[
+ ...advancedTasks,
  {id:'removable-hole',concept:'limit',field:'calculus',level:1,kind:'real',answer:'4',zh:'求 (x²−4)/(x−2) 在 x 趋于 2 时的极限。',en:'Find the limit of (x²−4)/(x−2) as x tends to 2.',hint:['分解平方差，保留 x≠2。','Factor the difference of squares with x≠2.'],why:['在去心邻域内商等于 x+2，延拓值为 4。','On the punctured neighborhood the quotient is x+2, with extension value 4.']},
  {id:'integral-substitution',concept:'substitution',field:'calculus',level:2,kind:'real',answer:'7/6',zh:'计算 x(1+x²)² 在 [0,1] 上的积分。',en:'Integrate x(1+x²)² from 0 to 1.',hint:['换元后别忘记改上下限。','Transform both bounds.'],why:['取 u=1+x²，积分化为 u² 在 [1,2] 上积分的一半。','Set u=1+x² and integrate half of u² from 1 to 2.']},
  {id:'dual-coordinate',concept:'linear-dual',field:'linear',level:2,kind:'vector',answer:'[3,-2]',zh:'基为 (1,1),(2,3)。求提取第一坐标的行向量。',en:'For the basis (1,1),(2,3), give the row extracting the first coordinate.',hint:['它在两个基向量上的值分别为 1 和 0。','Its values on the basis are 1 and 0.'],why:['求解 a+b=1 与 2a+3b=0 得 a=3，b=−2。','Solve a+b=1 and 2a+3b=0.']},

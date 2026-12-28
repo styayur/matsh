@@ -3,14 +3,17 @@ import {assess,assessChain,diagnose,tasks} from '../src/universalia/assessment';
 import {solutions} from '../src/universalia/answer';
 import {compareRational,counterexample} from '../src/symbolic/rational';
 import sympy from './fixtures/assessment-sympy.json';
-import {references} from '../scripts/universalia/assessment-refs.mjs';
+import {progressByConcept} from '../src/cognition/practice-progress';
+import {references,misconceptions} from '../scripts/universalia/assessment-refs.mjs';
 it('matches independent derivations and rejects a wrong result of each shape',()=>{
  const wrong={real:'7',matrix:'[[1,0],[0,1]]',vector:'[2,2]',polynomial:'x+4',interval:'(0,1)',set:'{0}',truth:'false'};
  expect(Object.keys(sympy).sort()).toEqual(tasks.map(t=>t.id).sort());
+ expect(Object.keys(misconceptions).sort()).toEqual(tasks.map(t=>t.id).sort());
  for(const [id,answer] of Object.entries(references)){
   const task=tasks.find(t=>t.id===id)!;
   expect(assess(task,answer),id).toBe('correct');
   expect(assess(task,sympy[id as keyof typeof sympy]),id).toBe('correct');
+  expect(['retry','domain','constant','initial'],id).toContain(assess(task,misconceptions[id]));
   const error=task.kind==='truth'&&answer==='false'?'true':wrong[task.kind];
   expect(assess(task,error),id).not.toBe('correct');
  }
@@ -81,6 +84,15 @@ it('keeps independent task wording when parameter values are removed',()=>{
  expect(new Set(tasks.map(t=>normalize(t.zh))).size).toBe(tasks.length);
  expect(new Set(tasks.map(t=>t.field)).size).toBe(6);
  for(const t of tasks)expect(assess(t,t.answer)).toBe('correct');
+});
+
+it('counts distinct graded tasks and gives remaining mistakes priority',()=>{
+ const a={id:'a',concept:'limit'},b={id:'b',concept:'limit'};
+ const pass={done:true};
+ expect(progressByConcept([a,b],{}).size).toBe(0);
+ expect(progressByConcept([a,a],{a:pass}).get('limit')).toBe('first');
+ expect(progressByConcept([a,b],{a:pass,b:pass}).get('limit')).toBe('transfer');
+ expect(progressByConcept([a,b],{a:pass,b:{done:false}}).get('limit')).toBe('review');
 });
 
 it('checks intermediate transformations even when the final polynomial is right',()=>{

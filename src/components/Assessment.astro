@@ -20,6 +20,21 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   <form data-task={task.id}>
    {task.kind==='polynomial'&&!task.family&&<small>{en?'Optional · separate equivalent steps with =>. Each identity and the final answer are checked.':'可选 · 用 => 分隔恒等变形，逐步检查等价性并核验最终答案。'}</small>}
    <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
+   {task.id==='secant-point'&&<figure data-secant>
+    <svg viewBox="0 0 310 250" role="img" aria-label={en?'Curve of x squared minus two with the secant through (1,−1) and (2,2).':'函数 x²−2 的图像和经过 (1,−1)、(2,2) 的割线。'}>
+     <path d="M16 160H300 M44 26V228" stroke="currentColor" fill="none"/>
+     <path d="M44 216Q158 160 272 48" fill="none" stroke="currentColor" stroke-width="2"/>
+     <path d="M44 216L272 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 3"/>
+     <g fill="currentColor" font-size="14">
+      <text x="9" y="220">−1</text><text x="22" y="154">0</text><text x="22" y="52">2</text>
+      <text x="40" y="244">1</text><text x="268" y="181">2</text><text x="295" y="180">x</text>
+     </g>
+     <circle cx="44" cy="216" r="5" fill="var(--accent)"/>
+    </svg>
+    <figcaption>{en?'Move the point on the dashed secant to its x-intercept, or enter a fraction above.':'沿虚线割线移动标记至横轴交点，也可直接在上方输入分数。'}</figcaption>
+    <label>{en?'Point on secant':'割线上的点'} <input type="range" min="12" max="24" step="1" value="12" aria-valuetext="x = 1, y = −1"/></label>
+    <span>x = 1, y = −1</span>
+   </figure>}
    <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
    <span role="status"></span>
    {[prerequisite(task.concept)].map(item=>item&&<a hidden data-review href={'../'+item.route}>
@@ -52,7 +67,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  const details={
   sign:en?'A sign is reversed. Check the orientation or sign convention.':'有一处正负号相反，请检查方向或符号约定。',
   shape:en?'Check the number of entries and the matrix dimensions.':'请核对分量个数和矩阵行列数。',
-  endpoint:en?'Check which endpoints belong to the interval.':'请核对端点是否属于区间。',
+  endpoint:en?'Check which endpoints belong to the interval.':'请检查区间边界，核对端点是否应包含在内。',
   extra:en?'The set contains an extra value. Substitute each value back into the problem.':'集合中有多余的值，请逐项代回原题检查。',
   missing:en?'The set is incomplete. Check every branch.':'集合不完整，请检查是否漏掉了分支。',
   probability:en?'Each probability must lie in [0,1].':'概率必须在 [0,1] 内。',
@@ -64,6 +79,22 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   const task=tasks.find(t=>t.id===form.dataset.task)!;
   const out=form.querySelector<HTMLElement>('[role=status]')!;
   const link=form.querySelector<HTMLAnchorElement>('[data-review]');
+  const graph=form.querySelector<HTMLElement>('[data-secant]');
+  if(graph){
+   const range=graph.querySelector('input')!;
+   const answer=form.querySelector<HTMLInputElement>('input[type=text]')!;
+   function plot(k:number){
+    const y=k/4-4;
+    const p=graph!.querySelector('circle')!;
+    p.setAttribute('cx',String(44+19*(k-12)));
+    p.setAttribute('cy',String(160-56*y));
+    const coordinates='x = '+k+'/12, y = '+y;
+    range.setAttribute('aria-valuetext',coordinates);
+    graph!.querySelector('span')!.textContent=coordinates;
+   }
+   range.oninput=()=>{plot(range.valueAsNumber);answer.value=range.value+'/12'};
+   form.onreset=()=>plot(12);
+  }
   form.oninput=()=>{out.textContent='';if(link)link.hidden=true};
   form.onsubmit=e=>{
    e.preventDefault();
@@ -90,6 +121,9 @@ form{margin:.7em 0;display:grid;justify-items:start;gap:.55em}
 form label{min-width:0;max-width:100%}
 form small{line-height:1.6;color:var(--muted)}
 form [role=status]:empty{display:none}
+figure{width:min(19rem,100%);min-width:0;margin:0}
+figure svg,figure input[type=range]{width:100%;display:block}
+figure figcaption,figure span{font-size:.9em}
 form input{box-sizing:border-box;display:block;margin-top:.35em;width:min(24rem,100%)}
 input{background:var(--paper);color:var(--ink);max-width:100%;font:inherit;padding:.4em;border:1px solid var(--control)}
 </style>

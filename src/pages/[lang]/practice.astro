@@ -16,7 +16,7 @@ const t=(zh:string,en:string)=>lang==='en'?en:zh;
 <Base lang={lang} rest="practice" title={t('数学实践','Practice')+' · Matsh'}>
 <article class="practice">
  <h1 class="vc-h1">{t('数学实践','Mathematical practice')}</h1>
- <nav><a href="#original">{t('教材习题','Book exercises')}</a> · <a href="#cases">{t('工程实验','Engineering')}</a> · <a href="#record">{t('学习记录','Study history')}</a></nav>
+ <nav><a href="#structured">{t('六科练习','Six-subject practice')}</a> · <a href="#original">{t('教材习题','Book exercises')}</a> · <a href="#cases">{t('工程实验','Engineering')}</a> · <a href="#record">{t('学习记录','Study history')}</a></nav>
  <p>{t('数值题可输入常量表达式，如 1/3 或 sqrt(4)。仅比较有限实数，绝对容差 10⁻⁸。证明和反例请对照论证自行检查。','Enter constant expressions such as 1/3 or sqrt(4). Only finite real answers are checked with absolute tolerance 10⁻⁸. Review proofs and counterexamples against the argument yourself.')}</p>
  <label><input type="checkbox" id="remember"/>{t('在本机记下这组题的进度和错题','Remember progress and mistakes in this set on this device')}</label>
  <p id="memory" role="status"></p>
@@ -38,6 +38,7 @@ const t=(zh:string,en:string)=>lang==='en'?en:zh;
  <section id="record">
   <h2 class="vc-h2">{t('本组练习记录','Practice record')}</h2>
   <p>{t('这是自选进度和答题记录，不能衡量能力。旧版自学档案仍可在自学页单独管理。','These are self-reported progress and attempts, not a measure of ability. Manage the earlier study profile separately on Study.')}</p>
+  <p id="concept-progress"></p>
   <ul id="practice-history"></ul>
   <button class="vc-btn" id="export-study">{t('导出练习和阅读数据','Export practice and reading data')}</button>
   <button class="vc-btn vc-btn--ghost" id="forget-study">{t('清除此组练习和阅读书签进度','Clear this set and all reading bookmarks and progress')}</button>
