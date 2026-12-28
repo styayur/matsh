@@ -65,3 +65,11 @@ it('rejects poor single-book coverage even under a high weighted average',async(
  books[0].structures.complete=64000;
  expect(()=>requireStructures(books,s)).toThrow(/Library/);
 });
+
+it('only evaluates closed numeric scalar expressions in the reader',async()=>{
+ const {numericProbe}=await import('../src/universalia/probe');
+ expect(numericProbe(ims('61/219'))).toBeCloseTo(61/219);
+ expect(numericProbe(ims('19.5\\%'))).toBe(.195);
+ for(const source of ['x/x','0^0','1/0','\\sqrt{-1}','H_0: p=0.2','2=2','SE','1e2','3','\\infty'])
+  expect(numericProbe(ims(source)),source).toBeUndefined();
+});

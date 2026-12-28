@@ -70,3 +70,15 @@ test('recommend a prerequisite after a missed response, then clear it on mastery
  await expect(link).toBeHidden();
  await expect(page.locator('#practice-history [data-review]')).toHaveCount(0);
 });
+
+test('evaluate a closed IMS ratio and withhold a verdict on its rounded equation',async({page})=>{
+ await page.goto('en/texts/ims/inference-tables/#math-991ef86a26115d61');
+ const lab=page.locator('#formula-probe');
+ await lab.locator('summary').click();
+ await expect(lab.locator('output')).toContainText('≈ 0.278538812785');
+ await expect(lab.locator('a')).toHaveAttribute('href','#math-991ef86a26115d61');
+ const option=lab.locator('option').filter({hasText:'61/219 = 0.2785.'}).first();
+ await lab.locator('select').selectOption(await option.getAttribute('value') as string);
+ await expect(lab.locator('output')).toContainText('No automatic evaluation');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

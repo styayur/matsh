@@ -1,0 +1,44 @@
+---
+import type {Notation} from '@/universalia/notation';
+const {en,notation}=Astro.props as {en:boolean;notation:Notation};
+---
+<details id="formula-probe" data-notation={JSON.stringify(notation)} hidden>
+ <summary>{en?'Explore a formula':'探索本章公式'}</summary>
+ <label>{en?'Source formula':'原式'} <select></select></label>
+ <a href="#formula-probe">{en?'Read in context':'回到原文'}</a>
+ <output aria-live="polite"></output>
+</details>
+<script>
+ const panel=document.querySelector<HTMLDetailsElement>('#formula-probe')!;
+ const items=[...document.querySelectorAll<HTMLElement>('article .formula[data-tex]')];
+ panel.hidden=items.length===0;
+ panel.addEventListener('toggle',async function start(){
+  if(!panel.open)return;
+  panel.removeEventListener('toggle',start);
+  const select=panel.querySelector('select')!,link=panel.querySelector('a')!,out=panel.querySelector('output')!;
+  const en=document.documentElement.lang==='en';
+  const notation=JSON.parse(panel.dataset.notation!);
+  const [{mathIR},{numericProbe}]=await Promise.all([import('../universalia/ir'),import('../universalia/probe')]);
+  for(const [i,el] of items.entries()){
+   select.add(new Option((i+1)+' · '+el.dataset.tex!.slice(0,140),String(i)));
+   if('#'+el.id===location.hash)select.selectedIndex=i;
+  }
+  function inspect(){
+   const el=items[select.selectedIndex];
+   const ir=mathIR(el.dataset.tex!,el.id,{},notation);
+   const value=numericProbe(ir);
+   link.setAttribute('href','#'+el.id);
+   const label=ir.status==='complete'?ir.tree!.op:ir.diagnostic;
+   const status=en?ir.semantics.confidence:({determined:'记号已确定',structure:'仅结构',ambiguous:'有歧义',inferred:'有前提的推断',unsupported:'未支持'})[ir.semantics.confidence];
+   out.textContent=[label,status,ir.dependencies.length?(en?'Free symbols · ':'自由符号 · ')+ir.dependencies.join(', '):'',
+    ...ir.semantics.risks,value===undefined?(en?'No automatic evaluation':'不自动求值'):'≈ '+Number(value.toPrecision(12))].filter(Boolean).join(' · ');
+  }
+  select.onchange=inspect;
+  inspect();
+ });
+</script>
+<style>
+details{margin-block:1em}
+select{display:block;width:100%;max-width:100%;font:inherit;background:var(--paper);color:var(--ink);padding:.4em}
+output{display:block;overflow-wrap:anywhere}
+</style>

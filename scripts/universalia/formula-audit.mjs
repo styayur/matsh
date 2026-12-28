@@ -1,3 +1,4 @@
+import {numericProbe} from '../../src/universalia/probe.ts';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {operators} from '../../src/universalia/ir.ts';
@@ -13,6 +14,7 @@ export function formulaAudit(){
   assert(source.trim()&&anchor.split('#')[1]);
   const stats=byBook[book.id]??={formulas:0,determined:0,executable:0,diagnostics:{},failures:[]};
   stats.formulas++;
+  if(numericProbe(ir)!==undefined)stats.executable++;
   if(semantics.confidence==='determined')stats.determined++;
   if(status!=='complete'){
    count(stats.diagnostics,diagnostic);
