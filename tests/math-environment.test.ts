@@ -3,6 +3,22 @@ import {mathIR,migrateIR,type Declaration} from '../src/universalia/ir';
 import {chapterEnvironment} from '../src/universalia/environment';
 import {extract} from '../src/mathesis/document';
 import {numericProbe} from '../src/universalia/probe';
+import {textbooks,chapter,elements} from '../src/library/editions';
+
+it('withholds a product reading for counts in grid and table dimensions',()=>{
+ const random=textbooks.find(b=>b.manifest.id==='random')!;
+ for(const [section,id] of [['foundations-counting','math-7c51f0536f5b8199'],['hypothesis-chisquare','math-913340016df3cc6e']]){
+  const doc=chapter(random,random.sections.findIndex(s=>s.id===section),'en');
+  const source=[...elements(doc.tree)].find(([tag,attrs])=>tag==='math'&&attrs.id===id)![1].tex!;
+  const ir=mathIR(source,'random/'+section+'#'+id,{},{book:'random',macros:doc.macros});
+  expect(ir.status).toBe('complete');
+  expect(ir.semantics).toMatchObject({confidence:'ambiguous',sort:'unknown',risks:['dimensions-or-product']});
+  expect(numericProbe(ir)).toBeUndefined();
+ }
+ expect(mathIR('13\\times 7','grid').semantics.confidence).toBe('ambiguous');
+ expect(mathIR('2\\times 10^{-3}','scientific').semantics).toMatchObject({confidence:'determined',sort:'scalar'});
+ expect(mathIR('2\\cdot 3','product').semantics).toMatchObject({confidence:'determined',sort:'scalar'});
+});
 
 const real:Declaration={role:'variable',sort:'scalar'};
 const fn:Declaration={role:'function',sort:'function',inputs:['scalar'],output:'complex',domain:'R',range:'C'};

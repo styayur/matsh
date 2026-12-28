@@ -232,6 +232,11 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
     if(complex)return 'complex';
     break;
    case 'Dot':case 'Times':
+    // A table or grid may be described by two counts joined by ×.
+    // Neither the syntax nor scalar types alone establish multiplication.
+    if(n.op==='Times'&&n.args.every(arg=>arg.op==='Number'&&/^0*[1-9]\d*$/.test(arg.value!))){
+     risks.add('dimensions-or-product');break;
+    }
     if(scalar||complex){
      if(u&&v)props.units=combine(u,v,1);
      return complex?'complex':'scalar';
