@@ -5,13 +5,32 @@ type Dimensions=Map<string,number>;
 type Properties={shape?:number[];units?:Dimensions;range?:string};
 type Bound=Map<string,Inferred>;
 const sameShape=(a:number[],b:number[])=>a.length===b.length&&a.every((n,i)=>n===b[i]);
-function literal(n:Tree):number|undefined{
- if(n.op==='Number')return Number(n.value);
- if(n.op==='Negate'||n.op==='Positive'){
-  const value=literal(n.args[0]);
-  return value===undefined?undefined:n.op==='Negate'?-value:value;
+// Bounded exact decimal arithmetic for testing local domain conditions.
+// No floating conversion near zero or ±1, and no evaluation of symbolic calls.
+type Literal=readonly [bigint,bigint];
+function fold(n:Tree,parts:(Literal|undefined)[]):Literal|undefined{
+ if(n.op==='Number'&&n.value&&n.value.length<=40&&/^(?:\d+\.?\d*|\.\d+)$/.test(n.value))
+  return [BigInt(n.value.replace('.','')),10n**BigInt(n.value.split('.')[1]?.length??0)];
+ if(!parts[0])return;
+ const [a,b]=parts[0];
+ if(n.op==='Positive')return [a,b];
+ if(n.op==='Negate')return [-a,b];
+ if(parts.length!==2||!parts[1])return;
+ const [c,d]=parts[1];
+ let p:bigint,q:bigint;
+ switch(n.op){
+  case 'Add':p=a*d+c*b;q=b*d;break;
+  case 'Subtract':p=a*d-c*b;q=b*d;break;
+  case 'Multiply':p=a*c;q=b*d;break;
+  case 'Divide':if(!c)return;p=a*d;q=b*c;break;
+  case 'Power':{
+   if(c%d||c<0n||c>12n*d||(!a&&!c))return;
+   p=a**(c/d);q=b**(c/d);break;
+  }
+  default:return;
  }
- return;
+ if(p.toString().length+q.toString().length>192)return;
+ return q<0n?[-p,-q]:[p,q];
 }
 const dimensionKey=(d:Dimensions)=>JSON.stringify([...d].sort(([a],[b])=>a<b?-1:a>b?1:0));
 function combine(a:Dimensions,b:Dimensions,power:number){
@@ -35,6 +54,8 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
  const risks=new Set<string>(),assumptions=new Set<string>();
  let inferred=false,unknown=false;
  const properties=new Map<Tree,Properties>();
+ const constants=new Map<Tree,Literal|undefined>();
+ const literal=(n:Tree)=>constants.get(n)?.[0];
  function infer(n:Tree,path:number[],scope:Bound):Inferred{
   const props:Properties={};
   properties.set(n,props);
@@ -70,6 +91,7 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    body.set(n.bind,index?'scalar':declaredSet?(domain.value==='C'?'complex':'scalar'):'unknown');
   }
   const args=n.args.map((child,i)=>infer(child,[...path,i],i===n.args.length-1?body:scope));
+  constants.set(n,fold(n,n.args.map(a=>constants.get(a))));
   const [left,right]=n.args.map(a=>properties.get(a)!);
   const a=left?.shape,b=right?.shape,u=left?.units,v=right?.units;
   if(['Add','Subtract','Equal','NotEqual','Less','Greater','GreaterEqual','LessEqual'].includes(n.op)){
@@ -85,8 +107,18 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    if(b&&args[0]==='scalar'&&n.op==='Multiply')props.shape=b;
    if(a&&args[1]==='scalar')props.shape=a;
   }
-  if(n.op==='Power'&&u&&n.args[1].op==='Number'&&Number.isSafeInteger(Number(n.args[1].value)))
-   props.units=combine(new Map(),u,Number(n.args[1].value));
+  if(n.op==='Power'){
+   if(v?.size)risks.add('dimensioned-exponent');
+   const exp=constants.get(n.args[1]);
+   if(u&&exp){
+    const [p,q]=exp;
+    if(!(p%q)&&Number.isSafeInteger(Number(p/q))){
+     const units=combine(new Map(),u,Number(p/q));
+     if([...units.values()].every(Number.isSafeInteger))props.units=units;
+     else risks.add('dimension-overflow');
+    }else if(u.size)risks.add('fractional-dimension');
+   }
+  }
   if(n.op==='Positive'||n.op==='Negate'||n.op==='Labeled')Object.assign(props,left);
   if(['Equal','NotEqual'].includes(n.op)&&args.length===2&&!args.includes('unknown')&&
      args[0]!==args[1]&&!args.every(a=>a==='scalar'||a==='complex'))risks.add('incompatible-types');
@@ -174,20 +206,26 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
      return 'scalar';
     }
     if(args[1]==='complex'){risks.add('complex-branch');return 'complex'}
-    const x=literal(n.args[1]);
-    if((fn.value==='\\log'||fn.value==='\\ln')&&x!==undefined&&x<=0)risks.add('real-log-domain');
-    if((fn.value==='\\arcsin'||fn.value==='\\arccos')&&x!==undefined&&Math.abs(x)>1)risks.add('inverse-trig-domain');
+    if(v?.size&&['\\sin','\\cos','\\tan','\\ln','\\log','\\exp','\\arcsin','\\arccos','\\arctan'].includes(fn.value!))
+     risks.add('dimensioned-function-argument');
+    const x=constants.get(n.args[1]);
+    if((fn.value==='\\log'||fn.value==='\\ln')&&x&&x[0]<=0n)risks.add('real-log-domain');
+    if((fn.value==='\\arcsin'||fn.value==='\\arccos')&&x&&(x[0]>x[1]||x[0]<-x[1]))risks.add('inverse-trig-domain');
     if(args[1]==='scalar')return 'scalar';
     break;
    }
    case 'Sqrt':
     if(args[0]==='complex'){risks.add('complex-branch');return 'complex'}
-    if((literal(n.args[0])??0)<0)risks.add('negative-real-radicand');
+    if(u){
+     if([...u.values()].every(k=>k%2===0))props.units=new Map([...u].map(([s,k])=>[s,k/2]));
+     else risks.add('fractional-dimension');
+    }
+    if((literal(n.args[0])??0n)<0n)risks.add('negative-real-radicand');
     if(scalar)return 'scalar';
     break;
-   case 'Abs':if(scalar||complex)return 'scalar';break;
+   case 'Abs':if(scalar||complex){props.units=u;return 'scalar'}break;
    case 'Power':
-    if(literal(n.args[0])===0&&(literal(n.args[1])??1)<=0)risks.add('zero-power-domain');
+    if(literal(n.args[0])===0n&&(literal(n.args[1])??1n)<=0n)risks.add('zero-power-domain');
     if(args[0]==='matrix'){
      if(!a||a[0]!==a[1])risks.add('matrix-power-requires-square');
      else if(n.args[1].op==='Number'&&Number.isSafeInteger(Number(n.args[1].value))){
@@ -227,7 +265,7 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
     if(complex)return 'complex';
     break;
    case 'Divide':
-    if(literal(n.args[1])===0)risks.add('zero-denominator');
+    if(literal(n.args[1])===0n)risks.add('zero-denominator');
     if(scalar)return 'scalar';
     if(complex)return 'complex';
     break;

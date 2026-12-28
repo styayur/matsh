@@ -152,27 +152,59 @@ function everywhere(p:P){
  return p.every(([v],i)=>!v||i%2===0&&v*p[0][0]>0n)||realRoots(p)===0;
 }
 
+// Remove the complete multiplicity of every shared factor. Only real
+// zero sets matter here, including irrational points that cannot be sampled.
+function outside(p:P,excluded:P[]){
+ p=trim(p);
+ for(const q of excluded){
+  while(p.length>1){
+   const divisor=gcd(p,q);
+   if(divisor.length<=1)break;
+   p=divmod(p,divisor).quotient;
+  }
+ }
+ return p;
+}
+function sameExclusions(a:P[],b:P[]){
+ const covered=(p:P[],q:P[])=>p.every(f=>everywhere(outside(f,q)));
+ return covered(a,b)&&covered(b,a);
+}
+type Equation=[string,string];
+function equation([left,right]:Equation){
+ const a=normalize(compile(left).graph),b=normalize(compile(right).graph);
+ const excluded=[...a.excluded,...b.excluded];
+ const p=outside(sum(mul(a.n,b.d),neg(mul(b.n,a.d))),excluded);
+ return {p,excluded};
+}
+// Each step must preserve the real solution set of the original equation.
+// Identities have cofinite solution sets, so compare their exclusions too.
+export function equationStep(from:Equation,to:Equation){
+ try{
+  if([...from,...to].some(x=>!x.trim()||x.length>160))return 'unknown';
+  const a=equation(from),b=equation(to);
+  if(!a.p.length&&!b.p.length)return sameExclusions(a.excluded,b.excluded)?'exact':'domain';
+  if(!a.p.length)return 'missing';
+  if(!b.p.length)return 'extra';
+  const added=realRoots(outside(b.p,[a.p]))>0;
+  const lost=realRoots(outside(a.p,[b.p]))>0;
+  if(added&&a.excluded.some(q=>realRoots(gcd(b.p,q))>0))return 'domain';
+  if(added)return 'extra';
+  return lost?'missing':'exact';
+ }catch{return 'unknown'}
+}
+
 // Certify all and only the real solutions of left=right represented by a
 // finite set of rational numbers. Strip *every* multiplicity of a forbidden
 // root before testing completeness. Irrational real roots also count.
 export function checkRealSolutions(left:string,right:string,submitted:Rational[]){
  try{
   if(submitted.length>40)return 'unknown';
-  const a=normalize(compile(left).graph),b=normalize(compile(right).graph);
-  let p=trim(sum(mul(a.n,b.d),neg(mul(b.n,a.d))));
+  const {p,excluded}=equation([left,right]);
   if(!p.length)return 'infinite';
-  const excluded=[...a.excluded,...b.excluded];
   const roots=new Map(submitted.map(v=>rational(...v)).map(v=>[v.join('/'),v]));
   for(const v of roots.values()){
    if(excluded.some(q=>!at(q,v)[0]))return 'domain';
    if(at(p,v)[0])return 'extra';
-  }
-  for(const q of excluded){
-   while(p.length>1){
-    const divisor=gcd(p,q);
-    if(divisor.length<=1)break;
-    p=divmod(p,divisor).quotient;
-   }
   }
   return realRoots(p)===roots.size?'exact':'missing';
  }catch{return 'unknown'}
@@ -196,7 +228,7 @@ export function counterexample(left:string,right:string){
   return;
  }catch{return}
 }
-export function compareRational(a:string,b:string,moduloConstant=false):'exact'|'conditional'|'different'|'unknown' {
+export function compareRational(a:string,b:string,moduloConstant=false,preserveDomain=false):'exact'|'conditional'|'different'|'unknown' {
  try{
   const x=normalize(compile(a).graph),y=normalize(compile(b).graph);
   const difference=sum(mul(x.n,y.d),neg(mul(y.n,x.d)));
@@ -210,6 +242,7 @@ export function compareRational(a:string,b:string,moduloConstant=false):'exact'|
    const v=mul(denominator,[difference[i]??zero]);
    if(!isZero(sum(u,neg(v))))return 'different';
   }
+  if(preserveDomain&&!moduloConstant)return sameExclusions(x.excluded,y.excluded)?'exact':'conditional';
   return [...x.excluded,...y.excluded].every(everywhere)?'exact':'conditional';
  }catch{return 'unknown'}
 }
@@ -249,7 +282,7 @@ export function checkSteps(start:string,steps:string[]){
  if(!steps.length||steps.length>12||[start,...steps].some(x=>!x.trim()||x.length>160))return {status:'unknown',index:0};
  let prior=start;
  for(const [index,step] of steps.entries()){
-  const status=compareRational(prior,step);
+  const status=compareRational(prior,step,false,true);
   if(status!=='exact')return {status,index};
   prior=step;
  }

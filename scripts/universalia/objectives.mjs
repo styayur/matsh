@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {parseFragment} from 'parse5';
 import {pathToFileURL} from 'node:url';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
 const fixture='tests/fixtures/whole-cells.json';
@@ -10,8 +11,40 @@ const read=name=>JSON.parse(readFileSync(name,'utf8'));
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const oracleSha256=createHash('sha256').update(readFileSync(oracle,'utf8').replaceAll('\r\n','\n')).digest('hex');
 const dependenciesOf=p=>p.dependencies??(p.previous?[p.previous]:[]);
+// Re-pin directly from the source edition. The normal build will independently
+// check these anchors and programs against both rendered editions. In particular
+// no successful previous dist/ or stale objective fixture is needed to bootstrap.
+function sourceCells(){
+ const {scalars}=read('src/mathesis/replay.json');
+ const programs=read('src/universalia/programs.json'),cells=[];
+ const byHash=new Map();
+ for(const [key,program] of Object.entries(programs)){
+  const [hash]=key.split(':');
+  if(!byHash.has(hash))byHash.set(hash,[]);
+  byHash.get(hash).push(program);
+ }
+ for(const {kind,slug,file} of read('books/julia/index.json')){
+  if(kind==='setup')continue;
+  const html=readFileSync('books/julia/en/'+slug+'.html','utf8');
+  const history=[];
+  for(const match of html.matchAll(/<div class="code-cell" id="([^"]+)">(?:(?!<\/div>)[\s\S])*?<pre class="julia" [^>]*><code>([\s\S]*?)<\/code>/g)){
+   const source=parseFragment(match[2]).childNodes.map(n=>n.value).join('');
+   const sha256=createHash('sha256').update(source).digest('hex');
+   const found=(byHash.get(sha256)??[]).filter(p=>{
+    const deps=dependenciesOf(p);
+    return deps.every((d,i)=>history[history.length-deps.length+i]===d);
+   });
+   assert(found.length<=1,'Ambiguous source closure');
+   const program=Object.hasOwn(scalars,source)?undefined:found[0];
+   cells.push({sha256,source:file,anchor:match[1],program,grade:program?'translated':undefined,method:program?'program':undefined});
+   history.push(sha256);
+  }
+ }
+ assert.equal(cells.length,3006);
+ return cells;
+}
 function fingerprints(reference,program,dependencies){
- return {programSha256:digest(program.ast),dependencySha256:digest(dependencies),
+ return {programSha256:digest(program.polynomial?['polynomial',program.ast]:program.ast),dependencySha256:digest(program.offsets?[dependencies,program.offsets]:dependencies),
   referenceSha256:digest([oracleSha256,reference])};
 }
 // Subtract decimal significands before rounding the discrepancy to binary64.
@@ -72,6 +105,10 @@ export function verifiedObjectives(cells,entries=read(fixture)){
    if(comparison==='exact')assert.equal(absolute,0,location);
    return {absolute,relative:y===0?null:absolute/Math.abs(y),scaled:absolute/Math.max(1,Math.abs(y))};
   });
+  if(JSON.stringify(cell.program.ast).includes('["question",')){
+   assert.deepEqual(shape,[2]);
+   assert.equal(actual[1],Number(expected[1]),'Grading tolerance at '+location);
+  }
   const error=Math.max(...components.map(c=>c.absolute));
   assert(error<=atol,location+' error '+error);
   goals.add(goal);sources.add(sha256);
@@ -82,7 +119,7 @@ export function verifiedObjectives(cells,entries=read(fixture)){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const lines=execFileSync('julia',['--startup=no',oracle],{encoding:'utf8',timeout:90000}).trim().split(/\r?\n/);
  const regenerate=process.argv.includes('--write');
- const cells=regenerate?read('dist/cells.json').cells:null;
+ const cells=regenerate?sourceCells():null;
  const records=regenerate?[]:read(fixture);
  if(!regenerate)assert.equal(lines.length,records.length);
  for(const [i,line] of lines.entries()){

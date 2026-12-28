@@ -23,7 +23,7 @@ export interface Unit {
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
   grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
   converted?:string; fragment?:string; references?:number[];
-  program?:{ast:unknown;ref:unknown;previous?:string;dependencies?:string[]};
+  program?:{ast:unknown;ref:unknown;previous?:string;dependencies?:string[];offsets?:number[];polynomial?:boolean};
   answerKey?:[string,number,number];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
@@ -55,6 +55,13 @@ const curves=new Map<string,[string,number]>([
  ['plot(sin, 0, 4pi)',['sin(x)',13]],
  ['@syms x\nplot(x^3 - x + 1, -3, 3)',['x^3-x+1',14]]
 ]);
+const programDepths=new Map<string,Set<number>>();
+for(const key of Object.keys(programs)){
+ const [sha,...chain]=key.split(':');
+ if(chain.length<2)continue;
+ if(!programDepths.has(sha))programDepths.set(sha,new Set());
+ programDepths.get(sha)!.add(chain.length);
+}
 export function classify(src:string,line:number,id:string,previous?:string,history:string[]=[]):NonNullable<Unit['code']>{
  const body=src.replace(/^#\|[^\n]*\n/gm,'').trim();
  const requires=Array.from(body.matchAll(/^(?:using|import)\s+([\w.]+)/gm),m=>m[1]);
@@ -77,7 +84,8 @@ export function classify(src:string,line:number,id:string,previous?:string,histo
  const entry=translations[digest(src) as keyof typeof translations];
  let program:NonNullable<Unit['code']>['program']=programs[digest(src) as keyof typeof programs]??
   (previous?programs[(digest(src)+':'+digest(previous)) as keyof typeof programs]:undefined);
- for(let n=2;!program&&n<=Math.min(8,history.length);n++){
+ for(const n of programDepths.get(digest(src))??[]){
+  if(program||history.length<n)continue;
   const key=[digest(src),...history.slice(-n)].join(':');
   program=programs[key as keyof typeof programs];
  }

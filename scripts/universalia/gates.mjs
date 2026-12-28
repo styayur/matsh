@@ -1,3 +1,4 @@
+import {verifyCheckpoints} from './checkpoints.mjs';
 import {verifiedObjectives} from './objectives.mjs';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -97,7 +98,9 @@ export function releaseGates(){
  const inventory=load('cells');
  const checks=verifiedObjectives(inventory.cells);
  assert.deepEqual(checks,inventory.objectives);
- const {verified,fields,explorations}=load('assessment-audit');
+ const {verified,fields,explorations,checkpoints}=load('assessment-audit');
+ assert.deepEqual(checkpoints,verifyCheckpoints(inventory.cells,checks));
+ assert.deepEqual(verified.filter(id=>id.startsWith('read/')),checkpoints.map(q=>q.route));
  const failures=scaleFailures({whole:eligible.length,distinct:new Set(eligible.map(c=>c.sha256)).size,
   independent:checks.length,exercises:new Set(verified).size,fields:new Set(fields).size,explorations:new Set(explorations).size});
  try{

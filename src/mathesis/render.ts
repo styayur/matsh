@@ -30,7 +30,9 @@ export function annotate(html:string){
   previous=src;
   const expr=expression??converted??fragment;
   const data=expr?' data-expression="'+escape(expr)+'" '+(domain?'data-range="'+domain.join(',')+'"':'data-reference="'+(references?.join(', ')??outputs[0].value)+'"'):'';
-  const check=program?(program.previous?' data-previous="'+program.previous+'" data-depth="'+(program.dependencies?.length??1)+'"':'')+' data-program="'+escape(JSON.stringify(program.ast))+'" data-reference="'+escape(JSON.stringify(program.ref))+'"':
+  const input=program?.offsets?' data-offsets="'+program.offsets.join(',')+'"':'';
+  const quiz=program&&JSON.stringify(program.ast).includes('["question",')?' data-numeric-question="true"':'';
+  const check=program?input+quiz+(program.polynomial?' data-polynomial="true"':'')+(program.previous?' data-previous="'+program.previous+'" data-depth="'+(program.dependencies?.length??1)+'"':'')+' data-program="'+escape(JSON.stringify(program.ast))+'" data-reference="'+escape(JSON.stringify(program.ref))+'"':
    answerKey?' data-self-check="'+escape(answerKey.join(','))+'"':'';
   return '<pre class="julia" data-line="'+line+'" data-mode="'+(fragment?'fragment':reason)+'" data-needs="'+escape(requires.join(', '))+'"'+data+check+'><code>'+highlight(src)+'</code></pre>';
  });

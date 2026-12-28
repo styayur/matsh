@@ -18,6 +18,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  {tasks.map(task=><details id={task.id}>
   <summary>{fields[task.field][en?1:0]} · {en?'Level':'难度'} {task.level} · {en?task.en:task.zh}</summary>
   <form data-task={task.id}>
+   {task.kind==='set'&&task.equation&&<small>{en?'Optional · use x and separate equations with =>. End with the solution set. Each step must preserve every real solution.':'可选 · 用 x 表示未知数，用 => 分隔方程，最后填写解集。每一步都须保持实解集不变。'}</small>}
    {task.kind==='polynomial'&&!task.family&&<small>{en?'Optional · separate equivalent steps with =>. Each identity and the final answer are checked.':'可选 · 用 => 分隔恒等变形，逐步检查等价性并核验最终答案。'}</small>}
    <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
    {task.id==='secant-point'&&<figure data-secant>

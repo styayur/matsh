@@ -1,5 +1,5 @@
 import {compareAnswer,explainDifference,solutions} from './answer';
-import {checkSteps,compareRational,residual,counterexample} from '../symbolic/rational';
+import {equationStep,checkSteps,compareRational,residual,counterexample} from '../symbolic/rational';
 import {advancedTasks} from './advanced-tasks';
 
 type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real'|'truth';
@@ -72,6 +72,23 @@ export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'doma
 // Check equality of successive student expressions independently of
 // whether the final expression solves the task. No proof of an arbitrary premise.
 export function assessChain(task:Task,input:string){
+ if(task.kind==='set'&&task.equation&&input.includes('=>')){
+  if(input.length>160)return {result:'invalid' as const};
+  const steps=input.replaceAll('−','-').split('=>').map(s=>s.trim());
+  const answer=steps.pop()!;
+  if(steps.length>12||!answer)return {result:'invalid' as const};
+  let prior=task.equation;
+  for(const [i,line] of steps.entries()){
+   const parts=line.split('=');
+   if(parts.length!==2||parts.some(s=>!s.trim()))return {result:'invalid' as const,step:i+1};
+   const next:[string,string]=[parts[0],parts[1]];
+   const reason=equationStep(prior,next);
+   if(reason==='unknown'||reason==='domain')return {result:reason,step:i+1} as const;
+   if(reason!=='exact')return {result:'retry',step:i+1,reason} as const;
+   prior=next;
+  }
+  return {result:assess(task,answer)};
+ }
  if(task.kind!=='polynomial'||task.family||!input.includes('=>'))return {result:assess(task,input)};
  if(input.length>160)return {result:'invalid' as const};
  const [first,...steps]=input.replaceAll('−','-').split('=>').map(s=>s.trim());
@@ -85,7 +102,9 @@ export function diagnose(task:Task,input:string,verdict:ReturnType<typeof assess
  const s=input.trim().replaceAll('−','-');
  if(task.kind!=='polynomial'){
   if(verdict.result==='domain')return;
-  return explainDifference(task.kind,s,task.answer,task.probability);
+  if('reason' in verdict)return verdict.reason;
+  const answer=task.kind==='set'&&task.equation?s.split('=>').at(-1)!.trim():s;
+  return explainDifference(task.kind,answer,task.answer,task.probability);
  }
  if(task.family)return;
  const expr=s.split('=>').map(t=>t.trim());

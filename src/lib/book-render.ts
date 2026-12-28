@@ -1,3 +1,4 @@
+import checkpoints from '../universalia/checkpoints.json';
 import {insert} from '../mathesis/insert';
 import {formula} from '../mathesis/document';
 import {annotate} from '../mathesis/render';
@@ -10,6 +11,9 @@ import type { BookPage } from './book';
 // Insert only after annotation, so source hashes, ordinal anchors and saved
 // student work stay tied to the upstream edition. Fail on stale corrections.
 const corrections=[
+ {slug:'limits-continuity',cell:'cell-18',match:'f(2.00001)',
+  zh:'这个单元用邻近点作近似。x≠2 时约去 x−2 得 x+2，因此保持连续所需的精确值是 4。',
+  en:'This cell samples a nearby point. Cancelling x−2 for x≠2 gives x+2, so the exact value for continuity is 4.'},
  {slug:'basics-numbers-types',cell:'cell-52',match:'bitstring(2.0^(-1023))[2:12], bitstring(2.0^(1024))[2:12]',
   zh:'Float64 正规数的无偏指数为 −1022 至 1023。指数域全零表示零或次正规数，全一表示无穷或 NaN。下例的 2⁻¹⁰²³ 是次正规数，2¹⁰²⁴ 在默认舍入下溢出为正无穷。题目中的 x 是 11 位全一的编码值 2047。',
   en:'Normal Float64 values have unbiased exponents from −1022 to 1023. An all-zero exponent field encodes zero or a subnormal, and all ones indicates infinity or NaN. Here 2⁻¹⁰²³ is subnormal and 2¹⁰²⁴ overflows to positive infinity under default rounding. The requested x is the all-ones field value 2047.'},
@@ -42,6 +46,13 @@ export function renderBody(page: BookPage, lang: 'zh'|'en', prefix='') {
   html = html.replace(/(<p id="para-1"><a href="\.\.\/common-code\/">[^<]+<\/a><\/p>)\s*(<p id="para-2">(?:本节使用以下附加包：|This section uses these add-on packages:)<\/p>)\s*(<div class="code-cell" id="cell-1"><details><summary>[^<]+<\/summary>)/,
     (_,link,description,cell)=>cell.replace(/<summary>.*<\/summary>/,
       '<summary>'+(lang==='en'?'Julia setup':'Julia 环境与依赖')+'</summary>')+link+description);
+  html=html.replace(/<div class="code-cell" id="(cell-\d+)">/g,(marker,id)=>{
+    const key=page.slug+'#'+id;
+    const item=checkpoints[key as keyof typeof checkpoints];
+    if(!item)return marker;
+    const note=item[lang].replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+    return marker.slice(0,-1)+' data-checkpoint="'+item.index+'" data-concept="'+item.concept+'" data-guidance="'+note+'">';
+  });
   for(const fix of corrections){
     if(page.slug!==fix.slug)continue;
     const marker='<div class="code-cell" id="'+fix.cell+'">';

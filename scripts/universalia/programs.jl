@@ -1,10 +1,13 @@
 # Closed interpreter for mathematical values. Parsed Exprs are data only.
 # No dynamic function resolution, macro expansion, source execution or package loading.
 using Base64, Random
+include("calculus.jl")
+include("chapter.jl")
+include("polynomial.jl")
 const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=>sqrt,
     "sin"=>sin,"cos"=>cos,"tan"=>tan,"exp"=>exp,"log"=>log,"log10"=>log10,
     "asin"=>asin,"acos"=>acos,"atan"=>atan,"sinh"=>sinh,"cosh"=>cosh,"tanh"=>tanh,
-    "floor"=>floor,"ceil"=>ceil,"max"=>max,"min"=>min,"sign"=>sign,"!"=>!,
+    "round"=>round,"zero"=>zero,"one"=>one,"identity"=>identity,"factorial"=>factorial,"floor"=>floor,"ceil"=>ceil,"max"=>max,"min"=>min,"sign"=>sign,"!"=>!,
     "sind"=>sind,"cosd"=>cosd,"tand"=>tand,"sinpi"=>sinpi,"cospi"=>cospi,
     "log2"=>log2,"log1p"=>log1p,"expm1"=>expm1,"exp2"=>exp2,"cbrt"=>cbrt,
     "abs2"=>abs2,"hypot"=>hypot,"rem"=>rem,"isodd"=>isodd,"iseven"=>iseven,
@@ -16,6 +19,7 @@ const Env=Dict{Symbol,Any}
 check(x::Union{Int,Float64,Bool})=isfinite(x)&&abs(big(x))<=2^52 ? x : error("value")
 check(x::Union{Tuple,AbstractVector,AbstractMatrix})=1<=length(x)<=256 ? (foreach(check,x);x) : error("size")
 function encode(x)
+    x isa Poly && return encode(x.c)
     x isa AbstractMatrix && return encode([collect(r) for r in eachrow(x)])
     x isa Symbol && return "\"$(string(x))\""
     x isa Expr && return "[\"$(x.head)\","*join(encode.(x.args),",")*"]"
@@ -25,7 +29,14 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
-        if x.head===:let && length(x.args)==2 && x.args[1] isa Expr && isempty(x.args[1].args)
+        if x.head===:call && length(x.args)==2 && derivative_name(x.args[1])!==nothing
+            name,order=derivative_name(x.args[1])
+            return Expr(:slope,clean(name,d+1),order,clean(x.args[2],d+1))
+        elseif x.head===:call && length(x.args)>=2 && x.args[1] in (:find_zero,:quadgk) && derivative_name(x.args[2])!==nothing
+            name,order=derivative_name(x.args[2])
+            param=Symbol("#slope")
+            return Expr(:call,x.args[1],Expr(:->,param,Expr(:slope,clean(name,d+1),order,param)),[clean(a,d+1) for a in x.args[3:end]]...)
+        elseif x.head===:let && length(x.args)==2 && x.args[1] isa Expr && isempty(x.args[1].args)
             return Expr(:let,clean(x.args[2],d+1))
         elseif x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
             return clean(Expr(:(=),x.args...),d+1)
@@ -40,7 +51,7 @@ function clean(x,d=0)
                 return clean(Expr(:call,:range,x.args[2:3]...,kw.args[2]),d+1)
             end
         end
-        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row,:hcat,:->)||error("grammar")
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row,:hcat,:->)||error("grammar "*string(x.head))
         if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
             return Expr(:call,:collect,clean(x.args[2],d+1))
         end
@@ -48,9 +59,13 @@ function clean(x,d=0)
         isempty(args)&&error("empty")
         return Expr(x.head,args...)
     elseif x isa Symbol
+        x===:≤ && return :<=
+        x===:≥ && return :>=
+        x===:≠ && return :(!=)
         occursin(r"^[\p{L}\p{N}_.:+*/^=!<>-]{1,40}$",string(x))||error("symbol")
         return x
     end
+    x isa Union{Int,Float64,Bool} || error("literal "*string(typeof(x)))
     return check(x)
 end
 # Embedded Gauss 7 / Kronrod 15, positive abscissae only. Bounds, finite
@@ -88,8 +103,8 @@ function quadrature(f,a,b)
         push!(panels,integrate_panel(f,mid,r))
     end
 end
-const combinators=("map","mapreduce","quadgk","filter")
-reserved(name)=haskey(functions,string(name)) || haskey(reductions,string(name)) || string(name) in combinators
+const combinators=("map","mapreduce","quadgk","filter","find_zero","norm","numericq")
+reserved(name)=haskey(functions,string(name)) || haskey(reductions,string(name)) || string(name) in combinators || string(name) in constructors
 function callback(fn,x,vars,defs,budget,depth)
     x isa Union{Int,Float64} || error("scalar callback")
     if fn isa Symbol
@@ -103,6 +118,7 @@ function callback(fn,x,vars,defs,budget,depth)
 end
 function primitive(op,args)
     all(x->x isa Union{Float64,Int,Bool},args)||error("scalar")
+    op=="factorial" && !(only(args) isa Int && 0<=only(args)<=17) && error("factorial")
     op=="abs2" && abs(big(only(args)))>2^26 && error("square overflow")
     op in ("sinpi","cospi","sind","cosd","tand") && abs(only(args))>360 && error("angle")
     op=="tand" && abs(cosd(only(args)))<1e-8 && error("pole")
@@ -127,7 +143,16 @@ function interpret(e,vars,defs,budget,depth=0)
     e isa Symbol && return ispi(e) ? Float64(pi) : vars[e]
     e isa Expr || return check(e)
     head,args=e.head,e.args
-    if head in (:&&,:||)
+    if head===:slope
+        return slope(args[1],args[2],f(args[3]),vars,defs,budget,depth)
+    elseif head===:question
+        v=f(args[1])
+        v isa Union{Int,Float64} || error("numeric question")
+        length(args)==1 && push!(args,v isa Int ? 0 : 0.001)
+        tol=f(args[2])
+        tol isa Union{Int,Float64} && tol>=0 || error("tolerance")
+        return (v,tol)
+    elseif head in (:&&,:||)
         length(args)==2||error("logical")
         x=f(args[1])
         x isa Bool||error("boolean")
@@ -281,7 +306,25 @@ function interpret(e,vars,defs,budget,depth=0)
         n isa Int && 1<=n<=7||error("scalar random path only")
         return rand(rng,n)
     end
+    if head===:call && name in constructors
+        length(rest)<=1 || error("polynomial arity")
+        return algebra(name,map(f,rest))
+    end
     1<=length(rest)<=16 || error("arity")
+    if head===:call && name=="find_zero"
+        length(rest)==2 || error("bracket arity")
+        function scalar(x)
+            y=callback(rest[1],x,vars,defs,budget,depth)
+            y isa Union{Int,Float64} || error("residual")
+            y
+        end
+        return bracket(scalar,f(rest[2]))
+    end
+    if head===:call && name=="norm"
+        a=f(only(rest))
+        a isa AbstractVector && all(t->t isa Union{Int,Float64},a) || error("vector norm")
+        return check(hypot(a...))
+    end
     if head===:call && name=="quadgk"
         length(rest)==3 || error("quadrature arity")
         function integrand(x)
@@ -307,6 +350,15 @@ function interpret(e,vars,defs,budget,depth=0)
         return primitive(string(op),items)
     end
     v=map(f,rest)
+    if head===:call && get(vars,fn,nothing) isa Poly
+        x=only(v)
+        x isa Int || error("integer argument")
+        y=evalpoly(big(x),coeff(vars[fn]))
+        abs(y)<=2^52 || error("evaluation magnitude")
+        return Int(y)
+    elseif head===:call && any(x->x isa Poly,v)
+        return algebra(name,v)
+    end
     if name=="*" && length(v)==2 && first(v) isa AbstractMatrix && last(v) isa Union{AbstractMatrix,AbstractVector}
         all(a->all(x->abs(x)<=10^6,a),v)||error("matrix magnitude")
         return check(first(v)*last(v))
@@ -407,6 +459,8 @@ function diagnostic(ex)
     ex isa BoundsError && return "index"
     ex isa MethodError && return "unsupported-type"
     ex isa ErrorException || return "unsupported"
+    startswith(ex.msg,"grammar ") && return "grammar"
+    startswith(ex.msg,"literal ") && return "unsupported-type"
     startswith(ex.msg,"budget") || endswith(ex.msg,"budget") ? "resource-limit" :
         ex.msg in ("grammar","symbol","disabled","empty","depth","value","shape","size","power","scalar","binding","collision") ?
         ex.msg : "unsupported"
@@ -425,16 +479,31 @@ function linked(history,ast)
     end
     error("missing context")
 end
+function compile_book()
 open(ARGS[2],"w") do dest
+    chapter=Chapter()
+    audit=String[]
+    reasons=String[]
     history=Expr[]
     failures=String[]
     starts=Set(parse.(Int,readlines(ARGS[3])))
     for (i,line) in enumerate(eachline(ARGS[1]))
-        i in starts && empty!(history)
+        if i in starts
+            empty!(history)
+            chapter=Chapter()
+        end
+        src=String(base64decode(line))
+        raw=ncodeunits(src)<=8192 ? Meta.parseall(src) : Expr(:toplevel)
+        push!(audit,inventory(raw,chapter,i))
+        enabled=false
+        detail=""
         try
-            src=String(base64decode(line))
-            ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||error("disabled")
-            ast=clean(Meta.parseall(src))
+            ncodeunits(src)<=2048 || error("source budget")
+            !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||error("disabled")
+            enabled=true
+            chapter.customD && occursin(r"\bD\s*\(",src) && error("local D")
+            ast=clean(raw)
+            question!(ast)
             prior=copy(history)
             if isempty(names(ast)) && !readonly(ast)
                 empty!(history)
@@ -451,12 +520,20 @@ open(ARGS[2],"w") do dest
                         linked(prior,ast)
                     catch missing
                         missing isa InterruptException && rethrow()
-                        throw(problem)
+                        try
+                            resolve(chapter,i,ast)
+                        catch failed
+                            failed isa InterruptException && rethrow()
+                            detail=failed isa KeyError ? "unbound "*string(failed.key) : failed isa ErrorException ? failed.msg : string(typeof(failed))
+                            throw(problem)
+                        end
                     end
                 end
-                println(dest,i,'\t',encode(program),'\t',encode(value),'\t',mode)
+                ncodeunits(encode(program))<16000 || error("wire budget")
+                println(dest,i,'\t',encode(program),'\t',encode(value),'\t',mode,'\t',value isa Poly ? "polynomial" : "value")
             catch ex
                 ex isa InterruptException && rethrow()
+                detail=problem_detail(ex)*" "*detail
                 laststmt=last(ast.args)
                 def=laststmt isa Expr && laststmt.head===:(=) && first(laststmt.args) isa Expr && first(laststmt.args).head===:call
                 push!(failures,string(i,"\t",def ? "definition-only" : diagnostic(ex)))
@@ -464,8 +541,25 @@ open(ARGS[2],"w") do dest
         catch ex
             empty!(history)
             ex isa InterruptException && rethrow()
+            detail=problem_detail(ex)
             push!(failures,string(i,"\t",diagnostic(ex)))
         end
+        push!(reasons,base64encode(strip(detail)))
+        if enabled
+            register!(chapter,i,raw)
+        else
+            empty!(chapter.bindings)
+        end
     end
+    length(ARGS)>=5 && write(ARGS[5],join([audit[i]*"\t"*reasons[i] for i in eachindex(audit)],'\n')*"\n")
     length(ARGS)>=4 && write(ARGS[4],join(failures,'\n')*"\n")
 end
+end
+function problem_detail(ex)
+    ex isa KeyError && return "missing "*string(ex.key)
+    ex isa ErrorException && return ex.msg
+    ex isa MethodError && ex.f===check && return "value type "*string(typeof(first(ex.args)))
+    ex isa MethodError && return "method "*string(nameof(ex.f))
+    string(typeof(ex))
+end
+abspath(PROGRAM_FILE)==(@__FILE__) && compile_book()

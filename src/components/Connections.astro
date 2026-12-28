@@ -1,4 +1,6 @@
 ---
+import {pages,pageTitle} from '@/lib/book';
+import checkpoints from '@/universalia/checkpoints.json';
 import {localePath} from '@/i18n';
 import {concepts,paths,edges,concept,otherSections,notes} from '@/universalia/concepts';
 import {senses} from '@/universalia/ontology';
@@ -9,6 +11,14 @@ const en=lang==='en';
 const label=(item:{en:string;zh:string})=>en?item.en:item.zh;
 const local=localePath(lang);
 const items=concepts.filter(v=>!route||v.route===route||otherSections[v.id]?.includes(route));
+const inBook=new Map<string,{href:string;title:string}[]>();
+if(!route)for(const [anchor,q] of Object.entries(checkpoints)){
+ const [slug,id]=anchor.split('#');
+ const page=pages.find(p=>p.slug===slug)!;
+ const links=inBook.get(q.concept)??[];
+ links.push({href:local+'read/'+slug+'/#'+id,title:pageTitle(lang,page)+' · '+(en?'cell ':'单元 ')+id.slice(5)});
+ inBook.set(q.concept,links);
+}
 const exercises=(id:string)=>tasks.filter(t=>t.concept===id);
 const trails=paths.filter(p=>!route||p.steps.some(step=>step.route===route));
 const book=(source:string)=>source.startsWith('fields/')?(en?'Model':'模型'):source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
@@ -36,6 +46,10 @@ const kinds:Record<string,string>={equivalent:en?'Equivalent under conditions':'
    <span>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a>
     <details class="why"><summary aria-label={(en?'Conditions for ':'适用条件 · ')+label(concept(to))}>ⓘ</summary><span lang="en">{condition}</span></details></span>)}
   {exercises(item.id).map((task,i)=><a class="task" href={local+'practice/#'+task.id} title={label(task)}>{en?'Practice ':'练习 '}{i+1}</a>)}
+  {inBook.has(item.id)&&<details class="reading-checks">
+   <summary>{en?'In-book questions':'随书练习'} · {inBook.get(item.id)!.length}</summary>
+   <ul>{inBook.get(item.id)!.map(q=><li><a href={q.href}>{q.title}</a></li>)}</ul>
+  </details>}
   {notes.filter(note=>note.target===item.id).map(note=><p><strong>{senses[note.sense][en?1:0]}</strong> · {label(note)} <a href={local+note.source}>{en?'Reading':'关联阅读'}</a></p>)}
  </div>)}
 </details>}

@@ -1,8 +1,10 @@
 // Data-only Julia subset. No object property access, dynamic imports, or host callbacks.
+import {algebra,constructors,evaluatePolynomial,isPolynomial,type Polynomial} from './polynomial.ts';
+import {derivative,bracket,secant} from './calculus.ts';
 type Scalar=number|boolean;
 type Matrix={rows:number[][]};
-type Value=Scalar|Scalar[]|Matrix;
-const matrix=(a:Value):a is Matrix=>typeof a==='object'&&!Array.isArray(a);
+type Value=Scalar|Scalar[]|Matrix|Polynomial;
+const matrix=(a:Value):a is Matrix=>typeof a==='object'&&!Array.isArray(a)&&'rows' in a;
 // Julia dispatches sin(pi) and tan(pi) specially. Arithmetic such as 1pi
 // promotes the irrational to binary64 and must keep its small residual.
 const irrationalPi=Symbol('π');
@@ -20,6 +22,12 @@ function numeric(a:Value){
  requireValue(typeof a==='number');return checked(a);
 }
 const unary=new Map<string,(x:number)=>number>([
+ ['identity',x=>x],['zero',()=>0],['one',()=>1],
+ ['round',x=>x-Math.floor(x)===.5?2*Math.round(x/2):Math.round(x)],
+ ['factorial',x=>{
+  requireValue(Number.isInteger(x)&&x>=0&&x<=17);
+  let p=1;for(let i=2;i<=x;i++)p*=i;return p;
+ }],
  ['sind',x=>Math.sin(x*Math.PI/180)],['cosd',x=>Math.cos(x*Math.PI/180)],['tand',x=>Math.tan(x*Math.PI/180)],
  ['sinpi',x=>Math.sin(Math.PI*x)],['cospi',x=>Math.cos(Math.PI*x)],['abs2',x=>x*x],
  ['exp2',x=>2**x],['log2',Math.log2],['expm1',Math.expm1],['log1p',Math.log1p],['cbrt',Math.cbrt],
@@ -28,7 +36,7 @@ const unary=new Map<string,(x:number)=>number>([
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
 ]);
-const combinators=new Set(['map','mapreduce','quadgk','filter','sum','prod']);
+const combinators=new Set(['map','mapreduce','quadgk','find_zero','filter','sum','prod']);
 // Gauss 7 / Kronrod 15 on finite intervals. The embedded discrepancy is
 // an error estimate only. Never silently accept an unconverged subdivision.
 const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,.7415311855993945,
@@ -115,6 +123,23 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const v=evaluate(n,env,depth+1,defs);requireValue(v!==undefined);return v;
   };
   const [lhs,rhs]=args;
+  if(head==='question'){
+   requireValue(args.length===2);
+   const answer=numeric(value(lhs)),tolerance=numeric(value(rhs));
+   requireValue(tolerance>=0);
+   return [answer,tolerance];
+  }
+  if(head==='slope'){
+   requireValue(args.length===3&&typeof lhs==='string'&&!env.has(lhs));
+   const x=numeric(value(args[2])),def=defs.get(lhs);
+   requireValue(def?def.params.length===1:unary.has(lhs));
+   const t=def?.params[0]??'#argument',scope=def?.scope??env;
+   return derivative(def?.body??['call',lhs,t],t,x,rhs,name=>{
+    const a=scope.get(name);
+    requireValue(a!==undefined);
+    return a===irrationalPi?Math.PI:numeric(a);
+   },()=>requireValue(--budget>0));
+  }
   if(head==='block'||head==='toplevel'){
    let last;
    for(const child of args)last=evaluate(child,env,depth+1,defs);
@@ -124,7 +149,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    requireValue(args.length===2);
    if(Array.isArray(lhs)&&lhs[0]==='call'){
     const [,name,...params]=lhs;
-    requireValue(typeof name==='string'&&!env.has(name)&&!defs.has(name)&&!unary.has(name)&&!combinators.has(name));
+    requireValue(typeof name==='string'&&!env.has(name)&&!defs.has(name)&&!unary.has(name)&&!combinators.has(name)&&!constructors.has(name));
     requireValue(params.every(p=>typeof p==='string'&&p!==name)&&new Set(params).size===params.length);
     defs.set(name,{params,body:rhs,scope:env,lexical:defs});return;
    }
@@ -276,7 +301,12 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    };
    if(lhs==='quadgk')return quadrature(x=>numeric(callback(x)),numeric(value(args[2])),numeric(value(args[3])));
    const xs=value(args.at(-1));
+   if(lhs==='find_zero'&&typeof xs==='number')return secant(x=>numeric(callback(x)),xs);
    requireValue(Array.isArray(xs)&&xs.length<=256);
+   if(lhs==='find_zero'){
+    requireValue(xs.length===2);
+    return bracket(x=>numeric(callback(x)),numeric(xs[0]),numeric(xs[1]));
+   }
    const items=xs.map(callback);
    if(lhs==='filter'){
     requireValue(items.every(x=>typeof x==='boolean'));
@@ -292,7 +322,16 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   }
   if(head==='.')requireValue(args.length===2&&Array.isArray(rhs)&&rhs[0]==='tuple');
   const operands:Value[]=(head==='.'?rhs.slice(1):args.slice(1)).map(value);
+  if(head==='call'&&(constructors.has(lhs)||operands.some(isPolynomial))){
+   requireValue(!env.has(lhs)&&!defs.has(lhs));
+   return algebra(lhs,operands);
+  }
   requireValue(operands.length>0&&operands.length<=16);
+  const p=env.get(lhs);
+  if(isPolynomial(p)){
+   requireValue(head==='call'&&operands.length===1);
+   return evaluatePolynomial(p,numeric(operands[0]));
+  }
   if(lhs==='range'){
    const [lo,hi,n]=operands.map(numeric);
    requireValue(operands.length===3&&Number.isInteger(n)&&n>=2&&n<=256);
@@ -351,6 +390,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   }
   if(operands.length===1&&Array.isArray(operands[0])){
    const list=operands[0];
+   if(lhs==='norm')return checked(Math.hypot(...list.map(numeric)));
    if(lhs==='unique')return [...new Set(list)];
    if(lhs==='sort')return list.map(numeric).sort((a,b)=>a-b);
    if(lhs==='extrema')return [apply('min',list),apply('max',list)];
@@ -375,7 +415,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
  }
  const answer=evaluate(program,scope,0,new Map());
  requireValue(answer!==undefined);
- return matrix(answer)?answer.rows:answer;
+ return isPolynomial(answer)?answer.coefficients:matrix(answer)?answer.rows:answer;
 }
 export function agrees(actual:ReturnType<typeof executeProgram>,reference:unknown):boolean{
  if(Array.isArray(actual))return Array.isArray(reference)&&actual.length===reference.length&&actual.every((v,i)=>agrees(v,reference[i]));

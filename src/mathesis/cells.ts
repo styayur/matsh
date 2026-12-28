@@ -1,3 +1,4 @@
+import {gradeCheckpoint} from '../universalia/checkpoint';
 import {run} from './runtime';
 import {draw,fmt} from './plot';
 import {load,save,stateTools} from './storage';
@@ -155,7 +156,50 @@ export function initCells(){
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.
    const line=pre.querySelector('code')!.textContent.trim();
-   if(pre.dataset.selfCheck){
+   const execute=(done:(r:Result)=>void)=>run({
+    op:'kernel',target:pre.dataset.offsets||Number(pre.dataset.depth)>1?'linked':'program',
+    src:JSON.stringify([JSON.parse(pre.dataset.program!)]),x:0,a:0,b:0
+   },done);
+   if(pre.dataset.numericQuestion){
+    const question=element('form');question.className='ms-row';
+    const label=element('label',t('数值答案','Numerical answer'));
+    const field=element('input'),submit=element('button',t('计算并核对','Compute and check')),feedback=element('output');
+    field.type='number';field.step='any';field.required=true;
+    feedback.setAttribute('aria-live','polite');
+    let cancel:(()=>void)|undefined;
+    field.oninput=()=>{cancel?.();feedback.textContent=''};
+    question.onsubmit=e=>{
+     e.preventDefault();
+     const x=field.valueAsNumber;
+     if(!Number.isFinite(x)||submit.disabled)return;
+     submit.disabled=true;feedback.textContent=t('计算中…','Computing…');
+     cancel=execute(r=>{
+      submit.disabled=false;
+      feedback.textContent=t('无法核对，请重试。','Unable to check. Try again.');
+      if(r.status!=='ok')return;
+      let pair;
+      try{pair=JSON.parse(r.value)}catch{return}
+      const grade=gradeCheckpoint(pair,x);
+      if(grade==='invalid')return;
+      const atol=pair[1];
+      const message=grade==='match'?t('与计算值一致。','Matches the computed value.'):
+       grade==='low'?t('偏小，请检查单位和舍入。','Too low. Check units and rounding.'):t('偏大，请检查单位和舍入。','Too high. Check units and rounding.');
+      feedback.textContent=message+t(' 绝对容差 ',' Absolute tolerance ')+atol;
+      if(grade!=='match'&&cell.dataset.guidance)feedback.textContent+=' · '+cell.dataset.guidance;
+     });
+    };
+    label.append(field);question.append(label,submit,feedback);
+    if(cell.dataset.guidance){
+     const note=element('details');
+     note.append(element('summary',t('解题提示','Solution hint')),element('p',cell.dataset.guidance));
+     if(cell.dataset.concept){
+      const next=element('a',t('关联阅读','Related reading'));
+      next.href='../../library/#concept-'+cell.dataset.concept;
+      note.append(next);
+     }
+     details.after(question,note);
+    }else details.after(question);
+   }else if(pre.dataset.selfCheck){
     const [kind,raw,parameter]=pre.dataset.selfCheck.split(',');
     const limit=Number(parameter),answer=Number(raw);
     const question=element('form');question.className='ms-row';
@@ -190,23 +234,37 @@ export function initCells(){
      if(pre.dataset.program){
       if(pre.dataset.previous){
        const count=Number(pre.dataset.depth);
-       panel.append(element('p',t('先在本地重算前 '+count+' 个单元的定义和赋值。','Recomputes definitions from '+count+' preceding cell(s) locally.')));
+       if(pre.dataset.offsets){
+        const sources=Array.from(article.querySelectorAll<HTMLElement>('pre.julia'));
+        const group=element('p',t('本地重算所用定义来自','Recompute definitions from'));
+        for(const distance of pre.dataset.offsets.split(',').map(Number)){
+         const prior=sources[sources.indexOf(pre)-distance]?.closest<HTMLElement>('.code-cell');
+         if(!prior?.id)continue;
+         const a=element('a',prior.id.replace(/^en-/,''));
+         a.href='#'+prior.id;
+         group.append(' ',a);
+        }
+        panel.append(group);
+       }else panel.append(element('p',t('先在本地重算前 '+count+' 个单元的定义和赋值。','Recomputes definitions from '+count+' preceding cell(s) locally.')));
       }
       const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
       const program=pre.dataset.program;
+      if(pre.dataset.polynomial)panel.append(element('p',t('整系数多项式 · 从常数项起，按 x 的升幂列出全部系数。','Integer polynomial · all coefficients in ascending powers of x, starting with the constant.')));
       if(program.includes('"rand"'))panel.append(element('p',t('可复算随机流 · 每次从 Xoshiro 种子 2026 开始。','Reproducible stream · each run starts with Xoshiro seed 2026.')));
+      if(program.includes('"find_zero"'))panel.append(element('p',t('区间二分要求函数连续，单初值用割线迭代。残差检查不能证明根存在或唯一。','Bisection assumes continuity. A single start uses the secant method. A residual check cannot prove existence or uniqueness.')));
+      if(program.includes('"slope"'))panel.append(element('p',t('逐步传播函数值和导数，仅适用于光滑实函数。','Propagates values and derivatives for smooth real functions.')));
       let cancel:(()=>void)|undefined;
       stop.disabled=true;
       stop.onclick=()=>cancel?.();
       go.onclick=()=>{
        go.disabled=true;stop.disabled=false;out.textContent='…';
-       cancel=run({op:'kernel',target:Number(pre.dataset.depth)>1?'linked':'program',src:JSON.stringify([JSON.parse(program)]),x:0,a:0,b:0},r=>{
+       cancel=execute(r=>{
         go.disabled=false;stop.disabled=true;
         out.textContent=r.status==='ok'?r.value:r.status;
        });
       };
       out.setAttribute('aria-live','polite');
-      panel.append(element('p',t('受限语法树 · 单元内作用域，双精度，显示末值。','Restricted AST · local scope, binary64, last value.')),
+      panel.append(element('p',pre.dataset.numericQuestion?t('受限语法树 · 结果依次为题目值和绝对容差。','Restricted AST · result lists the value and absolute tolerance.'):t('受限语法树 · 单元内作用域，双精度，显示末值。','Restricted AST · local scope, binary64, last value.')),
        go,stop,out,element('p',t('Julia 独立核对值','Julia reference')+' · '+pre.dataset.reference));
      }else editor(panel,cell.id,pre);
    };

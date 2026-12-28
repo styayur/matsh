@@ -4,9 +4,11 @@ import {createHash} from 'node:crypto';
 import {operators} from '../../src/universalia/ir.ts';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
 import {calculate} from '../../src/universalia/kernel.ts';
+import {verifyCheckpoints} from './checkpoints.mjs';
 import {verifiedObjectives} from './objectives.mjs';
 import {references} from './assessment-refs.mjs';
 import {concepts,paths,edges,otherSections,concept,notes} from '../../src/universalia/concepts.ts';
+import checkpointsByLocation from '../../src/universalia/checkpoints.json' with {type:'json'};
 const evidence=[];
 const explorations=[];
 const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
@@ -67,13 +69,21 @@ for(const page of pages){
     if(u.code.program?.previous){
      assert.equal(u.code.program.previous,previous?.digest);
      const hashes=u.code.program.dependencies??[previous.digest];
-     if(hashes.length>1)assert(agrees(JSON.parse(calculate('linked',JSON.stringify([u.code.program.ast]))),u.code.program.ref));
+     const offsets=u.code.program.offsets;
+     if(offsets){
+      assert.equal(offsets[0],hashes.length);
+      assert(offsets.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&(!i||d<offsets[i-1])));
+      assert.equal(u.code.program.ast.length,offsets.length+2);
+     }
+     if(hashes.length>1||offsets)assert(agrees(JSON.parse(calculate('linked',JSON.stringify([u.code.program.ast]))),u.code.program.ref));
      const parents=history.slice(-hashes.length);
      assert.deepEqual(parents.map(p=>p.digest),hashes);
-     for(const p of parents)graph.push([location+'#'+u.id,'requires',location+'#'+p.id]);
+     for(const p of offsets?offsets.map(d=>history.at(-d)):parents)graph.push([location+'#'+u.id,'requires',location+'#'+p.id]);
     }
+    const exercise=checkpointsByLocation[page.slug+'#'+u.id];
+    if(exercise)graph.push([location+'#'+u.id,'practice','library/#concept-'+exercise.concept]);
     evidence.push({source:page.file,anchor:u.id,sha256:u.digest,line:u.code.line,grade:u.code.grade,
-      method:u.code.reason,program:u.code.program,requires:u.code.program?.previous?previous.id:undefined,
+      method:u.code.reason,program:u.code.program,requires:u.code.program?.offsets?u.code.program.offsets.map(d=>history.at(-d).id):u.code.program?.previous?previous.id:undefined,
       expression:u.code.converted??u.code.expression,references:u.code.references??u.code.outputs.filter(o=>o.status==='verified')});
     history.push(u);previous=u;
    assert(Object.hasOwn(data.cells,u.code.grade));
@@ -86,6 +96,10 @@ for(const page of pages){
    if(u.code.answerKey)inc(data.answerChecks,u.code.answerKey[0]);
    const partner=aligned.get(u.id);
    assert(partner?.digest);
+   if(u.code.program){
+    assert.deepEqual(partner.code.program?.ast,u.code.program.ast,'Bilingual program mismatch '+location+u.id);
+    assert(agrees(executeProgram(partner.code.program.ast),partner.code.program.ref));
+   }
    assert.deepEqual(u.code.answerKey,partner.code.answerKey,page.slug+' '+u.id);
    if(partner.digest!==u.digest)localized.push([page.slug,u.id,u.digest,partner.digest]);
    if(u.code.expression||u.code.converted)assert.equal(partner.digest,u.digest);
@@ -103,7 +117,8 @@ writeFileSync('dist/structures.json',JSON.stringify(index));
 data.graphEdges=graph.length;
 writeFileSync('dist/relations.json',JSON.stringify({schema:1,edges:graph}));
 writeFileSync('dist/semantics.json',JSON.stringify(data,null,2)+'\n');
-writeFileSync('dist/cells.json',JSON.stringify({schema:1,objectives:verifiedObjectives(evidence),tolerance:'1e-12 max(1, abs(reference))',cells:evidence}));
+const objectives=verifiedObjectives(evidence);
+writeFileSync('dist/cells.json',JSON.stringify({schema:1,objectives,tolerance:'1e-12 max(1, abs(reference))',cells:evidence}));
 const lessons=subjects.find(b=>b.metadata.id==='fields').chapters;
 const fields=[...new Set(lessons.map(l=>l.id.split('/')[0]))];
 const tasks=JSON.parse(readFileSync('dist/search-index.json')).filter(t=>t.kind==='practice');
@@ -118,10 +133,11 @@ const symbolic=JSON.parse(readFileSync('tests/fixtures/assessment-sympy.json','u
 assert.deepEqual(Object.keys(symbolic).sort(),Object.keys(references).sort(),'Missing independent exercise reference');
 const checked=Object.keys(references).map(id=>'practice/#'+id)
  .filter(route=>unique(route)&&tasks.some(task=>task.href===route));
+const checkpoints=verifyCheckpoints(evidence,objectives);
 writeFileSync('dist/assessment-audit.json',JSON.stringify({
  schema:1,fields,explorations:[...explorations,...lessons.map(l=>l.route)],
- verified:[...lessons.filter(l=>unique(l.route)).map(l=>l.id),...checked],
- evidence:['tests/concepts.test.ts','tests/assessment.test.ts','scripts/universalia/assessment_sympy.py','tests/fixtures/assessment-sympy.json','tests/e2e/connections.spec.ts'],
+ verified:[...lessons.filter(l=>unique(l.route)).map(l=>l.id),...checked,...checkpoints.map(q=>q.route)],checkpoints,
+ evidence:['scripts/universalia/checkpoints.mjs','scripts/universalia/objectives.jl','tests/e2e/checkpoints.spec.ts','tests/concepts.test.ts','tests/assessment.test.ts','scripts/universalia/assessment_sympy.py','tests/fixtures/assessment-sympy.json','tests/e2e/connections.spec.ts'],
  pending:tasks.map(t=>t.href).filter(r=>!checked.includes(r)),similar
 },null,2));
 console.log(data);
