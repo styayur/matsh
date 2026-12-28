@@ -1,8 +1,8 @@
 # Matsh · VisualCalculus
 
-The development library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter identifies its available languages. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
+The library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter identifies its available languages. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
 
-**Universalia development branch** · Open the library to explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
+**Universalia · 2026.12.0** · Open the library to explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
 
 [Read Improper Integrals](https://styayur.github.io/matsh/en/read/integrals-improper-integrals/#math-1) · [Latest release](https://github.com/styayur/matsh/releases/latest)
 

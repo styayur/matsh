@@ -137,6 +137,9 @@ results.update({
  'hermite-jet':H.subs(coeff),
  'panel-exactness':truth(s.integrate(3*x-2,(x,0,3))==sum(Q((3*i-2+3*j-2)*(j-i),2) for i,j in [(0,1),(1,3)]))
 })
+from further_sympy import checks
+assert not results.keys() & checks.keys()
+results.update(checks)
 values={k:as_text(v) for k,v in results.items()}
 target=pathlib.Path(__file__).resolve().parents[2]/'tests/fixtures/assessment-sympy.json'
 expected=json.loads(target.read_text(encoding='utf-8'))

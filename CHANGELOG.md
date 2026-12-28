@@ -1,11 +1,16 @@
 # Matsh
 
-## Universalia · Unreleased
+## v2026.12.0 — Universalia
+
+- Read three complete open books, including a bilingual edition of *Calculus with Julia*.
+- Run 621 textbook cells from 614 distinct sources. Edit real inputs on supported function definitions and recompute coordinate tables without loading Julia packages.
+- Check 500 exercises across six subjects. The independent whole-cell reference set covers 410 objectives.
+- See [scope, evidence and limitations](docs/releases/universalia/release.zh.md).
 
 - Added versioned MathIR, free-symbol and structural search, constrained Julia translation and source-key comparison.
 - Added finite rational limits and fourth-order Taylor expansions, numerical linear algebra, probability, complex analysis and dynamical systems in a bounded worker.
 - Added six bilingual model courses, linked exercises, local progress, offline chapters and an attributed CC BY-SA 4.0 equation selection.
-- [CalVer](docs/releases/universalia/versioning.md) will be assigned on release. The internal 2.0.0 milestone has no separate stable tag.
+- The public version uses [CalVer](docs/releases/universalia/versioning.md). The internal 2.0.0 milestone has no separate stable tag.
 
 ## v1.6.0 — Lectio
 

@@ -1,6 +1,6 @@
 # Universalia 集成记录
 
-最新计算与判题协议见[计算闭包研发记录](closure.zh.md)。早期基线见[数学基础设施研发记录](infrastructure.zh.md)。可在书架的“跨教材阅读”面板查看路径与适用条件。练习页接受精确分数，允许主动保存页面后断网答题。IMS 的 Decision Errors 一章可改变样本量和真实标准化效应，观察双侧检验的功效。所有教材译文仍按章接入。
+本次范围与限制见[发行说明](release.zh.md)。此前计算与判题协议见[计算闭包研发记录](closure.zh.md)。早期基线见[数学基础设施研发记录](infrastructure.zh.md)。可在书架的“跨教材阅读”面板查看路径与适用条件。练习页接受精确分数，允许主动保存页面后断网答题。IMS 的 Decision Errors 一章可改变样本量和真实标准化效应，观察双侧检验的功效。所有教材译文仍按章接入。
 
 构建产生的 capabilities.json 分开列出原微积分教材与两本英文教材的结构覆盖、数学语义、Julia 源码去重和练习证据。formula-audit.json 保存按章节、算子及风险抽取的样本。结构覆盖不能代表语义正确率。concepts.json 保存概念来源和关系类型。CI 的 verification 制品还包括静态树 SHA-256 清单、两次构建差异、依赖清单和浏览器截图。model-validation 单独记录六科模型与 256 位 Julia 参考值的偏差，模型采样不增加教材整单元和练习计数。
 
@@ -8,7 +8,7 @@
 
 起点为 [Lectio](https://github.com/styayur/matsh/releases/tag/v1.6.0) 的 d58507d0aae8b40d6cf968f28fa3b0fa149f2eca。[主线 CI](https://github.com/styayur/matsh/actions/runs/52119270081) 通过，开始时没有开放 PR，工作树干净。以英文版非编者公式 13,602 处、正文 Julia 3,006 处为固定分母，公共设置的 8 个单元另列。按来源位置计数，不叠加译本、重复采样和多种能力。
 
-本轮研发集中在 [PR #18](https://github.com/styayur/matsh/pull/18)。[来源与技术选型](sources.md)和[版本治理](versioning.md)分开维护。主线与 [Latest](https://github.com/styayur/matsh/releases/latest) 尚未切换。
+本轮研发集中在 [PR #18](https://github.com/styayur/matsh/pull/18)。[来源与技术选型](sources.md)和[版本治理](versioning.md)分开维护。正式版本见 [Latest](https://github.com/styayur/matsh/releases/latest)。
 
 |阶段|已实现|待验证或未实现|
 |---|---|---|

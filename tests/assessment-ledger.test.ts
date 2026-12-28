@@ -40,6 +40,7 @@ it('binds independent exercise references, observed decisions and sources to sta
  expect(new Set(entries.map(e=>e.id)).size).toBe(entries.length);
  if(process.env.MATSH_ASSESSMENT_LEDGER==='1'){
   const files=[...fields.map(f=>'books/fields/'+f.id+'.json'),'src/universalia/advanced-tasks.ts',
+   'src/universalia/further-tasks.ts','scripts/universalia/further-refs.mjs','scripts/universalia/further_sympy.py',
    'src/universalia/assessment.ts','src/universalia/answer.ts','src/symbolic/rational.ts',
    'src/math/expr.ts','src/universalia/study.ts','tests/fixtures/field-references.ts',
    'scripts/universalia/assessment-refs.mjs','scripts/universalia/assessment_sympy.py',

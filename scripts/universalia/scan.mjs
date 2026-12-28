@@ -137,7 +137,7 @@ const checkpoints=verifyCheckpoints(evidence,objectives);
 writeFileSync('dist/assessment-audit.json',JSON.stringify({
  schema:1,fields,explorations:[...explorations,...lessons.map(l=>l.route)],
  verified:[...lessons.filter(l=>unique(l.route)).map(l=>l.id),...checked,...checkpoints.map(q=>q.route)],checkpoints,
- evidence:['scripts/universalia/checkpoints.mjs','scripts/universalia/objectives.jl','tests/e2e/checkpoints.spec.ts','tests/concepts.test.ts','tests/assessment.test.ts','scripts/universalia/assessment_sympy.py','tests/fixtures/assessment-sympy.json','tests/e2e/connections.spec.ts'],
+ evidence:['scripts/universalia/checkpoints.mjs','scripts/universalia/objectives.jl','tests/e2e/checkpoints.spec.ts','tests/concepts.test.ts','tests/assessment.test.ts','scripts/universalia/assessment_sympy.py','scripts/universalia/further_sympy.py','scripts/universalia/further-refs.mjs','tests/fixtures/assessment-sympy.json','tests/e2e/connections.spec.ts'],
  pending:tasks.map(t=>t.href).filter(r=>!checked.includes(r)),similar
 },null,2));
 console.log(data);

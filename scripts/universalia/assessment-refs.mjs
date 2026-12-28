@@ -26,7 +26,9 @@ const mat=JSON.stringify;
 const bin=[0,1];
 const bits=bin.flatMap(i=>bin.map(j=>[i,j,i^j]));
 const delay=t=>t>1?(t-1)**2:0;
+import {furtherChecks} from './further-refs.mjs';
 const generated={
+ ...furtherChecks,
  'excluded-solution':['{'+[1].filter(x=>x!==1&&(x*x-1)/(x-1)===2)+'}','{1}'],
  'ellipse-slope':[String(-1/(2*Math.sqrt(5-1))),'1/4'], // y=sqrt(5−x²)/2
  'log-moment':[String(-1/(1+1)**2),'1/4'], // differentiate 1/(a+1) at a=1

@@ -1,8 +1,8 @@
 # Matsh · 可视化微积分
 
-研发版书架收录双语《Calculus with Julia》以及英文《Random》和《Introduction to Modern Statistics》第二版。切换界面语言保留当前章节，缺少译文时显示原文。参阅[教材导入、授权与分章翻译](docs/releases/universalia/editions.md)。
+书架收录双语《Calculus with Julia》以及英文《Random》和《Introduction to Modern Statistics》第二版。切换界面语言保留当前章节，缺少译文时显示原文。参阅[教材导入、授权与分章翻译](docs/releases/universalia/editions.md)。
 
-**Universalia 研发分支** · 在数学书架进入六科 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。通过 Ctrl 或 Cmd 加 K 按自由符号和算子序列搜索。可主动保存单章供断网阅读。原书答案比对、局部函数转换和图像重绘独立标识。
+**Universalia · 2026.12.0** · 在数学书架进入六科 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。通过 Ctrl 或 Cmd 加 K 按自由符号和算子序列搜索。可主动保存单章供断网阅读。原书答案比对、局部函数转换和图像重绘独立标识。
 
 [试读《反常积分》](https://styayur.github.io/matsh/zh-CN/read/integrals-improper-integrals/#math-1) · [最新发行版](https://github.com/styayur/matsh/releases/latest)
 

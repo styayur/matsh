@@ -1,5 +1,6 @@
 import {compareAnswer,explainDifference,solutions} from './answer';
 import {equationStep,checkSteps,compareRational,residual,counterexample} from '../symbolic/rational';
+import {furtherTasks} from './further-tasks';
 import {advancedTasks} from './advanced-tasks';
 
 type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real'|'truth';
@@ -44,7 +45,8 @@ export const tasks:Task[]=[
  {id:'regression-coefficients',hint:['先求斜率，拟合直线经过样本中心。','Find the slope, then pass the line through the sample center.'],field:'linear',level:2,kind:'vector',answer:'[1/2,3/2]',concept:'regression',zh:'给定 (0,1),(1,1),(2,4)，求最小二乘直线的 [截距,斜率]。',en:'Fit a least squares line to (0,1),(1,1),(2,4). Give [intercept,slope].',why:['横纵均值为 1 和 2。离差乘积和 3 除以横向离差平方和 2，直线经过均值点。','The means are 1 and 2. Divide the cross sum 3 by the horizontal sum of squares 2 and pass the line through the means.']},
  {id:'jordan-square',hint:['分离标量矩阵和严格上三角部分。','Separate the scalar matrix from the strictly upper triangular part.'],concept:'linear-eigen',field:'linear',level:2,kind:'matrix',answer:'[[4,4],[0,4]]',zh:'写出矩阵 [[2,1],[0,2]] 的平方。',en:'Square the matrix [[2,1],[0,2]].',why:['分解为 2I+N，其中 N²=0，展开得到 4I+4N。','Write 2I+N with N²=0 and expand to get 4I+4N.']},
  {id:'principal-square',hint:['先固定主辐角，再将辐角减半。','Choose the principal argument before halving it.'],concept:'complex-root',field:'complex',level:2,kind:'vector',answer:'[0,3]',zh:'采用辐角 (−π,π]，将 −9 的主平方根写成 [实部,虚部]。',en:'With argument in (−π,π], write the principal square root of −9 as [real,imaginary].',why:['模开平方，辐角 π 减半。−3i 是另一个根。','Take the square root of the modulus and halve the argument π. The other root is −3i.']},
- {id:'ode-initial',hint:['先积分得到速度，利用导数初值。','Integrate once and apply the initial velocity.'],ode:[[0,0,1],'4',[4,-3]],concept:'ode',field:'ode',level:2,kind:'polynomial',answer:'2*x^2-3*x+4',zh:'求初值问题 y″=4，y(0)=4，y′(0)=−3 的解。',en:'Solve y″=4 with y(0)=4 and y′(0)=−3.',why:['积分两次，斜率初值确定一次项，函数初值确定常数项。','Integrate twice. Initial velocity fixes the linear coefficient and initial position fixes the constant.']}
+ {id:'ode-initial',hint:['先积分得到速度，利用导数初值。','Integrate once and apply the initial velocity.'],ode:[[0,0,1],'4',[4,-3]],concept:'ode',field:'ode',level:2,kind:'polynomial',answer:'2*x^2-3*x+4',zh:'求初值问题 y″=4，y(0)=4，y′(0)=−3 的解。',en:'Solve y″=4 with y(0)=4 and y′(0)=−3.',why:['积分两次，斜率初值确定一次项，函数初值确定常数项。','Integrate twice. Initial velocity fixes the linear coefficient and initial position fixes the constant.']},
+ ...furtherTasks
 ];
 
 export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'domain'|'unknown'|'constant'|'initial'{
