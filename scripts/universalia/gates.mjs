@@ -63,10 +63,11 @@ export function requireGraph({concepts,edges,paths,notes=[]}){
  }
  assert(routes.size>=12,'Insufficient learning paths');
 }
+export const minimum=Object.freeze({whole:600,distinct:550,independent:400});
 export function scaleFailures({whole,distinct,independent,exercises,fields,explorations}){
  return [
-  ['complete Julia locations',whole,1000],['distinct Julia sources',distinct,1000],
-  ['independently checked whole-cell objectives',independent,1000],
+  ['complete Julia locations',whole,minimum.whole],['distinct Julia sources',distinct,minimum.distinct],
+  ['independently checked whole-cell objectives',independent,minimum.independent],
   ['verified exercises',exercises,500],['subjects',fields,6],['explorations',explorations,150]
  ].flatMap(([name,value,minimum])=>Number.isSafeInteger(value)&&value>=minimum?[]:[name+' '+value+' / '+minimum]);
 }

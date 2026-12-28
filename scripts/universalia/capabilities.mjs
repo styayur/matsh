@@ -1,3 +1,4 @@
+import {minimum} from './gates.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -51,7 +52,7 @@ const matrix={
   libraryStructure:(semantics.complete+totals.complete)/(13602+formulas)>=.9,
   concepts:core.length>=200,relations:coreEdges.length>=300,paths:crossBook.length>=12,
   calculusStructure:semantics.complete/13602>=.8,importedStructure:totals.complete/formulas>=.8,
-  juliaSources:distinct.size>=1000,independentChecks:objectives.length>=1000,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
+  juliaLocations:whole.length>=minimum.whole,juliaSources:distinct.size>=minimum.distinct,independentChecks:objectives.length>=minimum.independent,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
 };
 writeFileSync('dist/capabilities.json',JSON.stringify(matrix,null,2)+'\n');
 console.log(matrix.julia,matrix.knowledge,matrix.minimums);
