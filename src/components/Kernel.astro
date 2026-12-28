@@ -1,0 +1,38 @@
+---
+const {en}=Astro.props;
+const operations=[
+ ['elimination','消元、行列式、秩与零空间','Elimination, determinant, rank and null space','A',[[[1,2,3],[2,4,6]]]],
+ ['qr','正交投影与最小二乘','Projection and least squares via QR','A, b',[[[1,1],[0,1],[1,0]],[2,0,3]]],
+ ['lu','主元 LU 分解与解方程','Pivoted LU and solve','A, b',[[[0,2],[1,1]],[6,5]]],
+ ['svd','紧致奇异值分解','Compact SVD','A',[[[1,2],[3,4],[1,0]]]],
+ ['eigen2','实对称矩阵特征对','Symmetric eigenpairs','A (2×2)',[[[3,1],[1,3]]]],
+ ['distribution','分布函数与矩','Distribution and moments','normal σ / exponential λ / bernoulli p / poisson λ, x',['normal',1,1.96]],
+ ['sampleStats','样本、线性拟合与双侧 Z 检验','Sample, regression and two-sided Z test','X, Y, σ, μ₀',[[2,3,4,6],[2,4,5,7],1,3]],
+ ['simulate','蒙特卡洛估计 π','Monte Carlo estimate of π','n, seed',[12000,37]],
+ ['mapping','复映射与雅可比矩阵','Complex map and Jacobian','square / conjugate / exp / inverse, Re, Im',['square',1,2]],
+ ['contour','逆时针圆周积分','Counterclockwise circle integral','inverse / square / exp / conjugate, r, n',['inverse',1,128]],
+ ['exponential','复指数麦克劳林多项式','Complex exponential series','Re, Im, n',[0,3.14159265,20]],
+ ['ode','欧拉与四阶龙格–库塔','Euler and Runge–Kutta 4','y′ = λy · λ, y₀, t, n',[-2,3,1,8]],
+ ['interpolate','牛顿插值','Newton interpolation','X, Y, t',[[0,1,3],[2,3,7],1.5]]
+] as const;
+---
+<details class="kernel">
+ <summary>{en?'Numerical workbench':'数值计算台'}</summary>
+ <p>{en?'Edit the JSON argument list. All results use floating point. Matrices up to 16 × 16. Rank depends on the threshold. A small Cauchy–Riemann residual does not establish analyticity.':'编辑 JSON 参数列表。结果为浮点近似。矩阵至多 16 × 16，秩取决于阈值。柯西–黎曼残差小不能证明解析性。'}</p>
+ <label>{en?'Method':'方法'} <select>{operations.map(([key,zh,english,params,data])=><option value={key} data-example={JSON.stringify(data)}>{en?english:zh} · {params}</option>)}</select></label>
+ <label>{en?'Arguments':'参数'}<textarea rows="2" maxlength="16384" spellcheck="false"></textarea></label>
+ <button type="button" class="vc-btn" data-run>{en?'Calculate':'计算'}</button>
+ <button type="button" class="vc-btn" data-stop disabled>{en?'Stop':'停止'}</button>
+ <output aria-live="polite"></output>
+</details>
+<style>
+.kernel{margin:1rem 0;border-block:1px solid var(--line);padding:1rem 0}
+summary{font-weight:600;color:var(--accent);cursor:pointer}
+textarea,select{display:block;width:100%;border:1px solid var(--control);background:var(--paper);color:var(--ink);font:inherit;padding:.4rem;box-sizing:border-box;margin:.35rem 0}
+textarea,output{font: .94rem/1.55 var(--mono)}
+output{display:block;max-height:24rem;overflow:auto;white-space:pre-wrap;margin-top:.6rem}
+</style>
+<script>
+ import {mountKernel} from '../universalia/kernel-ui';
+ document.querySelectorAll<HTMLElement>('.kernel').forEach(mountKernel);
+</script>

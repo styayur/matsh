@@ -5,7 +5,7 @@ import {topological} from '@/cognition/graph';
 import refs from './fixtures/julia_refs.json';
 
 it('separates linked editions, complete text and authored studies',()=>{
- expect(volumes.filter(b=>b.status==='book')).toHaveLength(1);
+ expect(volumes.filter(b=>b.status==='book').map(b=>b.id)).toEqual(expect.arrayContaining(['cwj','random','ims']));
  expect(volumes[0].sections).toHaveLength(73);
  expect(new Set(studies.map(s=>s.course)).size).toBe(6);
  expect(()=>buildCatalog([...volumes,volumes[0]])).toThrow();

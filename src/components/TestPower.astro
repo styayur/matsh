@@ -1,0 +1,61 @@
+---
+const {en}=Astro.props;
+---
+<details class="power" id="test-power">
+ <summary>{en?'Explore statistical power':'探索检验功效'}</summary>
+ <p>{en?'Take an independent normal sample with known σ. Reject the null mean μ₀ when |Z| > 1.96. The horizontal axis is the standardized true effect δ = (μ − μ₀)/σ. The vertical axis shows the probability of rejection.':'假设独立正态样本且 σ 已知。双侧检验在 |Z| > 1.96 时拒绝均值为 μ₀ 的原假设。横轴为真实标准化效应 δ = (μ − μ₀)/σ，纵轴为拒绝概率。'}</p>
+ <label>{en?'Sample size':'样本量'} n <input type="range" min="1" max="200" value="25" name="size"/></label>
+ <label>{en?'Effect':'效应'} δ <input type="range" min="-1" max="1" step=".01" value=".4" name="effect"/></label>
+ <svg role="img" aria-label={en?'Two-sided Z test power by standardized effect':'双侧 Z 检验的功效随标准化效应变化'}></svg>
+ <output aria-live="polite"></output>
+ <p>{en?'Move δ to zero. Even as n grows, rejection under the null stays at 5%. The dashed line marks this probability.':'将 δ 调到零。即使增大样本量，原假设成立时的拒绝概率仍为 5%。虚线标出这个概率。'}</p>
+ <button class="vc-btn" type="button">{en?'Reset':'重置'}</button>
+</details>
+<style>
+.power{margin:1em 0}
+summary{cursor:pointer}
+label{display:block;margin-block:.75em}
+input{vertical-align:middle;max-width:60%}
+svg{display:block;width:min(100%,36rem);color:var(--ink);fill:currentColor}
+output{display:block;margin-block:.5em}
+</style>
+<script>
+ import {draw,fmt} from '@/mathesis/plot';
+ import {flow} from '@/mathesis/flow';
+ import {zPower} from '@/universalia/kernel';
+ import {load,save} from '@/mathesis/storage';
+ import type {Point} from '@/algorithms/adaptive';
+
+ const box=document.querySelector<HTMLDetailsElement>('#test-power');
+ if(box){
+  const [size,effect]=box.querySelectorAll('input');
+  const en=document.documentElement.lang==='en';
+  const key='note:power:bi:parameters';
+  const parameters=load(key)?.split(',');
+  if(parameters?.length===2){
+   size.value=parameters[0];effect.value=parameters[1];
+  }
+  const graph=flow({n:25,d:.4},{
+   power:{deps:['n','d'],derive:zPower},
+   shift:{deps:['n','d'],derive:(n,d)=>Math.sqrt(n)*d}
+  });
+  let curve:Point[]=[];
+  function update(){
+   if(!box)return;
+   const n=size.valueAsNumber,d=effect.valueAsNumber;
+   const dirty=graph.set({n,d});
+   if(!curve.length||dirty.has('n'))curve=Array.from({length:201},(_,j)=>{
+    const x=(j-100)/100;
+    return [x,zPower(n,x)];
+   });
+   const y=graph.get('power');
+   draw(box.querySelector('svg')!,{lines:[curve],secondary:[[[-1,.05],[1,.05]]],dots:[[d,y]]});
+   const label=en?(d?'Power':'Type I error'):(d?'检验功效':'第一类错误概率');
+   box.querySelector('output')!.textContent='n = '+n+' · δ = '+d+' · δ√n ≈ '+fmt(graph.get('shift'))+' · '+label+' ≈ '+fmt(y);
+  }
+  box.ontoggle=()=>{if(box.open)update()};
+  if(box.open)update();
+  box.oninput=()=>{update();save(key,size.value+','+effect.value)};
+  box.querySelector('button')!.onclick=()=>{size.value='25';effect.value='.4';save(key,'');update()};
+ }
+</script>

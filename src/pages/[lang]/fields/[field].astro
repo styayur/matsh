@@ -1,0 +1,95 @@
+---
+import Base from '../../../layouts/Base.astro';
+import {LANGS,pick,localePath} from '../../../i18n';
+import {fields,notes} from '../../../universalia/books';
+import diffy from '../../../../books/diffyqs/selection.json';
+import Kernel from '../../../components/Kernel.astro';
+import Offline from '../../../components/Offline.astro';
+import FieldFigure from '../../../components/FieldFigure.astro';
+import katex from 'katex';
+export function getStaticPaths(){
+ return LANGS.flatMap(lang=>fields.map(field=>({params:{lang,field:field.id},props:{lang,field}})));
+}
+const {lang,field}=Astro.props;
+const en=lang==='en',t=(zh:string,eng:string)=>en?eng:zh;
+const root=localePath(lang);
+const prompts=[
+ t('向前一步，预测 f(x+h)。','Predict f(x+h) one step ahead.'),
+ t('求这一步的平均变化率。','Find the average rate over the step.'),
+ t('有人直接用切线代替原曲线。实际值减估计值是多少？','A tangent replaces the curve. What is the actual value minus the prediction?')
+];
+const walkthrough:Record<string,string[]>={
+ calculus:['例如弹簧从 0 拉到 2，末端力为 6。力随位移线性增加，故平均力为 3，功为 3×2=6。直接用末端力会高估一倍。','Stretch a spring from 0 to 2. The final force is 6. Linear growth gives mean force 3 and work 3×2=6. Using the final force doubles the answer.'],
+ linear:['求 (0,1) 在 (1,2) 上的投影。设投影为 c(1,2)，残差必须垂直于 (1,2)，故 −c+2(1−2c)=0，解得 c=2/5。投影是 (2/5,4/5)，系数本身是标量。','Project (0,1) onto (1,2). Write the projection as c(1,2). Orthogonality of the residual gives −c+2(1−2c)=0, so c=2/5. The projection is (2/5,4/5).'],
+ probability:['设 16 次独立正态测量的标准差已知为 2，样本均值为 10。标准误为 2/√16=0.5，取双侧 95% 分位数约 1.96，得区间 [9.02,10.98]。95% 描述重复抽样时的覆盖率。','For 16 independent normal readings with known deviation 2 and sample mean 10, the standard error is 2/√16=0.5. Using 1.96 gives [9.02,10.98]. The 95% refers to coverage under repeated sampling.'],
+ complex:['令 z=1+i。直接展开 z²=1+2i−1=2i。再用极坐标验算，模由 √2 变成 2，辐角由 π/4 变为 π/2。','Let z=1+i. Expand z²=1+2i−1=2i. In polar form the modulus squares from √2 to 2 and the angle doubles from π/4 to π/2.'],
+ ode:['取 y′=−2y，y(0)=3。分离变量得 y=3e⁻²ᵗ。代回得到 y′=−6e⁻²ᵗ=−2y，且初值为 3。用下方计算台对照离散步进。','Separate y′=−2y with y(0)=3 to get y=3 exp(−2t). Substitution gives y′=−6 exp(−2t)=−2y and the correct initial value. Compare discrete steps below.'],
+ numerical:['解 t²=2，从 t=2 作切线。斜率 4，函数值 2，下一点为 2−2/4=1.5。代回残差为 0.25，真误差为 1.5−√2，两者量纲不同。','Solve t²=2 from t=2. The residual is 2 and the slope is 4. The tangent intercept is 1.5. Its residual is 0.25 while its error is 1.5−√2.']
+};
+---
+<Base lang={lang} rest={'fields/'+field.id} title={pick(field.title,lang)+' · Matsh'}>
+ <article class="field" data-field={field.id}>
+  <nav><a href={root+'library/#fields'}>← {t('数学书架','Library')}</a>　 Matsh · MIT · 1.0</nav>
+  <h1 class="vc-h1">{pick(field.title,lang)}</h1>
+  <p>{t('先看模型，再移动横坐标。实线连接样本，虚线为切线，空心点是切线预测。两者的差有多大？','Read the model and move the sample. Compare the solid chord with the dashed tangent. How far is its hollow prediction from the curve?')}</p>
+  <nav><a href={root+'read/'+field.foundation+'/'}>{t('先修章节','Prerequisite text')} ↗</a>　<a href="#work">{t('计算台','Workbench')}</a>　<a href="#continue" id="continue" hidden></a></nav>
+  <details class="example"><summary>{t('书面解答示范','Worked example')}</summary><p>{walkthrough[field.id][+en]}</p></details>
+  <FieldFigure id={field.id} en={en}/>
+  {field.id==='ode'&&<section class="selection"><h2 class="vc-h2">{diffy.title} · {diffy.version}</h2>
+   <p>{t('选读四式。Matsh 去掉排版标记和句末标点，新增双语导读。本节采用','Four selected equations. Matsh removed layout macros and end punctuation and added bilingual notes. This section uses')} <a href={diffy.licenseUrl}>{diffy.license}</a> · © <a href={diffy.url}>{diffy.author}</a></p>
+   {diffy.blocks.map((b,i)=><div id={b.anchor}>
+    <a href={b.source}>§ {b.anchor}</a><div class="display" set:html={katex.renderToString(b.tex,{displayMode:true,trust:false})}></div><p>{pick(notes[i],lang)}</p>
+   </div>)}
+  </section>}
+  <h2 class="vc-h2">{t('沿模型探索','Explore the models')}</h2>
+  {field.lessons.map((lesson,i)=><details class="explore" id={lesson.id} open={i===0} data-src={lesson.expression} data-answer={lesson.answer}>
+    <summary><span>{String(i+1).padStart(2,'0')}</span> {pick(lesson.title,lang)} <small></small></summary>
+    <p>{pick(lesson.reason,lang)}</p>
+    <p class="expression">f(x) = {lesson.expression}　·　h = 0.25</p>
+    <div class="scene">
+     <svg role="img" aria-label={pick(lesson.title,lang)} viewBox="0 0 540 275"></svg>
+     <label>x = <output></output><input type="range" min="2" max="8" step="1" value="4"/></label>
+     <div class="values"></div>
+    </div>
+    <p>{t('请填小数，容差为 10⁻⁶ × max(1, |答案|)。','Use decimals within 10⁻⁶ × max(1, |answer|).')}</p>
+    {[pick(lesson.task,lang),...prompts].map((q,j)=><form>
+     <label>{j+1}. {q}<input type="text" maxlength="48" autocomplete="off" /></label>
+     <button class="vc-btn">{t('核对','Check')}</button>
+     <output aria-live="polite"></output>
+    </form>)}
+    <details class="solution"><summary>{t('核对步骤与答案','Steps and answers')}</summary><p>{pick(lesson.reason,lang)}</p><div></div></details>
+    <nav><a href={root+lesson.prerequisite}>{t('回顾前一节','Review previous section')}</a>　<button class="vc-btn mark" type="button">{t('收藏','Bookmark')}</button>　<button class="vc-btn reset" type="button">{t('重置','Reset')}</button></nav>
+   </details>)}
+  <div id="work"><Kernel en={en}/></div>
+  <Offline en={en}/>
+  <nav>{fields.filter(f=>f.id!==field.id).map(f=><a href={root+'fields/'+f.id+'/'}>{pick(f.title,lang)}　</a>)}</nav>
+  <p id="reading-status" role="status"></p>
+ </article>
+</Base>
+<script>
+ import {initField} from '../../../universalia/field-client';
+ initField();
+</script>
+<style>
+.field{max-width:var(--measure);margin:auto;line-height:var(--leading);font-size:var(--type-size);overflow-wrap:anywhere}
+.field nav,.field form,.values,.field small{font:1rem/1.7 var(--ui);color:var(--muted)}
+.field p,.field summary{white-space:pre-line}
+.field summary{cursor:pointer;font-weight:600}
+.example{margin:1rem 0}
+.selection{font-family:var(--serif)}
+.display{overflow:auto;font-size:.95em}
+.explore,.selection>div{border-top:1px solid var(--line);padding:.75rem 0;scroll-margin-top:5rem}
+.explore[open]{padding-bottom:1.7rem}
+.explore summary span{color:var(--muted);font: .85rem var(--mono);margin-inline:.3rem}
+.explore p{font-family:var(--serif)}
+.explore .expression,.values,.solution div{font: .98rem/1.7 var(--mono);white-space:pre-wrap}
+.scene{padding:.7rem;background:var(--surface);text-align:center}
+.scene svg{width:100%;max-width:34rem;fill:var(--ink);font:14px var(--ui)}
+.scene label{display:flex;align-items:center;gap:.4rem;font-variant-numeric:tabular-nums}
+.scene input{flex:1;min-width:5rem;accent-color:var(--accent)}
+form{margin-block:.8rem}
+form input{display:inline-block;width:8rem;padding:.3rem;margin:.2rem .6rem;background:var(--paper);color:var(--ink);border:1px solid var(--control);font:inherit}
+form output{display:block;color:var(--accent)}
+.solution{margin:1rem 0}
+@media print{.field nav,.field button,.scene input{display:none}.scene{break-inside:avoid}}
+</style>

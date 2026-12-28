@@ -3,8 +3,9 @@ import type { Lang, Loc } from '@/lib/types';
 export const LANGS: Lang[] = ['zh-CN', 'en', 'bilingual'];
 export const DEFAULT_LANG: Lang = 'zh-CN';
 export const STORAGE_KEY = 'visualcalculus.lang';
-export const VERSION = 'v1.6.0';
-export const CODENAME = 'Lectio';
+import release from '../../release.json';
+export const VERSION = release.calver?'v'+release.calver:release.milestone+'-dev.0';
+export const CODENAME = release.codename;
 
 export function isLang(v: string | undefined | null): v is Lang {
   return v === 'zh-CN' || v === 'en' || v === 'bilingual';

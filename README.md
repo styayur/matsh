@@ -1,5 +1,9 @@
 # Matsh · VisualCalculus
 
+The library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter identifies its available languages. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
+
+**Universalia · 2026.12.0** · Open the library to explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
+
 [Read Improper Integrals](https://styayur.github.io/matsh/en/read/integrals-improper-integrals/#math-1) · [Latest release](https://github.com/styayur/matsh/releases/latest)
 
 Lectio opens on white paper. Open **Aa** to select warm paper or dark mode, change the type size, spacing and column width, or focus on the chapter. In bilingual chapters, follow the small language links beside matching section titles.
@@ -19,7 +23,7 @@ Read all 73 formal entries of Calculus with Julia 0.27 in English and Simplified
 [Algorithms](lab/catalog.json) · [Measurements and reproduction](docs/releases/synthesis/README.md) · [Optional links and export](docs/research/integrations.md)
 
 ## Status
-Source version **1.6.0 — Lectio**. [Release checks](docs/releases/gates.md) cover the static entry page, language links, dependency review and verified Pages deployment. Licensed MIT. see [LICENSE](LICENSE)
+See the [integration report](docs/releases/universalia/README.md), [CalVer policy](docs/releases/universalia/versioning.md) and [release checks](docs/releases/gates.md). Application code is MIT. The [Lebl selection and its annotations](books/diffyqs/README.md) are CC BY-SA 4.0. See [LICENSE](LICENSE)
 and [NOTICE](NOTICE) for upstream attribution and third-party notices.
 
 The [bilingual textbook](https://styayur.github.io/matsh/en/chapters/) includes all 73 active entries, with full-text and TeX search, local bookmarks, progress and print support. See [scope and reproduction](docs/releases/corpus/README.md).

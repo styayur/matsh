@@ -1,0 +1,130 @@
+---
+import {tasks} from '@/universalia/assessment';
+import {edges,concept} from '@/universalia/concepts';
+const {en}=Astro.props;
+function prerequisite(id?:string){
+ const edge=edges.find(e=>e.from===id&&['requires','uses','implements'].includes(e.type));
+ return edge?concept(edge.to):undefined;
+}
+const fields:Record<string,[string,string]>={
+ calculus:['微积分','Calculus'],linear:['线性代数','Linear algebra'],probability:['概率','Probability'],
+ complex:['复变函数','Complex analysis'],ode:['常微分方程','Differential equations'],numerical:['数值分析','Numerical analysis']
+};
+const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，使用 * 与 ^',vector:'[a,b,…]',matrix:'[[a,b],[c,d]]',set:'{a,b,…}, ∅',interval:'(a,b), [a,b], …',real:en?'Number or fraction':'数值或分数',truth:en?'True or false':'真或假'};
+---
+<section id="structured">
+ <h2 class="vc-h2">{en?'Six-subject practice':'六科练习'}</h2>
+ <p>{en?'Use integers, decimals or fractions, including in arrays. Answers are exact unless a tolerance is shown. Polynomial identities require a domain check.':'可输入整数、小数或分数，数组内也可使用。未标容差的答案按精确值核验。多项式恒等式同时检查定义域。'}</p>
+ {tasks.map(task=><details id={task.id}>
+  <summary>{fields[task.field][en?1:0]} · {en?'Level':'难度'} {task.level} · {en?task.en:task.zh}</summary>
+  <form data-task={task.id}>
+   {task.kind==='set'&&task.equation&&<small>{en?'Optional · use x and separate equations with =>. End with the solution set. Each step must preserve every real solution.':'可选 · 用 x 表示未知数，用 => 分隔方程，最后填写解集。每一步都须保持实解集不变。'}</small>}
+   {task.kind==='polynomial'&&!task.family&&<small>{en?'Optional · separate equivalent steps with =>. Each identity and the final answer are checked.':'可选 · 用 => 分隔恒等变形，逐步检查等价性并核验最终答案。'}</small>}
+   <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
+   {task.id==='secant-point'&&<figure data-secant>
+    <svg viewBox="0 0 310 250" role="img" aria-label={en?'Curve of x squared minus two with the secant through (1,−1) and (2,2).':'函数 x²−2 的图像和经过 (1,−1)、(2,2) 的割线。'}>
+     <path d="M16 160H300 M44 26V228" stroke="currentColor" fill="none"/>
+     <path d="M44 216Q158 160 272 48" fill="none" stroke="currentColor" stroke-width="2"/>
+     <path d="M44 216L272 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 3"/>
+     <g fill="currentColor" font-size="14">
+      <text x="9" y="220">−1</text><text x="22" y="154">0</text><text x="22" y="52">2</text>
+      <text x="40" y="244">1</text><text x="268" y="181">2</text><text x="295" y="180">x</text>
+     </g>
+     <circle cx="44" cy="216" r="5" fill="var(--accent)"/>
+    </svg>
+    <figcaption>{en?'Move the point on the dashed secant to its x-intercept, or enter a fraction above.':'沿虚线割线移动标记至横轴交点，也可直接在上方输入分数。'}</figcaption>
+    <label>{en?'Point on secant':'割线上的点'} <input type="range" min="12" max="24" step="1" value="12" aria-valuetext="x = 1, y = −1"/></label>
+    <span>x = 1, y = −1</span>
+   </figure>}
+   <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
+   <span role="status"></span>
+   {[prerequisite(task.concept)].map(item=>item&&<a hidden data-review href={'../'+item.route}>
+    {en?'Review first · '+item.en:'建议先复习 · '+item.zh}
+   </a>)}
+  </form>
+  {task.hint&&<details><summary>{en?'Hint':'提示'}</summary>{task.hint[en?1:0]}</details>}
+  <details><summary>{en?'Reasoning':'参考解法'}</summary>{task.why[en?1:0]} <code>{task.answer}</code></details>
+  {task.concept&&<a href={'../library/#concept-'+task.concept}>{en?'Related reading':'关联阅读'} →</a>}
+ </details>)}
+</section>
+<script>
+ import {assessChain,diagnose,tasks} from '@/universalia/assessment';
+ const en=document.documentElement.lang==='en';
+ function showTask(){
+  const task=document.getElementById(location.hash.slice(1));
+  if(task instanceof HTMLDetailsElement&&task.closest('#structured'))task.open=true;
+ }
+ showTask();
+ addEventListener('hashchange',showTask);
+ const messages={
+  correct:en?'Correct.':'正确。',
+  initial:en?'Check the initial values and derivatives at zero.':'请核对零点处的初值及各阶导数。',
+  constant:en?'End with +C for the arbitrary constant.':'请在末尾加上任意常数 +C。',
+  retry:en?'Check the values, order and boundaries.':'请核对数值、顺序和边界。',
+  invalid:en?'Check the input format.':'请核对填写格式。',
+  unknown:en?'Identity unproved. Check the solution.':'未能证明等价，请核对解法。',
+  domain:en?'Check the domain and any excluded points before claiming equivalence.':'请先核对定义域和被排除的点，再判断是否等价。'
+ };
+ const details={
+  sign:en?'A sign is reversed. Check the orientation or sign convention.':'有一处正负号相反，请检查方向或符号约定。',
+  shape:en?'Check the number of entries and the matrix dimensions.':'请核对分量个数和矩阵行列数。',
+  endpoint:en?'Check which endpoints belong to the interval.':'请检查区间边界，核对端点是否应包含在内。',
+  extra:en?'The set contains an extra value. Substitute each value back into the problem.':'集合中有多余的值，请逐项代回原题检查。',
+  missing:en?'The set is incomplete. Check every branch.':'集合不完整，请检查是否漏掉了分支。',
+  probability:en?'Each probability must lie in [0,1].':'概率必须在 [0,1] 内。',
+  precision:en?'The result is close. Keep exact fractions until the last step.':'结果接近，请保留精确分数到最后一步。',
+  concept:en?'Recheck the assumptions and look for a counterexample.':'请重新检查前提并尝试寻找反例。',
+  value:messages.retry
+ };
+ for(const form of document.querySelectorAll<HTMLFormElement>('form[data-task]')){
+  const task=tasks.find(t=>t.id===form.dataset.task)!;
+  const out=form.querySelector<HTMLElement>('[role=status]')!;
+  const link=form.querySelector<HTMLAnchorElement>('[data-review]');
+  const graph=form.querySelector<HTMLElement>('[data-secant]');
+  if(graph){
+   const range=graph.querySelector('input')!;
+   const answer=form.querySelector<HTMLInputElement>('input[type=text]')!;
+   function plot(k:number){
+    const y=k/4-4;
+    const p=graph!.querySelector('circle')!;
+    p.setAttribute('cx',String(44+19*(k-12)));
+    p.setAttribute('cy',String(160-56*y));
+    const coordinates='x = '+k+'/12, y = '+y;
+    range.setAttribute('aria-valuetext',coordinates);
+    graph!.querySelector('span')!.textContent=coordinates;
+   }
+   range.oninput=()=>{plot(range.valueAsNumber);answer.value=range.value+'/12'};
+   form.onreset=()=>plot(12);
+  }
+  form.oninput=()=>{out.textContent='';if(link)link.hidden=true};
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const input=form.querySelector('input')!.value;
+   const verdict=assessChain(task,input);
+   const {result}=verdict;
+   const step='step' in verdict?verdict.step:undefined;
+   const reason=diagnose(task,input,verdict);
+   let message=typeof reason==='string'?details[reason]:messages[result];
+   if(reason&&typeof reason==='object'){
+    const missing=en?'undefined':'无定义';
+    message+=' x = '+reason.x+(en?' gives ':' 时，')+(reason.left??missing)+' ≠ '+(reason.right??missing);
+   }
+   out.textContent=(step?(en?'Rewrite '+step+' · ':'第 '+step+' 步变形 · '):'')+message;
+   if(link)link.hidden=!['retry','domain','initial','constant'].includes(result);
+   form.dispatchEvent(new CustomEvent('assessed',{detail:result}));
+  };
+ }
+</script>
+<style>
+summary{cursor:pointer}
+details{margin:.9em 0}
+form{margin:.7em 0;display:grid;justify-items:start;gap:.55em}
+form label{min-width:0;max-width:100%}
+form small{line-height:1.6;color:var(--muted)}
+form [role=status]:empty{display:none}
+figure{width:min(19rem,100%);min-width:0;margin:0}
+figure svg,figure input[type=range]{width:100%;display:block}
+figure figcaption,figure span{font-size:.9em}
+form input{box-sizing:border-box;display:block;margin-top:.35em;width:min(24rem,100%)}
+input{background:var(--paper);color:var(--ink);max-width:100%;font:inherit;padding:.4em;border:1px solid var(--control)}
+</style>

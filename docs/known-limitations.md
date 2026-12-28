@@ -2,6 +2,10 @@
 
 Stated honestly so nothing here is mistaken for "done" beyond what it is.
 
+## Universalia
+
+The browser executes bounded mathematical operations. It cannot load Julia packages, render a Plots backend, or reproduce arbitrary notebooks. Curve tables sample coordinates. A sampled interval can hide a singularity. A grid and sign search can miss tangencies or tightly clustered roots. An embedded quadrature estimate is heuristic. Function checks cover the displayed arguments, with no assertion about the full domain. A matching lesson key alone provides no independent mathematical verification. The automated review has no human expert sign-off.
+
 ## Deliberately excluded upstream material
 - The 84 independent image paths have individual source links. Selected generated Julia figures and text results are static snapshots. Interactive external scripts are excluded.
 - **Site analytics & Google metadata** from the original `_quarto.yml` are not

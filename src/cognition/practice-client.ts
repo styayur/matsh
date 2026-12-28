@@ -1,5 +1,7 @@
 import {cases,evaluateCase} from './cases';
 import {checkAnswer,problems} from './practice';
+import {tasks} from '../universalia/assessment';
+import {progressByConcept} from './practice-progress';
 
 interface Entry {attempts:number; mistakes:number; done:boolean}
 type History=Record<string,Entry>;
@@ -14,7 +16,7 @@ export function startPractice(){
    remember.checked=localStorage.getItem(key+':on')==='1';
    if(remember.checked){
     const raw=JSON.parse(localStorage.getItem(key)||'{}');
-    for(const p of problems){
+    for(const p of [...problems,...tasks]){
      const row=raw?.[p.id];
      if(row&&Number.isSafeInteger(row.attempts)&&Number.isSafeInteger(row.mistakes)&&row.attempts>=row.mistakes&&row.mistakes>=0&&typeof row.done==='boolean'){
       history[p.id]={attempts:row.attempts,mistakes:row.mistakes,done:row.done};
@@ -25,13 +27,28 @@ export function startPractice(){
  function render(){
    const list=el('practice-history');
    list.replaceChildren();
-   for(const [id,row] of Object.entries(history)){
+   const statuses=progressByConcept(tasks,history);
+   const counts={review:0,first:0,transfer:0};
+   for(const status of statuses.values())counts[status]++;
+   el('concept-progress').textContent=statuses.size?tr(
+     '按每道结构化练习的最近一次判定汇总知识点。待复习 '+counts.review+' 个，一题通过 '+counts.first+' 个，多道不同题均通过 '+counts.transfer+' 个。',
+     'Topics by latest graded response per structured problem. Review '+counts.review+' · One problem passed '+counts.first+' · Multiple distinct problems passed '+counts.transfer+'.'
+   ):'';
+   for(const [id,row] of Object.entries(history).sort((a,b)=>Number(a[1].done)-Number(b[1].done))){
      const li=document.createElement('li'),a=document.createElement('a');
      a.href='#'+id;
-     a.textContent=tr('第 '+(problems.findIndex(p=>p.id===id)+1)+' 题','Problem '+(problems.findIndex(p=>p.id===id)+1))+
+     const task=tasks.find(t=>t.id===id);
+     a.textContent=(task?tr(task.zh,task.en):tr('第 '+(problems.findIndex(p=>p.id===id)+1)+' 题','Problem '+(problems.findIndex(p=>p.id===id)+1)))+
        tr(' · 尝试 ',' · Attempts ')+row.attempts+tr(' · 错误 ',' · Mistakes ')+row.mistakes+
        (row.done?tr(' · 已回顾',' · Reviewed'):tr(' · 待回顾',' · Review'));
-     li.append(a);list.append(li);
+     li.append(a);
+     const review=el(id).querySelector<HTMLAnchorElement>('a[data-review]');
+     if(!row.done&&review){
+      const recommendation=review.cloneNode(true) as HTMLAnchorElement;
+      recommendation.hidden=false;
+      li.append(' · ',recommendation);
+     }
+     list.append(li);
    }
  }
  function save(){
@@ -47,6 +64,18 @@ export function startPractice(){
     }
    }catch{unavailable()}
  };
+ for(const task of tasks){
+  const form=el(task.id).querySelector('form')!;
+  form.addEventListener('assessed',event=>{
+   const result=(event as CustomEvent).detail;
+   if(!['correct','retry','domain','initial','constant'].includes(result))return;
+   const row=history[task.id]??={attempts:0,mistakes:0,done:false};
+   row.attempts++;
+   row.done=result==='correct';
+   if(!row.done)row.mistakes++;
+   save();
+  });
+ }
  for(const p of problems){
   const section=el(p.id);
   const done=section.querySelector<HTMLInputElement>('.complete')!;
@@ -94,6 +123,7 @@ export function startPractice(){
     document.querySelectorAll<HTMLInputElement>('.complete').forEach(x=>x.checked=false);
     document.querySelectorAll<HTMLFormElement>('.practice form').forEach(f=>f.reset());
     document.querySelectorAll<HTMLElement>('.practice [role=status]').forEach(o=>o.textContent='');
+    document.querySelectorAll<HTMLElement>('form[data-task] [data-review]').forEach(a=>a.hidden=true);
    }catch{unavailable()}
  };
 }

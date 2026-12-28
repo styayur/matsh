@@ -1,3 +1,4 @@
+import {gradeCheckpoint} from '../universalia/checkpoint';
 import {run} from './runtime';
 import {draw,fmt} from './plot';
 import {load,save,stateTools} from './storage';
@@ -24,6 +25,9 @@ export function initCells(){
   const key=(kind:string,id:string)=>[kind,root.dataset.reader,en?'en':'zh',id.replace(/^en-/,'')].join(':');
   const reason=(pre:HTMLElement)=>({
    'Julia Base':t('Julia Base · 可在本机复算','Julia Base · local replay available'),
+   'fragment':t('只转换一个独立函数的右式，形参记为 x。忽略同单元的其他语句，原单元未执行。参考点 x = 0.5, 1, 2。','One isolated function body with parameter x. Other statements are omitted. The cell is not executed. Reference points x = 0.5, 1, 2.'),
+   'restricted':t('受限算术表达式，已与 Julia 参考值核对。','Restricted arithmetic expression checked against Julia.'),
+   'value-only':t('仅计算右式，未执行赋值或函数定义。形参记为 x，参考点为 0.5、1、2。','Evaluates the right side only. The assignment or definition is omitted. Reference samples use x = 0.5, 1, 2.'),
    'Matsh SVG':t('由 Julia 采样核对的 Matsh 重绘，原图依赖 Plots','Matsh reconstruction checked at Julia samples. The original needs Plots.'),
    'unverified-context':t('前置定义或运行环境未经验证，仅供阅读和编辑。','Context or environment unverified. Read and edit only.'),
    'package-or-io':t('依赖外部包或 I/O，网页不运行。','Package or I/O required. Execution unavailable.'),
@@ -83,14 +87,15 @@ export function initCells(){
    }
    for(const [op,zh,eng] of [
     ['value','求值','Evaluate'],['derivative','求导','Derivative'],['primitive','原函数','Antiderivative'],['simplify','化简','Simplify'],
-    ['root','零点 · 1e−10','Root · 1e−10'],['integral','积分 · 1e−9','Integral · 1e−9'],['sum','整数求和','Finite sum'],['limit','极限邻域','Near a limit'],['plot','图像与数表','Plot & table']
+    ['root','零点 · 1e−10','Root · 1e−10'],['integral','积分 · 1e−9','Integral · 1e−9'],['sum','整数求和','Finite sum'],['limit','极限邻域','Near a limit'],['plot','图像与数表','Plot & table'],
+    ['rationalLimit','有理式有限极限 · 精确','Finite rational limit · exact'],['taylor','有理式四阶展开 · 精确','Rational Taylor series · order 4']
    ]){
     const o=element('option',t(zh,eng));o.value=op;select.append(o);
    }
    bar.append(select);
    const x=num('x',1),a=num('a',range?.[0]??0),b=num('b',range?.[1]??1);
    function fields(){
-    x.parentElement!.hidden=!['value','limit'].includes(select.value);
+    x.parentElement!.hidden=!['value','limit','taylor','rationalLimit'].includes(select.value);
     a.parentElement!.hidden=b.parentElement!.hidden=!['plot','root','integral','sum'].includes(select.value);
    }
    select.value=range?'plot':'value';fields();
@@ -144,10 +149,77 @@ export function initCells(){
    const details=pre.closest('details')!;
    details.classList.add('ms-cell');
    const summary=details.querySelector('summary')!;
-   if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   if(pre.dataset.program)summary.textContent=t('Julia 整单元 · 浏览器执行','Julia cell · run in browser');
+   else if(pre.dataset.range)summary.textContent=t('Julia 源码与图像探索','Julia source & graph');
+   else if(pre.dataset.mode==='value-only')summary.textContent=t('Julia 源码 · 仅计算右式','Julia source · right side only');
+   else if(pre.dataset.mode==='fragment')summary.textContent=t('Julia 源码 · 仅探索局部函数','Julia source · isolated function only');
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.
    const line=pre.querySelector('code')!.textContent.trim();
+   const execute=(done:(r:Result)=>void,ast:unknown=JSON.parse(pre.dataset.program!))=>run({
+    op:'kernel',target:pre.dataset.offsets||Number(pre.dataset.depth)>1?'linked':'program',
+    src:JSON.stringify([ast]),x:0,a:0,b:0
+   },done);
+   if(pre.dataset.numericQuestion){
+    const question=element('form');question.className='ms-row';
+    const label=element('label',t('数值答案','Numerical answer'));
+    const field=element('input'),submit=element('button',t('计算并核对','Compute and check')),feedback=element('output');
+    field.type='number';field.step='any';field.required=true;
+    feedback.setAttribute('aria-live','polite');
+    let cancel:(()=>void)|undefined;
+    field.oninput=()=>{cancel?.();feedback.textContent=''};
+    question.onsubmit=e=>{
+     e.preventDefault();
+     const x=field.valueAsNumber;
+     if(!Number.isFinite(x)||submit.disabled)return;
+     submit.disabled=true;feedback.textContent=t('计算中…','Computing…');
+     cancel=execute(r=>{
+      submit.disabled=false;
+      feedback.textContent=t('无法核对，请重试。','Unable to check. Try again.');
+      if(r.status!=='ok')return;
+      let pair;
+      try{pair=JSON.parse(r.value)}catch{return}
+      const grade=gradeCheckpoint(pair,x);
+      if(grade==='invalid')return;
+      const atol=pair[1];
+      const message=grade==='match'?t('与计算值一致。','Matches the computed value.'):
+       grade==='low'?t('偏小，请检查单位和舍入。','Too low. Check units and rounding.'):t('偏大，请检查单位和舍入。','Too high. Check units and rounding.');
+      feedback.textContent=message+t(' 绝对容差 ',' Absolute tolerance ')+atol;
+      if(grade!=='match'&&cell.dataset.guidance)feedback.textContent+=' · '+cell.dataset.guidance;
+     });
+    };
+    label.append(field);question.append(label,submit,feedback);
+    if(cell.dataset.guidance){
+     const note=element('details');
+     note.append(element('summary',t('解题提示','Solution hint')),element('p',cell.dataset.guidance));
+     if(cell.dataset.concept){
+      const next=element('a',t('关联阅读','Related reading'));
+      next.href='../../library/#concept-'+cell.dataset.concept;
+      note.append(next);
+     }
+     details.after(question,note);
+    }else details.after(question);
+   }else if(pre.dataset.selfCheck){
+    const [kind,raw,parameter]=pre.dataset.selfCheck.split(',');
+    const limit=Number(parameter),answer=Number(raw);
+    const question=element('form');question.className='ms-row';
+    const label=element('label',kind==='boolean'?t('判断（是 1，否 0）','Yes 1, no 0'):
+     kind==='choice'?t('按源码顺序填写选项号','Choice in source order')+' (1–'+limit+')':
+     t('数值 · 绝对容差 ','Number · absolute tolerance ')+parameter);
+    const field=element('input'),submit=element('button',t('对照原书答案','Compare with source key')),feedback=element('output');
+    field.type='number';field.step=kind==='number'?'any':'1';field.required=true;
+    if(kind!=='number'){field.min=kind==='boolean'?'0':'1';field.max=kind==='boolean'?'1':parameter}
+    feedback.setAttribute('aria-live','polite');
+    field.oninput=()=>feedback.textContent='';
+    question.onsubmit=e=>{
+     e.preventDefault();
+     const match=Math.abs(field.valueAsNumber-answer)<=(kind==='number'?limit:0);
+     feedback.textContent=match?t('与源码答案一致。','Matches the source key.'):t('与源码答案不符。','Does not match the source key.');
+    };
+    label.append(field);question.append(label,submit,feedback);
+    question.append(element('small',t('仅比对教材中明确给出的值，未运行 Julia。','Checks the listed key only. No Julia execution.')));
+    details.after(question);
+   }
    if(cell.querySelector(':scope > pre.output') && !line.includes('\n') && line.length<=64){
      const preview=element('code',line);
      preview.className='ms-preview';
@@ -159,7 +231,67 @@ export function initCells(){
      const panel=element('div');
      panel.className='ms-editor';
      details.append(panel);
-     editor(panel,cell.id,pre);
+     if(pre.dataset.program){
+      if(pre.dataset.previous){
+       const count=Number(pre.dataset.depth);
+       if(pre.dataset.offsets){
+        const sources=Array.from(article.querySelectorAll<HTMLElement>('pre.julia'));
+        const group=element('p',t('本地重算所用定义来自','Recompute definitions from'));
+        for(const distance of pre.dataset.offsets.split(',').map(Number)){
+         const prior=sources[sources.indexOf(pre)-distance]?.closest<HTMLElement>('.code-cell');
+         if(!prior?.id)continue;
+         const a=element('a',prior.id.replace(/^en-/,''));
+         a.href='#'+prior.id;
+         group.append(' ',a);
+        }
+        panel.append(group);
+       }else panel.append(element('p',t('先在本地重算前 '+count+' 个单元的定义和赋值。','Recomputes definitions from '+count+' preceding cell(s) locally.')));
+      }
+      const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
+      const program=pre.dataset.program;
+      const ast=JSON.parse(program);
+      const fields:HTMLInputElement[]=[];
+      if(program.includes('["probe",')){
+       let node=ast;
+       while(node[0]==='toplevel')node=node.at(-1);
+       panel.append(element('p',t('函数定义已保留。修改实数参数后重新执行。下方核对值仅对应初始输入。','The functions are callable. Edit real arguments and run again. The reference covers the initial inputs only.')));
+       for(const call of node.slice(1)){
+        const group=element('div');group.className='ms-row';
+        group.append(element('code',call[1]+'('));
+        for(let i=2;i<call.length;i++){
+         const field=element('input');
+         field.type='number';field.step='any';field.required=true;field.value=String(call[i]);
+         field.setAttribute('aria-label',call[1]+t(' 参数 ',' argument ')+(i-1));
+         field.oninput=()=>{cancel?.();out.textContent='';call[i]=field.valueAsNumber};
+         fields.push(field);
+         if(i>2)group.append(', ');
+         group.append(field);
+        }
+        group.append(')');panel.append(group);
+       }
+      }
+      if(/\["(?:points|parametric|curve)",/.test(program))panel.append(element('p',t('重算绘图坐标，每行列出横坐标和对应纵坐标。函数区间取含端点的 17 个等距点，不能据此判断连续性。','Computed plot coordinates, one point per row. Function intervals use 17 equally spaced points including the endpoints. Sampling cannot establish continuity.')));
+      if(pre.dataset.polynomial)panel.append(element('p',t('整系数多项式 · 从常数项起，按 x 的升幂列出全部系数。','Integer polynomial · all coefficients in ascending powers of x, starting with the constant.')));
+      if(program.includes('"rand"'))panel.append(element('p',t('可复算随机流 · 每次从 Xoshiro 种子 2026 开始。','Reproducible stream · each run starts with Xoshiro seed 2026.')));
+      if(program.includes('"find_zeros"'))panel.append(element('p',t('按网格零点和变号区间查找候选根。可能遗漏相切或相邻的根，不能证明解集完整。','Searches grid zeros and sign changes. Tangencies and nearby roots may be missed. Completeness is unproved.')));
+      if(program.includes('"find_zero"'))panel.append(element('p',t('区间二分要求函数连续，单初值用割线迭代。残差检查不能证明根存在或唯一。','Bisection assumes continuity. A single start uses the secant method. A residual check cannot prove existence or uniqueness.')));
+      if(program.includes('"slope"'))panel.append(element('p',t('逐步传播函数值和导数，仅适用于光滑实函数。','Propagates values and derivatives for smooth real functions.')));
+      let cancel:(()=>void)|undefined;
+      stop.disabled=true;
+      stop.onclick=()=>cancel?.();
+      go.onclick=()=>{
+       if(fields.some(f=>!f.reportValidity()))return;
+       go.disabled=true;stop.disabled=false;out.textContent='…';
+       cancel=execute(r=>{
+        go.disabled=false;stop.disabled=true;
+        out.textContent=r.status==='ok'?r.value:r.status+t(' · 请检查定义域、参数和计算预算。',' · Check the domain, arguments and computation budget.');
+       },ast);
+      };
+      out.setAttribute('aria-live','polite');
+      panel.append(element('p',pre.dataset.numericQuestion?t('受限语法树 · 结果依次为题目值和绝对容差。','Restricted AST · result lists the value and absolute tolerance.'):t('受限语法树 · 单元内作用域，双精度，显示末值。','Restricted AST · local scope, binary64, last value.')),
+       go,stop,out,element('p',t('Julia 受限解释器核对值','Restricted Julia interpreter reference')+' · '+pre.dataset.reference));
+      if(pre.dataset.range)editor(panel,cell.id,pre);
+     }else editor(panel,cell.id,pre);
    };
    details.addEventListener('toggle',mount);
    mount();

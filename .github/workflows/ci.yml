@@ -31,7 +31,17 @@ jobs:
       - run: julia --startup=no scripts/gen_refs.jl /tmp/julia_refs_new.json
       - run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
       - run: node scripts/mathesis/check-references.mjs
-      - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts
+      - run: julia --startup=no tests/program-compiler.jl
+      - run: node scripts/universalia/translate.mjs
+      - run: node scripts/universalia/objectives.mjs
+      - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts tests/models.julia.ts
+        env:
+          MATSH_JULIA: '1'
+          MATSH_MODEL_REPORT: model-validation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-validation
+          path: model-validation.json
 
   security:
     runs-on: ubuntu-latest
@@ -71,9 +81,27 @@ jobs:
       - run: npm audit --audit-level=low
       - run: npm run check
       - run: npm run validate:content
+      - name: Check bounded EPUB and PreTeXt imports
+        run: python3 -B tests/book-package.py
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
       - run: npm run test -- --exclude tests/refs.test.ts --exclude tests/mathesis.test.ts
       - run: npm run build
+      - name: Compare a second static build at the same revision
+        run: |
+          node scripts/universalia/reproduce.mjs record
+          npm run build
+          node scripts/universalia/reproduce.mjs compare
+      - name: Record the locked dependency inventory
+        run: npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json
+      - name: Check reviewed MathIR anchors and dependencies
+        run: node scripts/universalia/review.mjs "$RUNNER_TEMP/review.json"
+      - name: Measure the frozen semantic benchmark and reject false certainty
+        run: |
+          python3 -B scripts/universalia/msb_reference.py
+          node scripts/universalia/msb.mjs --out=msb-results.json
+          cmp benchmarks/msb-v1/results.json msb-results.json
+      - name: Record computational error and timing measurements
+        run: node scripts/universalia/bench.mjs benchmark.json
       - name: Install browsers and system dependencies
         run: |
           for attempt in 1 2; do
@@ -98,6 +126,19 @@ jobs:
             routes.json
             dist/revision.json
             dist/book-audit.json
+            dist/formula-audit.json
+            dist/semantics.json
+            dist/assessment-audit.json
+            dist/editions-audit.json
+            dist/capabilities.json
+            dist/book-ir.json
+            dist/concepts.json
+            dist/cells.json
+            benchmark.json
+            msb-results.json
+            build-digests.json
+            reproducibility.json
+            sbom.cdx.json
             test-results/
       - name: Link the staged site to this source revision
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -41,10 +41,11 @@ test('graph, fallback, bilingual independent study and keyboard navigation',asyn
  const answer=root.locator('form input');
  await answer.fill('x^2-8*x+17');
  await answer.press('Enter');
- await expect(root.locator('.ms-feedback')).toHaveText('正确。');
+ // Worker startup allows 8 seconds and evaluation allows another 2.5.
+ await expect(root.locator('.ms-feedback')).toHaveText('正确。',{timeout:11000});
  await answer.fill('(x-4)^2+1+0/x');
  await answer.press('Enter');
- await expect(root.locator('.ms-feedback')).toContainText('定义域');
+ await expect(root.locator('.ms-feedback')).toContainText('定义域',{timeout:11000});
  await page.reload();
  await expect(root.locator('output')).toHaveText('4');
  await root.locator('[data-reset]').click();

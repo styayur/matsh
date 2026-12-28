@@ -1,11 +1,11 @@
 import {compile,valuesAt} from '@/math/expr';
 import {derivative,explore,guards} from '@/symbolic/derive';
-import {normalize,equivalence,exact} from '@/symbolic/rational';
+import {normalize,equivalence,exact,expansion} from '@/symbolic/rational';
 import {brent,integrate} from '@/algorithms/numerical';
 import {enclose} from '@/algorithms/interval';
 import {sample,type Point} from '@/algorithms/adaptive';
 
-export type Operation='value'|'simplify'|'derivative'|'primitive'|'root'|'integral'|'sum'|'limit'|'plot'|'check';
+export type Operation='value'|'simplify'|'derivative'|'primitive'|'root'|'integral'|'sum'|'limit'|'plot'|'check'|'kernel'|'taylor'|'rationalLimit';
 export interface Query { op:Operation; src:string; x:number; a:number; b:number; target?:string }
 export interface Result {
  value:string; conditions:string[]; paths?:Point[][]; table?:Point[];
@@ -16,9 +16,10 @@ const finite=(n:number)=>{
  return n;
 };
 export function validate(q:Query){
+ if(q?.op==='kernel')return typeof q.src==='string'&&q.src.length<=16384&&typeof q.target==='string'&&q.target.length<=32;
  return !!q&&typeof q.src==='string'&&q.src.length<=256&&
  (q.target===undefined||typeof q.target==='string'&&q.target.length<=256)&&
- ['value','simplify','derivative','primitive','root','integral','sum','limit','plot','check'].includes(q.op)&&
+ ['value','simplify','derivative','primitive','root','integral','sum','limit','plot','check','taylor','rationalLimit'].includes(q.op)&&
  [q.x,q.a,q.b].every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6);
 }
 export const failure=(status:Result['status']):Result=>({status,value:'',conditions:[]});
@@ -35,6 +36,7 @@ export function compute(q:Query):Result {
  if(!validate(q))return failure('invalid');
  try{
   const {src,op,x,a,b}=q;
+  if(op==='kernel')return failure('unsupported'); // routed only inside the worker
   const expr=compile(src),g=expr.graph,fn=expr.fn;
   if(g.nodes.some(t=>t.op==='call'&&t.name==='tan')&&op==='value'){
    const values=valuesAt(g,x);
@@ -44,6 +46,10 @@ export function compute(q:Query):Result {
   const ok=(s:string|number):Result=>({status:'ok',value:String(s),conditions});
   switch(op){
    case 'check':return ok(equivalence(src,q.target??''));
+   case 'rationalLimit':case 'taylor':{
+    try{return ok((op==='rationalLimit'?'lim (x → '+x+') = ':'')+expansion(g,String(x),op==='rationalLimit'))}
+    catch{return failure('unsupported')}
+   }
    case 'value':{
     const v=finite(fn(x));
     try{return ok('≈ '+v+'   ·   '+exact(g,String(x)))}catch{return ok('≈ '+v)}

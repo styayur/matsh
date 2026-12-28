@@ -26,7 +26,7 @@ export function run(query:Query,done:(result:Result)=>void,timeout=2500){
    worker.postMessage(query);return;
   }
   const points=(p:unknown)=>Array.isArray(p)&&p.length<=4096&&p.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite));
-  const valid=r&&['ok','unsupported','invalid'].includes(r.status)&&typeof r.value==='string'&&r.value.length<4096&&
+  const valid=r&&['ok','unsupported','invalid'].includes(r.status)&&typeof r.value==='string'&&r.value.length<(query.op==='kernel'?65536:4096)&&
    Array.isArray(r.conditions)&&r.conditions.every((s:unknown)=>typeof s==='string')&&
    (!r.paths||Array.isArray(r.paths)&&r.paths.length<=4096&&r.paths.every(points))&&(!r.table||points(r.table));
   finish(valid?r:fail('invalid'));

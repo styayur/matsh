@@ -4,6 +4,10 @@ import {compile} from '@/math/expr';
 import {topics} from './topics';
 import {guards} from '@/symbolic/derive';
 import replay from './replay.json';
+import translations from '../universalia/translations.json';
+import keys from '../universalia/keys.json';
+import programs from '../universalia/programs.json';
+import {mathIR,scalarSource,type MathIR,type Statement} from '../universalia/ir';
 import source from '../../docs/corpus/source.json';
 
 type Edition='zh'|'en';
@@ -14,8 +18,13 @@ export interface Output {
  status:'snapshot'|'verified'|'dynamic'|'error'; source:string; value?:string|number;
 }
 export interface Unit {
+ ir?:MathIR;
  id:string; kind:string; parent?:string; digest?:string;
  code?:{language:string; line:number; capabilities:Capability[]; reason:string;
+  grade?:'native'|'translated'|'redrawn'|'precomputed'|'snapshot'|'source'|'unsupported';
+  converted?:string; fragment?:string; references?:number[];
+  program?:{ast:unknown;ref:unknown;previous?:string;dependencies?:string[];offsets?:number[];polynomial?:boolean};
+  answerKey?:[string,number,number];
   requires:string[]; inputs:Record<string,number>; outputs:Output[]; expression?:string; domain?:number[]};
  formula?:{level:'display'|'parsed'|'computable'|'parameter'|'experiment';expression?:string; guards?:string[]};
 }
@@ -46,7 +55,14 @@ const curves=new Map<string,[string,number]>([
  ['plot(sin, 0, 4pi)',['sin(x)',13]],
  ['@syms x\nplot(x^3 - x + 1, -3, 3)',['x^3-x+1',14]]
 ]);
-export function classify(src:string,line:number,id:string):NonNullable<Unit['code']>{
+const programDepths=new Map<string,Set<number>>();
+for(const key of Object.keys(programs)){
+ const [sha,...chain]=key.split(':');
+ if(chain.length<2)continue;
+ if(!programDepths.has(sha))programDepths.set(sha,new Set());
+ programDepths.get(sha)!.add(chain.length);
+}
+export function classify(src:string,line:number,id:string,previous?:string,history:string[]=[]):NonNullable<Unit['code']>{
  const body=src.replace(/^#\|[^\n]*\n/gm,'').trim();
  const requires=Array.from(body.matchAll(/^(?:using|import)\s+([\w.]+)/gm),m=>m[1]);
  const outputs:Output[]=[];
@@ -55,29 +71,59 @@ export function classify(src:string,line:number,id:string):NonNullable<Unit['cod
  if(Object.hasOwn(replay.scalars,src)){
   const value=replay.scalars[src as keyof typeof replay.scalars];
   outputs.push({id:id+'-ref',type:'number',status:'verified',source:ref,value});
-  return {...base,capabilities:['browser','verified','local-julia'],reason:'Julia Base',expression:src};
+  return {...base,grade:'translated',capabilities:['browser','verified','local-julia'],reason:'Julia Base',expression:src};
  }
  const curve=curves.get(body);
+ const computed=programs[digest(src) as keyof typeof programs];
  if(curve){
   const [expression,key]=curve;
   const [a,b]=replay.curves[key];
   if(a===null||b===null)throw Error('Curve domain');
   outputs.push({id:id+'-ref',type:'figure',status:'verified',source:ref,value:key});
-  return {...base,capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
+  if(computed)return {...base,grade:'translated',program:computed,capabilities:['browser','verified'],reason:'program',expression,domain:[a,b],inputs:{x:(a+b)/2}};
+  return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
+ }
+ const entry=translations[digest(src) as keyof typeof translations];
+ let program:NonNullable<Unit['code']>['program']=programs[digest(src) as keyof typeof programs]??
+  (previous?programs[(digest(src)+':'+digest(previous)) as keyof typeof programs]:undefined);
+ for(const n of programDepths.get(digest(src))??[]){
+  if(program||history.length<n)continue;
+  const key=[digest(src),...history.slice(-n)].join(':');
+  program=programs[key as keyof typeof programs];
+ }
+ if(program){
+  return {...base,grade:'translated',program,capabilities:['browser','verified'],reason:'program'};
+ }
+ if(entry&&entry[2]==='whole'){
+  const [converted,references]=entry as [string,number[],string];
+  return {...base,grade:'translated',converted,references,capabilities:['browser','verified'],reason:'restricted'};
+ }
+ if(entry&&entry[2]==='binding'){
+  const [converted,references]=entry as [string,number[],string];
+  return {...base,grade:'source',converted,references,capabilities:['browser','verified'],reason:'value-only'};
  }
  const external=requires.length||/\b(plot|plotly|scatter|surface|SymPy|Pkg|download|include|savefig)/.test(body);
  const reading=!body||/#\|\s*eval:\s*false|\b(?:numericq|buttonq|yesnoq|radioq|multiplechoiceq|stringq|checkboxq)\s*\(/.test(src);
- return {...base,capabilities:[reading?'static':external?'external':'static'],
+ const fragment=entry?{fragment:entry[0] as string,references:entry[1] as number[]}:{};
+ const answerKey=keys[digest(src) as keyof typeof keys] as [string,number,number]|undefined;
+ return {...base,...fragment,answerKey,grade:reading?'source':external?'unsupported':'source',capabilities:[reading?'static':external?'external':'static'],
   reason:reading?'source-only':external?'package-or-io':'unverified-context'};
 }
 
 // Only complete expressions, without interpreting arbitrary TeX commands or groups.
-export function formula(tex:string):NonNullable<Unit['formula']>{
+export function formula(tex:string,parsed?:MathIR):NonNullable<Unit['formula']>{
  const display={level:'display'} as const;
- const s=tex.trim().replace(/\\(sin|cos|exp|tan|ln)(?=\s*\()/g,'$1')
+ let s=tex.trim().replace(/\\(sin|cos|exp|tan|ln)(?=\s*\()/g,'$1')
   .replace(/\\pi\b/g,'π').replace(/\\cdot\b/g,'*').replace(/\^\{(\d+)\}/g,'^$1')
   .replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'($1/$2)');
- if(!/^[\dxπ().+*/^a-z\s-]{1,96}$/.test(s)||/\d\s+\d|[a-wyz]|\*\*|\/\/|\.\./.test(s.replace(/(?:sin|cos|exp|tan|ln)\s*\(/g,'(')))return display;
+ if(!/^[\dxπ().+*/^a-z\s-]{1,96}$/.test(s)||/\d\s+\d|[a-wyz]|\*\*|\/\/|\.\./.test(s.replace(/(?:sin|cos|exp|tan|ln)\s*\(/g,'('))){
+  // Only x and Euler's e can survive scalarSource as bare letters. Ignore
+  // command names when ruling out a multivariate expression before parsing.
+  if(!parsed&&/[a-df-wyzA-Z=<>_]/.test(tex.replace(/\\[a-zA-Z]+/g,'')))return display;
+  const lowered=scalarSource(parsed??mathIR(tex,''));
+  if(!lowered)return display;
+  s=lowered;
+ }
  try{
   const {graph,fn}=compile(s);
   const variable=graph.nodes.some(n=>n.op==='x');
@@ -86,10 +132,14 @@ export function formula(tex:string):NonNullable<Unit['formula']>{
 }
 export function extract(html:string,slug:string){
  const units:Unit[]=[];
+ let previous:string|undefined;
+ const history:string[]=[];
  let section:string|undefined,paragraph=0,image=0;
- function visit(n:Node,parent?:string,cell?:Unit['code']){
+ function visit(n:Node,parent?:string,cell?:Unit['code'],statement:Statement='formula'){
   if(!('tagName' in n))return;
   const a=props(n),tag=n.tagName;
+  const role=a.class?.split(/\s+/).find((kind:string)=>['definition','theorem','proposition','proof','derivation'].includes(kind));
+  if(role)statement=role as Statement;
   let id=a.id as string|undefined;
   if(/^h[2-6]$/.test(tag))section=id;
   if(tag==='p')id??='para-'+(++paragraph);
@@ -97,20 +147,28 @@ export function extract(html:string,slug:string){
   if(id){
    const kind=tag==='p'?'paragraph':tag==='img'?'image':id.split('-')[0];
    const unit:Unit={id,kind,parent:parent??(id!==section?section:undefined)};
-   if(kind==='math')unit.formula=id.startsWith('math-note-')?{level:'display'}:formula(content(n));
+   if(kind==='math'){
+    const tex=content(n);
+    if(!id.startsWith('math-note-'))unit.ir=mathIR(tex,slug+'#'+id,{},undefined,
+     {book:'calculus-with-julia',chapter:slug,statement});
+    unit.formula=unit.ir?formula(tex,unit.ir):{level:'display'};
+   }
    if(a.class==='code-cell'){
     const pre=n.childNodes.flatMap(c=>'tagName' in c&&c.tagName==='details'?c.childNodes:[c]).find(c=>props(c).class==='julia');
     if(!pre)throw Error(slug+' '+id);
     const src=content(pre);
     unit.digest=digest(src);
-    unit.code=cell=classify(src,Number(props(pre)['data-line']),id);
+    unit.code=cell=classify(src,Number(props(pre)['data-line']),id,previous,history);
+    history.push(unit.digest);
+    previous=src;
    }
    units.push(unit);parent=id;
   }
   if(cell&&(tag==='img'||a.class==='output')){
+   if(cell.grade==='source'||cell.grade==='unsupported')cell.grade='snapshot';
    cell.outputs.push({id:tag==='img'?id!:parent+'-out-'+cell.outputs.length,type:tag==='img'?'figure':'text',source:a.src??'translation-build',status:'snapshot'});
   }
-  for(const child of n.childNodes)visit(child,parent,cell);
+  for(const child of n.childNodes)visit(child,parent,cell,statement);
  }
  for(const n of parseFragment(html).childNodes)visit(n);
  return units;

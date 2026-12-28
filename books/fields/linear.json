@@ -1,0 +1,23 @@
+[
+ ["dot","标积与夹角","Dot product","2*x-3","向量 (x,1) 和 (2,−3) 对应分量相乘再相加。为零时两方向垂直。","Pair matching components of (x,1) and (2,−3). Zero means perpendicular.","垂直时 x 为多少？","Which x gives orthogonality?","1.5"],
+ ["cross","叉乘与定向","Cross product","x-2","把 (x,1) 和 (2,1) 嵌入 xy 平面。叉积的 z 分量是有向面积。","Embed (x,1) and (2,1) in the xy plane. The z component measures oriented area.","x=1 时交换顺序后的 z 分量？","Reversed z component at x=1?","1"],
+ ["volume","行列式与体积","Signed volume","6*x","对角伸缩 (x,2,3) 的三个倍率相乘。反射一轴改变定向。","Multiply the factors of diagonal scaling (x,2,3). One reflection reverses orientation.","x=2 再反射一轴，有向体积？","Signed unit volume after one reflection at x=2?","-12"],
+ ["shear","剪切后的长度","Length after shear","sqrt(1+x^2)","剪切将 (0,1) 映到 (x,1)。面积不变，长度一般改变。","A shear sends (0,1) to (x,1). It preserves area but generally changes lengths.","剪切矩阵 [[1,x],[0,1]] 的行列式？","Determinant of [[1,x],[0,1]]?","1"],
+ ["basis","斜基坐标","Oblique basis","3-x","把 (3,1) 写成 (1,0) 和 (x,1) 的线性组合。先比较第二分量。","Resolve (3,1) in the basis (1,0), (x,1). Match the vertical component first.","第二个基向量的系数？","Coefficient of the second basis vector?","1"],
+ ["dual","对偶基的作用","Dual basis","1-2*x","基 (1,0),(x,1) 的第一对偶向量是行 (1,−x)。令它作用于 (1,2)。","The row (1,−x) extracts the first coordinate in the oblique basis. Apply it to (1,2).","该行作用于 (x,1) 的值？","Value on the second basis vector (x,1)?","0"],
+ ["column","列空间投影","Column space","x/(1+x^2)","A 的唯一列为 (1,x)。投影 (0,1) 时，先求内积再除以列长平方。","Project (0,1) onto the column (1,x). Divide the dot product by squared length.","列空间维数？","Dimension of this column space?","1"],
+ ["leftnull","左零空间","Left null space","1/sqrt(1+x^2)","列 (1,x) 的正交补由 (−x,1) 张成。归一化后取纵坐标。","The complement of column (1,x) is spanned by (−x,1). Normalize and read its height.","该单位向量和原列的内积？","Dot product with the original column?","0"],
+ ["row","行空间与最小范数","Row space","2/(1+x^2)","方程 u+xv=2 的最短解沿法向量 (1,x)。解出第一分量。","The shortest solution of u+xv=2 lies along the normal (1,x). Solve for u.","x=1 时最短解的 v？","Minimum-norm v at x=1?","1"],
+ ["null","零空间与自由度","Kernel and freedom","-x","齐次约束 u+xv=0 给出 u=−xv。取 v=1 得到一个基向量。","The constraint u+xv=0 gives u=−xv. Set v=1 for a basis vector.","若再加一个不受约束的坐标，零度为几？","Nullity with another unconstrained coordinate?","2"],
+ ["wedge","外积与交替性","Exterior product","3*x-2","在定向平面展开 (x e₁+e₂)∧(2e₁+3e₂)。同向项消失，换序变号。","Expand (x e₁+e₂)∧(2e₁+3e₂). Repeated directions vanish and reversed pairs change sign.","任意向量与自身外积的面积系数？","Area coefficient of a vector wedged with itself?","0"],
+ ["hodge","霍奇对偶","Hodge star","-2*x","标准定向欧氏三维空间中，⋆(e¹∧e³)=−e²。把有向面积 2x 转为一形式。","In oriented Euclidean 3-space, ⋆(e¹∧e³)=−e². Apply this to area coefficient 2x.","反转定向后 x=2 时 e² 的系数？","Coefficient of e² at x=2 after reversing orientation?","4"],
+ ["tensor","张量积与秩","Tensor product","x*(1+x)","列 (1,x) 与行 (1+x,2) 的外积给出矩阵。观察左下项。","Form the outer product of column (1,x) and row (1+x,2). Track the lower left entry.","此矩阵的秩？","Matrix rank?","1"],
+ ["strain","对称张量","Symmetric strain","(x+2)/2","速度梯度的两个非对角项为 x 和 2。与转置平均，滤去刚体旋转。","Average the velocity gradient with its transpose. Off-diagonal entries x and 2 become equal.","x=2 时反对称部分的右上项？","Upper right skew component at x=2?","0"],
+ ["quadratic","坐标变换与二次型","Rotated quadratic form","3*cos(x)^2+sin(x)^2","把单位方向 (cos x,sin x) 代入对角二次型 diag(3,1)。在主轴上取极值。","Evaluate diag(3,1) on a rotating unit vector. Extremes occur on principal axes.","全体单位方向上的最大值？","Maximum over unit directions?","3"],
+ ["eigen","特征方向","Eigenline","x+1","矩阵 [[x,1],[1,x]] 对 (1,1) 的作用只是伸缩。换到 (1,−1) 比较。","Apply [[x,1],[1,x]] to (1,1) for a pure scaling. Compare (1,−1).","x=2 时另一特征值？","Other eigenvalue at x=2?","1"],
+ ["svd","奇异值与放大","Singular stretch","sqrt(x^2+4)","行矩阵 [x,2] 沿自身方向放大最多，沿正交方向输出为零。","The row [x,2] acts most strongly along its own direction and kills orthogonal inputs.","x=1 时最大放大率平方？","Squared largest gain at x=1?","5"],
+ ["qr","正交化残差","Orthogonalization","x/sqrt(2)","把 (x,0) 向 (1,1) 投影，残差 (x/2,−x/2) 的长度构成 R 的对角项。","Project (x,0) onto (1,1). The residual length gives a diagonal entry of R.","x=2 时残差长度平方？","Squared residual length at x=2?","2"],
+ ["normal","最小二乘误差","Least squares","(x-1)^2/2","用常数拟合 1 和 x。最佳常数是均值，代回后加总残差平方。","Fit a constant to 1 and x. Substitute their mean and sum squared residuals.","x=5 时最佳常数？","Fitted constant at x=5?","3"],
+ ["ridge","正则化收缩","Ridge shrinkage","4/(2+x)","最小化 2(w−2)²+xw²。将导数置零，观察惩罚增大如何压低系数。","Minimize 2(w−2)²+xw². Set its derivative to zero and track shrinkage.","无惩罚时 w？","Value of w without penalty?","2"],
+ ["truss","拉杆柔度","Axial compliance","1/(3*x)","拉杆长 1、模量 3、截面积 x。单位轴力下伸长等于刚度的倒数。","A bar of length 1, modulus 3 and area x extends by inverse stiffness under unit load.","截面积为 2 时刚度？","Stiffness at area 2?","6"]
+]

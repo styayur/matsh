@@ -6,11 +6,21 @@ import { units } from '@/cognition/units';
 import { problems } from '@/cognition/practice';
 import { cases } from '@/cognition/cases';
 import { studies } from '@/library/studies';
+import {fields,notes,terms} from '../universalia/books';
+import diffy from '../../books/diffyqs/selection.json';
+import {textbooks} from '@/library/editions';
+import {tasks} from '@/universalia/assessment';
+import {concepts} from '@/universalia/concepts';
 
 export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
 export function GET():Response{
  const rows:Row[]=[];
+ for(const {id,en,zh,aliases} of concepts.filter(c=>!c.book.startsWith('fields/')))rows.push({en,zh,kind:'study',href:'library/#concept-'+id,tags:aliases});
+ for(const {zh,en,id,field,kind} of tasks)rows.push({zh,en,kind:'practice',href:'practice/#'+id,tags:field+' '+kind});
+ for(const {manifest,sections} of textbooks)for(const s of sections){
+  rows.push({...s.title,kind:'book',href:s.route,tags:manifest.name+' '+manifest.author+' '+s.file});
+ }
  for(const b of reading)rows.push({en:b.en.title,zh:b.zh.title,kind:'book',href:'read/'+b.slug+'/',tags:b.file+' '+b.id});
  for(const s of studies)rows.push({...s.title,kind:'study',href:'library/#'+s.id,tags:[s.field.en,s.field.zh,s.question.en,s.question.zh,s.tex,s.id].join(' ')});
  for(const p of problems)rows.push({...p.ask,kind:'practice',href:'practice/#'+p.id,tags:[p.concept,p.kind.en,p.kind.zh,units[p.concept].title.zh,units[p.concept].title.en].join(' ')});
@@ -23,5 +33,8 @@ export function GET():Response{
  for(const p of PARTS)
    for(const c of p.chapters)
      rows.push({en:c.title.en,zh:c.title.zh,kind:'chapter',href:'chapters#'+c.id,tags:[p.id,p.title.en,c.file].join(' ')});
+ for(const field of fields)for(const lesson of field.lessons)rows.push({...lesson.title,kind:'study',href:lesson.route,tags:[field.title.zh,field.title.en,lesson.expression,lesson.reason.zh,lesson.reason.en,lesson.task.zh,lesson.task.en].join(' ')});
+ diffy.blocks.forEach((b,i)=>rows.push({...notes[i],kind:'book',href:'fields/ode/#'+b.anchor,tags:diffy.title+' '+b.tex}));
+ for(const term of terms)rows.push({en:term.en,zh:term.zh,kind:'study',href:term.route,tags:term.symbol});
  return Response.json(rows);
 }

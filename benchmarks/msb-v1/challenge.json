@@ -1,0 +1,1908 @@
+[
+ {
+  "anchor": "matsh-msb/linear#matrix-affine",
+  "source": "A B+C",
+  "subject": "linear",
+  "stratum": "matrix-affine",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Add",
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "A"
+    ],
+    [
+     "Symbol",
+     "B"
+    ]
+   ],
+   [
+    "Symbol",
+    "C"
+   ]
+  ],
+  "free": [
+   "A",
+   "B",
+   "C"
+  ],
+  "bindings": [],
+  "sort": "matrix",
+  "risks": [],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "C": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  },
+  "shape": [
+   3,
+   4
+  ]
+ },
+ {
+  "anchor": "matsh-msb/linear#matrix-vector-composition",
+  "source": "A(Bu)",
+  "subject": "linear",
+  "stratum": "matrix-vector-composition",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Multiply",
+   [
+    "Symbol",
+    "A"
+   ],
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "B"
+    ],
+    [
+     "Symbol",
+     "u"
+    ]
+   ]
+  ],
+  "free": [
+   "A",
+   "B",
+   "u"
+  ],
+  "bindings": [],
+  "sort": "vector",
+  "risks": [],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "u": {
+    "role": "variable",
+    "sort": "vector",
+    "shape": [
+     4
+    ]
+   }
+  },
+  "shape": [
+   3
+  ]
+ },
+ {
+  "anchor": "matsh-msb/linear#matrix-defect",
+  "source": "A B - A",
+  "subject": "linear",
+  "stratum": "matrix-defect",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Subtract",
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "A"
+    ],
+    [
+     "Symbol",
+     "B"
+    ]
+   ],
+   [
+    "Symbol",
+    "A"
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "incompatible-shapes"
+  ],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/linear#determinant-shape",
+  "source": "\\det(A B) ",
+  "subject": "linear",
+  "stratum": "determinant-shape",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Apply",
+   [
+    "Function",
+    "\\det"
+   ],
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "A"
+    ],
+    [
+     "Symbol",
+     "B"
+    ]
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "determinant-square"
+  ],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/linear#tensor-label",
+  "source": "T_{i,j,k}",
+  "subject": "linear",
+  "stratum": "tensor-label",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Index",
+   [
+    "Symbol",
+    "T"
+   ],
+   [
+    "Symbol",
+    "i"
+   ],
+   [
+    "Symbol",
+    "j"
+   ],
+   [
+    "Symbol",
+    "k"
+   ]
+  ],
+  "free": [
+   "T",
+   "i",
+   "j",
+   "k"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "T": {
+    "role": "variable",
+    "sort": "tensor",
+    "shape": [
+     2,
+     3,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "i": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "j": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "k": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/linear#gram-power",
+  "source": "(A B)^2",
+  "subject": "linear",
+  "stratum": "gram-power",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Power",
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "A"
+    ],
+    [
+     "Symbol",
+     "B"
+    ]
+   ],
+   [
+    "Number",
+    "2"
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": "matrix",
+  "risks": [],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     3
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  },
+  "shape": [
+   3,
+   3
+  ]
+ },
+ {
+  "anchor": "matsh-msb/linear#incompatible-dot",
+  "source": "u\\cdot A",
+  "subject": "linear",
+  "stratum": "incompatible-dot",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Dot",
+   [
+    "Symbol",
+    "u"
+   ],
+   [
+    "Symbol",
+    "A"
+   ]
+  ],
+  "free": [
+   "A",
+   "u"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "product-type"
+  ],
+  "context": {
+   "u": {
+    "role": "variable",
+    "sort": "vector",
+    "shape": [
+     4
+    ]
+   },
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/linear#quadratic-index",
+  "source": "A_{2,1}^2+B_{1,3}^2",
+  "subject": "linear",
+  "stratum": "quadratic-index",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Add",
+   [
+    "Power",
+    [
+     "Index",
+     [
+      "Symbol",
+      "A"
+     ],
+     [
+      "Number",
+      "2"
+     ],
+     [
+      "Number",
+      "1"
+     ]
+    ],
+    [
+     "Number",
+     "2"
+    ]
+   ],
+   [
+    "Power",
+    [
+     "Index",
+     [
+      "Symbol",
+      "B"
+     ],
+     [
+      "Number",
+      "1"
+     ],
+     [
+      "Number",
+      "3"
+     ]
+    ],
+    [
+     "Number",
+     "2"
+    ]
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     3,
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "matrix",
+    "shape": [
+     2,
+     4
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#modulus",
+  "source": "|z-w|",
+  "subject": "complex",
+  "stratum": "modulus",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Abs",
+   [
+    "Subtract",
+    [
+     "Symbol",
+     "z"
+    ],
+    [
+     "Symbol",
+     "w"
+    ]
+   ]
+  ],
+  "free": [
+   "w",
+   "z"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   },
+   "w": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#branch-root",
+  "source": "\\sqrt{z^2+1}",
+  "subject": "complex",
+  "stratum": "branch-root",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Sqrt",
+   [
+    "Add",
+    [
+     "Power",
+     [
+      "Symbol",
+      "z"
+     ],
+     [
+      "Number",
+      "2"
+     ]
+    ],
+    [
+     "Number",
+     "1"
+    ]
+   ]
+  ],
+  "free": [
+   "z"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "complex-branch"
+  ],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#logarithm-sheet",
+  "source": "\\ln(z/w)",
+  "subject": "complex",
+  "stratum": "logarithm-sheet",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Apply",
+   [
+    "Function",
+    "\\ln"
+   ],
+   [
+    "Divide",
+    [
+     "Symbol",
+     "z"
+    ],
+    [
+     "Symbol",
+     "w"
+    ]
+   ]
+  ],
+  "free": [
+   "w",
+   "z"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "complex-branch"
+  ],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   },
+   "w": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#order-invalid",
+  "source": "z+w\\leq |z|",
+  "subject": "complex",
+  "stratum": "order-invalid",
+  "evidence": "developer-challenge",
+  "tree": [
+   "LessEqual",
+   [
+    "Add",
+    [
+     "Symbol",
+     "z"
+    ],
+    [
+     "Symbol",
+     "w"
+    ]
+   ],
+   [
+    "Abs",
+    [
+     "Symbol",
+     "z"
+    ]
+   ]
+  ],
+  "free": [
+   "w",
+   "z"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "unordered-complex"
+  ],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   },
+   "w": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#mobius",
+  "source": "(z-w)/(z+w)",
+  "subject": "complex",
+  "stratum": "mobius",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Divide",
+   [
+    "Subtract",
+    [
+     "Symbol",
+     "z"
+    ],
+    [
+     "Symbol",
+     "w"
+    ]
+   ],
+   [
+    "Add",
+    [
+     "Symbol",
+     "z"
+    ],
+    [
+     "Symbol",
+     "w"
+    ]
+   ]
+  ],
+  "free": [
+   "w",
+   "z"
+  ],
+  "bindings": [],
+  "sort": "complex",
+  "risks": [],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   },
+   "w": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#complex-map",
+  "source": "g(|z|)+w",
+  "subject": "complex",
+  "stratum": "complex-map",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Add",
+   [
+    "Apply",
+    [
+     "Symbol",
+     "g"
+    ],
+    [
+     "Abs",
+     [
+      "Symbol",
+      "z"
+     ]
+    ]
+   ],
+   [
+    "Symbol",
+    "w"
+   ]
+  ],
+  "free": [
+   "g",
+   "w",
+   "z"
+  ],
+  "bindings": [],
+  "sort": "complex",
+  "risks": [],
+  "context": {
+   "g": {
+    "sort": "function",
+    "role": "function",
+    "inputs": [
+     "scalar"
+    ],
+    "output": "complex"
+   },
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   },
+   "w": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/complex#complex-pair",
+  "source": "(z,\\pi)",
+  "subject": "complex",
+  "stratum": "complex-pair",
+  "evidence": "developer-challenge",
+  "tree": [
+   "OrderedPair",
+   [
+    "Symbol",
+    "z"
+   ],
+   [
+    "Constant",
+    "\\pi"
+   ]
+  ],
+  "free": [
+   "z"
+  ],
+  "bindings": [],
+  "sort": "pair",
+  "risks": [],
+  "context": {
+   "z": {
+    "role": "variable",
+    "sort": "complex"
+   }
+  },
+  "scope": {
+   "book": "msb",
+   "chapter": "complex",
+   "statement": "definition",
+   "pair": "ordered"
+  }
+ },
+ {
+  "anchor": "matsh-msb/probability#conditional-event",
+  "source": "\\P(A \\cap B \\mid B)",
+  "subject": "probability",
+  "stratum": "conditional-event",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Conditional",
+   "\\mid",
+   [
+    "Probability",
+    [
+     "Intersection",
+     [
+      "Symbol",
+      "A"
+     ],
+     [
+      "Symbol",
+      "B"
+     ]
+    ]
+   ],
+   [
+    "Symbol",
+    "B"
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "conditioning-context"
+  ],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "event"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "event"
+   }
+  },
+  "notation": {
+   "book": "random",
+   "macros": {
+    "\\P": "\\mathbb{P}",
+    "\\E": "\\mathbb{E}"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/probability#expectation-linearity",
+  "source": "\\E(X)-\\E(Y)",
+  "subject": "probability",
+  "stratum": "expectation-linearity",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Subtract",
+   [
+    "Expectation",
+    [
+     "Symbol",
+     "X"
+    ]
+   ],
+   [
+    "Expectation",
+    [
+     "Symbol",
+     "Y"
+    ]
+   ]
+  ],
+  "free": [
+   "X",
+   "Y"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "X": {
+    "role": "variable",
+    "sort": "random-variable"
+   },
+   "Y": {
+    "role": "variable",
+    "sort": "random-variable"
+   }
+  },
+  "notation": {
+   "book": "random",
+   "macros": {
+    "\\P": "\\mathbb{P}",
+    "\\E": "\\mathbb{E}"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/probability#probability-event",
+  "source": "\\P(A \\cup B^c)",
+  "subject": "probability",
+  "stratum": "probability-event",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Probability",
+   [
+    "Union",
+    [
+     "Symbol",
+     "A"
+    ],
+    [
+     "Complement",
+     [
+      "Symbol",
+      "B"
+     ]
+    ]
+   ]
+  ],
+  "free": [
+   "A",
+   "B"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "A": {
+    "role": "variable",
+    "sort": "event"
+   },
+   "B": {
+    "role": "variable",
+    "sort": "event"
+   }
+  },
+  "notation": {
+   "book": "random",
+   "macros": {
+    "\\P": "\\mathbb{P}",
+    "\\E": "\\mathbb{E}"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/probability#event-defect",
+  "source": "\\P(X+1)",
+  "subject": "probability",
+  "stratum": "event-defect",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Probability",
+   [
+    "Add",
+    [
+     "Symbol",
+     "X"
+    ],
+    [
+     "Number",
+     "1"
+    ]
+   ]
+  ],
+  "free": [
+   "X"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "event-space"
+  ],
+  "context": {
+   "X": {
+    "role": "variable",
+    "sort": "random-variable"
+   }
+  },
+  "notation": {
+   "book": "random",
+   "macros": {
+    "\\P": "\\mathbb{P}",
+    "\\E": "\\mathbb{E}"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/probability#moment-notation",
+  "source": "\\E(X; A)",
+  "subject": "probability",
+  "stratum": "moment-notation",
+  "evidence": "developer-challenge",
+  "tree": [
+   "RestrictedMoment",
+   ";",
+   [
+    "Expectation",
+    [
+     "Symbol",
+     "X"
+    ]
+   ],
+   [
+    "Symbol",
+    "A"
+   ]
+  ],
+  "free": [
+   "A",
+   "X"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "conditioning-context"
+  ],
+  "context": {
+   "X": {
+    "role": "variable",
+    "sort": "random-variable"
+   },
+   "A": {
+    "role": "variable",
+    "sort": "event"
+   }
+  },
+  "notation": {
+   "book": "random",
+   "macros": {
+    "\\P": "\\mathbb{P}",
+    "\\E": "\\mathbb{E}"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#limit-quotient",
+  "source": "\\lim_{t\\to 0}\\sin(t)/t",
+  "subject": "calculus",
+  "stratum": "limit-quotient",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Limit@t",
+   [
+    "Number",
+    "0"
+   ],
+   [
+    "Divide",
+    [
+     "Apply",
+     [
+      "Function",
+      "\\sin"
+     ],
+     [
+      "Symbol",
+      "t"
+     ]
+    ],
+    [
+     "Symbol",
+     "t"
+    ]
+   ]
+  ],
+  "free": [],
+  "bindings": [
+   "t"
+  ],
+  "sort": "scalar",
+  "risks": [],
+  "context": {}
+ },
+ {
+  "anchor": "matsh-msb/calculus#limit-parameter",
+  "source": "\\lim_{x\\to a}(b+x)",
+  "subject": "calculus",
+  "stratum": "limit-parameter",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Limit@x",
+   [
+    "Symbol",
+    "a"
+   ],
+   [
+    "Add",
+    [
+     "Symbol",
+     "b"
+    ],
+    [
+     "Symbol",
+     "x"
+    ]
+   ]
+  ],
+  "free": [
+   "a",
+   "b"
+  ],
+  "bindings": [
+   "x"
+  ],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "a": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "b": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#bound-index",
+  "source": "\\sum_{i=1}^m i/(i+1)",
+  "subject": "calculus",
+  "stratum": "bound-index",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Sum@i",
+   [
+    "Number",
+    "1"
+   ],
+   [
+    "Symbol",
+    "m"
+   ],
+   [
+    "Divide",
+    [
+     "Symbol",
+     "i"
+    ],
+    [
+     "Add",
+     [
+      "Symbol",
+      "i"
+     ],
+     [
+      "Number",
+      "1"
+     ]
+    ]
+   ]
+  ],
+  "free": [
+   "m"
+  ],
+  "bindings": [
+   "i"
+  ],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "i": {
+    "role": "variable",
+    "sort": "event"
+   },
+   "m": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#double-binder",
+  "source": "\\sum_{j=1}^n \\prod_{k=1}^j (k+j)",
+  "subject": "calculus",
+  "stratum": "double-binder",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Sum@j",
+   [
+    "Number",
+    "1"
+   ],
+   [
+    "Symbol",
+    "n"
+   ],
+   [
+    "Product@k",
+    [
+     "Number",
+     "1"
+    ],
+    [
+     "Symbol",
+     "j"
+    ],
+    [
+     "Add",
+     [
+      "Symbol",
+      "k"
+     ],
+     [
+      "Symbol",
+      "j"
+     ]
+    ]
+   ]
+  ],
+  "free": [
+   "n"
+  ],
+  "bindings": [
+   "j",
+   "k"
+  ],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "n": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#outer-bound",
+  "source": "\\int_x^y t x dt",
+  "subject": "calculus",
+  "stratum": "outer-bound",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Integral@t",
+   [
+    "Symbol",
+    "x"
+   ],
+   [
+    "Symbol",
+    "y"
+   ],
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "t"
+    ],
+    [
+     "Symbol",
+     "x"
+    ]
+   ]
+  ],
+  "free": [
+   "x",
+   "y"
+  ],
+  "bindings": [
+   "t"
+  ],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "x": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "y": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#open-interval",
+  "source": "(a-1,b+1)",
+  "subject": "calculus",
+  "stratum": "open-interval",
+  "evidence": "developer-challenge",
+  "tree": [
+   "OpenInterval",
+   [
+    "Subtract",
+    [
+     "Symbol",
+     "a"
+    ],
+    [
+     "Number",
+     "1"
+    ]
+   ],
+   [
+    "Add",
+    [
+     "Symbol",
+     "b"
+    ],
+    [
+     "Number",
+     "1"
+    ]
+   ]
+  ],
+  "free": [
+   "a",
+   "b"
+  ],
+  "bindings": [],
+  "sort": "set",
+  "risks": [],
+  "context": {
+   "a": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "b": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  },
+  "scope": {
+   "book": "msb",
+   "chapter": "calculus",
+   "statement": "theorem",
+   "pair": "interval"
+  }
+ },
+ {
+  "anchor": "matsh-msb/calculus#unknown-pair",
+  "source": "(0,\\pi/2)",
+  "subject": "calculus",
+  "stratum": "unknown-pair",
+  "evidence": "developer-challenge",
+  "tree": [
+   "ParenthesizedPair",
+   [
+    "Number",
+    "0"
+   ],
+   [
+    "Divide",
+    [
+     "Constant",
+     "\\pi"
+    ],
+    [
+     "Number",
+     "2"
+    ]
+   ]
+  ],
+  "free": [],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "pair-or-interval"
+  ],
+  "context": {}
+ },
+ {
+  "anchor": "matsh-msb/ode#chain-derivative",
+  "source": "y''+p y'+q y",
+  "subject": "ode",
+  "stratum": "chain-derivative",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Add",
+   [
+    "Add",
+    [
+     "Prime",
+     [
+      "Prime",
+      [
+       "Symbol",
+       "y"
+      ]
+     ]
+    ],
+    [
+     "Multiply",
+     [
+      "Symbol",
+      "p"
+     ],
+     [
+      "Prime",
+      [
+       "Symbol",
+       "y"
+      ]
+     ]
+    ]
+   ],
+   [
+    "Multiply",
+    [
+     "Symbol",
+     "q"
+    ],
+    [
+     "Symbol",
+     "y"
+    ]
+   ]
+  ],
+  "free": [
+   "p",
+   "q",
+   "y"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "prime-notation"
+  ],
+  "context": {
+   "p": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "q": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/ode#initial-data",
+  "source": "y'(t)=g(t,y)",
+  "subject": "ode",
+  "stratum": "initial-data",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Equal",
+   [
+    "Apply",
+    [
+     "Prime",
+     [
+      "Symbol",
+      "y"
+     ]
+    ],
+    [
+     "Symbol",
+     "t"
+    ]
+   ],
+   [
+    "Apply",
+    [
+     "Symbol",
+     "g"
+    ],
+    [
+     "Symbol",
+     "t"
+    ],
+    [
+     "Symbol",
+     "y"
+    ]
+   ]
+  ],
+  "free": [
+   "g",
+   "t",
+   "y"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "prime-notation",
+   "call-or-product"
+  ],
+  "context": {
+   "t": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/ode#implicit-solution",
+  "source": "f(x+y)=c",
+  "subject": "ode",
+  "stratum": "implicit-solution",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Equal",
+   [
+    "Apply",
+    [
+     "Symbol",
+     "f"
+    ],
+    [
+     "Add",
+     [
+      "Symbol",
+      "x"
+     ],
+     [
+      "Symbol",
+      "y"
+     ]
+    ]
+   ],
+   [
+    "Symbol",
+    "c"
+   ]
+  ],
+  "free": [
+   "c",
+   "f",
+   "x",
+   "y"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "call-or-product"
+  ],
+  "context": {
+   "x": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "y": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "c": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/ode#phase-coordinates",
+  "source": "(x,y/t)",
+  "subject": "ode",
+  "stratum": "phase-coordinates",
+  "evidence": "developer-challenge",
+  "tree": [
+   "OrderedPair",
+   [
+    "Symbol",
+    "x"
+   ],
+   [
+    "Divide",
+    [
+     "Symbol",
+     "y"
+    ],
+    [
+     "Symbol",
+     "t"
+    ]
+   ]
+  ],
+  "free": [
+   "t",
+   "x",
+   "y"
+  ],
+  "bindings": [],
+  "sort": "pair",
+  "risks": [],
+  "context": {
+   "x": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "y": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "t": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  },
+  "scope": {
+   "book": "msb",
+   "chapter": "ode",
+   "statement": "derivation",
+   "pair": "ordered"
+  }
+ },
+ {
+  "anchor": "matsh-msb/numerical#dimensional-step",
+  "source": "h^2+t",
+  "subject": "numerical",
+  "stratum": "dimensional-step",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Add",
+   [
+    "Power",
+    [
+     "Symbol",
+     "h"
+    ],
+    [
+     "Number",
+     "2"
+    ]
+   ],
+   [
+    "Symbol",
+    "t"
+   ]
+  ],
+  "free": [
+   "h",
+   "t"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "incompatible-dimensions"
+  ],
+  "context": {
+   "h": {
+    "role": "variable",
+    "sort": "scalar",
+    "dimension": "m"
+   },
+   "t": {
+    "role": "variable",
+    "sort": "scalar",
+    "dimension": "s"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/numerical#singular-node",
+  "source": "(x-3)/0",
+  "subject": "numerical",
+  "stratum": "singular-node",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Divide",
+   [
+    "Subtract",
+    [
+     "Symbol",
+     "x"
+    ],
+    [
+     "Number",
+     "3"
+    ]
+   ],
+   [
+    "Number",
+    "0"
+   ]
+  ],
+  "free": [
+   "x"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "zero-denominator"
+  ],
+  "context": {
+   "x": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/numerical#forward-difference",
+  "source": "(f(x+h)-f(x))/h",
+  "subject": "numerical",
+  "stratum": "forward-difference",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Divide",
+   [
+    "Subtract",
+    [
+     "Apply",
+     [
+      "Symbol",
+      "f"
+     ],
+     [
+      "Add",
+      [
+       "Symbol",
+       "x"
+      ],
+      [
+       "Symbol",
+       "h"
+      ]
+     ]
+    ],
+    [
+     "Apply",
+     [
+      "Symbol",
+      "f"
+     ],
+     [
+      "Symbol",
+      "x"
+     ]
+    ]
+   ],
+   [
+    "Symbol",
+    "h"
+   ]
+  ],
+  "free": [
+   "f",
+   "h",
+   "x"
+  ],
+  "bindings": [],
+  "sort": "scalar",
+  "risks": [],
+  "context": {
+   "x": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "h": {
+    "role": "variable",
+    "sort": "scalar"
+   },
+   "f": {
+    "role": "function",
+    "sort": "function",
+    "inputs": [
+     "scalar"
+    ],
+    "output": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/numerical#subscript-or-label",
+  "source": "q_{k+1}-q_k",
+  "subject": "numerical",
+  "stratum": "subscript-or-label",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Subtract",
+   [
+    "Subscript",
+    [
+     "Symbol",
+     "q"
+    ],
+    [
+     "Add",
+     [
+      "Symbol",
+      "k"
+     ],
+     [
+      "Number",
+      "1"
+     ]
+    ]
+   ],
+   [
+    "Subscript",
+    [
+     "Symbol",
+     "q"
+    ],
+    [
+     "Symbol",
+     "k"
+    ]
+   ]
+  ],
+  "free": [
+   "k",
+   "q"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "index-or-label"
+  ],
+  "context": {
+   "k": {
+    "role": "variable",
+    "sort": "scalar"
+   }
+  }
+ },
+ {
+  "anchor": "matsh-msb/numerical#domain-violation",
+  "source": "\\sqrt{-4}/\\ln(0)",
+  "subject": "numerical",
+  "stratum": "domain-violation",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Divide",
+   [
+    "Sqrt",
+    [
+     "Negate",
+     [
+      "Number",
+      "4"
+     ]
+    ]
+   ],
+   [
+    "Apply",
+    [
+     "Function",
+     "\\ln"
+    ],
+    [
+     "Number",
+     "0"
+    ]
+   ]
+  ],
+  "free": [],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "negative-real-radicand",
+   "real-log-domain"
+  ],
+  "context": {}
+ },
+ {
+  "anchor": "matsh-msb/numerical#index-bound",
+  "source": "v_3-v_1",
+  "subject": "numerical",
+  "stratum": "index-bound",
+  "evidence": "developer-challenge",
+  "tree": [
+   "Subtract",
+   [
+    "Index",
+    [
+     "Symbol",
+     "v"
+    ],
+    [
+     "Number",
+     "3"
+    ]
+   ],
+   [
+    "Index",
+    [
+     "Symbol",
+     "v"
+    ],
+    [
+     "Number",
+     "1"
+    ]
+   ]
+  ],
+  "free": [
+   "v"
+  ],
+  "bindings": [],
+  "sort": null,
+  "risks": [
+   "index-out-of-range"
+  ],
+  "context": {
+   "v": {
+    "role": "variable",
+    "sort": "vector",
+    "shape": [
+     2
+    ],
+    "subscript": "index",
+    "element": "scalar"
+   }
+  }
+ }
+]

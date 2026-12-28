@@ -1,4 +1,24 @@
 import {test,expect} from '@playwright/test';
+test('locate a secant intercept from the keyboard and review an excluded real root',async({page})=>{
+ await page.goto('en/practice/#secant-point');
+ const task=page.locator('#secant-point form');
+ const point=task.getByRole('slider');
+ await point.press('Home');
+ for(let i=0;i<4;i++)await point.press('ArrowRight');
+ await expect(point).toHaveAttribute('aria-valuetext','x = 16/12, y = 0');
+ await expect(task.locator('input[type=text]')).toHaveValue('16/12');
+ await task.getByRole('button').click();
+ await expect(task.getByRole('status')).toHaveText('Correct.');
+ await page.goto('en/practice/#excluded-solution');
+ const roots=page.locator('#excluded-solution form');
+ await roots.locator('input').fill('{1}');
+ await roots.getByRole('button').click();
+ await expect(roots.getByRole('status')).toContainText('domain');
+ await roots.locator('input').fill('∅');
+ await roots.getByRole('button').click();
+ await expect(roots.getByRole('status')).toHaveText('Correct.');
+ await expect(page.locator('#concept-progress')).toContainText('One problem passed 2');
+});
 test('check an expression, guide a proof, export local records and revisit the book',async({page})=>{
  await page.goto('en/practice/');
  await expect(page.locator('#original .numbers a')).toHaveCount(650);

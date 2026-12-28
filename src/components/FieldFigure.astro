@@ -1,0 +1,35 @@
+---
+const {id,en}=Astro.props;
+const guide:Record<string,string[]>={
+ calculus:['椭球等值面','Ellipsoid level surface','改变半轴 a。赤道不变，平行于赤道的截面积怎样随高度变化？虚线是曲面的正交投影网格。','Vary the semiaxis a. The equator stays fixed. How do parallel sections shrink with height? The dashed mesh shows an orthographic projection.'],
+ linear:['从投影到有向面积','Projection and signed area','让 u 穿过 v。平行时面积归零，之后定向翻转。虚线连接 v 与它在 u 上的投影。','Move u past v. Area vanishes at alignment and orientation flips. The dashed segment joins v to its projection on u.'],
+ probability:['从直方图到密度','From histogram to density','逐次加入 100 次标准正态模拟，比较柱面积与曲线下面积。固定种子，区间外样本仍计入分母。','Add batches of 100 normal draws with a fixed seed. Compare bar areas to area under the density. Observations outside the window still count.'],
+ complex:['绕行与相位着色','Winding and phase','让 z 沿虚线走一圈，观察实线像点。下图按 z²−1 的辐角着色，模越大越亮，白圈标出输入。','Move z once around the dashed circle and track its image. Hue below gives the phase of z²−1 and brightness grows with modulus. The white ring marks the input.'],
+ ode:['从旋转到螺旋','Rotation and spirals','改变阻尼 b。流线从 (1,0) 出发，走到窗口边界或 500 步时停止。比较 b 两侧的半径变化。','Vary damping b. A streamline starts at (1,0) and stops at the boundary or after 500 steps. Compare radial motion on either side of zero.'],
+ numerical:['牛顿法的初值','Starting Newton iteration','改变初值，对照六次迭代与虚线 √2。注意第三次迭代误差不等于方程残差。','Change the starting value and compare six iterations with the dashed √2. The third iterate’s error differs from its residual.']
+};
+const [zh,english,tip,help]=guide[id];
+---
+<details data-figure={id}>
+ <summary>{en?english:zh}</summary>
+ <p>{en?help:tip}</p>
+ <svg viewBox="0 0 540 275" aria-label={en?english:zh} role="img"></svg>
+ {id==='complex'&&<canvas width="400" height="260" role="img" aria-label={en?english:zh}></canvas>}
+ <label>{en?'Parameter':'调节参数'} <input type="range" min="1" max="20" value="7"/></label>
+ <output aria-live="polite"></output>
+</details>
+<script>
+ for(const host of document.querySelectorAll<HTMLDetailsElement>('[data-figure]')){
+  host.ontoggle=async()=>{
+   if(host.open){host.ontoggle=null;(await import('../universalia/geometry')).mountFigure(host)}
+  };
+ }
+</script>
+<style>
+details{margin-block:1.2rem}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+svg,canvas{display:block;max-width:100%;margin:1rem auto;fill:var(--ink);font:14px var(--ui)}
+label{display:flex;align-items:center;gap:1rem}
+input{flex:1;accent-color:var(--accent)}
+output{font:1rem/1.7 var(--mono);display:block;white-space:pre-wrap}
+</style>

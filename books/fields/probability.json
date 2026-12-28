@@ -1,0 +1,23 @@
+[
+ ["odds","赔率与概率","Odds to probability","x/(1+x)","赔率是成功概率与失败概率之比。把总权重 1+x 归一化。","Odds compare success to failure. Normalize by total weight 1+x.","概率 0.75 对应的赔率？","Odds for probability 0.75?","3"],
+ ["bern","伯努利方差","Bernoulli spread","x/(1+x)^2","成功概率为 x/(1+x)。指示变量的平方等于自身，故方差为 p(1−p)。","With p=x/(1+x), an indicator squares to itself, giving variance p(1−p).","方差的最大值？","Maximum variance?","0.25"],
+ ["bin","二项计数","Binomial count","3*x^2/(1+x)^3","三次独立试验，成功赔率 x。恰好两次成功有三种排列。","Three independent trials with odds x. Two successes have three possible placements.","公平时恰好两次成功的概率？","Probability of exactly two for fair trials?","0.375"],
+ ["geo","几何等待时间","Geometric waiting","1+1/x","成功赔率 x。每次失败后重新开始，平均等待次数含成功那次。","At odds x each failure restarts the wait. Include the successful trial.","成功概率 0.25 时平均失败次数？","Mean failures before success when p=0.25?","3"],
+ ["poisson","泊松零事件","Poisson silence","exp(-x)","均值为 x。把 k=0 代入质量函数，观察无事件概率随强度衰减。","Set k=0 in the Poisson mass function. Silence decays with mean count x.","均值为 2，恰一次与零次概率之比？","Ratio P(1)/P(0) at mean 2?","2"],
+ ["arrivals","至少两次到达","At least two arrivals","1-(1+x)*exp(-x)","泊松均值 x。先把零次和一次概率相加，再取补集。","For Poisson mean x subtract the masses at zero and one from unity.","均值趋近零时该概率的极限？","Limit as the mean goes to zero?","0"],
+ ["exp","指数分布","Exponential lifetime","1-exp(-2*x)","失效率 2，生存函数是 exp(−2x)。分布函数取其补。","Constant hazard 2 gives survival exp(−2x). Take the complement for the CDF.","平均寿命？","Mean lifetime?","0.5"],
+ ["weibull","递增风险","Increasing hazard","2*x*exp(-x^2)","生存函数 exp(−x²) 的负导数是密度。除以生存函数得到风险率。","Negate the derivative of survival exp(−x²) for density. Divide by survival to recover hazard.","x=2 时风险率？","Hazard at x=2?","4"],
+ ["normal","正态密度","Gaussian density","exp(-x^2/2)/sqrt(2*pi)","标准正态分布左右对称。密度是曲线高度，区间概率由面积给出。","The standard normal is symmetric. Height is density, area gives probability.","恰等于零的概率？","Point probability at zero?","0"],
+ ["cauchy","柯西尾部","Cauchy tails","1/(pi*(1+x^2))","密度左右对称，但绝对一阶矩发散，不能由对称性推出均值为零。","Symmetry does not imply a mean. The first absolute moment diverges.","中位数？","Median?","0"],
+ ["uniform","均匀噪声","Uniform noise","x^2/12","区间 [0,x] 上常密度为 1/x。二阶矩 x²/3 减去均值平方。","On [0,x] density is 1/x. Subtract squared mean from second moment x²/3.","宽度为 6 时方差？","Variance for width 6?","3"],
+ ["bayes","贝叶斯更新","Bayes update","3*x/(1+3*x)","先验赔率 x 乘似然比 3，再换回后验概率。","Multiply prior odds x by likelihood ratio 3 and convert back to probability.","先验概率一半时后验概率？","Posterior for an even prior?","0.75"],
+ ["joint","独立事件的交","Independent events","x^2/(1+x)^2","两个独立事件概率都为 x/(1+x)。相乘前先确认独立性。","Each event has probability x/(1+x). Independence justifies multiplication.","x=1 且两事件相同，交的概率？","Intersection at x=1 if the events coincide?","0.5"],
+ ["union","容斥原理","Inclusion and exclusion","1-1/(1+x)^2","两次独立尝试，成功赔率 x。用都失败的概率求至少一次成功。","For two independent trials of odds x, subtract double failure from 1.","x=1 时直接相加会多算多少？","Double-counted mass at x=1?","0.25"],
+ ["cov","相关噪声","Correlated noise","x^2+x+1","X,Y 为单位方差，相关系数 0.5。展开 xX+Y 的方差要保留交叉项。","Unit variances and correlation 0.5 give a cross term in Var(xX+Y).","x=2 时漏掉交叉项少算多少？","Omitted cross term at x=2?","2"],
+ ["standard","标准误差","Standard error","x/5","25 次独立等精度测量，单次标准差 x。均值的标准差缩小为原来的五分之一。","Average 25 independent readings with common deviation x. Divide by the square root of the count.","要使标准误再减半，总次数？","Total count to halve the error again?","100"],
+ ["interval","置信区间半宽","Confidence half-width","1.96*x/4","16 次独立正态测量，已知标准差 x。用约 1.96 个标准误构造双侧 95% 区间。","For 16 independent normal observations with known deviation x, use about 1.96 standard errors for 95% coverage.","x=2 时按此近似的全宽？","Approximate full width at x=2?","1.96"],
+ ["test","标准化偏差","Standardized deviation","3/x","样本均值与原假设相差 1，9 次独立正态观测的已知标准差为 x。","A mean differs from the null by 1. Nine independent normal readings have known deviation x.","检验统计量为 2 时 x？","Which x yields z=2?","1.5"],
+ ["bias","偏差与均方误差","Bias and squared loss","x^2+0.25","估计量偏差为 x，方差恒为 0.25。把误差拆成中心化部分与偏差。","Split estimation error into a centred term of variance 0.25 and bias x.","偏差为零时均方误差？","MSE at zero bias?","0.25"],
+ ["likelihood","泊松似然","Poisson likelihood","2*ln(x)-x","观察到两次事件。对泊松均值 x 取对数似然，略去常数，令导数为零。","Two events were observed. Drop the constant from the log likelihood for mean x and set its derivative to zero.","极大似然估计？","Maximum likelihood estimate?","2"],
+ ["entropy","二元信息熵","Binary entropy","ln(1+x)-x*ln(x)/(1+x)","成功赔率 x。把两种结果的负对数概率按各自概率加权，单位为奈特。","With odds x average negative log probabilities using their own weights, in nats.","熵最大时的赔率？","Odds for maximal entropy?","1"]
+]
