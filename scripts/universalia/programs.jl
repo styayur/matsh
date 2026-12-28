@@ -4,13 +4,14 @@ using Base64, Random
 include("calculus.jl")
 include("chapter.jl")
 include("polynomial.jl")
+include("outputs.jl")
 const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=>sqrt,
     "sin"=>sin,"cos"=>cos,"tan"=>tan,"exp"=>exp,"log"=>log,"log10"=>log10,
     "asin"=>asin,"acos"=>acos,"atan"=>atan,"sinh"=>sinh,"cosh"=>cosh,"tanh"=>tanh,
     "round"=>round,"zero"=>zero,"one"=>one,"identity"=>identity,"factorial"=>factorial,"floor"=>floor,"ceil"=>ceil,"max"=>max,"min"=>min,"sign"=>sign,"!"=>!,
     "sind"=>sind,"cosd"=>cosd,"tand"=>tand,"sinpi"=>sinpi,"cospi"=>cospi,
     "log2"=>log2,"log1p"=>log1p,"expm1"=>expm1,"exp2"=>exp2,"cbrt"=>cbrt,
-    "abs2"=>abs2,"hypot"=>hypot,"rem"=>rem,"isodd"=>isodd,"iseven"=>iseven,
+    "iszero"=>iszero,"div"=>div,"abs2"=>abs2,"hypot"=>hypot,"rem"=>rem,"isodd"=>isodd,"iseven"=>iseven,
     "rad2deg"=>rad2deg,"deg2rad"=>deg2rad,
     "<"=>(<),">"=>(>),"<="=>(<=),">="=>(>=),"=="=>(==),"!="=>(!=))
 const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimum,"maximum"=>maximum,
@@ -29,15 +30,40 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
-        if x.head===:call && length(x.args)==2 && derivative_name(x.args[1])!==nothing
+        if x.head===:macrocall && length(x.args)==3 && x.args[1] in (Symbol("@syms"),Symbol("@variables"))
+            var=x.args[3]
+            var isa Expr && var.head===:(::) && var.args[2]===:real && (var=var.args[1])
+            var isa Symbol || error("symbolic declaration")
+            return Expr(:(=),clean(var,d+1),Expr(:call,:variable))
+        elseif x.head===:call && first(x.args)===:plotif && length(x.args)==5
+            return curve(Expr(:call,:plot,Expr(:vect,x.args[2:3]...),x.args[4:5]...),d)
+        elseif x.head===:call && first(x.args)===:plot
+            return curve(x,d)
+        elseif x.head===:do && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call && x.args[1].args[1]===:plot
+            param,body=x.args[2].args
+            return curve(Expr(:call,:plot,Expr(:->,only(param.args),body),x.args[1].args[2:end]...),d)
+        elseif x.head===:call && length(x.args)==3 && x.args[1]===:|> && x.args[3] isa Symbol && haskey(functions,string(x.args[3]))
+            return clean(Expr(:call,x.args[3],x.args[2]),d+1)
+        elseif x.head===:call && length(x.args)==3 && first(x.args)===:repeat
+            kw,a=x.args[2],x.args[3]
+            if kw isa Expr && kw.head===:parameters
+                kw=only(kw.args)
+            else
+                a,kw=kw,a
+            end
+            kw isa Expr && kw.head===:kw && kw.args[1] in (:inner,:outer) || error("repeat keyword")
+            return Expr(kw.args[1]===:inner ? :repeatinner : :repeatouter,clean(a,d+1),clean(kw.args[2],d+1))
+        elseif x.head===:call && length(x.args)==2 && derivative_name(x.args[1])!==nothing
             name,order=derivative_name(x.args[1])
             return Expr(:slope,clean(name,d+1),order,clean(x.args[2],d+1))
-        elseif x.head===:call && length(x.args)>=2 && x.args[1] in (:find_zero,:quadgk) && derivative_name(x.args[2])!==nothing
+        elseif x.head===:call && length(x.args)>=2 && x.args[1] in (:find_zero,:find_zeros,:quadgk) && derivative_name(x.args[2])!==nothing
             name,order=derivative_name(x.args[2])
             param=Symbol("#slope")
             return Expr(:call,x.args[1],Expr(:->,param,Expr(:slope,clean(name,d+1),order,param)),[clean(a,d+1) for a in x.args[3:end]]...)
         elseif x.head===:let && length(x.args)==2 && x.args[1] isa Expr && isempty(x.args[1].args)
             return Expr(:let,clean(x.args[2],d+1))
+        elseif x.head===:(=) && first(x.args) isa Expr && first(x.args).head===:call && any(isoption,first(x.args).args)
+            return signature(x,d)
         elseif x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
             return clean(Expr(:(=),x.args...),d+1)
         elseif x.head===:(=) && x.args[1] isa Symbol && x.args[2] isa Expr && x.args[2].head===:->
@@ -51,6 +77,9 @@ function clean(x,d=0)
                 return clean(Expr(:call,:range,x.args[2:3]...,kw.args[2]),d+1)
             end
         end
+        if x.head===:call && any(isoption,x.args)
+            return calloptions(x,d)
+        end
         x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row,:hcat,:->)||error("grammar "*string(x.head))
         if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
             return Expr(:call,:collect,clean(x.args[2],d+1))
@@ -59,6 +88,8 @@ function clean(x,d=0)
         isempty(args)&&error("empty")
         return Expr(x.head,args...)
     elseif x isa Symbol
+        x===:÷ && return :div
+        x===:≈ && return :isapprox
         x===:≤ && return :<=
         x===:≥ && return :>=
         x===:≠ && return :(!=)
@@ -142,7 +173,7 @@ function sample(f,budget)
         budget.active=active
     end
 end
-const combinators=("map","mapreduce","quadgk","filter","find_zero","norm","numericq")
+const combinators=("map","mapreduce","find_zeros","quadgk","filter","find_zero","norm","numericq","dot","isapprox","intersect","in","digits")
 reserved(name)=haskey(functions,string(name)) || haskey(reductions,string(name)) || string(name) in combinators || string(name) in constructors
 function callback(fn,x,vars,defs,budget,depth)
     x isa Union{Int,Float64} || error("scalar callback")
@@ -183,7 +214,13 @@ function interpret(e,vars,defs,budget,depth=0)
     e isa Symbol && return ispi(e) ? Float64(pi) : vars[e]
     e isa Expr || return check(e)
     head,args=e.head,e.args
-    if head===:slope
+    if head in (:probe,:curve,:parametric,:points)
+        return tabulate(head,args,f,vars,defs,budget,depth)
+    elseif head in (:repeatinner,:repeatouter)
+        a,n=map(f,args)
+        a isa AbstractVector && n isa Int && 1<=n<=256÷length(a) || error("repeat size")
+        return head===:repeatinner ? repeat(a;inner=n) : repeat(a;outer=n)
+    elseif head===:slope
         return slope(args[1],args[2],f(args[3]),vars,defs,budget,depth)
     elseif head===:question
         v=f(args[1])
@@ -199,7 +236,7 @@ function interpret(e,vars,defs,budget,depth=0)
         return head===:&& ? x && f(args[2]) : x || f(args[2])
     elseif head===:comparison
         length(args)==5 && all(op->op in (:<,:<=,:>,:>=,:(==),:(!=)),args[[2,4]])||error("comparison")
-        all(x->x isa Symbol || x isa Real,args[[1,3,5]])||error("comparison order")
+        all(x->readonly(x),args[[1,3,5]])||error("comparison order")
         a,b,c=map(f,args[[1,3,5]])
         return primitive(string(args[2]),[a,b]) && primitive(string(args[4]),[b,c])
     elseif head===:let
@@ -267,6 +304,10 @@ function interpret(e,vars,defs,budget,depth=0)
         length(args)<=64||error("length")
         any(x->x isa Expr && x.head===:(=),args)&&error("named tuple")
         v=map(f,args)
+        if head===:tuple && all(x->x isa Union{Tuple,AbstractVector} && all(y->y isa Real,x),v)
+            all(x->length(x)==length(first(v)),v) || error("ragged tuple")
+            return check(tuple(v...))
+        end
         all(x->x isa Number,v)||error("flat")
         return check(head===:tuple ? tuple(v...) : v)
     elseif head===:comprehension || (head===:call && args[1] in (:sum,:prod) && length(args)==2 && args[2] isa Expr && args[2].head===:generator)
@@ -352,6 +393,41 @@ function interpret(e,vars,defs,budget,depth=0)
         return algebra(name,map(f,rest))
     end
     1<=length(rest)<=16 || error("arity")
+    if head===:call && haskey(defs,fn) && defs[fn][2] isa Expr && defs[fn][2].head===:defaults
+        params,wrapper,called,globals,lexical=defs[fn]
+        called[]=true
+        positional=Any[]
+        keywords=Env()
+        for a in rest
+            if a isa Expr && a.head===:named
+                haskey(keywords,a.args[1]) && error("duplicate keyword")
+                keywords[a.args[1]]=f(a.args[2])
+            else
+                push!(positional,f(a))
+            end
+        end
+        length(positional)>=length(params) || error("missing argument")
+        localvars=merge(copy(globals),Env(zip(params,positional)))
+        i=length(params)
+        run(a)=interpret(a,localvars,copy(lexical),budget,depth+1)
+        for opt in wrapper.args[2:end]
+            k,default=opt.args
+            localvars[k]=if opt.head===:optional && i<length(positional)
+                positional[i+=1]
+            elseif opt.head===:named && haskey(keywords,k)
+                pop!(keywords,k)
+            else
+                run(default)
+            end
+        end
+        isempty(keywords) && i==length(positional) || error("arguments")
+        return run(wrapper.args[1])
+    end
+    if head===:call && name=="find_zeros"
+        interval=length(rest)==2 ? f(rest[2]) : tuple(map(f,rest[2:end])...)
+        interval isa Tuple && length(interval)==2 || error("interval")
+        return crossings(x->sample(()->callback(rest[1],x,vars,defs,budget,depth),budget),interval...)
+    end
     if head===:call && name=="find_zero"
         length(rest)==2 || error("bracket arity")
         function scalar(x)
@@ -404,7 +480,19 @@ function interpret(e,vars,defs,budget,depth=0)
         return primitive(string(op),items)
     end
     v=map(f,rest)
-    if head===:call && get(vars,fn,nothing) isa Poly
+    budget.active && name=="log" && last(v) isa Real && abs(last(v))<1e-14 && error("ill-conditioned logarithm")
+    if head===:call && name=="isapprox" && length(v)==2 && all(x->x isa Float64,v)
+        return isapprox(v...)
+    elseif head===:call && name=="dot" && length(v)==2 && all(x->x isa AbstractVector,v)
+        length(v[1])==length(v[2]) || error("dimension")
+        return primitive("+",map((a,b)->primitive("*",[a,b]),v...))
+    elseif head===:call && name=="in" && length(v)==2 && v[1] isa Int && v[2] isa AbstractVector
+        return in(v...)
+    elseif head===:call && name=="intersect" && length(v)==2 && all(x->x isa AbstractVector && all(a->a isa Int,x),v)
+        return check(intersect(v...))
+    elseif head===:call && name=="digits" && length(v)==1 && v[1] isa Int && v[1]>=0
+        return check(digits(v[1]))
+    elseif head===:call && get(vars,fn,nothing) isa Poly
         x=only(v)
         x isa Int || error("integer argument")
         y=evalpoly(big(x),coeff(vars[fn]))
@@ -416,6 +504,8 @@ function interpret(e,vars,defs,budget,depth=0)
     if name=="*" && length(v)==2 && first(v) isa AbstractMatrix && last(v) isa Union{AbstractMatrix,AbstractVector}
         all(a->all(x->abs(x)<=10^6,a),v)||error("matrix magnitude")
         return check(first(v)*last(v))
+    elseif name=="vcat" && head===:call && all(x->x isa Union{Int,Float64,AbstractVector},v)
+        return check(vcat(v...))
     elseif name=="range"
         length(v)==3 && v[3] isa Int && 2<=v[3]<=256 && all(x->x isa Real,v)||error("range")
         return check(collect(range(v...)))
@@ -460,11 +550,14 @@ function interpret(e,vars,defs,budget,depth=0)
         return check(reductions[name](a))
     elseif head===:. || startswith(name,".")
         op=lstrip(name,'.')
+        all(x->x isa Union{Tuple,Int,Float64},v) && any(x->x isa Tuple,v) && return check(broadcast((a...)->primitive(op,a),v...))
         any(x->x isa Tuple,v)&&error("tuple broadcast")
         return check(broadcast((a...)->primitive(op,a),v...))
     elseif name in ("+","-") && length(v)==2 && all(x->x isa AbstractVector,v)
         length(v[1])==length(v[2]) || error("shape")
         return check(map((a,b)->primitive(name,[a,b]),v...))
+    elseif name=="-" && length(v)==1 && v[1] isa AbstractVector
+        return check(map(-,v[1]))
     elseif name=="/" && length(v)==2 && v[1] isa AbstractVector && v[2] isa Union{Int,Float64}
         return check(map(x->primitive("/",[x,v[2]]),v[1]))
     elseif name=="*" && length(v)==2 && Base.count(x->x isa AbstractVector,v)==1
@@ -560,14 +653,18 @@ open(ARGS[2],"w") do dest
             chapter.customD && occursin(r"\bD\s*\(",src) && error("local D")
             ast=clean(raw)
             question!(ast)
+            if length(ast.args)==1 && first(ast.args) isa Expr && first(ast.args).head===:toplevel && length(first(ast.args).args)==1 && isempty(names(ast))
+                ast=first(ast.args)
+            end
             prior=copy(history)
-            if isempty(names(ast)) && !readonly(ast)
+            if occursin(r"\b(plot|plotif)\s*\(",src) || (isempty(names(ast)) && !readonly(ast))
                 empty!(history)
             else
                 push!(history,ast)
                 length(history)>8 && popfirst!(history)
             end
             try
+                ast=callable(ast)
                 program,value,mode=try
                     ast,evaluate_cell(ast),"0"
                 catch problem

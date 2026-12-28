@@ -423,3 +423,286 @@ quiz(2469,"surface of a sine arch reduced to a hyperbolic primitive",
 quiz(2470,"surface of a square root graph parametrized by the radius",
     big(pi)*(17sqrt(big(17))-1)/6)
 quiz(2474,"surface of revolution of an astroid by a fifth power boundary term",12big(pi)/5)
+
+# Universalia closure. Work in MPFR or exact integers, separately from the
+# compiler, the sampled grid implementation and the browser evaluator.
+let p=big(pi), s=sqrt(big(2))
+    oracle(33,"distinguish power binding, grouped base and exponent juxtaposition",
+        [2exp(2p*log(p)),p*p,exp(2p*log(2p)),2exp(2p*log(p))],1e-10)
+    oracle(34,"separate a perfect square and an irrational radical",[2,root(y->y*y-5,2,3)])
+    oracle(35,"invert exponentials and half powers with positive real arguments",
+        [exp(big(1))^2,root(y->exp(y)-10,2,3),10,root(y->y*y-10,3,4)])
+    quiz(55,"include the initial term of a finite halving process",2-inv(big(16)))
+    quiz(56,"track signs of two negative differences",inv(big(2)))
+    quiz(73,"extract a square factor before taking the principal root",2sqrt(big(5)))
+    quiz(78,"resolve division followed by explicit multiplication",big(16))
+    exact(79,"integer division with a juxtaposed denominator",1)
+    oracle(87,"retrieve an earlier radical after another name is assigned",root(y->y*y-2,1,2))
+    exact(101,"pick the middle coordinate after destructuring a triple",sum(1:3)÷3)
+    intquiz(171,"sum all bit weights including the units bit",0x7ff |> Int)
+    exact(176,"evaluate negation on the boolean unit",1==0)
+    # One ulp separates the rounded sum and the rounded rational.
+    delta=BigFloat(Float64(BigFloat(0.1)+BigFloat(0.2)))-BigFloat(0.3)
+    exact(177,"compare strict and relative equality after decimal addition",[delta==0,delta<big"1e-9"])
+    exact(189,"test membership in the exterior of a closed interval",abs(18-5)>7)
+    exact(224,"compare scaling a vector with adding its reversal",[i==1 ? 2j : 4 for i in 1:2,j in 1:3])
+    oracle(261,"map a periodic function over a nonuniform grid with a repeated abscissa",
+        [cos(p/2-x) for x in (1,1,3,4,7)])
+    exact(263,"preserve repeated entries during elementwise squaring",[sum(1:2:2n-1) for n in (1,1,3,4,7)])
+    exact(264,"pair two tuples by broadcast without concatenation",[n*(n+1) for n in 1:3])
+    exact(265,"replicate a scalar across a tuple operand",collect(2:2:6))
+    oracle(270,"resolve special-angle sines by lengths in isosceles and equilateral triangles",
+        [0,big(1)/2,inv(s),sqrt(big(3))/2,1])
+    oracle(290,"identify both vertical extrema of a unit circle by their angles",[p/2,2p-p/2])
+    exact(299,"locate the zero balance of a decreasing arithmetic sequence",200-sum(fill(10,20)))
+    oracle(306,"recover the nominal final grid point despite binary step rounding",[big(k)/5 for k in 1:3])
+    exact(309,"expand each sample within a run",[cld(i,2) for i in 1:6])
+    exact(310,"tile a complete period without duplicating adjacent samples",[mod1(i,3) for i in 1:6])
+    exact(311,"partition the decimal digits by parity",2collect(0:4))
+    exact(323,"find multiples in a half-open integer search by quotient bounds",7collect(cld(71,7):fld(100,7)))
+    oracle(364,"measure room temperature as a fraction of the freezing-to-boiling interval",big(100)*40/180)
+    oracle(410,"compose exponential, sine and logarithm by direct and piped application",
+        fill(exp(cos(p/2-log(big(3)))),2))
+    oracle(450,"recover a stellar density at the naked-eye threshold from a decimal log scale",
+        exp(log(big(10))*big(-9124)/10000))
+    quiz(453,"integrate predicted magnitude-ten density over the full celestial sphere",
+        4p*(180/p)^2*exp(big"0.91"*log(big(10))),10;atol=1e-9)
+    quiz(515,"iterate the cosine contraction to its fixed point",foldl((x,_)->cos(x),1:320;init=big"0.0"),big".25")
+    intquiz(727,"aggregate counts of roots with their multiplicities",2*2+4+1)
+    exact(738,"represent a sparse even quartic with explicit absent powers",interpolate_values([3+5k^2+7k^4 for k in 0:4]))
+    exact(744,"recover the identity indeterminate by its values at zero and one",interpolate_values([0,1]))
+    exact(746,"build a quadratic in the polynomial ring from a scalar and monomials",interpolate_values([3,12,31]))
+    exact(770,"reconstruct a quintic whose derivative shares a root",interpolate_values([(k-3)^2*(k^3-8k^2+17k-10) for k in 0:5]))
+    oracle(904,"convert the central angle subtending one radius into degrees",360/(2p))
+    exact(926,"compare reciprocal ratios in opposite order",[ldexp(1.0,1),ldexp(1.0,-1)])
+    oracle(933,"obtain the central angles of regular hexagons and octagons",[2p/6,2p/8])
+    oracle(935,"recover a nonintegral logarithm by exponent inversion",root(y->big(5)^y-100,2,3))
+    exact(947,"select even squares using parity before squaring",[4k^2 for k in 1:5])
+    oracle(972,"evaluate normalized sine away from its removable singularity",cos(p/2-1))
+    oracle(982,"generate decimal perturbations in descending magnitude",exp.(-collect(1:8)*log(big(10))))
+    quiz(1122,"distinguish a punctured rational value from its continuous extension",big"4.00001";atol=2e-12)
+    quiz(1133,"reduce an iterated trigonometric phase modulo a full turn",1)
+    oracle(1168,"resolve an initial velocity onto equal perpendicular components",sqrt(big(20000)))
+    let c=Float64(p/4),h=1e-16
+        rounded(x)=Float64(sin(BigFloat(x)))
+        step=Float64(BigFloat(c)+BigFloat(h))
+        quiz(1336,"measure cancellation in a one-ulp forward perturbation of sine",
+            abs(Float64(cos(BigFloat(c)))-(rounded(step)-rounded(c))/h))
+    end
+    quiz(1335,"compare the tiny-angle quotient at the origin with its derivative",1-Float64(sin(BigFloat(1e-16)))/1e-16)
+    oracle(1420,"derive the switch point for two travel speeds by similar triangles",10-5/sqrt(big(8)))
+    oracle(1439,"maximize a Gaussian-weighted radius via its squared argument",inv(s))
+    oracle(1463,"resolve a sum of projected rectangular areas at forty-five degrees",50*(1+s))
+    oracle(1643,"normalize signed truncation bias by the linearized cube",big(-300)/103)
+    quiz(2007,"sum the area of two triangles and a semicircle",4+p/2)
+    oracle(2096,"recover the integral of tangent by a logarithmic endpoint ratio",log(s))
+    quiz(2114,"integrate the Gaussian by its entire power series",
+        sum((-1)^n*big(3)^(2n+1)/((2n+1)*factorial(big(n))) for n in 0:160))
+    quiz(2308,"normalize the arcsine density using a squared-sine change of variables",1)
+    oracle(2399,"convert a tapered cup volume into customary fluid units",
+        p*big(19)/12*(10^2+10*15+15^2)/64*128/231)
+    oracle(2624,"normalize susceptible and infectious counts with no removals",
+        [1-inv(big(790001)),inv(big(790001)),0])
+    oracle(2899,"distinguish doubled rounded quarter turns from an irrational half turn",p-BigFloat(Float64(p)),1e-30)
+    oracle(2905,"compare the two factors and product of a modulated square root",[cos(p/2-1),1,cos(p/2-1)])
+    exact(2921,"preserve row order in a rectangular matrix literal",[3(i-1)+j for i in 1:3,j in 1:3])
+    exact(2927,"reconstruct a strided range from its midpoint offsets",collect(5:10:55))
+    oracle(2929,"partition a half turn with a length keyword",[p*k/4 for k in 0:4])
+    oracle(2935,"broadcast a fixed logarithm base over positive arguments",[root(y->big(5)^y-k,-1,1) for k in 1:3])
+end
+
+# Independent function images. Use geometric identities, divided differences,
+# power series, or integration of the defining rate, on the displayed inputs.
+let p=big(pi), h=big"0.5", s=sqrt(big(2)), e=exp(big(1))
+    exact(351,"recover the decimal expansion by textual place order",[Int(c-'0') for c in string(4137894711755804)])
+    exact(352,"weight alternating decimal places from the right",
+        [Int(c-'0')*(1+isodd(i)) for (i,c) in enumerate(string(4137894711755804))])
+    oracle(360,"compare an oscillation, centered quadratic and radical on one input",[sin(p/2-h),-h*h,1/s])
+    exact(369,"select the positive branch of piecewise magnitude",sqrt(h*h))
+    exact(370,"project a value onto a closed lower ray",max(10,h))
+    exact(371,"evaluate a base fee below the included usage limit",11+max(0,h-5)*7/2)
+    oracle(375,"integrate the drag-limited path slope over a short horizontal displacement",
+        smooth_area(x->1-big"9.8"*x/(100s*(100s-x/2)),zero(h),h))
+    exact(385,"capture two global coefficients in a linear function",(3+5)/2)
+    exact(388,"verify the identity map from omitted slope and offset",h)
+    exact(390,"override both affine keywords and isolate the new intercept",2)
+    oracle(394,"compare rectangle area, cylinder volume and cone area at fixed dimensions",
+        [h,p/4,p*(1+sqrt(big(5)))/4])
+    exact(401,"translate the vertex of a quadratic before evaluation",[(h-1)^2-1,(h-4)^2-1])
+    exact(424,"clip the positive part of a signed input",(h-abs(h))/2)
+    oracle(426,"evaluate the standard Gaussian density from its log likelihood",exp(-(h*h+log(2p))/2))
+    exact(432,"complete a rectangle with a positional default",sum(fill(h,5)))
+    exact(438,"saturate a scalar below the lower clamp endpoint",min(3h,max(h,2h)))
+    exact(557,"recover the squared length of a vector with unit first coordinate",big"1.25")
+    exact(653,"evaluate an even height polynomial by factoring its two zeros",(10-4h)*(10+4h))
+    exact(786,"extract the polynomial denominator from a symbolic product",interpolate_values([k*k-9 for k in 0:2]))
+    oracle(838,"compare cubic saturation against quadratic growth",big(100)/161)
+    exact(938,"compute a projectile position as an initial value plus integrated velocity",2+h*(100-8))
+    exact(941,"vary the affine parameters across consecutive calls without leaking defaults",5*(1+2))
+    exact(942,"subtract an offset from the square stored in a local block",big(-11)/4)
+    oracle(1098,"collapse the product of reciprocal change-of-base factors",10)
+    oracle(1159,"compare two billing plans before their crossover",[big(47875)/1000,31])
+    oracle(1162,"integrate constant vertical acceleration with flight time from horizontal speed",h-16*(h/(100s))^2)
+    oracle(1163,"integrate the velocity ratio for unit linear resistance",
+        smooth_area(x->1-32x/(100s*(100s-x)),zero(h),h))
+    oracle(1179,"locate the negative quintic zero after combining its geometric polynomial",
+        [-root(t->t^2*(1+t)*(1+t^2)-1,0,1)])
+    oracle(1180,"separate both exponential intersections around the logarithmic stationary point",
+        [root(x->x-5log(x),1,5),root(x->x-5log(x),5,20)])
+    oracle(1201,"integrate an exponentially decaying velocity with terminal drift",
+        smooth_area(t->422exp(-t)-32,zero(h),h))
+    exact(1216,"evaluate a symmetric dead zone between two transition points",max(0,h-1)-max(0,-1-h))
+    exact(1218,"identify a hidden square in a seventh-degree polynomial",h^7-(127h-1)^2)
+    oracle(1220,"evaluate a punctured oscillation away from the continuous extension",sin(big(1))*cos(big(1)))
+    oracle(1361,"factor the exponential out of a derivative to locate every stationary point",[0,2])
+    gcrit=root(t->t*(t*(t+3)-1)-1,0,1)
+    oracle(1365,"solve a cubic after removing the positive exponential derivative factor",[gcrit])
+    oracle(1366,"compare a stationary value and endpoints of an exponentially weighted cubic",
+        [0,(1-3gcrit^2)*exp(gcrit),6e^2])
+    oracle(1367,"identify the positive stationary point of a weighted quadratic with the golden ratio",[2/(1+sqrt(big(5)))])
+    oracle(1372,"recover the Gaussian mean-value abscissa by inverting the logarithm of the slope",
+        [root(x->log(x)-x^2/2-log1p(-inv(sqrt(e))),h/10,1)])
+    oracle(1399,"split an arched window into a rectangular part and a half disk",h+p/32)
+    oracle(1400,"recover frame height by subtracting a diameter and a half circumference",10-(2+p)/8)
+    oracle(1441,"unroll the cylinder wall and add both end disks",3p)
+    oracle(1442,"deduce height from fixed volume and half-unit radius",1420/p)
+    oracle(1468,"combine three exponential waiting-time terms in log space",exp(-3log(big(2))-9h))
+    oracle(1521,"find both changes of curvature of a decaying quadratic by completing the square",[2-s,2+s])
+    oracle(1523,"factor the stationary polynomial and retain its even zero only once",[0,big(3)/5,1])
+    oracle(1538,"reduce a trigonometric mixture to a polynomial in sine",let u=sin(big(1));1+13u-16u^3 end)
+    oracle(1549,"evaluate a sixth-degree profile in the shifted basis at one half",big(63)/40)
+    quiz(1558,"retain a tangency in the derivative before selecting the first critical point",0)
+    oracle(1583,"recover all four roots by factoring into quadratic pairs",[1,2,4,6])
+    d(x)=sum(prod(x-b for b in (1,2,4,6) if b!=a) for a in (1,2,4,6))
+    oracle(1584,"isolate three interlacing derivative roots by Rolle intervals",[root(d,a,b) for (a,b) in ((1,2),(2,4),(4,6))])
+    oracle(1689,"compare exchanging base and exponent at a fractional argument",inv(big(32))-sqrt(big(5)))
+    oracle(1755,"simplify divided differences of a reciprocal into products of inverse endpoints",
+        [big(6)/5,-2,big(-4)/3,big(-20)/17])
+    exact(1763,"recover the derivative of collinear samples from three-point interpolation",(3-2)/(3h-h))
+    exact(1827,"evaluate the signed squared-radius residual inside a circle",-(4-5h*h))
+    oracle(1836,"select the least ordinate of the folium by its negative parameter",
+        root(t->t^3-6t+1,-4,-2)*h)
+    oracle(1849,"sum Euclidean distances to two foci by squared half-grid lengths",(sqrt(big(5))+sqrt(big(8)))/2)
+    exact(1890,"propagate a fixed aspect ratio along an affine growth law",3+6h)
+    exact(2033,"compute a signed correction from successive estimates",-(1-h))
+    exact(2035,"rescale an estimate change by a nonintegral multiplier",-3h^2)
+    oracle(2060,"integrate a quadratic-phase oscillation via the Fresnel series",
+        sum((-1)^k*h^(4k+3)/((4k+3)*factorial(big(2k+1))) for k in 0:30))
+    norm=2p*sum(inv(big(4)^k*factorial(big(k))^2) for k in 0:35)
+    oracle(2098,"normalize a circular density by the constant Fourier coefficient",exp(cos(h))/norm)
+    oracle(2099,"integrate the even circular density from its symmetry point",h+smooth_area(t->exp(cos(t)),zero(h),h)/norm)
+    oracle(2215,"center the line-parabola intersection equation at negative one",[-1-sqrt(big(3)),-1+sqrt(big(3))])
+    oracle(2216,"use two thirds of the circumscribed rectangle for a parabolic segment",4sqrt(big(3)))
+    let a=root(t->t-4log(t),1,2),b=root(t->t-4log(t),8,10)
+        oracle(2227,"eliminate exponentials at both endpoints of a quartic lens",
+            (b/5-1)*b^4-(a/5-1)*a^4,1e-9)
+    end
+    let u=root(t->sin(t)/t-h,1,3)
+        oracle(2229,"subtract the triangle below a sine lobe at a nonzero intersection",1-cos(u)-u^2/4)
+    end
+    quiz(2259,"integrate a lens formed by two opposing parabolas",10sqrt(big(10))/3)
+    quiz(2261,"compute a circular segment from central angle and oriented triangle",
+        (acos(big(-3)/5)-big(4)/5)/2;atol=1e-9)
+    quiz(2262,"split a capped ramp above a parabola at its corner",big(3)/2-big(2)/3)
+    quiz(2268,"convert a parabolic steel plate segment to weight after cubic unit conversion",
+        big(140)*35*2/3*5*7850*22/10*(big(10)/393)^3;atol=1e-9)
+    oracle(2362,"solve the catenary sag condition in the reciprocal scale",39/root(t->78sinh(t/2)^2-118t,2,4))
+    oracle(2369,"integrate elliptical speed after the tangent substitution",
+        smooth_area(u->sqrt(u^2+4)/(1+u^2)^(3h),zero(h),tan(h)))
+    oracle(2384,"evaluate a tractrix abscissa via inverse hyperbolic cosine",acosh(big"2.0")-sqrt(big(3))/2)
+    let r=sqrt(big(52)^2-39^2)/2
+        oracle(2410,"recover a vessel chord and radius by the Pythagorean theorem",[2r,r])
+    end
+    let u=log1p(h)
+        oracle(2427,"compare capacities of a conical and a logarithmic vessel at one fill level",
+            [big"3.1",2+u,p*5*(big"3.1"^3-27)/3,p*((1+h)*((1+u)^2+1)-2)])
+    end
+    let x=(sqrt(1+2s)-1)/2
+        oracle(2445,"project an intersection onto the normal to an inclined revolution axis",[h*h,x,s*x-h])
+    end
+    oracle(2482,"evaluate adjacent Legendre modes by the three-term recurrence",let u=h,v=(3h^2-1)/2
+        w=(5h*v-2u)/3;[w,(7h*w-3v)/4]
+    end)
+    let a=sqrt((15-2sqrt(big(30)))/35),b=sqrt((15+2sqrt(big(30)))/35)
+        oracle(2483,"solve the biquadratic for the four Gauss-Legendre nodes",[-b,-a,a,b])
+    end
+    oracle(2634,"assemble position and velocity in planar phase space",[0,0,100s,100s])
+    oracle(2897,"evaluate the product of a linear ramp and exponential at half scale",sqrt(e))
+    oracle(2898,"reduce a local trigonometric power sum by the double-angle identity",let z=(1-cos(big(1)))/2; z*(1-z^3)/(1-z) end)
+    oracle(2901,"recover helical coordinates from complex rotation and height",let z=exp(im*h);[imag(z),real(z),h] end)
+    oracle(2908,"use the same abscissa on a unit semicircle and an overridden radius",
+        [sqrt(big(3))/2,sqrt(big(399))/2])
+end
+
+# Compare every coordinate, including interval endpoints. Complex rotation,
+# factorizations and closed forms are independent of real callback execution.
+function imagegrid(f,a,b,n=17)
+    rows=[collect(f(t)) for t in range(BigFloat(a),BigFloat(b),length=n)]
+    permutedims(reduce(hcat,rows))
+end
+let p=big(pi), s=sqrt(big(2))
+    oracle(470,"sample the quadratic cosine approximant using its factored zeros",
+        imagegrid(t->(t,(s+t)*(s-t)/2),-3,3))
+    oracle(472,"evaluate a reciprocal quadratic from a complex modulus",
+        imagegrid(t->(t,inv(abs2(1+im*t))),-3,3))
+    oracle(473,"recover the Gaussian profile as a reciprocal square root",
+        imagegrid(t->(t,inv(sqrt(exp(t*t)))),-2,2))
+    oracle(475,"reflect the sampling axis across the half-unit point with named parameters",
+        imagegrid(t->(t,1-t),-1,2))
+    oracle(481,"resolve the ordinates of a regular nonagon with its closing point",
+        imagegrid(t->(t,imag(exp(im*t))),0,2p,10))
+    oracle(486,"swap axes of the monotone inverse sine branch",
+        imagegrid(t->(cos(p/2-t),t),-p/2,p/2,100))
+    oracle(499,"verify a full circular path with equal aspect using the complex exponential",
+        imagegrid(t->reim(exp(im*t)),0,2p,100))
+    oracle(505,"trace the cubic coordinate against the sine remainder",
+        imagegrid(t->(t*t*t,t-cos(p/2-t)),-p/2,p/2))
+    oracle(506,"reduce rolling circle coordinates to astroid powers by triple angles",
+        imagegrid(t->(cos(t)^3,sin(t)^3),0,6p))
+    oracle(538,"assemble the tent profile from positive parts of shifted ramps",
+        imagegrid(t->(t,max(t+1,0)-2max(t,0)+max(t-1,0)),-2,2))
+    oracle(590,"integrate one minus cosine along three cycloidal arches",
+        imagegrid(t->(t,t-imag(exp(im*t))),0,6p))
+    oracle(784,"sample a rational graph by partial fractions away from both poles",
+        imagegrid(t->(t,t-4+big(2)/3/(t-3)+big(40)/3/(t+3)),-10,10))
+    oracle(890,"resolve a superposition of odd Fourier modes with independent amplitudes",
+        imagegrid(t->(t,1+imag(2exp(6p*im*t)+4exp(10p*im*t))),0,1))
+    oracle(903,"calculate refraction angles from the tangent of the transmitted ray",
+        imagegrid(t->(t,p+2t-4atan(3sin(t)/sqrt(16-9sin(t)^2))),0,p/2))
+    oracle(955,"recover a damped oscillation from a complex exponent",
+        imagegrid(t->(t,imag(exp((im-1/p)*t))),0,2p))
+    oracle(1013,"compare a product of rational maps with its combined quotient",
+        imagegrid(t->(t,t^3/(t^3+t^2+4t+4)),-3,big"-1.25"))
+    oracle(1069,"sample the derivative of a positive self-power by high precision differences",
+        imagegrid(t->let h=big"1e-24"; (t,((t+h)^(t+h)-(t-h)^(t-h))/(2h)) end,big".01",1))
+    oracle(1136,"recover a three-to-four Lissajous path from powers of one rotation",
+        imagegrid(t->let z=exp(t*im); (real(z^3),2imag(z^4)) end,0,4p))
+    oracle(1185,"evaluate a fractional power of a square on both real half axes",
+        imagegrid(t->(t,cbrt(t)^2),-2,2))
+    oracle(1260,"reconstruct piecewise motion by accumulating independent time intervals",
+        imagegrid(t->(t,60min(t,3)+30clamp(t-3,0,1//2)+75clamp(t-big"3.5",0,1//2)+60max(t-big"4.5",0)),0,6))
+    oracle(1393,"resolve rectangular areas as the deficit from the optimal square",
+        imagegrid(t->(t,25-(t-5)^2),0,10))
+    oracle(1419,"compare travel times with Euclidean lengths scaled by transit speed",
+        imagegrid(t->(t,(t+3hypot(10-t,5))/30),0,10))
+    oracle(1438,"compare derivative samples of a Gaussian-weighted radius via symmetric differences",
+        imagegrid(t->let h=big"1e-22"; (t,((t+h)/exp((t+h)^2)-(t-h)/exp((t-h)^2))/(2h)) end,0,5))
+    oracle(1520,"recover both the decaying quadratic and its curvature from a shifted square",
+        imagegrid(t->(t,t*t/exp(t),((t-2)^2-2)/exp(t)),0,8))
+    oracle(1525,"verify a factored quintic and the polynomial controlling its concavity",
+        imagegrid(t->(t,t^3*(t-1)^2,2t*(10t^2-12t+3)),big"-.25",big"1.25"))
+    oracle(1528,"compare a Gaussian and its second Hermite component across both inflection points",
+        imagegrid(t->(t,inv(sqrt(exp(t^2))),(t-1)*(t+1)/sqrt(exp(t^2))),-3,3))
+    oracle(1587,"evaluate a quartic profile from independent linear factors including inter-root gaps",
+        imagegrid(t->(t,(t-1)*(t-2)*(t-4)*(t-6)),big".5",big"6.5"))
+    oracle(2124,"sample a trigonometric product by a sine harmonic expansion",
+        imagegrid(t->(t,sin(2t)/4+sin(4t)/8),0,p))
+    oracle(2359,"model a symmetric catenary by opposing exponential profiles",
+        imagegrid(t->(t,exp(t/2)+exp(-t/2)),-1,1))
+    oracle(2367,"resolve the two rotating components of a parametrized epicycloid",
+        imagegrid(t->let z=exp(im*t);reim(3z-z^3) end,0,2p))
+    oracle(2467,"recover a cardioid arc from a translated squared unit circle",
+        imagegrid(t->reim((1+exp(im*t))^2),0,p))
+    oracle(2942,"combine fundamental and second harmonic using sum to product",
+        imagegrid(t->(t,2sin(3t/2)*cos(t/2)),0,2p))
+end

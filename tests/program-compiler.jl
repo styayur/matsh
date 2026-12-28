@@ -64,3 +64,22 @@ end
     @test_throws Exception evaluate_cell(parsecell("quadgk(sin,0,3,2)"))
     @test_throws Exception evaluate_cell(parsecell("[first(quadgk(identity,0,1)) for i in 1:150]"))
 end
+
+@testset "callable cells, plots and named arguments" begin
+    run(s)=evaluate_cell(callable(parsecell(s)))
+    @test run("f(x)=x^2") == 0.25
+    @test run("f(x; a=2,b=a+1)=a*x+b\nf(3;b=4,a=5)") == 19
+    @test run("f(x,a=2)=x*a\nf(3)") == 6
+    @test_throws Exception run("f(x; a=1)=x+a\nf(3;z=4)")
+    @test_throws Exception run("f(x; a=1)=x+a\nf(3;a=2,a=1)")
+    @test run("plot(x->x^2,-1,1;label=\"square\")")[9,:] == [0,0]
+    @test_throws Exception run("plot(sin,0,1;label=read(\"secret\"))")
+    @test_throws Exception run("plot(1:2,1:3)")
+    @test_throws Exception run("plot(x->1/x,-1,1)")
+    @test run("@syms x::real\n(x-2)*(x+1)").c == [-2,-1,1]
+    @test_throws Exception run("@syms x()")
+    @test_throws Exception run("repeat(1:100;outer=3)")
+    @test_throws Exception run("dot([1,2],[3])")
+    @test run("f(x)=x^3*exp(-x)\nfind_zeros(f',-5,10)") ≈ [0,3]
+    @test_throws Exception run("find_zeros(x->1/(x-0.2),0,1)")
+end

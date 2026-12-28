@@ -74,11 +74,13 @@ export function classify(src:string,line:number,id:string,previous?:string,histo
   return {...base,grade:'translated',capabilities:['browser','verified','local-julia'],reason:'Julia Base',expression:src};
  }
  const curve=curves.get(body);
+ const computed=programs[digest(src) as keyof typeof programs];
  if(curve){
   const [expression,key]=curve;
   const [a,b]=replay.curves[key];
   if(a===null||b===null)throw Error('Curve domain');
   outputs.push({id:id+'-ref',type:'figure',status:'verified',source:ref,value:key});
+  if(computed)return {...base,grade:'translated',program:computed,capabilities:['browser','verified'],reason:'program',expression,domain:[a,b],inputs:{x:(a+b)/2}};
   return {...base,grade:'redrawn',capabilities:['browser','verified'],requires:['Plots'],reason:'Matsh SVG',expression,domain:[a,b],inputs:{x:(a+b)/2}};
  }
  const entry=translations[digest(src) as keyof typeof translations];

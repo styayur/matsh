@@ -36,7 +36,7 @@ const unary=new Map<string,(x:number)=>number>([
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
 ]);
-const combinators=new Set(['map','mapreduce','quadgk','find_zero','filter','sum','prod']);
+const combinators=new Set(['map','mapreduce','quadgk','find_zero','find_zeros','filter','sum','prod']);
 // Gauss 7 / Kronrod 15 on finite intervals. The embedded discrepancy is
 // an error estimate only. Never silently accept an unconverged subdivision.
 const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,.7415311855993945,
@@ -94,6 +94,7 @@ function apply(op:string,args:Value[]):Scalar{
  if(op==='min')return Math.min(...nums);
  if(nums.length===1){
   if(op==='-')return -a;
+  if(op==='iszero')return a===0;
   if(op==='isodd'||op==='iseven'){
    requireValue(Number.isInteger(a));
    return (a%2===0)===(op==='iseven');
@@ -103,6 +104,8 @@ function apply(op:string,args:Value[]):Scalar{
  }
  requireValue(nums.length===2);
  switch(op){
+  case 'div':requireValue(Number.isInteger(a)&&Number.isInteger(b));return checked(Math.trunc(a/b));
+  case 'isapprox':return Math.abs(a-b)<=Math.sqrt(Number.EPSILON)*Math.max(Math.abs(a),Math.abs(b));
   case 'atan':return checked(Math.atan2(a,b));
   case 'rem':return checked(a%b);
   case 'hypot':return checked(Math.hypot(a,b));
@@ -144,6 +147,36 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const v=evaluate(n,env,depth+1,defs);requireValue(v!==undefined);return v;
   };
   const [lhs,rhs]=args;
+  if(head==='probe'){
+   requireValue(args.length<=16&&args.every(a=>Array.isArray(a)&&a[0]==='call'));
+   return args.length===1?value(lhs):args.map(a=>numeric(value(a)));
+  }
+  if(head==='points'){
+   const xs=value(lhs),ys=value(rhs);
+   requireValue(args.length===2&&Array.isArray(xs)&&Array.isArray(ys)&&xs.length===ys.length&&xs.length<=128);
+   return {rows:xs.map((x,i)=>[numeric(x),numeric(ys[i])])};
+  }
+  if(head==='curve'||head==='parametric'){
+   const a=numeric(value(lhs)),b=numeric(value(rhs));
+   requireValue(a<b&&Math.max(Math.abs(a),Math.abs(b))<=1e6&&
+    (head==='curve'?args.length>=3&&args.length<=6:args.length===4));
+   return {rows:Array.from({length:17},(_,i)=>{
+    const x=i===16?b:a+(b-a)*(i/16);
+    const ys=args.slice(2).map(fn=>sample(t=>{
+     if(typeof fn==='string')return numeric(value(['call',fn,t]));
+     requireValue(Array.isArray(fn)&&fn.length===3&&fn[0]==='->'&&typeof fn[1]==='string');
+     const result=evaluate(fn[2],new Map(env).set(fn[1],t),depth+1,new Map(defs));
+     requireValue(typeof result==='number');return result;
+    },x));
+    return head==='curve'?[x,...ys]:ys;
+   })};
+  }
+  if(head==='repeatinner'||head==='repeatouter'){
+   const xs=value(lhs),n=numeric(value(rhs));
+   requireValue(args.length===2&&Array.isArray(xs)&&Number.isInteger(n)&&n>0&&xs.length*n<=256);
+   charge(xs.length*n);
+   return Array.from({length:xs.length*n},(_,i)=>xs[head==='repeatinner'?Math.floor(i/n):i%xs.length]);
+  }
   if(head==='question'){
    requireValue(args.length===2);
    const answer=numeric(value(lhs)),tolerance=numeric(value(rhs));
@@ -177,9 +210,10 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const v=value(rhs);
    if(typeof lhs==='string'){requireValue(!defs.has(lhs));env.set(lhs,isPi(rhs)?irrationalPi:v)}
    else{
-    requireValue(Array.isArray(lhs)&&lhs[0]==='tuple'&&Array.isArray(v)&&lhs.length===v.length+1);
+    const items=matrix(v)&&Array.isArray(rhs)&&rhs[0]==='tuple'?v.rows:v;
+    requireValue(Array.isArray(lhs)&&lhs[0]==='tuple'&&Array.isArray(items)&&lhs.length===items.length+1);
     const markers=Array.isArray(rhs)&&rhs[0]==='tuple'?rhs.slice(1).map(isPi):[];
-    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string'&&!defs.has(k));env.set(k,markers[i]?irrationalPi:x)});
+    items.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string'&&!defs.has(k));env.set(k,markers[i]?irrationalPi:x)});
    }
    return v;
   }
@@ -229,7 +263,12 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return value(test?rhs:args[2]);
   }
   if(head==='tuple'||head==='vect'){
-   const result=args.map(value);requireValue(result.every(x=>typeof x!=='object'));
+   const result=args.map(value);
+   if(head==='tuple'&&result.every(Array.isArray)){
+    requireValue(result.length*result[0].length<=256&&result.every(r=>r.length===result[0].length));
+    return {rows:result.map(r=>r.map(numeric))};
+   }
+   requireValue(result.every(x=>typeof x!=='object'));
    return result as Scalar[];
   }
   if(head==='comprehension'||(head==='call'&&(lhs==='sum'||lhs==='prod')&&Array.isArray(rhs)&&rhs[0]==='generator')){
@@ -304,8 +343,34 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    requireValue(args.length===2&&Number.isInteger(rhs)&&rhs>0&&rhs<=7);
    return Array.from({length:rhs},draw);
   }
+  const flex=defs.get(lhs);
+  if(head==='call'&&flex&&Array.isArray(flex.body)&&flex.body[0]==='defaults'){
+   const positional:Value[]=[],keywords=new Map<string,Value>();
+   for(const a of args.slice(1)){
+    if(Array.isArray(a)&&a[0]==='named'){
+     requireValue(a.length===3&&typeof a[1]==='string'&&!keywords.has(a[1]));
+     keywords.set(a[1],value(a[2]));
+    }else positional.push(value(a));
+   }
+   let i=flex.params.length;
+   requireValue(i<=positional.length);
+   const local=new Map(flex.scope);
+   flex.params.forEach((k,j)=>local.set(k,positional[j]));
+   const run=(a:unknown)=>evaluate(a,local,depth+1,new Map(flex.lexical));
+   for(const opt of flex.body.slice(2)){
+    requireValue(Array.isArray(opt)&&opt.length===3&&['optional','named'].includes(opt[0])&&typeof opt[1]==='string');
+    const k=opt[1];
+    if(opt[0]==='optional'&&i<positional.length)local.set(k,positional[i++]);
+    else if(opt[0]==='named'&&keywords.has(k)){local.set(k,keywords.get(k)!);keywords.delete(k)}
+    else{
+     const result=run(opt[2]);requireValue(result!==undefined);local.set(k,result);
+    }
+   }
+   requireValue(!keywords.size&&i===positional.length);
+   return run(flex.body[1]);
+  }
   if(head==='call'&&combinators.has(lhs)&&(!['sum','prod'].includes(lhs)||args.length===3)){
-   requireValue(!env.has(lhs)&&(lhs==='quadgk'?args.length>=4&&args.length<=8:args.length===(lhs==='mapreduce'?4:3)));
+   requireValue(!env.has(lhs)&&(lhs==='quadgk'?args.length>=4&&args.length<=8:lhs==='find_zeros'?[3,4].includes(args.length):args.length===(lhs==='mapreduce'?4:3)));
    const callback=(x:Scalar):Scalar=>{
     requireValue(typeof x==='number');
     let result;
@@ -332,6 +397,25 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
       points.splice(1,0,cond[3]);
     }
     return quadrature(x=>sample(callback,x),points);
+   }
+   if(lhs==='find_zeros'){
+    const range=args.length===3?value(args[2]):args.slice(2).map(value);
+    requireValue(Array.isArray(range)&&range.length===2);
+    const a=numeric(range[0]),b=numeric(range[1]);
+    requireValue(-1e6<=a&&a<b&&b<=1e6);
+    const roots:number[]=[],fn=(x:number)=>sample(callback,x);
+    let left=a,last=fn(a);
+    if(last===0)roots.push(a);
+    const grid=Array.from({length:128},(_,i)=>i===127?b:a+(b-a)*((i+1)/128));
+    if(a<0&&b>0&&!grid.includes(0))grid.push(0);
+    for(const right of grid.sort((x,y)=>x-y)){
+     const y=fn(right);
+     if(y===0){requireValue(last!==0);roots.push(right)}
+     else if(last!==0&&(y<0)!==(last<0))roots.push(bracket(fn,left,right));
+     requireValue(roots.length<=16);
+     left=right;last=y;
+    }
+    requireValue(roots.length);return roots;
    }
    const xs=value(args.at(-1));
    if(lhs==='find_zero'&&typeof xs==='number')return secant(x=>sample(callback,x),xs);
@@ -360,10 +444,15 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return algebra(lhs,operands);
   }
   requireValue(operands.length>0&&operands.length<=16);
+  if(sampling&&lhs==='log')requireValue(Math.abs(numeric(operands.at(-1)!))>=1e-14);
   const p=env.get(lhs);
   if(isPolynomial(p)){
    requireValue(head==='call'&&operands.length===1);
    return evaluatePolynomial(p,numeric(operands[0]));
+  }
+  if(lhs==='vcat'&&head==='call'){
+   const xs=operands.flatMap(a=>Array.isArray(a)?a.map(numeric):[numeric(a)]);
+   requireValue(xs.length<=256);return xs;
   }
   if(lhs==='range'){
    const [lo,hi,n]=operands.map(numeric);
@@ -393,6 +482,21 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const local=new Map(def.scope);
    def.params.forEach((name,i)=>local.set(name,isPi(args[i+1])?irrationalPi:operands[i]));
    return evaluate(def.body,local,depth+1,new Map(def.lexical));
+  }
+  if(head==='call'&&operands.length===2){
+   const [a,b]=operands;
+   if(lhs==='in'&&typeof a==='number'&&Array.isArray(b))return b.includes(a);
+   if(Array.isArray(a)&&Array.isArray(b)){
+    if(lhs==='dot'){
+     requireValue(a.length===b.length);
+     return apply('+',a.map((x,i)=>apply('*',[x,b[i]])));
+    }
+    if(lhs==='intersect'){
+     charge(a.length*b.length);
+     const right=new Set(b),both=[...new Set(a.filter(x=>right.has(x)))];
+     requireValue(both.length);return both;
+    }
+   }
   }
   if(operands.some(matrix)){
    const [a,b]=operands;
@@ -425,6 +529,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   }
   if(operands.length===1&&Array.isArray(operands[0])){
    const list=operands[0];
+   if(lhs==='-')return list.map(x=>-numeric(x));
    if(lhs==='norm')return checked(Math.hypot(...list.map(numeric)));
    if(lhs==='unique')return [...new Set(list)];
    if(lhs==='sort')return list.map(numeric).sort((a,b)=>a-b);
@@ -445,6 +550,10 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const op=new Map([['sum','+'],['prod','*'],['maximum','max'],['minimum','min']]).get(lhs);
    requireValue(op);
    return apply(op,list);
+  }
+  if(lhs==='digits'&&operands.length===1){
+   const n=numeric(operands[0]);requireValue(Number.isInteger(n)&&n>=0);
+   return [...String(n)].reverse().map(Number);
   }
   return apply(lhs,operands);
  }

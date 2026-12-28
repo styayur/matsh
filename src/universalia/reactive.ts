@@ -2,7 +2,7 @@ import {executeProgram} from './program.ts';
 
 export type Cell={id:string;ast:unknown};
 type Result={id:string;status:'ok'|'definition'|'duplicate'|'cycle'|'blocked'|'error';requires:string[];value?:ReturnType<typeof executeProgram>;cached?:boolean};
-const reserved=new Set('+ - * / ^ ! : == != > < <= >= Polynomial variable fromroots degree coeffs find_zero norm numericq round zero one identity factorial sind cosd tand sinpi cospi abs2 exp2 log2 expm1 log1p cbrt rad2deg deg2rad rem hypot sum prod minimum maximum filter collect range sort unique cumsum diff extrema length reverse first last map mapreduce quadgk enumerate zip sqrt sin cos tan exp log log10 abs asin acos atan sinh cosh tanh ceil floor sign max min iseven isodd'.split(' '));
+const reserved=new Set('+ - * / ^ ! : == != > < <= >= Polynomial variable fromroots degree coeffs find_zero find_zeros vcat norm numericq round zero one identity factorial sind cosd tand sinpi cospi abs2 exp2 log2 expm1 log1p cbrt rad2deg deg2rad rem hypot sum prod minimum maximum filter collect range sort unique cumsum diff extrema length reverse first last map mapreduce quadgk enumerate zip sqrt sin cos tan exp log log10 abs div isapprox iszero digits in intersect dot asin acos atan sinh cosh tanh ceil floor sign max min iseven isodd'.split(' '));
 const builtins=new Set(['π','pi','ℯ']);
 export function analyze(ast:unknown){
  const writes=new Set<string>(),reads=new Set<string>();
@@ -36,6 +36,15 @@ export function analyze(ast:unknown){
     if(writes.has(name))throw Error('redefinition');
    }else walk(rhs,new Set([...local,...params]),level+1);
    writes.add(name);local.add(name);return;
+  }
+  if(head==='named'){walk(rhs,local,level+1);return}
+  if(head==='defaults'){
+   const inner=new Set(local);
+   for(const opt of node.slice(2)){
+    if(!Array.isArray(opt)||opt.length!==3||typeof opt[1]!=='string')throw Error('parameter');
+    walk(opt[2],inner,level+1);inner.add(opt[1]);
+   }
+   walk(lhs,inner,level+1);return;
   }
   if(head==='let'){
    if(node.length!==2)throw Error('let');

@@ -47,6 +47,13 @@ function register!(chapter,row,raw)
             for name in targets
                 chapter.bindings[name]=(row,chapter.serial,stmt)
             end
+        elseif e isa Expr && e.head===:macrocall && first(e.args) in (Symbol("@syms"),Symbol("@variables"))
+            empty!(chapter.bindings)
+            stmt=try clean(e) catch err
+                err isa InterruptException && rethrow()
+                continue
+            end
+            register!(chapter,row,Expr(:toplevel,stmt))
         elseif opaque(e)
             empty!(chapter.bindings)
         end
@@ -69,6 +76,15 @@ function reads!(reads,e,locals=Set{Symbol}())
                 reads!(reads,rhs,locals)
             end
             union!(locals,names)
+        elseif e.head===:named
+            reads!(reads,last(e.args),locals)
+        elseif e.head===:defaults
+            inner=copy(locals)
+            for opt in e.args[2:end]
+                reads!(reads,opt.args[2],inner)
+                push!(inner,opt.args[1])
+            end
+            reads!(reads,first(e.args),inner)
         elseif e.head===:call && first(e.args)===:rand
             error("random dependency")
         elseif e.head===:-> || e.head===:let

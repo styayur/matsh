@@ -156,9 +156,9 @@ export function initCells(){
    else if(pre.dataset.expression)summary.textContent=t('Julia 源码与表达式计算','Julia source & calculation');
    // A single expression is part of the example. Keep it beside its result.
    const line=pre.querySelector('code')!.textContent.trim();
-   const execute=(done:(r:Result)=>void)=>run({
+   const execute=(done:(r:Result)=>void,ast:unknown=JSON.parse(pre.dataset.program!))=>run({
     op:'kernel',target:pre.dataset.offsets||Number(pre.dataset.depth)>1?'linked':'program',
-    src:JSON.stringify([JSON.parse(pre.dataset.program!)]),x:0,a:0,b:0
+    src:JSON.stringify([ast]),x:0,a:0,b:0
    },done);
    if(pre.dataset.numericQuestion){
     const question=element('form');question.className='ms-row';
@@ -249,23 +249,48 @@ export function initCells(){
       }
       const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
       const program=pre.dataset.program;
+      const ast=JSON.parse(program);
+      const fields:HTMLInputElement[]=[];
+      if(program.includes('["probe",')){
+       let node=ast;
+       while(node[0]==='toplevel')node=node.at(-1);
+       panel.append(element('p',t('函数定义已保留。修改实数参数后重新执行。下方核对值仅对应初始输入。','The functions are callable. Edit real arguments and run again. The reference covers the initial inputs only.')));
+       for(const call of node.slice(1)){
+        const group=element('div');group.className='ms-row';
+        group.append(element('code',call[1]+'('));
+        for(let i=2;i<call.length;i++){
+         const field=element('input');
+         field.type='number';field.step='any';field.required=true;field.value=String(call[i]);
+         field.setAttribute('aria-label',call[1]+t(' 参数 ',' argument ')+(i-1));
+         field.oninput=()=>{cancel?.();out.textContent='';call[i]=field.valueAsNumber};
+         fields.push(field);
+         if(i>2)group.append(', ');
+         group.append(field);
+        }
+        group.append(')');panel.append(group);
+       }
+      }
+      if(/\["(?:points|parametric|curve)",/.test(program))panel.append(element('p',t('重算绘图坐标，每行列出横坐标和对应纵坐标。函数区间取含端点的 17 个等距点，不能据此判断连续性。','Computed plot coordinates, one point per row. Function intervals use 17 equally spaced points including the endpoints. Sampling cannot establish continuity.')));
       if(pre.dataset.polynomial)panel.append(element('p',t('整系数多项式 · 从常数项起，按 x 的升幂列出全部系数。','Integer polynomial · all coefficients in ascending powers of x, starting with the constant.')));
       if(program.includes('"rand"'))panel.append(element('p',t('可复算随机流 · 每次从 Xoshiro 种子 2026 开始。','Reproducible stream · each run starts with Xoshiro seed 2026.')));
+      if(program.includes('"find_zeros"'))panel.append(element('p',t('按网格零点和变号区间查找候选根。可能遗漏相切或相邻的根，不能证明解集完整。','Searches grid zeros and sign changes. Tangencies and nearby roots may be missed. Completeness is unproved.')));
       if(program.includes('"find_zero"'))panel.append(element('p',t('区间二分要求函数连续，单初值用割线迭代。残差检查不能证明根存在或唯一。','Bisection assumes continuity. A single start uses the secant method. A residual check cannot prove existence or uniqueness.')));
       if(program.includes('"slope"'))panel.append(element('p',t('逐步传播函数值和导数，仅适用于光滑实函数。','Propagates values and derivatives for smooth real functions.')));
       let cancel:(()=>void)|undefined;
       stop.disabled=true;
       stop.onclick=()=>cancel?.();
       go.onclick=()=>{
+       if(fields.some(f=>!f.reportValidity()))return;
        go.disabled=true;stop.disabled=false;out.textContent='…';
        cancel=execute(r=>{
         go.disabled=false;stop.disabled=true;
-        out.textContent=r.status==='ok'?r.value:r.status;
-       });
+        out.textContent=r.status==='ok'?r.value:r.status+t(' · 请检查定义域、参数和计算预算。',' · Check the domain, arguments and computation budget.');
+       },ast);
       };
       out.setAttribute('aria-live','polite');
       panel.append(element('p',pre.dataset.numericQuestion?t('受限语法树 · 结果依次为题目值和绝对容差。','Restricted AST · result lists the value and absolute tolerance.'):t('受限语法树 · 单元内作用域，双精度，显示末值。','Restricted AST · local scope, binary64, last value.')),
-       go,stop,out,element('p',t('Julia 独立核对值','Julia reference')+' · '+pre.dataset.reference));
+       go,stop,out,element('p',t('Julia 受限解释器核对值','Restricted Julia interpreter reference')+' · '+pre.dataset.reference));
+      if(pre.dataset.range)editor(panel,cell.id,pre);
      }else editor(panel,cell.id,pre);
    };
    details.addEventListener('toggle',mount);
