@@ -7,6 +7,9 @@ test('preserve upstream examples and distinguish the bilingual mathematical corr
  await expect(page.locator('#cell-23 pre.julia')).toContainText('(60 - 50)');
  await page.goto('en/read/basics-logical-expressions/#erratum-cell-18');
  await expect(page.locator('#erratum-cell-18')).toContainText('== (!A || !B)');
+ await page.goto('zh-CN/read/basics-numbers-types/#erratum-cell-52');
+ await expect(page.locator('#erratum-cell-52')).toContainText('次正规数');
+ await expect(page.locator('#erratum-cell-52')).toContainText(String(2**11-1));
 });
 test('search concepts in both languages, then read the conditions without hover',async({page})=>{
  await page.goto('en/library/#concept-independence');

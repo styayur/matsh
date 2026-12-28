@@ -10,6 +10,9 @@ import type { BookPage } from './book';
 // Insert only after annotation, so source hashes, ordinal anchors and saved
 // student work stay tied to the upstream edition. Fail on stale corrections.
 const corrections=[
+ {slug:'basics-numbers-types',cell:'cell-52',match:'bitstring(2.0^(-1023))[2:12], bitstring(2.0^(1024))[2:12]',
+  zh:'Float64 正规数的无偏指数为 −1022 至 1023。指数域全零表示零或次正规数，全一表示无穷或 NaN。下例的 2⁻¹⁰²³ 是次正规数，2¹⁰²⁴ 在默认舍入下溢出为正无穷。题目中的 x 是 11 位全一的编码值 2047。',
+  en:'Normal Float64 values have unbiased exponents from −1022 to 1023. An all-zero exponent field encodes zero or a subnormal, and all ones indicates infinity or NaN. Here 2⁻¹⁰²³ is subnormal and 2¹⁰²⁴ overflows to positive infinity under default rounding. The requested x is the all-ones field value 2047.'},
  {slug:'basics-calculator',cell:'cell-35',match:'2 * (pi/2) * pi',
   zh:'第二项代码计算的是 π²。上文提出的第一种读法是 <code>2 * (pi^2) * pi</code>，即 2π³ ≈ 62.01255。Julia 对原表达式的读法仍与第四项相同。',
   en:'The second entry evaluates to π². The first alternative in the text is <code>2 * (pi^2) * pi</code>, or 2π³ ≈ 62.01255. Julia still interprets the original expression as the fourth entry.'},
