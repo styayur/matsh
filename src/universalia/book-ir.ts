@@ -15,8 +15,12 @@ export function bookChapter(origin:Origin,blocks:Block[],concepts:string[]=[]):B
  for(const b of blocks){
   if(!/^[-\p{L}\p{N}_.:]+$/u.test(b.id)||ids.has(b.id))throw Error('bad or duplicate anchor '+b.id);
   ids.add(b.id);
-  if(b.kind==='math'&&(!b.ir||!b.source?.trim()||b.ir.source!==b.source||!b.ir.anchor.endsWith('#'+b.id)))throw Error('formula mismatch');
-  if(b.kind==='cell'&&!b.source&&!b.digest)throw Error('missing cell');
+  const anchor=origin.chapter+'#'+b.id;
+  if(b.kind==='math'&&(!b.ir||!b.source?.trim()||b.ir.source!==b.source||
+    !(b.ir.anchor===origin.book+'/'+anchor||origin.book==='calculus-with-julia'&&b.ir.anchor===anchor)))throw Error('formula mismatch');
+  if(b.digest!==undefined&&!/^[0-9a-f]{64}$/.test(b.digest))throw Error('invalid block digest');
+  if(b.kind==='cell'&&!b.source?.trim()&&!b.digest)throw Error('missing cell');
+  if(b.kind==='cell'&&b.source!==undefined&&b.digest&&digest(b.source)!==b.digest)throw Error('cell digest mismatch');
   if(b.resource&&!/^(?:[a-zA-Z\d_-]+\/)*[a-zA-Z\d_-]+(?:\.[a-zA-Z\d]+)?$/.test(b.resource))throw Error('unsafe resource');
  }
  const parents=new Map(blocks.map(b=>[b.id,b.parent]));
@@ -49,10 +53,11 @@ export function alignTranslation(original:BookChapter,translation:BookChapter){
 // Only use these intermediate rows from the local package reader. Preserve
 // the original chapter bytes alongside the searchable blocks for re-import.
 export function importPackagedChapter(origin:Origin,chapter:{
- path:string;raw:string;sha256:string;blocks:Omit<Block,'ir'>[]
+ path:string;raw:string;sha256:string;blocksSha256:string;blocks:Omit<Block,'ir'>[]
 },notation?:Notation){
  const {path,raw,sha256}=chapter;
  if(raw.length>1_000_000||digest(raw)!==sha256||chapter.blocks.length>40_000)throw Error('chapter fingerprint or size');
+ if(digest(JSON.stringify([path,sha256,chapter.blocks]))!==chapter.blocksSha256)throw Error('block fingerprint');
  const blocks=chapter.blocks.map(b=>{
   if(b.kind!=='math')return {...b};
   if(!b.source?.trim())throw Error('missing TeX');

@@ -28,13 +28,17 @@ it('restores the display order of Pluto cells and preserves opaque Julia source'
 });
 it('retains packaged originals, rejects tampering, cycles and misaligned translations',()=>{
  const raw='<m>x</m>';
- const row={path:'a.ptx',raw,sha256:createHash('sha256').update(raw).digest('hex'),blocks:[{kind:'math' as const,id:'m',source:'x'}]};
+ const row={path:'a.ptx',raw,sha256:createHash('sha256').update(raw).digest('hex'),blocks:[{kind:'math' as const,id:'m',source:'x'}],blocksSha256:''};
+ row.blocksSha256=createHash('sha256').update(JSON.stringify([row.path,row.sha256,row.blocks])).digest('hex');
  const source=importPackagedChapter(origin,row);
  expect(source.document.raw).toBe(raw);
  expect(source.blocks[0].ir?.anchor).toBe('example/first#m');
  const translation=importPackagedChapter({...origin,language:'zh'},row);
  expect(alignTranslation(source,translation)).toEqual([{id:'m',translation:'m'}]);
  expect(()=>importPackagedChapter(origin,{...row,raw:'changed'})).toThrow(/fingerprint/);
+ expect(()=>importPackagedChapter(origin,{...row,blocks:[{...row.blocks[0],source:'y'}]})).toThrow(/fingerprint/);
+ expect(()=>bookChapter({...origin,chapter:'other'},source.blocks)).toThrow(/formula mismatch/);
+ expect(()=>bookChapter(origin,[{kind:'cell',id:'c',digest:' '}])).toThrow(/digest/);
  expect(()=>alignTranslation(source,importFragment({...origin,language:'zh'},'html','<math id="m">y</math>'))).toThrow(/mismatch/);
  expect(()=>bookChapter(origin,[{kind:'unit',id:'a',parent:'b'},{kind:'proof',id:'b',parent:'a'}])).toThrow(/cyclic/);
 });

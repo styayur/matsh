@@ -75,9 +75,9 @@ def chapter(root, name, raw, images):
                 row["parent"] = parent
             if kind == "math":
                 if tag == "math":
-                    annotation = node.find('.//annotation[@encoding="application/x-tex"]')
-                    require(annotation is not None, "MathML requires TeX annotation")
-                    row["source"] = annotation.text
+                    annotations = node.findall('.//annotation[@encoding="application/x-tex"]')
+                    require(len(annotations) == 1 and len(annotations[0]) == 0, "MathML requires one plain TeX annotation")
+                    row["source"] = annotations[0].text
                 else:
                     require(len(node) == 0, "composite formula")
                     row["source"] = node.text
@@ -104,8 +104,10 @@ def chapter(root, name, raw, images):
                     visit(fragment, parent)
     visit(root)
     require(rows, "empty chapter")
+    fingerprint = sha256(raw).hexdigest()
+    binding = json.dumps([name, fingerprint, rows], ensure_ascii=False, separators=(",", ":"))
     return {"path": name, "raw": raw.decode("utf-8"), "blocks": rows,
-            "sha256": sha256(raw).hexdigest()}
+            "sha256": fingerprint, "blocksSha256": sha256(binding.encode()).hexdigest()}
 
 
 def package(data, kind):
@@ -131,10 +133,11 @@ def package(data, kind):
                 and book.read("mimetype") == b"application/epub+zip", "EPUB mimetype")
         container = xml(book.read("META-INF/container.xml"))
         roots = container.findall("./rootfiles/rootfile")
-        require(len(roots) == 1, "single rendition required")
+        require(container.tag == "container" and len(roots) == 1, "single rendition required")
         opf = path(roots[0].get("full-path"))
         info = xml(book.read(opf))
-        require(info.tag == "package" and info.get("version") == "3.0", "expected EPUB 3")
+        require(info.tag == "package" and info.get("version") == "3.0"
+                and len(info.findall("manifest")) == len(info.findall("spine")) == 1, "expected EPUB 3")
         manifest, images = {}, {}
         for item in info.findall("./manifest/item"):
             key, media = item.get("id"), item.get("media-type")
@@ -150,9 +153,10 @@ def package(data, kind):
             require(media == "application/xhtml+xml" and name not in seen, "unsupported spine")
             seen.add(name)
             raw = book.read(name)
-            body = xml(raw).find("body")
-            require(body is not None, "missing XHTML body")
-            results.append(chapter(body, name, raw, images))
+            doc = xml(raw)
+            bodies = doc.findall("body")
+            require(doc.tag == "html" and len(bodies) == 1, "expected a single XHTML body")
+            results.append(chapter(bodies[0], name, raw, images))
         require(results, "empty spine")
         return results
 

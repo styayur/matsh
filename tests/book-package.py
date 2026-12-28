@@ -41,7 +41,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(rows[4]["kind"], "math")
 
     def test_unsupported_documents(self):
+        tex = '<annotation encoding="application/x-tex">x</annotation>'
         for page in ['<script/>', '<p onclick="f()">X</p>', '<math><mi>x</mi></math>',
+                     '<math>'+tex+tex+'</math>', '<math>'+tex.replace('>x<', '>x<mi>y</mi><')+'</math>',
+                     '</body><body><p>Extra</p>',
                      '<img src="absent.png"/>', '<p id="a"/><p id="a"/>', '<iframe/>']:
             with self.assertRaises(ValueError):
                 package(make_book(page), "epub")
