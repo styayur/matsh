@@ -11,6 +11,24 @@ it('executes every accepted AST and compares its value with the Julia interprete
   expect(agrees(result,ref),JSON.stringify(ast)).toBe(true);
  }
 });
+it('keeps integer powers and the four-root cancellation regression reproducible',()=>{
+ const power=(x:number,n:number)=>executeProgram(['call','^',x,n]);
+ const x=5.999999999999992;
+ expect(power(x,4)).toBe((x*x)*(x*x));
+ expect(power(-2,15)).toBe(-32768);
+ expect(power(-2,16)).toBe(65536);
+ expect(power(-2,-3)).toBe(-.125);
+ expect(power(9,.5)).toBe(3);
+ expect(power(3,0)).toBe(1);
+ for(const [base,n] of [[0,0],[0,-1],[2,17],[-4,.5],[1024,16]])expect(()=>power(base,n)).toThrow();
+ // (x-1)(x-2)(x-4)(x-6), expanded as in curve_sketching.qmd.
+ const call=(op:string,...args:unknown[])=>['call',op,...args];
+ const term=(a:number,n:number)=>call('*',a,call('^','x',n));
+ const f=call('+',call('-',call('+',call('-',call('^','x',4),term(13,3)),term(56,2)),call('*',92,'x')),48);
+ const roots=executeProgram(['toplevel',['=',call('f','x'),['block',f]],call('find_zeros','f',-10,10)]);
+ expect(roots).toEqual([0.9999999999999992,2.0000000000000018,3.999999999999997,5.999999999999992]);
+ expect(agrees(roots,[1,2,4,6])).toBe(true);
+});
 it('isolates locals, evaluates tuple swaps and broadcasts, and only takes the selected branch',()=>{
  const run=(...args:unknown[])=>executeProgram(['toplevel',...args]);
  expect(run(['=', ['tuple','a','b'],['tuple',1,2]],['=',['tuple','a','b'],['tuple','b','a']],['tuple','a','b'])).toEqual([2,1]);

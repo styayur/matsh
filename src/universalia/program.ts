@@ -112,7 +112,18 @@ function apply(op:string,args:Value[]):Scalar{
   case 'log':requireValue(a>0&&a!==1&&b>0);return checked(Math.log(b)/Math.log(a));
   case '-':return checked(a-b);
   case '/':return checked(a/b);
-  case '^':requireValue(Math.abs(b)<=16&&(a!==0||b>0));return checked(a**b);
+  case '^':{
+   requireValue(Math.abs(b)<=16&&(a!==0||b>0));
+   // Fixed multiplication order keeps polynomial cancellation independent
+   // of the host's implementation of pow during root isolation.
+   if(!Number.isInteger(b)||b<0)return checked(a**b);
+   let value=1,factor=a;
+   for(let n=b;n>0;n>>=1){
+    if(n&1)value*=factor;
+    if(n>1)factor*=factor;
+   }
+   return checked(value);
+  }
   case '==':return a===b;
   case '!=':return a!==b;
   case '<':return a<b;
