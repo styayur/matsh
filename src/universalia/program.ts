@@ -44,8 +44,7 @@ const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,.741531185599
 const kronrod=[.022935322010529224,.06309209262997855,.10479001032225018,.14065325971552592,
  .1690047266392679,.19035057806478542,.20443294007529889,.20948214108472782];
 const gauss=[.1294849661688697,.27970539148927664,.3818300505051189,.4179591836734694];
-function quadrature(f:(x:number)=>number,a:number,b:number){
- requireValue(Math.abs(a)<=1e6&&Math.abs(b)<=1e6&&a!==b);
+function rule(f:(x:number)=>number,points:number[]){
  function panel(l:number,r:number){
   const center=(l+r)/2,width=(r-l)/2,y=f(center);
   let k=kronrod[7]*y,g=gauss[3]*y;
@@ -56,17 +55,32 @@ function quadrature(f:(x:number)=>number,a:number,b:number){
   });
   return {l,r,estimate:checked(width*k),error:checked(Math.abs(width*(k-g)))};
  }
- const panels=[panel(a,b)];
+ const panels=points.slice(1).map((r,i)=>panel(points[i],r));
  while(true){
   const estimate=checked(panels.reduce((s,p)=>s+p.estimate,0));
   const error=checked(panels.reduce((s,p)=>s+p.error,0));
-  if(error<=Math.sqrt(Number.EPSILON)*Math.abs(estimate))return [estimate,error];
-  requireValue(panels.length<16);
+  if(error<=Math.sqrt(Number.EPSILON)*Math.abs(estimate))return {estimate,error,ok:true};
+  if(panels.length>=16)return {estimate,error,ok:false};
   const j=panels.reduce((best,p,i)=>p.error>panels[best].error?i:best,0);
   const {l,r}=panels[j],mid=(l+r)/2;
   panels[j]=panel(l,mid);
   panels.push(panel(mid,r));
  }
+}
+function quadrature(f:(x:number)=>number,points:number[]){
+ const ascending=points[0]<points[1];
+ requireValue(points.length>=2&&points.length<=6&&points.every((x,i)=>
+  Math.abs(x)<=1e6&&(!i||(ascending?x>points[i-1]:x<points[i-1]))));
+ const direct=rule(f,points);
+ if(direct.ok)return [direct.estimate,direct.error];
+ const mapped=rule(z=>{
+  const i=Math.floor(z),t=z-i,a=points[i],b=points[i+1];
+  const x=t<=.5?a+(b-a)*t**2*(3-2*t):b-(b-a)*(1-t)**2*(1+2*t);
+  requireValue(x!==a&&x!==b);
+  return checked(f(x)*(b-a)*(6*t)*(1-t));
+ },points.map((_,i)=>i));
+ requireValue(mapped.ok&&Math.abs(mapped.estimate-direct.estimate)<=8*(direct.error+mapped.error));
+ return [mapped.estimate,mapped.error];
 }
 function apply(op:string,args:Value[]):Scalar{
  if((op==='=='||op==='!=')&&args.length===2&&args.every(x=>typeof x==='boolean'))return (args[0]===args[1])===(op==='==');
@@ -106,11 +120,18 @@ function apply(op:string,args:Value[]):Scalar{
  }
 }
 export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
- let budget=4096;
+ let budget=4096,numerical=32768,samples=2048,sampling=false;
+ const charge=(cost=1)=>requireValue((sampling?(numerical-=cost):(budget-=cost))>0);
+ function sample(f:(x:number)=>Scalar,x:number){
+  requireValue(--samples>=0);
+  const outer=sampling;
+  sampling=true;
+  try{return numeric(f(x))}finally{sampling=outer}
+ }
  const draw=xoshiro();
  const scope:Scope=new Map<string,Value|typeof irrationalPi>([['π',irrationalPi],['pi',irrationalPi],['ℯ',Math.E]]);
  function evaluate(node:unknown,env:Scope,depth:number,defs:Definitions):Value|undefined{
-  requireValue(--budget>0&&depth<36);
+  charge();requireValue(depth<36);
   if(typeof node==='number')return checked(node);
   if(typeof node==='boolean')return node;
   if(typeof node==='string'){
@@ -138,7 +159,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     const a=scope.get(name);
     requireValue(a!==undefined);
     return a===irrationalPi?Math.PI:numeric(a);
-   },()=>requireValue(--budget>0));
+   },()=>charge());
   }
   if(head==='block'||head==='toplevel'){
    let last;
@@ -265,7 +286,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return head==='call'?apply(lhs==='sum'?'+':'*',items):items;
   }
   if(head==='ref'){
-   const list=value(lhs),i=numeric(value(rhs));
+   const list=value(lhs),i=rhs==='end'&&Array.isArray(list)?list.length:numeric(value(rhs));
    if(matrix(list)){
     requireValue(args.length===3&&Number.isInteger(i)&&i>=1&&i<=list.rows.length);
     const j=numeric(value(args[2]));
@@ -284,7 +305,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return Array.from({length:rhs},draw);
   }
   if(head==='call'&&combinators.has(lhs)&&(!['sum','prod'].includes(lhs)||args.length===3)){
-   requireValue(args.length===(lhs==='mapreduce'||lhs==='quadgk'?4:3)&&!env.has(lhs));
+   requireValue(!env.has(lhs)&&(lhs==='quadgk'?args.length>=4&&args.length<=8:args.length===(lhs==='mapreduce'?4:3)));
    const callback=(x:Scalar):Scalar=>{
     requireValue(typeof x==='number');
     let result;
@@ -299,13 +320,25 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     requireValue(typeof result==='number'||typeof result==='boolean');
     return result;
    };
-   if(lhs==='quadgk')return quadrature(x=>numeric(callback(x)),numeric(value(args[2])),numeric(value(args[3])));
+   if(lhs==='quadgk'){
+    const points=args.slice(2).map(p=>numeric(value(p)));
+    const def=defs.get(rhs);
+    if(points.length===2&&def?.params.length===1){
+     let body=def.body;
+     if(Array.isArray(body)&&body[0]==='block'&&body.length===2)body=body[1];
+     const cond=Array.isArray(body)&&body[0]==='if'?body[1]:null;
+     if(Array.isArray(cond)&&cond.length===4&&cond[0]==='call'&&['<','<=','>','>='].includes(cond[1])
+      &&def.params[0]===cond[2]&&typeof cond[3]==='number'&&Math.min(...points)<cond[3]&&cond[3]<Math.max(...points))
+      points.splice(1,0,cond[3]);
+    }
+    return quadrature(x=>sample(callback,x),points);
+   }
    const xs=value(args.at(-1));
-   if(lhs==='find_zero'&&typeof xs==='number')return secant(x=>numeric(callback(x)),xs);
+   if(lhs==='find_zero'&&typeof xs==='number')return secant(x=>sample(callback,x),xs);
    requireValue(Array.isArray(xs)&&xs.length<=256);
    if(lhs==='find_zero'){
     requireValue(xs.length===2);
-    return bracket(x=>numeric(callback(x)),numeric(xs[0]),numeric(xs[1]));
+    return bracket(x=>sample(callback,x),numeric(xs[0]),numeric(xs[1]));
    }
    const items=xs.map(callback);
    if(lhs==='filter'){
@@ -365,7 +398,8 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    const [a,b]=operands;
    requireValue(head==='call'&&operands.length===2&&matrix(a)&&lhs==='*'&&(matrix(b)||Array.isArray(b)));
    const rows=matrix(b)?b.rows:b.map(v=>[numeric(v)]);
-   requireValue(a.rows[0].length===rows.length&&(budget-=a.rows.length*rows.length*rows[0].length)>0);
+   requireValue(a.rows[0].length===rows.length);
+   charge(a.rows.length*rows.length*rows[0].length);
    const product=a.rows.map(row=>rows[0].map((_,j)=>row.reduce((sum,x,k)=>checked(sum+checked(x*rows[k][j])),0)));
    return matrix(b)?{rows:product}:product.map(row=>row[0]);
   }
@@ -375,12 +409,13 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     requireValue((lhs==='+'||lhs==='-')&&a.length===b.length);
     return a.map((v,i)=>apply(lhs,[v,b[i]]));
    }
+   if(lhs==='/'&&Array.isArray(a))return a.map(v=>apply('/',[v,b]));
    requireValue(lhs==='*');
    return Array.isArray(a)?a.map(v=>apply('*',[v,b])):(b as Scalar[]).map(v=>apply('*',[a,v]));
   }
   if(head==='.'||lhs.startsWith('.')){
    const size=Math.max(1,...operands.map(v=>Array.isArray(v)?v.length:1));
-   requireValue((budget-=size)>0);
+   charge(size);
    const each=(i:number)=>apply(lhs.replace(/^\./,''),operands.map(v=>{
     if(!Array.isArray(v))return v;
     requireValue(v.length===size||v.length===1);

@@ -30,6 +30,27 @@ it('propagates second derivatives in captured expressions and invalidates change
   expect(()=>executeProgram(['toplevel',fn(body),slope(1,0)])).toThrow();
  expect(()=>executeProgram(['toplevel',fn('x'),slope(3,2)])).toThrow();
 });
+it('regularizes split endpoint integrals and shares work across all calls',()=>{
+ const singular=['->','x',call('/',1,call('sqrt',call('abs','x')))];
+ const integral=(f:unknown,...xs:number[])=>executeProgram(call('quadgk',f,...xs)) as number[];
+ expect(integral(singular,-1,0,1)[0]).toBeCloseTo(4,12);
+ expect(integral(singular,1,0,-1)[0]).toBeCloseTo(-4,12);
+ expect(()=>integral(singular,0,1,-1)).toThrow();
+ expect(()=>integral(['->','x',call('/',1,'x')],0,1)).toThrow();
+ const step=fn(['if',call('<','x',2),1,2]);
+ expect(executeProgram(['toplevel',step,call('first',call('quadgk','f',0,3))])).toBeCloseTo(4,12);
+ const many=(n:number)=>['comprehension',['generator',call('first',call('quadgk','identity',0,1)),['=','i',call(':',1,n)]]];
+ expect(executeProgram(many(100))).toHaveLength(100);
+ expect(()=>executeProgram(many(150))).toThrow();
+ expect(executeProgram(['ref',call(':',1,4,7),'end'])).toEqual(5);
+ expect(executeProgram(call('/', ['vect',4,6],2))).toEqual([2,3]);
+});
+it('differentiates real self powers and nonzero absolute values on the selected branch',()=>{
+ const self=fn(call('^','x','x'));
+ expect(executeProgram(['toplevel',self,slope(2,1)])).toBeCloseTo(2,14);
+ expect(()=>executeProgram(['toplevel',self,slope(1,-1)])).toThrow();
+ expect(executeProgram(['toplevel',fn(call('abs',call('-',1,call('sqrt','x')))),slope(1,4)])).toEqual(.25);
+});
 it('honors the question tolerance and never accepts malformed targets',()=>{
  const pair=executeProgram(['question',call('round',2.5),.125]);
  expect(gradeCheckpoint(pair,2.125)).toBe('match');

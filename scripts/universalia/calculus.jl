@@ -19,7 +19,10 @@ function differentiate(e,t,fuel)
         return :(($(d(a))*$b-$a*$(d(b)))/($b^2))
     elseif op===:^ && length(params)==2
         b=params[2]
-        b isa Int && 1<=b<=16 || error("derivative power")
+        if !(b isa Int && 1<=b<=16)
+            # Real logarithmic differentiation requires a strictly positive base.
+            return :(($a^$b)*($(d(b))*log($a)+$b*$(d(a))/$a))
+        end
         b==1 && return d(a)
         return :($b * $a ^ $(b-1) * $(d(a)))
     end
@@ -28,7 +31,7 @@ function differentiate(e,t,fuel)
       op===:exp ? :(exp($a)) : op===:log ? :(1/$a) :
       op===:sqrt ? :(0.5/sqrt($a)) : op===:tan ? :(1/cos($a)^2) :
       op===:sinh ? :(cosh($a)) : op===:cosh ? :(sinh($a)) :
-      op===:atan ? :(1/(1+$a^2)) : error("derivative operation")
+      op===:atan ? :(1/(1+$a^2)) : op===:abs ? :($a/abs($a)) : error("derivative operation")
     :($u * $(d(a)))
 end
 function slope(name,order,x,vars,defs,budget,depth)

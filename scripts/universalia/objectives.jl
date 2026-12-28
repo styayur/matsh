@@ -356,3 +356,65 @@ end
 let b=root(t->acos(t)-t,0,1)
     quiz(2260,"area between a cosine and its diagonal up to the positive crossing",sqrt(1-b^2)-b^2/2)
 end
+
+# Exact/independent checks for nonuniform grids, composed derivatives,
+# endpoint singularities, moments and geometric inverse problems.
+exact(190,"negation of conjunction agrees with the union of complements",true)
+intquiz(281,"count sequence positions including both copies of the first value",2+6)
+intquiz(336,"last term on a nonaligned increasing lattice",7-mod(7-1,4))
+quiz(856,"convert calendar weeks into a population doubling count",prod(fill(2,8)))
+quiz(864,"compare sound powers by subtracting logarithmic levels",root(y->y^5-100,2,3))
+quiz(1192,"select the first positive exponential-quartic crossing before the turning point",
+    root(t->log(t)-t/4,1,2))
+exact(1325,"positive inflection abscissa of the unit Gaussian from its second Hermite polynomial",1)
+quiz(1329,"self-power derivative by symmetric high precision differences",let h=big"1e-23"
+    (exp((3+h)*log(3+h))-exp((3-h)*log(3-h)))/(2h)
+end)
+quiz(1330,"select the smooth branch of an absolute radical at three",big(1)/4)
+oracle(1422,"compare direct and mixed travel times via the stationary angle",
+    [sqrt(big(5))/2,(1+sqrt(big(2)))/3,big(1)/2])
+oracle(1440,"square a damped linear envelope and optimize its logarithm",inv(sqrt(2exp(big(1)))))
+oracle(1469,"recover a common exponential rate from total time at risk",big(3)/(3+2+4))
+quiz(1474,"minimum enclosing perimeter at fixed area by the isoperimetric rectangle bound",4sqrt(big(4)))
+quiz(2002,"upper semicircle area by halving the area of a disk",25big(pi)/2)
+quiz(2004,"combine a constant strip and a rising trapezoid",3*3+(3+21)*3)
+quiz(2113,"integrate a two-scale Gaussian mixture by combining series coefficients",
+    sum((-1)^k*(big(2)^k+1)*big(3)^(2k+1)/(2*(2k+1)*factorial(big(k))) for k in 0:150))
+quiz(2270,"integrate a difference of logistic marginal rates by logarithmic primitives",
+    100+10*(log(big(2))-log1p(exp(big(-10))))-big"2.5"*(log(big(2))-log1p(exp(big(-20)))))
+quiz(2300,"reflect the two branches at a fractional-power cusp",2big(3)/5;atol=1e-10)
+quiz(2316,"cancel opposite ordinates by half-period reflection",0)
+oracle(2341,"signed area moment of a disk after removing a tangent circular hole",-big(1)/3,1e-10)
+quiz(2342,"centroid of a parabolic segment from horizontal strips",4big(2)/5;atol=1e-9)
+quiz(2343,"scale the centroid of a semicircle by the horizontal semiaxis",big(8)/(3big(pi));atol=1e-9)
+let a=big(3)/4, r=sqrt(big(7))/4
+    quiz(2347,"divide the first moment of a circular segment by sector minus triangle area",
+        2r^3/(3*(acos(a)-a*r));atol=1e-9)
+end
+quiz(2348,"centroid height by integrating half the squared cosine over the base",big(pi)/8;atol=1e-9)
+quiz(2350,"recover the balance point from integer coin masses and diameter differences",
+    big(205*2500+120*5000+250*2268)/(2000*(2500+5000+2268+5670)))
+let k=big(294)/649
+    oracle(2364,"parabolic suspension cable length via a hyperbolic change of variable",
+        649*(hypot(1,k)+asinh(k)/k),1e-10)
+end
+oracle(2368,"collapse a third harmonic parametrization to a rectified sine speed",6*4)
+quiz(2379,"arc of a semicubical parabola by an affine radical substitution",
+    8*(10sqrt(big(10))-1)/27)
+quiz(2380,"length of a logarithmic pursuit curve on an exponential parameter grid",
+    smooth_area(t->hypot(exp(t),2exp(2t)-1),-log(big(10)),log(big(2)));atol=1e-10)
+quiz(2389,"sum four astroid quadrants after reducing speed to a double angle",4big(3)/2)
+quiz(2390,"reparametrize a fractional power arc by a cubic coordinate",
+    smooth_area(u->hypot(2u/3,3u^2*(u^3-1)/4),cbrt(big(3)),cbrt(big(9))))
+oracle(2415,"convert a square frustum capacity into fluid ounces using similar pyramids",
+    big(19)/12*(100+150+225)/16*128/231)
+quiz(2428,"invert a linear glass radius by subtracting similar cone volumes",
+    5*(cbrt(27+270/big(pi))-3))
+quiz(2432,"invert the integrated logarithmic glass profile by a monotone log coordinate",
+    exp(root(t->exp(t)*((1+t)^2+1)-2-450/big(pi),2,3))-1;atol=1e-10)
+quiz(2441,"recover a washer volume from shells between a cubic and its chord",4big(pi)/15;atol=1e-9)
+quiz(2469,"surface of a sine arch reduced to a hyperbolic primitive",
+    2big(pi)*(sqrt(big(2))+asinh(big"1.0")))
+quiz(2470,"surface of a square root graph parametrized by the radius",
+    big(pi)*(17sqrt(big(17))-1)/6)
+quiz(2474,"surface of revolution of an astroid by a fifth power boundary term",12big(pi)/5)

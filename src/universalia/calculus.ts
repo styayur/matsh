@@ -5,14 +5,15 @@ function guard(ok:unknown):asserts ok {if(!ok)throw RangeError('calculus domain 
 function finite(j:Jet):Jet{
  guard(j.every(n=>Number.isFinite(n)&&Math.abs(n)<=2**52));return j;
 }
-function product([x,u,v]:Jet,[y,p,q]:Jet):Jet{
- return finite([x*y,u*y+x*p,v*y+2*u*p+x*q]);
-}
-function compose([,a,b]:Jet,y:number,p:number,q:number):Jet{
- return finite([y,p*a,q*a*a+p*b]);
-}
 export function derivative(body:unknown,variable:string,x:number,order:number,resolve:(s:string)=>number,charge:()=>void){
  guard(order===1||order===2);
+ // Never require second-order intermediates for a first derivative.
+ function product([x,u,v]:Jet,[y,p,q]:Jet):Jet{
+  return finite([x*y,u*y+x*p,order===2?v*y+2*u*p+x*q:0]);
+ }
+ function compose([,a,b]:Jet,y:number,p:number,q:number):Jet{
+  return finite([y,p*a,order===2?q*a*a+p*b:0]);
+ }
  function visit(e:unknown,depth:number):Jet{
   charge();guard(depth<32);
   if(typeof e==='number')return finite([e,0,0]);
@@ -31,7 +32,13 @@ export function derivative(body:unknown,variable:string,x:number,order:number,re
   }
   if(op==='^'){
    const n=args[1];
-   guard(jets.length===2&&Number.isInteger(n)&&n>=1&&n<=16);
+   guard(jets.length===2&&Math.abs(jets[1][0])<=16);
+   if(!Number.isInteger(n)||n<1||n>16){
+    guard(a>0);
+    const z=product(jets[1],compose(t,Math.log(a),1/a,-1/(a*a)));
+    const y=a**jets[1][0];
+    return compose(z,y,y,y);
+   }
    return n===1?t:compose(t,a**n,n*a**(n-1),n*(n-1)*a**(n-2));
   }
   if(op==='/'){
@@ -41,6 +48,7 @@ export function derivative(body:unknown,variable:string,x:number,order:number,re
   }
   guard(jets.length===1);
   switch(op){
+   case 'abs':guard(a!==0);return compose(t,Math.abs(a),Math.sign(a),0);
    case 'sin':return compose(t,Math.sin(a),Math.cos(a),-Math.sin(a));
    case 'cos':return compose(t,Math.cos(a),-Math.sin(a),-Math.cos(a));
    case 'sinh':return compose(t,Math.sinh(a),Math.cosh(a),Math.sinh(a));

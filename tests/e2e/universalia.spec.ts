@@ -58,11 +58,20 @@ test('bounded worker and subscription-free offline chapter',async({page,context,
 });
 test('distinguishes source keys and translated arithmetic',async({page})=>{
  await page.goto('en/read/basics-calculator/');
+ const key=page.locator('#cell-62 form.ms-row');
+ await expect(key).toContainText('Checks the listed key only. No Julia execution.');
+ await key.locator('input').fill('3');
+ await key.locator('button').click();
+ await expect(key.locator('output')).toHaveText('Matches the source key.');
+ await key.locator('input').fill('2');
+ await key.locator('button').click();
+ await expect(key.locator('output')).toHaveText('Does not match the source key.');
  const quiz=page.locator('#cell-52 form.ms-row');
+ await expect(quiz.locator('button')).toHaveText('Compute and check');
  await quiz.locator('input').fill('3.142857142857143');
  await quiz.locator('button').click();
- await expect(quiz.locator('output')).toHaveText('Matches the source key.');
+ await expect(quiz.locator('output')).toHaveText('Matches the computed value. Absolute tolerance 0.001');
  await quiz.locator('input').fill('3.14');
  await quiz.locator('button').click();
- await expect(quiz.locator('output')).toContainText('Does not match');
+ await expect(quiz.locator('output')).toContainText('Too low. Check units and rounding. Absolute tolerance 0.001');
 });

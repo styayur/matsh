@@ -88,19 +88,58 @@ function integrate_panel(f,a,b)
     end
     (a,b,check(k*width),check(abs((k-g)*width)))
 end
-function quadrature(f,a,b)
-    a isa Real && b isa Real && abs(a)<=1e6 && abs(b)<=1e6 && a!=b || error("bounds")
-    panels=[integrate_panel(f,float(a),float(b))]
+function quadrature_rule(f,points)
+    panels=[integrate_panel(f,a,b) for (a,b) in zip(points,points[2:end])]
     while true
         estimate=check(sum(p->p[3],panels))
         discrepancy=check(sum(last,panels))
-        discrepancy<=sqrt(eps())*abs(estimate) && return (estimate,discrepancy)
-        length(panels)<16 || error("quadrature budget")
+        discrepancy<=sqrt(eps())*abs(estimate) && return (estimate,discrepancy,true)
+        length(panels)<16 || return (estimate,discrepancy,false)
         j=argmax(last.(panels))
         l,r=panels[j]
         mid=(l+r)/2
         panels[j]=integrate_panel(f,l,mid)
         push!(panels,integrate_panel(f,mid,r))
+    end
+end
+function quadrature(f,bounds...)
+    2<=length(bounds)<=6 && all(x->x isa Union{Int,Float64} && abs(x)<=1e6,bounds) || error("bounds")
+    points=Float64[bounds...]
+    steps=diff(points)
+    (all(>(0),steps) || all(<(0),steps)) || error("breakpoints")
+    v,e,ok=quadrature_rule(f,points)
+    ok && return (v,e)
+    # A vanishing Jacobian can smooth integrable endpoint singularities.
+    # Keep every supplied split, reject inconsistent estimates.
+    function smooth(z)
+        i=floor(Int,z)+1
+        a,b=points[i],points[i+1]
+        t=z-(i-1)
+        x=t<=0.5 ? a+(b-a)*t^2*(3-2t) : b-(b-a)*(1-t)^2*(1+2t)
+        x!=a && x!=b || error("endpoint precision")
+        check(f(x)*(b-a)*6t*(1-t))
+    end
+    u,d,converged=quadrature_rule(smooth,collect(0.:length(steps)))
+    converged && abs(u-v)<=8*(e+d) || error("quadrature budget")
+    (u,d)
+end
+# Numerical callbacks share one nonrenewable allowance across the whole
+# program. Nested integration or root finding never acquires fresh fuel.
+mutable struct Work
+    general::Int
+    numerical::Int
+    samples::Int
+    active::Bool
+end
+Work()=Work(1024,32768,2048,false)
+function sample(f,budget)
+    (budget.samples-=1)>=0 || error("sample budget")
+    active=budget.active
+    budget.active=true
+    try
+        f()
+    finally
+        budget.active=active
     end
 end
 const combinators=("map","mapreduce","quadgk","filter","find_zero","norm","numericq")
@@ -135,7 +174,8 @@ function primitive(op,args)
     return check(functions[op](args...))
 end
 function interpret(e,vars,defs,budget,depth=0)
-    (budget[]-=1)>0 && depth<36 || error("budget")
+    remaining=budget.active ? (budget.numerical-=1) : (budget.general-=1)
+    remaining>0 && depth<36 || error("budget")
     f(x)=interpret(x,vars,defs,budget,depth+1)
     # Keep a direct pi binding distinguishable for Julia's Irrational methods
     # while exposing binary64 to arithmetic and to the wire format.
@@ -288,7 +328,8 @@ function interpret(e,vars,defs,budget,depth=0)
             return a[i,j]
         end
         length(args)==2||error("index")
-        a,i=map(f,args)
+        a=f(first(args))
+        i=last(args)===:end ? length(a) : f(last(args))
         i isa Int&&a isa Union{Tuple,AbstractVector}||error("index")
         return a[i]
     end
@@ -314,7 +355,7 @@ function interpret(e,vars,defs,budget,depth=0)
     if head===:call && name=="find_zero"
         length(rest)==2 || error("bracket arity")
         function scalar(x)
-            y=callback(rest[1],x,vars,defs,budget,depth)
+            y=sample(()->callback(rest[1],x,vars,defs,budget,depth),budget)
             y isa Union{Int,Float64} || error("residual")
             y
         end
@@ -326,13 +367,26 @@ function interpret(e,vars,defs,budget,depth=0)
         return check(hypot(a...))
     end
     if head===:call && name=="quadgk"
-        length(rest)==3 || error("quadrature arity")
+        3<=length(rest)<=7 || error("quadrature arity")
         function integrand(x)
-            y=callback(rest[1],x,vars,defs,budget,depth)
+            y=sample(()->callback(rest[1],x,vars,defs,budget,depth),budget)
             y isa Union{Int,Float64} || error("integrand")
             float(y)
         end
-        return quadrature(integrand,f(rest[2]),f(rest[3]))
+        points=Any[map(f,rest[2:end])...]
+        # Split on a literal threshold in a single piecewise definition.
+        if length(points)==2 && haskey(defs,rest[1])
+            params,body=defs[rest[1]]
+            if body isa Expr && body.head===:block && length(body.args)==1
+                body=only(body.args)
+            end
+            cond=body isa Expr && body.head===:if ? first(body.args) : nothing
+            if cond isa Expr && cond.head===:call && length(cond.args)==3 && cond.args[1] in (:<,:<=,:>,:>=) &&
+               params==[cond.args[2]] && cond.args[3] isa Real && min(points...)<cond.args[3]<max(points...)
+                insert!(points,2,cond.args[3])
+            end
+        end
+        return quadrature(integrand,points...)
     end
     if head===:call && (name in ("map","mapreduce","filter") || (name in ("sum","prod") && length(rest)==2))
         length(rest)==(name=="mapreduce" ? 3 : 2) || error("map arity")
@@ -378,7 +432,7 @@ function interpret(e,vars,defs,budget,depth=0)
         length(params)==length(v)||error("arguments")
         if head===:.
             a=only(v)
-            a isa AbstractVector || error("vector")
+            a isa Union{AbstractVector,Tuple} || error("vector")
             return check(map(a) do x
                 localvars=merge(copy(globals),Env(only(params)=>x))
                 y=interpret(body,localvars,copy(lexical),budget,depth+1)
@@ -411,6 +465,8 @@ function interpret(e,vars,defs,budget,depth=0)
     elseif name in ("+","-") && length(v)==2 && all(x->x isa AbstractVector,v)
         length(v[1])==length(v[2]) || error("shape")
         return check(map((a,b)->primitive(name,[a,b]),v...))
+    elseif name=="/" && length(v)==2 && v[1] isa AbstractVector && v[2] isa Union{Int,Float64}
+        return check(map(x->primitive("/",[x,v[2]]),v[1]))
     elseif name=="*" && length(v)==2 && Base.count(x->x isa AbstractVector,v)==1
         return check(broadcast((a,b)->primitive(name,[a,b]),v...))
     end
@@ -419,7 +475,7 @@ end
 function evaluate_cell(ast)
     vars=Env(Symbol("#rng")=>Xoshiro(2026),:pi=>pi,:π=>pi,:ℯ=>exp(1.0))
     defs=Env()
-    value=check(interpret(ast,vars,defs,Ref(1024)))
+    value=check(interpret(ast,vars,defs,Work()))
     all(d->d[3][],values(defs))||error("uncalled definition")
     value
 end

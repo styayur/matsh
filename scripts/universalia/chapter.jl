@@ -88,14 +88,21 @@ function reads!(reads,e,locals=Set{Symbol}())
 end
 function resolve(chapter,row,ast)
     selected=Dict{Int,Tuple{Int,Expr}}()
+    # A function can be reached both from the target and from an earlier
+    # eager assignment. Only reuse a traversal with an equally strict or
+    # earlier deadline. Otherwise validate its transitive captures again.
+    checked_before=Dict{Int,Int}()
     pending=Set{Int}()
     function visit(name,before)
         haskey(chapter.bindings,name) || throw(KeyError(name))
         from,stamp,stmt=chapter.bindings[name]
         stmt===nothing && error("opaque writer")
         stamp<before && stamp ∉ pending || error("shadowed capture")
-        haskey(selected,stamp) && return
-        length(pending)+length(selected)<20 || error("closure budget")
+        get(checked_before,stamp,typemax(Int))<=before && return
+        if !haskey(selected,stamp)
+            length(selected)<20 || error("closure budget")
+            selected[stamp]=(from,stmt)
+        end
         push!(pending,stamp)
         lhs=first(stmt.args)
         lazy=lhs isa Expr && lhs.head===:call
@@ -104,7 +111,7 @@ function resolve(chapter,row,ast)
             visit(dep,lazy ? before : stamp)
         end
         delete!(pending,stamp)
-        selected[stamp]=(from,stmt)
+        checked_before[stamp]=before
     end
     for name in reads!(Set{Symbol}(),ast)
         visit(name,chapter.serial+1)
