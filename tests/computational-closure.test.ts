@@ -11,6 +11,18 @@ const call=(op:string,...xs:unknown[])=>['call',op,...xs];
 const fn=(body:unknown)=>['=',call('f','x'),['block',body]];
 const slope=(n:number,x:number)=>['slope','f',n,x];
 const root=(f:unknown,l:number,r:number)=>call('find_zero',f,['tuple',l,r]);
+it('preserves adjacent sine values and the cancellation error in the textbook forward quotient',()=>{
+ const x=Math.PI/4,h=1e-16;
+ const sin=(t:number)=>executeProgram(call('sin',t)) as number;
+ const cos=(t:number)=>executeProgram(call('cos',t)) as number;
+ expect(sin(x)).toBe(.7071067811865475);
+ expect(sin(x+h)).toBe(.7071067811865476);
+ expect(Math.abs((sin(x+h)-sin(x))/h-cos(x))).toBe(.40311624343860897);
+ expect(sin(-1)).toBe(-.8414709848078965);
+ expect(cos(-1)).toBe(.5403023058681398);
+ expect(sin(Number.MIN_VALUE)).toBe(Number.MIN_VALUE);
+ expect(cos(2**-28)).toBe(1);
+});
 it('brackets only converged roots, rejects a sign-changing pole and invalid callbacks',()=>{
  expect(executeProgram(root('sin',3,4))).toBeCloseTo(Math.PI,14);
  expect(executeProgram(root('sin',0,2))).toBe(0);

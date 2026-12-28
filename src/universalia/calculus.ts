@@ -1,3 +1,26 @@
+// Native trig implementations can round adjacent inputs to the same value
+// in one engine and distinct values in another. A forward quotient can then
+// lose every digit. Within the unit interval use a fixed-point Taylor sum.
+// Scaling by 2^128 is exact for the binary64 inputs retained here. Each
+// integer division truncates by less than one unit of that fixed-point grid.
+// After 19 updates the next term is at most 1/40!. This is a reproducible
+// approximation, not a general correctly-rounded transcendental library.
+const scale=1n<<128n;
+function unitTrig(x:number,cosine:boolean){
+ if(Math.abs(x)>1)return cosine?Math.cos(x):Math.sin(x);
+ if(Math.abs(x)<2**-27)return cosine?1:x;
+ const u=BigInt(x*2**128),square=u*u;
+ let term=cosine?scale:u,total=term;
+ for(let i=cosine?1n:2n;i<=38n;i+=2n){
+  term=-(term*square)/(scale*scale*i*(i+1n));
+  if(term===0n)break;
+  total+=term;
+ }
+ return Number(total)/2**128;
+}
+export const sine=(x:number)=>unitTrig(x,false);
+export const cosine=(x:number)=>unitTrig(x,true);
+
 // Value, first derivative and second derivative propagated together.
 // Julia's cross-check instead differentiates the expression tree.
 type Jet=[number,number,number];
@@ -49,8 +72,8 @@ export function derivative(body:unknown,variable:string,x:number,order:number,re
   guard(jets.length===1);
   switch(op){
    case 'abs':guard(a!==0);return compose(t,Math.abs(a),Math.sign(a),0);
-   case 'sin':return compose(t,Math.sin(a),Math.cos(a),-Math.sin(a));
-   case 'cos':return compose(t,Math.cos(a),-Math.sin(a),-Math.cos(a));
+   case 'sin':{const y=sine(a);return compose(t,y,cosine(a),-y)}
+   case 'cos':{const y=cosine(a);return compose(t,y,-sine(a),-y)}
    case 'sinh':return compose(t,Math.sinh(a),Math.cosh(a),Math.sinh(a));
    case 'cosh':return compose(t,Math.cosh(a),Math.sinh(a),Math.cosh(a));
    case 'exp':return compose(t,Math.exp(a),Math.exp(a),Math.exp(a));

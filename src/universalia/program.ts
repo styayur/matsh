@@ -1,6 +1,6 @@
 // Data-only Julia subset. No object property access, dynamic imports, or host callbacks.
 import {algebra,constructors,evaluatePolynomial,isPolynomial,type Polynomial} from './polynomial.ts';
-import {derivative,bracket,secant} from './calculus.ts';
+import {derivative,bracket,secant,sine,cosine} from './calculus.ts';
 type Scalar=number|boolean;
 type Matrix={rows:number[][]};
 type Value=Scalar|Scalar[]|Matrix|Polynomial;
@@ -32,7 +32,7 @@ const unary=new Map<string,(x:number)=>number>([
  ['sinpi',x=>Math.sin(Math.PI*x)],['cospi',x=>Math.cos(Math.PI*x)],['abs2',x=>x*x],
  ['exp2',x=>2**x],['log2',Math.log2],['expm1',Math.expm1],['log1p',Math.log1p],['cbrt',Math.cbrt],
  ['rad2deg',x=>x*(180/Math.PI)],['deg2rad',x=>x*(Math.PI/180)],
- ['abs',Math.abs],['sqrt',Math.sqrt],['sin',Math.sin],['cos',Math.cos],['tan',Math.tan],['exp',Math.exp],
+ ['abs',Math.abs],['sqrt',Math.sqrt],['sin',sine],['cos',cosine],['tan',Math.tan],['exp',Math.exp],
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
 ]);

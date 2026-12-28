@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import {agrees} from '../../src/universalia/program';
 type Cell={source:string;grade:string;anchor:string;method:string;program?:{ref:unknown};references:(number|{value:number})[]};
 test('compare every browser translation with the individual reference result',async({page},info)=>{
- test.skip(info.project.name!=='chromium-desktop','Full sweep in desktop Chromium, representative paths in every engine');
+ // Browser-specific transcendental rounding can change a finite difference
+ // by order one. Every engine must execute the complete translation set.
  const files:{file:string;slug:string}[]=JSON.parse(readFileSync('books/julia/index.json','utf8'));
  const {cells}:{cells:Cell[]}=JSON.parse(readFileSync('dist/cells.json','utf8'));
  const reviewed=cells.filter(c=>c.grade==='translated'||c.method==='value-only');
@@ -28,7 +29,7 @@ test('compare every browser translation with the individual reference result',as
    count++;
   }
  }
- console.log('Whole cells',reviewed.filter(c=>c.grade==='translated').length,'right sides only',reviewed.filter(c=>c.method==='value-only').length);
+ console.log(info.project.name,'Whole cells',reviewed.filter(c=>c.grade==='translated').length,'right sides only',reviewed.filter(c=>c.method==='value-only').length);
  expect(failures).toEqual([]);
  expect(count).toBe(reviewed.length);
  expect(count).toBeGreaterThan(0);
