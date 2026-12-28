@@ -2,7 +2,7 @@ import {executeProgram} from './program.ts';
 
 export type Cell={id:string;ast:unknown};
 type Result={id:string;status:'ok'|'definition'|'duplicate'|'cycle'|'blocked'|'error';requires:string[];value?:ReturnType<typeof executeProgram>;cached?:boolean};
-const reserved=new Set('sum prod minimum maximum filter collect range sort unique cumsum diff extrema length reverse first last map sqrt sin cos tan exp log log10 abs asin acos atan sinh cosh tanh ceil floor sign max min'.split(' '));
+const reserved=new Set('sum prod minimum maximum filter collect range sort unique cumsum diff extrema length reverse first last map mapreduce quadgk enumerate zip sqrt sin cos tan exp log log10 abs asin acos atan sinh cosh tanh ceil floor sign max min iseven isodd'.split(' '));
 const builtins=new Set(['π','pi','ℯ']);
 export function analyze(ast:unknown){
  const writes=new Set<string>(),reads=new Set<string>();
@@ -37,13 +37,29 @@ export function analyze(ast:unknown){
    }else walk(rhs,new Set([...local,...params]),level+1);
    writes.add(name);local.add(name);return;
   }
+  if(head==='->'){
+   if(node.length!==3||typeof lhs!=='string'||reserved.has(lhs))throw Error('lambda');
+   walk(rhs,new Set(local).add(lhs),level+1);
+   return;
+  }
   if(head==='generator'||head==='for'){
-   const binding=head==='for'?lhs:rhs;
-   const pair=binding[0]==='filter'?binding[2]:binding;
-   if(pair[0]!=='='||typeof pair[1]!=='string')throw Error('binding');
-   walk(pair[2],local,level+1);
-   const inner=new Set(local).add(pair[1]);
-   if(binding!==pair)walk(binding[1],inner,level+1);
+   const bindings=head==='for'?[lhs]:node.slice(2);
+   if(!bindings.length||bindings.length>2)throw Error('iterator');
+   const bound=new Set<string>();
+   for(const binding of bindings){
+    if(!Array.isArray(binding)||binding.length!==3)throw Error('binding');
+    const pair=binding[0]==='filter'?binding[2]:binding;
+    if(!Array.isArray(pair)||pair[0]!=='='||pair.length!==3)throw Error('binding');
+    walk(pair[2],local,level+1);
+    const names=Array.isArray(pair[1])&&pair[1][0]==='tuple'?pair[1].slice(1):[pair[1]];
+    if(!names.length||names.length>16)throw Error('destructuring');
+    for(const name of names){
+     if(typeof name!=='string'||reserved.has(name)||bound.has(name))throw Error('binding');
+     bound.add(name);
+    }
+   }
+   const inner=new Set([...local,...bound]);
+   for(const binding of bindings)if(binding[0]==='filter')walk(binding[1],inner,level+1);
    walk(head==='for'?rhs:lhs,inner,level+1);
    return;
   }

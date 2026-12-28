@@ -6,12 +6,13 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
-const rows=[],starts=new Set();
+const rows=[],starts=new Set(),positions=[];
 for(const lang of ['en','zh'])for(const p of JSON.parse(readFileSync('books/julia/index.json'))){
  starts.add(rows.length);
  const html=readFileSync('books/julia/'+lang+'/'+p.slug+'.html','utf8');
  for(const m of html.matchAll(/<pre class="julia" [^>]*><code>([\s\S]*?)<\/code>/g)){
   const src=parseFragment(m[1]).childNodes.map(n=>n.value).join('');
+  if(lang==='en'&&p.kind!=='setup')positions.push({row:rows.length,source:p.file});
   rows.push(src);
  }
 }
@@ -54,13 +55,15 @@ else{
  }
 }
 console.log('Distinct restricted translations',Object.keys(records).length);
-const boundaries=join(dir,'starts');
+const boundaries=join(dir,'starts'),failures=join(dir,'failures');
 writeFileSync(boundaries,[...starts].map(i=>i+1).join('\n'));
-execFileSync('julia',['--startup=no','scripts/universalia/programs.jl',input,out,boundaries],{timeout:180000});
+execFileSync('julia',['--startup=no','scripts/universalia/programs.jl',input,out,boundaries,failures],{timeout:180000});
 const programs={};
+const compiled=new Set();
 for(const line of readFileSync(out,'utf8').trim().split(/\r?\n/)){
  const [id,program,value,mode]=line.split('\t');
  const index=Number(id)-1,src=rows[index];
+ compiled.add(index);
  const n=Number(mode);
  assert(Number.isInteger(n)&&n>=0&&n<=8);
  const chain=rows.slice(index-n,index).map(row=>createHash('sha256').update(row).digest('hex'));
@@ -83,3 +86,42 @@ else{
  }
 }
 console.log('Verified distinct mathematical programs',Object.keys(programs).length);
+if(process.argv.includes('--inventory')){
+ const path=process.argv[process.argv.indexOf('--inventory')+1];
+ assert(path,'--inventory needs an output path');
+ const diagnostics=new Map(readFileSync(failures,'utf8').trim().split(/\r?\n/).map(line=>{
+  const [id,reason]=line.split('\t');
+  return [Number(id)-1,reason];
+ }));
+ assert.equal(diagnostics.size+compiled.size,rows.length);
+ const {cells,objectives}=JSON.parse(readFileSync('dist/cells.json'));
+ assert.equal(cells.length,3006);
+ assert.equal(positions.length,cells.length);
+ const checked=new Map(objectives.map(c=>[c.index,c]));
+ const counts={};
+ const entries=positions.map(({row,source},index)=>{
+  const {anchor,sha256,grade,method,program}=cells[index];
+  const diagnostic=diagnostics.get(row);
+  assert.equal(source,cells[index].source);
+  assert.equal(createHash('sha256').update(rows[row]).digest('hex'),sha256);
+  assert.equal(compiled.has(row),!diagnostic);
+  const whole=grade==='translated'||grade==='native';
+  if(program){
+   const key=[sha256,...(program.dependencies??(program.previous?[program.previous]:[]))].join(':');
+   assert.deepEqual(program.ast,programs[key].ast);
+   assert(agrees(program.ref,programs[key].ref));
+  }
+  if(compiled.has(row))assert(whole,'Stale build at '+source+'#'+anchor);
+  const status=checked.has(index)?'independent':whole?'replay-only':
+   keys[sha256]?'answer-key':grade==='redrawn'?'redrawn':
+   method==='source-only'||diagnostic==='disabled'?'source-only':
+   diagnostic==='definition-only'?'definition-only':records[sha256]?'partial':
+   diagnostic==='missing-binding'?'missing-binding':'unsupported';
+  counts[status]=(counts[status]??0)+1;
+  return {index,source,anchor,sha256,grade,method,status,programDiagnostic:diagnostic,
+   programSha256:program?createHash('sha256').update(JSON.stringify(program.ast)).digest('hex'):undefined,
+   dependencies:program?.dependencies??(program?.previous?[program.previous]:[]),objective:checked.get(index)};
+ });
+ writeFileSync(path,JSON.stringify({schema:1,counts,entries},null,2)+'\n');
+ console.log('Whole-cell inventory',counts);
+}

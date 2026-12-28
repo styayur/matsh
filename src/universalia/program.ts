@@ -4,7 +4,8 @@ type Matrix={rows:number[][]};
 type Value=Scalar|Scalar[]|Matrix;
 const matrix=(a:Value):a is Matrix=>typeof a==='object'&&!Array.isArray(a);
 type Scope=Map<string,Value>;
-type Definition={params:string[];body:unknown};
+type Definition={params:string[];body:unknown;scope:Scope;lexical:Definitions};
+type Definitions=Map<string,Definition>;
 function requireValue(condition:unknown):asserts condition{
  if(!condition)throw RangeError('Unsupported Julia operation or budget');
 }
@@ -24,6 +25,38 @@ const unary=new Map<string,(x:number)=>number>([
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
 ]);
+const combinators=new Set(['map','mapreduce','quadgk','filter','sum','prod']);
+// Gauss 7 / Kronrod 15 on finite intervals. The embedded discrepancy is
+// an error estimate only. Never silently accept an unconverged subdivision.
+const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,.7415311855993945,
+ .5860872354676911,.4058451513773972,.20778495500789847];
+const kronrod=[.022935322010529224,.06309209262997855,.10479001032225018,.14065325971552592,
+ .1690047266392679,.19035057806478542,.20443294007529889,.20948214108472782];
+const gauss=[.1294849661688697,.27970539148927664,.3818300505051189,.4179591836734694];
+function quadrature(f:(x:number)=>number,a:number,b:number){
+ requireValue(Math.abs(a)<=1e6&&Math.abs(b)<=1e6&&a!==b);
+ function panel(l:number,r:number){
+  const center=(l+r)/2,width=(r-l)/2,y=f(center);
+  let k=kronrod[7]*y,g=gauss[3]*y;
+  nodes.forEach((node,i)=>{
+   const dx=width*node,pair=f(center-dx)+f(center+dx);
+   k+=kronrod[i]*pair;
+   if(i%2===1)g+=gauss[(i-1)/2]*pair;
+  });
+  return {l,r,estimate:checked(width*k),error:checked(Math.abs(width*(k-g)))};
+ }
+ const panels=[panel(a,b)];
+ while(true){
+  const estimate=checked(panels.reduce((s,p)=>s+p.estimate,0));
+  const error=checked(panels.reduce((s,p)=>s+p.error,0));
+  if(error<=Math.sqrt(Number.EPSILON)*Math.abs(estimate))return [estimate,error];
+  requireValue(panels.length<16);
+  const j=panels.reduce((best,p,i)=>p.error>panels[best].error?i:best,0);
+  const {l,r}=panels[j],mid=(l+r)/2;
+  panels[j]=panel(l,mid);
+  panels.push(panel(mid,r));
+ }
+}
 function apply(op:string,args:Value[]):Scalar{
  if((op==='=='||op==='!=')&&args.length===2&&args.every(x=>typeof x==='boolean'))return (args[0]===args[1])===(op==='==');
  if(op==='!'){requireValue(args.length===1&&typeof args[0]==='boolean');return !args[0]}
@@ -45,6 +78,7 @@ function apply(op:string,args:Value[]):Scalar{
  }
  requireValue(nums.length===2);
  switch(op){
+  case 'atan':return checked(Math.atan2(a,b));
   case 'rem':return checked(a%b);
   case 'hypot':return checked(Math.hypot(a,b));
   case 'log':requireValue(a>0&&a!==1&&b>0);return checked(Math.log(b)/Math.log(a));
@@ -63,9 +97,8 @@ function apply(op:string,args:Value[]):Scalar{
 export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
  let budget=4096;
  const draw=xoshiro();
- const defs=new Map<string,Definition>();
  const scope:Scope=new Map([['π',Math.PI],['pi',Math.PI],['ℯ',Math.E]]);
- function evaluate(node:unknown,env:Scope,depth:number):Value|undefined{
+ function evaluate(node:unknown,env:Scope,depth:number,defs:Definitions):Value|undefined{
   requireValue(--budget>0&&depth<36);
   if(typeof node==='number')return checked(node);
   if(typeof node==='boolean')return node;
@@ -75,32 +108,33 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   requireValue(Array.isArray(node)&&node.length>=2&&node.length<=128);
   const [head,...args]=node;
   const value=(n:unknown):Value=>{
-   const v=evaluate(n,env,depth+1);requireValue(v!==undefined);return v;
+   const v=evaluate(n,env,depth+1,defs);requireValue(v!==undefined);return v;
   };
   const [lhs,rhs]=args;
   if(head==='block'||head==='toplevel'){
    let last;
-   for(const child of args)last=evaluate(child,env,depth+1);
+   for(const child of args)last=evaluate(child,env,depth+1,defs);
    return last;
   }
   if(head==='='){
    requireValue(args.length===2);
    if(Array.isArray(lhs)&&lhs[0]==='call'){
     const [,name,...params]=lhs;
-    requireValue(env===scope&&typeof name==='string'&&params.every(p=>typeof p==='string')&&!defs.has(name));
-    defs.set(name,{params,body:rhs});return;
+    requireValue(typeof name==='string'&&!env.has(name)&&!defs.has(name)&&!unary.has(name)&&!combinators.has(name));
+    requireValue(params.every(p=>typeof p==='string'&&p!==name)&&new Set(params).size===params.length);
+    defs.set(name,{params,body:rhs,scope:env,lexical:defs});return;
    }
    const v=value(rhs);
-   if(typeof lhs==='string')env.set(lhs,v);
+   if(typeof lhs==='string'){requireValue(!defs.has(lhs));env.set(lhs,v)}
    else{
     requireValue(Array.isArray(lhs)&&lhs[0]==='tuple'&&Array.isArray(v)&&lhs.length===v.length+1);
-    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string');env.set(k,x)});
+    v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string'&&!defs.has(k));env.set(k,x)});
    }
    return v;
   }
   if(head==='let'){
    requireValue(args.length===1);
-   return evaluate(lhs,new Map(env),depth+1);
+   return evaluate(lhs,new Map(env),depth+1,new Map(defs));
   }
   if(head==='&&'||head==='||'){
    const test=value(lhs);
@@ -118,10 +152,17 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    requireValue(Array.isArray(sequence)&&sequence.length<=256);
    for(const item of sequence){
     const local=new Map(env).set(lhs[1],item);
-    evaluate(rhs,local,depth+1);
+    evaluate(rhs,local,depth+1,new Map(defs));
     for(const key of env.keys())if(key!==lhs[1])env.set(key,local.get(key)!);
    }
    return;
+  }
+  if(head==='hcat'){
+   requireValue(args.length<=16);
+   const cols=args.map(value);
+   if(cols.every(x=>typeof x==='number'))return {rows:[cols]};
+   requireValue(cols.every(Array.isArray)&&cols.every(c=>c.length===cols[0].length&&c.length<=16));
+   return {rows:cols[0].map((_,i)=>cols.map(c=>numeric(c[i])))};
   }
   if(head==='vcat'){
    requireValue(args.length<=16);
@@ -142,6 +183,21 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   }
   if(head==='comprehension'||(head==='call'&&(lhs==='sum'||lhs==='prod')&&Array.isArray(rhs)&&rhs[0]==='generator')){
    const gen=head==='call'?rhs:lhs;
+   if(head==='comprehension'&&args.length===1&&Array.isArray(gen)&&gen.length===4&&gen[0]==='generator'){
+    const [,body,a,b]=gen;
+    requireValue([a,b].every(x=>Array.isArray(x)&&x.length===3&&x[0]==='='&&typeof x[1]==='string')&&a[1]!==b[1]);
+    const xs=value(a[2]),ys=value(b[2]);
+    requireValue(Array.isArray(xs)&&Array.isArray(ys)&&xs.length<=16&&ys.length<=16);
+    const rows=xs.map(()=>[] as number[]);
+    // Julia iterates the first index fastest.
+    for(const y of ys)xs.forEach((x,i)=>{
+     const local=new Map(env).set(a[1],x).set(b[1],y);
+     const result=evaluate(body,local,depth+1,new Map(defs));
+     requireValue(typeof result==='number');
+     rows[i].push(result);
+    });
+    return {rows};
+   }
    requireValue(args.length===(head==='call'?2:1)&&Array.isArray(gen)&&gen.length===3&&gen[0]==='generator');
    const [,body,iteration]=gen;
    const filtered=Array.isArray(iteration)&&iteration[0]==='filter';
@@ -167,11 +223,11 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     const local=new Map(env);
     columns.forEach((col,j)=>local.set(names[j],col[i]));
     if(filtered){
-     const keep=evaluate(iteration[1],local,depth+1);
+     const keep=evaluate(iteration[1],local,depth+1,new Map(defs));
      requireValue(typeof keep==='boolean');
      if(!keep)continue;
     }
-    const item=evaluate(body,local,depth+1);
+    const item=evaluate(body,local,depth+1,new Map(defs));
     requireValue(typeof item==='number');
     items.push(item);
    }
@@ -196,13 +252,37 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    requireValue(args.length===2&&Number.isInteger(rhs)&&rhs>0&&rhs<=7);
    return Array.from({length:rhs},draw);
   }
-  if(head==='call'&&lhs==='filter'){
-   requireValue(args.length===3&&(rhs==='isodd'||rhs==='iseven'));
-   const xs=value(args[2]);
-   requireValue(Array.isArray(xs));
-   const kept=xs.filter(x=>apply(rhs,[x]));
-   requireValue(kept.length>0);
-   return kept;
+  if(head==='call'&&combinators.has(lhs)&&(!['sum','prod'].includes(lhs)||args.length===3)){
+   requireValue(args.length===(lhs==='mapreduce'||lhs==='quadgk'?4:3)&&!env.has(lhs));
+   const callback=(x:Scalar):Scalar=>{
+    requireValue(typeof x==='number');
+    let result;
+    if(typeof rhs==='string'){
+     requireValue((defs.has(rhs)||unary.has(rhs)||['iseven','isodd','-','+'].includes(rhs))&&!env.has(rhs));
+     result=value(['call',rhs,x]);
+    }else{
+     requireValue(Array.isArray(rhs)&&rhs.length===3&&rhs[0]==='->'&&typeof rhs[1]==='string');
+     requireValue(!defs.has(rhs[1])&&!combinators.has(rhs[1])&&!unary.has(rhs[1]));
+     result=evaluate(rhs[2],new Map(env).set(rhs[1],x),depth+1,new Map(defs));
+    }
+    requireValue(typeof result==='number'||typeof result==='boolean');
+    return result;
+   };
+   if(lhs==='quadgk')return quadrature(x=>numeric(callback(x)),numeric(value(args[2])),numeric(value(args[3])));
+   const xs=value(args.at(-1));
+   requireValue(Array.isArray(xs)&&xs.length<=256);
+   const items=xs.map(callback);
+   if(lhs==='filter'){
+    requireValue(items.every(x=>typeof x==='boolean'));
+    const kept=xs.filter((_,i)=>items[i]);
+    requireValue(kept.length>0);
+    return kept;
+   }
+   requireValue(items.every(x=>typeof x==='number'));
+   if(lhs==='map')return items;
+   const op=lhs==='mapreduce'?args[2]:lhs==='sum'?'+':'*';
+   requireValue(op==='+'||op==='*');
+   return apply(op,items);
   }
   if(head==='.')requireValue(args.length===2&&Array.isArray(rhs)&&rhs[0]==='tuple');
   const operands:Value[]=(head==='.'?rhs.slice(1):args.slice(1)).map(value);
@@ -226,15 +306,15 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     const xs=operands[0];
     requireValue(operands.length===1&&def.params.length===1&&Array.isArray(xs));
     return xs.map(x=>{
-     const result=evaluate(def.body,new Map(scope).set(def.params[0],x),depth+1);
+     const result=evaluate(def.body,new Map(def.scope).set(def.params[0],x),depth+1,new Map(def.lexical));
      requireValue(result!==undefined&&typeof result!=='object');
      return result;
     });
    }
    requireValue(def.params.length===operands.length&&head==='call');
-   const local=new Map(scope);
+   const local=new Map(def.scope);
    def.params.forEach((name,i)=>local.set(name,operands[i]));
-   return evaluate(def.body,local,depth+1);
+   return evaluate(def.body,local,depth+1,new Map(def.lexical));
   }
   if(operands.some(matrix)){
    const [a,b]=operands;
@@ -287,7 +367,7 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
   }
   return apply(lhs,operands);
  }
- const answer=evaluate(program,scope,0);
+ const answer=evaluate(program,scope,0,new Map());
  requireValue(answer!==undefined);
  return matrix(answer)?answer.rows:answer;
 }

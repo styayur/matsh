@@ -29,13 +29,18 @@ function clean(x,d=0)
             return Expr(:let,clean(x.args[2],d+1))
         elseif x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
             return clean(Expr(:(=),x.args...),d+1)
+        elseif x.head===:(=) && x.args[1] isa Symbol && x.args[2] isa Expr && x.args[2].head===:->
+            # A named, non-escaping, single-parameter closure.
+            param,body=x.args[2].args
+            param isa Symbol || error("lambda parameter")
+            return clean(Expr(:(=),Expr(:call,x.args[1],param),body),d+1)
         elseif x.head===:call && length(x.args)==4 && x.args[1]===:range
             kw=x.args[end]
             if kw isa Expr && kw.head===:kw && kw.args[1]===:length
                 return clean(Expr(:call,:range,x.args[2:3]...,kw.args[2]),d+1)
             end
         end
-        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row)||error("grammar")
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row,:hcat,:->)||error("grammar")
         if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
             return Expr(:call,:collect,clean(x.args[2],d+1))
         end
@@ -47,6 +52,54 @@ function clean(x,d=0)
         return x
     end
     return check(x)
+end
+# Embedded Gauss 7 / Kronrod 15, positive abscissae only. Bounds, finite
+# values and the enclosing interpreter's budget apply to every callback.
+const nodes=(0.9914553711208126,0.9491079123427585,0.8648644233597691,0.7415311855993945,
+             0.5860872354676911,0.4058451513773972,0.20778495500789847)
+const kronrod=(0.022935322010529224,0.06309209262997855,0.10479001032225018,0.14065325971552592,
+               0.1690047266392679,0.19035057806478542,0.20443294007529889,0.20948214108472782)
+const gauss=(0.1294849661688697,0.27970539148927664,0.3818300505051189,0.4179591836734694)
+function integrate_panel(f,a,b)
+    mid=(a+b)/2
+    width=(b-a)/2
+    center=f(mid)
+    k,g=kronrod[8]*center,gauss[4]*center
+    for i in eachindex(nodes)
+        dx=width*nodes[i]
+        pair=f(mid-dx)+f(mid+dx)
+        k+=kronrod[i]*pair
+        iseven(i) && (g+=gauss[i÷2]*pair)
+    end
+    (a,b,check(k*width),check(abs((k-g)*width)))
+end
+function quadrature(f,a,b)
+    a isa Real && b isa Real && abs(a)<=1e6 && abs(b)<=1e6 && a!=b || error("bounds")
+    panels=[integrate_panel(f,float(a),float(b))]
+    while true
+        estimate=check(sum(p->p[3],panels))
+        discrepancy=check(sum(last,panels))
+        discrepancy<=sqrt(eps())*abs(estimate) && return (estimate,discrepancy)
+        length(panels)<16 || error("quadrature budget")
+        j=argmax(last.(panels))
+        l,r=panels[j]
+        mid=(l+r)/2
+        panels[j]=integrate_panel(f,l,mid)
+        push!(panels,integrate_panel(f,mid,r))
+    end
+end
+const combinators=("map","mapreduce","quadgk","filter")
+reserved(name)=haskey(functions,string(name)) || haskey(reductions,string(name)) || string(name) in combinators
+function callback(fn,x,vars,defs,budget,depth)
+    x isa Union{Int,Float64} || error("scalar callback")
+    if fn isa Symbol
+        (haskey(functions,string(fn)) || haskey(defs,fn)) && !haskey(vars,fn) || error("callback")
+        return interpret(Expr(:call,fn,x),vars,defs,budget,depth+1)
+    end
+    fn isa Expr && fn.head===:-> && length(fn.args)==2 || error("lambda")
+    param,body=fn.args
+    param isa Symbol && !reserved(param) && !haskey(defs,param) || error("lambda binding")
+    return interpret(body,merge(vars,Env(param=>x)),copy(defs),budget,depth+1)
 end
 function primitive(op,args)
     all(x->x isa Union{Float64,Int,Bool},args)||error("scalar")
@@ -100,6 +153,13 @@ function interpret(e,vars,defs,budget,depth=0)
             end
         end
         return nothing
+    elseif head===:hcat
+        length(args)<=16 || error("width")
+        cols=map(f,args)
+        all(x->x isa Union{Int,Float64},cols) && return check(hcat(cols...))
+        all(c->c isa AbstractVector && length(c)==length(first(cols)) && length(c)<=16 &&
+            all(x->x isa Union{Int,Float64},c),cols) || error("columns")
+        return check(hcat(cols...))
     elseif head===:vcat
         length(args)<=16 && all(x->x isa Expr && x.head===:row && length(x.args)<=16,args)||error("shape")
         rows=[map(f,row.args) for row in args]
@@ -116,9 +176,9 @@ function interpret(e,vars,defs,budget,depth=0)
         if lhs isa Expr && lhs.head===:call
             all(x->x isa Symbol,lhs.args)||error("signature")
             name=first(lhs.args)
-            haskey(functions,string(name))||haskey(reductions,string(name))||haskey(vars,name)||haskey(defs,name) ? error("collision") : nothing
+            reserved(name)||haskey(vars,name)||haskey(defs,name) ? error("collision") : nothing
             allunique(lhs.args) || error("duplicate parameter")
-            defs[name]=(lhs.args[2:end],rhs,Ref(false),vars)
+            defs[name]=(lhs.args[2:end],rhs,Ref(false),vars,defs)
             return nothing
         end
         v=check(f(rhs))
@@ -126,7 +186,7 @@ function interpret(e,vars,defs,budget,depth=0)
         values=lhs isa Symbol ? (v,) : v
         length(targets)==length(values)||error("unpack")
         for (key,val) in zip(targets,values)
-            key isa Symbol && key ∉ (:pi,:π,:ℯ) && !haskey(defs,key) && !haskey(functions,string(key)) && !haskey(reductions,string(key)) || error("binding")
+            key isa Symbol && key ∉ (:pi,:π,:ℯ) && !haskey(defs,key) && !reserved(key) || error("binding")
             vars[key]=val
         end
         return v
@@ -141,7 +201,19 @@ function interpret(e,vars,defs,budget,depth=0)
         return check(head===:tuple ? tuple(v...) : v)
     elseif head===:comprehension || (head===:call && args[1] in (:sum,:prod) && length(args)==2 && args[2] isa Expr && args[2].head===:generator)
         g=last(args)
-        g isa Expr && g.head===:generator && length(g.args)==2||error("iterator")
+        g isa Expr && g.head===:generator || error("iterator")
+        if head===:comprehension && length(g.args)==3
+            body,b1,b2=g.args
+            all(b->b isa Expr && b.head===:(=) && b.args[1] isa Symbol && !reserved(b.args[1]),(b1,b2)) || error("axes")
+            i,j=first(b1.args),first(b2.args)
+            i!=j || error("duplicate axis")
+            xs,ys=f(last(b1.args)),f(last(b2.args))
+            all(s->s isa AbstractVector && 1<=length(s)<=16,(xs,ys)) || error("axis length")
+            result=[interpret(body,merge(vars,Env(i=>x,j=>y)),copy(defs),budget,depth+1) for x in xs,y in ys]
+            all(x->x isa Union{Int,Float64},result) || error("element")
+            return check(result)
+        end
+        length(g.args)==2||error("iterator")
         body,binding=g.args
         condition=nothing
         if binding isa Expr && binding.head===:filter
@@ -202,11 +274,29 @@ function interpret(e,vars,defs,budget,depth=0)
         return rand(rng,n)
     end
     1<=length(rest)<=16 || error("arity")
-    if head===:call && name=="filter"
-        length(rest)==2 && rest[1] in (:iseven,:isodd)||error("predicate")
-        list=f(rest[2])
-        list isa AbstractVector||error("vector")
-        return check(filter(functions[string(rest[1])],list))
+    if head===:call && name=="quadgk"
+        length(rest)==3 || error("quadrature arity")
+        function integrand(x)
+            y=callback(rest[1],x,vars,defs,budget,depth)
+            y isa Union{Int,Float64} || error("integrand")
+            float(y)
+        end
+        return quadrature(integrand,f(rest[2]),f(rest[3]))
+    end
+    if head===:call && (name in ("map","mapreduce","filter") || (name in ("sum","prod") && length(rest)==2))
+        length(rest)==(name=="mapreduce" ? 3 : 2) || error("map arity")
+        list=f(last(rest))
+        list isa AbstractVector || error("vector")
+        items=[callback(rest[1],x,vars,defs,budget,depth) for x in list]
+        if name=="filter"
+            all(x->x isa Bool,items) || error("predicate")
+            return check(list[Bool.(items)])
+        end
+        all(x->x isa Union{Int,Float64},items) || error("map element")
+        name=="map" && return check(items)
+        op=name=="mapreduce" ? rest[2] : name=="sum" ? :+ : :*
+        op in (:+,:*) || error("reducer")
+        return primitive(string(op),items)
     end
     v=map(f,rest)
     if name=="*" && length(v)==2 && first(v) isa AbstractMatrix && last(v) isa Union{AbstractMatrix,AbstractVector}
@@ -223,7 +313,7 @@ function interpret(e,vars,defs,budget,depth=0)
         1<=length(r)<=256||error("range")
         return collect(r)
     elseif haskey(defs,fn)
-        params,body,called,globals=defs[fn]
+        params,body,called,globals,lexical=defs[fn]
         called[]=true
         length(params)==length(v)||error("arguments")
         if head===:.
@@ -231,13 +321,13 @@ function interpret(e,vars,defs,budget,depth=0)
             a isa AbstractVector || error("vector")
             return check(map(a) do x
                 localvars=merge(copy(globals),Env(only(params)=>x))
-                y=interpret(body,localvars,copy(defs),budget,depth+1)
+                y=interpret(body,localvars,copy(lexical),budget,depth+1)
                 y isa Number || error("non-scalar")
                 y
             end)
         end
         localvars=merge(copy(globals),Env(zip(params,v)))
-        return interpret(body,localvars,copy(defs),budget,depth+1)
+        return interpret(body,localvars,copy(lexical),budget,depth+1)
     elseif name in ("sort","unique","cumsum","diff","extrema") && head===:call
         a=only(v)
         a isa AbstractVector && all(x->x isa Union{Int,Float64},a)||error("input")
@@ -270,12 +360,22 @@ function evaluate_cell(ast)
     all(d->d[3][],values(defs))||error("uncalled definition")
     value
 end
-# Preserve the order of the source. A gap, an unsupported construct or a
-# chapter boundary closes the previous sequence of pure definitions.
+# The suffix after the definitions may contain pure readings. A dependency
+# window records all intermediate sources, including read-only displays.
+function readonly(x)
+    !(x isa Expr) && return x!==:rand
+    x.head in (:(=),:for,:let) && return false
+    if x.head===:generator
+        return readonly(x.args[1]) && all(b->b isa Expr && b.head===:(=) && readonly(last(b.args)),x.args[2:end])
+    end
+    all(readonly,x.args)
+end
 function names(ast)
     result=Symbol[]
-    for a in ast.args
-        a isa Expr && a.head===:(=)||return Symbol[]
+    for (i,a) in enumerate(ast.args)
+        if !(a isa Expr && a.head===:(=))
+            return all(readonly,ast.args[i:end]) ? result : Symbol[]
+        end
         lhs=first(a.args)
         if lhs isa Expr && lhs.head===:tuple && all(x->x isa Symbol,lhs.args)
             append!(result,lhs.args)
@@ -286,6 +386,19 @@ function names(ast)
         push!(result,name)
     end
     result
+end
+function diagnostic(ex)
+    if ex isa KeyError
+        key=ex.key
+        return key isa Symbol ? "missing-binding" : "unsupported-call"
+    end
+    ex isa DomainError && return "domain"
+    ex isa BoundsError && return "index"
+    ex isa MethodError && return "unsupported-type"
+    ex isa ErrorException || return "unsupported"
+    startswith(ex.msg,"budget") || endswith(ex.msg,"budget") ? "resource-limit" :
+        ex.msg in ("grammar","symbol","disabled","empty","depth","value","shape","size","power","scalar","binding","collision") ?
+        ex.msg : "unsupported"
 end
 function linked(history,ast)
     targets=names(ast)
@@ -303,6 +416,7 @@ function linked(history,ast)
 end
 open(ARGS[2],"w") do dest
     history=Expr[]
+    failures=String[]
     starts=Set(parse.(Int,readlines(ARGS[3])))
     for (i,line) in enumerate(eachline(ARGS[1]))
         i in starts && empty!(history)
@@ -311,7 +425,7 @@ open(ARGS[2],"w") do dest
             ncodeunits(src)<=2048 && !occursin(r"#\|\s*(eval:\s*false|error:\s*true)",src)||error("disabled")
             ast=clean(Meta.parseall(src))
             prior=copy(history)
-            if isempty(names(ast))
+            if isempty(names(ast)) && !readonly(ast)
                 empty!(history)
             else
                 push!(history,ast)
@@ -322,15 +436,25 @@ open(ARGS[2],"w") do dest
                     ast,evaluate_cell(ast),"0"
                 catch problem
                     problem isa InterruptException && rethrow()
-                    linked(prior,ast)
+                    try
+                        linked(prior,ast)
+                    catch missing
+                        missing isa InterruptException && rethrow()
+                        throw(problem)
+                    end
                 end
                 println(dest,i,'\t',encode(program),'\t',encode(value),'\t',mode)
             catch ex
                 ex isa InterruptException && rethrow()
+                laststmt=last(ast.args)
+                def=laststmt isa Expr && laststmt.head===:(=) && first(laststmt.args) isa Expr && first(laststmt.args).head===:call
+                push!(failures,string(i,"\t",def ? "definition-only" : diagnostic(ex)))
             end
         catch ex
             empty!(history)
             ex isa InterruptException && rethrow()
+            push!(failures,string(i,"\t",diagnostic(ex)))
         end
     end
+    length(ARGS)>=4 && write(ARGS[4],join(failures,'\n')*"\n")
 end
