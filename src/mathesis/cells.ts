@@ -194,6 +194,7 @@ export function initCells(){
       }
       const go=element('button',t('执行整单元','Run cell')),stop=element('button',t('停止','Stop')),out=element('output');
       const program=pre.dataset.program;
+      if(program.includes('"rand"'))panel.append(element('p',t('可复算随机流 · 每次从 Xoshiro 种子 2026 开始。','Reproducible stream · each run starts with Xoshiro seed 2026.')));
       let cancel:(()=>void)|undefined;
       stop.disabled=true;
       stop.onclick=()=>cancel?.();

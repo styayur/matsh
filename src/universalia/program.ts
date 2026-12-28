@@ -25,6 +25,7 @@ const unary=new Map<string,(x:number)=>number>([
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
 ]);
 function apply(op:string,args:Value[]):Scalar{
+ if((op==='=='||op==='!=')&&args.length===2&&args.every(x=>typeof x==='boolean'))return (args[0]===args[1])===(op==='==');
  if(op==='!'){requireValue(args.length===1&&typeof args[0]==='boolean');return !args[0]}
  if((op==='+'||op==='*')&&args.some(x=>typeof x==='boolean'))return apply(op,args.map(x=>typeof x==='boolean'?Number(x):x));
  const nums=args.map(numeric);
@@ -61,6 +62,7 @@ function apply(op:string,args:Value[]):Scalar{
 }
 export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
  let budget=4096;
+ const draw=xoshiro();
  const defs=new Map<string,Definition>();
  const scope:Scope=new Map([['π',Math.PI],['pi',Math.PI],['ℯ',Math.E]]);
  function evaluate(node:unknown,env:Scope,depth:number):Value|undefined{
@@ -95,6 +97,20 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
     v.forEach((x,i)=>{const k=lhs[i+1];requireValue(typeof k==='string');env.set(k,x)});
    }
    return v;
+  }
+  if(head==='let'){
+   requireValue(args.length===1);
+   return evaluate(lhs,new Map(env),depth+1);
+  }
+  if(head==='&&'||head==='||'){
+   const test=value(lhs);
+   requireValue(args.length===2&&typeof test==='boolean');
+   return (head==='&&'?test:!test)?value(rhs):test;
+  }
+  if(head==='comparison'){
+   requireValue(args.length===5&&[rhs,args[3]].every(op=>['<','>','<=','>=','==','!='].includes(op)));
+   const a=value(lhs),b=value(args[2]),c=value(args[4]);
+   return apply(rhs,[a,b])&&apply(args[3],[b,c]);
   }
   if(head==='for'){
    requireValue(env!==scope&&args.length===2&&Array.isArray(lhs)&&lhs[0]==='='&&typeof lhs[1]==='string');
@@ -174,6 +190,12 @@ export function executeProgram(program:unknown):Scalar|Scalar[]|number[][]{
    return list[i-1];
   }
   requireValue((head==='call'||head==='.')&&typeof lhs==='string');
+  if(head==='call'&&lhs==='rand'){
+   requireValue(!defs.has(lhs)&&!env.has(lhs));
+   if(args.length===1)return draw();
+   requireValue(args.length===2&&Number.isInteger(rhs)&&rhs>0&&rhs<=7);
+   return Array.from({length:rhs},draw);
+  }
   if(head==='call'&&lhs==='filter'){
    requireValue(args.length===3&&(rhs==='isodd'||rhs==='iseven'));
    const xs=value(args[2]);
@@ -273,4 +295,18 @@ export function agrees(actual:ReturnType<typeof executeProgram>,reference:unknow
  if(Array.isArray(actual))return Array.isArray(reference)&&actual.length===reference.length&&actual.every((v,i)=>agrees(v,reference[i]));
  if(typeof actual==='boolean')return actual===reference;
  return typeof reference==='number'&&Number.isFinite(reference)&&Math.abs(actual-reference)<=1e-12*Math.max(1,Math.abs(reference));
+}
+
+// Public-domain xoshiro256++ by Blackman & Vigna, scalar Float64 stream.
+// Initial words from Random.Xoshiro(2026) in Julia 1.10. No bulk SIMD draws.
+function xoshiro(){
+ let a=0x4ea86b316b97ce75n,b=0x634c17c76ce93e7an,c=0xc63befd4e7b5f7bbn,d=0x0668f56b2a4a0b29n;
+ const word=(n:bigint)=>BigInt.asUintN(64,n);
+ const rotate=(x:bigint,k:bigint)=>word(x<<k)|(x>>(64n-k));
+ return ()=>{
+  const bits=word(rotate(word(a+d),23n)+a);
+  const shift=word(b<<17n);
+  c^=a;d^=b;b^=c;a^=d;c^=shift;d=rotate(d,45n);
+  return Number(bits>>11n)/2**53;
+ };
 }

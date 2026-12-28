@@ -18,11 +18,23 @@ export function analyze(ast:unknown){
   const [head,lhs,rhs]=node;
   if(head==='='&&top){
    const fn=Array.isArray(lhs)&&lhs[0]==='call';
+   if(!fn&&Array.isArray(lhs)&&lhs[0]==='tuple'){
+    if(lhs.length<2||node.length!==3)throw Error('tuple');
+    walk(rhs,local,level+1);
+    for(const name of lhs.slice(1)){
+     if(typeof name!=='string'||reserved.has(name)||writes.has(name)||builtins.has(name))throw Error('assignment');
+     writes.add(name);local.add(name);
+    }
+    return;
+   }
    const name=fn?lhs[1]:lhs;
    if(typeof name!=='string'||reserved.has(name)||writes.has(name)||builtins.has(name)||node.length!==3)throw Error('assignment');
    const params=fn?lhs.slice(2):[];
    if(params.some((x:unknown)=>typeof x!=='string')||new Set(params).size!==params.length)throw Error('signature');
-   walk(rhs,new Set([...local,...params]),level+1);
+   if(!fn&&Array.isArray(rhs)&&rhs[0]==='='){
+    walk(rhs,local,level+1,true);
+    if(writes.has(name))throw Error('redefinition');
+   }else walk(rhs,new Set([...local,...params]),level+1);
    writes.add(name);local.add(name);return;
   }
   if(head==='generator'||head==='for'){

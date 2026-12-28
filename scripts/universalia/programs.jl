@@ -1,6 +1,6 @@
 # Closed interpreter for mathematical values. Parsed Exprs are data only.
 # No dynamic function resolution, macro expansion, source execution or package loading.
-using Base64
+using Base64, Random
 const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=>sqrt,
     "sin"=>sin,"cos"=>cos,"tan"=>tan,"exp"=>exp,"log"=>log,"log10"=>log10,
     "asin"=>asin,"acos"=>acos,"atan"=>atan,"sinh"=>sinh,"cosh"=>cosh,"tanh"=>tanh,
@@ -14,8 +14,9 @@ const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimu
     "collect"=>collect,"reverse"=>reverse,"first"=>first,"last"=>last)
 const Env=Dict{Symbol,Any}
 check(x::Union{Int,Float64,Bool})=isfinite(x)&&abs(big(x))<=2^52 ? x : error("value")
-check(x::Union{Tuple,AbstractVector})=1<=length(x)<=256 ? (foreach(check,x);x) : error("size")
+check(x::Union{Tuple,AbstractVector,AbstractMatrix})=1<=length(x)<=256 ? (foreach(check,x);x) : error("size")
 function encode(x)
+    x isa AbstractMatrix && return encode([collect(r) for r in eachrow(x)])
     x isa Symbol && return "\"$(string(x))\""
     x isa Expr && return "[\"$(x.head)\","*join(encode.(x.args),",")*"]"
     x isa Union{Tuple,AbstractVector} && return "["*join(encode.(x),",")*"]"
@@ -24,7 +25,9 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
-        if x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
+        if x.head===:let && length(x.args)==2 && x.args[1] isa Expr && isempty(x.args[1].args)
+            return Expr(:let,clean(x.args[2],d+1))
+        elseif x.head===:function && length(x.args)==2 && x.args[1] isa Expr && x.args[1].head===:call
             return clean(Expr(:(=),x.args...),d+1)
         elseif x.head===:call && length(x.args)==4 && x.args[1]===:range
             kw=x.args[end]
@@ -32,7 +35,7 @@ function clean(x,d=0)
                 return clean(Expr(:call,:range,x.args[2:3]...,kw.args[2]),d+1)
             end
         end
-        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter)||error("grammar")
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter,:&&,:||,:comparison,:let,:for,:vcat,:row)||error("grammar")
         if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
             return Expr(:call,:collect,clean(x.args[2],d+1))
         end
@@ -68,7 +71,41 @@ function interpret(e,vars,defs,budget,depth=0)
     e isa Symbol && return vars[e]
     e isa Expr || return check(e)
     head,args=e.head,e.args
-    if head in (:block,:toplevel)
+    if head in (:&&,:||)
+        length(args)==2||error("logical")
+        x=f(args[1])
+        x isa Bool||error("boolean")
+        return head===:&& ? x && f(args[2]) : x || f(args[2])
+    elseif head===:comparison
+        length(args)==5 && all(op->op in (:<,:<=,:>,:>=,:(==),:(!=)),args[[2,4]])||error("comparison")
+        all(x->x isa Symbol || x isa Real,args[[1,3,5]])||error("comparison order")
+        a,b,c=map(f,args[[1,3,5]])
+        return primitive(string(args[2]),[a,b]) && primitive(string(args[4]),[b,c])
+    elseif head===:let
+        length(args)==1||error("let bindings")
+        return interpret(only(args),copy(vars),copy(defs),budget,depth+1)
+    elseif head===:for
+        length(args)==2 && depth>1||error("loop")
+        binding,body=args
+        binding isa Expr && binding.head===:(=) && first(binding.args) isa Symbol||error("loop binding")
+        name,collection=binding.args
+        seq=f(collection)
+        seq isa AbstractVector||error("loop sequence")
+        for item in seq
+            localvars=copy(vars)
+            localvars[name]=item
+            interpret(body,localvars,copy(defs),budget,depth+1)
+            for k in keys(vars)
+                k===name || (vars[k]=localvars[k])
+            end
+        end
+        return nothing
+    elseif head===:vcat
+        length(args)<=16 && all(x->x isa Expr && x.head===:row && length(x.args)<=16,args)||error("shape")
+        rows=[map(f,row.args) for row in args]
+        all(row->length(row)==length(first(rows)) && all(x->x isa Union{Int,Float64},row),rows)||error("matrix")
+        return check(vcat(permutedims.(rows)...))
+    elseif head in (:block,:toplevel)
         value=nothing
         for a in args
             value=f(a)
@@ -85,7 +122,7 @@ function interpret(e,vars,defs,budget,depth=0)
             return nothing
         end
         v=check(f(rhs))
-        targets=lhs isa Symbol ? [lhs] : lhs.head===:tuple&&v isa Tuple ? lhs.args : error("target")
+        targets=lhs isa Symbol ? [lhs] : lhs.head===:tuple&&v isa Union{Tuple,AbstractVector} ? lhs.args : error("target")
         values=lhs isa Symbol ? (v,) : v
         length(targets)==length(values)||error("unpack")
         for (key,val) in zip(targets,values)
@@ -143,6 +180,11 @@ function interpret(e,vars,defs,budget,depth=0)
         end
         return check(reductions[string(args[1])](out))
     elseif head===:ref
+        if length(args)==3
+            a,i,j=map(f,args)
+            a isa AbstractMatrix && i isa Int && j isa Int||error("index")
+            return a[i,j]
+        end
         length(args)==2||error("index")
         a,i=map(f,args)
         i isa Int&&a isa Union{Tuple,AbstractVector}||error("index")
@@ -152,6 +194,13 @@ function interpret(e,vars,defs,budget,depth=0)
     fn isa Symbol||error("indirect")
     name=string(fn)
     rest=head===:. ? args[2].args : args[2:end]
+    if name=="rand" && head===:call && !haskey(vars,:rand) && !haskey(defs,:rand)
+        rng=vars[Symbol("#rng")]
+        isempty(rest) && return rand(rng)
+        n=only(rest)
+        n isa Int && 1<=n<=7||error("scalar random path only")
+        return rand(rng,n)
+    end
     1<=length(rest)<=16 || error("arity")
     if head===:call && name=="filter"
         length(rest)==2 && rest[1] in (:iseven,:isodd)||error("predicate")
@@ -160,7 +209,10 @@ function interpret(e,vars,defs,budget,depth=0)
         return check(filter(functions[string(rest[1])],list))
     end
     v=map(f,rest)
-    if name=="range"
+    if name=="*" && length(v)==2 && first(v) isa AbstractMatrix && last(v) isa Union{AbstractMatrix,AbstractVector}
+        all(a->all(x->abs(x)<=10^6,a),v)||error("matrix magnitude")
+        return check(first(v)*last(v))
+    elseif name=="range"
         length(v)==3 && v[3] isa Int && 2<=v[3]<=256 && all(x->x isa Real,v)||error("range")
         return check(collect(range(v...)))
     elseif name==":"
@@ -212,7 +264,7 @@ function interpret(e,vars,defs,budget,depth=0)
     return primitive(name,v)
 end
 function evaluate_cell(ast)
-    vars=Env(:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
+    vars=Env(Symbol("#rng")=>Xoshiro(2026),:pi=>Float64(pi),:π=>Float64(pi),:ℯ=>exp(1.0))
     defs=Env()
     value=check(interpret(ast,vars,defs,Ref(1024)))
     all(d->d[3][],values(defs))||error("uncalled definition")
@@ -225,6 +277,10 @@ function names(ast)
     for a in ast.args
         a isa Expr && a.head===:(=)||return Symbol[]
         lhs=first(a.args)
+        if lhs isa Expr && lhs.head===:tuple && all(x->x isa Symbol,lhs.args)
+            append!(result,lhs.args)
+            continue
+        end
         name=lhs isa Symbol ? lhs : lhs isa Expr && lhs.head===:call ? first(lhs.args) : nothing
         name isa Symbol ||return Symbol[]
         push!(result,name)

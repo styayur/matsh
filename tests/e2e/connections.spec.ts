@@ -20,7 +20,7 @@ test('change sample size and distinguish power from false rejection probability'
 
 test('follow a bilingual reading path from an exercise to Random and IMS',async({page},info)=>{
  await page.goto('zh-CN/practice/#continuous-atom');
- await page.locator('#continuous-atom a').click();
+ await page.locator('#continuous-atom a[href$="#concept-density"]').click();
  await expect(page.locator('#concept-density')).toBeVisible();
  await page.locator('#concept-density a').first().click();
  await expect(page).toHaveURL(/texts\/random\/dist-continuous\//);
@@ -50,4 +50,23 @@ test('keep exact grading and opt-in history available offline',async({page,conte
   await page.reload();
   await expect(page.locator('#practice-history')).toContainText('Attempts 2 · Mistakes 1');
  }finally{await context.setOffline(false)}
+});
+
+test('recommend a prerequisite after a missed response, then clear it on mastery',async({page})=>{
+ await page.goto('en/practice/#continuous-atom');
+ await page.locator('#remember').check();
+ const form=page.locator('#continuous-atom form');
+ const link=form.locator('[data-review]');
+ await expect(link).toBeHidden();
+ await form.locator('input').fill('0.5');
+ await form.locator('button').click();
+ await expect(link).toBeVisible();
+ await expect(link).toHaveAttribute('href',/dist-introduction/);
+ await page.reload();
+ await expect(page.locator('#practice-history [data-review]')).toBeVisible();
+ await form.locator('input').fill('0');
+ await form.locator('button').click();
+ await expect(form.getByRole('status')).toHaveText('Correct.');
+ await expect(link).toBeHidden();
+ await expect(page.locator('#practice-history [data-review]')).toHaveCount(0);
 });

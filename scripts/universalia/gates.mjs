@@ -1,3 +1,4 @@
+import {verifiedObjectives} from './objectives.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 export function requireLibrary(books){
@@ -56,6 +57,10 @@ export function releaseGates(){
  const eligible=load('cells').cells.filter(c=>['native','translated'].includes(c.grade));
  assert(eligible.every(c=>/^[a-f0-9]{64}$/.test(c.sha256)));
  assert(new Set(eligible.map(c=>c.sha256)).size>=1000,'Duplicate Julia source');
+ const inventory=load('cells');
+ const checks=verifiedObjectives(inventory.cells);
+ assert.deepEqual(checks,inventory.objectives);
+ assert(checks.length>=1000,'Insufficient independently checked whole-cell objectives');
  const {verified,fields,explorations}=load('assessment-audit');
  assert(new Set(verified).size>=500&&new Set(fields).size>=6&&new Set(explorations).size>=150,'Assessment or exploration evidence missing');
 }

@@ -6,6 +6,9 @@ import {assess,tasks} from '../src/universalia/assessment';
 
 const ims=(s:string)=>mathIR(s,'ims/a#m1',{},{book:'ims',macros:{}});
 it.each([
+ ['SE(\\hat{p}).','Apply',['SE','p']],
+ ['p(1-p)','Multiply',['p']],
+ ['50^{th}','Ordinal',[]],
  ['SE.','Statistic',['SE']],
  ['df=(r-1)(c-1).','Equal',['c','df','r']],
  ['\\texttt{family\\_income},','DataColumn',['family_income']],
@@ -50,4 +53,15 @@ it('checks every rewrite, pole and initial value before accepting a solution',()
  const task=tasks.find(t=>t.id==='ode-jerk')!;
  expect(assess(task,'x^3+x^2')).toBe('initial');
  expect(assess(task,'x^3+x^2+1+x^4')).toBe('retry');
+});
+
+it('rejects poor single-book coverage even under a high weighted average',async()=>{
+ const {requireStructures}=await import('../scripts/universalia/gates.mjs');
+ const s={complete:12500};
+ const books=[{id:'one',formulas:80000,structures:{complete:79000}},{id:'two',formulas:100,structures:{complete:79}}];
+ expect(()=>requireStructures(books,s)).toThrow(/two structure/);
+ books[1].structures.complete++;
+ expect(()=>requireStructures(books,s)).not.toThrow();
+ books[0].structures.complete=64000;
+ expect(()=>requireStructures(books,s)).toThrow(/Library/);
 });

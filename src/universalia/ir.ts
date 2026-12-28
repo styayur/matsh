@@ -206,17 +206,27 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
   let a=atom();
   if(cur()==='_'){take();a=node('Subscript',[a,argument()])}
   while(cur()==="'"){take();a=node('Prime',[a])}
+  if(stats&&a.op==='Statistic'&&['SE','SD','median','IQR'].includes(a.value!)&&cur()==='('){
+   const input=atom();
+   a=node('Apply',[a,...(input.op==='Tuple'?input.args:[input])]);
+  }
   if(cur()==='('&&a.op==='Blackboard'&&a.value==='E')a=node('Expectation',[atom()]);
   if(cur()==='('&&a.op==='Symbol'&&!context[a.value!]&&a.value==='x'&&!['t','0','1'].includes(tokens[i+1]))throw Error('variable or call');
   if(cur()==='('&&(a.op==='Prime'||a.op==='Subscript'||a.op==='Symbol'&&(context[a.value!]?context[a.value!].role==='function':/^[fgFhHGPQpqrsyuvwxzVALSTKdiIRCDMWN]$|^\\(?:theta|sigma|phi)$/.test(a.value!)))){
    const input=atom();
-   a=node('Apply',[a,...(input.op==='Tuple'?input.args:[input])]);
+   if(stats&&a.op==='Symbol'&&a.value==='p'&&!context.p&&input.op==='Subtract'&&
+      input.args[0].value==='1'&&input.args[1].op==='Symbol'&&input.args[1].value==='p')
+    a={...node('Multiply',[a,input]),implicit:true,grouped:true};
+   else a=node('Apply',[a,...(input.op==='Tuple'?input.args:[input])]);
   }
   if(cur()==='^'){
    take();
    if(a.op==='Symbol'&&a.value==='e'&&!context.e)a=node('Constant',[],'e');
    if((a.op==='Symbol'||a.op==='Subscript')&&cur()==='{'&&tokens[i+1]==='(')throw Error('derivative or exponent');
-   if(stats&&cur()==='{'&&tokens[i+1]==='\\star'&&tokens[i+2]==='}'){
+   if(stats&&a.op==='Number'&&cur()==='{'&&tokens[i+3]==='}'&&['st','nd','rd','th'].includes(tokens[i+1]+tokens[i+2])){
+    const suffix=tokens[i+1]+tokens[i+2];
+    i+=4;a=node('Ordinal',[a],suffix);
+   }else if(stats&&cur()==='{'&&tokens[i+1]==='\\star'&&tokens[i+2]==='}'){
     i+=3;a=node('Starred',[a]);
    }else a=node('Power',[a,argument()]);
    if(cur()==='('&&a.args[1].op==='Negate')throw Error('inverse or reciprocal');

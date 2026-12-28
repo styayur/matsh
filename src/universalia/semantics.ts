@@ -38,7 +38,7 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
   if(n.op==='Multiply'&&n.implicit&&n.grouped&&n.args[0].op!=='Number'&&
      (n.args[0].op!=='Symbol'||!context[n.args[0].value!]))risks.add('call-or-product');
   switch(n.op){
-   case 'Statistic':case 'DataColumn':case 'Label':case 'Currency':case 'Starred':
+   case 'Ordinal':case 'Statistic':case 'DataColumn':case 'Label':case 'Currency':case 'Starred':
     risks.add('local-notation');break;
    case 'Hypothesis':case 'Hypotheses':risks.add('test-context');return 'boolean';
    case 'Percent':if(scalar)return 'scalar';break;

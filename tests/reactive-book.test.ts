@@ -53,3 +53,25 @@ it('bounds local loops and preserves matrix orientation',()=>{
  expect(sum(10)).toBe(55);
  expect(()=>sum(10000)).toThrow();
 });
+
+it('replays the scalar Julia 1.10 Xoshiro stream and rejects bulk draws',()=>{
+ const run=(n:number)=>JSON.parse(calculate('program',JSON.stringify([['call','rand',n]])));
+ const stream=[0.6130883764078672,0.29860394428623516,0.5469095551510708,0.5992772814984603,
+  0.1294399173969164,0.31496587563922573,0.6849522112495114];
+ expect(run(7)).toEqual(stream);
+ expect(run(3)).toEqual(stream.slice(0,3));
+ expect(()=>run(8)).toThrow();
+ expect(calculate('program',JSON.stringify([['&&',false,['call','error']]]))).toBe('false');
+});
+
+it('includes destructured bindings in the dependency graph',()=>{
+ const run=notebook();
+ const rows=run([{id:'slope',ast:['=',['tuple','m','b'],['tuple',2,3]]},
+  {id:'value',ast:['call','+',['call','*','m',2],'b']}]);
+ expect(rows[1]).toMatchObject({requires:['slope'],status:'ok',value:7});
+});
+
+it('tracks every owner in a chained assignment',()=>{
+ const run=notebook();
+ expect(run([{id:'a',ast:['=','x',['=','y',4]]},{id:'v',ast:['call','+','x','y']}])[1].value).toBe(8);
+});

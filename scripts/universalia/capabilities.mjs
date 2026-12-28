@@ -8,7 +8,7 @@ const {byBook,totals,formulas,confidence,misparses,diagnostics,risks,samples}=re
 const {fields,verified,explorations,similar,pending}=read('assessment-audit');
 const {concepts,edges,paths}=read('concepts');
 const semantics=read('semantics');
-const {cells}=read('cells');
+const {cells,objectives}=read('cells');
 const whole=cells.filter(c=>['native','translated'].includes(c.grade));
 const distinct=new Set(whole.map(c=>c.sha256));
 const exercises=new Set(verified);
@@ -39,15 +39,15 @@ const matrix={
  ],
  books,calculus:semantics,
  imported:{formulas,totals,confidence,misparses,diagnostics,risks,samples:samples.length},
- julia:{wholeSourceLocations:whole.length,distinctSources:distinct.size,byMethod:counts,
+ julia:{independentChecks:objectives.length,wholeSourceLocations:whole.length,distinctSources:distinct.size,byMethod:counts,
   note:'Source hashes do not establish pedagogical independence. Excludes model probes, RHS, redraws and fragments.'},
  assessment:{verified:exercises.size,fields,similar,pending,explorationTargets:new Set(explorations).size},
- knowledge:{concepts:concepts.length,authoredRelations:edges.length,paths:paths.length},
+ knowledge:{concepts:concepts.length,modelApplications:concepts.filter(c=>c.book.startsWith('fields/')).length,authoredRelations:edges.length,paths:paths.length},
  minimums:{eachBook:books.filter(b=>b.formulas).every(b=>b.structures.complete/b.formulas>=.8)&&semantics.complete/13602>=.8,
   libraryStructure:(semantics.complete+totals.complete)/(13602+formulas)>=.9,
   concepts:concepts.length>=200,relations:edges.length>=300,paths:paths.length>=12,
   calculusStructure:semantics.complete/13602>=.8,importedStructure:totals.complete/formulas>=.8,
-  juliaSources:distinct.size>=1000,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
+  juliaSources:distinct.size>=1000,independentChecks:objectives.length>=1000,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
 };
 writeFileSync('dist/capabilities.json',JSON.stringify(matrix,null,2)+'\n');
 console.log(matrix.julia,matrix.knowledge,matrix.minimums);

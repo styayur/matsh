@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json /tmp/julia_refs_new.json
       - run: node scripts/mathesis/check-references.mjs
       - run: node scripts/universalia/translate.mjs
+      - run: node scripts/universalia/objectives.mjs
       - run: npx vitest run tests/refs.test.ts tests/mathesis.test.ts tests/models.julia.ts
         env:
           MATSH_JULIA: '1'
