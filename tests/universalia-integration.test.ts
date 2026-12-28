@@ -41,6 +41,10 @@ it.each([
 it('keeps guards inside their binder and distinguishes branches',()=>{
  expect(read('\\sum_{i=1}^n 1/i').constraints?.[0].bound).toEqual(['i']);
  expect(read('\\log(x)').constraints?.[0].test).toBe('positive');
+ expect(read('\\log_b(x)').constraints?.map(c=>c.test)).toEqual(['positive','positive','not-one']);
+ expect(read('\\arccos(x)').constraints?.[0].test).toBe('unit');
+ expect(read('\\R - \\{0\\}').tree?.op).toBe('SetDifference');
+ expect(read('\\langle f,g \\rangle').semantics.risks).toContain('inner-product-or-vector');
  expect(mathIR('\\sqrt{z}','a',{z:{sort:'complex',role:'variable'}}).constraints).toBeUndefined();
  expect(read('x^{-2}').constraints?.[0].test).toBe('nonzero');
  expect(read('\\int_A f \\, d\\mu').semantics.risks).toContain('measure-or-variable');
@@ -64,6 +68,8 @@ it('compares exact numbers, domains, arbitrary constants and matrix shapes',()=>
  expect(check('tangent-polynomial','(3*x-2)*(x^2+1)/(x^2+1)')).toBe('correct');
  expect(check('primitive-family','x^3/3-x')).toBe('constant');
  expect(check('primitive-family','(x^3-3*x)/3+c')).toBe('correct');
+ expect(check('primitive-family','x^3/3-x+7+C')).toBe('correct');
+ expect(check('primitive-family','x^3/3+7+C')).toBe('retry');
  expect(check('primitive-family','x^3/3-x+x/x-1+C')).toBe('domain');
  expect(check('chain-rule','sin(x)')).toBe('unknown');
  expect(check('radical-extraneous','{0,3}')).toBe('retry');
@@ -77,6 +83,10 @@ it('executes local function broadcasts and vector operations with shape checks',
  expect(executeProgram(['call','+',xs,['call','*',2,xs]])).toEqual([3,6,9]);
  expect(()=>executeProgram(['call','+',xs,['vect',2]])).toThrow();
  expect(()=>executeProgram(['call','tand',90])).toThrow();
+ expect(executeProgram(['call','collect',['call',':',.2,.2,.6]])).toEqual([.2,.4,.6]);
+ expect(executeProgram(['call','filter','iseven',['call',':',1,5]])).toEqual([2,4]);
+ expect(()=>executeProgram(['call','range',1,3,1e9])).toThrow();
+ expect(()=>executeProgram(['call','filter','eval',xs])).toThrow();
 });
 it('connects the three editions to real sections and practice',()=>{
  const routes=new Set([...julia.map(p=>'read/'+p.slug+'/'),...textbooks.flatMap(b=>b.sections.map(s=>s.route))]);

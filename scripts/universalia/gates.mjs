@@ -24,6 +24,9 @@ export function releaseGates(){
  assert(s.complete/13602>=.8);
  assert.equal(Object.values(s.cells).reduce((a,b)=>a+b,0),3006);
  assert(s.cells.native+s.cells.translated>=1000,'Insufficient complete Julia cells');
+ const eligible=load('cells').cells.filter(c=>['native','translated'].includes(c.grade));
+ assert(eligible.every(c=>/^[a-f0-9]{64}$/.test(c.sha256)));
+ assert(new Set(eligible.map(c=>c.sha256)).size>=1000,'Duplicate Julia source');
  const {verified,fields,explorations}=load('assessment-audit');
  assert(new Set(verified).size>=500&&new Set(fields).size>=6&&new Set(explorations).size>=150,'Assessment or exploration evidence missing');
 }

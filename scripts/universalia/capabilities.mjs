@@ -1,0 +1,46 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+const read=name=>JSON.parse(readFileSync('dist/'+name+'.json'));
+const {sha}=read('revision');
+const {books}=read('editions-audit');
+const {totals,formulas,confidence,misparses,diagnostics,risks,samples}=read('formula-audit');
+const {fields,verified,explorations,similar,pending}=read('assessment-audit');
+const {concepts,edges,paths}=read('concepts');
+const semantics=read('semantics');
+const {cells}=read('cells');
+const whole=cells.filter(c=>['native','translated'].includes(c.grade));
+const distinct=new Set(whole.map(c=>c.sha256));
+const exercises=new Set(verified);
+const counts={};
+for(const c of whole)counts[c.method]=(counts[c.method]??0)+1;
+assert.equal(whole.length,semantics.cells.native+semantics.cells.translated);
+assert.equal(formulas,books.reduce((n,b)=>n+(b.formulas??0),0));
+assert.equal(formulas,totals.complete+totals.partial+totals.unsupported);
+assert.equal(formulas,Object.values(confidence).reduce((a,b)=>a+b,0));
+const matrix={
+ schema:1,sha,scope:'Build inventory. Performance, Julia, browsers and publication require separate run evidence.',
+ states:['verified','unreliable','partial','absent','not-applicable'],
+ capabilities:[
+  ['chapter-alignment','verified','editions-audit.json'],
+  ['formula-structure','partial','formula-audit.json'],
+  ['resolve-implicit-multiplication-without-context','unreliable','formula-audit.json#risks'],
+  ['rational-equivalence','partial','tests/universalia-integration.test.ts'],
+  ['arbitrary-proof-grading','absent',null],
+  ['restricted-programs','partial','cells.json'],
+  ['native-julia-in-browser','absent',null],
+  ['browser-filesystem-for-textbook-programs','not-applicable',null],
+  ['translated-editions','partial','editions-audit.json'],
+  ['cross-book-concepts','partial','concepts.json']
+ ],
+ books,calculus:semantics,
+ imported:{formulas,totals,confidence,misparses,diagnostics,risks,samples:samples.length},
+ julia:{wholeSourceLocations:whole.length,distinctSources:distinct.size,byMethod:counts,
+  note:'Source hashes do not establish pedagogical independence. Excludes model probes, RHS, redraws and fragments.'},
+ assessment:{verified:exercises.size,fields,similar,pending,explorationTargets:new Set(explorations).size},
+ knowledge:{concepts:concepts.length,authoredRelations:edges.length,paths:paths.length},
+ minimums:{calculusStructure:semantics.complete/13602>=.8,importedStructure:totals.complete/formulas>=.8,
+  juliaSources:distinct.size>=1000,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
+};
+writeFileSync('dist/capabilities.json',JSON.stringify(matrix,null,2)+'\n');
+console.log(matrix.julia,matrix.knowledge,matrix.minimums);

@@ -5,19 +5,39 @@ function range(ok:boolean,message='domain or budget'):asserts ok{if(!ok)throw Ra
 const finite=(x:number)=>Number.isFinite(x)&&Math.abs(x)<=1e9;
 const count=(n:number,max:number)=>Number.isInteger(n)&&n>=1&&n<=max;
 const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length;
-// Normal survival function, absolute error about 8e-8 (A&S 26.2.17).
+// Compute the small tail directly using the central series near zero
+// and Laplace's continued fraction for the Mills ratio beyond it.
 function tail(x:number){
- const t=1/(1+.2316419*Math.abs(x));
- const q=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+1.330274429*t))));
+ const a=Math.abs(x),phi=Math.exp(-a*a/2)/Math.sqrt(2*Math.PI);
+ let q:number;
+ if(a<1.5){
+  let term=a,sum=a;
+  for(let j=1;j<=32;j++){
+   term*=a*a/(2*j+1);
+   sum+=term;
+   if(term<=Number.EPSILON*sum)break;
+  }
+  q=.5-phi*sum;
+ }else{
+  let r=0;
+  for(let j=192;j>=1;j--)r=j/(a+r);
+  q=phi/(a+r);
+ }
  return x<0?1-q:q;
+}
+const critical95=1.959963984540054;
+export function zPower(n:number,effect:number){
+ range(count(n,100000)&&finite(effect),'invalid sample size or effect');
+ const shift=effect*Math.sqrt(n);
+ return Math.min(1,tail(critical95-shift)+tail(critical95+shift));
 }
 export function distribution(family:string,p:number,x:number){
  range(finite(p)&&finite(x));
  if(family==='normal'){
-  range(p>0);return {density:Math.exp(-((x/p)**2)/2)/(p*Math.sqrt(2*Math.PI)),cdf:tail(-x/p),mean:0,variance:p*p};
+  range(p>0&&p*p>0);return {density:Math.exp(-((x/p)**2)/2)/(p*Math.sqrt(2*Math.PI)),cdf:tail(-x/p),survival:tail(x/p),mean:0,variance:p*p};
  }
  if(family==='exponential'){
-  range(p>0);return {density:x<0?0:p*Math.exp(-p*x),cdf:x<0?0:-Math.expm1(-p*x),mean:1/p,variance:1/p**2};
+  range(p>0&&Number.isFinite(1/p**2));return {density:x<0?0:p*Math.exp(-p*x),cdf:x<0?0:-Math.expm1(-p*x),mean:1/p,variance:1/p**2};
  }
  if(family==='bernoulli'){
   range(p>=0&&p<=1);return {mass:x===0?1-p:x===1?p:0,cdf:x<0?0:x<1?1-p:1,mean:p,variance:p*(1-p)};
@@ -33,8 +53,9 @@ export function sampleStats(x:number[],y:number[],sigma:number,mu:number){
  const cov=dx.reduce((s,v,i)=>s+v*(y[i]-b),0)/(x.length-1);
  const variance=dx.reduce((s,v)=>s+v*v,0)/(x.length-1);
  const se=sigma/Math.sqrt(x.length),z=(a-mu)/se;
+ range(se>0&&Number.isFinite(z),'standard error underflow or statistic overflow');
  const slope=variance?cov/variance:null;
- return {mean:a,variance,covariance:cov,slope,intercept:slope===null?null:b-slope*a,CI95:[a-1.95996398454*se,a+1.95996398454*se],z,pTwoSided:Math.min(1,2*tail(Math.abs(z))),assumption:'iid normal X, known population σ, H₀: E[X] = μ'};
+ return {mean:a,variance,covariance:cov,slope,intercept:slope===null?null:b-slope*a,CI95:[a-critical95*se,a+critical95*se],z,pTwoSided:Math.min(1,2*tail(Math.abs(z))),assumption:'iid normal X, known population σ, H₀: E[X] = μ'};
 }
 export function simulate(n:number,seed:number){
  range(count(n,100000)&&Number.isInteger(seed)&&finite(seed));

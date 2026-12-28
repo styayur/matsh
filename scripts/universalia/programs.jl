@@ -8,8 +8,10 @@ const functions=Dict("+"=>+, "-"=>-, "*"=>*, "/"=>/, "^"=>^, "abs"=>abs, "sqrt"=
     "sind"=>sind,"cosd"=>cosd,"tand"=>tand,"sinpi"=>sinpi,"cospi"=>cospi,
     "log2"=>log2,"log1p"=>log1p,"expm1"=>expm1,"exp2"=>exp2,"cbrt"=>cbrt,
     "abs2"=>abs2,"hypot"=>hypot,"rem"=>rem,"isodd"=>isodd,"iseven"=>iseven,
+    "rad2deg"=>rad2deg,"deg2rad"=>deg2rad,
     "<"=>(<),">"=>(>),"<="=>(<=),">="=>(>=),"=="=>(==),"!="=>(!=))
-const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimum,"maximum"=>maximum)
+const reductions=Dict("sum"=>sum,"prod"=>prod,"length"=>length,"minimum"=>minimum,"maximum"=>maximum,
+    "collect"=>collect,"reverse"=>reverse,"first"=>first,"last"=>last)
 const Env=Dict{Symbol,Any}
 check(x::Union{Int,Float64,Bool})=isfinite(x)&&abs(big(x))<=2^52 ? x : error("value")
 check(x::Union{Tuple,AbstractVector})=1<=length(x)<=256 ? (foreach(check,x);x) : error("size")
@@ -22,7 +24,10 @@ end
 function clean(x,d=0)
     d<24 || error("depth")
     if x isa Expr
-        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator)||error("grammar")
+        x.head in (:toplevel,:block,:call,:(=),:tuple,:vect,:ref,:if,:.,:comprehension,:generator,:filter)||error("grammar")
+        if x.head===:call && length(x.args)==3 && first(x.args)===:|> && last(x.args)===:collect
+            return Expr(:call,:collect,clean(x.args[2],d+1))
+        end
         args=[clean(a,d+1) for a in x.args if !(a isa LineNumberNode)]
         isempty(args)&&error("empty")
         return Expr(x.head,args...)
@@ -93,6 +98,11 @@ function interpret(e,vars,defs,budget,depth=0)
         g=last(args)
         g isa Expr && g.head===:generator && length(g.args)==2||error("iterator")
         body,binding=g.args
+        condition=nothing
+        if binding isa Expr && binding.head===:filter
+            length(binding.args)==2||error("filter")
+            condition,binding=binding.args
+        end
         binding isa Expr && binding.head===:(=) && length(binding.args)==2||error("binding")
         target,collection=binding.args
         names=target isa Symbol ? [target] : target isa Expr && target.head===:tuple ? target.args : error("iterator")
@@ -106,12 +116,19 @@ function interpret(e,vars,defs,budget,depth=0)
         end
         length(cols)==length(names) && all(c->c isa AbstractVector,cols)||error("columns")
         count=minimum(length,cols)
-        out=map(1:count) do i
+        out=Union{Int,Float64}[]
+        for i in 1:count
             localvars=merge(copy(vars),Env(zip(names,[c[i] for c in cols])))
+            if condition!==nothing
+                keep=interpret(condition,localvars,copy(defs),budget,depth+1)
+                keep isa Bool||error("predicate")
+                keep||continue
+            end
             x=interpret(body,localvars,copy(defs),budget,depth+1)
             x isa Union{Int,Float64}||error("element")
-            x
+            push!(out,x)
         end
+        isempty(out)&&error("empty iterator")
         head===:comprehension && return check(out)
         if all(x->x isa Int,out)
             abs(reductions[string(args[1])](big.(out)))<=2^52||error("overflow")
@@ -128,9 +145,20 @@ function interpret(e,vars,defs,budget,depth=0)
     name=string(fn)
     rest=head===:. ? args[2].args : args[2:end]
     1<=length(rest)<=16 || error("arity")
+    if head===:call && name=="filter"
+        length(rest)==2 && rest[1] in (:iseven,:isodd)||error("predicate")
+        list=f(rest[2])
+        list isa AbstractVector||error("vector")
+        return check(filter(functions[string(rest[1])],list))
+    end
     v=map(f,rest)
-    if name==":"
-        length(v) in (2,3)&&all(x->x isa Int&&abs(x)<=10^6,v)||error("range")
+    if name=="range"
+        length(v)==3 && v[3] isa Int && 2<=v[3]<=256 && all(x->x isa Real,v)||error("range")
+        return check(collect(range(v...)))
+    elseif name==":"
+        length(v) in (2,3)&&all(x->x isa Union{Int,Float64}&&abs(x)<=10^6,v)||error("range")
+        step=length(v)==3 ? v[2] : 1
+        0<abs(step) && abs((last(v)-first(v))/step)<=256||error("range size")
         r=(:)(v...)
         1<=length(r)<=256||error("range")
         return collect(r)
@@ -153,6 +181,7 @@ function interpret(e,vars,defs,budget,depth=0)
     elseif haskey(reductions,name)
         a=only(v)
         a isa Union{Tuple,AbstractVector}||error("reduction")
+        name=="collect" && a isa Tuple && error("heterogeneous collection")
         if name in ("sum","prod") && all(x->x isa Int,a)
             abs(reductions[name](big.(a)))<=2^52||error("reduction overflow")
         end

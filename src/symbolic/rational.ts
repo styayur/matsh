@@ -103,10 +103,20 @@ function everywhere(p:P){
  }
  return p.every(([v],i)=>!v||i%2===0&&v*p[0][0]>0n);
 }
-export function compareRational(a:string,b:string):'exact'|'conditional'|'different'|'unknown' {
+export function compareRational(a:string,b:string,moduloConstant=false):'exact'|'conditional'|'different'|'unknown' {
  try{
   const x=normalize(compile(a).graph),y=normalize(compile(b).graph);
-  if(!isZero(sum(mul(x.n,y.d),neg(mul(y.n,x.d)))))return 'different';
+  const difference=sum(mul(x.n,y.d),neg(mul(y.n,x.d)));
+  if(!isZero(difference)){
+   if(!moduloConstant)return 'different';
+   // Two primitives on R can differ by any constant. The numerator
+   // of their difference must be proportional to its denominator.
+   const denominator=mul(x.d,y.d);
+   const i=denominator.findIndex(([v])=>v!==0n);
+   const u=mul(difference,[denominator[i]]);
+   const v=mul(denominator,[difference[i]??zero]);
+   if(!isZero(sum(u,neg(v))))return 'different';
+  }
   return [...x.excluded,...y.excluded].every(everywhere)?'exact':'conditional';
  }catch{return 'unknown'}
 }

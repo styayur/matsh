@@ -5,7 +5,7 @@ export type Context=Record<string,{role:'parameter'|'variable'|'constant'|'funct
 export type Tree={op:string;args:Tree[];value?:string;bind?:string;implicit?:boolean;grouped?:boolean};
 export interface MathIR{
  schema:2; notation?:Notation; semantics:Semantics;source:string; anchor:string; context:Context; tree?:Tree; dependencies:string[];
- constraints?:{test:'nonzero'|'nonnegative'|'positive';argument:Tree;bound?:string[]}[];
+ constraints?:{test:'nonzero'|'nonnegative'|'positive'|'unit'|'not-one';argument:Tree;bound?:string[]}[];
  status:'complete'|'partial'|'unsupported';diagnostic?:string; assumptions:string[];
 }
 const node=(op:string,args:Tree[]=[],value?:string):Tree=>({op,args,value});
@@ -121,7 +121,7 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
    }
    need(groups.get(s)??s);
    if(s==='\\{')return node('Set',args);
-   if(s==='\\langle')return node('Vector',args);
+   if(s==='\\langle')return node(notation?'AngleGroup':'Vector',args);
    if(args.length>1){
     if(s==='['&&args.length===2)return node('ClosedInterval',args);
     if(s==='(')return node('Tuple',args);
@@ -220,7 +220,9 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
    else if(priority===1&&[...ops].some(([key,v])=>relation(key)&&a.op===v)){
     a=node('Chain',[a.args[0],node(a.op),a.args[1],node(op),b]);
    }else {
-    a=node(op,[a,b]);
+    const explicitSet=(x:Tree)=>['Set','SetBuilder','SetImage','HalfOpenInterval','SetDifference','Union','Intersection'].includes(x.op)||
+     x.op==='Blackboard'&&/^[RNZQC]$/.test(x.value??'');
+    a=node(op==='Subtract'&&notation?.book==='random'&&explicitSet(a)&&explicitSet(b)?'SetDifference':op,[a,b]);
     if(implicit){a.implicit=true;if(s==='(')a.grouped=true}
    }
   }
@@ -268,7 +270,16 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
    if(n.op==='Divide')constraints.push({test:'nonzero',...scope,argument:n.args[1]});
    const real=Object.values(context).every(s=>s.sort==='scalar');
    if(n.op==='Sqrt'&&real)constraints.push({test:'nonnegative',...scope,argument:n.args[0]});
-   if(n.op==='Apply'&&n.args[0].op==='Function'&&['\\ln','\\log'].includes(n.args[0].value!)&&n.args.length===2&&real)constraints.push({test:'positive',...scope,argument:n.args[1]});
+   if(n.op==='Apply'&&n.args[0].op==='Function'&&n.args.length===2&&real){
+    const [fn,x]=n.args;
+    if(fn.value==='\\ln'||fn.value==='\\log'){
+     constraints.push({test:'positive',...scope,argument:x});
+     if(fn.args.length){
+      constraints.push({test:'positive',...scope,argument:fn.args[0]},{test:'not-one',...scope,argument:fn.args[0]});
+     }
+    }
+    if(fn.value==='\\arcsin'||fn.value==='\\arccos')constraints.push({test:'unit',...scope,argument:x});
+   }
    if(n.op==='Power'&&n.args[1].op==='Negate'&&real)constraints.push({test:'nonzero',...scope,argument:n.args[0]});
    if(n.op==='Tuple'&&n.args.length===2){
     if(!notation)throw Error('pair or open interval');

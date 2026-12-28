@@ -84,6 +84,8 @@ jobs:
       - run: npm run build
       - name: Check reviewed MathIR anchors and dependencies
         run: node scripts/universalia/review.mjs "$RUNNER_TEMP/review.json"
+      - name: Record computational error and timing measurements
+        run: node scripts/universalia/bench.mjs benchmark.json
       - name: Install browsers and system dependencies
         run: |
           for attempt in 1 2; do
@@ -112,6 +114,10 @@ jobs:
             dist/semantics.json
             dist/assessment-audit.json
             dist/editions-audit.json
+            dist/capabilities.json
+            dist/concepts.json
+            dist/cells.json
+            benchmark.json
             test-results/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

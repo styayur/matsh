@@ -35,6 +35,10 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    case 'Number':return 'scalar';
    case 'Constant':if(name==='\\infty')return 'unknown';if(name==='e')inferred=true;return 'scalar';
    case 'RegionIntegral':risks.add('measure-or-variable');break;
+   case 'AngleGroup':risks.add('inner-product-or-vector');break;
+   case 'SetDifference':case 'Union':case 'Intersection':
+    if(args.every(a=>a==='set'))return 'set';
+    risks.add('set-operands');break;
    case 'Given':risks.add('conditioning-context');break;
    case 'ParenthesizedPair':risks.add('pair-or-interval');break;
    case 'Sequence':case 'Ellipsis':case 'ScriptMark':risks.add('notation-context');break;
@@ -56,6 +60,8 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    case 'Subscript':risks.add('index-or-label');break;
    case 'Apply':{
     const fn=n.args[0];
+    if(fn.op==='Function'&&['\\arcsin','\\arccos','\\arctan'].includes(fn.value!))
+     assumptions.add('principal inverse trigonometric branch');
     if(fn.op==='Symbol'&&(!context[fn.value!]||scope.has(fn.value!)))risks.add('call-or-product');
     if(fn.op!=='Function'){inferred=true;return 'unknown'}
     if(args.length!==2||fn.args.length||fn.value==='\\det')break;

@@ -1,8 +1,22 @@
 import {expect,it} from 'vitest';
 import {svd,elimination,qr,eigen2,lu} from '../src/universalia/linear';
-import {contour,distribution,mapping,ode,exponential,interpolate,calculate,sampleStats,simulate} from '../src/universalia/kernel';
+import {contour,distribution,mapping,ode,exponential,interpolate,calculate,sampleStats,simulate,zPower} from '../src/universalia/kernel';
 import ref from './fixtures/universalia.json';
 import {multiply,compute} from '../src/mathesis/compute';
+it('retains small normal tails and checks known-sigma power against erfc',()=>{
+ // q(x) = erfc(x/sqrt(2))/2, computed with Python math.erfc.
+ for(const [x,q] of [[0,.5],[1.5,.06680720126885809],[1.96,.024997895148220435],[8,6.220960574271819e-16]]){
+  expect(distribution('normal',1,x).survival!/q).toBeCloseTo(1,13);
+  expect(distribution('normal',1,-x).cdf/q).toBeCloseTo(1,13);
+ }
+ for(const [n,d,p] of [[1,0,.05],[25,.4,.5160052739761748],[64,.5,.9793266319025756],[200,-.1,.29298893644798735]]){
+  expect(zPower(n,d)).toBeCloseTo(p,13);
+  expect(zPower(n,-d)).toBe(zPower(n,d));
+ }
+ expect(()=>zPower(0,.1)).toThrow();
+ expect(()=>distribution('exponential',Number.MIN_VALUE,0)).toThrow();
+ expect(()=>sampleStats([1,2],[2,3],Number.MIN_VALUE,0)).toThrow();
+});
 it('reconstructs PA after late pivoting and checks least squares via the normal equations',()=>{
  const A=[[3,1,1],[1,0,1],[2,4,1]],b=[8,4,13];
  const result=lu(A,b);

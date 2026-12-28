@@ -42,7 +42,7 @@ export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'doma
    const suffix=/\s*\+\s*[cC]$/;
    if(task.family&&!suffix.test(s))return 'constant';
    const strip=(v:string)=>task.family?v.replace(suffix,''):v;
-   const evidence=compareRational(strip(s),strip(task.answer));
+   const evidence=compareRational(strip(s),strip(task.answer),task.family);
    return evidence==='exact'?'correct':evidence==='conditional'?'domain':evidence==='different'?'retry':'unknown';
   }
   return compareAnswer(task.kind,s,task.answer,task.tolerance,task.probability)?'correct':'retry';

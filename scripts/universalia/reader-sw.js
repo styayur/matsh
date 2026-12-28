@@ -34,12 +34,14 @@ self.addEventListener('message',event=>{
 self.addEventListener('fetch',event=>{
  const r=event.request;
  if(r.method!=='GET'||!r.url.startsWith(root)||new URL(r.url).search)return;
- const p=r.url.slice(root.length);
+ // A deep link and the unfragmented page share one static response.
+ const p=new URL(r.url).pathname.slice(new URL(root).pathname.length);
  if(!allowedPage.test(p)&&!allowedImage.test(p)&&!p.startsWith('_astro/'))return;
  event.respondWith(fetch(r).catch(async()=>{
-  const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)).reverse();
+  const keys=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==current).reverse();
+  if(await caches.has(current))keys.unshift(current);
   for(const key of keys){
-   const cached=await (await caches.open(key)).match(r);
+   const cached=await (await caches.open(key)).match(url(p));
    if(cached)return cached;
   }
   return Response.error();

@@ -1,6 +1,24 @@
 import {test,expect} from '@playwright/test';
 
-test('follow a bilingual reading path from an exercise to Random and IMS',async({page})=>{
+test('change sample size and distinguish power from false rejection probability',async({page},info)=>{
+ await page.goto('en/texts/ims/foundations-errors/');
+ const panel=page.locator('#test-power');
+ await panel.locator('summary').click();
+ await expect(panel.locator('output')).toContainText('Power ≈ 0.5160053');
+ const curve=panel.locator('svg path').first();
+ const initial=await curve.getAttribute('d');
+ await panel.locator('[name=effect]').fill('0');
+ await expect(panel.locator('output')).toContainText('Type I error ≈ 0.05');
+ expect(await curve.getAttribute('d')).toBe(initial);
+ await panel.locator('[name=size]').fill('100');
+ await expect(panel.locator('output')).toContainText('n = 100');
+ expect(await curve.getAttribute('d')).not.toBe(initial);
+ await panel.locator('button').click();
+ await expect(panel.locator('output')).toContainText('Power ≈ 0.5160053');
+ await panel.screenshot({path:info.outputPath('power.png')});
+});
+
+test('follow a bilingual reading path from an exercise to Random and IMS',async({page},info)=>{
  await page.goto('zh-CN/practice/#continuous-atom');
  await page.locator('#continuous-atom a').click();
  await expect(page.locator('#concept-density')).toBeVisible();
@@ -8,6 +26,7 @@ test('follow a bilingual reading path from an exercise to Random and IMS',async(
  await expect(page).toHaveURL(/texts\/random\/dist-continuous\//);
  await expect(page.locator('article[data-edition=en]')).toContainText(/density/i);
  await page.locator('#connections summary').click();
+ await page.locator('#connections').screenshot({path:info.outputPath('reading-path.png')});
  await page.locator('#connections a[href$="/ims/foundations-mathematical/"]').first().click();
  await expect(page.locator('article[data-edition=en]')).toContainText(/normal distribution/i);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);

@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import Offline from '@/components/Offline.astro';
 import Connections from '@/components/Connections.astro';
+import TestPower from '@/components/TestPower.astro';
 import {LANGS,base,localePath} from '@/i18n';
 import {textbooks,selectEditions} from '@/library/editions';
 import {renderEdition} from '@/library/render-edition';
@@ -36,6 +37,7 @@ const title=label(i)+' · '+m.name;
   <p class="meta">{m.version} · {m.author} · <a href={m.url}>{t('原书','Original')}</a> · <a href={m.terms}>{m.license}</a></p>
   <p class="availability">{section.editions.zh&&section.editions.en?t('本章提供中文和英文。','Available in English and Chinese.'):section.editions.en?t('本章提供英文原文，暂无中文译文。','English only for this chapter.'):t('本章仅提供中文。','Chinese only for this chapter.')}</p>
   <Connections lang={lang} route={section.route}/>
+  {section.route==='texts/ims/foundations-errors/'&&<TestPower en={en}/>}
   {chosen.map((language,j)=>{
    const content=renderEdition(book,i,language,lang,base(),j>0);
    const edition=section.editions[language]!;

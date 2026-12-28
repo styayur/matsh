@@ -17,6 +17,7 @@ const unary=new Map<string,(x:number)=>number>([
  ['sind',x=>Math.sin(x*Math.PI/180)],['cosd',x=>Math.cos(x*Math.PI/180)],['tand',x=>Math.tan(x*Math.PI/180)],
  ['sinpi',x=>Math.sin(Math.PI*x)],['cospi',x=>Math.cos(Math.PI*x)],['abs2',x=>x*x],
  ['exp2',x=>2**x],['log2',Math.log2],['expm1',Math.expm1],['log1p',Math.log1p],['cbrt',Math.cbrt],
+ ['rad2deg',x=>x*(180/Math.PI)],['deg2rad',x=>x*(Math.PI/180)],
  ['abs',Math.abs],['sqrt',Math.sqrt],['sin',Math.sin],['cos',Math.cos],['tan',Math.tan],['exp',Math.exp],
  ['log',Math.log],['log10',Math.log10],['acos',Math.acos],['asin',Math.asin],['atan',Math.atan],
  ['sinh',Math.sinh],['cosh',Math.cosh],['tanh',Math.tanh],['sign',Math.sign],['ceil',Math.ceil],['floor',Math.floor]
@@ -104,7 +105,10 @@ export function executeProgram(program:unknown):Value{
   if(head==='comprehension'||(head==='call'&&(lhs==='sum'||lhs==='prod')&&Array.isArray(rhs)&&rhs[0]==='generator')){
    const gen=head==='call'?rhs:lhs;
    requireValue(args.length===(head==='call'?2:1)&&Array.isArray(gen)&&gen.length===3&&gen[0]==='generator');
-   const [,body,binding]=gen;
+   const [,body,iteration]=gen;
+   const filtered=Array.isArray(iteration)&&iteration[0]==='filter';
+   const binding=filtered?iteration[2]:iteration;
+   if(filtered)requireValue(iteration.length===3);
    requireValue(Array.isArray(binding)&&binding[0]==='='&&binding.length===3);
    const [,target,sequence]=binding;
    const names=Array.isArray(target)&&target[0]==='tuple'?target.slice(1):[target];
@@ -120,13 +124,20 @@ export function executeProgram(program:unknown):Value{
    requireValue(columns.every(Array.isArray)&&columns.length===names.length);
    const count=Math.min(...columns.map(col=>col.length));
    requireValue(count>0&&count<=256);
-   const items=Array.from({length:count},(_,i)=>{
+   const items:number[]=[];
+   for(let i=0;i<count;i++){
     const local=new Map(env);
     columns.forEach((col,j)=>local.set(names[j],col[i]));
+    if(filtered){
+     const keep=evaluate(iteration[1],local,depth+1);
+     requireValue(typeof keep==='boolean');
+     if(!keep)continue;
+    }
     const item=evaluate(body,local,depth+1);
     requireValue(typeof item==='number');
-    return item;
-   });
+    items.push(item);
+   }
+   requireValue(items.length>0);
    return head==='call'?apply(lhs==='sum'?'+':'*',items):items;
   }
   if(head==='ref'){
@@ -135,14 +146,29 @@ export function executeProgram(program:unknown):Value{
    return list[i-1];
   }
   requireValue((head==='call'||head==='.')&&typeof lhs==='string');
+  if(head==='call'&&lhs==='filter'){
+   requireValue(args.length===3&&(rhs==='isodd'||rhs==='iseven'));
+   const xs=value(args[2]);
+   requireValue(Array.isArray(xs));
+   const kept=xs.filter(x=>apply(rhs,[x]));
+   requireValue(kept.length>0);
+   return kept;
+  }
   if(head==='.')requireValue(args.length===2&&Array.isArray(rhs)&&rhs[0]==='tuple');
   const operands:Value[]=(head==='.'?rhs.slice(1):args.slice(1)).map(value);
   requireValue(operands.length>0&&operands.length<=16);
+  if(lhs==='range'){
+   const [lo,hi,n]=operands.map(numeric);
+   requireValue(operands.length===3&&Number.isInteger(n)&&n>=2&&n<=256);
+   return Array.from({length:n},(_,i)=>checked(i===n-1?hi:lo+(hi-lo)*i/(n-1)));
+  }
   if(lhs===':'){
    const start=numeric(operands[0]),end=numeric(operands.at(-1)!),step=operands.length===3?numeric(operands[1]):1;
-   const size=Math.floor((end-start)/step)+1;
-   requireValue([2,3].includes(operands.length)&&[start,step,end].every(Number.isSafeInteger)&&size>0&&size<=256);
-   return Array.from({length:size},(_,i)=>checked(start+step*i));
+   const ratio=(end-start)/step;
+   const size=Math.floor(ratio+Number.EPSILON*Math.abs(ratio)*2)+1;
+   requireValue([2,3].includes(operands.length)&&[start,step,end].every(x=>Math.abs(x)<=1e6)&&ratio>=0&&size>0&&size<=256);
+   const hitEndpoint=Math.abs(ratio-(size-1))<=Number.EPSILON*Math.abs(ratio)*2;
+   return Array.from({length:size},(_,i)=>checked(i>0&&i===size-1&&hitEndpoint?end:start+step*i));
   }
   const def=defs.get(lhs);
   if(def){
@@ -181,6 +207,10 @@ export function executeProgram(program:unknown):Value{
   }
   if(operands.length===1&&Array.isArray(operands[0])){
    const list=operands[0];
+   if(lhs==='collect')return list.slice();
+   if(lhs==='reverse')return list.slice().reverse();
+   if(lhs==='first')return list[0];
+   if(lhs==='last')return list[list.length-1];
    if(lhs==='length')return list.length;
    const op=new Map([['sum','+'],['prod','*'],['maximum','max'],['minimum','min']]).get(lhs);
    requireValue(op);
