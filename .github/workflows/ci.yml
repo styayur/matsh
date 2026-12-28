@@ -80,6 +80,8 @@ jobs:
       - run: npm audit --audit-level=low
       - run: npm run check
       - run: npm run validate:content
+      - name: Check bounded EPUB and PreTeXt imports
+        run: python3 -B tests/book-package.py
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
       - run: npm run test -- --exclude tests/refs.test.ts --exclude tests/mathesis.test.ts
       - run: npm run build
@@ -92,6 +94,11 @@ jobs:
         run: npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json
       - name: Check reviewed MathIR anchors and dependencies
         run: node scripts/universalia/review.mjs "$RUNNER_TEMP/review.json"
+      - name: Measure the frozen semantic benchmark and reject false certainty
+        run: |
+          python3 -B scripts/universalia/msb_reference.py
+          node scripts/universalia/msb.mjs --out=msb-results.json
+          cmp benchmarks/msb-v1/results.json msb-results.json
       - name: Record computational error and timing measurements
         run: node scripts/universalia/bench.mjs benchmark.json
       - name: Install browsers and system dependencies
@@ -127,6 +134,7 @@ jobs:
             dist/concepts.json
             dist/cells.json
             benchmark.json
+            msb-results.json
             build-digests.json
             reproducibility.json
             sbom.cdx.json

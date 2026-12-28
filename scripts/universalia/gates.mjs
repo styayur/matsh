@@ -1,5 +1,6 @@
 import {verifiedObjectives} from './objectives.mjs';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 export function requireLibrary(books){
  const ids=new Set();
@@ -16,22 +17,31 @@ export function requireLibrary(books){
 export function requireStructures(books,s){
  const imports=books.filter(b=>b.id!=='calculus-with-julia');
  let total=13602,complete=s.complete;
- assert(complete/total>=.8,'Calculus structure coverage');
+ assert(Number.isSafeInteger(complete)&&complete<=total&&complete/total>=.8,'Calculus structure coverage');
  for(const b of imports){
-  assert(b.formulas>0&&b.structures.complete/b.formulas>=.8,b.id+' structure coverage');
+  assert(Number.isSafeInteger(b.formulas)&&b.formulas>0&&Number.isSafeInteger(b.structures.complete)&&
+   b.structures.complete<=b.formulas&&b.structures.complete/b.formulas>=.8,b.id+' structure coverage');
   total+=b.formulas;complete+=b.structures.complete;
  }
  assert(complete/total>=.9,'Library structure coverage');
 }
-export function requireGraph({concepts,edges,paths}){
+/** @param {{concepts: typeof import('../../src/universalia/concepts.ts').concepts, edges: typeof import('../../src/universalia/concepts.ts').edges, paths: typeof import('../../src/universalia/concepts.ts').paths, notes?: typeof import('../../src/universalia/concepts.ts').notes}} graph */
+export function requireGraph({concepts,edges,paths,notes=[]}){
  const nodes=new Map(concepts.map(c=>[c.id,c]));
- assert(nodes.size===concepts.length&&concepts.filter(c=>!c.book.startsWith('fields/')).length>=200,'Insufficient unique concepts');
+ const core=c=>['read','texts/ims','texts/random'].includes(c.book);
+ assert(nodes.size===concepts.length&&concepts.filter(core).length>=200,'Insufficient unique concepts');
+ const ids=new Set(nodes.keys());
+ for(const n of notes){
+  assert(n.from===n.id&&!ids.has(n.id)&&nodes.has(n.to)&&n.source===nodes.get(n.to).route&&n.zh&&n.en,'Invalid teaching note');
+  ids.add(n.id);
+ }
  const pairs=new Set();
  let mathematical=0;
  for(const e of edges){
   assert(e.from!==e.to&&nodes.has(e.from)&&nodes.has(e.to)&&e.condition?.trim()&&e.type?.trim(),'Incomplete edge');
   assert.deepEqual(e.sources,[nodes.get(e.from).route,nodes.get(e.to).route]);
-  if(![e.from,e.to].some(id=>nodes.get(id).book.startsWith('fields/')))mathematical++;
+  assert.equal(e.direction,'from-to');
+  if([e.from,e.to].every(id=>core(nodes.get(id))))mathematical++;
   pairs.add([e.from,e.to].sort().join('/'));
  }
  assert(pairs.size===edges.length&&mathematical>=300,'Duplicate or missing relations');
@@ -39,31 +49,61 @@ export function requireGraph({concepts,edges,paths}){
  for(const p of paths){
   const ids=p.steps.map(c=>c.id);
   assert(ids.length>=2&&new Set(ids).size===ids.length&&new Set(ids.map(k=>nodes.get(k).book)).size>1);
-  for(let i=1;i<ids.length;i++)assert(pairs.has([ids[i-1],ids[i]].sort().join('/')),'Unexplained path step');
-  if(p.steps.every(c=>!nodes.get(c.id).book.startsWith('fields/')))routes.add(ids.join('/'));
+  assert.deepEqual(p.steps,ids.map(id=>nodes.get(id)));
+  assert.equal(p.links.length,ids.length-1);
+  assert.equal(p.traversal.length,p.links.length);
+  for(let i=1;i<ids.length;i++){
+   const e=edges.find(e=>e.from===ids[i-1]&&e.to===ids[i]||e.from===ids[i]&&e.to===ids[i-1]);
+   assert(e,'Unexplained path step');
+   assert.deepEqual(p.links[i-1],e);
+   assert.equal(p.traversal[i-1],e.from===ids[i]?'reverse':'forward');
+  }
+  if(p.steps.every(core))routes.add(ids.join('/'));
  }
  assert(routes.size>=12,'Insufficient learning paths');
+}
+export function scaleFailures({whole,distinct,independent,exercises,fields,explorations}){
+ return [
+  ['complete Julia locations',whole,1000],['distinct Julia sources',distinct,1000],
+  ['independently checked whole-cell objectives',independent,1000],
+  ['verified exercises',exercises,500],['subjects',fields,6],['explorations',explorations,150]
+ ].flatMap(([name,value,minimum])=>Number.isSafeInteger(value)&&value>=minimum?[]:[name+' '+value+' / '+minimum]);
 }
 export function releaseGates(){
  const load=file=>JSON.parse(readFileSync('dist/'+file+'.json'));
  const {books}=load('editions-audit');
  requireLibrary(books);
  const audit=load('formula-audit');
+ const imported=books.filter(b=>b.id!=='calculus-with-julia');
+ assert.deepEqual(Object.keys(audit.byBook).sort(),imported.map(b=>b.id).sort());
+ for(const book of imported){
+  assert.equal(book.formulas,audit.byBook[book.id].formulas);
+  assert.equal(book.formulas-audit.byBook[book.id].failures.length,book.structures.complete);
+  assert.equal(book.formulas,book.structures.complete+book.structures.partial+book.structures.unsupported);
+  for(const key of ['complete','partial','unsupported'])assert(Number.isSafeInteger(book.structures[key])&&book.structures[key]>=0);
+ }
+ for(const key of ['complete','partial','unsupported'])assert.equal(audit.totals[key],imported.reduce((n,b)=>n+b.structures[key],0));
  assert.equal(audit.formulas,books.reduce((n,b)=>n+(b.formulas??0),0));
  assert(audit.formulas>0&&audit.totals.complete/audit.formulas>=.8,'Insufficient imported formula coverage');
  const s=load('semantics');
+ for(const key of ['complete','partial','unsupported'])assert(Number.isSafeInteger(s[key])&&s[key]>=0);
  assert.equal(s.complete+s.partial+s.unsupported,13602);
  requireStructures(books,s);
  requireGraph(load('concepts'));
  assert.equal(Object.values(s.cells).reduce((a,b)=>a+b,0),3006);
- assert(s.cells.native+s.cells.translated>=1000,'Insufficient complete Julia cells');
  const eligible=load('cells').cells.filter(c=>['native','translated'].includes(c.grade));
+ assert.equal(eligible.length,s.cells.native+s.cells.translated);
  assert(eligible.every(c=>/^[a-f0-9]{64}$/.test(c.sha256)));
- assert(new Set(eligible.map(c=>c.sha256)).size>=1000,'Duplicate Julia source');
  const inventory=load('cells');
  const checks=verifiedObjectives(inventory.cells);
  assert.deepEqual(checks,inventory.objectives);
- assert(checks.length>=1000,'Insufficient independently checked whole-cell objectives');
  const {verified,fields,explorations}=load('assessment-audit');
- assert(new Set(verified).size>=500&&new Set(fields).size>=6&&new Set(explorations).size>=150,'Assessment or exploration evidence missing');
+ const failures=scaleFailures({whole:eligible.length,distinct:new Set(eligible.map(c=>c.sha256)).size,
+  independent:checks.length,exercises:new Set(verified).size,fields:new Set(fields).size,explorations:new Set(explorations).size});
+ try{
+  // Recompute against the pinned split, never trust an old results file.
+  execFileSync(process.env.PYTHON||'python',['-B','scripts/universalia/msb_reference.py'],{stdio:'inherit'});
+  execFileSync(process.execPath,['scripts/universalia/msb.mjs'],{stdio:'inherit'});
+ }catch{failures.push('MSB v1 integrity, coverage or false certainty')}
+ assert(!failures.length,'Unmet release gates\n'+failures.join('\n'));
 }
