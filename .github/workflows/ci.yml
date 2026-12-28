@@ -129,6 +129,11 @@ jobs:
             reproducibility.json
             sbom.cdx.json
             test-results/
+      - name: Link the staged site to this source revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: styayur/portfolio-governance/actions/pages@7ee9c3edb9829c1c8d81e135580f819583f7d179
+        with:
+          directory: dist
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
