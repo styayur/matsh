@@ -3,7 +3,7 @@ import {mathIR,migrateIR,scalarSource} from '../src/universalia/ir';
 import {assess,tasks} from '../src/universalia/assessment';
 import {executeProgram} from '../src/universalia/program';
 import {concepts,edges,paths,concept} from '../src/universalia/concepts';
-import {textbooks} from '../src/library/editions';
+import {textbooks,chapter,elements} from '../src/library/editions';
 import julia from '../books/julia/index.json';
 import {verifyRenderedFormulas} from '../scripts/universalia/formula-audit.mjs';
 
@@ -55,6 +55,37 @@ it('detects changed source and displaced translated anchors',()=>{
  verifyRenderedFormulas(span,expected,'alt-');
  expect(()=>verifyRenderedFormulas(span.replace('0','1'),expected,'alt-')).toThrow();
  expect(()=>verifyRenderedFormulas(span,expected,'')).toThrow();
+});
+it('does not leak the complement mark into free variables or discard a scalar exponent',()=>{
+ const event=read('\\P(A \\cap B^c)');
+ expect(event.tree?.args[0].args[1].op).toBe('Complement');
+ expect(event.dependencies).toEqual(['A','B']);
+ expect(read('A^c').status).not.toBe('complete');
+ expect(read('c = A^c \\cap B').dependencies).toEqual(['A','B','c']);
+ const scalar=mathIR('x^c','x',{x:{sort:'scalar',role:'variable'}},notation);
+ expect(scalar.dependencies).toEqual(['c','x']);
+ expect(scalar.tree?.op).toBe('Power');
+});
+it.each([
+ ['foundations-sets','math-7cda9e3eea26a2b6-1','Intersection','A B'],
+ ['foundations-order','math-21e8767b8be94c92','Equal','A B c'],
+ ['foundations-sets','math-0420dcaa779ff251','SetBuilder','S p'],
+ ['foundations-measure','math-fba2a28cf01fac2b','SetImage','B I'],
+ ['foundations-integral','math-a3e62136ad260342','MeasureIntegral','F S f'],
+ ['prob-conditional','math-a54eb2a3a3e6d7eb','Conditional','A B'],
+ ['expect-covariance','math-3ee4d6f9606f31eb','Covariance','A B'],
+ ['expect-variance','math-5a4500ea876b94ba-1','Variance','X'],
+ ['dist-discrete','math-aeb2790da6d4e68a','Probability','N'],
+ ['model-slr','math-a52254b3301929f6','Equal','r'],
+ ['foundations-mathematical','math-1d942cbfbdd64715','Equal','\\alpha']
+])('checks original notation at %s#%s',(section,id,root,free)=>{
+ const book=textbooks.find(b=>b.sections.some(s=>s.id===section))!;
+ const doc=chapter(book,book.sections.findIndex(s=>s.id===section),'en');
+ const source=[...elements(doc.tree)].find(([tag,a])=>tag==='math'&&a.id===id)![1].tex!;
+ const ir=mathIR(source,section+'#'+id,{},{book:book.manifest.id,macros:doc.macros});
+ expect(ir.status,source).toBe('complete');
+ expect(ir.tree?.op).toBe(root);
+ expect(ir.dependencies).toEqual(free.split(' '));
 });
 it('compares exact numbers, domains, arbitrary constants and matrix shapes',()=>{
  const check=(id:string,s:string)=>assess(tasks.find(t=>t.id===id)!,s);

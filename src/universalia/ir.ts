@@ -220,8 +220,6 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
    else if(priority===1&&[...ops].some(([key,v])=>relation(key)&&a.op===v)){
     a=node('Chain',[a.args[0],node(a.op),a.args[1],node(op),b]);
    }else {
-    const explicitSet=(x:Tree)=>['Set','SetBuilder','SetImage','HalfOpenInterval','SetDifference','Union','Intersection'].includes(x.op)||
-     x.op==='Blackboard'&&/^[RNZQC]$/.test(x.value??'');
     a=node(op==='Subtract'&&notation?.book==='random'&&explicitSet(a)&&explicitSet(b)?'SetDifference':op,[a,b]);
     if(implicit){a.implicit=true;if(s==='(')a.grouped=true}
    }
@@ -246,6 +244,10 @@ function parse(source:string,context:Context,accepted:Tree[],notation?:Notation,
  if(i!==tokens.length)throw Error('trailing '+cur());
  return t;
 }
+function explicitSet(x:Tree){
+ return ['Set','SetBuilder','SetImage','HalfOpenInterval','SetDifference','Union','Intersection','Complement'].includes(x.op)||
+  x.op==='Blackboard'&&/^[RNZQC]$/.test(x.value??'');
+}
 function structural(source:string,anchor:string,context:Context,notation?:Notation):Omit<MathIR,'semantics'>{
  const ir:Omit<MathIR,'semantics'>={schema:2,source,anchor,context,notation,status:'unsupported',dependencies:[],assumptions:['single-letter variables','standard calculus function notation','[a,b] closed interval','(a,b) ordered arguments or coordinates']};
  const accepted:Tree[]=[];
@@ -264,7 +266,20 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
   const tree=parse(source,context,accepted,notation);
   const free=new Set<string>();
   const constraints:NonNullable<MathIR['constraints']>=[];
-  function visit(n:Tree,bound:string[]){
+  function visit(n:Tree,bound:string[],parent?:Tree,position=0){
+   // Random uses a superscript c for complements as well as scalar powers.
+   // Only consume the letter as notation with evidence that the base is a set.
+   if(notation?.book==='random'&&n.op==='Power'&&n.args[1].op==='Symbol'&&n.args[1].value==='c'){
+    const base=n.args[0];
+    const declared=base.op==='Symbol'&&!bound.includes(base.value!)?context[base.value!]?.sort:undefined;
+    const inSetPosition=parent&&(['Union','Intersection','SetDifference','Probability','SubsetEqual','Subset'].includes(parent.op)||
+     parent.op==='In'&&position===1||parent.op==='Conditional'&&parent.args[0].op==='Probability'&&position===1);
+    if(declared==='set'||explicitSet(base)||inSetPosition&&!declared&&!context.c&&!bound.includes('c')){
+     n.op='Complement';
+     n.args=[base];
+     ir.assumptions.push('superscript c denotes complement relative to the ambient space');
+    }else if(!declared&&!context.c&&!bound.includes('c'))throw Error('complement or exponent');
+   }
    if(n.op==='Constant'&&n.value==='e'&&!ir.assumptions.includes('e as exponential base'))ir.assumptions.push('e as exponential base');
    const scope=bound.length?{bound:[...bound]}:{};
    if(n.op==='Divide')constraints.push({test:'nonzero',...scope,argument:n.args[1]});
@@ -286,7 +301,7 @@ function structural(source:string,anchor:string,context:Context,notation?:Notati
     n.op='ParenthesizedPair';
    }
    if(n.op==='Symbol'&&!bound.includes(n.value!))free.add(n.value!);
-   n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound));
+   n.args.forEach((a,i)=>visit(a,n.bind&&i===n.args.length-1?[...bound,n.bind]:bound,n,i));
   }
   visit(tree,[]);ir.tree=tree;ir.dependencies=[...free].sort();ir.status='complete';
   if(constraints.length){ir.constraints=constraints;ir.assumptions.push('local domain tests for real scalar operations only')}

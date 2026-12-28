@@ -82,6 +82,13 @@ jobs:
       - run: npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json
       - run: npm run test -- --exclude tests/refs.test.ts --exclude tests/mathesis.test.ts
       - run: npm run build
+      - name: Compare a second static build at the same revision
+        run: |
+          node scripts/universalia/reproduce.mjs record
+          npm run build
+          node scripts/universalia/reproduce.mjs compare
+      - name: Record the locked dependency inventory
+        run: npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json
       - name: Check reviewed MathIR anchors and dependencies
         run: node scripts/universalia/review.mjs "$RUNNER_TEMP/review.json"
       - name: Record computational error and timing measurements
@@ -118,6 +125,9 @@ jobs:
             dist/concepts.json
             dist/cells.json
             benchmark.json
+            build-digests.json
+            reproducibility.json
+            sbom.cdx.json
             test-results/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

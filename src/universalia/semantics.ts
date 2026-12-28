@@ -36,6 +36,7 @@ export function semantics(tree:Tree|undefined,context:Context,status:string):Sem
    case 'Constant':if(name==='\\infty')return 'unknown';if(name==='e')inferred=true;return 'scalar';
    case 'RegionIntegral':risks.add('measure-or-variable');break;
    case 'AngleGroup':risks.add('inner-product-or-vector');break;
+   case 'Complement':assumptions.add('ambient set required');return 'set';
    case 'SetDifference':case 'Union':case 'Intersection':
     if(args.every(a=>a==='set'))return 'set';
     risks.add('set-operands');break;
