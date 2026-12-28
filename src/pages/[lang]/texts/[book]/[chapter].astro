@@ -38,7 +38,7 @@ const title=label(i)+' · '+m.name;
   <p class="meta">{m.version} · {m.author} · <a href={m.url}>{t('原书','Original')}</a> · <a href={m.terms}>{m.license}</a></p>
   <p class="availability">{section.editions.zh&&section.editions.en?t('本章提供中文和英文。','Available in English and Chinese.'):section.editions.en?t('本章提供英文原文，暂无中文译文。','English only for this chapter.'):t('本章仅提供中文。','Chinese only for this chapter.')}</p>
   <Connections lang={lang} route={section.route}/>
-  <FormulaProbe en={en} notation={{book:m.id,macros:chapter(book,i,m.original).macros}}/>
+  <FormulaProbe en={en} lang={lang} route={section.route} notation={{book:m.id,macros:chapter(book,i,m.original).macros}}/>
   {section.route==='texts/ims/foundations-errors/'&&<TestPower en={en}/>}
   {chosen.map((language,j)=>{
    const content=renderEdition(book,i,language,lang,base(),j>0);

@@ -7,6 +7,20 @@ import katex from 'katex';
 import { parseFragment } from 'parse5';
 import type { BookPage } from './book';
 
+// Insert only after annotation, so source hashes, ordinal anchors and saved
+// student work stay tied to the upstream edition. Fail on stale corrections.
+const corrections=[
+ {slug:'basics-calculator',cell:'cell-35',match:'2 * (pi/2) * pi',
+  zh:'第二项代码计算的是 π²。上文提出的第一种读法是 <code>2 * (pi^2) * pi</code>，即 2π³ ≈ 62.01255。Julia 对原表达式的读法仍与第四项相同。',
+  en:'The second entry evaluates to π². The first alternative in the text is <code>2 * (pi^2) * pi</code>, or 2π³ ≈ 62.01255. Julia still interprets the original expression as the fourth entry.'},
+ {slug:'basics-calculator',cell:'cell-23',match:'(60 - 50) / 60 * 100',
+  zh:'题面现价为 55 美元，降幅应以原价为分母，(60 − 55) / 60 = 1/12，约为 8.33%。下方两段原书代码都使用了 50 美元，第二段还改用了现价作分母。',
+  en:'The question gives a new price of $55. Relative to the original price the decrease is (60 − 55) / 60 = 1/12, about 8.33%. Both code cells below use $50. The second also divides by the new price.'},
+ {slug:'basics-logical-expressions',cell:'cell-18',match:'!(A &amp;&amp; B) == !A || !B',
+  zh:'Julia 先比较相等性，再做逻辑或。直接验证德摩根律时请写 <code>!(A &amp;&amp; B) == (!A || !B)</code>，并检查四种布尔组合。',
+  en:'Julia compares for equality before logical OR. To compare the two sides of De Morgan’s law directly, use <code>!(A &amp;&amp; B) == (!A || !B)</code> and check all four Boolean pairs.'}
+];
+
 export function sourceHTML(page: BookPage, lang: 'zh'|'en') {
   const html = readFileSync('books/julia/'+lang+'/'+page.slug+'.html','utf8').replaceAll('\r\n','\n');
   if (createHash('sha256').update(html).digest('hex') !== page[lang].sha256) throw Error('Source changed '+page.file);
@@ -18,12 +32,23 @@ export function renderBody(page: BookPage, lang: 'zh'|'en', prefix='') {
   let count = 0;
   const label = lang === 'en' ? 'Julia source' : 'Julia 源码';
   // Keep results and illustrations in the text, including with scripting disabled.
-  let html = annotate(sourceHTML(page,lang)).replace(
+  const source=sourceHTML(page,lang);
+  let html = annotate(source).replace(
     /(<div class="code-cell" id="cell-\d+">)(<pre class="julia" [^>]+>[\s\S]*?<\/pre>)/g,
     '$1<details><summary>'+label+'</summary>$2</details>');
   html = html.replace(/(<p id="para-1"><a href="\.\.\/common-code\/">[^<]+<\/a><\/p>)\s*(<p id="para-2">(?:本节使用以下附加包：|This section uses these add-on packages:)<\/p>)\s*(<div class="code-cell" id="cell-1"><details><summary>[^<]+<\/summary>)/,
     (_,link,description,cell)=>cell.replace(/<summary>.*<\/summary>/,
       '<summary>'+(lang==='en'?'Julia setup':'Julia 环境与依赖')+'</summary>')+link+description);
+  for(const fix of corrections){
+    if(page.slug!==fix.slug)continue;
+    const marker='<div class="code-cell" id="'+fix.cell+'">';
+    const cell=source.split(marker)[1]?.split('</div>')[0];
+    if(!cell?.includes(fix.match)||!html.includes(marker))throw Error('Recheck erratum '+page.slug+'#'+fix.cell);
+    if(fix.cell==='cell-23'&&(!source.includes(lang==='en'?'60 dollars is now 55 dollars':'60 美元的药现在卖 55 美元')||
+       !source.split('id="cell-24"')[1]?.split('</div>')[0].includes('(60 - 50)/50 * 100')))throw Error('Recheck discount example');
+    const note='<aside role="note" id="erratum-'+fix.cell+'"><strong>Matsh · '+(lang==='en'?'Correction':'勘误')+'</strong>　'+fix[lang]+'</aside>';
+    html=html.replace(marker,()=>note+marker);
+  }
   // Two source badges became empty anchors when the artwork was replaced by attribution links.
   html=html.replace(/<a href="(https:\/\/mybinder\.org\/v2\/[^"]+)"><\/a>/g,
     '<a href="$1">'+(lang==='en'?'Open Binder':'打开 Binder')+' ↗</a> · ');

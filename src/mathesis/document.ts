@@ -101,13 +101,16 @@ export function classify(src:string,line:number,id:string,previous?:string,histo
 }
 
 // Only complete expressions, without interpreting arbitrary TeX commands or groups.
-export function formula(tex:string):NonNullable<Unit['formula']>{
+export function formula(tex:string,parsed?:MathIR):NonNullable<Unit['formula']>{
  const display={level:'display'} as const;
  let s=tex.trim().replace(/\\(sin|cos|exp|tan|ln)(?=\s*\()/g,'$1')
   .replace(/\\pi\b/g,'π').replace(/\\cdot\b/g,'*').replace(/\^\{(\d+)\}/g,'^$1')
   .replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'($1/$2)');
  if(!/^[\dxπ().+*/^a-z\s-]{1,96}$/.test(s)||/\d\s+\d|[a-wyz]|\*\*|\/\/|\.\./.test(s.replace(/(?:sin|cos|exp|tan|ln)\s*\(/g,'('))){
-  const lowered=scalarSource(mathIR(tex,''));
+  // Only x and Euler's e can survive scalarSource as bare letters. Ignore
+  // command names when ruling out a multivariate expression before parsing.
+  if(!parsed&&/[a-df-wyzA-Z=<>_]/.test(tex.replace(/\\[a-zA-Z]+/g,'')))return display;
+  const lowered=scalarSource(parsed??mathIR(tex,''));
   if(!lowered)return display;
   s=lowered;
  }
@@ -136,9 +139,9 @@ export function extract(html:string,slug:string){
    const unit:Unit={id,kind,parent:parent??(id!==section?section:undefined)};
    if(kind==='math'){
     const tex=content(n);
-    unit.formula=id.startsWith('math-note-')?{level:'display'}:formula(tex);
     if(!id.startsWith('math-note-'))unit.ir=mathIR(tex,slug+'#'+id,{},undefined,
      {book:'calculus-with-julia',chapter:slug,statement});
+    unit.formula=unit.ir?formula(tex,unit.ir):{level:'display'};
    }
    if(a.class==='code-cell'){
     const pre=n.childNodes.flatMap(c=>'tagName' in c&&c.tagName==='details'?c.childNodes:[c]).find(c=>props(c).class==='julia');

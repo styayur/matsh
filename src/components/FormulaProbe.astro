@@ -1,31 +1,55 @@
 ---
 import type {Notation} from '@/universalia/notation';
-const {en,notation}=Astro.props as {en:boolean;notation:Notation};
+import {localePath} from '@/i18n';
+import type {Lang} from '@/lib/types';
+import {concepts,otherSections,concept,edges} from '@/universalia/concepts';
+import {tasks} from '@/universalia/assessment';
+const {en,notation,route,lang}=Astro.props as {en:boolean;notation:Notation;route:string;lang:Lang};
+const primary=concepts.filter(item=>item.route===route||otherSections[item.id]?.includes(route));
+const ids=new Set(primary.map(c=>c.id));
+const neighbors=edges.filter(e=>ids.has(e.from)||ids.has(e.to)).map(e=>concept(ids.has(e.from)?e.to:e.from));
+const study=neighbors.find(n=>n.book.startsWith('fields/'));
+const practice=tasks.find(t=>t.concept&&ids.has(t.concept))??tasks.find(t=>neighbors.some(n=>n.id===t.concept));
+const local=localePath(lang);
 ---
-<details id="formula-probe" data-notation={JSON.stringify(notation)} hidden>
+<details id="formula-probe" data-notation={JSON.stringify(notation)} data-route={route} hidden>
  <summary>{en?'Explore a formula':'探索本章公式'}</summary>
+ <label>{en?'Filter by TeX or anchor':'按原式或锚点筛选'} <input type="search" maxlength="120"/></label>
  <label>{en?'Source formula':'原式'} <select></select></label>
  <a href="#formula-probe">{en?'Read in context':'回到原文'}</a>
  <output aria-live="polite"></output>
 </details>
+<nav hidden id="study-links" aria-label={en?'Chapter resources':'章节学习资源'}>
+ <a href={primary.length?'#connections':local+'library/#connections'}>{en?'Concepts and prerequisites':'概念与先修'}</a>
+ <a href={study?local+study.route:local+'library/#fields'}>{study?(en?study.en:study.zh):(en?'Explore models':'浏览模型')}</a>
+ <a href={local+'practice/#'+(practice?.id??'structured')}>{practice?(en?'Related practice':'关联练习'):(en?'Browse exercises':'浏览练习')}</a>
+</nav>
 <script>
  const panel=document.querySelector<HTMLDetailsElement>('#formula-probe')!;
- const items=[...document.querySelectorAll<HTMLElement>('article .formula[data-tex]')];
+ const links=document.getElementById('study-links')!;
+ const items=[...document.querySelectorAll<HTMLElement>('article .formula[data-tex], article.book-body .formula[title]')];
+ const tex=(item:HTMLElement)=>item.dataset.tex??item.title;
  panel.hidden=items.length===0;
+ panel.addEventListener('toggle',()=>{links.hidden=!panel.open});
+ links.querySelector('a')!.addEventListener('click',()=>{
+  const connections=document.querySelector<HTMLDetailsElement>('#connections');
+  if(connections)connections.open=true;
+ });
  panel.addEventListener('toggle',async function start(){
   if(!panel.open)return;
   panel.removeEventListener('toggle',start);
   const select=panel.querySelector('select')!,link=panel.querySelector('a')!,out=panel.querySelector('output')!;
   const en=document.documentElement.lang==='en';
   const notation=JSON.parse(panel.dataset.notation!);
-  const [{mathIR},{numericProbe}]=await Promise.all([import('../universalia/ir'),import('../universalia/probe')]);
-  for(const [i,el] of items.entries()){
-   select.add(new Option((i+1)+' · '+el.dataset.tex!.slice(0,140),String(i)));
-   if('#'+el.id===location.hash)select.selectedIndex=i;
-  }
+  const [{chapterEnvironment},{numericProbe}]=await Promise.all([import('../universalia/environment'),import('../universalia/probe')]);
+  const chapter=panel.dataset.route!.split('/').at(-2)!;
+  const read=chapterEnvironment({book:notation.book,chapters:{[chapter]:{macros:notation.macros}}},chapter);
+  const filter=panel.querySelector('input')!;
   function inspect(){
-   const el=items[select.selectedIndex];
-   const ir=mathIR(el.dataset.tex!,el.id,{},notation);
+   const el=items[Number(select.value)];
+   if(select.selectedIndex<0||!el)return;
+   const kind=el.closest('[data-kind="definition"],[data-kind="theorem"],[data-kind="proof"]')?.getAttribute('data-kind');
+   const ir=read(tex(el),el.id,{statement:kind==='definition'||kind==='theorem'||kind==='proof'?kind:'formula'});
    const value=numericProbe(ir);
    link.setAttribute('href','#'+el.id);
    const chinese:Record<string,string>={Divide:'除法',Add:'加法',Subtract:'减法',Multiply:'乘法',Power:'幂',Equal:'等式',Number:'数值',Symbol:'符号',Percent:'百分数',Sqrt:'平方根',Abs:'绝对值',Hypothesis:'统计假设',Hypotheses:'假设组',Apply:'函数调用',Statistic:'统计量',Subscript:'下标',Chain:'关系链',Integral:'积分',Sum:'求和',PlusMinus:'加减号',Starred:'星号记号',DataColumn:'数据列'};
@@ -34,12 +58,33 @@ const {en,notation}=Astro.props as {en:boolean;notation:Notation};
    out.textContent=[!en&&label?chinese[label]??label:label,status,ir.dependencies.length?(en?'Free symbols · ':'自由符号 · ')+ir.dependencies.join(', '):'',
     ...ir.semantics.risks,value===undefined?(en?'No automatic evaluation':'不自动求值'):'≈ '+Number(value.toPrecision(12))].filter(Boolean).join(' · ');
   }
+  function populate(){
+   const q=filter.value.trim().toLowerCase();
+   const options=document.createDocumentFragment();
+   for(const [i,el] of items.entries()){
+    if(q&&!tex(el).toLowerCase().includes(q)&&!el.id.toLowerCase().includes(q))continue;
+    options.append(new Option((i+1)+' · '+tex(el).slice(0,140),String(i),false,'#'+el.id===location.hash));
+   }
+   select.replaceChildren(options);
+   const empty=select.options.length===0;
+   link.hidden=select.disabled=empty;
+   if(empty)out.textContent=en?'No matching formula':'没有匹配的公式';
+   else inspect();
+  }
+  filter.oninput=populate;
   select.onchange=inspect;
-  inspect();
+  populate();
+  addEventListener('hashchange',()=>{
+   const i=items.findIndex(el=>'#'+el.id===location.hash);
+   if(i<0)return;
+   filter.value='';
+   populate();
+  });
  });
 </script>
 <style>
 details{margin-block:1em}
-select{display:block;width:100%;max-width:100%;font:inherit;background:var(--paper);color:var(--ink);padding:.4em}
+select,input{box-sizing:border-box;display:block;width:100%;max-width:100%;font:inherit;background:var(--paper);color:var(--ink);padding:.4em;border:1px solid var(--control)}
+#study-links:not([hidden]){display:flex;flex-wrap:wrap;gap:.35rem 1em;margin-bottom:1em}
 output{display:block;overflow-wrap:anywhere}
 </style>
