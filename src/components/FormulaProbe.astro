@@ -28,9 +28,10 @@ const {en,notation}=Astro.props as {en:boolean;notation:Notation};
    const ir=mathIR(el.dataset.tex!,el.id,{},notation);
    const value=numericProbe(ir);
    link.setAttribute('href','#'+el.id);
+   const chinese:Record<string,string>={Divide:'除法',Add:'加法',Subtract:'减法',Multiply:'乘法',Power:'幂',Equal:'等式',Number:'数值',Symbol:'符号',Percent:'百分数',Sqrt:'平方根',Abs:'绝对值',Hypothesis:'统计假设',Hypotheses:'假设组',Apply:'函数调用',Statistic:'统计量',Subscript:'下标',Chain:'关系链',Integral:'积分',Sum:'求和',PlusMinus:'加减号',Starred:'星号记号',DataColumn:'数据列'};
    const label=ir.status==='complete'?ir.tree!.op:ir.diagnostic;
    const status=en?ir.semantics.confidence:({determined:'记号已确定',structure:'仅结构',ambiguous:'有歧义',inferred:'有前提的推断',unsupported:'未支持'})[ir.semantics.confidence];
-   out.textContent=[label,status,ir.dependencies.length?(en?'Free symbols · ':'自由符号 · ')+ir.dependencies.join(', '):'',
+   out.textContent=[!en&&label?chinese[label]??label:label,status,ir.dependencies.length?(en?'Free symbols · ':'自由符号 · ')+ir.dependencies.join(', '):'',
     ...ir.semantics.risks,value===undefined?(en?'No automatic evaluation':'不自动求值'):'≈ '+Number(value.toPrecision(12))].filter(Boolean).join(' · ');
   }
   select.onchange=inspect;

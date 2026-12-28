@@ -47,19 +47,19 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   retry:en?'Check the values, order and boundaries.':'请核对数值、顺序和边界。',
   invalid:en?'Check the input format.':'请核对填写格式。',
   unknown:en?'Identity unproved. Check the solution.':'未能证明等价，请核对解法。',
-  domain:en?'Equivalent on the common domain. Check excluded points.':'在公共定义域上等价，请检查被排除的点。'
+  domain:en?'Check the domain and any excluded points before claiming equivalence.':'请先核对定义域和被排除的点，再判断是否等价。'
  };
  for(const form of document.querySelectorAll<HTMLFormElement>('form[data-task]')){
   const task=tasks.find(t=>t.id===form.dataset.task)!;
   const out=form.querySelector<HTMLElement>('[role=status]')!;
-  form.oninput=()=>out.textContent='';
+  const link=form.querySelector<HTMLAnchorElement>('[data-review]');
+  form.oninput=()=>{out.textContent='';if(link)link.hidden=true};
   form.onsubmit=e=>{
    e.preventDefault();
    const verdict=assessChain(task,form.querySelector('input')!.value);
    const {result}=verdict;
    const step='step' in verdict?verdict.step:undefined;
    out.textContent=(step?(en?'Rewrite '+step+' · ':'第 '+step+' 步变形 · '):'')+messages[result];
-   const link=form.querySelector<HTMLAnchorElement>('[data-review]');
    if(link)link.hidden=!['retry','domain','initial','constant'].includes(result);
    form.dispatchEvent(new CustomEvent('assessed',{detail:result}));
   };
@@ -68,6 +68,10 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
 <style>
 summary{cursor:pointer}
 details{margin:.9em 0}
-form{margin:.5em 0}
+form{margin:.7em 0;display:grid;justify-items:start;gap:.55em}
+form label{min-width:0;max-width:100%}
+form small{line-height:1.6;color:var(--muted)}
+form [role=status]:empty{display:none}
+form input{box-sizing:border-box;display:block;margin-top:.35em;width:min(24rem,100%)}
 input{background:var(--paper);color:var(--ink);max-width:100%;font:inherit;padding:.4em;border:1px solid var(--control)}
 </style>

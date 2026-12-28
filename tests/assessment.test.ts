@@ -39,3 +39,11 @@ it('checks intermediate transformations even when the final polynomial is right'
  expect(assessChain(task,'3*x-2 => (3*x^2-2*x)/x')).toEqual({result:'domain',step:1});
  expect(assessChain(task,'3*x => x*3').result).toBe('retry');
 });
+
+it('provides a separate hint, a reading target and a reference for each structured task',()=>{
+ for(const task of tasks){
+  expect(task.hint?.every(s=>s.trim().length>0),task.id).toBe(true);
+  expect(task.concept,task.id).toBeTruthy();
+  expect(Object.hasOwn(references,task.id),task.id).toBe(true);
+ }
+});
