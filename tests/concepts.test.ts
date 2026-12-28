@@ -48,7 +48,13 @@ it('checks every authored concept key separately from the plotted formula',()=>{
  for(const field of fields){
   const keys=expected[field.id];
   expect(Object.keys(keys).sort()).toEqual(field.lessons.map(l=>l.id).sort());
-  for(const lesson of field.lessons)expect(lesson.answer,lesson.id).toBeCloseTo(keys[lesson.id],11);
+  for(const lesson of field.lessons){
+   const reference=keys[lesson.id];
+   expect(lesson.answer,lesson.id).toBeCloseTo(reference,11);
+   expect(grade(String(reference),lesson.answer),lesson.id).toBe('correct');
+   expect(grade(String(reference+1),lesson.answer),lesson.id).not.toBe('correct');
+   expect(grade('1/0',lesson.answer),lesson.id).toBe('invalid');
+  }
  }
 });
 it('uses both components of the gradient and rejects the missing-factor answer',()=>{

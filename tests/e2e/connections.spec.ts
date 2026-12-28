@@ -1,4 +1,36 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const references:Record<string,string>=JSON.parse(readFileSync('tests/fixtures/assessment-sympy.json','utf8'));
+
+for(const language of ['en','zh-CN']){
+ test('grade every independent structured reference in '+language,async({page})=>{
+  await page.goto(language+'/practice/');
+  const rows=await page.locator('form[data-task]').evaluateAll((forms,values:Record<string,string>)=>{
+   return forms.map(element=>{
+    const form=element as HTMLFormElement;
+    const id=form.dataset.task!;
+    const good=values[id];
+    if(!good)throw Error('Missing reference for '+id);
+    const wrong=good.startsWith('[[')?'[[99,1],[1,2]]':good.startsWith('{')?'{888}':
+     good.startsWith('[')?'[101,102]':good.startsWith('(')?'(101,102)':good.endsWith('+C')?'x+C':'121';
+    const outcomes:string[]=[];
+    form.addEventListener('assessed',e=>outcomes.push((e as CustomEvent<string>).detail));
+    for(const value of [wrong,'1/0',good]){
+     form.querySelector('input')!.value=value;
+     form.requestSubmit();
+    }
+    return {id,outcomes};
+   });
+  },references);
+  expect(rows.map(r=>r.id).sort()).toEqual(Object.keys(references).sort());
+  for(const {id,outcomes} of rows){
+   expect(outcomes,id).toHaveLength(3);
+   expect(['retry','initial'],id).toContain(outcomes[0]);
+   expect(['invalid','unknown','constant'],id).toContain(outcomes[1]);
+   expect(outcomes[2],id).toBe('correct');
+  }
+ });
+}
 
 test('change sample size and distinguish power from false rejection probability',async({page},info)=>{
  await page.goto('en/texts/ims/foundations-errors/');

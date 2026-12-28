@@ -34,7 +34,7 @@
 
 ## 复现和发行状态
 
-用 Node 24、Julia 1.10 和锁定依赖，按 [CI 工作流](../../../.github/workflows/ci.yml) 运行。关键增量检查如下。
+用 Node 24、Julia 1.10 和锁定依赖，按 [CI 工作流](../../../.github/workflows/ci.yml) 运行。结构化题另有[独立推导脚本](../../../scripts/universalia/assessment_sympy.py)，在含 SymPy 1.14.0 的本地 Python 环境中运行 `python scripts/universalia/assessment_sympy.py` 可逐题复核固定参考。脚本只处理手写数学式。CI 使用已核对的参考文件在两种界面提交正确答案、错误答案及零分母输入，不调用 Python。关键增量检查如下。
 
 ```sh
 npm ci

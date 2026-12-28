@@ -114,11 +114,14 @@ for(const t of [...tasks,...lessons.map(l=>({...l.task,href:l.route}))]){
  else prompts.set(normalized,t.href);
 }
 const unique=route=>!similar.some(pair=>pair.includes(route));
+const symbolic=JSON.parse(readFileSync('tests/fixtures/assessment-sympy.json','utf8'));
+assert.deepEqual(Object.keys(symbolic).sort(),Object.keys(references).sort(),'Missing independent exercise reference');
 const checked=Object.keys(references).map(id=>'practice/#'+id)
  .filter(route=>unique(route)&&tasks.some(task=>task.href===route));
 writeFileSync('dist/assessment-audit.json',JSON.stringify({
  schema:1,fields,explorations:[...explorations,...lessons.map(l=>l.route)],
  verified:[...lessons.filter(l=>unique(l.route)).map(l=>l.id),...checked],
- evidence:['tests/concepts.test.ts','tests/assessment.test.ts'],pending:tasks.map(t=>t.href).filter(r=>!checked.includes(r)),similar
+ evidence:['tests/concepts.test.ts','tests/assessment.test.ts','scripts/universalia/assessment_sympy.py','tests/fixtures/assessment-sympy.json','tests/e2e/connections.spec.ts'],
+ pending:tasks.map(t=>t.href).filter(r=>!checked.includes(r)),similar
 },null,2));
 console.log(data);
