@@ -1,25 +1,29 @@
 ---
 import {localePath} from '@/i18n';
-import {concepts,paths,edges,concept} from '@/universalia/concepts';
+import {concepts,paths,edges,concept,otherSections} from '@/universalia/concepts';
 import type {Lang} from '@/lib/types';
 const {lang,route}=Astro.props as {lang:Lang;route?:string};
 const en=lang==='en';
 const label=(item:{en:string;zh:string})=>en?item.en:item.zh;
 const local=localePath(lang);
-const items=concepts.filter(v=>!route||v.route===route);
+const items=concepts.filter(v=>!route||v.route===route||otherSections[v.id]?.includes(route));
 const trails=paths.filter(p=>!route||p.steps.some(step=>step.route===route));
 const book=(source:string)=>source.startsWith('fields/')?(en?'Model':'模型'):source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
-const kinds:Record<string,string>={dual:en?'Dual of':'对偶',requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
+const kinds:Record<string,string>={equivalent:en?'Equivalent under conditions':'条件等价',generalizes:en?'Generalizes':'推广自','derives-from':en?'Derived from':'推导自',dual:en?'Dual of':'对偶',requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
 ---
 {items.length>0&&<details class="connections" id="connections">
  <summary>{en?'Across textbooks':'跨教材阅读'} · {items.length}</summary>
  {trails.length>0&&<ol>{trails.map(path=><li>
   <strong>{label(path)}</strong>
   <div>{path.steps.map((v,i)=><>{i>0&&' → '}<a href={local+v.route} aria-current={v.route===route?'page':undefined}>{book(v.book)} · {label(v)}</a></>)}</div>
+  <details><summary>{en?'Why these steps?':'路径依据（英文）'}</summary>
+   <ul>{path.links.map(e=><li>{label(concept(e.from))} · {kinds[e.type]} {label(concept(e.to))} — <span lang="en">{e.condition}</span></li>)}</ul>
+  </details>
  </li>)}</ol>}
  {!route&&<p>{en?'Reading sequences suggest an order of study. Check the assumptions in the linked section before using a theorem.':'路径提供阅读顺序。应用定理前，请核对章节中的适用条件。'}</p>}
  {items.map(item=><div class="entry" id={'concept-'+item.id}>
   <a href={route?local+'library/#concept-'+item.id:local+item.route}>{item.zh} · {item.en}</a>
+  {otherSections[item.id]?.map(href=><a href={local+href}> · {book(href.split('/').slice(0,2).join('/'))}</a>)}
   {edges.filter(edge=>edge.from===item.id).map(({to,type,condition})=>
    <span title={condition}>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a></span>)}
  </div>)}

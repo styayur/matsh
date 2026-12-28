@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {assess,tasks} from '../src/universalia/assessment';
+import {assess,assessChain,tasks} from '../src/universalia/assessment';
 import {references} from '../scripts/universalia/assessment-refs.mjs';
 it('matches independent derivations and rejects a wrong result of each shape',()=>{
  const wrong={real:'7',matrix:'[[1,0],[0,1]]',vector:'[2,2]',polynomial:'x+4',interval:'(0,1)',set:'{0}'};
@@ -30,4 +30,12 @@ it('keeps independent task wording when parameter values are removed',()=>{
  expect(new Set(tasks.map(t=>normalize(t.zh))).size).toBe(tasks.length);
  expect(new Set(tasks.map(t=>t.field)).size).toBe(6);
  for(const t of tasks)expect(assess(t,t.answer)).toBe('correct');
+});
+
+it('checks intermediate transformations even when the final polynomial is right',()=>{
+ const task=tasks.find(t=>t.id==='tangent-polynomial')!;
+ expect(assessChain(task,'1+3*(x-1) => 3*x-2').result).toBe('correct');
+ expect(assessChain(task,'1+3*(x-1) => 2*x-1 => 3*x-2')).toEqual({result:'retry',step:1});
+ expect(assessChain(task,'3*x-2 => (3*x^2-2*x)/x')).toEqual({result:'domain',step:1});
+ expect(assessChain(task,'3*x => x*3').result).toBe('retry');
 });

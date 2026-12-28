@@ -25,7 +25,10 @@ test('follow a bilingual reading path from an exercise to Random and IMS',async(
  await page.locator('#concept-density a').first().click();
  await expect(page).toHaveURL(/texts\/random\/dist-continuous\//);
  await expect(page.locator('article[data-edition=en]')).toContainText(/density/i);
- await page.locator('#connections summary').click();
+ await page.locator('#connections > summary').click();
+ const explanation=page.locator('#connections ol details').first();
+ await explanation.locator('summary').click();
+ await expect(explanation.locator('li').first()).toBeVisible();
  await page.locator('#connections').screenshot({path:info.outputPath('reading-path.png')});
  await page.locator('#connections a[href$="/ims/foundations-mathematical/"]').first().click();
  await expect(page.locator('article[data-edition=en]')).toContainText(/normal distribution/i);
@@ -81,4 +84,15 @@ test('evaluate a closed IMS ratio and withhold a verdict on its rounded equation
  await lab.locator('select').selectOption(await option.getAttribute('value') as string);
  await expect(lab.locator('output')).toContainText('No automatic evaluation');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('check an intermediate identity before accepting the tangent',async({page})=>{
+ await page.goto('en/practice/#tangent-polynomial');
+ const form=page.locator('#tangent-polynomial form');
+ await form.locator('input').fill('1+3*(x-1) => x => 3*x-2');
+ await form.locator('button').click();
+ await expect(form.getByRole('status')).toContainText('Rewrite 1');
+ await form.locator('input').fill('1+3*(x-1) => 3*x-2');
+ await form.locator('button').click();
+ await expect(form.getByRole('status')).toHaveText('Correct.');
 });

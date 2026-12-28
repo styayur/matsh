@@ -1,14 +1,14 @@
 import {formulaAudit,verifyRenderedFormulas} from '../universalia/formula-audit.mjs';
 const auditFormulas=formulaAudit();
 import {bookChapter,alignmentKey,importFragment} from '../../src/universalia/book-ir.ts';
-import {concepts} from '../../src/universalia/concepts.ts';
+import {concepts,otherSections} from '../../src/universalia/concepts.ts';
 const registry=[];
 function register(doc){
  const counts={};
  for(const block of doc.blocks)counts[block.kind]=(counts[block.kind]??0)+1;
  registry.push({origin:doc.origin,key:alignmentKey(doc),concepts:doc.concepts,counts});
 }
-const conceptsAt=route=>concepts.filter(c=>c.route===route).map(c=>c.id);
+const conceptsAt=route=>concepts.filter(c=>c.route===route||otherSections[c.id]?.includes(route)).map(c=>c.id);
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';

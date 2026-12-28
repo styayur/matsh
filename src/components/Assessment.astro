@@ -18,6 +18,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  {tasks.map(task=><details id={task.id}>
   <summary>{fields[task.field][en?1:0]} · {en?'Level':'难度'} {task.level} · {en?task.en:task.zh}</summary>
   <form data-task={task.id}>
+   {task.kind==='polynomial'&&!task.family&&<small>{en?'Optional · separate equivalent steps with =>. Each identity and the final answer are checked.':'可选 · 用 => 分隔恒等变形，逐步检查等价性并核验最终答案。'}</small>}
    <label>{formats[task.kind]} {task.tolerance&&' ± '+task.tolerance} <input type="text" required maxlength="160" autocomplete="off"/></label>
    <button type="submit" class="vc-btn">{en?'Check':'核验'}</button>
    <span role="status"></span>
@@ -31,7 +32,7 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
  </details>)}
 </section>
 <script>
- import {assess,tasks} from '@/universalia/assessment';
+ import {assessChain,tasks} from '@/universalia/assessment';
  const en=document.documentElement.lang==='en';
  function showTask(){
   const task=document.getElementById(location.hash.slice(1));
@@ -54,8 +55,10 @@ const formats={polynomial:en?'Polynomial in x, use * and ^':'x 的多项式，�
   form.oninput=()=>out.textContent='';
   form.onsubmit=e=>{
    e.preventDefault();
-   const result=assess(task,form.querySelector('input')!.value);
-   out.textContent=messages[result];
+   const verdict=assessChain(task,form.querySelector('input')!.value);
+   const {result}=verdict;
+   const step='step' in verdict?verdict.step:undefined;
+   out.textContent=(step?(en?'Rewrite '+step+' · ':'第 '+step+' 步变形 · '):'')+messages[result];
    const link=form.querySelector<HTMLAnchorElement>('[data-review]');
    if(link)link.hidden=!['retry','domain','initial','constant'].includes(result);
    form.dispatchEvent(new CustomEvent('assessed',{detail:result}));

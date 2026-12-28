@@ -25,19 +25,22 @@ export function requireStructures(books,s){
 }
 export function requireGraph({concepts,edges,paths}){
  const nodes=new Map(concepts.map(c=>[c.id,c]));
- assert(nodes.size===concepts.length&&nodes.size>=200,'Insufficient unique concepts');
+ assert(nodes.size===concepts.length&&concepts.filter(c=>!c.book.startsWith('fields/')).length>=200,'Insufficient unique concepts');
  const pairs=new Set();
+ let mathematical=0;
  for(const e of edges){
   assert(e.from!==e.to&&nodes.has(e.from)&&nodes.has(e.to)&&e.condition?.trim()&&e.type?.trim(),'Incomplete edge');
   assert.deepEqual(e.sources,[nodes.get(e.from).route,nodes.get(e.to).route]);
+  if(![e.from,e.to].some(id=>nodes.get(id).book.startsWith('fields/')))mathematical++;
   pairs.add([e.from,e.to].sort().join('/'));
  }
- assert(pairs.size===edges.length&&pairs.size>=300,'Duplicate or missing relations');
+ assert(pairs.size===edges.length&&mathematical>=300,'Duplicate or missing relations');
  const routes=new Set();
  for(const p of paths){
   const ids=p.steps.map(c=>c.id);
   assert(ids.length>=2&&new Set(ids).size===ids.length&&new Set(ids.map(k=>nodes.get(k).book)).size>1);
-  routes.add(ids.join('/'));
+  for(let i=1;i<ids.length;i++)assert(pairs.has([ids[i-1],ids[i]].sort().join('/')),'Unexplained path step');
+  if(p.steps.every(c=>!nodes.get(c.id).book.startsWith('fields/')))routes.add(ids.join('/'));
  }
  assert(routes.size>=12,'Insufficient learning paths');
 }

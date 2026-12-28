@@ -77,6 +77,14 @@ it.each([
  ['expect-covariance','math-3ee4d6f9606f31eb','Covariance','A B'],
  ['expect-variance','math-5a4500ea876b94ba-1','Variance','X'],
  ['dist-discrete','math-aeb2790da6d4e68a','Probability','N'],
+ ['model-slr','math-270098e985523ed5','Statistic','SST'],
+ ['model-slr','math-158a3f716d8b6951','DataColumn','family_income'],
+ ['model-mlr','math-660497540f85b1c8','DataColumn','debt_to_income'],
+ ['foundations-errors','math-86b550df150ad57b','Hypotheses','p'],
+ ['foundations-mathematical','math-07557cfd1a154cc9','PlusMinus','SE'],
+ ['inference-one-prop','math-d564d1226f95ac24','PlusMinus','SE p z'],
+ ['inference-one-prop','math-825960abb1f6c3b6','Starred','z'],
+ ['inference-one-prop','math-c1bfa39e9109804a','Hypothesis','p'],
  ['model-slr','math-a52254b3301929f6','Equal','r'],
  ['foundations-mathematical','math-1d942cbfbdd64715','Equal','\\alpha']
 ])('checks original notation at %s#%s',(section,id,root,free)=>{
@@ -126,4 +134,11 @@ it('connects the three editions to real sections and practice',()=>{
  for(const edge of edges)expect(edge.sources).toEqual([concept(edge.from).route,concept(edge.to).route]);
  for(const path of paths)expect(new Set(path.steps.map(s=>s.book)).size).toBeGreaterThan(1);
  for(const task of tasks)if(task.concept)expect(concept(task.concept)).toBeDefined();
+});
+
+it('checks every path step and counts textbook concepts separately from applications',async()=>{
+ const {requireGraph}=await import('../scripts/universalia/gates.mjs');
+ requireGraph({concepts,edges,paths});
+ expect(()=>requireGraph({concepts,edges:[...edges,{...edges[0],from:edges[0].to,to:edges[0].from,sources:[...edges[0].sources].reverse()}],paths})).toThrow();
+ expect(()=>requireGraph({concepts,edges,paths:paths.filter(p=>p.steps.some(c=>c.book.startsWith('fields/')))})).toThrow();
 });

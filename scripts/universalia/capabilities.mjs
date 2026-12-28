@@ -18,6 +18,10 @@ assert.equal(whole.length,semantics.cells.native+semantics.cells.translated);
 assert.equal(formulas,books.reduce((n,b)=>n+(b.formulas??0),0));
 assert.equal(formulas,totals.complete+totals.partial+totals.unsupported);
 assert.equal(formulas,Object.values(confidence).reduce((a,b)=>a+b,0));
+const core=concepts.filter(c=>!c.book.startsWith('fields/'));
+const ids=new Set(core.map(c=>c.id));
+const coreEdges=edges.filter(e=>ids.has(e.from)&&ids.has(e.to));
+const crossBook=paths.filter(p=>p.steps.every(c=>ids.has(c.id))&&new Set(p.steps.map(c=>c.book)).size>1);
 const matrix={
  schema:1,sha,scope:'Build inventory. Performance, Julia, browsers and publication require separate run evidence.',
  states:['verified','unreliable','partial','absent','not-applicable'],
@@ -42,10 +46,10 @@ const matrix={
  julia:{independentChecks:objectives.length,wholeSourceLocations:whole.length,distinctSources:distinct.size,byMethod:counts,
   note:'Source hashes do not establish pedagogical independence. Excludes model probes, RHS, redraws and fragments.'},
  assessment:{verified:exercises.size,fields,similar,pending,explorationTargets:new Set(explorations).size},
- knowledge:{concepts:concepts.length,modelApplications:concepts.filter(c=>c.book.startsWith('fields/')).length,authoredRelations:edges.length,paths:paths.length},
+ knowledge:{concepts:core.length,crossBookPaths:crossBook.length,coreRelations:coreEdges.length,modelApplications:concepts.filter(c=>c.book.startsWith('fields/')).length,authoredRelations:edges.length,paths:paths.length},
  minimums:{eachBook:books.filter(b=>b.formulas).every(b=>b.structures.complete/b.formulas>=.8)&&semantics.complete/13602>=.8,
   libraryStructure:(semantics.complete+totals.complete)/(13602+formulas)>=.9,
-  concepts:concepts.length>=200,relations:edges.length>=300,paths:paths.length>=12,
+  concepts:core.length>=200,relations:coreEdges.length>=300,paths:crossBook.length>=12,
   calculusStructure:semantics.complete/13602>=.8,importedStructure:totals.complete/formulas>=.8,
   juliaSources:distinct.size>=1000,independentChecks:objectives.length>=1000,exercises:exercises.size>=500,fields:new Set(fields).size>=6,explorationTargets:new Set(explorations).size>=150}
 };

@@ -1,5 +1,5 @@
 import {compareAnswer} from './answer';
-import {compareRational,residual} from '../symbolic/rational';
+import {checkSteps,compareRational,residual} from '../symbolic/rational';
 
 type Kind='polynomial'|'set'|'interval'|'vector'|'matrix'|'real';
 export type Task={id:string;field:string;level:number;kind:Kind;answer:string;zh:string;en:string;why:[string,string];tolerance?:string;probability?:boolean;family?:boolean;concept?:string;ode?:[number[],string,number[]];hint?:[string,string]};
@@ -59,4 +59,15 @@ export function assess(task:Task,input:string):'correct'|'retry'|'invalid'|'doma
   }
   return compareAnswer(task.kind,s,task.answer,task.tolerance,task.probability)?'correct':'retry';
  }catch{return 'invalid'}
+}
+
+// Check equality of successive student expressions independently of
+// whether the final expression solves the task. No proof of an arbitrary premise.
+export function assessChain(task:Task,input:string){
+ if(task.kind!=='polynomial'||task.family||!input.includes('=>'))return {result:assess(task,input)};
+ if(input.length>160)return {result:'invalid' as const};
+ const [first,...steps]=input.replaceAll('−','-').split('=>').map(s=>s.trim());
+ const {status,index}=checkSteps(first,steps);
+ if(status!=='exact')return {result:status==='conditional'?'domain' as const:status==='different'?'retry' as const:'unknown' as const,step:index+1};
+ return {result:assess(task,steps.at(-1)!)};
 }

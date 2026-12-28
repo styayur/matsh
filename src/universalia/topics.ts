@@ -23,7 +23,7 @@ orthogonal c integrals-orthogonal-polynomials 正交多项式 Orthogonal polynom
 ode c odes-odes 常微分方程 Ordinary differential equation|function derivative|classical differentiable solutions
 euler c odes-euler 显式欧拉法 Explicit Euler method|ode linearization|one step with slope at the current state
 finite-difference c derivatives-numeric-derivatives 有限差分 Finite difference|derivative limit|nonzero step approaching zero within the domain
-counting r foundations-counting 组合计数 Combinatorial counting|sets events|finite equiprobable outcomes
+counting r foundations-structures 组合计数 Combinatorial counting|sets events|finite equiprobable outcomes
 sigma r foundations-measurable 可测空间 Measurable space|sets events|events form a sigma algebra
 lebesgue r foundations-integral 测度积分 Measure integral|measure sigma|nonnegative measurable functions
 conditional-law r dist-conditional 条件分布 Conditional distribution|joint conditional|conditioning on a positive-mass discrete value

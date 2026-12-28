@@ -1,3 +1,4 @@
+import {readings} from './relations.ts';
 import {foundations,applications} from './topics.ts';
 import calculus from '../../books/fields/calculus.json' with {type:'json'};
 import linear from '../../books/fields/linear.json' with {type:'json'};
@@ -59,11 +60,14 @@ const entries:Entry[]=[
 ];
 const topics:{from:string;to:string;type:string;condition:string}[]=[];
 const settings:Record<string,Source>={c,r,i};
-for(const row of foundations){
+for(const row of [...foundations,...readings]){
  const [meta,targets,condition]=row.split('|');
  const [id,source,section,zh,...en]=meta.trim().split(' ');
  entries.push([id,zh,en.join(' '),settings[source],section]);
- for(const to of targets.split(' '))topics.push({from:id,to,type:'uses',condition});
+ for(const target of targets.split(' ')){
+  const [type,to]=target.includes(':')?target.split(':'):['uses',target];
+  topics.push({from:id,to,type,condition});
+ }
 }
 const models:Record<string,string[][]>={calculus,linear,probability,complex,ode,numerical};
 let field='';
@@ -82,6 +86,19 @@ for(const row of applications){
  }
 }
 export const concepts=[...applied,...entries.map(([id,zh,en,book,section,aliases=''])=>({id,zh,en,aliases,book,route:book+'/'+section+'/'}))];
+export const otherSections:Record<string,string[]>={
+ function:['texts/random/foundations-functions/'],
+ normal:['texts/ims/foundations-mathematical/'],
+ confidence:['texts/random/interval-normal/'],
+ proportion:['texts/random/interval-bernoulli/'],
+ conditional:['texts/ims/explore-categorical/'],
+ regression:['texts/random/sample-covariance/'],
+ contingency:['texts/random/hypothesis-chisquare/'],
+ integral:['texts/random/foundations-integral/'],
+ test:['texts/ims/foundations-errors/'],
+ quantile:['texts/random/dist-cdf/'],
+ 'sample-var':['texts/ims/explore-numerical/']
+};
 export function concept(id:string){
  const item=concepts.find(v=>v.id===id);
  if(!item)throw Error('Unknown concept '+id);
@@ -95,7 +112,54 @@ const connections={
  theorem:['normal-approximation clt','confidence clt','lln mean','clt mean'],
  contrasts:['density mass','lln clt','randomization bootstrap','expectation mean','variance covariance']
 };
+const bridges=[
+ ['lebesgue','integral','generalizes','Lebesgue measure on a compact interval agrees with the Riemann integral for continuous functions'],
+ ['expectation','lebesgue','equivalent','integrate the random variable over its probability space when absolutely integrable'],
+ ['binomial','bernoulli','uses','count successes in independent trials with common probability'],
+ ['goodness','multinomial','uses','fixed sample size and mutually exclusive exhaustive categories'],
+ ['contingency','goodness','specializes','fit independence probabilities using the two observed margins and adjust degrees of freedom'],
+ ['regression','linear-normal','uses','least squares with a full-rank design gives the unique orthogonal projection coefficients'],
+ ['binomial','counting','uses','choose the k successful positions among n trials'],
+ ['newton','linearization','derives-from','the intercept of the tangent gives the next step if its slope is nonzero'],
+ ['ode-harmonic','complex-euler','uses','take real parts of complex oscillations at a real positive frequency'],
+ ['numerical-implicit','numerical-euler','contrasts','compare step amplification for the same negative real test eigenvalue'],
+ ['mean','variance','uses','iid data with finite variance give sample mean variance equal to population variance divided by n'],
+ ['sampling','mean','uses','use the distribution of the mean over independent repeated samples of fixed size'],
+ ['confidence','normal-approximation','uses','normal quantiles for large iid samples with finite positive variance and consistent standard error'],
+ ['quadrature','density','uses','approximate mass on a compact interval for a continuous probability density'],
+ ['expectation','density','uses','integrate x times the density of an absolutely continuous law with finite first absolute moment'],
+ ['randomization','lln','uses','independent random permutations under the null, averaging exceedance indicators estimates the tail probability'],
+ ['logit','probability-odds','uses','take the natural logarithm of positive finite odds'],
+ ['proportion','binomial','uses','divide a binomial count by its positive sample size'],
+ ['anova','f-law','uses','under equal normal means and common positive variance the ratio of mean squares follows an F law'],
+ ['two-mean','student','uses','pooled t statistic under independent normal groups with common positive variance'],
+ ['chi-square','gamma','specializes','shape equals degrees of freedom divided by two and rate equals one half'],
+ ['quadrature','uniform-cont','uses','for a uniform sample the interval length times the sample average estimates an integral of a bounded function'],
+ ['exponential-law','gamma','specializes','shape one and positive rate'],
+ ['logistic','bernoulli','uses','conditional binary responses with the logistic success probability']
+];
+for(const [from,to,type,condition] of bridges)topics.push({from,to,type,condition});
 const conditions:Record<string,string>={
+ limit:'function defined in a punctured neighborhood of an accumulation point',
+ continuity:'limit at the point exists and equals the function value',
+ derivative:'finite limit of the difference quotient',
+ series:'finite limit of the sequence of partial sums',
+ integral:'integrable function on the chosen interval',
+ matrix:'finite real random vector with finite required moments',
+ measure:'nonnegative countably additive function on a sigma algebra',
+ events:'measurable subsets of the outcome space',
+ space:'event sigma algebra equipped with a probability measure',
+ independence:'probability of the intersection equals the product for a pair of events',
+ variable:'measurable map on a probability space',
+ mass:'random variable taking at most countably many values',
+ cdf:'real-valued random variable with lower half-line events',
+ joint:'tuple of variables on a common probability space',
+ expectation:'integrable real variable, sample average distinguished from the population integral',
+ sample:'jointly independent observations with common law',
+ estimator:'statistic of the sample independent of unknown parameter values in its definition',
+ test:'specified sample model, null hypothesis and decision rule',
+ quadrature:'bounded integrand with the regularity required by the selected numerical rule',
+ normal:'positive variance, continuous density on the real line',
  'normal-approximation':'standardized sums in the central limit regime',
  confidence:'independent observations with finite positive variance, known SD or consistent estimate for large samples',
  clt:'iid summands with finite nonzero variance and standardization',
@@ -121,9 +185,17 @@ const conditions:Record<string,string>={
 };
 export const edges=[...topics,...Object.entries(connections).flatMap(([type,rows])=>rows.map(row=>{
  const [from,to]=row.split(' ');
- return {from,to,type,condition:conditions[from]??'Definition of '+concept(from).en+' in the cited chapter'};
+ return {from,to,type,condition:conditions[from]};
 }))].map(edge=>({...edge,status:'authored',sources:[concept(edge.from).route,concept(edge.to).route]}));
 export const paths=[
+ ['从伽马分布到方差分析','From gamma laws to ANOVA','gamma chi-square f-law anova'],
+ ['从试验到两组比例','From trials to two proportions','bernoulli binomial proportion two-prop'],
+ ['从抽样到双样本推断','From sampling to two-sample inference','normal chi-square student two-mean'],
+
+ ['从随机游走到生成元','From walks to generators','walk-graph chain markov ctmc generator derivative'],
+ ['从期望到鞅停止','From expectation to stopping','integral lebesgue expectation conditional-mean martingale optional'],
+ ['从增长到对数正态模型','From growth to lognormal models','exp lognormal gbm drift brownian'],
+ ['从离散分布到拟合优度','From discrete laws to goodness of fit','mass bernoulli binomial multinomial goodness contingency'],
  ['从正交投影到回归','From projection to regression','linear-dot linear-column linear-normal regression slope'],
  ['从计数到样本比例','From counting to proportions','counting binomial bernoulli proportion'],
  ['从局部近似到迭代','From local approximation to iteration','derivative linearization newton numerical-newton'],
@@ -138,4 +210,13 @@ export const paths=[
  ['从极限定理到区间估计','From the central limit theorem to estimation','clt normal-approximation confidence'],
  ['从极值到最小二乘估计','From extrema to least squares estimation','derivative optimum regression slope'],
  ['从求积到模拟检验','From quadrature to simulation tests','quadrature density expectation lln randomization']
-].map(([zh,en,ids])=>({zh,en,steps:ids.split(' ').map(concept)}));
+].map(([zh,en,ids])=>{
+ const steps=ids.split(' ').map(concept);
+ const links=steps.slice(1).map((step,i)=>{
+  const prior=steps[i];
+  const edge=edges.find(e=>e.from===prior.id&&e.to===step.id||e.from===step.id&&e.to===prior.id);
+  if(!edge)throw Error('Missing learning path relation '+prior.id+' / '+step.id);
+  return edge;
+ });
+ return {zh,en,steps,links};
+});
