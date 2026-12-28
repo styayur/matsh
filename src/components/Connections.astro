@@ -1,18 +1,25 @@
 ---
 import {localePath} from '@/i18n';
-import {concepts,paths,edges,concept,otherSections} from '@/universalia/concepts';
+import {concepts,paths,edges,concept,otherSections,notes} from '@/universalia/concepts';
+import {senses} from '@/universalia/ontology';
+import {tasks} from '@/universalia/assessment';
 import type {Lang} from '@/lib/types';
 const {lang,route}=Astro.props as {lang:Lang;route?:string};
 const en=lang==='en';
 const label=(item:{en:string;zh:string})=>en?item.en:item.zh;
 const local=localePath(lang);
 const items=concepts.filter(v=>!route||v.route===route||otherSections[v.id]?.includes(route));
+const exercises=(id:string)=>tasks.filter(t=>t.concept===id);
 const trails=paths.filter(p=>!route||p.steps.some(step=>step.route===route));
 const book=(source:string)=>source.startsWith('fields/')?(en?'Model':'模型'):source==='read'?'Calculus with Julia':source==='texts/random'?'Random':'IMS';
 const kinds:Record<string,string>={equivalent:en?'Equivalent under conditions':'条件等价',generalizes:en?'Generalizes':'推广自','derives-from':en?'Derived from':'推导自',dual:en?'Dual of':'对偶',requires:en?'Prerequisite':'先修',uses:en?'Uses':'应用',implements:en?'Computes':'数值实现',specializes:en?'Special case of':'特例所属',theorem:en?'Theorem connection':'定理关联',contrasts:en?'Compare':'比较'};
 ---
 {items.length>0&&<details class="connections" id="connections">
  <summary>{en?'Across textbooks':'跨教材阅读'} · {items.length}</summary>
+ {!route&&<div class="filter" hidden>
+  <label>{en?'Find a concept':'查找概念'} <input type="search" maxlength="100" placeholder="CDF · 累积分布函数"/></label>
+  <output aria-live="polite"></output>
+ </div>}
  {trails.length>0&&<ol>{trails.map(path=><li>
   <strong>{label(path)}</strong>
   <div>{path.steps.map((v,i)=><>{i>0&&' → '}<a href={local+v.route} aria-current={v.route===route?'page':undefined}>{book(v.book)} · {label(v)}</a></>)}</div>
@@ -21,16 +28,58 @@ const kinds:Record<string,string>={equivalent:en?'Equivalent under conditions':'
   </details>
  </li>)}</ol>}
  {!route&&<p>{en?'Reading sequences suggest an order of study. Check the assumptions in the linked section before using a theorem.':'路径提供阅读顺序。应用定理前，请核对章节中的适用条件。'}</p>}
- {items.map(item=><div class="entry" id={'concept-'+item.id}>
+ {items.map(item=><div class="entry" id={'concept-'+item.id} data-keywords={route?undefined:[item.id,item.zh,item.en,item.aliases,...senses[item.sense]].join(' ').toLowerCase()}>
+  <small>{senses[item.sense][en?1:0]} · </small>
   <a href={route?local+'library/#concept-'+item.id:local+item.route}>{item.zh} · {item.en}</a>
   {otherSections[item.id]?.map(href=><a href={local+href}> · {book(href.split('/').slice(0,2).join('/'))}</a>)}
   {edges.filter(edge=>edge.from===item.id).map(({to,type,condition})=>
-   <span title={condition}>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a></span>)}
+   <span>　{kinds[type]} <a href={local+concept(to).route}>{label(concept(to))}</a>
+    <details class="why"><summary aria-label={(en?'Conditions for ':'适用条件 · ')+label(concept(to))}>ⓘ</summary><span lang="en">{condition}</span></details></span>)}
+  {exercises(item.id).map((task,i)=><a class="task" href={local+'practice/#'+task.id} title={label(task)}>{en?'Practice ':'练习 '}{i+1}</a>)}
+  {notes.filter(note=>note.target===item.id).map(note=><p><strong>{senses[note.sense][en?1:0]}</strong> · {label(note)} <a href={local+note.source}>{en?'Reading':'关联阅读'}</a></p>)}
  </div>)}
 </details>}
+<script>
+ const root=document.querySelector<HTMLDetailsElement>('#connections');
+ const filter=root?.querySelector<HTMLElement>('.filter');
+ if(root&&filter){
+  const input=filter.querySelector('input')!;
+  const entries=[...root.querySelectorAll<HTMLElement>('[data-keywords]')];
+  const list=root.querySelector('ol')!;
+  function search(){
+   const query=input.value.trim().toLowerCase();
+   let count=0;
+   for(const item of entries){
+    item.hidden=!item.dataset.keywords!.includes(query);
+    if(!item.hidden)count++;
+   }
+   list.hidden=!!query;
+   filter!.querySelector('output')!.textContent=query?' '+count+' / '+entries.length:'';
+  }
+  function reveal(){
+   const entry=document.getElementById(location.hash.slice(1));
+   if(!entry?.matches('[data-keywords]'))return;
+   input.value='';
+   search();
+   root!.open=true;
+   requestAnimationFrame(()=>entry.scrollIntoView({block:'center'}));
+  }
+  filter.hidden=false;
+  input.oninput=search;
+  addEventListener('hashchange',reveal);
+  reveal();
+ }
+</script>
 <style>
 .connections{margin:1em 0;line-height:1.7;overflow-wrap:anywhere}
 .connections summary{cursor:pointer}
 .entry,.connections li{margin-block:.65em}
 .entry:target{border-inline-start:3px solid currentColor;padding-inline-start:.6em}
+.entry small,.filter output{color:var(--muted)}
+.filter input{display:inline-block;box-sizing:border-box;width:min(100%,20rem);margin-block:.65rem;padding:.4em;background:var(--paper);color:var(--ink);border:1px solid var(--control);font:inherit}
+.task{margin-inline-start:.7rem}
+.entry .why,.entry .why summary{display:inline;margin:0}
+.why summary{padding:.3em;color:var(--muted);list-style:none}
+.why span{display:block;font-size:.95rem;font-style:italic}
+.entry p{margin:.25em 0}
 </style>

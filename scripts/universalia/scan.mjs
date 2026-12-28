@@ -6,7 +6,7 @@ import {executeProgram,agrees} from '../../src/universalia/program.ts';
 import {calculate} from '../../src/universalia/kernel.ts';
 import {verifiedObjectives} from './objectives.mjs';
 import {references} from './assessment-refs.mjs';
-import {concepts,paths,edges,otherSections,concept} from '../../src/universalia/concepts.ts';
+import {concepts,paths,edges,otherSections,concept,notes} from '../../src/universalia/concepts.ts';
 const evidence=[];
 const explorations=[];
 const data={complete:0,partial:0,unsupported:0,executable:0,diagnostics:{},cells:{native:0,translated:0,redrawn:0,precomputed:0,snapshot:0,source:0,unsupported:0},setup:0};
@@ -22,7 +22,7 @@ for(const [id,sections] of Object.entries(otherSections)){
  concept(id);
  for(const route of sections)assert(links.has(route),route);
 }
-writeFileSync('dist/concepts.json',JSON.stringify({schema:1,concepts,paths,edges,otherSections}));
+writeFileSync('dist/concepts.json',JSON.stringify({schema:1,concepts,paths,edges,otherSections,notes}));
 for(const {metadata,chapters} of subjects)for(const c of chapters){
  if(c.prerequisite){
   assert(links.has(c.prerequisite),c.route);

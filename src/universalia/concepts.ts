@@ -1,4 +1,5 @@
 import {readings} from './relations.ts';
+import {annotateConcepts,primarySense} from './ontology.ts';
 import {foundations,applications} from './topics.ts';
 import calculus from '../../books/fields/calculus.json' with {type:'json'};
 import linear from '../../books/fields/linear.json' with {type:'json'};
@@ -85,7 +86,8 @@ for(const row of applications){
   topics.push({from:id,to,type,condition:reason});
  }
 }
-export const concepts=[...applied,...entries.map(([id,zh,en,book,section,aliases=''])=>({id,zh,en,aliases,book,route:book+'/'+section+'/'}))];
+export const concepts=[...applied,...entries.map(([id,zh,en,book,section,aliases=''])=>({id,zh,en,aliases,book,route:book+'/'+section+'/'}))]
+ .map(c=>({...c,sense:primarySense(c.id,c.book.startsWith('fields/'))}));
 export const otherSections:Record<string,string[]>={
  function:['texts/random/foundations-functions/'],
  normal:['texts/ims/foundations-mathematical/'],
@@ -113,7 +115,15 @@ const connections={
  contrasts:['density mass','lln clt','randomization bootstrap','expectation mean','variance covariance']
 };
 const bridges=[
- ['lebesgue','integral','generalizes','Lebesgue measure on a compact interval agrees with the Riemann integral for continuous functions'],
+ ['lebesgue','integral','generalizes','Integration with respect to Lebesgue measure agrees with Riemann integration for continuous functions on a compact interval'],
+ ['calculus-direction','linear-dual','uses','For a differentiable scalar field, the differential at a point is a covector acting on the direction'],
+ ['linear-tensor','calculus-direction','uses','Tensor a fixed vector with the differential of a scalar field to get a linear map of rank at most one'],
+ ['linear-wedge','linear-dual','uses','In a finite-dimensional space, alternating products of dual basis elements form a basis of alternating forms'],
+ ['calculus-polar','linear-wedge','uses','On a positively oriented polar chart with r > 0, dx ∧ dy pulls back to r dr ∧ dθ'],
+ ['complex-cr','complex-conjugate','contrasts','Conjugation is real differentiable but fails the Cauchy–Riemann equations everywhere'],
+ ['complex-cr','linear-dual','uses','The two row differentials of a real differentiable planar map act on the same increment'],
+ ['ode-saddle','numerical-euler','contrasts','For a stable real eigenmode with λ < 0, Euler contracts only for 0 < h < −2/λ. A positive eigenmode grows for every positive step'],
+ ['test','sampling','uses','For a one-sample mean test, calibrate the statistic against its sampling law under the specified null'],
  ['expectation','lebesgue','equivalent','integrate the random variable over its probability space when absolutely integrable'],
  ['binomial','bernoulli','uses','count successes in independent trials with common probability'],
  ['goodness','multinomial','uses','fixed sample size and mutually exclusive exhaustive categories'],
@@ -186,8 +196,15 @@ const conditions:Record<string,string>={
 export const edges=[...topics,...Object.entries(connections).flatMap(([type,rows])=>rows.map(row=>{
  const [from,to]=row.split(' ');
  return {from,to,type,condition:conditions[from]};
-}))].map(edge=>({...edge,status:'authored',sources:[concept(edge.from).route,concept(edge.to).route]}));
+}))].map(edge=>({...edge,status:'authored',direction:'from-to',sources:[concept(edge.from).route,concept(edge.to).route]}));
+export const notes=annotateConcepts(concept);
 export const paths=[
+ ['从内积到微分与张量积','From dot products to differentials and tensors','linear-dot calculus-direction linear-tensor'],
+ ['从向量基到交替形式','From bases to alternating forms','vector linear-basis linear-dual linear-wedge'],
+ ['从外积到极坐标积分','From wedge products to polar integration','linear-wedge calculus-polar integral'],
+ ['实微分与复可微性','Real and complex differentiability','derivative linearization complex-cr complex-conjugate'],
+ ['从特征模态到离散稳定性','From eigenmodes to discrete stability','linear-eigen ode-saddle numerical-euler numerical-implicit'],
+ ['从概率到检验功效','From probability to test power','space variable sample mean sampling test power'],
  ['从伽马分布到方差分析','From gamma laws to ANOVA','gamma chi-square f-law anova'],
  ['从试验到两组比例','From trials to two proportions','bernoulli binomial proportion two-prop'],
  ['从抽样到双样本推断','From sampling to two-sample inference','normal chi-square student two-mean'],
@@ -218,5 +235,5 @@ export const paths=[
   if(!edge)throw Error('Missing learning path relation '+prior.id+' / '+step.id);
   return edge;
  });
- return {zh,en,steps,links};
+ return {zh,en,steps,links,traversal:links.map((edge,i)=>edge.from===steps[i].id?'forward':'reverse')};
 });
