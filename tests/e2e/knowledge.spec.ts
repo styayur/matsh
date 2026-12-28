@@ -10,6 +10,13 @@ test('preserve upstream examples and distinguish the bilingual mathematical corr
  await page.goto('zh-CN/read/basics-numbers-types/#erratum-cell-52');
  await expect(page.locator('#erratum-cell-52')).toContainText('次正规数');
  await expect(page.locator('#erratum-cell-52')).toContainText(String(2**11-1));
+ await page.goto('bilingual/read/integrals-area-between-curves/#erratum-cell-70');
+ await expect(page.locator('#cell-70 pre.julia')).toContainText('ys = [0, 1.2, 2, 3]');
+ for(const prefix of ['','en-']){
+  const correction=page.locator('#'+prefix+'erratum-cell-70');
+  await expect(correction).toContainText('5/2');
+  await expect(correction).toContainText(String(3-1.2));
+ }
 });
 test('search concepts in both languages, then read the conditions without hover',async({page})=>{
  await page.goto('en/library/#concept-independence');

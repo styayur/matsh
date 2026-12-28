@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {family} from './inventory.mjs';
 import {parseFragment} from 'parse5';
 import {pathToFileURL} from 'node:url';
 import {executeProgram,agrees} from '../../src/universalia/program.ts';
@@ -71,7 +72,7 @@ function resultShape(x){
  return [x.length];
 }
 export function verifiedObjectives(cells,entries=read(fixture)){
- const goals=new Set(),sources=new Set(),report=[];
+ const goals=new Set(),sources=new Set(),families=new Map(),report=[];
  for(const entry of entries){
   const {index,goal,expected,atol,comparison,shape,sha256,location,dependencies}=entry;
   const cell=cells[index];
@@ -80,6 +81,9 @@ export function verifiedObjectives(cells,entries=read(fixture)){
   assert.equal(location,cell.source+'#'+cell.anchor);
   assert.equal(cell.grade,'translated');
   assert.equal(cell.method,'program');
+  const key=family(cell.program.ast);
+  assert(!families.has(key),'Repeated calculation family at '+location+' and '+families.get(key));
+  families.set(key,location);
   assert.deepEqual(dependenciesOf(cell.program),dependencies);
   const parents=cells.slice(index-dependencies.length,index);
   assert(parents.every(c=>c.source===cell.source),'Cross-chapter reference');

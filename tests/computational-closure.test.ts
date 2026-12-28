@@ -64,6 +64,9 @@ it('honors the question tolerance and never accepts malformed targets',()=>{
 it('counts neither variable renames nor parameter changes as a new review family',()=>{
  expect(family(['=','v',call('+',1,2)])).toBe(family(['=','x',call('+',47,3)]));
  expect(family(call('+',1,2))).not.toBe(family(call('*',1,2)));
+ const solve=(name:string,x:string,l:number,r:number)=>['toplevel',
+  ['=',call(name,x),call('-',call('exp',x),call('^',x,4))],root(name,l,r)];
+ expect(family(solve('f','x',-10,0))).toBe(family(solve('g','y',0,5)));
  expect(()=>parseTrace('bad',1)).toThrow();
 });
 it('proves real set equality with holes, multiplicities and irrational roots',()=>{

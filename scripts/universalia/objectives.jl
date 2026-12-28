@@ -359,13 +359,17 @@ end
 
 # Exact/independent checks for nonuniform grids, composed derivatives,
 # endpoint singularities, moments and geometric inverse problems.
-exact(190,"negation of conjunction agrees with the union of complements",true)
+# The textbook omits parentheses around the right side. For the actual
+# parse the final disjunct !B guarantees true, regardless of the equality.
+exact(190,"determine disjunction after the higher precedence equality test",!false)
 intquiz(281,"count sequence positions including both copies of the first value",2+6)
 intquiz(336,"last term on a nonaligned increasing lattice",7-mod(7-1,4))
 quiz(856,"convert calendar weeks into a population doubling count",prod(fill(2,8)))
 quiz(864,"compare sound powers by subtracting logarithmic levels",root(y->y^5-100,2,3))
-quiz(1192,"select the first positive exponential-quartic crossing before the turning point",
-    root(t->log(t)-t/4,1,2))
+quiz(595,"read the sine graph on its restricted inverse branch",inv(sqrt(big(2))),big"0.2")
+# Both denominators are nonzero at -2. The two continuous factors have
+# values 2 and 1/2 there, so the limit equals their product.
+quiz(1014,"use continuity of a product of rational functions at minus two",1,big"0.1")
 exact(1325,"positive inflection abscissa of the unit Gaussian from its second Hermite polynomial",1)
 quiz(1329,"self-power derivative by symmetric high precision differences",let h=big"1e-23"
     (exp((3+h)*log(3+h))-exp((3-h)*log(3-h)))/(2h)
@@ -384,6 +388,7 @@ quiz(2270,"integrate a difference of logistic marginal rates by logarithmic prim
     100+10*(log(big(2))-log1p(exp(big(-10))))-big"2.5"*(log(big(2))-log1p(exp(big(-20)))))
 quiz(2300,"reflect the two branches at a fractional-power cusp",2big(3)/5;atol=1e-10)
 quiz(2316,"cancel opposite ordinates by half-period reflection",0)
+intquiz(2321,"scale the average by pulling a constant through the integral",10^4)
 oracle(2341,"signed area moment of a disk after removing a tangent circular hole",-big(1)/3,1e-10)
 quiz(2342,"centroid of a parabolic segment from horizontal strips",4big(2)/5;atol=1e-9)
 quiz(2343,"scale the centroid of a semicircle by the horizontal semiaxis",big(8)/(3big(pi));atol=1e-9)

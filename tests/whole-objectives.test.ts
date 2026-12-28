@@ -31,6 +31,20 @@ it('replays every pinned goal and measures errors before rounding the reference'
  }
 });
 
+it('blocks relabeling and changing the interval of an existing root problem',()=>{
+ const entry=objectives.find(e=>e.index===1191)!;
+ const cells=windowFor(entry);
+ const changed=structuredClone(cells[entry.index]);
+ changed.anchor='cell-56';
+ changed.sha256='a'.repeat(64);
+ const ast=JSON.stringify(changed.program.ast);
+ expect(ast).toContain('["tuple",-10,0]');
+ changed.program.ast=JSON.parse(ast.replace('["tuple",-10,0]','["tuple",0,5]'));
+ cells[1192]=changed;
+ const variant={...entry,index:1192,sha256:changed.sha256,location:changed.source+'#cell-56',goal:'different branch'};
+ expect(()=>verifiedObjectives(cells,[entry,variant])).toThrow('Repeated calculation family');
+});
+
 it('rejects a changed program, reference, source or ordered parent chain',()=>{
  const entry=objectives.find(e=>e.dependencies.length>=2)!;
  const cells=windowFor(entry);

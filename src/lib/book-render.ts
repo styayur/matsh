@@ -11,6 +11,9 @@ import type { BookPage } from './book';
 // Insert only after annotation, so source hashes, ordinal anchors and saved
 // student work stay tied to the upstream edition. Fail on stale corrections.
 const corrections=[
+ {slug:'integrals-area-between-curves',cell:'cell-70',match:'ys = [0, 1.2, 2, 3]',
+  zh:'题面第二个顶点是 (1, 1/2)，原代码写成 (1, 1.2)。沿竖直对角线分成两个三角形，高均为 1。按题面面积为 5/2，按代码为 1.8。',
+  en:'The second vertex is (1, 1/2) in the question and (1, 1.2) in the code. The vertical diagonal divides the polygon into two triangles of height 1. The areas are 5/2 for the question and 1.8 for the code.'},
  {slug:'limits-continuity',cell:'cell-18',match:'f(2.00001)',
   zh:'这个单元用邻近点作近似。x≠2 时约去 x−2 得 x+2，因此保持连续所需的精确值是 4。',
   en:'This cell samples a nearby point. Cancelling x−2 for x≠2 gives x+2, so the exact value for continuity is 4.'},
@@ -58,6 +61,8 @@ export function renderBody(page: BookPage, lang: 'zh'|'en', prefix='') {
     const marker='<div class="code-cell" id="'+fix.cell+'">';
     const cell=source.split(marker)[1]?.split('</div>')[0];
     if(!cell?.includes(fix.match)||!html.includes(marker))throw Error('Recheck erratum '+page.slug+'#'+fix.cell);
+    if(fix.slug==='integrals-area-between-curves'&&
+       !source.split(marker)[0].split('<h5').at(-1)?.includes('P_2 = (1, 1/2)'))throw Error('Recheck polygon vertices');
     if(fix.cell==='cell-23'&&(!source.includes(lang==='en'?'60 dollars is now 55 dollars':'60 美元的药现在卖 55 美元')||
        !source.split('id="cell-24"')[1]?.split('</div>')[0].includes('(60 - 50)/50 * 100')))throw Error('Recheck discount example');
     const note='<aside role="note" id="erratum-'+fix.cell+'"><strong>Matsh · '+(lang==='en'?'Correction':'勘误')+'</strong>　'+fix[lang]+'</aside>';

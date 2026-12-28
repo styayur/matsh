@@ -32,10 +32,16 @@ export function features({calls,heads,priorMentions}){
  return tags;
 }
 
-// Collapse parameter-only variants for triage. This is deliberately lossy.
-// A novel shape cannot promote an item to a verified objective.
+// Coarse upper bound for counting. A family may contribute at most one
+// objective. A novel shape still needs a separate mathematical reference.
 export function family(ast){
- const names=new Map();
+ const names=new Map(),defined=new Set();
+ function collect(e){
+  if(!Array.isArray(e))return;
+  if(e[0]==='='&&Array.isArray(e[1])&&e[1][0]==='call')defined.add(e[1][1]);
+  for(const child of e.slice(1))collect(child);
+ }
+ collect(ast);
  function visit(e){
   if(typeof e==='number')return '#';
   if(typeof e==='boolean')return '?';
@@ -46,7 +52,7 @@ export function family(ast){
   const [head,...args]=e;
   if(head==='call' || head==='.'){
    const [op,...xs]=args;
-   return [head,op,...xs.map(visit)];
+   return [head,defined.has(op)?visit(op):op,...xs.map(visit)];
   }
   return [head,...args.map(visit)];
  }
