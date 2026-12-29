@@ -1,10 +1,10 @@
 # Matsh · 可视化微积分
 
+[English](README.md) · [打开数学书架](https://styayur.github.io/matsh/zh-CN/library/) · [试读《反常积分》](https://styayur.github.io/matsh/zh-CN/read/integrals-improper-integrals/#math-1) · [最新发行版](https://github.com/styayur/matsh/releases/latest)
+
 书架收录双语《Calculus with Julia》以及英文《Random》和《Introduction to Modern Statistics》第二版。切换界面语言保留当前章节，缺少译文时显示原文。参阅[教材导入、授权与分章翻译](docs/releases/universalia/editions.md)。
 
-**Universalia · 2026.12.0** · 在数学书架进入六科 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。通过 Ctrl 或 Cmd 加 K 按自由符号和算子序列搜索。可主动保存单章供断网阅读。原书答案比对、局部函数转换和图像重绘独立标识。
-
-[试读《反常积分》](https://styayur.github.io/matsh/zh-CN/read/integrals-improper-integrals/#math-1) · [最新发行版](https://github.com/styayur/matsh/releases/latest)
+**Universalia · 2026.12.0** · 书架提供六个学科的 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。按 **Ctrl+K** 或 **⌘K** 搜索自由符号和算子序列。要离线阅读，请先保存相应章节。原书答案比对、局部函数转换和图像重绘独立标识。
 
 Lectio 默认使用纸白。打开 **Aa** 可选暖白、深色、字号、行距和栏宽，或在章节中开启专注阅读。双语版的小节标题旁可跳转到对应译文。
 
