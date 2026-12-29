@@ -1,10 +1,10 @@
 # Matsh · VisualCalculus
 
-The library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter identifies its available languages. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
+[简体中文](README.zh.md) · [Open the library](https://styayur.github.io/matsh/en/library/) · [Read Improper Integrals](https://styayur.github.io/matsh/en/read/integrals-improper-integrals/#math-1) · [Latest release](https://github.com/styayur/matsh/releases/latest)
 
-**Universalia · 2026.12.0** · Open the library to explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
+The library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter lists its languages. Switching the interface language keeps your place in the chapter and shows the original text where a translation is missing. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
 
-[Read Improper Integrals](https://styayur.github.io/matsh/en/read/integrals-improper-integrals/#math-1) · [Latest release](https://github.com/styayur/matsh/releases/latest)
+**Universalia · 2026.12.0** · Explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
 
 Lectio opens on white paper. Open **Aa** to select warm paper or dark mode, change the type size, spacing and column width, or focus on the chapter. In bilingual chapters, follow the small language links beside matching section titles.
 
