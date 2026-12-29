@@ -1,12 +1,13 @@
-// Generates src/data/chapters.ts by reading the real first-level headings from
-// the Quarto sources (English upstream + Chinese translation) so titles are
-// exact and never hand-copied. Run: node scripts/gen_chapters.mjs
+// Read chapter titles from the English and Chinese Quarto sources.
+// Before running `node scripts/gen_chapters.mjs`, check both trees under SRC.
+// The script overwrites src/data/chapters.ts and can fall back to identifiers
+// when it cannot read a heading. Review the title changes before committing.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(here, '..'); // E:/GitHub/matsh
+const ROOT = path.resolve(here, '..');
 const SRC = 'D:/user/Documents/Calculus with Julia';
 const EN = path.join(SRC, 'upstream/quarto');
 const ZH = path.join(SRC, 'zh');
