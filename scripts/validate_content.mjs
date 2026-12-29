@@ -1,9 +1,7 @@
-// validate_content.mjs — standalone integrity + provenance report for the
-// experiment registry. No bundler/alias needed (regex over source), so it runs
-// anywhere. Structural failures exit non-zero. Upstream file-existence checks
-// are skipped gracefully when the local Quarto tree is absent (e.g. CI).
-//
-// Run: node scripts/validate_content.mjs
+// Run `node scripts/validate_content.mjs` to check the experiment registry.
+// Structural errors cause a nonzero exit. The script checks upstream files only
+// when UPSTREAM_EN exists. A successful run without that tree covers structure
+// only and leaves the source paths unverified.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
