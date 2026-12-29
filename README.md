@@ -77,3 +77,5 @@ Regenerate the chapter map after upstream syncs: `node scripts/gen_chapters.mjs`
 Pushing `main` runs `.github/workflows/ci.yml` (gates) and
 `.github/workflows/deploy.yml` (verify → build → publish to GitHub Pages at the
 `/matsh` sub-path).
+
+See the [security policy](SECURITY.md) for private reporting instructions.
