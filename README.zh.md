@@ -4,6 +4,8 @@
 
 书架收录双语《Calculus with Julia》以及英文《Random》和《Introduction to Modern Statistics》第二版。切换界面语言保留当前章节，缺少译文时显示原文。参阅[教材导入、授权与分章翻译](docs/releases/universalia/editions.md)。
 
+[《复分析：可视化与交互式导论》](books/complex-analysis/) 提供独立下载的非官方简体中文译本，按 CC BY-NC-SA 4.0 许可供非商业使用。
+
 **Universalia · 2026.12.0** · 书架提供六个学科的 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。按 **Ctrl+K** 或 **⌘K** 搜索自由符号和算子序列。要离线阅读，请先保存相应章节。原书答案比对、局部函数转换和图像重绘独立标识。
 
 Lectio 默认使用纸白。打开 **Aa** 可选暖白、深色、字号、行距和栏宽，或在章节中开启专注阅读。双语版的小节标题旁可跳转到对应译文。
