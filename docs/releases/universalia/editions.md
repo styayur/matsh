@@ -22,7 +22,7 @@ Random 和 Introduction to Modern Statistics 的 manifest.json 记录作者、�
 
 三个界面的书架和站内搜索共用 `/matsh/complex-analysis/`。原书小程序在教材自己的 HTML 页面运行。书架、目录索引、中文全文和 TeX 搜索使用[交互版篇目表](../../../books/complex-analysis/interactive.json)。这些页面使用原有 MathJax，单独验收，不计入受限节点树的公式结构统计。离线阅读请下载整书压缩包。
 
-`npm run dev` 和 `npm run build` 先[校验并展开教材](../../../scripts/book/complex-analysis.mjs)。首次运行从本仓库 GitHub Releases 获取固定版本，也可将已下载的 `Complex-Analysis-zh-CN-offline.zip` 放在 `.cache/complex-analysis/` 断网构建。升级时同时复核篇目、授权、[校验值](../../../books/complex-analysis/SHA256SUMS)和交互测试。校验失败会中止构建。
+`npm run dev` 和 `npm run build` 先[校验并展开教材](../../../scripts/book/complex-analysis.mjs)。首次运行使用 curl 从本仓库 GitHub Releases 获取固定版本，也可将已下载的 `Complex-Analysis-zh-CN-offline.zip` 放在 `.cache/complex-analysis/` 断网构建。升级时同时复核篇目、授权、压缩包大小、[校验值](../../../books/complex-analysis/SHA256SUMS)和交互测试。校验失败会中止构建。
 
 ## 受限节点树教材的重建与更新
 

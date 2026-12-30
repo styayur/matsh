@@ -1,9 +1,9 @@
 // The interactive edition runs on its own pages, outside the Matsh article renderer.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync} from 'node:fs';
 import {dirname, join, relative, sep} from 'node:path';
-import {setTimeout as delay} from 'node:timers/promises';
 import {unzipSync} from 'fflate';
 import book from '../../books/complex-analysis/interactive.json' with {type:'json'};
 
@@ -15,32 +15,37 @@ assert.equal(name,'Complex-Analysis-zh-CN-offline.zip');
 assert.match(book.version,/^\d{4}-\d\d-\d\d$/);
 assert.equal(book.download,'https://github.com/styayur/matsh/releases/download/complex-analysis-zh-CN-'+book.version+'/'+name);
 const cache='.cache/complex-analysis/'+name;
-const digest=data=>createHash('sha256').update(data).digest('hex');
+const size=96833743;
 
-async function archive(){
- if(existsSync(cache)){
-  const bytes=readFileSync(cache);
-  assert.equal(digest(bytes),expected,'Invalid '+cache+' checksum. Remove the damaged cache file and retry.');
+function verified(path){
+  const stat=lstatSync(path);
+  assert(stat.isFile()&&stat.size===size,'Invalid archive size: '+path);
+  const bytes=readFileSync(path);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,'Invalid archive checksum: '+path);
   return bytes;
- }
- for(let attempt=1;attempt<=3;attempt++){
-  try{
-   const res=await fetch(book.download,{signal:AbortSignal.timeout(180000)});
-   assert(res.ok,'Complex Analysis download failed: '+res.status);
-   const bytes=new Uint8Array(await res.arrayBuffer());
-   assert.equal(digest(bytes),expected,'Complex Analysis release checksum mismatch');
-   mkdirSync(dirname(cache),{recursive:true});
-   writeFileSync(cache,bytes);
-   return bytes;
-  }catch(error){
-   if(attempt===3)throw error;
-   await delay(1500*attempt);
-  }
+}
+
+function archive(){
+ if(existsSync(cache))return verified(cache);
+ mkdirSync(dirname(cache),{recursive:true});
+ // Give each download a private staging directory. Only a verified file can become the cache.
+ const temp=mkdtempSync(join(dirname(cache),'fetch-'));
+ const file=join(temp,'book.zip');
+ try{
+  execFileSync('curl',['-q','--fail','--silent','--show-error','--location','--proto','=https',
+   '--max-filesize',String(size),'--retry','3','--retry-all-errors','--max-time','180',
+   '--output',file,book.download],{stdio:'inherit'});
+  const bytes=verified(file);
+  renameSync(file,cache);
+  return bytes;
+ }finally{
+  if(existsSync(file))unlinkSync(file);
+  rmdirSync(temp);
  }
 }
 
 // Authenticate the entire pinned ZIP before unpacking it. Keep the desktop launchers out of Pages.
-const files=unzipSync(await archive());
+const files=unzipSync(archive());
 assert.equal(Object.keys(files).length,2948);
 delete files['Run.bat'];
 delete files['serve_local.py'];
