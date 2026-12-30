@@ -10,7 +10,7 @@
 |[Linear Algebra](https://hefferon.net/linearalgebra/) · Jim Hefferon，在线发行页，版号待锁定|[许可页](https://hefferon.net/source.html)为 GNU FDL 或 CC BY-SA 3.0 US。若选后者需署名、同许可、保留变更和链接。|未逐一核验图、答案册和代码。仅研究。|
 |[Introduction to Modern Statistics](https://openintrostat.github.io/ims/index.html) · Çetinkaya-Rundel、Hardin，第二版，2026-03-31|原书及本次改编 CC BY-SA 3.0。保留来源与衍生链。|[英文书及资源记录](../../../books/ims/manifest.json)，照片单列。|
 |[Random](https://www.randomservices.org/random/Credits.html) · Kyle Siegrist，2026 网页|[首页](https://www.randomservices.org/random/)链接 CC BY 2.0，致谢页链接 CC BY 1.0。保留两处声明和作者署名。|[英文书及资源记录](../../../books/random/manifest.json)，单列外部图像，原站附属应用与数据集仅链接。|
-|[Complex Analysis](https://complex-analysis.com/content/license.html) · Juan Carlos Ponce Campuzano，2019–2026 网页|正文、示例、问题、应用标为 CC BY-NC-SA。译改须非商业、同许可并署名。|具体许可版次、第三方脚本及图片尚未锁定。仅研究。|
+|[Complex Analysis](https://complex-analysis.com/content/license.html) · Juan Carlos Ponce Campuzano，2019–2026 网页|[上游 58d431a 的声明](../../../books/complex-analysis/LICENSE)与非官方简体中文译本均采用 CC BY-NC-SA 4.0。|[独立下载与第三方声明](../../../books/complex-analysis/)。保留原书交互，未计入站内阅读器的教材数。|
 |[MIT OCW 18.03](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/) · MIT，2010 春|按[条款](https://ocw.mit.edu/pages/privacy-and-terms-of-use/)核对 CC BY-NC-SA 4.0，要求非商业、署名、同许可并说明改编。|教材、外部图片、视频与代码另核，外链。|
 |[Fundamentals of Numerical Computation](https://fncbook.com/) · Driscoll、Braun，书架锁定 Julia 2022|未确认 SIAM 版本的整书译改与再分发授权。|在线代码与印刷版权分开，未复制任何附件、正文和插图。外链。|
 
