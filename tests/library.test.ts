@@ -5,12 +5,17 @@ import {topological} from '@/cognition/graph';
 import refs from './fixtures/julia_refs.json';
 
 it('separates linked editions, complete text and authored studies',()=>{
- expect(volumes.filter(b=>b.status==='book').map(b=>b.id)).toEqual(expect.arrayContaining(['cwj','random','ims','linear-algebra']));
+ expect(volumes.filter(b=>b.status==='book').map(b=>b.id)).toEqual(expect.arrayContaining(['cwj','random','ims','linear-algebra','complex-analysis']));
  const la=volumes.find(b=>b.id==='linear-algebra')!;
  expect(la.coverage).toEqual({zh:55,en:0});
  expect(la.sections).toHaveLength(55);
  expect(la.sections[0].route).toBe('linear-algebra/');
  expect(la.sections.every(s=>s.title.zh&&s.title.en&&s.origin.startsWith(la.url))).toBe(true);
+ const ca=volumes.find(b=>b.id==='complex-analysis')!;
+ expect(ca.coverage).toEqual({zh:42,en:0});
+ expect(ca.sections).toHaveLength(42);
+ expect(ca.sections[0].route).toBe('complex-analysis/');
+ expect(ca.sections.every(s=>s.title.zh&&s.title.en&&s.origin.startsWith(ca.url))).toBe(true);
  expect(volumes[0].sections).toHaveLength(73);
  expect(new Set(studies.map(s=>s.course)).size).toBe(6);
  expect(()=>buildCatalog([...volumes,volumes[0]])).toThrow();

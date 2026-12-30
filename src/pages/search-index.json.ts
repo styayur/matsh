@@ -10,6 +10,7 @@ import {fields,notes,terms} from '../universalia/books';
 import diffy from '../../books/diffyqs/selection.json';
 import {textbooks} from '@/library/editions';
 import {linearAlgebra} from '@/library/linear-algebra';
+import {complexAnalysis} from '@/library/complex-analysis';
 import {tasks} from '@/universalia/assessment';
 import {concepts} from '@/universalia/concepts';
 
@@ -17,10 +18,15 @@ export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
 export function GET():Response{
  const rows:Row[]=[];
- const {metadata,chapters}=linearAlgebra;
- for(const {id,title,route} of chapters){
-  const label=id==='index'?{zh:metadata.nameZh,en:metadata.name}:title;
-  rows.push({...label,kind:'book',href:route,tags:[metadata.nameZh,metadata.name,metadata.author,title.zh,title.en,id,'矩阵 向量 特征值 线性方程组'].join(' ')});
+ const {metadata:laMeta,chapters:laChapters}=linearAlgebra;
+ for(const {id,title,route} of laChapters){
+  const label=id==='index'?{zh:laMeta.nameZh,en:laMeta.name}:title;
+  rows.push({...label,kind:'book',href:route,tags:[laMeta.nameZh,laMeta.name,laMeta.author,title.zh,title.en,id,'矩阵 向量 特征值 线性方程组'].join(' ')});
+ }
+ const {metadata:caMeta,chapters:caChapters}=complexAnalysis;
+ for(const {id,title,route} of caChapters){
+  const label=id==='index'?{zh:caMeta.nameZh,en:caMeta.name}:title;
+  rows.push({...label,kind:'book',href:route,tags:[caMeta.nameZh,caMeta.name,caMeta.author,title.zh,title.en,id].join(' ')});
  }
  for(const {id,en,zh,aliases} of concepts.filter(c=>!c.book.startsWith('fields/')))rows.push({en,zh,kind:'study',href:'library/#concept-'+id,tags:aliases});
  for(const {zh,en,id,field,kind} of tasks)rows.push({zh,en,kind:'practice',href:'practice/#'+id,tags:field+' '+kind});

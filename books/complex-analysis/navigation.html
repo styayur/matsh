@@ -1,0 +1,15 @@
+<nav class="matsh-nav" aria-label="Matsh" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:1.65rem auto .5rem;font: .95rem/1.8 system-ui,sans-serif">
+  <a id="matsh-shelf" href="{{root}}../zh-CN/library/#volume-complex-analysis">← Matsh 数学书架</a>
+  <span><a href="{{root}}content/table_of_contents.html">目录</a>　<a href="{{download}}">离线阅读包</a></span>
+</nav>
+<script>
+  // Matsh stores only the interface language here. The book remains in Chinese.
+  try {
+    const lang = localStorage.getItem('visualcalculus.lang');
+    if (lang === 'en' || lang === 'bilingual') {
+      const shelf = document.getElementById('matsh-shelf');
+      shelf.href = shelf.href.replace('/zh-CN/library/', '/' + lang + '/library/');
+      if (lang === 'en') shelf.textContent = '← Matsh library';
+    }
+  } catch {}
+</script>

@@ -4,7 +4,7 @@
 
 The library includes bilingual *Calculus with Julia* and the English editions of *Random* and *Introduction to Modern Statistics* (2e). Each chapter lists its languages. Switching the interface language keeps your place in the chapter and shows the original text where a translation is missing. See [edition imports, licensing and incremental translation](docs/releases/universalia/editions.md).
 
-[Complex Analysis: A Visual and Interactive Introduction](books/complex-analysis/) is available as a separate, unofficial Simplified Chinese download for noncommercial use (CC BY-NC-SA 4.0).
+[Read Complex Analysis: A Visual and Interactive Introduction](https://styayur.github.io/matsh/complex-analysis/) in its unofficial Simplified Chinese translation (CC BY-NC-SA 4.0). The [library](https://styayur.github.io/matsh/en/library/#volume-complex-analysis) lists all 42 pages. Search titles, Chinese text and TeX in Matsh, or [download the offline edition](books/complex-analysis/).
 
 [Read Linear Algebra (2nd edition)](https://styayur.github.io/matsh/linear-algebra/) by André Hensbergen and Nikolaas Verhulst in its unofficial Simplified Chinese translation (CC BY 4.0; selected figures/examples CC BY-SA 3.0/4.0). The [library](https://styayur.github.io/matsh/zh-CN/library/#volume-linear-algebra) lists all 55 pages. Search titles, Chinese text and TeX in Matsh, or [download the offline edition](books/linear-algebra/). Grasple and openla embeds require network access. Not endorsed by the authors or TU Delft.
 
@@ -39,6 +39,8 @@ engine · Vitest · Playwright · GitHub Actions + GitHub Pages.
 Matsh application pages use no frontend framework, backend, database, accounts,
 paid APIs or runtime CDN. The Linear Algebra book pages bundle local MathJax and
 load optional tippy tooltips and external Grasple/openla embeds over the network.
+Complex Analysis retains the original optional GeoGebra and YouTube embeds,
+which require network access.
 
 ## Repository layout
 ```
@@ -67,7 +69,10 @@ npm run dev            # http://localhost:4321/matsh/
 `/matsh/` base is required — the whole site is built for the GitHub Pages
 project sub-path.
 
-The first dev or production build downloads the pinned 36.1 MB [Linear Algebra package](books/linear-algebra/) from GitHub Releases. Subsequent builds verify the SHA-256 and reuse the cached archive under `.cache/linear-algebra/`.
+The first dev or production build downloads the pinned interactive book packages
+from GitHub Releases — the 36.1 MB [Linear Algebra package](books/linear-algebra/)
+and the 96.8 MB [Complex Analysis package](books/complex-analysis/). Subsequent
+builds verify the SHA-256 and reuse the cached archives under `.cache/`.
 
 ## Verify
 ```sh
