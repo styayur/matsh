@@ -17,30 +17,33 @@ assert.equal(book.download,'https://github.com/styayur/matsh/releases/download/c
 const cache='.cache/complex-analysis/'+name;
 const size=96833743;
 
-function verified(path){
-  const stat=lstatSync(path);
-  assert(stat.isFile()&&stat.size===size,'Invalid archive size: '+path);
-  const bytes=readFileSync(path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,'Invalid archive checksum: '+path);
-  return bytes;
+function checked(bytes){
+ assert.equal(bytes.length,size,'Invalid archive size');
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,'Invalid archive checksum');
+ return bytes;
 }
 
 function archive(){
- if(existsSync(cache))return verified(cache);
- mkdirSync(dirname(cache),{recursive:true});
- // Give each download a private staging directory. Only a verified file can become the cache.
- const temp=mkdtempSync(join(dirname(cache),'fetch-'));
- const file=join(temp,'book.zip');
+ // Trust a cached copy only after it verifies; re-download when it is missing or corrupt.
  try{
-  execFileSync('curl',['-q','--fail','--silent','--show-error','--location','--proto','=https',
-   '--max-filesize',String(size),'--retry','3','--retry-all-errors','--max-time','180',
-   '--output',file,book.download],{stdio:'inherit'});
-  const bytes=verified(file);
-  renameSync(file,cache);
-  return bytes;
- }finally{
-  if(existsSync(file))unlinkSync(file);
-  rmdirSync(temp);
+  return checked(readFileSync(cache));
+ }catch{
+  mkdirSync(dirname(cache),{recursive:true});
+  // Give each download a private staging directory. Only a verified file can become the cache.
+  const temp=mkdtempSync(join(dirname(cache),'fetch-'));
+  const file=join(temp,'book.zip');
+  try{
+   execFileSync('curl',['-q','--fail','--silent','--show-error','--location','--proto','=https',
+    '--max-filesize',String(size),'--retry','3','--retry-all-errors','--max-time','180',
+    '--output',file,book.download],{stdio:'inherit'});
+   const bytes=checked(readFileSync(file));
+   try{unlinkSync(cache);}catch{}
+   renameSync(file,cache);
+   return bytes;
+  }finally{
+   try{unlinkSync(file);}catch{}
+   rmdirSync(temp);
+  }
  }
 }
 
