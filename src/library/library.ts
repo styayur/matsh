@@ -5,6 +5,7 @@ import {studies} from './studies';
 import type {Loc} from '@/lib/types';
 import {textbooks} from './editions';
 import {linearAlgebra} from './linear-algebra';
+import {complexAnalysis} from './complex-analysis';
 
 interface Reference {
  id:string; name:string; version:string; rights:string; url:string;
@@ -27,7 +28,11 @@ export interface Volume extends Reference{
  coverage?:{en:number;zh:number};
 }
 const rev='9916ae48a3ea873d47d9c50b9bad3439af3de409';
-const interactive=linearAlgebra.metadata;
+// The interactive editions keep the upstream pages; each keeps its own license string.
+const interactiveBooks=[
+ {book:linearAlgebra,rights:linearAlgebra.metadata.author+' · CC BY 4.0（部分图片/示例 CC BY-SA 3.0/4.0）'},
+ {book:complexAnalysis,rights:complexAnalysis.metadata.author+' · '+complexAnalysis.metadata.license},
+];
 export const volumes:Volume[]=[
  {id:'cwj',course:'calculus',name:'Calculus with Julia',version:'0.27',rights:'MIT · John Verzani · 简中 styayur',status:'book',
   url:'https://github.com/jverzani/CalculusWithJuliaNotes.jl/tree/'+rev+'/quarto',
@@ -40,10 +45,12 @@ export const volumes:Volume[]=[
   rights:m.author+' · '+m.license,coverage,
   sections:sections.map(s=>({id:m.id+'/'+s.id,route:s.route,title:s.title,concepts:[],origin:m.url+s.file}))
  })),
- {id:interactive.id,course:interactive.course,name:interactive.name,version:interactive.version,
-  url:interactive.url,rights:interactive.author+' · CC BY 4.0（部分图片/示例 CC BY-SA 3.0/4.0）',status:'book',
-  coverage:linearAlgebra.coverage,
-  sections:linearAlgebra.chapters.map(c=>({id:interactive.id+'/'+c.id,title:c.title,route:c.route,origin:c.source,concepts:[]}))},
+ ...interactiveBooks.map(({book,rights})=>({
+  id:book.metadata.id,course:book.metadata.course,name:book.metadata.name,version:book.metadata.version,
+  url:book.metadata.url,rights,status:'book' as const,
+  coverage:book.coverage,
+  sections:book.chapters.map(c=>({id:book.metadata.id+'/'+c.id,title:c.title,route:c.route,origin:c.source,concepts:[]}))
+ })),
  ...studies.map(s=>({
    id:'matsh-'+s.course,course:s.course,name:s.field.en,version:'1',rights:'MIT · Matsh',status:'experimental' as const,
    url:'https://github.com/styayur/matsh/blob/v0.10.0/src/library/studies.ts',

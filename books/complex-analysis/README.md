@@ -1,10 +1,14 @@
 # 复分析：可视化与交互式导论
 
+[**在线阅读**](https://styayur.github.io/matsh/complex-analysis/) · [目录](https://styayur.github.io/matsh/complex-analysis/content/table_of_contents.html) · [Matsh 数学书架](https://styayur.github.io/matsh/zh-CN/library/#volume-complex-analysis)
+
 [**下载简体中文阅读包（96.8 MB）**](https://github.com/styayur/matsh/releases/download/complex-analysis-zh-CN-2026-12-30/Complex-Analysis-zh-CN-offline.zip) · [发布记录](https://github.com/styayur/matsh/releases/tag/complex-analysis-zh-CN-2026-12-30) · [校验值](SHA256SUMS) · [英文原书](https://complex-analysis.com/)
 
-这是 Juan Carlos Ponce Campuzano 所著 *Complex Analysis: A Visual and Interactive Introduction* 的非官方简体中文译本。全书共 42 页，含 37 个正文页。Matsh 将这套带有交互小程序的静态站作为独立阅读包分发。
+这是 Juan Carlos Ponce Campuzano 所著 *Complex Analysis: A Visual and Interactive Introduction* 的非官方简体中文译本。全书共 42 页，含 37 个正文页。在线版保留原书排版、公式和交互小程序。用页面顶部的导航栏回到书架，或通过原书目录搜索章节。
 
-## 开始阅读
+在 Matsh 按 Ctrl+K 或 ⌘K，选择“教材全文”或“教材公式 TeX”，再选择“复分析”。结果链接到原页面或其现有锚点。交互版使用 MathJax，支持原始 TeX 文本检索，未提供公式结构和自由符号分析。
+
+## 离线阅读
 
 1. 下载上方的 `Complex-Analysis-zh-CN-offline.zip`，完整解压到一个文件夹。GitHub 自动生成的 `Source code` 压缩包是 Matsh 项目源码。
 2. 安装 Python 3 后，在 Windows 上双击解压目录中的 `Run.bat`。如用 macOS 或 Linux，在解压目录中运行 `python3 serve_local.py`。

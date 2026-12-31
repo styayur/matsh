@@ -10,6 +10,7 @@ import julia from '../../books/julia/index.json';
 import source from '../../docs/corpus/source.json';
 import {textbooks} from '../library/editions';
 import {linearAlgebra} from '../library/linear-algebra';
+import {complexAnalysis} from '../library/complex-analysis';
 
 export type Localized={zh:string;en:string};
 const title=(zh:string,en:string)=>({zh,en});
@@ -71,7 +72,7 @@ export const volumes=[{...calculusText,coverage:{en:calculusText.chapters.length
  importBook(selection,diffy),importBook(original,fields),
  ...textbooks.map(({manifest:{chapters:_,...metadata},sections,coverage})=>({
   schema:2,metadata:{...metadata,extent:'full'},chapters:sections,coverage
- })),linearAlgebra];
+ })),linearAlgebra,complexAnalysis];
 export const terms=glossary.map(([en,zh,lesson,symbol])=>{
  const chapter=volumes[2].chapters.find(c=>c.id===lesson);
  if(!chapter)throw Error('missing glossary reference '+lesson);

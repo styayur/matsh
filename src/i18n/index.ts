@@ -24,8 +24,9 @@ export function localePath(lang: Lang, fragment = ''): string {
 }
 
 /** Interactive books use the same static pages and assets in every interface language. */
+const interactiveBookRoutes = ['linear-algebra/', 'complex-analysis/'];
 export function sectionPath(lang: string, route: string): string {
-  return base() + (route.startsWith('linear-algebra/') ? '' : lang + '/') + route;
+  return base() + (interactiveBookRoutes.some((p) => route.startsWith(p)) ? '' : lang + '/') + route;
 }
 
 /** Resolve the language for a pathname under the base path. */
