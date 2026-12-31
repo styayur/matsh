@@ -6,6 +6,8 @@
 
 [《复分析：可视化与交互式导论》](books/complex-analysis/) 提供独立下载的非官方简体中文译本，按 CC BY-NC-SA 4.0 许可供非商业使用。
 
+[在线阅读《线性代数（Linear Algebra 第 2 版）》](https://styayur.github.io/matsh/linear-algebra/)（André Hensbergen、Nikolaas Verhulst 著），或从[数学书架](https://styayur.github.io/matsh/zh-CN/library/#volume-linear-algebra)进入全部 55 个篇目。支持篇目、中文全文和 TeX 搜索。本非官方译本沿用 CC BY 4.0（无商业使用限制；个别图片/示例另按 CC BY-SA 3.0/4.0），未获原作者或 TU Delft 官方背书。[离线包与许可](books/linear-algebra/)
+
 **Universalia · 2026.12.0** · 书架提供六个学科的 126 个双语模型、数值计算台和《Notes on Diffy Qs》选段。按 **Ctrl+K** 或 **⌘K** 搜索自由符号和算子序列。要离线阅读，请先保存相应章节。原书答案比对、局部函数转换和图像重绘独立标识。
 
 Lectio 默认使用纸白。打开 **Aa** 可选暖白、深色、字号、行距和栏宽，或在章节中开启专注阅读。双语版的小节标题旁可跳转到对应译文。
@@ -33,7 +35,7 @@ Mathesis 在正文中加入 25 个探索主题。点选带点线的公式，或�
 Astro 7（静态、islands）· TypeScript（严格模式）· KaTeX（构建期渲染、字体自托管）·
 three.js（3D，懒加载并代码分割）· 自研 SVG 绘图引擎 · Vitest · Playwright ·
 GitHub Actions + GitHub Pages。
-无前端框架、无后端、无数据库、无账号、无付费 API、无运行时 CDN——静态构建本身即是产品。
+Matsh 应用本身无前端框架、无后端、无数据库、无账号、无付费 API、无运行时 CDN——静态构建本身即是产品。《线性代数》教材页内置本地 MathJax，但保留需联网的 Grasple/openla 外部嵌入和 tippy 提示脚本。
 
 ## 目录结构
 ```
@@ -60,6 +62,8 @@ npm install
 npm run dev            # http://localhost:4321/matsh/
 ```
 `/matsh/` 基路径为必需——整站按 GitHub Pages 项目子路径构建。
+
+首次开发或构建会从 GitHub Releases 下载固定版本的[《线性代数》阅读包](books/linear-algebra/)（36.1 MB）。后续构建校验 SHA-256 后复用 `.cache/linear-algebra/` 中的压缩包。
 
 ## 验收
 ```sh

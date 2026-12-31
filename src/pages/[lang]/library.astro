@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
-import {LANGS,localePath,pick,base} from '@/i18n';
+import {LANGS,localePath,pick,base,sectionPath} from '@/i18n';
+import {linearAlgebra} from '@/library/linear-algebra';
 import {catalog,topics,volumes,references} from '@/library/library';
 import {topological} from '@/cognition/graph';
 import {studies} from '@/library/studies';
@@ -14,6 +15,8 @@ const {lang}=Astro.props;
 const t=(zh:string,en:string)=>lang==='en'?en:zh;
 const toTopic=(k:string)=>studies.some(s=>s.id===k)?'#'+k:localePath(lang,'learn')+'?goal='+k;
 const books=volumes.filter(v=>v.status==='book');
+const la=linearAlgebra.metadata;
+const sectionHref=(route:string)=>sectionPath(lang,route);
 const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
 ---
 <Base lang={lang} rest="library" title={t('数学书架','Math library')+' · Matsh'}>
@@ -21,14 +24,22 @@ const byId=new Map(volumes.flatMap(b=>b.sections.map(c=>[c.id,c] as const)));
  <h1 class="vc-h1">{t('数学书架','Math library')}</h1>
  <p>{t('从正文开始，沿先修概念进入专题。每个点对应一个可选参数，可用方向键逐点核对。','Start with the text and follow prerequisites into a study. Each dot represents a selectable value. Use arrow keys to inspect the samples.')}</p>
  <h2 class="vc-h2">{t('完整教材','Full texts')}</h2>
- {books.map(b=><section id={'volume-'+b.id}><h3><a href={b.id==='cwj'?localePath(lang,'chapters'):localePath(lang)+b.sections[0].route}>{b.name} {b.version} →</a></h3>
+ {books.map(b=><section id={'volume-'+b.id}><h3><a href={b.id==='cwj'?localePath(lang,'chapters'):sectionHref(b.sections[0].route)}>{b.id===la.id?t(la.nameZh,la.name):b.name} {b.version} →</a></h3>
   <p class="availability">{(['en','zh'] as const).filter(l=>b.coverage?.[l]).map(l=>{
    const count=b.coverage![l];
    return (l==='en'?t('英文','English'):t('简体中文','Simplified Chinese'))+(count===b.sections.length?'':' ('+count+'/'+b.sections.length+')');
-  }).join(' · ')}</p>
-  <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
+  }).join(' · ')}{b.id===la.id&&t(' · 非官方简体中文交互译本',' · Unofficial interactive Chinese translation')}</p>
+  {b.id===la.id&&<>
+   <nav aria-label={t('线性代数阅读入口','Linear Algebra reading options')}>
+    <a href={sectionHref('linear-algebra/GoC.html')}>{t('内容结构图','Contents map')}</a>
+    <a href={sectionHref('linear-algebra/search.html')}>{t('原书搜索','Book search')}</a>
+    <a href={la.download}>{t('下载离线包','Offline download')}</a>
+   </nav>
+   <p>{t('Grasple 交互练习与 openla 小程序需联网加载；数学公式由随书本地 MathJax 渲染。','Grasple activities and openla applets load from the network; formulas render with the bundled local MathJax.')}</p>
+  </>}
+  <p>{b.rights} · <a href={b.url}>{t('原著','Original')}</a> · <a href={b.id===la.id?'https://github.com/styayur/matsh/tree/main/books/linear-algebra':base()+'licenses.txt'}>{t('许可','Licenses')}</a></p>
   <details><summary>{t('展开全部篇目','Browse all sections')} · {b.sections.length}</summary>
-  <ol>{b.sections.map(c=><li><a href={localePath(lang)+c.route}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
+  <ol>{b.sections.map(c=><li><a href={sectionHref(c.route)}>{pick(c.title,lang)}</a></li>)}</ol></details></section>)}
  <Connections lang={lang}/>
  <h2 class="vc-h2" id="fields">{t('六科模型与练习','Models and exercises')}</h2>
  <p>{t('每科 21 个原创模型。先选一个问题，再比较真实变化与切线预测。收藏和练习进度随阅读档案保存在本机。','Each subject has 21 original models. Compare a measured change with its tangent estimate. Bookmarks and progress stay in local reading data.')}</p>

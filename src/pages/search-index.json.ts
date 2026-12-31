@@ -9,6 +9,7 @@ import { studies } from '@/library/studies';
 import {fields,notes,terms} from '../universalia/books';
 import diffy from '../../books/diffyqs/selection.json';
 import {textbooks} from '@/library/editions';
+import {linearAlgebra} from '@/library/linear-algebra';
 import {tasks} from '@/universalia/assessment';
 import {concepts} from '@/universalia/concepts';
 
@@ -16,6 +17,11 @@ export const prerender = true;
 interface Row { en: string; zh: string; kind: string; href: string; tags: string; }
 export function GET():Response{
  const rows:Row[]=[];
+ const {metadata,chapters}=linearAlgebra;
+ for(const {id,title,route} of chapters){
+  const label=id==='index'?{zh:metadata.nameZh,en:metadata.name}:title;
+  rows.push({...label,kind:'book',href:route,tags:[metadata.nameZh,metadata.name,metadata.author,title.zh,title.en,id,'矩阵 向量 特征值 线性方程组'].join(' ')});
+ }
  for(const {id,en,zh,aliases} of concepts.filter(c=>!c.book.startsWith('fields/')))rows.push({en,zh,kind:'study',href:'library/#concept-'+id,tags:aliases});
  for(const {zh,en,id,field,kind} of tasks)rows.push({zh,en,kind:'practice',href:'practice/#'+id,tags:field+' '+kind});
  for(const {manifest,sections} of textbooks)for(const s of sections){
