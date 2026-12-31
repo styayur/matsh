@@ -1,0 +1,15 @@
+<nav class="matsh-nav" aria-label="Matsh" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:.2rem 0 1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--pst-color-border,#d0d7de);font: .95rem/1.8 system-ui,sans-serif">
+  <a id="matsh-shelf" href="{{root}}../zh-CN/library/#volume-linear-algebra">← Matsh 数学书架</a>
+  <span><a href="{{root}}GoC.html">内容结构图</a>　<a href="{{root}}search.html">站内搜索</a>　<a href="{{download}}">离线阅读包</a></span>
+</nav>
+<script>
+  // Matsh stores only the interface language here. The book remains in Chinese.
+  try {
+    const lang = localStorage.getItem('visualcalculus.lang');
+    if (lang === 'en' || lang === 'bilingual') {
+      const shelf = document.getElementById('matsh-shelf');
+      shelf.href = shelf.href.replace('/zh-CN/library/', '/' + lang + '/library/');
+      if (lang === 'en') shelf.textContent = '← Matsh library';
+    }
+  } catch {}
+</script>

@@ -1,4 +1,4 @@
-import {base} from '@/i18n';
+import {base,sectionPath} from '@/i18n';
 
 interface Item { en:string; zh:string; tags:string; kind:string; href:string }
 type Segment=[string,string,string,string,string];
@@ -29,7 +29,7 @@ export function initSearch(){
  function link(path:string,title:string,desc:string){
    const a=document.createElement('a');
    const line=document.createElement('strong'),info=document.createElement('span');
-   a.className='vc-search__item';a.href=root+path;a.tabIndex=0;
+   a.className='vc-search__item';a.href=sectionPath(lang,path);a.tabIndex=0;
    line.textContent=title;info.textContent=desc;
    a.append(line,info);list.append(a);
  }
@@ -46,6 +46,10 @@ export function initSearch(){
    let count=0;
    try{
     if(kind==='symbol'||kind==='structure'){
+     if(volume.selectedOptions[0]?.hasAttribute('data-literal-only')){
+      status.textContent=t('本书支持教材全文和 TeX 检索。','This book supports text and TeX searches.');
+      return;
+     }
      const rows=await (structures??=load<[string,string,string,string,string[]][]>(base()+(volume.value?volume.value+'-':'')+'structures.json'));
      if(n!==current)return;
      for(const [slug,id,src,shape,free] of rows){

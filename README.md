@@ -6,6 +6,8 @@ The library includes bilingual *Calculus with Julia* and the English editions of
 
 [Complex Analysis: A Visual and Interactive Introduction](books/complex-analysis/) is available as a separate, unofficial Simplified Chinese download for noncommercial use (CC BY-NC-SA 4.0).
 
+[Read Linear Algebra (2nd edition)](https://styayur.github.io/matsh/linear-algebra/) by André Hensbergen and Nikolaas Verhulst in its unofficial Simplified Chinese translation (CC BY 4.0; selected figures/examples CC BY-SA 3.0/4.0). The [library](https://styayur.github.io/matsh/zh-CN/library/#volume-linear-algebra) lists all 55 pages. Search titles, Chinese text and TeX in Matsh, or [download the offline edition](books/linear-algebra/). Grasple and openla embeds require network access. Not endorsed by the authors or TU Delft.
+
 **Universalia · 2026.12.0** · Explore 126 bilingual models across six subjects, a numerical workbench and a selection from *Notes on Diffy Qs*. Search for free symbols or operator sequences using Ctrl/Cmd + K. Explicitly save a chapter for offline reading. The browser runs restricted expressions. Source-key comparison, isolated functions and plot reconstructions have separate labels.
 
 Lectio opens on white paper. Open **Aa** to select warm paper or dark mode, change the type size, spacing and column width, or focus on the chapter. In bilingual chapters, follow the small language links beside matching section titles.
@@ -34,8 +36,9 @@ The [bilingual textbook](https://styayur.github.io/matsh/en/chapters/) includes 
 Astro 7 (static, islands) · TypeScript (strict) · KaTeX (build-time, self-hosted
 fonts) · three.js (3D, lazy-loaded & code-split) · a hand-rolled SVG plotting
 engine · Vitest · Playwright · GitHub Actions + GitHub Pages.
-No frontend framework, no backend, no database, no accounts, no paid APIs, no
-runtime CDN — the static build *is* the product.
+Matsh application pages use no frontend framework, backend, database, accounts,
+paid APIs or runtime CDN. The Linear Algebra book pages bundle local MathJax and
+load optional tippy tooltips and external Grasple/openla embeds over the network.
 
 ## Repository layout
 ```
@@ -63,6 +66,8 @@ npm run dev            # http://localhost:4321/matsh/
 ```
 `/matsh/` base is required — the whole site is built for the GitHub Pages
 project sub-path.
+
+The first dev or production build downloads the pinned 36.1 MB [Linear Algebra package](books/linear-algebra/) from GitHub Releases. Subsequent builds verify the SHA-256 and reuse the cached archive under `.cache/linear-algebra/`.
 
 ## Verify
 ```sh
