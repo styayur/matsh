@@ -195,11 +195,24 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - `source/exercises/ez-2-3.xml:744-746`、`source/exercises/ez-2-3-D.xml:709-711`（§2.3 内）：
   `<m>g'(80) = -0.16</m>.` 之后又另起 `kilometers per liter per kilometer per hour.` ——
   上游把一个句子写成两段并叠用句点。译文合为一句「…以及 ⟦2⟧ 千米每升每千米每小时。」，只保留一个句末标点。
+- `source/exercises/ez-2-4.xml:161`、`source/exercises/ez-2-4-D.xml:150`（§2.4 内）：
+  `feet per second is the instanateous (vertical) velocity of the object` —
+  上游把 `instantaneous` 误作 `instanateous`。译文作「英尺每秒就是该物体在 ⟦11⟧ 处的瞬时（竖直）速度」，
+  按语义处理，不复制拼写错误；回归用例断言中文页不再出现 `instanateous`。
+- `source/activities/act-2-4-3.xml:137`（§2.4 内）：
+  `the object's position oscillates in a way that the size of the oscillations decrease` —
+  上游主谓不一致（`the size … decrease`，应为 `decreases`）。语义为「振幅不断减小」，
+  译文作「它的位置会以振幅不断减小的方式振荡」，不臆测作者另有所指。
+- `source/sec-2-4-other-trig.xml:103`（§2.4 内）：
+  `Because we know the derivatives of the sine and cosine function` — 应为复数 `functions`。
+  译文作「由于我们已知正弦函数与余弦函数的导数」，按语义处理。
 - **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
   转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
   全部草稿中该形态共 **3,125** 个单元（`active-calculus-single` 67 个）。
   中文译文一律去掉「标点前的空格」：已修 `sec-1-5-units` 的 `5.13.0.3.1.1` 与 `sec-2-3-prod-quot` 的 `4.3.7.0`
-  两处（其余已发布节此前未复现）。修根须改英文树，届时须重新 `apply` 全部已发布节并
+  两处，以及 §2.4 定义四个三角函数的那一组 `sec-2-4-other-trig` 的 `2.4.1.0`–`2.4.1.3`
+  （英文树作 `⟦2⟧ ;`、`⟦1⟧ .`，上游 `sec-2-4-other-trig.xml:78-96` 行内公式与标点之间并无空格）。
+  修根须改英文树，届时须重新 `apply` 全部已发布节并
   `verify-editions.mjs --pin` 重新盖章，故列入 `NEXT_TASK.md` T3 单独处理，不在本轮夹带。
 
 ## 4. 未解决项（须如实披露，不计为完成）

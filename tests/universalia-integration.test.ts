@@ -420,3 +420,49 @@ it('publishes the product and quotient rules with Chinese headings and single gl
  const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
  expect(blanks(zh)).toBe(blanks(en));
 });
+
+it('publishes the other trigonometric derivatives with single glosses',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ const index=at('sec-2-4-other-trig');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ expect((zh as any).review).not.toBe('draft');
+ expect(zh.tree.length).toBe(en.tree.length);
+ // Structural parity: every block kind survives the translation in the same quantity.
+ const counts=(doc:any)=>{const m:Record<string,number>={};for(const [tag] of elements(doc.tree))m[tag]=(m[tag]||0)+1;return m;};
+ expect(counts(zh)).toEqual(counts(en));
+ expect(counts(zh).math).toBeGreaterThan(0);
+ const runs=(doc:any)=>{
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   const kids=typeof node[0]==='string'?node.slice(2):node;
+   kids.forEach((child:any)=>{if(typeof child==='string')out.push(child);else walk(child);});
+  })(doc.tree);
+  return out;
+ };
+ const zhText=runs(zh).join(' ');
+ // Each function name keeps its English original exactly once, in the unit that defines it.
+ for(const gloss of ['（tangent）','（cotangent）','（secant）','（cosecant）',
+  '（Fundamental Trigonometric Identity）','（damped oscillation）']){
+  expect(zhText.split(gloss).length-1,gloss).toBe(1);
+ }
+ // Body prose uses the Chinese names only.
+ for(const term of ['正切函数','余切函数','正割函数','余割函数','商法则','基本三角恒等式']){
+  expect(zhText.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ // An English-tree artifact (a space before end-of-sentence punctuation) must not be copied.
+ expect(runs(zh).some((t)=>/[ \t\u00a0\u3000][。；，]/.test(t))).toBe(false);
+ const bare=(t:string)=>t.replace(/（[A-Za-z][A-Za-z ,.\/-]*）/g,'');
+ expect(runs(zh).some((t)=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/.test(bare(t)))).toBe(false);
+ expect(book.sections[index].title.zh).toBe('其他三角函数的导数');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).toContain('其他三角函数的导数');
+ for(const leaked of ['Derivatives of other trigonometric functions',
+  'Finding and analyzing the second derivatives','The unit circle and the definition of the sine',
+  'Because we know the derivatives of the sine and cosine function','instanateous']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
+ expect(blanks(zh)).toBe(blanks(en));
+});
