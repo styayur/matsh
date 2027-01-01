@@ -180,8 +180,8 @@ title is the section heading」。
 - 合并后全部闸门重跑，下表数值即**合并后**复跑所得，与合并前逐项一致。
 - 本阶段改动转换器（3.2 第 11 条）后重新导入 7 册：`node scripts/book/verify-editions.mjs --pin` 重新盖章
   （`books/editions.lock.json` 随之一致），随后不带 `--pin` 复验通过；主线未再推进，
-  `git fetch origin main` 仍为 `079db88`，本阶段提交后 `git rev-list --left-right --count origin/main...HEAD` = **0 / 11**，
-  分支仍可快进推送。
+  `git fetch origin main` 仍为 `079db88`，`git rev-list --left-right --count origin/main...HEAD` **左值为 0**
+  （`origin/main` 是 HEAD 的祖先，分支可快进推送；右值随本阶段提交数变化，不写入文档以免自指）。
 - 交付入口：仓库 `https://github.com/styayur/matsh`，分支 `calc-zh-editions`。
   因本环境无凭据、无法推送，分支对象另以带前置条件的 Git bundle 离线交付，命令固定为
   `git bundle create calc-zh-editions-<head>.bundle origin/main..calc-zh-editions`
@@ -193,7 +193,7 @@ title is the section heading」。
 
 | 命令 | 结果 |
 | --- | --- |
-| `git merge --no-ff origin/main` | 两次均零冲突（`f2587eb` 并入 `5768307`，`cfbc02e` 并入 `079db88`）；本阶段提交后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 11 |
+| `git merge --no-ff origin/main` | 两次均零冲突（`f2587eb` 并入 `5768307`，`cfbc02e` 并入 `079db88`）；此后 `git rev-list --left-right --count origin/main...HEAD` 左值恒为 0（可快进推送） |
 | `python3 -B scripts/book/link-audit.py` | 9 册 / 5,951 链接 / 断链 0 / 缺页 0，exit 0 |
 | `npm run check` | 257 files，0 errors 0 warnings 0 hints |
 | `npm run validate:content` | OK: registry is consistent |

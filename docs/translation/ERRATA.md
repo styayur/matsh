@@ -154,7 +154,7 @@ python3 -B scripts/book/status-report.py                                  # 重�
   一个文件，与本分支改动文件交集为空），全部门禁重跑结果不变。
   本阶段在此之上继续提交进度；第 3 节 11、12、16 条的修复合法改变了英文树，已用
   `node scripts/book/verify-editions.mjs --pin` 重新盖章 `books/editions.lock.json`，
-  随后不带 `--pin` 复验通过；本阶段提交后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 11，
+  随后不带 `--pin` 复验通过；`git rev-list --left-right --count origin/main...HEAD` 左值为 0，
   Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
