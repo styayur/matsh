@@ -296,3 +296,42 @@ it('glosses each key term once and keeps the section title free of English',()=>
  const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
  expect(blanks(zh)).toBe(blanks(en));
 });
+
+it('publishes the elementary derivative rules with Chinese headings and single glosses',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ const index=at('sec-2-1-elem-rules');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ expect((zh as any).review).not.toBe('draft');
+ expect(zh.tree.length).toBe(en.tree.length);
+ // Structural parity: every block kind survives the translation in the same quantity.
+ const counts=(doc:any)=>{const m:Record<string,number>={};for(const [tag] of elements(doc.tree))m[tag]=(m[tag]||0)+1;return m;};
+ expect(counts(zh)).toEqual(counts(en));
+ expect(counts(zh).math).toBeGreaterThan(0);
+ const runs=(doc:any)=>{
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   const kids=typeof node[0]==='string'?node.slice(2):node;
+   kids.forEach((child:any)=>{if(typeof child==='string')out.push(child);else walk(child);});
+  })(doc.tree);
+  return out;
+ };
+ const zhText=runs(zh).join(' ');
+ // Rule names keep their English original exactly once, at the heading that introduces them.
+ for(const term of ['求和法则（Sum Rule）','常数倍数法则（Constant Multiple Rule）','几个关键记号（notation）']){
+  expect(zhText.split(term).length-1,term).toBe(1);
+ }
+ const bare=(t:string)=>t.replace(/（[A-Za-z][A-Za-z ,.\/-]*）/g,'');
+ expect(runs(zh).some((t)=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/.test(bare(t)))).toBe(false);
+ // The English reads d/dx aloud; that pronunciation is a sound, not untranslated prose.
+ expect(zhText.split('dee-y dee-x').length-1).toBe(1);
+ expect(book.sections[index].title.zh).toBe('基本求导法则');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).toContain('基本求导法则');
+ for(const leaked of ['Elementary derivative rules','The Sum Rule','Applying the power rule','Some Key Notation']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
+ expect(blanks(zh)).toBe(blanks(en));
+});

@@ -30,7 +30,7 @@ python3 -B scripts/book/status-report.py                                  # 重�
 | 行尾裸反斜杠清理 | 199 | 源文件行尾遗留 `\`（被解析成未闭合控制空格）。反复裁剪奇数长度尾部反斜杠串。集中于 `clp-3`（58）、`clp-4`（52）。 |
 | `balance`：`\left`/`\right` 配平 | 142 | 上游偶发不成对定界符（跨 `&` 或 `\\`）。按栈补配，不误伤 `\rightarrow`。`active-calculus-multi` 61、`active-calculus-single` 28。 |
 | `roots`：`\root n \of{}` → `\sqrt[n]{}` | 83 | 纯 TeX 习语，KaTeX 不支持；操作数按参数扫描而非固定花括号深度（`clp-1/sec-2-11`：`-\root{3}\of{\frac{y_0}{x_0}}` → `-\sqrt[3]{\frac{y_0}{x_0}}`）。 |
-| 其它等价重写（空格、花括号、宏展开） | 105 | 见各册 `changes`。 |
+| 其他等价重写（空格、花括号、宏展开） | 105 | 见各册 `changes`。 |
 | `colours`：xcolor 混合色 → 十六进制 | 2 | `\textcolor{orange!40!black}{…}`（`clp-2/sec-subs`）→ `\textcolor{#996300}{…}`。KaTeX 无 xcolor 混色模型。 |
 | `buildrels`：`\buildrel x \over =` → `\mathrel{\genfrac{}{}{0pt}{}{x}{=}}` | 2 | `\buildrel` 未定义于 KaTeX（`clp-3/sec-vectors`）。 |
 | `squeeze`：剥离 `\html@mathml{A}{B}`、`\mathchoice` 冗余分支 | 宏层 | 出现在册级宏定义（`clp` 记号宏、`Active Calculus` 的 `\vnabla`）而非单条公式，计入 `source-report.json` 的 `macros`。 |
@@ -129,8 +129,13 @@ python3 -B scripts/book/status-report.py                                  # 重�
 18. **`<mdash/>` 等标点空元素被整段丢弃** — PreTeXt 用空元素书写标点：`<mdash/>`、`<ndash/>`、
     `<ellipsis/>`、`<nbsp/>`、`<lq/>`、`<rq/>`、`<shortrule/>`。
     `pretext.py:node()` 没有相应分支，落入通用容器分支后因“无文本、无子节点”返回 `None`，
-    标点因此从读者页面消失（`active-calculus-single` 上游 55 处 `mdash`、16 处 `ndash`；
-    七册合计 1,740 处 `mdash`、152 处 `ndash`）。
+    标点因此从读者页面消失。计数口径（可复现）：对 `.cache/upstream/<book>/` 下全部 `*.xml`、
+    `*.ptx` 统计 `re.findall(r'<mdash\b')` 与 `re.findall(r'<ndash\b')`，得
+    `active-calculus-single` 28 处 `mdash`、16 处 `ndash`；
+    七册合计 **1,202** 处 `mdash`、**152** 处 `ndash`
+    （`ac-single` 28/16、`ac-prep` 4/2、`CLP1` 495/71、`CLP2` 420/30、`CLP3` 108/12、
+    `CLP4` 133/20、`ac-vector` 14/1）。早期草稿写作「1,740 处 `mdash`」，该数无法由上述口径复现，
+    已按实测值更正。
     表现为「`our estimate of <m>f(2.07)</m> is too large <mdash/> the local linearization overshoots`」
     被读成两句粘连，一度被误记为上游文字缺陷。
     修复：新增模块级 `TYPO` 表，在 `inline()`、`inline_only()`、`paragraph()` 三处行内遍历中
@@ -210,7 +215,8 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（**179 行**，§1.7 一轮新增 17 条、§1.8 一轮新增 7 条）优先采用全国科学技术名词审定委员会
+- 术语表 `docs/translation/GLOSSARY.tsv`（**190 行**，§1.7 一轮新增 17 条、§1.8 一轮新增 7 条、
+  §2.1 一轮新增 11 条）优先采用全国科学技术名词审定委员会
   公布词与大陆主流教材通行译法，重要术语保留英文原名。
   **括注位置规则**：英文原名只在**给出该术语定义的单元**括注一次，不在字面首次出现处括注。
   原因：同一英文句子在书内会重复出现（§1.7 有 30 余个单元的英文完全相同，
@@ -219,15 +225,18 @@ python3 -B scripts/book/status-report.py                                  # 重�
   本轮据此括注了 differentiable（§1.3）、cusp（§1.4），§1.7 的
   locally linear、jump、one-sided、left-hand limit、right-hand limit、hole、continuous、sharp corner，
   以及 §1.8 的 tangent line approximation（`1.0.0.0`）、local linearization（`5.1`）、
-  point-slope form（`2.2.11.1.0`）、principle of local linearity（`6.1.0.1.0`）。
+  point-slope form（`2.2.11.1.0`）、principle of local linearity（`6.1.0.1.0`），
+  以及 §2.1 的 Sum Rule（`12`）、Constant Multiple Rule（`26`）、notation（`16`）——
+  三者的英文原文在本节各只出现一次，故括注唯一；「幂函数法则 power rule」出现两次，按规则不括注。
   **小节标题不带括注**：标题单元同时充当书架、目录与面包屑文案，
-  `sec-1-8` 的 `zhTitle` 定为「切线近似」，英文原名留在正文定义处（回归用例已断言）。
+  `sec-1-8` 的 `zhTitle` 定为「切线近似」、`sec-2-1-elem-rules` 定为「基本求导法则」，
+  英文原名留在正文定义处（回归用例已断言）。
 - 已定稿 `critical point` 的译法并补入相关条目（此前标为 `check` 的“极值点候选”一行改为）：
   临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
   依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
   “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的八节（`active-calculus-single` §1.1–§1.8）`residual 0`、`blank 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的九节（`active-calculus-single` §1.1–§1.8、§2.1）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,813 单元全部为 `TRANSLATED`），未虚构任何人工审校。
-  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,814，多出的单元 `2.3.1`
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 3,222 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 3,223，多出的单元 `2.3.1`
   原文即专有名词 `WeBWorK`，中英同形、不含中文字符，故不计入 `status-report.py` 的保守计数。
