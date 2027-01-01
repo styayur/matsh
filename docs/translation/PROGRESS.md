@@ -47,7 +47,6 @@ CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正
 发行后复验结果：`not released`。
 
 ## 3. 本阶段完成
-## 3. 本阶段完成
 
 ### 3.1 整节翻译（首个可阅读成果）
 
@@ -92,10 +91,30 @@ CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正
   逐册比对**完全一致**；`SOURCE_MANIFEST.json` 升至 schema 2，写入 7 册 `repository` 与 `revisionVerified`，
   `measured` 全部改为从 `books/<id>/{source-report,manifest}.json` 与 `drafts/` 重算。
 
+### 3.5 交付方式授权与分支状态
+
+- 用户授权：**不提供凭据，以 push-ready 分支 `calc-zh-editions` 交付**，各册发行状态保持 `RELEASE_BLOCKED`。
+  因此本轮不执行 `git push`、PR、合并、Pages/Actions 部署、Release 上传与匿名下载复验，也不声称任何已上线地址。
+- 为满足 push-ready（可无冲突快进推送）：`origin/main` 在本地工作期间推进到 `5768307`
+  （“docs: explain 33 calculus and Julia examples in both reader languages (#41)”），分支与主线曾 5/5 分叉。
+  实查两侧改动文件集合**不相交**（上游 18 个文件 vs 本分支 3,096 个文件，交集为空；
+  上游唯一代码改动是向 `src/lib/book-render.ts` 的 `corrections` 数组追加 33 条中文/英文读者订正，
+  该数组只服务于 Julia 读者页，与本分支的 `src/library/render-edition.ts` 无关）。
+  已 `git merge --no-ff origin/main`（合并提交 `f2587eb`），零冲突；合并后
+  `git rev-list --left-right --count origin/main...HEAD` = **0 / 6**，即 `origin/main` 是 HEAD 的祖先。
+- 合并后全部闸门重跑，下表数值即**合并后**复跑所得，与合并前逐项一致。
+- 交付入口：仓库 `https://github.com/styayur/matsh`，分支 `calc-zh-editions`。
+  因本环境无凭据、无法推送，分支对象另以带前置条件的 Git bundle 离线交付，命令固定为
+  `git bundle create calc-zh-editions-<head>.bundle origin/main..calc-zh-editions`
+  （`git bundle verify` 须报 `is okay`，要求接收方已含 `origin/main@5768307`）；
+  bundle 文件名与 SHA-256 随该次交付单独记录（`BUNDLE-SHA256.txt`），不写入分支内文档，避免自指。
+  推送与后续发行需用户本人执行（见 `NEXT_TASK.md` T7）。
+
 ## 4. 门禁实测（同一环境，Node `/opt/node/node-v22.23.4-linux-x64/bin`）
 
 | 命令 | 结果 |
 | --- | --- |
+| `git merge --no-ff origin/main` | 零冲突（合并提交 `f2587eb`）；`git rev-list --left-right --count origin/main...HEAD` = 0 / 6 |
 | `python3 -B scripts/book/link-audit.py` | 9 册 / 5,951 链接 / 断链 0 / 缺页 0，exit 0 |
 | `npm run check` | 257 files，0 errors 0 warnings 0 hints |
 | `npm run validate:content` | OK: registry is consistent |
@@ -110,9 +129,11 @@ CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正
 
 ## 5. 阻断（不掩饰）
 
-1. **无 GitHub 凭据**：`gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
-   推送、PR、合并、Pages/Actions 部署、Release 附件与匿名下载 SHA-256 复验**均无法执行**。
-   需要用户提供凭据或授权以 push-ready 分支交付。
+1. **发行授权已确定为 push-ready 分支交付，但推送本身仍未执行**：用户授权不使用凭据，
+   分支 `calc-zh-editions`（HEAD `f2587eb`，已含 `origin/main@5768307`，可快进）即为交付物。
+   本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
+   因此推送、PR、合并、Pages/Actions 部署、Release 附件与匿名下载 SHA-256 复验**均无法由本环境执行**。
+   各册最终状态相应为 `RELEASE_BLOCKED`（不是 `RELEASED_*`），翻译状态 `TRANSLATION_IN_PROGRESS`。
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
 4. **全量自然语言翻译未完成**：77,923 单元中已译 1,324（1.70%），其余 76,599 单元为 `PENDING`。

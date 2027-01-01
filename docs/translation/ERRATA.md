@@ -94,10 +94,14 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 5. 发行授权与部署阻断
 
+- **交付方式已获用户授权**：不提供凭据，以 push-ready 分支 `calc-zh-editions` 交付，各册最终状态保持
+  `RELEASE_BLOCKED`（翻译状态仍为 `TRANSLATION_IN_PROGRESS`）。为达到 push-ready，已把上游主线
+  `origin/main@5768307` 以 `git merge --no-ff` 并入分支（合并提交 `f2587eb`，零冲突；两侧改动文件交集为空，
+  上游唯一代码改动是 `src/lib/book-render.ts` 的读者订正数组，与本分支的中文教材渲染路径无关），
+  合并后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 6，全部门禁重跑结果不变。
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
-  相应册的发行状态为 `RELEASE_BLOCKED`，翻译状态仍为 `TRANSLATION_IN_PROGRESS`。
-  工作保留在本地分支 `calc-zh-editions`。
+  分支对象改由带前置条件的 Git bundle 离线交付（见 `PROGRESS.md` 第 3.5 节、`NEXT_TASK.md` T7）。
 - **WebKit 端到端测试不可运行**：沙箱缺少 `libgtk-4.so.1`、`libgraphene-1.0.so.0`、`libevent-2.1.so.7`、
   `libopus.so.0`、`libgstgl-1.0.so.0`、`libgstcodecparsers-1.0.so.0`、`libavif.so.13`、`libmanette-0.2.so.0`，
   `webkit-desktop` 项目无法启动；已实跑 `chromium-desktop`、`firefox-desktop`、`mobile-chromium`。
@@ -106,7 +110,11 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（135 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
+- 术语表 `docs/translation/GLOSSARY.tsv`（143 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
+- 已定稿 `critical point` 的译法并补入相关条目（此前标为 `check` 的“极值点候选”一行改为）：
+  临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
+  依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
+  “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
 - 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的四节（`active-calculus-single` §1.1–§1.4）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
   截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 1,324 单元全部为 `TRANSLATED`），未虚构任何人工审校。

@@ -73,13 +73,32 @@ PDF/EPUB 受阻不得阻塞已合格的在线 HTML 与离线 ZIP。
   单元状态推进至 `LANGUAGE_REVIEWED`/`MATH_REVIEWED` 仅在有真实审校证据时。
 - 干净环境复建：把 TeX Live 组件清单与 Node ≥ 22.23.4 写入仓库文档/CI，从空目录复跑 `pretext-import → build → verify-editions`。
 
-## T7 发行与部署（M6/P7）— `BLOCKED`
+## T7 发行与部署（M6/P7）— `RELEASE_BLOCKED`（用户已授权以 push-ready 分支交付）
 
-缺 GitHub 凭据：无 push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
-需要用户：**提供凭据或授权**以 push-ready 分支交付。发行时每册标注
+用户决定：**不向本环境提供凭据**，以 push-ready 分支 `calc-zh-editions` 交付；各册最终状态保持 `RELEASE_BLOCKED`，
+翻译状态保持 `TRANSLATION_IN_PROGRESS`。已 `git merge --no-ff origin/main`（`5768307` → 合并提交 `f2587eb`，零冲突），
+分支现可快进推送。本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
+因此**未执行** push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
+
+由用户本人执行（本环境无法代跑）。取回分支（bundle 已随交付提供，无需本环境凭据）：
+
+```sh
+git clone https://github.com/styayur/matsh && cd matsh
+git bundle verify ../calc-zh-editions-<head>.bundle     # 须 is okay，且要求 origin/main@5768307
+git fetch ../calc-zh-editions-<head>.bundle calc-zh-editions:calc-zh-editions
+git rev-parse calc-zh-editions                          # 与交付说明中的 HEAD 一致
+git push origin calc-zh-editions
+gh pr create --base main --head calc-zh-editions --fill
+gh pr checks --watch                       # CI 须含 webkit-desktop（本沙箱缺系统库未能实跑）
+# 合并后：
+gh release create zh-calc-<book>-<rev> dist/... --title ... --notes "非官方简体中文译本…"
+```
+
+发行时的硬性标注（每册、每附件）：
 “非官方简体中文译本，采用人工智能辅助翻译及校勘，未经原作者或独立人类数学专家全面审定”；
 教材资源走 Matsh 独立标签 + 附件，不抢占应用 Latest、不无故改应用版本号；
-发行后须匿名回下载全部附件并校验 SHA-256。
+发行后须匿名回下载全部附件并校验 `SHA256SUMS`，再更新各册 `TRANSLATION_STATUS.json` 至 `RELEASED_VERIFIED`
+或 `RELEASED_WITH_LIMITATIONS`（依据复验结果，不得凭推送成功直接判定）。
 
 ## T8 环境限制披露
 
