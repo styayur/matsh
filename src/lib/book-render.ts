@@ -11,6 +11,21 @@ import type { BookPage } from './book';
 // Insert only after annotation, so source hashes, ordinal anchors and saved
 // student work stay tied to the upstream edition. Fail on stale corrections.
 const corrections=[
+ {slug:'integrals-twelve-qs',cell:'cell-15',match:'scatter!(p, [-1/(4a₀)], [1],',
+  zh:'图 6 把菱形标在高度 1。将图中的 a = 7/8 代入下方的形心积分，得到纵坐标 2791/3136 ≈ 0.890。',
+  en:'Figure 6 places the diamond at height 1. With a = 7/8 as in the figure, the centroid integral below gives a height of 2791/3136 ≈ 0.890.'},
+ {slug:'integrals-twelve-qs',cell:'cell-20',match:'mid = a₀/2 + q₀/2',
+  zh:'图 8 标出了弦 PQ 的中点。它的横坐标是 −1/(4a)，纵坐标是两端点高度的平均值，比图注提到的纵截距大 1/(8a²)。',
+  en:'Figure 8 marks the midpoint of chord PQ at x = −1/(4a). Its height is the mean of the endpoint heights, which exceeds the y-intercept mentioned in the caption by 1/(8a²).'},
+ {slug:'alternatives-plotly-plotting',cell:'cell-3',match:'var trace1 = {',
+  zh:'这段 JavaScript 用花括号创建对象，用方括号创建数组。若要得到可传给 JSON 解析器的文本，可在执行这段代码后调用 <code>JSON.stringify(trace1)</code>。',
+  en:'This JavaScript example uses braces for an object and brackets for arrays. After running it, call <code>JSON.stringify(trace1)</code> to produce text that a JSON parser can read.'},
+ {slug:'alternatives-plotly-plotting',cell:'cell-20',match:'type="scatter", mode="line"',
+  zh:'第一个数据系列绘制矩形轮廓。Plotly 的折线模式写作 <code>mode="lines"</code>，末尾有 s。',
+  en:'The first trace draws the outline of a rectangle. Use <code>mode="lines"</code> with a final s to draw it as a line in Plotly.'},
+ {slug:'alternatives-plotly-plotting',cell:'cell-27',match:'vs = range(0, pi, length=25)',
+  zh:'这里的方位角只从 0 变到 π，图中只会出现半个环面。要画完整环面，可用 <code>vs = range(0, 2pi, length=49)</code> 保持原来的角度步长。',
+  en:'The azimuth runs from 0 to π, so the plot covers half the torus. Use <code>vs = range(0, 2pi, length=49)</code> to draw the full torus at the same angular spacing.'},
  {slug:'integrals-mean-value-theorem',cell:'cell-6',match:'v_0 t + a',
   zh:'第一项中，代入上下限前的原函数是 v₀u + au²/2。对 u 从 0 到 t 积分，位移为 v₀t + at²/2 = t(v₀ + vₜ)/2。速度始终非负时，这也是路程。',
   en:'In the first choice the antiderivative is v₀u + au²/2. Evaluating it from 0 to t gives the displacement v₀t + at²/2 = t(v₀ + vₜ)/2. This also gives the distance traveled if the velocity stays nonnegative.'},
