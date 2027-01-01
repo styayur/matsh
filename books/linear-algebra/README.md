@@ -8,6 +8,8 @@
 
 在 Matsh 按 Ctrl+K 或 ⌘K，搜索范围可选“教材”篇目、“教材全文”或“教材公式 TeX”，并在教材下拉框选择“线性代数”。结果链接到对应静态 HTML 页面或其现有锚点。公式检索基于原始 TeX 字符串，不提供公式结构树或自由符号分析。
 
+> **第 3 章阅读提示**　[单射性练习](https://styayur.github.io/matsh/linear-algebra/Chapter3/Injectivity_and_surjectivity.html#Exc:InjSurj:InjChars)的解答有一处笔误。若矩阵的每一列都有主元，方程组没有自由变量，有解时解唯一。离线包中的网页和 Markdown 源文件都保留了原句，详见[勘误 E-14](ERRATA.zh-CN.md)。
+
 ## 离线阅读
 
 1. 下载上方的 `Linear-Algebra-zh-CN-offline.zip`（36,096,184 字节）并完整解压到一个文件夹。GitHub 自动生成的 `Source code` 压缩包是 Matsh 项目源码。
