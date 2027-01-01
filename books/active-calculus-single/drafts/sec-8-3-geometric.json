@@ -1,0 +1,2035 @@
+{
+ "section": "sec-8-3-geometric",
+ "source": "0ddcace08eee5f5130a198481a1b48e148586ac5fd1c57562c8e6e6ac1705df9",
+ "count": 338,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Geometric sums",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is a finite geometric sum and how can we quickly find its value, no matter how many terms are in the sum?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can a finite geometric sum be extended to an infinite geometric series? In what circumstances can we quickly find the value of an infinite geometric series?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How are finite and infinite geometric series connected to Taylor polynomials?",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "In our work in ⟨1⟩Section⟨/1⟩, we learned how to find a degree ⟦3⟧ polynomial approximation centered at a value ⟦5⟧ for a given function ⟦7⟧ with at least ⟦9⟧ derivatives. By working with several different functions and ⟦11⟧-values, we've seen that increasing the degree of the polynomial improves the approximation, and also often helps us to see a pattern in the coefficients of the Taylor polynomials.",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "For example, the degree ⟦1⟧ Taylor approximation of ⟦3⟧ at ⟦5⟧ is ⟦7⟧ and we see a pattern in the coefficients that allows us to easily generate ⟦9⟧, ⟦11⟧, or indeed ⟦13⟧ for any ⟦15⟧. Note that if we want to use ⟦17⟧ to estimate ⟦19⟧, we need to compute the sum of ⟦21⟧ terms given by ⟦23⟧ This computation suggests at least two questions: is there an easy way (without a computer) to determine the exact value of the ⟦25⟧-term sum ⟦27⟧, and is there a way we can make sense of continuing the sum indefinitely, ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "In this section, we investigate a special collection of similar sums that are called ⟨1⟩geometric⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.1.0",
+   "t": "p",
+   "en": "Let's explore sums of the form ⟦1⟧. Observe that we can think of the first term, ⟦3⟧, as ⟦5⟧, and since the powers of ⟦7⟧ include every whole number from ⟦9⟧ to ⟦11⟧, there are exactly ⟦13⟧ terms in the sum given by ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧, ⟦3⟧, and ⟦5⟧. Using the fact that each subsequent value of ⟦7⟧ can be computed by adding one additional term to the preceding sum, complete ⟨9⟩Table⟨/9⟩ with the exact (fractional) value of each sum.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.1",
+   "t": "p",
+   "en": "What do you expect will be the exact fractional value of ⟦1⟧? ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.1",
+   "t": "p",
+   "en": "Conjecture a simple formula for ⟦1⟧ that is given by a single fraction where the numerator and/or denominator depend on ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.1.1",
+   "t": "p",
+   "en": "What happens to the value of ⟦1⟧ as ⟦3⟧? Why?",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.1.1",
+   "t": "p",
+   "en": "How do the results change if we instead consider ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Finite Geometric Series",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Sums such as ⟦1⟧, ⟦3⟧, and ⟦5⟧ all share a similar structure: each has exactly ⟦7⟧ terms, and the next term in each sum is found by multiplying the last term by the same number. In the first sum, each subsequent term is found by multiplying by ⟦9⟧; in the second sum, by multiplying by ⟦11⟧; in the third sum, the multiplier is ⟦13⟧. These sums each have the form ⟦15⟧, which we call a ⟨17⟩finite geometric series⟨/17⟩ with ratio ⟦19⟧. It turns out that the value of each sum that has this form can be computed quickly without having to add all of the individual terms.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be real numbers and consider the corresponding finite geometric series ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.1.1",
+   "t": "p",
+   "en": "Our goal in this activity is to find a shortcut formula for ⟦1⟧ that can be written as a single fraction that does not involve a sum of ⟦3⟧ terms.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.1.1",
+   "t": "p",
+   "en": "Multiply both sides of ⟨1⟩Equation⟨/1⟩ by ⟦3⟧. Write the new equation in the form ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.2.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.4.1",
+   "t": "p",
+   "en": "We see that ⟦1⟧, or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.1.1",
+   "t": "p",
+   "en": "Now subtract ⟨1⟩Equation⟨/1⟩ from ⟨3⟩Equation⟨/3⟩, and explain why it follows that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.2.1",
+   "t": "p",
+   "en": "Observe that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.3.1",
+   "t": "p",
+   "en": "The key observation is that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.4.1",
+   "t": "p",
+   "en": "Next, we use ⟨1⟩Equation⟨/1⟩ in the expression ⟦3⟧ to find that ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.1.1",
+   "t": "p",
+   "en": "Solve ⟨1⟩Equation⟨/1⟩ for ⟦3⟧ to find a simple formula for ⟦5⟧ that does not involve adding ⟦7⟧ terms.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.2.1",
+   "t": "p",
+   "en": "Observe that we can remove a factor of ⟦1⟧ from ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.4.1",
+   "t": "p",
+   "en": "Using the fact that ⟦1⟧, we see that ⟦3⟧ so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.1.1",
+   "t": "p",
+   "en": "How would your work above change if instead of the original geometric sum ⟦1⟧, we considered the situation with ⟦3⟧, ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.2.1",
+   "t": "p",
+   "en": "Note that we can remove a factor of ⟦1⟧ from every term.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.5.4.1",
+   "t": "p",
+   "en": "If instead of the original geometric sum ⟦1⟧, we had ⟦3⟧ and ⟦5⟧, the only thing that would change is that our shortcut formula for ⟦7⟧ would be multiplied by ⟦9⟧: ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "The ideas in ⟨1⟩Activity⟨/1⟩ can be extended to the general case for any value of ⟦3⟧ and any value of ⟦5⟧. In particular, replacing ⟦7⟧ with ⟦9⟧ and ⟦11⟧ with ⟦13⟧, our work shows that by finding ⟦15⟧ and then subtracting that quantity from ⟦17⟧, we get ⟦19⟧, so that ⟦21⟧, and therefore ⟦23⟧. We summarize this result formally as follows.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "h3",
+   "en": "The value of a finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "3.4.1",
+   "t": "p",
+   "en": "A finite geometric series ⟦1⟧ is a sum of the form ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are real numbers such that ⟦9⟧. The exact value of the finite geometric series ⟦11⟧ can be computed directly as ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.5.1",
+   "t": "h3",
+   "en": "The value of a finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1",
+   "t": "p",
+   "en": "Use the shortcut formula in ⟨1⟩Equation⟨/1⟩ to find the exact value of the finite geometric series ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1",
+   "t": "p",
+   "en": "We can view the given sum as the finite geometric series ⟦1⟧ that has ⟦3⟧ and ⟦5⟧. By ⟨7⟩Equation⟨/7⟩, it follows that ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.6.1",
+   "t": "h3",
+   "en": "The value of another finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.1",
+   "t": "p",
+   "en": "Use the shortcut formula in ⟨1⟩Equation⟨/1⟩ to find the exact value of the finite geometric series ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.1",
+   "t": "p",
+   "en": "We can view the given sum as the finite geometric series ⟦1⟧ that has ⟦3⟧ and ⟦5⟧. By ⟨7⟩Equation⟨/7⟩, it follows that ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.7.1",
+   "t": "h3",
+   "en": "The value of one more finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.1",
+   "t": "p",
+   "en": "Use the shortcut formula in ⟨1⟩Equation⟨/1⟩ to find the exact value of the finite geometric series ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧, so since this sum begins with ⟦3⟧, this is a finite geometric series with ⟦5⟧ terms. Hence we can view the given sum as the finite geometric series ⟦7⟧ that has ⟦9⟧ and ⟦11⟧: ⟦13⟧. By ⟨15⟩Equation⟨/15⟩, we find that ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Infinite Geometric Series",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Our initial introduction to sums with many terms came from Taylor polynomial approximations such as ⟦1⟧. Because the approximation gets better as we add more terms, it's natural to think about the possibility of the sum extending forever. We begin by asking this question for a finite geometric series such as ⟦3⟧: what happens if we let the sum continue indefinitely?",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.2.1",
+   "t": "h3",
+   "en": "An infinite geometric series",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1",
+   "t": "p",
+   "en": "Can we find the value of ⟦1⟧, where the sum never terminates?",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.1",
+   "t": "p",
+   "en": "In ⟨1⟩Preview Activity⟨/1⟩, we saw that for the finite geometric series ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, and indeed ⟦15⟧. If we now multiply both the numerator and denominator by ⟦17⟧, we find that ⟦19⟧. We can view ⟦21⟧ as a ⟨23⟩partial sum⟨/23⟩ (indeed, the sum of the first ⟦25⟧ terms) of the infinite geometric series ⟦27⟧ whose value we seek. Plotting these partial sums on a number line, we see evidence that the value of the ⟦29⟧th partial sum is approaching ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, and the number ⟦11⟧ on the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.3",
+   "t": "p",
+   "en": "Indeed, we observe that each partial sum lies halfway between the preceding partial sum and the number ⟦1⟧: ⟦3⟧ is halfway between ⟦5⟧ and ⟦7⟧; ⟦9⟧ is halfway between ⟦11⟧ and ⟦13⟧; and so on. This shows that the partial sums ⟦15⟧ are approaching ⟦17⟧ as ⟦19⟧ increases without bound.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.4",
+   "t": "p",
+   "en": "We can see this more formally in ⟨1⟩Equation⟨/1⟩ if we divide the two terms in the numerator of ⟦3⟧ by the denominator. Doing so, an equivalent formula for ⟦5⟧ is ⟦7⟧. In ⟨9⟩Equation⟨/9⟩, if we let ⟦11⟧, we have ⟦13⟧, since ⟦15⟧ as ⟦17⟧ increases without bound.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.5",
+   "t": "p",
+   "en": "Thus, it makes sense to say that the sum of the infinite geometric series ⟦1⟧ is finite and that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "⟨0⟩Example⟨/0⟩ demonstrates the general principle that we use to determine if any infinite series has a finite value: we consider the ⟨2⟩partial sum⟨/2⟩, ⟦4⟧, which is the finite sum of the first ⟦6⟧ terms, and then investigate whether the partial sums converge to a single value as ⟦8⟧ increases without bound. For geometric series, determining whether the partial sums converge or not is straightforward.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "h3",
+   "en": "The value of an infinite geometric series",
+   "zh": null
+  },
+  {
+   "i": "4.4.1",
+   "t": "p",
+   "en": "An infinite geometric series ⟦1⟧ is a sum of the form ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are real numbers. If ⟦9⟧, then the infinite geometric series converges to the finite value ⟦11⟧. If ⟦13⟧, then the infinite geometric series does not converge to a finite value.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "⟨0⟩Equation⟨/0⟩ holds because when ⟦2⟧, it follows that ⟦4⟧ as ⟦6⟧. Indeed, when ⟦8⟧, we see by taking the limit as ⟦10⟧ in ⟨12⟩Equation⟨/12⟩ that ⟦14⟧. In ⟨16⟩Exercise⟨/16⟩, we will explore why the infinite geometric series does not converge when ⟦18⟧ and when ⟦20⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "As in our work in ⟨1⟩Chapter⟨/1⟩ with Riemann sums, we can use sigma notation (see also ⟨3⟩Subsection⟨/3⟩) to express a sum in convenient shorthand. For instance, it's equivalent to write ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "Furthermore, we can use sigma notation for a more concise way to express an infinite geometric series. For example, it is equivalent to write ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.1.0",
+   "t": "p",
+   "en": "For each of the following infinite geometric series, determine the values of ⟦1⟧ and ⟦3⟧, compute the partial sums ⟦5⟧ and ⟦7⟧ exactly (writing each as a fraction), and if the infinite geometric series converges, find its value.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.3.1",
+   "t": "p",
+   "en": "For ⟦1⟧, we observe that ⟦3⟧ and ⟦5⟧. Thus, ⟦7⟧ and ⟦9⟧. We see evidence in the partial sums that the infinite geometric series converges. Indeed, ⟦11⟧, so the series converges and its sum is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.3.1",
+   "t": "p",
+   "en": "The sum ⟦1⟧ is geometric with ⟦3⟧ and ⟦5⟧. Therefore, ⟦7⟧ and ⟦9⟧. With ⟦11⟧, the infinite geometric series converges and its sum is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧; the infinite series diverges.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.3.1",
+   "t": "p",
+   "en": "In the sum ⟦1⟧, we notice that to get from one term to the next, say from ⟦3⟧ to ⟦5⟧, we have to multiply by ⟦7⟧. Thus, the geometric sum has ⟦9⟧ and ⟦11⟧. Since ⟦13⟧, the infinite series diverges, but we can still find the partial sums ⟦15⟧ and ⟦17⟧: ⟦19⟧ and ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.5.3.1",
+   "t": "p",
+   "en": "For the sum written in sigma notation, ⟦1⟧, it's helpful to write out the first several terms: ⟦3⟧. This shows that ⟦5⟧ and ⟦7⟧ so ⟦9⟧, ⟦11⟧, and with ⟦13⟧ the sum of the convergent series is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.6.3.1",
+   "t": "p",
+   "en": "Expanding the infinite sum, ⟦1⟧ and we see that ⟦3⟧ and ⟦5⟧. Thus, ⟦7⟧, ⟦9⟧, and with ⟦11⟧ the sum of the convergent series is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "How geometric series naturally connect to Taylor polynomials",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "If we take ⟦1⟧ in ⟨3⟩Equation⟨/3⟩ and ⟨5⟩Equation⟨/5⟩, we see that ⟦7⟧, provided that ⟦9⟧. To study this equation further, we are going to let ⟦11⟧ vary and thus we introduce the function ⟦13⟧ and replace ⟦15⟧ by ⟦17⟧ in ⟨19⟩Equation⟨/19⟩ to have ⟦21⟧, which is valid for ⟦23⟧. One reason this equation is interesting is that we have a function ⟦25⟧ that can be represented in two different ways: as the rational function ⟦27⟧, and as the infinite polynomial function ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "For ⟦1⟧ such that ⟦3⟧, we know from ⟨5⟩Equation⟨/5⟩ that the infinite geometric series ⟦7⟧ converges. Thus, it follows that partial sums of the series will approximate its value, which means ⟦9⟧. Since the series converges for ⟦11⟧, this also means the approximate equality in ⟨13⟩⟨/13⟩ holds for ⟦15⟧ near ⟦17⟧. This result reminds us of approximations generated by Taylor polynomials of degree ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "Moreover, because the infinite series converges, the larger the value of ⟦1⟧, the better the approximation will be. Plotting the function ⟦3⟧ along with several of the polynomials that arise for different choices of ⟦5⟧, say ⟦7⟧, ⟦9⟧, and ⟦11⟧, we see the impact of increasing the degree ⟦13⟧ in ⟨15⟩Figure⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ (blue, no dashes), ⟦3⟧ (light gray, small dashes), ⟦5⟧ (medium gray, medium dashes), and ⟦7⟧ (dark gray, long dashes).",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "In particular, we observe that as the degree of the polynomial approximation increases, the polynomial not only appears closer to ⟦1⟧, but does so on a wider interval of ⟦3⟧-values. Since the infinite series only converges when ⟦5⟧ and the function ⟦7⟧ is undefined when ⟦9⟧, we also expect the approximations to only be accurate on an interval that lies within ⟦11⟧. This also reminds of our earlier work with Taylor polynomials where in images such as ⟨13⟩Figure⟨/13⟩, increasing the degree of the Taylor polynomial similarly improves the approximation.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "In our recent preceding work, we arrived at the function ⟦1⟧ by starting with the infinite geometric series ⟦3⟧ and exploring its partial sums. Next, we change perspective and start with function ⟦5⟧ and determine the Taylor polynomial approximations to ⟦7⟧ that are centered at ⟦9⟧ in order to see an interesting connection.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.1.0",
+   "t": "p",
+   "en": "Consider the function ⟦1⟧. Find the degree ⟦3⟧ Taylor polynomial approximation centered at ⟦5⟧ for ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.1.1",
+   "t": "p",
+   "en": "To begin finding ⟦1⟧, do the usual work of computing the various derivatives of ⟦3⟧ and their respective values at ⟦5⟧; note that it's helpful to view ⟦7⟧ in the form ⟦9⟧ so that we can easily compute the derivatives of ⟦11⟧ using the chain rule. For instance, ⟦13⟧ where the first ⟨15⟩⟦15.0⟧⟨/15⟩ arises from the power rule, while the second ⟨17⟩⟦17.0⟧⟨/17⟩ results from the chain rule, since ⟦19⟧. In order to see key patterns that arise, it's helpful not to combine the products of numbers that arise in the various derivatives. Record the first five derivatives of ⟦21⟧ in the spaces provided below. ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.2.3.1",
+   "t": "p",
+   "en": "The first five derivatives of ⟦1⟧ are shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.1.1",
+   "t": "p",
+   "en": "Next, evaluate the derivatives you determined in (a) at ⟦1⟧ and use these to find the values of the coefficients of the Taylor polynomial centered at ⟦3⟧. Record your work in the blank spaces provided. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.3.3.1",
+   "t": "p",
+   "en": "Evaluating the derivatives at ⟦1⟧ and finding the various values of ⟦3⟧, we see the results below.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.1.1",
+   "t": "p",
+   "en": "What pattern do you observe in the value of ⟦1⟧? State the degree ⟦3⟧ Taylor polynomial, ⟦5⟧, as well as the formula you expect for the general degree ⟦7⟧ Taylor polynomial, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.4.3.1",
+   "t": "p",
+   "en": "We see that for every ⟦1⟧, ⟦3⟧. Thus, ⟦5⟧ and more generally ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.1.1",
+   "t": "p",
+   "en": "By identifying the value of ⟦1⟧, explain why the degree ⟦3⟧ Taylor polynomial ⟦5⟧ can be thought of as a finite geometric series.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is a finite geometric sum with ⟦2⟧ and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.5.3.1",
+   "t": "p",
+   "en": "Note that each subsequent term in ⟦1⟧ results from multiplying the previous term by ⟦3⟧, so ⟦5⟧ is a finite geometric sum with ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.1.1",
+   "t": "p",
+   "en": "What is the Taylor series centered at ⟦1⟧ for ⟦3⟧? (As we will see in the next section, the ⟨5⟩Taylor series⟨/5⟩ of a function is the infinite series that results by simply extending the Taylor polynomials indefinitely.)",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.2.1",
+   "t": "p",
+   "en": "⟦0⟧ which is an infinite geometric sum with ⟦2⟧ and ⟦4⟧ whose sum (for ⟦6⟧) is ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.0.6.3.1",
+   "t": "p",
+   "en": "If we let the finite sum continue indefinitely, we see that the Taylor series centered at ⟦1⟧ for ⟦3⟧ is ⟦5⟧ which is an infinite geometric sum with ⟦7⟧ and ⟦9⟧ whose sum (for ⟦11⟧) is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Summary",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.0.0",
+   "t": "p",
+   "en": "A finite geometric series ⟦1⟧ is a sum of the form ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are real numbers such that ⟦9⟧. The value of the finite geometric series ⟦11⟧ can be computed directly as ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.0",
+   "t": "p",
+   "en": "An infinite geometric series ⟦1⟧ is a sum of the form ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are real numbers. If ⟦9⟧, then the infinite geometric series converges to the finite value ⟦11⟧. If ⟦13⟧, then the infinite geometric series does not converge to a finite sum.",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.0",
+   "t": "p",
+   "en": "If we consider the infinite geometric series with ⟦1⟧ and ⟦3⟧ and replace ⟦5⟧ with ⟦7⟧, we can say that ⟦9⟧. As we found in ⟨11⟩Activity⟨/11⟩, the Taylor series centered at ⟦13⟧ for ⟦15⟧ is precisely the infinite geometric series ⟦17⟧ and we know this series is equal to ⟦19⟧ for ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.1",
+   "t": "h2",
+   "en": "Finding the sum of a finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.1",
+   "t": "h2",
+   "en": "Finding the sum of an infinite geometric series",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.1",
+   "t": "h2",
+   "en": "Determining whether or not an infinite series is geometric",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩Equation⟨/1⟩, we learned that for an infinite geometric series ⟦3⟧, if ⟦5⟧, then ⟦7⟧. This result provides a quick way to determine the value of an infinite geometric series that converges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2",
+   "t": "p",
+   "en": "In this exercise, we explore why the infinite geometric series fails to converge when ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.0.0",
+   "t": "p",
+   "en": "If we consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧, we get the sum ⟦5⟧, where there are ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.0.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, and ⟦5⟧. What is the general formula for ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.0.2.1.0",
+   "t": "p",
+   "en": "Explain why the sequence ⟦1⟧ does not converge to a finite value. Contrast this with, for example, our work in ⟨3⟩Example⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.1.0",
+   "t": "p",
+   "en": "Next, consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧, which is the sum ⟦5⟧, where there are ⟦7⟧ terms in the sum. (We view the first ⟨9⟩⟦9.0⟧⟨/9⟩ as resulting from ⟨11⟩⟦11.0⟧⟨/11⟩.)",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.1.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧. What do you observe?",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.1.2.1.0",
+   "t": "p",
+   "en": "Explain why the sequence ⟦1⟧ does not converge to a finite value. Contrast this with, for example, our work in ⟨3⟩Example⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.2.0",
+   "t": "p",
+   "en": "Now consider the geometric sum with ⟦1⟧ and ⟦3⟧, so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.2.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, and ⟦5⟧. What is the general formula for ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0.2.2.1.0",
+   "t": "p",
+   "en": "What do you observe happens to these partial sums as ⟦1⟧ increases without bound? What does this tell us about the infinite geometric series ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.0.0",
+   "t": "p",
+   "en": "For ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.0.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, and ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.0.2.1.0",
+   "t": "p",
+   "en": "The infinite sum ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.1.0",
+   "t": "p",
+   "en": "For ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.1.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, ⟦6⟧, and ⟦8⟧ when ⟦10⟧ is even, and ⟦12⟧ when ⟦14⟧ is odd.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.1.2.1.0",
+   "t": "p",
+   "en": "The infinite sum ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.2.0",
+   "t": "p",
+   "en": "For ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.2.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧, so ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.2.2.1.0",
+   "t": "p",
+   "en": "The infinite geometric series ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.0.0",
+   "t": "p",
+   "en": "We consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧: ⟦5⟧, which has ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.0.2.0.0",
+   "t": "p",
+   "en": "Using ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, ⟦7⟧, and more generally, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.0.2.1.0",
+   "t": "p",
+   "en": "Because the sequence ⟦1⟧ increases without bound, partial sums of the series never approach a single finite value, so the sequence diverges, which means the infinite sum ⟦3⟧ also diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.1.0",
+   "t": "p",
+   "en": "Next, we consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧: ⟦5⟧, which has ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.1.2.0.0",
+   "t": "p",
+   "en": "Using ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧, and thus that ⟦11⟧ when ⟦13⟧ is even, and ⟦15⟧ when ⟦17⟧ is odd.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.1.2.1.0",
+   "t": "p",
+   "en": "Because the sequence ⟦1⟧ alterates between the values ⟦3⟧ and ⟦5⟧ partial sums of the series never approach a single finite value, so the sequence diverges, which means the infinite sum ⟦7⟧ also diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.2.0",
+   "t": "p",
+   "en": "Finally, we consider the geometric sum with ⟦1⟧ and ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.2.2.0.0",
+   "t": "p",
+   "en": "Using the formula ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, and ⟦7⟧, so ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.2.2.1.0",
+   "t": "p",
+   "en": "The partial sums ⟦1⟧ increase without bound, so the infinite geometric series ⟦3⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.0.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.1.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.2.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.3.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.4.0",
+   "t": "p",
+   "en": "Write an infinite series that represents the total distance traveled by the ball. Then determine the value of this series.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.5.0.1.0.0",
+   "t": "p",
+   "en": "When the ball is dropped from a height ⟦1⟧, if we assume the only force acting on it is the acceleration due to gravity, then the height of the ball at time ⟦3⟧ is given by ⟦5⟧. Use this formula to determine the time it takes for the ball to hit the ground after being dropped from height ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.5.0.1.1.0",
+   "t": "p",
+   "en": "Use your work in the preceding item, along with that in (a)-(e) above to determine the total amount of time the ball is in the air.",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.11.5.0",
+   "t": "p",
+   "en": "Next, let's determine the total amount of time the ball is in the air. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1",
+   "t": "p",
+   "en": "Suppose you drop a golf ball onto a hard surface from a height ⟦1⟧. The collision with the ground causes the ball to lose energy and so it will not bounce back to its original height. The ball will then fall again to the ground, bounce back up, and continue. Assume that at each bounce the ball rises back to a height ⟦3⟧ of the height from which it dropped. Let ⟦5⟧ be the height of the ball on the ⟦7⟧th bounce, with ⟦9⟧. In this exercise we will determine the distance traveled by the ball and the time it takes to travel that distance. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1.0.4.0",
+   "t": "p",
+   "en": "The distance traveled by the ball is ⟦1⟧, which is finite.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.0.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.1.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.2.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.3.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.4.0",
+   "t": "p",
+   "en": "The distance traveled by the ball is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0.4.2",
+   "t": "p",
+   "en": "So no matter what the initial height of the ball, the ball will bounce infinitely many times but only travel a finite distance.",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.1",
+   "t": "p",
+   "en": "It is important to understand the power of geometric growth compared to linear growth. Suppose you are hired for a job that will take you 30 days to complete and are offered two options for how you'll be compensated.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.0.0.0",
+   "t": "h2",
+   "en": "Option 1.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.0.0.1",
+   "t": "p",
+   "en": "You can be paid $500 per day, or",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.0.1.0",
+   "t": "h2",
+   "en": "Option 2.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.0.1.1",
+   "t": "p",
+   "en": "You can be paid 1 cent the first day, 2 cents the second day, 4 cents the third day, 8 cents the fourth day, and so on, doubling the amount you are paid each day.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.3.0.0.0",
+   "t": "p",
+   "en": "How much will you be paid for the job in total under Option 1?",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.3.0.1.0",
+   "t": "p",
+   "en": "Complete ⟨1⟩Table⟨/1⟩ to determine the pay you will receive under Option 2 for the first 10 days.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.3.0.2.0",
+   "t": "p",
+   "en": "Find a formula for the amount paid ⟨1⟩on⟨/1⟩ day ⟦3⟧, as well as for the total amount paid ⟨5⟩by⟨/5⟩ day ⟦7⟧. Use this formula to determine which option (1 or 2) you should take.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ dollars.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0.1.0.0.0.0.0",
+   "t": "td",
+   "en": "Day",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0.1.0.0.0.0.1",
+   "t": "td",
+   "en": "Pay on this day",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0.1.0.0.0.0.2",
+   "t": "td",
+   "en": "Total amount paid to date",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0.0.0",
+   "t": "p",
+   "en": "You will be paid ⟦1⟧ dollars under Option 1.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0.1.0.0.0.0.0",
+   "t": "td",
+   "en": "Day",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0.1.0.0.0.0.1",
+   "t": "td",
+   "en": "Pay on this day",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0.1.0.0.0.0.2",
+   "t": "td",
+   "en": "Total amount paid to date",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0.2.0",
+   "t": "p",
+   "en": "On day ⟦1⟧ you are paid ⟦3⟧ dollars and the total amount paid is ⟦5⟧. So on day 30 under Option 2 the total payment will be ⟦7⟧, so Option 2 is definitely the better deal.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.0.1",
+   "t": "h2",
+   "en": "Finding the sum of a finite geometric series",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.1",
+   "t": "h2",
+   "en": "Finding the sum of an infinite geometric series",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.1",
+   "t": "h2",
+   "en": "Determining whether or not an infinite series is geometric",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.3.1",
+   "t": "h2",
+   "en": "Investigating a geometric series that depends on a variable ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩Equation⟨/1⟩, we learned that for an infinite geometric series ⟦3⟧, if ⟦5⟧, then ⟦7⟧. This result provides a quick way to determine the value of an infinite geometric series that converges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.2",
+   "t": "p",
+   "en": "In this exercise, we explore why the infinite geometric series fails to converge when ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.0.0",
+   "t": "p",
+   "en": "If we consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧, we get the sum ⟦5⟧, where there are ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.0.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, and ⟦5⟧. What is the general formula for ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.0.2.1.0",
+   "t": "p",
+   "en": "Explain why the sequence ⟦1⟧ does not converge to a finite value. Contrast this with, for example, our work in ⟨3⟩Example⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.1.0",
+   "t": "p",
+   "en": "Next, consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧, which is the sum ⟦5⟧, where there are ⟦7⟧ terms in the sum. (We view the first ⟨9⟩⟦9.0⟧⟨/9⟩ as resulting from ⟨11⟩⟦11.0⟧⟨/11⟩.)",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.1.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧. What do you observe?",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.1.2.1.0",
+   "t": "p",
+   "en": "Explain why the sequence ⟦1⟧ does not converge to a finite value. Contrast this with, for example, our work in ⟨3⟩Example⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.2.0",
+   "t": "p",
+   "en": "Now consider the geometric sum with ⟦1⟧ and ⟦3⟧, so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.2.2.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, ⟦3⟧, and ⟦5⟧. What is the general formula for ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.4.1.3.0.2.2.1.0",
+   "t": "p",
+   "en": "What do you observe happens to these partial sums as ⟦1⟧ increases without bound? What does this tell us about the infinite geometric series ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.0.0",
+   "t": "p",
+   "en": "For ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.0.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, and ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.0.2.1.0",
+   "t": "p",
+   "en": "The infinite sum ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.1.0",
+   "t": "p",
+   "en": "For ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.1.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, ⟦6⟧, and ⟦8⟧ when ⟦10⟧ is even, and ⟦12⟧ when ⟦14⟧ is odd.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.1.2.1.0",
+   "t": "p",
+   "en": "The infinite sum ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.2.0",
+   "t": "p",
+   "en": "For ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.2.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧, so ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.2.1.0.2.2.1.0",
+   "t": "p",
+   "en": "The infinite geometric series ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.0.0",
+   "t": "p",
+   "en": "We consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧: ⟦5⟧, which has ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.0.2.0.0",
+   "t": "p",
+   "en": "Using ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, ⟦7⟧, and more generally, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.0.2.1.0",
+   "t": "p",
+   "en": "Because the sequence ⟦1⟧ increases without bound, partial sums of the series never approach a single finite value, so the sequence diverges, which means the infinite sum ⟦3⟧ also diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.1.0",
+   "t": "p",
+   "en": "Next, we consider the finite geometric series that results when ⟦1⟧ and ⟦3⟧: ⟦5⟧, which has ⟦7⟧ terms in the sum.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.1.2.0.0",
+   "t": "p",
+   "en": "Using ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧, and thus that ⟦11⟧ when ⟦13⟧ is even, and ⟦15⟧ when ⟦17⟧ is odd.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.1.2.1.0",
+   "t": "p",
+   "en": "Because the sequence ⟦1⟧ alterates between the values ⟦3⟧ and ⟦5⟧ partial sums of the series never approach a single finite value, so the sequence diverges, which means the infinite sum ⟦7⟧ also diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.2.0",
+   "t": "p",
+   "en": "Finally, we consider the geometric sum with ⟦1⟧ and ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.2.2.0.0",
+   "t": "p",
+   "en": "Using the formula ⟦1⟧, we see that ⟦3⟧, ⟦5⟧, and ⟦7⟧, so ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.0.2.2.1.0",
+   "t": "p",
+   "en": "The partial sums ⟦1⟧ increase without bound, so the infinite geometric series ⟦3⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.0.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.1.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.2.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.3.0",
+   "t": "p",
+   "en": "Determine a formula for ⟦1⟧ in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.4.0",
+   "t": "p",
+   "en": "Write an infinite series that represents the total distance traveled by the ball. Then determine the value of this series.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.5.0.1.0.0",
+   "t": "p",
+   "en": "When the ball is dropped from a height ⟦1⟧, if we assume the only force acting on it is the acceleration due to gravity, then the height of the ball at time ⟦3⟧ is given by ⟦5⟧. Use this formula to determine the time it takes for the ball to hit the ground after being dropped from height ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.5.0.1.1.0",
+   "t": "p",
+   "en": "Use your work in the preceding item, along with that in (a)-(e) above to determine the total amount of time the ball is in the air.",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1.11.5.0",
+   "t": "p",
+   "en": "Next, let's determine the total amount of time the ball is in the air. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.5.1.1",
+   "t": "p",
+   "en": "Suppose you drop a golf ball onto a hard surface from a height ⟦1⟧. The collision with the ground causes the ball to lose energy and so it will not bounce back to its original height. The ball will then fall again to the ground, bounce back up, and continue. Assume that at each bounce the ball rises back to a height ⟦3⟧ of the height from which it dropped. Let ⟦5⟧ be the height of the ball on the ⟦7⟧th bounce, with ⟦9⟧. In this exercise we will determine the distance traveled by the ball and the time it takes to travel that distance. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "8.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.5.2.1.0.4.0",
+   "t": "p",
+   "en": "The distance traveled by the ball is ⟦1⟧, which is finite.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.0.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.1.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.2.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.3.0",
+   "t": "p",
+   "en": "Since the ball bounces back ⟦1⟧ of the original height, we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.4.0",
+   "t": "p",
+   "en": "The distance traveled by the ball is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.5.3.1.0.4.2",
+   "t": "p",
+   "en": "So no matter what the initial height of the ball, the ball will bounce infinitely many times but only travel a finite distance.",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.1",
+   "t": "p",
+   "en": "It is important to understand the power of geometric growth compared to linear growth. Suppose you are hired for a job that will take you 30 days to complete and are offered two options for how you'll be compensated.",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.2.0.0.0",
+   "t": "h2",
+   "en": "Option 1.",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.2.0.0.1",
+   "t": "p",
+   "en": "You can be paid $500 per day, or",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.2.0.1.0",
+   "t": "h2",
+   "en": "Option 2.",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.2.0.1.1",
+   "t": "p",
+   "en": "You can be paid 1 cent the first day, 2 cents the second day, 4 cents the third day, 8 cents the fourth day, and so on, doubling the amount you are paid each day.",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.3.0.0.0",
+   "t": "p",
+   "en": "How much will you be paid for the job in total under Option 1?",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.3.0.1.0",
+   "t": "p",
+   "en": "Complete ⟨1⟩Table⟨/1⟩ to determine the pay you will receive under Option 2 for the first 10 days.",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.3.0.2.0",
+   "t": "p",
+   "en": "Find a formula for the amount paid ⟨1⟩on⟨/1⟩ day ⟦3⟧, as well as for the total amount paid ⟨5⟩by⟨/5⟩ day ⟦7⟧. Use this formula to determine which option (1 or 2) you should take.",
+   "zh": null
+  },
+  {
+   "i": "8.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.6.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ dollars.",
+   "zh": null
+  },
+  {
+   "i": "8.6.2.1.0.1.0.0.0.0.0",
+   "t": "td",
+   "en": "Day",
+   "zh": null
+  },
+  {
+   "i": "8.6.2.1.0.1.0.0.0.0.1",
+   "t": "td",
+   "en": "Pay on this day",
+   "zh": null
+  },
+  {
+   "i": "8.6.2.1.0.1.0.0.0.0.2",
+   "t": "td",
+   "en": "Total amount paid to date",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.1.0.0.0",
+   "t": "p",
+   "en": "You will be paid ⟦1⟧ dollars under Option 1.",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.1.0.1.0.0.0.0.0",
+   "t": "td",
+   "en": "Day",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.1.0.1.0.0.0.0.1",
+   "t": "td",
+   "en": "Pay on this day",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.1.0.1.0.0.0.0.2",
+   "t": "td",
+   "en": "Total amount paid to date",
+   "zh": null
+  },
+  {
+   "i": "8.6.3.1.0.2.0",
+   "t": "p",
+   "en": "On day ⟦1⟧ you are paid ⟦3⟧ dollars and the total amount paid is ⟦5⟧. So on day 30 under Option 2 the total payment will be ⟦7⟧, so Option 2 is definitely the better deal.",
+   "zh": null
+  }
+ ]
+}

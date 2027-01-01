@@ -1,0 +1,2065 @@
+{
+ "section": "sec-4-2-riemann",
+ "source": "200b72b078a9f5961ae4ce36c5982a58551bca0a2823c628810457cb716a58f0",
+ "count": 343,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Riemann sums",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can we use a Riemann sum to estimate the area between a given curve and the horizontal axis over a particular interval?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What are the differences among left, right, middle, and random Riemann sums?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How can we write Riemann sums in an abbreviated form?",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "In ⟨1⟩Section⟨/1⟩, we learned that if an object moves with positive velocity ⟦3⟧, the area between ⟦5⟧ and the ⟦7⟧-axis over a given time interval tells us the distance traveled by the object over that time period. If ⟦9⟧ is sometimes negative and we view the area of any region below the ⟦11⟧-axis as having an associated negative sign, then the sum of these signed areas tells us the moving object's change in position over a given time interval.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "p",
+   "en": "For instance, for the velocity function given in ⟨1⟩Figure⟨/1⟩, if the areas of shaded regions are ⟦3⟧, ⟦5⟧, and ⟦7⟧ as labeled, then the total distance ⟦9⟧ traveled by the moving object on ⟦11⟧ is ⟦13⟧, while the total change in the object's position on ⟦15⟧ is ⟦17⟧. Because the motion is in the negative direction on the interval where ⟦19⟧, we subtract ⟦21⟧ to determine the object's total change in position.",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.0",
+   "t": "figcaption",
+   "en": "A velocity function that is sometimes negative.",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "Of course, finding ⟦1⟧ and ⟦3⟧ for the graph in ⟨5⟩Figure⟨/5⟩ presumes that we can actually find the areas ⟦7⟧, ⟦9⟧, and ⟦11⟧. So far, we have worked with velocity functions that were either constant or linear so that we could find the exact area bounded by the velocity function and the horizontal axis through a combination of rectangles and triangles. But when the curve bounds a region that is not a familiar geometric shape, we cannot find its area exactly without some key ideas in calculus. Indeed, this is one of our biggest goals in ⟨13⟩Chapter⟨/13⟩: to learn how to find the exact area bounded between a curve and the horizontal axis for as many different types of functions as possible.",
+   "zh": null
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "In ⟨1⟩Activity⟨/1⟩, we approximated the area under a nonlinear velocity function using rectangles. In the following preview activity, we consider three different options for the heights of the rectangles we will use.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.1.0",
+   "t": "p",
+   "en": "A person walking along a straight path has her velocity in miles per hour at time ⟦1⟧ given by the function ⟦3⟧, for times in the interval ⟦5⟧. The graph of this function is also given in each of the three diagrams in the following figure.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.1.2",
+   "t": "p",
+   "en": "Note that in each diagram, we use four rectangles to estimate the area under ⟦1⟧ on the interval ⟦3⟧, but the method by which the four rectangles' respective heights are decided varies among the three individual graphs.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.2.1.1",
+   "t": "p",
+   "en": "How are the heights of rectangles in the left-most diagram being chosen? Explain, and hence determine the value of ⟦1⟧ by evaluating the function ⟦3⟧ at appropriately chosen values and observing the width of each rectangle. Note, for example, that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.3.1.1",
+   "t": "p",
+   "en": "Explain how the heights of rectangles are being chosen in the middle diagram and find the value of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.4.1.1",
+   "t": "p",
+   "en": "Likewise, determine the pattern of how heights of rectangles are chosen in the right-most diagram and determine ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5.0.5.1.1",
+   "t": "p",
+   "en": "Of the estimates ⟦1⟧, ⟦3⟧, and ⟦5⟧, which do you think is the best approximation of ⟦7⟧, the total distance the person traveled on ⟦9⟧? Why?",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h2",
+   "en": "PROTEUS exercises",
+   "zh": null
+  },
+  {
+   "i": "3.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1.5.0.0",
+   "t": "figcaption",
+   "en": "Axes for plotting.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩Section⟨/1⟩, we used a formula for a velocity function to choose the heights of rectangles. However, in most realistic scenarios, it is often the case that a formula is not given, and all we have is discrete data. For instance, here is ⟨3⟩velocity data⟨/3⟩ from the first 12 seconds after ignition of the Saturn V rocket. ⟦5⟧ Throughout this activity, we'll use three rectangles, each with a width of ⟦7⟧ sec, to estimate the area under the velocity function ⟦9⟧ on the time interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.0",
+   "t": "p",
+   "en": "Plot the given data on the set of axes provided in ⟨1⟩Figure⟨/1⟩ with time on the horizontal axis and the velocity on the vertical axis.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.1.0",
+   "t": "p",
+   "en": "Create three rectangles in a consistent way, using the plotted data to provide the heights of each rectangle. Draw the three rectangles on your graph.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.2.0",
+   "t": "p",
+   "en": "Use the heights you determined for each rectangle to determine the area of each rectangle; include units in your answer. What does the area of each rectangle represent in the context of the rocket launch?",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.3.0",
+   "t": "p",
+   "en": "Add up the areas of each of the three rectangles to produce an estimate for the ⟨1⟩total⟨/1⟩ area under the velocity function ⟦3⟧ on the interval ⟦5⟧. Give your answer as a single number with units. What does this value represent in the context of the rocket launch?",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.4.0",
+   "t": "p",
+   "en": "As illustrated in ⟨1⟩Preview Activity⟨/1⟩, there are ⟨3⟩multiple⟨/3⟩ consistent ways to use the plotted data points to determine the heights of rectangles. Try another way and produce a ⟨5⟩different⟨/5⟩ estimate of the distance traveled by the rocket.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Sigma Notation",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "We have used sums of areas of rectangles to approximate the area under a curve. Intuitively, we expect that using a larger number of thinner rectangles will provide a better estimate for the area. Consequently, we anticipate dealing with sums of a large number of terms. To do so, we introduce ⟨1⟩sigma notation⟨/1⟩, named for the Greek letter ⟦4⟧, which is the capital letter ⟦6⟧ in the Greek alphabet.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "For example, say we are interested in the sum ⟦1⟧, the sum of the first 100 natural numbers. In sigma notation we write ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "We read the symbol ⟦1⟧ as ⟨3⟩the sum from ⟦3.1⟧ equals 1 to 100 of ⟦3.4⟧ .⟨/3⟩ The variable ⟦5⟧ is called the index of summation, and any letter can be used for this variable. The pattern in the terms of the sum is denoted by a function of the index; for example, ⟦7⟧, and more generally, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Sigma notation allows us to easily change the function being used to describe the terms in the sum, and to adjust the number of terms in the sum simply by changing the value of ⟦1⟧. We test our understanding of this new notation in the following activity.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.1.0",
+   "t": "p",
+   "en": "For each sum written in sigma notation, write the sum long-hand and evaluate the sum to find its value. For each sum written in expanded form, write the sum in sigma notation.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.2.1",
+   "t": "p",
+   "en": "Observe that when ⟦1⟧, ⟦3⟧. This is the first term in the sum.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.2.1",
+   "t": "p",
+   "en": "Note that this sum starts at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.2.1",
+   "t": "p",
+   "en": "Since the terms in the sum increase by 4, try a function ⟦1⟧ that somehow involves ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.4.1",
+   "t": "p",
+   "en": "Observe that each term in the sum ⟦1⟧ differs from the previous term by 4. If we view ⟦3⟧ as ⟦5⟧ and ⟦7⟧ as ⟦9⟧, we see that the pattern may be represented through the function ⟦11⟧, so that ⟦13⟧. We note that ⟦15⟧ is the end value of the index since ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.2.1",
+   "t": "p",
+   "en": "What pattern do you observe in the terms of the sum?",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.5.4.1",
+   "t": "p",
+   "en": "The sum ⟦1⟧ is a sum of powers of ⟦3⟧, which we can express in sigma notation as ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.2.1",
+   "t": "p",
+   "en": "Write every term in the sum as a fraction with denominator ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Riemann Sums",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "When a moving body has a positive velocity function ⟦1⟧ on a given interval ⟦3⟧, the area under the curve over the interval gives the total distance the body travels on ⟦5⟧. We are also interested in finding the exact area bounded by ⟦7⟧ on an interval ⟦9⟧, regardless of the meaning or context of the function ⟦11⟧. For now, we continue to focus on finding an accurate estimate of this area by using a sum of the areas of rectangles. Unless otherwise indicated, we assume that ⟦13⟧ is continuous and non-negative on ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "The first choice we make in such an approximation is the number of rectangles.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "figcaption",
+   "en": "Subdividing the interval ⟦1⟧ into ⟦3⟧ subintervals of equal length ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "If we desire ⟦1⟧ rectangles of equal width to subdivide the interval ⟦3⟧, then each rectangle must have width ⟦5⟧. We let ⟦7⟧, ⟦9⟧, and define ⟦11⟧, so that ⟦13⟧, ⟦15⟧, and so on, as pictured in ⟨17⟩Figure⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "We use each subinterval ⟦1⟧ as the base of a rectangle, and next choose the height of the rectangle on that subinterval. There are three standard choices: we can use the left endpoint of each subinterval, the right endpoint of each subinterval, or the midpoint of each. These are precisely the options encountered in ⟨3⟩Preview Activity⟨/3⟩ and seen in its figure. We next explore how these choices can be described in sigma notation.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Consider an arbitrary positive function ⟦1⟧ on ⟦3⟧ with the interval subdivided as shown in ⟨5⟩Figure⟨/5⟩, and choose to use left endpoints. Then on each interval ⟦7⟧, the area of the rectangle formed is given by ⟦9⟧, as seen in ⟨11⟩Figure⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "If we let ⟦1⟧ denote the sum of the areas of these rectangles, we see that ⟦3⟧. In the more compact sigma notation, we have ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.0",
+   "t": "figcaption",
+   "en": "Subdividing the interval ⟦1⟧ into ⟦3⟧ subintervals of equal length ⟦5⟧ and approximating the area under ⟦7⟧ over ⟦9⟧ using left rectangles.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "Note that since the index of summation begins at ⟦1⟧ and ends at ⟦3⟧, there are indeed ⟦5⟧ terms in this sum. We call ⟦7⟧ the ⟨9⟩left Riemann sum⟨/9⟩ for the function ⟦13⟧ on the interval ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "To see how the Riemann sums for right endpoints and midpoints are constructed, we consider ⟨1⟩Figure⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.11.0",
+   "t": "figcaption",
+   "en": "Riemann sums using right endpoints and midpoints.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "For the sum with right endpoints, we see that the area of the rectangle on an arbitrary interval ⟦1⟧ is given by ⟦3⟧, and that the sum of all such areas of rectangles is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.13",
+   "t": "p",
+   "en": "We call ⟦1⟧ the ⟨3⟩right Riemann sum⟨/3⟩ for the function ⟦6⟧ on the interval ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "For the sum that uses midpoints, we introduce the notation ⟦1⟧ so that ⟦3⟧ is the midpoint of the interval ⟦5⟧. For instance, for the rectangle with area ⟦7⟧ in ⟨9⟩Figure⟨/9⟩, we now have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.15",
+   "t": "p",
+   "en": "Hence, the sum of all the areas of rectangles that use midpoints is ⟦1⟧, and we say that ⟦3⟧ is the ⟨5⟩middle Riemann sum⟨/5⟩ for ⟦8⟧ on ⟦10⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.16",
+   "t": "p",
+   "en": "Thus, we have two variables to explore: the number of rectangles and the height of each rectangle. We can explore these choices dynamically, and ⟨1⟩this interactive⟨/1⟩ is a particularly useful one. There we see the image shown in ⟨3⟩Figure⟨/3⟩, but with the opportunity to adjust the slider bars for the heights and the number of rectangles.",
+   "zh": null
+  },
+  {
+   "i": "5.17.0",
+   "t": "figcaption",
+   "en": "A snapshot of the interactive graphic found at ⟨1⟩gvsu.edu/s/a9⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.18",
+   "t": "p",
+   "en": "By moving the sliders, we can see how the heights of the rectangles change as we consider left endpoints, midpoints, and right endpoints, as well as the impact that a larger number of narrower rectangles has on the approximation of the exact area bounded by the function and the horizontal axis.",
+   "zh": null
+  },
+  {
+   "i": "5.19",
+   "t": "p",
+   "en": "When ⟦1⟧ on ⟦3⟧, each of the Riemann sums ⟦5⟧, ⟦7⟧, and ⟦9⟧ provides an estimate of the area under the curve ⟦11⟧ over the interval ⟦13⟧. We also recall that in the context of a nonnegative velocity function ⟦15⟧, the corresponding Riemann sums approximate the distance traveled on ⟦17⟧ by a moving object with velocity function ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.20",
+   "t": "p",
+   "en": "There is a more general way to think of Riemann sums, and that is to allow any choice of where the function is evaluated to determine the rectangle heights. Rather than saying we'll always choose left endpoints, or always choose midpoints, we simply say that a point ⟦1⟧ will be selected at random in the interval ⟦3⟧ (so that ⟦5⟧). The Riemann sum is then given by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.21",
+   "t": "p",
+   "en": "⟨0⟩In the interactive graphic noted earlier⟨/0⟩ and referenced in ⟨2⟩Figure⟨/2⟩, by unchecking the ⟨4⟩relative⟨/4⟩ box at the top left, and instead checking ⟨6⟩random,⟨/6⟩ we can easily explore the effect of using random point locations in subintervals on a Riemann sum. In computational practice, we most often use ⟦8⟧, ⟦10⟧, or ⟦12⟧, while the random Riemann sum is useful in theoretical discussions. In the following activity, we investigate several different Riemann sums for a particular velocity function.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.1.0",
+   "t": "p",
+   "en": "Suppose that an object moving along a straight line path has its velocity in feet per second at time ⟦1⟧ in seconds given by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.1.1",
+   "t": "p",
+   "en": "Carefully sketch the region whose exact area will tell you the value of the distance the object traveled on the time interval ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.2.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧ is a parabola with vertex ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.2.4.2",
+   "t": "p",
+   "en": "The region whose exact area tells us the value of the distance the object traveled on the time interval ⟦1⟧ is shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.1.1",
+   "t": "p",
+   "en": "Estimate the distance traveled on ⟦1⟧ by computing ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.2.1",
+   "t": "p",
+   "en": "Recall the formulas for ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.3.4.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.1.1",
+   "t": "p",
+   "en": "Does averaging ⟦1⟧ and ⟦3⟧ result in the same value as ⟦5⟧? If not, what do you think the average of ⟦7⟧ and ⟦9⟧ measures?",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.2.1",
+   "t": "p",
+   "en": "Think about what the average of ⟦1⟧ and ⟦3⟧ measures.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.4.4.1",
+   "t": "p",
+   "en": "The average of ⟦1⟧ and ⟦3⟧ is ⟦5⟧. This average actually measures what would result from using four trapezoids, rather than rectangles, to estimate the area on each subinterval. One reason this is so is because the area of a trapezoid is the average of the bases times the width, and the ⟨7⟩bases⟨/7⟩ are given by the function values at the left and right endpoints.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.1.1",
+   "t": "p",
+   "en": "For this question, think about an arbitrary function ⟦1⟧, rather than the particular function ⟦3⟧ given above. If ⟦5⟧ is positive and increasing on ⟦7⟧, will ⟦9⟧ over-estimate or under-estimate the exact area under ⟦11⟧ on ⟦13⟧? Will ⟦15⟧ over- or under-estimate the exact area under ⟦17⟧ on ⟦19⟧? Explain.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.2.1",
+   "t": "p",
+   "en": "Consider carefully the role of endpoints in generating ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is an under-estimate; ⟦2⟧ is an over-estimate.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.22.0.5.4.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is positive and increasing on ⟦3⟧, ⟦5⟧ will under-estimate the exact area under ⟦7⟧ on ⟦9⟧. Because ⟦11⟧ is increasing, its value at the left endpoint of any subinterval will be lower than every other function value in the interval, and thus the rectangle with that height lies exclusively below the curve. In a similar way, ⟦13⟧ over-estimates the exact area under ⟦15⟧ on ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "When the function is sometimes negative",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "For a Riemann sum such as ⟦1⟧, we can of course compute the sum even when ⟦3⟧ takes on negative values. We know that when ⟦5⟧ is positive on ⟦7⟧, a Riemann sum estimates the area bounded between ⟦9⟧ and the horizontal axis over the interval.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "figcaption",
+   "en": "At left and center, two left Riemann sums for a function ⟦1⟧ that is sometimes negative; at right, the areas bounded by ⟦3⟧ on the interval ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "For the function pictured in the first graph of ⟨1⟩Figure⟨/1⟩, a left Riemann sum with 12 subintervals over ⟦3⟧ is shown. The function is negative on the interval ⟦5⟧, so at the four left endpoints that fall in ⟦7⟧, the terms ⟦9⟧ are negative. This means that those four terms in the Riemann sum produce an estimate of the ⟨11⟩opposite⟨/11⟩ of the area bounded by ⟦13⟧ and the ⟦15⟧-axis on ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "In the middle graph of ⟨1⟩Figure⟨/1⟩, we see that increasing the number of rectangles appears to improve the approximation of the area (or the opposite of the area) bounded by the curve.",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "In general, any Riemann sum of a continuous function ⟦1⟧ on an interval ⟦3⟧ approximates the difference between the area that lies above the horizontal axis on ⟦5⟧ and under ⟦7⟧ and the area that lies below the horizontal axis on ⟦9⟧ and above ⟦11⟧. In the notation of ⟨13⟩Figure⟨/13⟩, we may say that ⟦15⟧, where ⟦17⟧ is the left Riemann sum using 24 subintervals shown in the middle graph. ⟦19⟧ and ⟦21⟧ are the areas of the regions where ⟦23⟧ is positive, and ⟦25⟧ is the area where ⟦27⟧ is negative. We will call the quantity ⟦29⟧ the ⟨31⟩net signed area⟨/31⟩ bounded by ⟦34⟧ over the interval ⟦36⟧, where by the phrase ⟨38⟩signed area⟨/38⟩ we indicate that we are attaching a minus sign to the areas of regions that fall below the horizontal axis.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "Finally, we recall that if the function ⟦1⟧ represents the velocity of a moving object, the sum of the areas bounded by the curve tells us the total distance traveled over the relevant time interval, while the net signed area bounded by the curve computes the object's change in position on the interval.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.1.0",
+   "t": "p",
+   "en": "Suppose that an object moving along a straight line path has its velocity ⟦1⟧ (in feet per second) at time ⟦3⟧ (in seconds) given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧, the middle Riemann sum, for ⟦3⟧ on the time interval ⟦5⟧. Be sure to clearly identify the value of ⟦7⟧ as well as the locations of ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧. In addition, provide a careful sketch of the function and the corresponding rectangles that are being used in the sum.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.2.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.2.4.1",
+   "t": "p",
+   "en": "For this Riemann sum with five subintervals, ⟦1⟧, so ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧ and ⟦13⟧. It follows that ⟦15⟧ A sketch is shown below.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.1.1",
+   "t": "p",
+   "en": "Building on your work in (a), estimate the total change in position of the object on the interval ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.2.1",
+   "t": "p",
+   "en": "Change in position is tied to the net signed area bounded by the velocity function.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.3.1",
+   "t": "p",
+   "en": "The change in position is approximately ⟦1⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.3.4.1",
+   "t": "p",
+   "en": "Since the net signed area bounded by ⟦1⟧ on ⟦3⟧ represents the total change in position of the object on the interval ⟦5⟧, it follows that ⟦7⟧ estimates the total change in position. Hence, the change in position is approximately ⟦9⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.1.1",
+   "t": "p",
+   "en": "Re-interpret your work in (a) and (b) to estimate the total distance traveled by the object on ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.2.1",
+   "t": "p",
+   "en": "Think about how total distance is different from change in position when the velocity is sometimes negative.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.4.4.1",
+   "t": "p",
+   "en": "To estimate the total distance traveled by the object on ⟦1⟧, we have to calculate the total area between the curve and the ⟦3⟧-axis. Thus, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.1.1",
+   "t": "p",
+   "en": "Use appropriate computing technology such as ⟨1⟩this applet⟨/1⟩ to compute ⟦3⟧ and ⟦5⟧. What exact value do you think the middle sum eventually approaches as ⟦7⟧ increases without bound? What does that number represent in the physical context of the overall problem?",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.2.1",
+   "t": "p",
+   "en": "Besides the noted applet, computer algebra systems such as ⟨1⟩Maple⟨/1⟩ and ⟨3⟩Mathematica⟨/3⟩ offer this utility.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is the object's total change in position on ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.0.5.4.1",
+   "t": "p",
+   "en": "Using appropriate technology, ⟦1⟧ and ⟦3⟧. Further calculations suggest that ⟦5⟧ as ⟦7⟧, and this number represents the object's total change in position on ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Summary",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.0.0",
+   "t": "p",
+   "en": "A Riemann sum is simply a sum of products of the form ⟦1⟧ that estimates the area between a positive function and the horizontal axis over a given interval. If the function is sometimes negative on the interval, the Riemann sum estimates the difference between the areas that lie above the horizontal axis and those that lie below the axis.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.0",
+   "t": "p",
+   "en": "The three most common types of Riemann sums are left, right, and middle sums, but we can also work with a more general Riemann sum. The only difference among these sums is the location of the point at which the function is evaluated to determine the height of the rectangle whose area is being computed. For a left Riemann sum, we evaluate the function at the left endpoint of each subinterval, while for right and middle sums, we use right endpoints and midpoints, respectively.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.2.0",
+   "t": "p",
+   "en": "The left, right, and middle Riemann sums are denoted ⟦1⟧, ⟦3⟧, and ⟦5⟧, with formulas ⟦7⟧, where ⟦9⟧, ⟦11⟧, and ⟦13⟧, using ⟦15⟧. For the midpoint sum, ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.0.1",
+   "t": "h2",
+   "en": "Reasoning visually to decide if Riemann sums over- or under-estimate exact area",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.1",
+   "t": "h2",
+   "en": "Analyzing velocity data for the Saturn rocket",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.1",
+   "t": "h2",
+   "en": "Creating graphical representations of Riemann sums",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.3.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze velocity data for a braking car",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze rate data for a draining tank",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze velocity data for moving object",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.1",
+   "t": "h2",
+   "en": "Building Riemann sums for a logarithmic function",
+   "zh": null
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.7.1",
+   "t": "h2",
+   "en": "Determining values of Riemann sums and whether they over- or under-estimate exact area",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.1.3.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧ for ⟦3⟧ on the interval ⟦5⟧. Be sure to clearly identify the value of ⟦7⟧, as well as the locations of ⟦9⟧. Include a careful sketch of the function and the corresponding rectangles being used in the sum.",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.1.3.1.0",
+   "t": "p",
+   "en": "Use a familiar geometric formula to determine the exact value of the area of the region bounded by ⟦1⟧ and the ⟦3⟧-axis on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.1.3.2.0",
+   "t": "p",
+   "en": "Explain why the values you computed in (a) and (b) turn out to be the same. Will this be true if we use a number different than ⟦1⟧ and compute ⟦3⟧? Will ⟦5⟧ or ⟦7⟧ have the same value as the exact area of the region found in (b)?",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.1.3.3.0",
+   "t": "p",
+   "en": "Describe the collection of functions ⟦1⟧ for which it will always be the case that ⟦3⟧, regardless of the value of ⟦5⟧, gives the exact net signed area bounded between the function ⟦7⟧ and the ⟦9⟧-axis on the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.8.1.1",
+   "t": "p",
+   "en": "Consider the function ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "8.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.8.2.1.0.2.0",
+   "t": "p",
+   "en": "The rectangles with heights that come from the midpoint have the same area as the trapezoids that are formed by the function values at the two endpoints of each subinterval.",
+   "zh": null
+  },
+  {
+   "i": "8.8.2.1.0.2.4",
+   "t": "p",
+   "en": "⟦0⟧ will give the exact area for any value of ⟦2⟧. Neither ⟦4⟧ nor ⟦6⟧ will be exact for any ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.8.2.1.0.3.0",
+   "t": "p",
+   "en": "For any linear function ⟦1⟧ of the form ⟦3⟧ such that ⟦5⟧ on the interval of interest.",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.1.0.0.0",
+   "t": "p",
+   "en": "Since we are using ⟦1⟧ subintervals on ⟦3⟧, it follows that ⟦5⟧. Thus, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, and ⟦15⟧. The midpoints of the respective subintervals are thus ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧. Thus, ⟦25⟧ An overall sketch of the key parts of ⟦27⟧ is seen in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.1.0.1.0",
+   "t": "p",
+   "en": "Observe that ⟦1⟧ and ⟦3⟧. The region bounded by the function, the ⟦5⟧-axis, and the endpoints is a trapezoid. Recalling that the area of a trapezoid is the average of the bases times the height, we see that the bounded region has area ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.1.0.2.0",
+   "t": "p",
+   "en": "The reason that ⟦1⟧ gives the exact area between the line and the ⟦3⟧-axis is the rectangles with heights that come from the midpoint have the same area as the trapezoids that are formed by the function values at the two endpoints of each subinterval. We can also see this by observing that the ⟨5⟩extra area⟨/5⟩ bounded by the midpoint rectangle exactly matches the ⟨7⟩missing area⟨/7⟩ that is absent from the midpoint rectangle, as seen in the following figure. Since these two quantities balance out, the areas of the midpoint rectangles give us the exact area under the curve.",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.1.0.2.4",
+   "t": "p",
+   "en": "Indeed, the value of ⟦1⟧ will give the exact area under ⟦3⟧ on ⟦5⟧ for any value of ⟦7⟧. But neither ⟦9⟧ nor ⟦11⟧ will be exact: ⟦13⟧ will underestimate the true area since every rectangle will lie completely under the function ⟦15⟧, whereas ⟦17⟧ will overestimate because every rectangle lies above the function.",
+   "zh": null
+  },
+  {
+   "i": "8.8.3.1.0.3.0",
+   "t": "p",
+   "en": "For any linear function ⟦1⟧ of the form ⟦3⟧ such that ⟦5⟧ on the interval of interest, the midpoint rule will give the exact value of the area bounded by the function and the ⟦7⟧-axis. This is true because the area of the trapezoid formed by the two endpoints on a given subinterval will be the same as the area of the rectangle whose height is given by the function at the midpoint of the subinterval.",
+   "zh": null
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.1.5.0.0",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is a right Riemann sum. For what function ⟦3⟧ and what interval ⟦5⟧ is ⟦7⟧ this function's Riemann sum? Why?",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.1.5.1.0",
+   "t": "p",
+   "en": "How does your answer to (a) change if ⟦1⟧ is a left Riemann sum? a middle Riemann sum?",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.1.5.2.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ really is a right Riemann sum. What is geometric quantity does ⟦3⟧ approximate?",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.1.5.3.0",
+   "t": "p",
+   "en": "Use sigma notation to write a new sum ⟦1⟧ that is the right Riemann sum for the same function, but that uses twice as many subintervals as ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the sum given by ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "8.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.9.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ on the interval ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.2.1.0.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is a left Riemann sum, ⟦3⟧ on the interval ⟦5⟧. If ⟦7⟧ is a middle Riemann sum, ⟦9⟧ on the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.2.1.0.2.0",
+   "t": "p",
+   "en": "The area under ⟦1⟧ on ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.1.0.0.0",
+   "t": "p",
+   "en": "The function is being evaluated at ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧. Thus, since we know this is a right Riemann sum, we are using ⟦11⟧ subintervals with ⟦13⟧, and ⟦15⟧. From the pattern, we observe that the function must be ⟦17⟧ on the interval ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.1.0.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is a left Riemann sum instead, then the ⟦3⟧'s shift left: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧. In this setting, the function is identical, but we are considering it on the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.1.0.1.2",
+   "t": "p",
+   "en": "If ⟦1⟧ is a middle Riemann sum, then (for example) ⟦3⟧ is the midpoint of an interval ⟦5⟧ units long, so ⟦7⟧ and ⟦9⟧. Continuing that trend, we'd be considering the function ⟦11⟧ on the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧ is an approximation of the area that lies under ⟦2⟧ on ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.9.3.1.0.3.0",
+   "t": "p",
+   "en": "To use twice as many subintervals, we move to ⟦1⟧ and thus ⟦3⟧, ⟦5⟧, and so on, with the general right endpoint being given by ⟦7⟧. We'll also have ⟦9⟧, so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.1",
+   "t": "p",
+   "en": "A car traveling along a straight road is braking and its velocity is measured at several different points in time, as given in the following table.",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.2.0.0.0",
+   "t": "p",
+   "en": "Plot the given data on a set of axes with time on the horizontal axis and the velocity on the vertical axis.",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.2.0.1.0",
+   "t": "p",
+   "en": "Estimate the total distance traveled during the car the time brakes using a middle Riemann sum with 3 subintervals.",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.2.0.2.0",
+   "t": "p",
+   "en": "Estimate the total distance traveled on ⟦1⟧ by computing ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.2.0.3.0",
+   "t": "p",
+   "en": "Assuming that ⟦1⟧ is always decreasing on ⟦3⟧, what is the maximum possible distance the car traveled before it stopped? Why?",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.1.0.3.0",
+   "t": "p",
+   "en": "⟦0⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.0.0.0",
+   "t": "p",
+   "en": "A plot of the given data is shown in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.0.1.0",
+   "t": "p",
+   "en": "For ⟦1⟧ with the given data, the midpoints are ⟦3⟧, ⟦5⟧, and ⟦7⟧, and ⟦9⟧, so ⟦11⟧. Therefore, the car travels approximately ⟦13⟧ feet over the ⟦15⟧ second interval it brakes.",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.0.2.0",
+   "t": "p",
+   "en": "Using the standard formulas, ⟦1⟧ and ⟦3⟧. Thus, ⟦5⟧. Each of these three quantities is an estimate of the total distance traveled: ⟦7⟧ is an overestimate and ⟦9⟧ is an underestimate.",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.0.3.0",
+   "t": "p",
+   "en": "The maximum possible distance the car traveled before it stopped is ⟦1⟧ feet. This is because ⟦3⟧ is always an overestimate when the function is decreasinging on the interval.",
+   "zh": null
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.1",
+   "t": "p",
+   "en": "The rate at which pollution escapes a scrubbing process at a manufacturing plant increases over time as filters and other technologies become less effective. For this particular example, assume that the rate of pollution (in tons per week) is given by the function ⟦1⟧ that is pictured in ⟨3⟩Figure⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.2.0.0.0",
+   "t": "p",
+   "en": "Use the graph to estimate the value of ⟦1⟧ on the interval ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.2.0.1.0",
+   "t": "p",
+   "en": "What is the meaning of ⟦1⟧ in terms of the pollution discharged by the plant?",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.2.0.2.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧. Use this formula for ⟦3⟧ to compute ⟦5⟧ on ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.2.0.3.0",
+   "t": "p",
+   "en": "Determine an upper bound on the total amount of pollution that can escape the plant during the pictured four week time period that is accurate within an error of at most one ton of pollution.",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.3.0",
+   "t": "figcaption",
+   "en": "The rate, ⟦1⟧, of pollution in tons per week.",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.1.0.1.0",
+   "t": "p",
+   "en": "The total tonnage of pollution escaping the scrubbing process in the time interval ⟦1⟧ weeks.",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.1.0.3.0",
+   "t": "p",
+   "en": "⟦0⟧ tons.",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.0.0.0",
+   "t": "p",
+   "en": "We estimate the value of ⟦1⟧ at the midpoint of each subinterval and then multiply these values by the width (⟦3⟧) of each subinterval to estimate the areas of the rectangles shown in the following figure. We use the following approximations: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, so ⟦13⟧. \\[\\]",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.0.1.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is measured in tons/week and ⟦3⟧ in weeks, the units of ⟦5⟧ are tons. So ⟦7⟧ approximates the total tonnage of pollution escaping the scrubbing process in the time interval ⟦9⟧ weeks.",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.0.2.0",
+   "t": "p",
+   "en": "Now we are using ⟦1⟧ subintervals, so ⟦3⟧. We evaluate ⟦5⟧ at the left endpoint of each subinterval and multiply by ⟦7⟧to determine the areas of the rectangles shown in the following figure. So ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.0.3.0",
+   "t": "p",
+   "en": "Given that ⟦1⟧ is an increasing function, a right sum will always give us an overestimate of the total amount of pollution (in tons) on the interval ⟦3⟧. We use computational technology to compute a few right sums: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧. These sums don't seem to change in the tens place as we make ⟦13⟧ sufficiently large, so an upper bound on the total amount of pollution on the interval ⟦15⟧ that is accurate to within one ton is ⟦17⟧ tons.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.1",
+   "t": "h2",
+   "en": "Reasoning visually to decide if Riemann sums over- or under-estimate exact area",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.1",
+   "t": "h2",
+   "en": "Analyzing velocity data for the Saturn rocket",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.1",
+   "t": "h2",
+   "en": "Creating graphical representations of Riemann sums",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze velocity data for a braking car",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze rate data for a draining tank",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.1",
+   "t": "h2",
+   "en": "Using Riemann sums to analyze velocity data for moving object",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.1",
+   "t": "h2",
+   "en": "Building Riemann sums for a logarithmic function",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.1",
+   "t": "h2",
+   "en": "Determining values of Riemann sums and whether they over- or under-estimate exact area",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.1.3.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧ for ⟦3⟧ on the interval ⟦5⟧. Be sure to clearly identify the value of ⟦7⟧, as well as the locations of ⟦9⟧. Include a careful sketch of the function and the corresponding rectangles being used in the sum.",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.1.3.1.0",
+   "t": "p",
+   "en": "Use a familiar geometric formula to determine the exact value of the area of the region bounded by ⟦1⟧ and the ⟦3⟧-axis on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.1.3.2.0",
+   "t": "p",
+   "en": "Explain why the values you computed in (a) and (b) turn out to be the same. Will this be true if we use a number different than ⟦1⟧ and compute ⟦3⟧? Will ⟦5⟧ or ⟦7⟧ have the same value as the exact area of the region found in (b)?",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.1.3.3.0",
+   "t": "p",
+   "en": "Describe the collection of functions ⟦1⟧ for which it will always be the case that ⟦3⟧, regardless of the value of ⟦5⟧, gives the exact net signed area bounded between the function ⟦7⟧ and the ⟦9⟧-axis on the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.8.1.1",
+   "t": "p",
+   "en": "Consider the function ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.8.2.1.0.2.0",
+   "t": "p",
+   "en": "The rectangles with heights that come from the midpoint have the same area as the trapezoids that are formed by the function values at the two endpoints of each subinterval.",
+   "zh": null
+  },
+  {
+   "i": "9.8.2.1.0.2.4",
+   "t": "p",
+   "en": "⟦0⟧ will give the exact area for any value of ⟦2⟧. Neither ⟦4⟧ nor ⟦6⟧ will be exact for any ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.8.2.1.0.3.0",
+   "t": "p",
+   "en": "For any linear function ⟦1⟧ of the form ⟦3⟧ such that ⟦5⟧ on the interval of interest.",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.1.0.0.0",
+   "t": "p",
+   "en": "Since we are using ⟦1⟧ subintervals on ⟦3⟧, it follows that ⟦5⟧. Thus, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, and ⟦15⟧. The midpoints of the respective subintervals are thus ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧. Thus, ⟦25⟧ An overall sketch of the key parts of ⟦27⟧ is seen in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.1.0.1.0",
+   "t": "p",
+   "en": "Observe that ⟦1⟧ and ⟦3⟧. The region bounded by the function, the ⟦5⟧-axis, and the endpoints is a trapezoid. Recalling that the area of a trapezoid is the average of the bases times the height, we see that the bounded region has area ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.1.0.2.0",
+   "t": "p",
+   "en": "The reason that ⟦1⟧ gives the exact area between the line and the ⟦3⟧-axis is the rectangles with heights that come from the midpoint have the same area as the trapezoids that are formed by the function values at the two endpoints of each subinterval. We can also see this by observing that the ⟨5⟩extra area⟨/5⟩ bounded by the midpoint rectangle exactly matches the ⟨7⟩missing area⟨/7⟩ that is absent from the midpoint rectangle, as seen in the following figure. Since these two quantities balance out, the areas of the midpoint rectangles give us the exact area under the curve.",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.1.0.2.4",
+   "t": "p",
+   "en": "Indeed, the value of ⟦1⟧ will give the exact area under ⟦3⟧ on ⟦5⟧ for any value of ⟦7⟧. But neither ⟦9⟧ nor ⟦11⟧ will be exact: ⟦13⟧ will underestimate the true area since every rectangle will lie completely under the function ⟦15⟧, whereas ⟦17⟧ will overestimate because every rectangle lies above the function.",
+   "zh": null
+  },
+  {
+   "i": "9.8.3.1.0.3.0",
+   "t": "p",
+   "en": "For any linear function ⟦1⟧ of the form ⟦3⟧ such that ⟦5⟧ on the interval of interest, the midpoint rule will give the exact value of the area bounded by the function and the ⟦7⟧-axis. This is true because the area of the trapezoid formed by the two endpoints on a given subinterval will be the same as the area of the rectangle whose height is given by the function at the midpoint of the subinterval.",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.1.5.0.0",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is a right Riemann sum. For what function ⟦3⟧ and what interval ⟦5⟧ is ⟦7⟧ this function's Riemann sum? Why?",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.1.5.1.0",
+   "t": "p",
+   "en": "How does your answer to (a) change if ⟦1⟧ is a left Riemann sum? a middle Riemann sum?",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.1.5.2.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ really is a right Riemann sum. What is geometric quantity does ⟦3⟧ approximate?",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.1.5.3.0",
+   "t": "p",
+   "en": "Use sigma notation to write a new sum ⟦1⟧ that is the right Riemann sum for the same function, but that uses twice as many subintervals as ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the sum given by ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.9.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ on the interval ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.2.1.0.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is a left Riemann sum, ⟦3⟧ on the interval ⟦5⟧. If ⟦7⟧ is a middle Riemann sum, ⟦9⟧ on the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.2.1.0.2.0",
+   "t": "p",
+   "en": "The area under ⟦1⟧ on ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.1.0.0.0",
+   "t": "p",
+   "en": "The function is being evaluated at ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧. Thus, since we know this is a right Riemann sum, we are using ⟦11⟧ subintervals with ⟦13⟧, and ⟦15⟧. From the pattern, we observe that the function must be ⟦17⟧ on the interval ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.1.0.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is a left Riemann sum instead, then the ⟦3⟧'s shift left: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧. In this setting, the function is identical, but we are considering it on the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.1.0.1.2",
+   "t": "p",
+   "en": "If ⟦1⟧ is a middle Riemann sum, then (for example) ⟦3⟧ is the midpoint of an interval ⟦5⟧ units long, so ⟦7⟧ and ⟦9⟧. Continuing that trend, we'd be considering the function ⟦11⟧ on the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧ is an approximation of the area that lies under ⟦2⟧ on ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.9.3.1.0.3.0",
+   "t": "p",
+   "en": "To use twice as many subintervals, we move to ⟦1⟧ and thus ⟦3⟧, ⟦5⟧, and so on, with the general right endpoint being given by ⟦7⟧. We'll also have ⟦9⟧, so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.1",
+   "t": "p",
+   "en": "A car traveling along a straight road is braking and its velocity is measured at several different points in time, as given in the following table.",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.2.0.0.0",
+   "t": "p",
+   "en": "Plot the given data on a set of axes with time on the horizontal axis and the velocity on the vertical axis.",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.2.0.1.0",
+   "t": "p",
+   "en": "Estimate the total distance traveled during the car the time brakes using a middle Riemann sum with 3 subintervals.",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.2.0.2.0",
+   "t": "p",
+   "en": "Estimate the total distance traveled on ⟦1⟧ by computing ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.2.0.3.0",
+   "t": "p",
+   "en": "Assuming that ⟦1⟧ is always decreasing on ⟦3⟧, what is the maximum possible distance the car traveled before it stopped? Why?",
+   "zh": null
+  },
+  {
+   "i": "9.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.10.2.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "9.10.2.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.10.2.1.0.3.0",
+   "t": "p",
+   "en": "⟦0⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.0.0",
+   "t": "p",
+   "en": "A plot of the given data is shown in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.1.0",
+   "t": "p",
+   "en": "For ⟦1⟧ with the given data, the midpoints are ⟦3⟧, ⟦5⟧, and ⟦7⟧, and ⟦9⟧, so ⟦11⟧. Therefore, the car travels approximately ⟦13⟧ feet over the ⟦15⟧ second interval it brakes.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.2.0",
+   "t": "p",
+   "en": "Using the standard formulas, ⟦1⟧ and ⟦3⟧. Thus, ⟦5⟧. Each of these three quantities is an estimate of the total distance traveled: ⟦7⟧ is an overestimate and ⟦9⟧ is an underestimate.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.3.0",
+   "t": "p",
+   "en": "The maximum possible distance the car traveled before it stopped is ⟦1⟧ feet. This is because ⟦3⟧ is always an overestimate when the function is decreasinging on the interval.",
+   "zh": null
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.1",
+   "t": "p",
+   "en": "The rate at which pollution escapes a scrubbing process at a manufacturing plant increases over time as filters and other technologies become less effective. For this particular example, assume that the rate of pollution (in tons per week) is given by the function ⟦1⟧ that is pictured in ⟨3⟩Figure⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.2.0.0.0",
+   "t": "p",
+   "en": "Use the graph to estimate the value of ⟦1⟧ on the interval ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.2.0.1.0",
+   "t": "p",
+   "en": "What is the meaning of ⟦1⟧ in terms of the pollution discharged by the plant?",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.2.0.2.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧. Use this formula for ⟦3⟧ to compute ⟦5⟧ on ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.2.0.3.0",
+   "t": "p",
+   "en": "Determine an upper bound on the total amount of pollution that can escape the plant during the pictured four week time period that is accurate within an error of at most one ton of pollution.",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.3.0",
+   "t": "figcaption",
+   "en": "The rate, ⟦1⟧, of pollution in tons per week.",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.1.0.1.0",
+   "t": "p",
+   "en": "The total tonnage of pollution escaping the scrubbing process in the time interval ⟦1⟧ weeks.",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.1.0.3.0",
+   "t": "p",
+   "en": "⟦0⟧ tons.",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.1.0.0.0",
+   "t": "p",
+   "en": "We estimate the value of ⟦1⟧ at the midpoint of each subinterval and then multiply these values by the width (⟦3⟧) of each subinterval to estimate the areas of the rectangles shown in the following figure. We use the following approximations: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, so ⟦13⟧. \\[\\]",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.1.0.1.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is measured in tons/week and ⟦3⟧ in weeks, the units of ⟦5⟧ are tons. So ⟦7⟧ approximates the total tonnage of pollution escaping the scrubbing process in the time interval ⟦9⟧ weeks.",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.1.0.2.0",
+   "t": "p",
+   "en": "Now we are using ⟦1⟧ subintervals, so ⟦3⟧. We evaluate ⟦5⟧ at the left endpoint of each subinterval and multiply by ⟦7⟧to determine the areas of the rectangles shown in the following figure. So ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.1.0.3.0",
+   "t": "p",
+   "en": "Given that ⟦1⟧ is an increasing function, a right sum will always give us an overestimate of the total amount of pollution (in tons) on the interval ⟦3⟧. We use computational technology to compute a few right sums: ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧. These sums don't seem to change in the tens place as we make ⟦13⟧ sufficiently large, so an upper bound on the total amount of pollution on the interval ⟦15⟧ that is accurate to within one ton is ⟦17⟧ tons.",
+   "zh": null
+  }
+ ]
+}

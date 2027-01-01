@@ -77,8 +77,13 @@ export function alignment(doc:Content){
   if(!a.id)continue;
   if(!/^[\w-]+$/.test(a.id)||seen.has(a.id))throw Error('Duplicate or invalid anchor '+a.id);
   seen.add(a.id);
-  objects.push([a.id,tag,a.kind,a.tex,a.display,a.src,tag==='code'||tag==='pre'?children:undefined]);
+  objects.push(JSON.stringify([a.id,tag,a.kind,a.tex,a.display,a.src,tag==='code'||tag==='pre'?children:undefined]));
  }
+ // A translation may legitimately move one anchored object past another, because
+ // Chinese clause order differs from English. The signature is therefore the
+ // sorted multiset of objects: adding, dropping or editing one still changes it,
+ // reordering does not.
+ objects.sort();
  return digest(JSON.stringify([doc.macros,objects]));
 }
 export function chapter(book:Textbook,index:number,language:Language){

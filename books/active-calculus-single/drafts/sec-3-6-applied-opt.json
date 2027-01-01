@@ -1,0 +1,1423 @@
+{
+ "section": "sec-3-6-applied-opt",
+ "source": "d7cbfe1a3570f8497bf4f26a28f19ecfff1986d09e21f70f2d83a9c985fdfbc2",
+ "count": 236,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Applied optimization",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "In a setting where a situation is described for which optimal parameters are sought, how do we develop a function that models the situation and use calculus to find the desired maximum or minimum?",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Near the conclusion of ⟨1⟩Section⟨/1⟩, we considered two optimization problems where determining the function to be optimized was part of the problem. In ⟨3⟩Example⟨/3⟩, we sought to use a single piece of wire to build an equilateral triangle and square in order to maximize the total combined area enclosed. In the subsequent ⟨5⟩Activity⟨/5⟩, we investigated how the volume of a box constructed from a piece of cardboard by removing squares from each corner and folding up the sides depends on the size of the squares removed.",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "In neither of these problems was a function to optimize explicitly provided. Rather, we first tried to understand the problem by drawing a figure and introducing variables, and then sought to develop a formula for a function that modeled the quantity to be optimized. Once the function was established, we then considered what domain was appropriate. At that point, we were finally ready to apply the ideas of calculus to determine the absolute minimum or maximum.",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "Throughout what follows in the current section, the primary emphasis is on the reader solving problems. Initially, some substantial guidance is provided, with the problems progressing to require greater independence as we move along.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.1.0",
+   "t": "p",
+   "en": "According to U.S.postal regulations, the girth plus the length of a parcel sent by mail may not exceed 108 inches, where by ⟨2⟩girth⟨/2⟩ we mean the perimeter of the smallest end. What is the largest possible volume of a rectangular parcel with a square end that can be sent by mail? What are the dimensions of the package of largest volume?",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the length of one side of the square end and ⟦3⟧ the length of the longer side. Label these quantities appropriately on the image shown in the provided figure.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.1",
+   "t": "p",
+   "en": "What is the quantity to be optimized in this situation? Find a formula for this quantity in terms of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.1",
+   "t": "p",
+   "en": "The problem statement tells us that the parcel's girth plus length may not exceed 108 inches. In order to maximize volume, we assume that we will actually need the girth plus length to equal 108 inches. What equation does this produce involving ⟦1⟧ and ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.5.1.1",
+   "t": "p",
+   "en": "Solve the equation you found in (c) for one of ⟦1⟧ or ⟦3⟧ (whichever is easier).",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.6.1.1",
+   "t": "p",
+   "en": "Now use your work in (b) and (d) to determine a formula for the volume of the parcel so that this formula is a function of a single variable.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.7.1.1",
+   "t": "p",
+   "en": "Over what domain should we consider this function? Note that both ⟦1⟧ and ⟦3⟧ must be positive; how does the constraint that girth plus length is 108 inches produce intervals of possible values for ⟦5⟧ and ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.8.1.1",
+   "t": "p",
+   "en": "Find the absolute maximum of the volume of the parcel on the domain you established in (f) and hence also determine the dimensions of the box of greatest volume. Justify that you've found the maximum using calculus.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h2",
+   "en": "PROTEUS exercises",
+   "zh": null
+  },
+  {
+   "i": "3.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1",
+   "t": "p",
+   "en": "Suppose you are building a fence around a rectangular field, and the field needs to have an area of 9000 square meters. There are many rectangles of different dimensions that you could consider.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.0.0",
+   "t": "p",
+   "en": "One option you have considered is to make the field be a square. Draw a labeled picture of what the field would look like in this case.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.1.0",
+   "t": "p",
+   "en": "Another option you have considered is to make the field look like a piece of notebook paper. Draw a picture of what the field would look like in this case, labeling the measurements of your shape. Remember, the field still needs to have an area of 9000 square meters.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.2.0",
+   "t": "p",
+   "en": "Draw at least one more picture of a rectangular field that is different than what you've drawn before and would still have an area of 9000 square meters.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.3.0",
+   "t": "p",
+   "en": "Which measurements are different among your three fields? Which measurements are the same?",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0.4.0",
+   "t": "p",
+   "en": "Choose letters to represent the key measurements of the field. What are the lowest and highest values of those measurements?",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "More applied optimization problems",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Many of the steps in ⟨1⟩Preview Activity⟨/1⟩ are ones that we will execute in any applied optimization problem. We briefly summarize those here to provide an overview of our approach in subsequent questions.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Note",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.0.0",
+   "t": "p",
+   "en": "Draw a picture and introduce variables. It is essential to first understand what quantities are allowed to vary in the problem and then to represent those values with variables. Constructing a figure with the variables labeled is almost always an essential first step. Sometimes drawing several diagrams can be especially helpful to get a sense of the situation. A nice example of this can be seen ⟨1⟩in this interactive graphic⟨/1⟩, where the choice of where to bend a piece of wire into the shape of a rectangle determines both the rectangle's shape and area.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.1.0",
+   "t": "p",
+   "en": "Identify the quantity to be optimized as well as any key relationships among the variable quantities. Essentially this step involves writing equations that involve the variables that have been introduced: one to represent the quantity whose minimum or maximum is sought, and possibly others that show how multiple variables in the problem may be interrelated.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.2.0",
+   "t": "p",
+   "en": "Determine a function of a single variable that models the quantity to be optimized; this may involve using other relationships among variables to eliminate one or more variables in the function formula. For example, in ⟨1⟩Preview Activity⟨/1⟩, we initially found that ⟦3⟧, but then the additional relationship that ⟦5⟧ (girth plus length equals 108 inches) allows us to relate ⟦7⟧ and ⟦9⟧ and thus observe equivalently that ⟦11⟧. Substituting for ⟦13⟧ in the volume equation yields ⟦15⟧, and thus we have written the volume as a function of the single variable ⟦17⟧. The equation ⟦19⟧ that shows a key relationship that always holds between the variables is often called a ⟨21⟩constraint equation⟨/21⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.3.0",
+   "t": "p",
+   "en": "Decide the domain on which to consider the function being optimized. Often the physical constraints of the problem will limit the possible values that the independent variable can take on. Thinking back to the diagram describing the overall situation and any relationships among variables in the problem often helps identify the smallest and largest values of the input variable.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.4.0",
+   "t": "p",
+   "en": "Use calculus to identify the absolute maximum and/or minimum of the quantity being optimized. This always involves finding the critical numbers of the function first. Then, depending on the domain, we either construct a first derivative sign chart (for an open or unbounded interval) or evaluate the function at the endpoints and critical numbers (for a closed, bounded interval), using ideas we've studied so far in ⟨1⟩Chapter⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0.5.0",
+   "t": "p",
+   "en": "Finally, we make certain we have answered the question: does the question seek the absolute maximum of a quantity, or the values of the variables that produce the maximum? That is, finding the absolute maximum volume of a parcel is different from finding the dimensions of the parcel that produce the maximum.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.1.0",
+   "t": "p",
+   "en": "A soup can in the shape of a right circular cylinder is to be made from two materials. The material for the side of the can costs $0.015 per square inch and the material for the lids costs $⟦1⟧ per square inch. Suppose that we desire to construct a can that has a volume of 16 cubic inches. What dimensions minimize the cost of the can?",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.1.1",
+   "t": "p",
+   "en": "Draw a picture of the can and label its dimensions with appropriate variables.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.2.1",
+   "t": "p",
+   "en": "Note that both the radius and the height of the can are variable.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.3.1",
+   "t": "p",
+   "en": "Let the can have radius ⟦1⟧ and height ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.2.4.1",
+   "t": "p",
+   "en": "We let ⟦1⟧ be the radius of the base of the cylindrical can and ⟦3⟧ be its height.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.1.1",
+   "t": "p",
+   "en": "Use your variables to determine expressions for the volume, surface area, and cost of the can.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.2.1",
+   "t": "p",
+   "en": "Remember that volume is the area of the base times the height, while surface are can be thought of in terms of the area of the two lids, plus the area of the ⟨1⟩side⟨/1⟩ of the can.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.3.4.1",
+   "t": "p",
+   "en": "Volume is the area of the base times the height, so ⟦1⟧. Surface area is the area of the lids plus the area of the side, the latter of which is a rectangle with height ⟦3⟧ and width the perimeter of the base. Hence, ⟦5⟧. Finally, the total cost is the cost of the lids plus the cost of the sides, which is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.1.1",
+   "t": "p",
+   "en": "Determine the total cost function as a function of a single variable. What is the domain on which you should consider this function?",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.2.1",
+   "t": "p",
+   "en": "Use the fact that ⟦1⟧ to write one of the variables in terms of the other to get the cost as a function of a single variable.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.4.4.1",
+   "t": "p",
+   "en": "Because the volume is fixed at 16 cubic inches, we know that ⟦1⟧. Solving for ⟦3⟧, ⟦5⟧. Substituting this expression for ⟦7⟧ in the formula for total cost, we now have that ⟦9⟧. With ⟦11⟧, we note that the only constraint on ⟦13⟧ is that ⟦15⟧, hence this is the domain on which we seek to minimize ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.1.1",
+   "t": "p",
+   "en": "Find the absolute minimum cost and the dimensions that produce this value.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.2.1",
+   "t": "p",
+   "en": "Differentiate the total cost function and find its critical number(s) first.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧; minimum cost ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.0.5.4.1",
+   "t": "p",
+   "en": "Noting that ⟦1⟧, we set ⟦3⟧ and solve for ⟦5⟧ to find that ⟦7⟧, so that ⟦9⟧, from which it follows that ⟦11⟧ is the only critical number of ⟦13⟧. At this point, we can use either the first or second derivative test to justify that ⟦15⟧ has an absolute minimum at ⟦17⟧. We choose to use the second derivative test; note that ⟦19⟧, which is always positive for ⟦21⟧, hence ⟦23⟧ is always concave up on the relevant domain (⟦25⟧), which makes ⟦27⟧ where the absolute minimum of ⟦29⟧ occurs. In addition, we note that since ⟦31⟧, the corresponding ⟦33⟧ value is ⟦35⟧, and the overall minimum cost is ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Familiarity with common geometric formulas is particularly helpful in problems such as the one in ⟨1⟩Activity⟨/1⟩. Sometimes those involve perimeter, area, volume, or surface area. At other times, the constraints of a problem introduce right triangles (where the Pythagorean Theorem applies) or other functions whose formulas provide relationships among the variables.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.1.2",
+   "t": "p",
+   "en": "A hiker starting at a point ⟦1⟧ on a straight road walks east towards point ⟦3⟧, which is on the road and 3 kilometers from point ⟦5⟧. Two kilometers due north of point ⟦7⟧ is a cabin. The hiker will walk down the road for a while, at a pace of 8 kilometers per hour. At some point ⟦9⟧ between ⟦11⟧ and ⟦13⟧, the hiker leaves the road and makes a straight line towards the cabin through the woods, hiking at a pace of 3 kph, as pictured in the provided figure. In order to minimize the time to go from ⟦15⟧ to ⟦17⟧ to the cabin, where should the hiker turn into the forest?",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the distance from ⟦3⟧ to ⟦5⟧. What is then the distance from ⟦7⟧ to ⟦9⟧ in terms of ⟦11⟧? How about the distance from ⟦13⟧ to the cabin? How does time depend on distance and rate?",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.3.1",
+   "t": "p",
+   "en": "The absolute minimum time the hiker can achieve is ⟦1⟧ hours, which is attained by hiking about 2.2 km from ⟦3⟧ to ⟦5⟧ and then turning into the woods for the remainder of the trip.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.1",
+   "t": "p",
+   "en": "We begin by letting ⟦1⟧ be the distance from ⟦3⟧ to ⟦5⟧. Since it is 3 km from ⟦7⟧ to ⟦9⟧, the distance from ⟦11⟧ to ⟦13⟧ is ⟦15⟧. Further, by the Pythagorean Theorem, the distance from ⟦17⟧ to the cabin is ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.2",
+   "t": "p",
+   "en": "Next, we want to determine the hiker's time as a function of ⟦1⟧. Because distance equals rate times time, time is thus distance divided by rate. Along the road, the hiker's distance is ⟦3⟧ km and her rate is ⟦5⟧ km/hr, thus her time on the road, ⟦7⟧ is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.3",
+   "t": "p",
+   "en": "Once she enters the woods, her rate drops to ⟦1⟧ km/hr and travels a distance of ⟦3⟧ km, making her time in the woods, ⟦5⟧, given by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.4",
+   "t": "p",
+   "en": "Thus, the hiker's total time is given by the function ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.5",
+   "t": "p",
+   "en": "Because the only values of ⟦1⟧ that make sense to use are ⟦3⟧ (using either negative values or values greater than 3 clearly add unnecessary time to the trip), we use this domain for ⟦5⟧ and now seek the absolute minimum of ⟦7⟧ on ⟦9⟧. First, we find that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.6",
+   "t": "p",
+   "en": "Setting ⟦1⟧ and solving for ⟦3⟧, we have ⟦5⟧, so ⟦7⟧. Squaring both sides, ⟦9⟧. Hence, ⟦11⟧, so ⟦13⟧. (We don't consider the critical number ⟦15⟧ because this doesn't lie in the relevant domain of ⟦17⟧.)",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.4.7",
+   "t": "p",
+   "en": "Finally, we evaluate ⟦1⟧ at the only critical number in the interval and at the interval's endpoints. Doing so, we find ⟦3⟧, ⟦5⟧, and ⟦7⟧, and thus the absolute minimum time the hiker can achieve is ⟦9⟧ hours, which is attained by hiking about 2.2 km from ⟦11⟧ to ⟦13⟧ and then turning into the woods for the remainder of the trip.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "In more geometric problems, we often use curves or functions to provide natural constraints. For instance, we could investigate which isosceles triangle that circumscribes a unit circle has the smallest area, which you can explore for yourself ⟨1⟩in this interactive graphic⟨/1⟩. Or similarly, for a region bounded by a parabola, we might seek the rectangle of largest area that fits beneath the curve, as shown ⟨3⟩in this interactive graphic⟨/3⟩. The final activity in the section is similar to the latter situation.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.1.2",
+   "t": "p",
+   "en": "A trough is being constructed by bending a ⟦1⟧ (measured in feet) rectangular piece of sheet metal. Two symmetric folds 2 feet apart will be made parallel to the longest side of the rectangle so that the trough has cross-sections in the shape of a trapezoid, as pictured in the provided figure. At what angle should the folds be made to produce the trough of maximum volume?",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.2.1",
+   "t": "p",
+   "en": "Drop altitudes from the top of the trough to the base of length 2. In the two triangles that are formed, what are the lengths of the legs in terms of ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is the absolute maximum cross-sectional area, which leads to the absolute maximum volume.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.1",
+   "t": "p",
+   "en": "Once we choose the angle ⟦1⟧, the two right triangles in the trapezoid are determined, and each has a horizontal leg of length ⟦3⟧ and a vertical leg of length ⟦5⟧. Thus, the sum of the areas of the two triangles is ⟦7⟧, and the area of the rectangle between them is ⟦9⟧. Hence, the area of the trapezoidal cross-section is ⟦11⟧. Because the length of the trough is constant, the trough's volume will be maximized by maximizing cross-sectional area. Note, too, that the domain for ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.2",
+   "t": "p",
+   "en": "Differentiating, we find that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.3",
+   "t": "p",
+   "en": "Using the identity ⟦1⟧, it follows that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.4",
+   "t": "p",
+   "en": "This most recent equation is quadratic in ⟦1⟧, so letting ⟦3⟧, we can start to solve the equation ⟦5⟧ by solving ⟦7⟧. Doing so, we find that ⟦9⟧, so only ⟦11⟧ will be a potential value of the cosine function from an angle that lies in the interval ⟦13⟧. Now, recalling that ⟦15⟧, to find the critical number ⟦17⟧, we solve ⟦19⟧, which implies ⟦21⟧ radians, or ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.4.5",
+   "t": "p",
+   "en": "Finally, to confirm that ⟦1⟧ has an absolute maximum at ⟦3⟧, we consider this value as well as the endpoints of ⟦5⟧, and evaluate ⟦7⟧ to find that ⟦9⟧, ⟦11⟧, and ⟦13⟧, which is the absolute maximum possible cross-sectional area.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.1.1",
+   "t": "p",
+   "en": "Consider the region in the ⟦1⟧-⟦3⟧ plane that is bounded by the ⟦5⟧-axis and the function ⟦7⟧. Construct a rectangle whose base lies on the ⟦9⟧-axis and is centered at the origin, and whose sides extend vertically until they intersect the curve ⟦11⟧. Which such rectangle has the maximum possible area? Which such rectangle has the greatest perimeter?",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.1.2",
+   "t": "p",
+   "en": "(Challenge: answer the same questions in terms of positive parameters ⟦1⟧ and ⟦3⟧ for the function ⟦5⟧.)",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent half the width of the rectangle's base. How does the rectangle's height depend on ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.3.1",
+   "t": "p",
+   "en": "Maximum area: ⟦1⟧. Maximum perimeter: ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.1",
+   "t": "p",
+   "en": "Letting ⟦1⟧ represent half the width of the rectangle's base, it follows that the rectangle's height is ⟦3⟧. Hence the area of the rectangle is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.2",
+   "t": "p",
+   "en": "Based on the region, the only possible values of ⟦1⟧ are for ⟦3⟧; moreover, it is evident that for either ⟦5⟧ or ⟦7⟧, the area of the corresponding rectangle is zero, which can't be where the maximum occurs. Differentiating, ⟦9⟧, so we find the critical number of ⟦11⟧ by solving ⟦13⟧, which yields ⟦15⟧, which results in the maximum possible area of ⟦17⟧ square units.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.3",
+   "t": "p",
+   "en": "To maximize perimeter, we note that the rectangle's perimeter is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0.4.4",
+   "t": "p",
+   "en": "It is straightforward to show that the only critical number of the quadratic function ⟦1⟧ occurs when ⟦3⟧ and that the corresponding absolute maximum value is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Summary",
+   "zh": null
+  },
+  {
+   "i": "5.1.0.0.0",
+   "t": "p",
+   "en": "While there is no single algorithm that works in every situation where optimization is used, in most of the problems we consider, the following steps are helpful: draw a picture and introduce variables; identify the quantity to be optimized and find relationships among the variables; determine a function of a single variable that models the quantity to be optimized; decide the domain on which to consider the function being optimized; use calculus to identify the absolute maximum and/or minimum of the quantity being optimized.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.1",
+   "t": "h2",
+   "en": "Optimizing the area bounded by a rectangular fence with subdivisions",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.1",
+   "t": "h2",
+   "en": "Optimizing the volume of a rectangular storage container",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.1",
+   "t": "h2",
+   "en": "Optimizing the cost of a rectangular storage container",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "h2",
+   "en": "Optimizing the time for a dog to fetch a ball in a lake",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.1",
+   "t": "h2",
+   "en": "Optimizing the area of a poster with fixed margin sizes",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "h2",
+   "en": "Optimizing the volume of a box",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.1",
+   "t": "p",
+   "en": "A rectangular box with a square bottom and closed top is to be made from two materials. The material for the sides costs $1.50 per square foot and the material for the top and bottom costs $3.00 per square foot. If you are willing to spend $15 on the box, what is the largest volume it can contain? Justify your answer completely using calculus.",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.1",
+   "t": "p",
+   "en": "The absolute maximum volume is ⟦1⟧ cubic feet.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the length of one side of the square bottom and ⟦3⟧ the height of one of the sides. We first note that the volume, ⟦5⟧, of the box is ⟦7⟧, and the surface area of the box is ⟦9⟧, since there are two square sides (bottom and top) of area ⟦11⟧ and four identical sides of area ⟦13⟧. Since the material for the top and bottom costs $3.00 per square foot and the material for the sides costs $1.50 per square foot, it follows that the total cost of a box with surface area ⟦15⟧ is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.2",
+   "t": "p",
+   "en": "We are interested in building box of largest volume for which we spend $15. This cost constraint implies that ⟦1⟧, which allows us to express ⟦3⟧ as a function of ⟦5⟧ by solving for ⟦7⟧. Doing so, we see that ⟦9⟧, so ⟦11⟧. Using this relationship, we are now able to express the volume, ⟦13⟧, of the box as a function of the single variable ⟦15⟧. Subsituting the expression for ⟦17⟧, we have ⟦19⟧. Note particularly that in order to have a box, we require that both ⟦21⟧ and ⟦23⟧. The latter condition along with the fact that ⟦25⟧ shows that we need ⟦27⟧, and thus ⟦29⟧, so ⟦31⟧. Hence we are considering ⟦33⟧ on the domain ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.3",
+   "t": "p",
+   "en": "It is apparent that the box vanishes (and its volume tends to zero) as either ⟦1⟧ or ⟦3⟧, and thus the absolute maximum volume must appear between these values at a critical number. Differentiating ⟦5⟧, we find that ⟦7⟧. Solving ⟦9⟧ to find all critical numbers of ⟦11⟧ in the domain, we see that ⟦13⟧, and thus ⟦15⟧, so only ⟦17⟧ is a critical number that lies in ⟦19⟧. Noting that the absolute minimum volume ⟦21⟧ occurs at each endpoint, it must be the case that the absolute maximum volume is ⟦23⟧ cubic feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.1.1",
+   "t": "p",
+   "en": "A farmer wants to start raising cows, horses, goats, and sheep, and desires to have a rectangular pasture for the animals to graze in. However, no two different kinds of animals can graze together. In order to minimize the amount of fencing she will need, she has decided to enclose a large rectangular area and then divide it into four equally sized pens by adding three segments of fence inside the large rectangle that are parallel to two existing sides. She has decided to purchase 7500 ft of fencing. What is the maximum possible area that each of the four pens will enclose?",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.1",
+   "t": "p",
+   "en": "The maximum possible area that each of the four pens can enclose is 351562.5 square feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.1",
+   "t": "p",
+   "en": "The farmer will fence a rectangular area whose length ⟦1⟧ and width ⟦3⟧ are unknown. The total area of the rectangular area is composed of 4 equal area rectangles. There are two ways to do this as shown in the figure below (though only the one on the left explicitly follows the way the problem is framed).",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.3",
+   "t": "p",
+   "en": "We want to maximize the area of each subrectangular region, which is the same as maximizing the total area ⟦1⟧ of the entire rectangular region. Since ⟦3⟧ has two variables, we can't yet directly apply calculus techniques to it. We use the information about the amount of fencing to relate ⟦5⟧ and ⟦7⟧ in order to write ⟦9⟧ in terms of just one variable.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.4",
+   "t": "p",
+   "en": "In the case of the fencing option on the left in the figure, the total amount of fencing that is needed to enclose the four grazing areas is ⟦1⟧. We assume that all of the ⟦3⟧ feet of fencing will be used, so ⟦5⟧. Solving for ⟦7⟧, ⟦9⟧. Substituting this expression for ⟦11⟧ into the area formula allows us to write ⟦13⟧ in terms of ⟦15⟧ alone: ⟦17⟧. To enclose any area, we of course must have ⟦19⟧ and ⟦21⟧, and since ⟦23⟧, it follows that we need to have ⟦25⟧ so ⟦27⟧. To find the maximum value of ⟦29⟧ on this domain, we find the critical numbers of ⟦31⟧. Since ⟦33⟧, we see that ⟦35⟧ when and only when ⟦37⟧. For ⟦39⟧, we see that ⟦41⟧ and for ⟦43⟧ we have ⟦45⟧. So ⟦47⟧ square feet is the absolute maximum value of ⟦49⟧. The maximum possible area that each of the four pens can enclose is one quarter of the total, or ⟦51⟧ square feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.5",
+   "t": "p",
+   "en": "In the case of the fencing option on the right in the figure, the total amount of fencing that is needed to enclose the four grazing areas is ⟦1⟧. We assume that all of the ⟦3⟧ feet of fencing will be used, so ⟦5⟧. Solving for ⟦7⟧ and substituting into ⟦9⟧, we find ⟦11⟧ and ⟦13⟧. To enclose any area, we of course must have ⟦15⟧ and ⟦17⟧, and since ⟦19⟧, it follows that we need to have ⟦21⟧. To find the maximum value of ⟦23⟧ on this domain, we find the critical numbers of ⟦25⟧. Since ⟦27⟧, we see that ⟦29⟧ when and only when ⟦31⟧. For ⟦33⟧, we see that ⟦35⟧ and for ⟦37⟧ we have ⟦39⟧. So ⟦41⟧ square feet is the absolute maximum value of ⟦43⟧. The maximum possible area that each of the four pens can enclose is one quarter of the total, or ⟦45⟧ square feet.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.6",
+   "t": "p",
+   "en": "So the maximum possible area that each of the four pens can enclose is 390625 square feet, and we see that the righthand alternative is even more optimal than the left one.",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.8.1.1",
+   "t": "p",
+   "en": "Two vertical poles of heights 60 ft and 80 ft stand on level ground, with their bases 100 ft apart. A cable that is stretched from the top of one pole to some point on the ground between the poles, and then to the top of the other pole. What is the minimum possible length of cable required? Justify your answer completely using calculus.",
+   "zh": null
+  },
+  {
+   "i": "6.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.8.2.1",
+   "t": "p",
+   "en": "⟦0⟧ feet of cable.",
+   "zh": null
+  },
+  {
+   "i": "6.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.8.3.1",
+   "t": "p",
+   "en": "We start by constructing a careful diagram of the overall situation. Let ⟦1⟧ be the distance from the first pole to the second pole where the cable touches the ground, and let ⟦3⟧ be the length of the cable from the top of the first tower to the ground, and ⟦5⟧ the length of cable from the ground to the top of the second tower, as pictured in the following figure. Note that we have included the given heights of the towers and the distance between them.",
+   "zh": null
+  },
+  {
+   "i": "6.8.3.3",
+   "t": "p",
+   "en": "The total amount of cable, ⟦1⟧, used (which we wish to minimize) is given by ⟦3⟧. We can use the geometry of the situation to write both ⟦5⟧ and ⟦7⟧ in terms of ⟦9⟧. In the first right triangle, by the Pythagorean Theorem we know that ⟦11⟧, and thus ⟦13⟧. In the second right triangle, note that the horizontal leg of the triangle has length ⟦15⟧, and thus ⟦17⟧, so ⟦19⟧. It follows that with ⟦21⟧, ⟦23⟧. It is also apparent from the given situation that the relevant domain for ⟦25⟧ is ⟦27⟧. Given that we want to minimize ⟦29⟧ on this closed interval, it remains to find any critical numbers of ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8.3.4",
+   "t": "p",
+   "en": "We note by the chain rule that ⟦1⟧ We use technology to solve the equation ⟦3⟧ and find that it has a single solution in the interval ⟦5⟧: ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8.3.5",
+   "t": "p",
+   "en": "To find the absolute minimum of ⟦1⟧ on the relevant domain, we evaluate ⟦3⟧ at the endpoints and the only critical number. Doing so, we fine ⟦5⟧, ⟦7⟧, and ⟦9⟧. Hence the least amount of cable we can use is approximately ⟦11⟧ feet and is accomplished by anchoring the cable about ⟦13⟧ feet from the first tower.",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.1.1",
+   "t": "p",
+   "en": "A company is designing propane tanks that are cylindrical with hemispherical ends. Assume that the company wants tanks that will hold 1000 cubic feet of gas, and that the ends are more expensive to make, costing $5 per square foot, while the cylindrical barrel between the ends costs $2 per square foot. Use calculus to determine the minimum cost to construct such a tank.",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.1",
+   "t": "p",
+   "en": "The minimum cost is $1707.27.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.1",
+   "t": "p",
+   "en": "We let the length of the cylindrical part of the tank be ⟦1⟧ with the radius of the cylinder given by ⟦3⟧. It follows that the radius of the hemispherical ends of the tank is also ⟦5⟧. We first identify formulas for both the volume and surface area of the tank by looking at the cylindrical and hemispherical pieces.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.2",
+   "t": "p",
+   "en": "The cylindrical part of the tank has volume ⟦1⟧, and the surface area of its sides is ⟦3⟧ (which is the circumference of the cylinder's base times the cylinder's height -- think about how a cylinder unfurls to form a rectangle). The two hemispherical ends together constitute a full sphere, and the volume of a sphere is ⟦5⟧, while the surface area of a sphere is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.3",
+   "t": "p",
+   "en": "The overall volume of the tank is therefore ⟦1⟧, and its total surface area is ⟦3⟧. Moreover, taking into account the different costs of material for the cylindrical sides and hemispherical ends, we find that the total cost of the tank is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.4",
+   "t": "p",
+   "en": "Our goal is to minimize the total cost of the tank given that we want it to hold 1000 cubic meters of volume. From this constraint, we have the equation ⟦1⟧, which we can solve for ⟦3⟧ to get ⟦5⟧, so ⟦7⟧. This allows us to now write cost as a function of the single variable ⟦9⟧ by substituting the expression for ⟦11⟧ into the earlier formula we found for cost. In particular, ⟦13⟧ Simplifying further, we have found that ⟦15⟧. Based on the physical constraints of the problem, we obviously will only consider values of ⟦17⟧ and ⟦19⟧. Since ⟦21⟧, we must have ⟦23⟧ so ⟦25⟧, and thus ⟦27⟧. We now work to minimize ⟦29⟧ on the interval ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.5",
+   "t": "p",
+   "en": "Taking the derivative of ⟦1⟧, we find that ⟦3⟧. Setting ⟦5⟧, it follows that ⟦7⟧ and thus ⟦9⟧. Therefore, ⟦11⟧, so ⟦13⟧ is the only critical number of ⟦15⟧; observe that it lies within the interval ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.6",
+   "t": "p",
+   "en": "If we plot the derivative function, ⟦1⟧, on the interval ⟦3⟧, we see that for ⟦5⟧, ⟦7⟧, and for ⟦9⟧, ⟦11⟧, which shows that ⟦13⟧ is decreasing before the critical number and increasing after the critical number, and hence ⟦15⟧ has a global minimum of ⟦17⟧, so $1707.27 is the minimum cost to build the desired tank under the given constraints.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.1",
+   "t": "h2",
+   "en": "Optimizing the area bounded by a rectangular fence with subdivisions",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.1",
+   "t": "h2",
+   "en": "Optimizing the volume of a rectangular storage container",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.1",
+   "t": "h2",
+   "en": "Optimizing the cost of a rectangular storage container",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.1",
+   "t": "h2",
+   "en": "Optimizing the time for a dog to fetch a ball in a lake",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.1",
+   "t": "h2",
+   "en": "Optimizing the area of a poster with fixed margin sizes",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.1",
+   "t": "h2",
+   "en": "Optimizing the volume of a box",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.1",
+   "t": "p",
+   "en": "A rectangular box with a square bottom and closed top is to be made from two materials. The material for the sides costs $1.50 per square foot and the material for the top and bottom costs $3.00 per square foot. If you are willing to spend $15 on the box, what is the largest volume it can contain? Justify your answer completely using calculus.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1",
+   "t": "p",
+   "en": "The absolute maximum volume is ⟦1⟧ cubic feet.",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the length of one side of the square bottom and ⟦3⟧ the height of one of the sides. We first note that the volume, ⟦5⟧, of the box is ⟦7⟧, and the surface area of the box is ⟦9⟧, since there are two square sides (bottom and top) of area ⟦11⟧ and four identical sides of area ⟦13⟧. Since the material for the top and bottom costs $3.00 per square foot and the material for the sides costs $1.50 per square foot, it follows that the total cost of a box with surface area ⟦15⟧ is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.2",
+   "t": "p",
+   "en": "We are interested in building box of largest volume for which we spend $15. This cost constraint implies that ⟦1⟧, which allows us to express ⟦3⟧ as a function of ⟦5⟧ by solving for ⟦7⟧. Doing so, we see that ⟦9⟧, so ⟦11⟧. Using this relationship, we are now able to express the volume, ⟦13⟧, of the box as a function of the single variable ⟦15⟧. Subsituting the expression for ⟦17⟧, we have ⟦19⟧. Note particularly that in order to have a box, we require that both ⟦21⟧ and ⟦23⟧. The latter condition along with the fact that ⟦25⟧ shows that we need ⟦27⟧, and thus ⟦29⟧, so ⟦31⟧. Hence we are considering ⟦33⟧ on the domain ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.3",
+   "t": "p",
+   "en": "It is apparent that the box vanishes (and its volume tends to zero) as either ⟦1⟧ or ⟦3⟧, and thus the absolute maximum volume must appear between these values at a critical number. Differentiating ⟦5⟧, we find that ⟦7⟧. Solving ⟦9⟧ to find all critical numbers of ⟦11⟧ in the domain, we see that ⟦13⟧, and thus ⟦15⟧, so only ⟦17⟧ is a critical number that lies in ⟦19⟧. Noting that the absolute minimum volume ⟦21⟧ occurs at each endpoint, it must be the case that the absolute maximum volume is ⟦23⟧ cubic feet.",
+   "zh": null
+  },
+  {
+   "i": "7.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.7.1.1",
+   "t": "p",
+   "en": "A farmer wants to start raising cows, horses, goats, and sheep, and desires to have a rectangular pasture for the animals to graze in. However, no two different kinds of animals can graze together. In order to minimize the amount of fencing she will need, she has decided to enclose a large rectangular area and then divide it into four equally sized pens by adding three segments of fence inside the large rectangle that are parallel to two existing sides. She has decided to purchase 7500 ft of fencing. What is the maximum possible area that each of the four pens will enclose?",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.1",
+   "t": "p",
+   "en": "The maximum possible area that each of the four pens can enclose is 351562.5 square feet.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.1",
+   "t": "p",
+   "en": "The farmer will fence a rectangular area whose length ⟦1⟧ and width ⟦3⟧ are unknown. The total area of the rectangular area is composed of 4 equal area rectangles. There are two ways to do this as shown in the figure below (though only the one on the left explicitly follows the way the problem is framed).",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.3",
+   "t": "p",
+   "en": "We want to maximize the area of each subrectangular region, which is the same as maximizing the total area ⟦1⟧ of the entire rectangular region. Since ⟦3⟧ has two variables, we can't yet directly apply calculus techniques to it. We use the information about the amount of fencing to relate ⟦5⟧ and ⟦7⟧ in order to write ⟦9⟧ in terms of just one variable.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.4",
+   "t": "p",
+   "en": "In the case of the fencing option on the left in the figure, the total amount of fencing that is needed to enclose the four grazing areas is ⟦1⟧. We assume that all of the ⟦3⟧ feet of fencing will be used, so ⟦5⟧. Solving for ⟦7⟧, ⟦9⟧. Substituting this expression for ⟦11⟧ into the area formula allows us to write ⟦13⟧ in terms of ⟦15⟧ alone: ⟦17⟧. To enclose any area, we of course must have ⟦19⟧ and ⟦21⟧, and since ⟦23⟧, it follows that we need to have ⟦25⟧ so ⟦27⟧. To find the maximum value of ⟦29⟧ on this domain, we find the critical numbers of ⟦31⟧. Since ⟦33⟧, we see that ⟦35⟧ when and only when ⟦37⟧. For ⟦39⟧, we see that ⟦41⟧ and for ⟦43⟧ we have ⟦45⟧. So ⟦47⟧ square feet is the absolute maximum value of ⟦49⟧. The maximum possible area that each of the four pens can enclose is one quarter of the total, or ⟦51⟧ square feet.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.5",
+   "t": "p",
+   "en": "In the case of the fencing option on the right in the figure, the total amount of fencing that is needed to enclose the four grazing areas is ⟦1⟧. We assume that all of the ⟦3⟧ feet of fencing will be used, so ⟦5⟧. Solving for ⟦7⟧ and substituting into ⟦9⟧, we find ⟦11⟧ and ⟦13⟧. To enclose any area, we of course must have ⟦15⟧ and ⟦17⟧, and since ⟦19⟧, it follows that we need to have ⟦21⟧. To find the maximum value of ⟦23⟧ on this domain, we find the critical numbers of ⟦25⟧. Since ⟦27⟧, we see that ⟦29⟧ when and only when ⟦31⟧. For ⟦33⟧, we see that ⟦35⟧ and for ⟦37⟧ we have ⟦39⟧. So ⟦41⟧ square feet is the absolute maximum value of ⟦43⟧. The maximum possible area that each of the four pens can enclose is one quarter of the total, or ⟦45⟧ square feet.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.6",
+   "t": "p",
+   "en": "So the maximum possible area that each of the four pens can enclose is 390625 square feet, and we see that the righthand alternative is even more optimal than the left one.",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.1.1",
+   "t": "p",
+   "en": "Two vertical poles of heights 60 ft and 80 ft stand on level ground, with their bases 100 ft apart. A cable that is stretched from the top of one pole to some point on the ground between the poles, and then to the top of the other pole. What is the minimum possible length of cable required? Justify your answer completely using calculus.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.1",
+   "t": "p",
+   "en": "⟦0⟧ feet of cable.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.1",
+   "t": "p",
+   "en": "We start by constructing a careful diagram of the overall situation. Let ⟦1⟧ be the distance from the first pole to the second pole where the cable touches the ground, and let ⟦3⟧ be the length of the cable from the top of the first tower to the ground, and ⟦5⟧ the length of cable from the ground to the top of the second tower, as pictured in the following figure. Note that we have included the given heights of the towers and the distance between them.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.3",
+   "t": "p",
+   "en": "The total amount of cable, ⟦1⟧, used (which we wish to minimize) is given by ⟦3⟧. We can use the geometry of the situation to write both ⟦5⟧ and ⟦7⟧ in terms of ⟦9⟧. In the first right triangle, by the Pythagorean Theorem we know that ⟦11⟧, and thus ⟦13⟧. In the second right triangle, note that the horizontal leg of the triangle has length ⟦15⟧, and thus ⟦17⟧, so ⟦19⟧. It follows that with ⟦21⟧, ⟦23⟧. It is also apparent from the given situation that the relevant domain for ⟦25⟧ is ⟦27⟧. Given that we want to minimize ⟦29⟧ on this closed interval, it remains to find any critical numbers of ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.4",
+   "t": "p",
+   "en": "We note by the chain rule that ⟦1⟧ We use technology to solve the equation ⟦3⟧ and find that it has a single solution in the interval ⟦5⟧: ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.5",
+   "t": "p",
+   "en": "To find the absolute minimum of ⟦1⟧ on the relevant domain, we evaluate ⟦3⟧ at the endpoints and the only critical number. Doing so, we fine ⟦5⟧, ⟦7⟧, and ⟦9⟧. Hence the least amount of cable we can use is approximately ⟦11⟧ feet and is accomplished by anchoring the cable about ⟦13⟧ feet from the first tower.",
+   "zh": null
+  },
+  {
+   "i": "7.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.9.1.1",
+   "t": "p",
+   "en": "A company is designing propane tanks that are cylindrical with hemispherical ends. Assume that the company wants tanks that will hold 1000 cubic feet of gas, and that the ends are more expensive to make, costing $5 per square foot, while the cylindrical barrel between the ends costs $2 per square foot. Use calculus to determine the minimum cost to construct such a tank.",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.1",
+   "t": "p",
+   "en": "The minimum cost is $1707.27.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.1",
+   "t": "p",
+   "en": "We let the length of the cylindrical part of the tank be ⟦1⟧ with the radius of the cylinder given by ⟦3⟧. It follows that the radius of the hemispherical ends of the tank is also ⟦5⟧. We first identify formulas for both the volume and surface area of the tank by looking at the cylindrical and hemispherical pieces.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.2",
+   "t": "p",
+   "en": "The cylindrical part of the tank has volume ⟦1⟧, and the surface area of its sides is ⟦3⟧ (which is the circumference of the cylinder's base times the cylinder's height -- think about how a cylinder unfurls to form a rectangle). The two hemispherical ends together constitute a full sphere, and the volume of a sphere is ⟦5⟧, while the surface area of a sphere is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.3",
+   "t": "p",
+   "en": "The overall volume of the tank is therefore ⟦1⟧, and its total surface area is ⟦3⟧. Moreover, taking into account the different costs of material for the cylindrical sides and hemispherical ends, we find that the total cost of the tank is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.4",
+   "t": "p",
+   "en": "Our goal is to minimize the total cost of the tank given that we want it to hold 1000 cubic meters of volume. From this constraint, we have the equation ⟦1⟧, which we can solve for ⟦3⟧ to get ⟦5⟧, so ⟦7⟧. This allows us to now write cost as a function of the single variable ⟦9⟧ by substituting the expression for ⟦11⟧ into the earlier formula we found for cost. In particular, ⟦13⟧ Simplifying further, we have found that ⟦15⟧. Based on the physical constraints of the problem, we obviously will only consider values of ⟦17⟧ and ⟦19⟧. Since ⟦21⟧, we must have ⟦23⟧ so ⟦25⟧, and thus ⟦27⟧. We now work to minimize ⟦29⟧ on the interval ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.5",
+   "t": "p",
+   "en": "Taking the derivative of ⟦1⟧, we find that ⟦3⟧. Setting ⟦5⟧, it follows that ⟦7⟧ and thus ⟦9⟧. Therefore, ⟦11⟧, so ⟦13⟧ is the only critical number of ⟦15⟧; observe that it lies within the interval ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.6",
+   "t": "p",
+   "en": "If we plot the derivative function, ⟦1⟧, on the interval ⟦3⟧, we see that for ⟦5⟧, ⟦7⟧, and for ⟦9⟧, ⟦11⟧, which shows that ⟦13⟧ is decreasing before the critical number and increasing after the critical number, and hence ⟦15⟧ has a global minimum of ⟦17⟧, so $1707.27 is the minimum cost to build the desired tank under the given constraints.",
+   "zh": null
+  }
+ ]
+}

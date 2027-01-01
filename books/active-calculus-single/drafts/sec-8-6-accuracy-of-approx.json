@@ -1,0 +1,1123 @@
+{
+ "section": "sec-8-6-accuracy-of-approx",
+ "source": "ee6f71c966c298ba4f907616ae322817e281fa7e9b806f29d2ae85f1fcb4d22a",
+ "count": 186,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Quantifying the accuracy of approximations",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "For an infinite series that converges, how much accuracy do we lose when we truncate the series after a finite number of terms to approximate its value with a finite sum? Said differently, to get a good approximation with a finite sum, how many terms are enough?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is an alternating series and how can we determine whether or not it converges? How do the partial sums of a converging alternating series accurately estimate its exact sum?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "What is the Lagrange Error Bound and how can we use it to understand how accurate a function's degree-⟦1⟧ Taylor polynomial approximation is?",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "This section is all about understanding precisely how accurate certain approximations are. Through Taylor series, we now know that we can represent certain functions and their values exactly through infinite sums. For example, we know that for any value of ⟦1⟧, ⟦3⟧ so it follows that ⟦5⟧. In fact, ⟨7⟩Equation⟨/7⟩ is one way⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ that a calculator or computer can respond to the human prompt ⟨11⟩⟦11.0⟧⟨/11⟩. Note that the right-hand side of the equation only uses addition and multiplication, and that the special number ⟦13⟧ makes no appearance on the right. A natural question is: how does a calculator or computer know that the decimal value it returns is as accurate as the decimal representation it displays?",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "For instance, if we decide to estimate the exact value of ⟦1⟧ using the first ⟦3⟧ terms of this infinite sum, it turns out to be possible to use both the fact that we chose ⟨5⟩⟦5.0⟧⟨/5⟩ and properties of ⟦7⟧ to quantify the maximum error in the estimate ⟦9⟧. It also turns out to be possible to determine how many terms are needed in order to find an approximation that meets a desired level of accuracy. These questions and issues are what this section is about.",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "As we have seen, most of the infinite series that arise (such as the one in ⟨1⟩Equation⟨/1⟩) are not geometric. But since geometric series are among the easiest infinite series to understand and evaluate, we use a geometric series as the starting point for our analysis of approximation errors. In ⟨3⟩Preview Activity⟨/3⟩, we investigate an example of a convergent geometric series and explore certain patterns that arise when we compare partial sums the exact sum of the series.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.1.0",
+   "t": "p",
+   "en": "Consider the alternating geometric series ⟦1⟧. We want to explore how the partial sums of the series compare to and approximate the exact sum of the series, which is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.1",
+   "t": "p",
+   "en": "Recall that the ⟦1⟧th partial sum, ⟦3⟧, is the sum of the first ⟦5⟧ terms of the infinite geometric series ⟦7⟧. This means that ⟦9⟧, which we view as being in the form ⟦11⟧. Note that the exact fractional values of ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧, have been recorded below along with their decimal representations. Your task is to use this information to do some related computations that help us understand the behavior of the series and its partial sums.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.2.1.2",
+   "t": "p",
+   "en": "First, by computing the differences between ⟦1⟧ and ⟦3⟧ for several different values of ⟦5⟧ (recalling that ⟦7⟧), fill in the first column of blank spaces provided below. In addition, fill in decimal representations of ⟦9⟧, ⟦11⟧, ⟦13⟧ to compare to the differences in the preceding adjacent column. For decimal representations you enter, be accurate to within ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.3.1.1",
+   "t": "p",
+   "en": "What do you notice about the differences between ⟦1⟧ and ⟦3⟧ as the value of ⟦5⟧ increases? There are at least two important things you can say.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.0.4.1.1",
+   "t": "p",
+   "en": "What do you notice about how the differences between ⟦1⟧ and ⟦3⟧ compare to the value of ⟦5⟧? There are at least two important things you can say.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Alternating series of real numbers",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In several situations we've encountered, series whose terms alternate in sign arise naturally. For instance, consider the definite integral ⟦1⟧, which is related to the well-known error function, ⟦3⟧. While we are unable to find an elementary algebraic antiderivative of ⟦5⟧, if we use the Taylor series ⟦7⟧ and apply the Fundamental Theorem of Calculus to the series representation of ⟦9⟧, it turns out that ⟦11⟧ Like the geometric series ⟦13⟧ that we encountered in ⟨15⟩Preview Activity⟨/15⟩, the infinite series in ⟨17⟩Equation⟨/17⟩ is an example of an ⟨19⟩alternating series⟨/19⟩ of real numbers. It turns out to be straightforward to determine whether or not an alternating series converges and to estimate the value of a convergent alternating series.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1",
+   "t": "p",
+   "en": "An ⟨1⟩alternating series⟨/1⟩ is a series of the form ⟦3⟧, where ⟦5⟧ for each ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "Note that ⟦1⟧ just represents the non-alternating part of the series. For example, using the series from ⟨3⟩Preview Activity⟨/3⟩, ⟦5⟧, the expression ⟦7⟧ corresponds to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "In ⟨1⟩Preview Activity⟨/1⟩, we investigated the partial sums, ⟦3⟧, of the convergent alternating geometric series ⟦5⟧, whose sum is ⟦7⟧. For instance, ⟦9⟧ is the sum of the first ⟦11⟧ terms of the infinite series.",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "If we plot the partial sums as ordered pairs of the form ⟦1⟧, as shown in ⟨3⟩Figure⟨/3⟩, we see important patterns in how the partial sums both approach and differ from the exact value of the infinite sum.",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "figcaption",
+   "en": "Plotting the partial sums ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧. The dashed horizontal line represents the exact sum of the infinite series, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "In both our work in the Preview Activity and in ⟨1⟩Figure⟨/1⟩, we see how consecutive partial sums oscillate back and forth above and below the exact sum of the infinite series, ⟦3⟧, and moreover how the absolute difference between ⟦5⟧ and ⟦7⟧ decreases as ⟦9⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "3.8",
+   "t": "p",
+   "en": "The quantity ⟦1⟧ is the error in the partial sum approximation of the infinite series; we can study how this error compares to terms in the series itself. For instance, ⟦3⟧. Observe that while ⟦5⟧ is greater than ⟦7⟧, ⟦9⟧ falls below ⟦11⟧, so ⟦13⟧. Remember that ⟦15⟧ is the partial sum of the first ⟦17⟧ terms of the series, and likewise ⟦19⟧ is simply the sum of the first ⟦21⟧ terms. This means that ⟦23⟧ is the absolute value of the ⟦25⟧ term of the series, or ⟦27⟧. Combining ⟨29⟩⟨/29⟩ and ⟨31⟩⟨/31⟩, we have ⟦33⟧ Making this argument for an arbitrary value of ⟦35⟧ shows that the next term in the alternating sum always provides a bound on the error that arises from a given partial sum.",
+   "zh": null
+  },
+  {
+   "i": "3.9",
+   "t": "p",
+   "en": "Our work with the geometric series ⟦1⟧ suggests two general results that are true for any alternating series.",
+   "zh": null
+  },
+  {
+   "i": "3.10.0",
+   "t": "h3",
+   "en": "The Alternating Series Test",
+   "zh": null
+  },
+  {
+   "i": "3.10.1",
+   "t": "p",
+   "en": "Given an alternating series ⟦1⟧, if the positive terms ⟦3⟧ decrease to 0 as ⟦5⟧, then the alternating series converges.",
+   "zh": null
+  },
+  {
+   "i": "3.11",
+   "t": "p",
+   "en": "If we were to compute the partial sums ⟦1⟧ of any alternating series whose terms decrease to zero and plot the points ⟦3⟧ as we did in ⟨5⟩Figure⟨/5⟩, we would see a similar picture: the partial sums alternate above and below the value to which the infinite alternating series converges. In addition, because the terms go to zero, the amount a given partial sum deviates from the total sum is at most the next term in the series. This result is formally stated as the Alternating Series Estimation Theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.12.0",
+   "t": "h3",
+   "en": "Alternating Series Estimation Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.12.1",
+   "t": "p",
+   "en": "If the alternating series ⟦1⟧ has positive terms ⟦3⟧ that decrease to zero as ⟦5⟧, and ⟦7⟧ is the ⟦9⟧th partial sum of the alternating series, then ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.13",
+   "t": "p",
+   "en": "Again, this result simply says: if we use a partial sum to estimate the exact sum of a convergent alternating infinite series, the absolute error of the approximation is less than the next term in the series.",
+   "zh": null
+  },
+  {
+   "i": "3.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.14.1.1",
+   "t": "p",
+   "en": "Determine how well the ⟦1⟧ partial sum ⟦3⟧ of ⟦5⟧ approximates the value of the converging alternating series.",
+   "zh": null
+  },
+  {
+   "i": "3.14.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.14.2.1",
+   "t": "p",
+   "en": "If we let ⟦1⟧ be the value of the series ⟦3⟧, then we know that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.14.2.2",
+   "t": "p",
+   "en": "Now ⟦1⟧, so the ⟦3⟧ partial sum is within ⟦5⟧ of the exact value of the series. In addition, it turns out that ⟦7⟧ and ⟦9⟧, so we see that the actual difference between ⟦11⟧ and ⟦13⟧ is ⟦15⟧, which is indeed less than the error bound of ⟦17⟧ provided by the Alternating Series Estimation Theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.1.0",
+   "t": "p",
+   "en": "In this activity we approximate the values of several different alternating series using the Alternating Series Estimation Theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.1.1",
+   "t": "p",
+   "en": "Use the fact that ⟦1⟧ to estimate ⟦3⟧ to within ⟦5⟧. Do so without entering ⟨7⟩⟦7.0⟧⟨/7⟩ on a computational device. After you find your estimate, enter ⟨9⟩⟦9.0⟧⟨/9⟩ on a computational device and compare the results.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧, and this approximation has error at most ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.2.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we have ⟦3⟧ so that, for example, ⟦5⟧. This approximation has error at most ⟦7⟧ since that's the next term in the sum. Since ⟦9⟧, we are even more accurate than required. Note that since ⟦11⟧, we can't stop after the third term and indeed need the four above. Thus, ⟦13⟧ If we ask a computational device the value of ⟦15⟧, we get ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.1.1",
+   "t": "p",
+   "en": "Recall our recent work with ⟦1⟧ which can be expressed as the series ⟦3⟧. Use this series representation to estimate ⟦5⟧ to within ⟦7⟧. Then, compare what a computational device reports when you use it to estimate the definite integral.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and this approximation has error at most ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.3.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we can truncate the alternating series to get a good estimate of the integral. We note that ⟦3⟧, and the next term after this one is less than ⟦5⟧, so that ⟦7⟧ A computational device reports that ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.1.1",
+   "t": "p",
+   "en": "Find the Taylor series for ⟦1⟧ and then use the Taylor series and to estimate the value of ⟦3⟧ to within ⟦5⟧. Compare your result to what a computational device reports when you use it to estimate the definite integral.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and this approximation has error at most ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.4.3.1",
+   "t": "p",
+   "en": "We find that ⟦1⟧, so ⟦3⟧. Thus, ⟦5⟧. Since ⟦7⟧, the next term (⟦9⟧) is (much) less than ⟦11⟧ and thus we have ⟦13⟧. A computational device reports that ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.1.1",
+   "t": "p",
+   "en": "Recall we know that if ⟦1⟧, then ⟦3⟧. What happens if ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.1.2",
+   "t": "p",
+   "en": "Explain why the series ⟦1⟧ must converge and estimate its sum to within ⟦3⟧. What is the exact sum of this series?",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.2.1",
+   "t": "p",
+   "en": "The alternating series ⟦1⟧ converges by the Alternating Series Theorem, and its exact sum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.2.2",
+   "t": "p",
+   "en": "Using the Alternating Series Estimation Theorem to approximate within ⟦1⟧ results in ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.3.1",
+   "t": "p",
+   "en": "If we let ⟦1⟧ in the series ⟦3⟧, we see that we get the converging alternating series ⟦5⟧ by the Alternating Series Theorem. Indeed, since ⟦7⟧, it follows that the exact sum of the series ⟦9⟧ is ⟦11⟧: ⟦13⟧. This is an example of a Taylor series that converges at one of the endpoints of the interval of convergence.",
+   "zh": null
+  },
+  {
+   "i": "3.15.0.5.3.2",
+   "t": "p",
+   "en": "Since ⟦1⟧, the term ⟦3⟧ will equal ⟦5⟧ when ⟦7⟧, so stopping the term before results in ⟦9⟧. A computational device reports that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Error Approximations for Taylor Polynomials",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In the same way that the next term in an alternating series reveals the maximum error of a finite approximation, it turns out that a quantity related to the next term in a Taylor series determines the maximum error found in a Taylor polynomial approximation. This will enable us to know the degree of the Taylor polynomial that is needed in order to achieve a given accuracy tolerance on a chosen interval.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "Throughout what follows, we assume that ⟦1⟧ is a function with at least ⟦3⟧ derivatives at ⟦5⟧, and let ⟦7⟧ be its degree ⟦9⟧ Taylor polynomial centered at ⟦11⟧. We define the error function of the degree ⟦13⟧ approximation, ⟦15⟧, by ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Our overall goal is to understand how much error there is in the approximation ⟦1⟧ for some fixed value of ⟦3⟧; in other words, we'd like to know the maximum possible value of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.7.0.0",
+   "t": "p",
+   "en": "⟦0⟧, since ⟦2⟧ and ⟦4⟧ and ⟦6⟧ share the same function value and same first ⟦8⟧ derivative values at ⟦10⟧;",
+   "zh": null
+  },
+  {
+   "i": "4.4.7.1.0",
+   "t": "p",
+   "en": "⟦0⟧, since ⟦2⟧ is a degree ⟦4⟧ polynomial, which means ⟦6⟧ for every ⟦8⟧;",
+   "zh": null
+  },
+  {
+   "i": "4.4.7.2.0",
+   "t": "p",
+   "en": "If we assume that ⟦1⟧ for some positive real number ⟦3⟧ for every ⟦5⟧ in the interval ⟦7⟧, then ⟦9⟧ since ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "This leads us to maximize the error function, ⟦1⟧, on the interval ⟦3⟧. We observe several important properties of ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "Taking ⟨1⟩Inequality⟨/1⟩, writing it in the form ⟦3⟧, and integrating all three terms in the inequality from ⟦5⟧ to ⟦7⟧ and doing so ⟦9⟧ times, it can be shown that ⟦11⟧ It follows that ⟦13⟧ since ⟦15⟧ is the maximum value of ⟦17⟧ on the interval ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "A similar argument works if we center the Taylor polynomial approximation at any real number ⟦1⟧ and leads to the following result, known as the ⟨3⟩Lagrange Error Bound⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.0",
+   "t": "h3",
+   "en": "The Lagrange Error Bound for ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.0.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a continuous function with ⟦3⟧ continuous derivatives. Suppose that ⟦5⟧ is a positive real number such that ⟦7⟧ on the interval ⟦9⟧. If ⟦11⟧ is the degree ⟦13⟧ Taylor polynomial for ⟦15⟧ centered at ⟦17⟧, then ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.0.0",
+   "t": "p",
+   "en": "the maximum value of the ⟦1⟧ derivative of ⟦3⟧ on the interval of interest (which is a measure of how much polynomial approximation is being missed by using the degree ⟦5⟧ approximation);",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.1.0",
+   "t": "p",
+   "en": "the quantity ⟦1⟧ (which measures how far we've moved away from where the approximation is centered);",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.2.0",
+   "t": "p",
+   "en": "and the degree ⟦1⟧ of the approximation, captured in two parts of the term ⟦3⟧ (which makes sense since we've learned that the higher the degree, the better the approximation).",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "The Lagrange Error Bound shows that the total error in the degree ⟦1⟧ Taylor polynomial approximation is determined by a combination of: ⟦3⟧ In practice, the quantity ⟦5⟧ provides a straightforward way to find a bound on the maximum error of a polynomial approximation of a non-polynomial function.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.1",
+   "t": "p",
+   "en": "Determine the maximum error possible when using the degree ⟦1⟧ Taylor polynomial centered at ⟦3⟧ for ⟦5⟧ to approximate the value of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1",
+   "t": "p",
+   "en": "To approximate the value of ⟦1⟧ using the degree ⟦3⟧ Taylor polynomial, we will use ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧ in the Lagrange Error Bound formula. We also need to find a value for ⟦13⟧ so that ⟦15⟧ on the interval ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.2",
+   "t": "p",
+   "en": "Since the derivatives of ⟦1⟧ are all one of ⟦3⟧ or ⟦5⟧, and the maximum absolute values of these functions on any interval is ⟦7⟧, we have ⟦9⟧ for any ⟦11⟧ and any ⟦13⟧. Therefore, we let ⟦15⟧. By the Lagrange Error Bound formula, we find that ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.3",
+   "t": "p",
+   "en": "So ⟦1⟧ approximates ⟦3⟧ to within at most ⟦5⟧. Using a computer algebra system, we can find that ⟦7⟧ with an actual difference of about ⟦9⟧. Note that the computer algebra system itself is using a related approach (possibly with more terms) to generate the fact that ⟦11⟧ in such a way that every decimal the computer reports is accurate.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.1.0",
+   "t": "p",
+   "en": "In this activity we apply the Lagrange Error Bound to quantify the accuracy of several different approximations.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.1.1",
+   "t": "p",
+   "en": "Use the degree ⟦1⟧ Taylor polynomial (centered at ⟦3⟧) of ⟦5⟧ to estimate the value of ⟦7⟧. What is the maximum error of your estimate, according to the Lagrange Error Bound? How does this compare to the actual error between ⟦9⟧ and ⟦11⟧ as reported by a computer algebra system?",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.2.1",
+   "t": "p",
+   "en": "We know ⟦1⟧, and so using an upper bound of ⟦3⟧ for ⟦5⟧ on the interval ⟦7⟧, the Lagrange Error Bound gives ⟦9⟧. The actual error is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.3.1",
+   "t": "p",
+   "en": "To approximate the value of ⟦1⟧ using ⟦3⟧, we will use ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧ in the Lagrange Error Bound formula. We also need to find a value for ⟦13⟧ so that ⟦15⟧ on the interval ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.3.2",
+   "t": "p",
+   "en": "Since the derivatives of ⟦1⟧ are ⟦3⟧, and the maximum value of ⟦5⟧ on ⟦7⟧ is ⟦9⟧ which is less than ⟦11⟧, we have ⟦13⟧ for any ⟦15⟧ and any ⟦17⟧. Therefore, we let ⟦19⟧. By the Lagrange Error Bound formula, we find that ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.2.3.3",
+   "t": "p",
+   "en": "So ⟦1⟧ approximates ⟦3⟧ to within at most ⟦5⟧. Using a computer algebra system, we can find that ⟦7⟧ with an actual absolute difference of about ⟦9⟧ (which is considerably more accurate than what is guaranteed by the Lagrange Error Bound).",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.1.1",
+   "t": "p",
+   "en": "Use a degree ⟦1⟧ Taylor polynomial (centered at ⟦3⟧) of ⟦5⟧ to estimate the value of ⟦7⟧ within an accuracy of ⟦9⟧. According to the Lagrange Error Bound, what value of ⟦11⟧ is needed to achieve this accuracy? What is the resulting approximate value of ⟦13⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.2.1",
+   "t": "p",
+   "en": "Using ⟦1⟧ as the bound on the ⟦3⟧ derivative of ⟦5⟧, the Lagrange error bound tells us that we need to use ⟦7⟧ (⟦9⟧) to achieve the desired accuracy, and that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.3.1",
+   "t": "p",
+   "en": "To approximate the value of ⟦1⟧ using a degree ⟦3⟧ Taylor polynomial, we will use ⟦5⟧, ⟦7⟧, ⟦9⟧, and (momentarily) keep ⟦11⟧ arbitrary in the Lagrange Error Bound formula. We first seek a value for ⟦13⟧ so that ⟦15⟧ on the interval ⟦17⟧ for all ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.3.2",
+   "t": "p",
+   "en": "Since the derivatives of ⟦1⟧ are all one of ⟦3⟧ or ⟦5⟧, and the maximum absolute values of these functions on any interval is ⟦7⟧, we have ⟦9⟧ for any ⟦11⟧ and any ⟦13⟧. Therefore, we let ⟦15⟧. By the Lagrange Error Bound formula, we find that ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.3.3.3",
+   "t": "p",
+   "en": "To have a polynomial estimate within an accuracy of ⟦1⟧, we need the degree ⟦3⟧ to satisfy ⟦5⟧. Since ⟦7⟧ and ⟦9⟧, it follows that ⟦11⟧ (so ⟦13⟧) is the smallest degree Taylor polynomial we can choose to achieve the desired accuracy. Then, using ⟦15⟧, we have ⟦17⟧, while a CAS reports ⟦19⟧, so the ⟦21⟧ estimate is indeed accurate to within approximately ⟦23⟧, as promised.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.1.1",
+   "t": "p",
+   "en": "Recall that for ⟦1⟧, its Taylor series centered at ⟦3⟧ is given by ⟦5⟧ and that the ⟦7⟧ derivative of ⟦9⟧ is given by ⟦11⟧. If we want to estimate ⟦13⟧ to within an accuracy of ⟦15⟧, what value of ⟦17⟧ is needed to achieve this accuracy from computing ⟦19⟧, according to the Lagrange Error Bound?",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.3.1",
+   "t": "p",
+   "en": "To approximate the value of ⟦1⟧ using a degree ⟦3⟧ Taylor polynomial, we will use ⟦5⟧, ⟦7⟧, ⟦9⟧, and (momentarily) keep ⟦11⟧ arbitrary in the Lagrange Error Bound formula. We first seek a value for ⟦13⟧ so that ⟦15⟧ on the interval ⟦17⟧ for all ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.3.2",
+   "t": "p",
+   "en": "Since the ⟦1⟧ derivative of ⟦3⟧ is ⟦5⟧, and since the maximum (absolute) value of ⟦7⟧ on ⟦9⟧ is ⟦11⟧, it follows that ⟦13⟧ Thus, we let ⟦15⟧. By the Lagrange Error Bound formula, we have ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0.4.3.3",
+   "t": "p",
+   "en": "To have a polynomial estimate within an accuracy of ⟦1⟧, we need the degree ⟦3⟧ to satisfy ⟦5⟧. Since ⟦7⟧ and ⟦9⟧, it follows that ⟦11⟧ so that ⟦13⟧ is the smallest degree Taylor polynomial we can choose to achieve the desired accuracy.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Summary",
+   "zh": null
+  },
+  {
+   "i": "5.1.0.0.0",
+   "t": "p",
+   "en": "If we approximate an infinite series with one of its partial sums, we can often quantify the maximum error present in the truncated sum. Two ways the error can be measured are through the Alternating Series Estimation Theorem (if the original series is alternating) and through the Lagrange Error Bound (if the original series can be viewed as a Taylor series).",
+   "zh": null
+  },
+  {
+   "i": "5.1.0.1.0",
+   "t": "p",
+   "en": "An alternating series is one whose terms alternate in sign, often represented by ⟦1⟧ where ⟦3⟧ for all values of ⟦5⟧. Any alternating series whose terms ⟦7⟧ approach zero as ⟦9⟧ is guaranteed to converge. Moreover, the Alternating Series Estimation Theorem tells us that we can estimate the exact value of a converging alternating series by using a partial sum, and the error of that approximation is at most the next term in the series. That is, ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.0.2.0",
+   "t": "p",
+   "en": "The Lagrange Error Bound quantifies the accuracy when we a Taylor polynomial to approximate a function. Specifically, if ⟦1⟧ is the degree ⟦3⟧ order Taylor polynomial for ⟦5⟧ centered at ⟦7⟧ and if ⟦9⟧ for some real number ⟦11⟧ on the interval ⟦13⟧, then ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.1",
+   "t": "h2",
+   "en": "Estimating the sum of an alternating series",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.1",
+   "t": "h2",
+   "en": "Estimating the sum of an alternating series that converges more slowly",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.1",
+   "t": "h2",
+   "en": "Quantifying the error in approximating the value of a logarithmic function",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "h2",
+   "en": "Quantifying the error in approximating the value of a square root",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.1",
+   "t": "h2",
+   "en": "Using a Taylor series to estimate a trigonometric definite integral and quantify the resulting error",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "h2",
+   "en": "Using a Taylor series to estimate a logarithmic definite integral and quantify the resulting error",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.1",
+   "t": "p",
+   "en": "In this exercise we consider the definite integral ⟦1⟧ from two different perspectives.",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.2.0.0",
+   "t": "p",
+   "en": "First, find the Taylor series for ⟦1⟧ and use it to evaluate ⟦3⟧ as an infinite series of real numbers.",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.2.1.0",
+   "t": "p",
+   "en": "Observe that your result in (a) is an alternating series. Estimate the value of that alternating series to within ⟦1⟧. How many terms of the series are needed to do so?",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.2.2.0",
+   "t": "p",
+   "en": "Recall that ⟦1⟧. Use this fact and the First Fundamental Theorem of Calculus to evaluate ⟦3⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.2.3.0",
+   "t": "p",
+   "en": "How are your results in (a) and (c) connected? What famous number can we now estimate using an alternating series? How many terms of the series were needed to ensure the first two digits of the famous number are accurate?",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.1.1.0",
+   "t": "p",
+   "en": "It would take ⟦1⟧ terms in the sum to get an approximation within ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.1.3.0",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧ terms are needed to be accurate to ⟦4⟧ decimal places.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.0.0",
+   "t": "p",
+   "en": "Since ⟦1⟧, we can write ⟦3⟧, so ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.1.0",
+   "t": "p",
+   "en": "Since ⟦1⟧, to estimate this alternating series to within ⟦3⟧, we need ⟦5⟧, which happens when ⟦7⟧!",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.2.0",
+   "t": "p",
+   "en": "By the First Fundamental Theorem of Calculus, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.3.0",
+   "t": "p",
+   "en": "Since both (a) and (c) find representations for ⟦1⟧, it follows that the two representations are equal, and thus ⟦3⟧. And if we use ⟦5⟧ terms, the result is only accurate to two decimal places!",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.1",
+   "t": "h2",
+   "en": "Estimating the sum of an alternating series",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.1",
+   "t": "h2",
+   "en": "Estimating the sum of an alternating series that converges more slowly",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.1",
+   "t": "h2",
+   "en": "Quantifying the error in approximating the value of a logarithmic function",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.1",
+   "t": "h2",
+   "en": "Quantifying the error in approximating the value of a square root",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.1",
+   "t": "h2",
+   "en": "Using a Taylor series to estimate a trigonometric definite integral and quantify the resulting error",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.1",
+   "t": "h2",
+   "en": "Using a Taylor series to estimate a logarithmic definite integral and quantify the resulting error",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.1",
+   "t": "p",
+   "en": "In this exercise we consider the definite integral ⟦1⟧ from two different perspectives.",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.0.0",
+   "t": "p",
+   "en": "First, find the Taylor series for ⟦1⟧ and use it to evaluate ⟦3⟧ as an infinite series of real numbers.",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.1.0",
+   "t": "p",
+   "en": "Observe that your result in (a) is an alternating series. Estimate the value of that alternating series to within ⟦1⟧. How many terms of the series are needed to do so?",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.2.0",
+   "t": "p",
+   "en": "Recall that ⟦1⟧. Use this fact and the First Fundamental Theorem of Calculus to evaluate ⟦3⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.3.0",
+   "t": "p",
+   "en": "How are your results in (a) and (c) connected? What famous number can we now estimate using an alternating series? How many terms of the series were needed to ensure the first two digits of the famous number are accurate?",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.1.0",
+   "t": "p",
+   "en": "It would take ⟦1⟧ terms in the sum to get an approximation within ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.3.0",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧ terms are needed to be accurate to ⟦4⟧ decimal places.",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.0.0",
+   "t": "p",
+   "en": "Since ⟦1⟧, we can write ⟦3⟧, so ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.1.0",
+   "t": "p",
+   "en": "Since ⟦1⟧, to estimate this alternating series to within ⟦3⟧, we need ⟦5⟧, which happens when ⟦7⟧!",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.2.0",
+   "t": "p",
+   "en": "By the First Fundamental Theorem of Calculus, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.3.0",
+   "t": "p",
+   "en": "Since both (a) and (c) find representations for ⟦1⟧, it follows that the two representations are equal, and thus ⟦3⟧. And if we use ⟦5⟧ terms, the result is only accurate to two decimal places!",
+   "zh": null
+  }
+ ]
+}
