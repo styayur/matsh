@@ -1,6 +1,10 @@
 # 其他教材的采用边界
 
-本次核验以所列版本或页面为限。未完成逐图核验的书保留来源链接，新增教学模块使用 Matsh 独立编写的文字、算例和图形。表内外部教材均不计入 Matsh 完整教材数量。
+Matsh 在 Universalia 中收录了英文版《Random》和《Introduction to Modern Statistics》（第 2 版）。各书收录的章节、图片和外链见[教材、语言与版本](../releases/universalia/editions.md)。核对署名和许可时，请查阅[来源和技术决策](../releases/universalia/sources.md)。
+
+## Universalis 阶段的选书记录
+
+以下核验以当时所列版本或页面为限。未完成逐图核验的书保留来源链接，新增教学模块使用 Matsh 独立编写的文字、算例和图形。当时表内各书均未计入 Matsh 的完整教材数量。
 
 |领域与版本|正文及译改条件|图片与本次决策|
 |---|---|---|

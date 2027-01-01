@@ -1,7 +1,5 @@
 # Known limitations & scope decisions
 
-Stated honestly so nothing here is mistaken for "done" beyond what it is.
-
 ## Universalia
 
 The browser executes bounded mathematical operations. It cannot load Julia packages, render a Plots backend, or reproduce arbitrary notebooks. Curve tables sample coordinates. A sampled interval can hide a singularity. A grid and sign search can miss tangencies or tightly clustered roots. An embedded quadrature estimate is heuristic. Function checks cover the displayed arguments, with no assertion about the full domain. A matching lesson key alone provides no independent mathematical verification. The automated review has no human expert sign-off.
@@ -25,8 +23,9 @@ The browser executes bounded mathematical operations. It cannot load Julia packa
   for offline, reproducible cross-checks only.
 - The numerical core is for interactive magnitudes (hundreds–thousands of samples,
   moderate iteration counts), not arbitrary-precision or symbolic evaluation.
-  `derivative` uses finite differences (accurate to ~1e-9–1e-7 depending on
-  order/step); higher derivatives are validated in the tests rather than assumed.
+  `derivative` uses finite differences. Accuracy depends on the function,
+  derivative order and step size. See [the numerical checks](math-verification.md)
+  for the examples and tolerances used in the tests.
 
 ## 3D rendering
 - `surface3d` needs WebGL and a user gesture to orbit. It is lazy-loaded per
