@@ -335,3 +335,45 @@ it('publishes the elementary derivative rules with Chinese headings and single g
  const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
  expect(blanks(zh)).toBe(blanks(en));
 });
+
+it('publishes the sine and cosine section with Chinese headings and single glosses',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ const index=at('sec-2-2-sin-cos');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ expect((zh as any).review).not.toBe('draft');
+ expect(zh.tree.length).toBe(en.tree.length);
+ // Structural parity: every block kind survives the translation in the same quantity.
+ const counts=(doc:any)=>{const m:Record<string,number>={};for(const [tag] of elements(doc.tree))m[tag]=(m[tag]||0)+1;return m;};
+ expect(counts(zh)).toEqual(counts(en));
+ expect(counts(zh).math).toBeGreaterThan(0);
+ const runs=(doc:any)=>{
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   const kids=typeof node[0]==='string'?node.slice(2):node;
+   kids.forEach((child:any)=>{if(typeof child==='string')out.push(child);else walk(child);});
+  })(doc.tree);
+  return out;
+ };
+ const zhText=runs(zh).join(' ');
+ // The function names keep their English original exactly once, in the opening paragraph.
+ for(const gloss of ['（sine）','（cosine）','（circular）']){
+  expect(zhText.split(gloss).length-1,gloss).toBe(1);
+ }
+ // Repeated labels (Hint/Task/Answer/…) always render as the same Chinese string.
+ for(const label of ['提示','任务','答案','小结','题目','解答']){
+  expect(zhText.includes(label),label).toBe(true);
+ }
+ const bare=(t:string)=>t.replace(/（[A-Za-z][A-Za-z ,.\/-]*）/g,'');
+ expect(runs(zh).some((t)=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/.test(bare(t)))).toBe(false);
+ expect(book.sections[index].title.zh).toBe('正弦函数与余弦函数');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).toContain('正弦函数与余弦函数');
+ for(const leaked of ['The sine and cosine functions','The derivatives of the sine and cosine functions',
+  'Analyzing the behavior of a periodic function in context','trignometric']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
+ expect(blanks(zh)).toBe(blanks(en));
+});

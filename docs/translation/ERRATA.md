@@ -170,6 +170,21 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - 曾疑为 §1.8 上游缺标点的三句（`is too large the local linearization overshoots`、
   `Another important question one that we study in depth …`）实为**本仓库转换器丢弃
   `<mdash/>` 空元素**所致，上游原文分别带有 `—`（见第 3 节第 18 条），现已修复并重译相应单元。
+- `source/exercises/ez-2-2.xml:58`、`source/exercises/ez-2-2-D.xml:47`（§2.2 内）：
+  题目标题写作 `Finding and using derivative formulas that involve a trignometric function`，
+  `trignometric` 为上游拼写错误（应为 `trigonometric`）。译文作「发现并使用含三角函数的求导法则」，
+  按语义处理，不复制拼写错误；回归用例断言中文页不再出现 `trignometric`。
+- `source/exercises/ez-2-2.xml:198`、`source/exercises/ez-2-2-D.xml:181`（§2.2 内）：
+  `the portfolio's value is decreasing at while the value function is concave down` —
+  上游多写一个介词 `at`，句子在此断裂。语义仍为「投资组合的价值正在减少，且价值函数的图像下凹」，
+  译文按语义处理，不保留悬空介词。
+- `source/exercises/ez-2-2.xml:448`、`:452`（§2.2 内）：显示公式后写作 `</md>..`，
+  上游句点叠写。译文以单个中文句号收尾，不复制重复标点。
+- `source/exercises/ez-2-2.xml:483`（同 `ez-2-2-D.xml:460`，§2.2 内）：
+  前一条显示公式 `</md>` 之后直接以大写 `It suffices …` 起句，上游缺句点。
+  译文在对应位置补足「。」（「…似乎 ⟦3⟧ 且 ⟦5⟧。每种情形只需考虑…」），只补句读，不增删语义。
+- `source/sec-2-2-sin-cos.xml:127`（§2.2 内）：`careful analysis of the graph of<m>f(x) = 2^x</m>` —
+  正文与行内公式之间上游缺空格。译文同样紧邻排版（「仔细分析⟦7⟧的图像」），以免引入原文没有的间隔。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 

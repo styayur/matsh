@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-2-2-sin-cos';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-2-3-prod-quot';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
