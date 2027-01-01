@@ -1,0 +1,79 @@
+# 下一步任务（NEXT_TASK）
+
+按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
+
+## T1 全量自然语言翻译（7 册，76,853 单元待译）
+
+以节为批次推进，每批后跑门禁并提交一次进度。
+
+```sh
+node scripts/book/translate.mjs worklist active-calculus-single <section>
+# 翻译 → 写回草稿 → 应用
+node scripts/book/translate.mjs fill active-calculus-single <section>
+node scripts/book/translate.mjs apply active-calculus-single <section>
+node scripts/book/translate.mjs status active-calculus-single
+python3 -B scripts/book/link-audit.py
+node --experimental-strip-types scripts/book/formula-check.mjs
+npm run check && npm run validate:content && npm run test && npm run build
+node scripts/book/verify-editions.mjs --pin
+LINKS=... python3 -B scripts/book/status-report.py
+```
+
+禁止：`worklist <book>`（不带 section，会重建全部草稿）；跨册按英文文本恢复译文（曾引入 128 条恒等占位）；
+以样章、英文原文或占位符充数；删章提高覆盖率。
+建议起始：`active-calculus-single` 剩余章节 → `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
+
+## T2 `vector-calculus`（Michael Corral）导入与 GFDL 合规 — `BLOCKED`（需实现）
+
+源在 `.cache/upstream/calc3book-src/`（`calc3book.tex`、`calc3book-chapter1..4.tex`、
+`calc3book-preface.tex`、`calc3book-appendix{a,b,c}.tex`、`appc1.tex`、`appc2.tex`、`gnupdl.tex`、
+`calc3book.bib`、`fig*.mp`、`fig*.eps`），`\documentclass[letterpaper,11pt,titlepage,openany,twoside]{scrbook}`，
+GFDL 1.2 声明位于 `\lowertitleback`，参考 PDF `/data/upstream/vc.pdf`。
+
+1. 新建 `books/vector-calculus/source.json` 与 LaTeX→节点树转换器（`scripts/book/latex-import.py`），须覆盖：
+   `\chapter/\section/\subsection`、`\statedefn{label}{}`、`\statethm`、`\statecor`、`\statecomment`、
+   `\stateexmp`、`\startexercises`、`\probs{A}` + `\begin{enumerate}[\bfseries 1.]`、`\suspend`/`\resume`、
+   `\figvec{...}`（`mpost` 可用，`.mp` → PNG）、`\includegraphics{fig1.1.1.0}`、`\input{fig168}`（EPS）、
+   自定义宏 `\Real{2}`、`\Dotprod`、`\clockint`。
+2. 选型对比 `pandoc`（`/usr/bin/pandoc` 可用）与自写转换器，以“数学环境完整、习题与解答一一对应、锚点稳定”为准；未验证前不得声称可用。
+3. GFDL 五项落实：标注修改版本、标题页保留作者与版权、变更历史、许可证全文随册分发、提供透明副本（源文件与成品）。
+4. 接入书架与既有闸门：`pretext-import` 等价的入口、`link-audit`、`formula-check`、`npm run build`、`verify-editions --pin`。
+
+## T3 残余结构问题
+
+- `active-calculus-multi/S-app-conics` 空 `xml:id` → `unresolved-xref: 1`；修复后 `python3 -B scripts/book/link-audit.py` 须仍为 0 断链且 `source-report.json` 不再出现该 note。
+- 复核 `dropped-dynamic`（722）、`dropped-static`（722）、`dropped-interactive`（6）、`dropped-program`（10）：
+  逐类给出处置说明（不实现 DoenetML 求值的决策已在 `ERRATA.md` 第 4 节记录），不得静默丢弃。
+- WeBWorK（上游 1,947 题）文本缺失须在读者页面可见地说明。
+
+## T4 书架与检索集成实测（P4/M2/M3）
+
+在本地 `npm run build` 产物上实测并记录：书架条目、教材目录、`Ctrl+K`/`Cmd+K` 搜索、
+中文全文检索、TeX 公式检索、教材范围筛选、页面锚点跳转、返回书架导航、双语对齐、离线阅读入口。
+验收：`npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` 全绿，且新增用例覆盖上述入口；不得削弱既有断言。
+CLP 四册 Problem Books 关联对应教材，不新增书架条目。
+
+## T5 交付物（P5/M5）
+
+每册输出：在线简体中文 HTML、可打印中文 PDF、可编辑中文源文件、离线 HTML ZIP、中英术语表、
+章节对应表、版权来源说明、勘误表、`SHA256SUMS`；技术可行时加 EPUB 3
+（可复用 `scripts/book/package_reader.py`）。
+PDF/EPUB 受阻不得阻塞已合格的在线 HTML 与离线 ZIP。
+
+## T6 独立校勘与干净环境复建（M6）
+
+- 六轮独立校勘：语言、数学术语、公式结构、习题答案一致性、图注与引用、版式。逐轮记录改动与未决项；
+  单元状态推进至 `LANGUAGE_REVIEWED`/`MATH_REVIEWED` 仅在有真实审校证据时。
+- 干净环境复建：把 TeX Live 组件清单与 Node ≥ 22.23.4 写入仓库文档/CI，从空目录复跑 `pretext-import → build → verify-editions`。
+
+## T7 发行与部署（M6/P7）— `BLOCKED`
+
+缺 GitHub 凭据：无 push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
+需要用户：**提供凭据或授权**以 push-ready 分支交付。发行时每册标注
+“非官方简体中文译本，采用人工智能辅助翻译及校勘，未经原作者或独立人类数学专家全面审定”；
+教材资源走 Matsh 独立标签 + 附件，不抢占应用 Latest、不无故改应用版本号；
+发行后须匿名回下载全部附件并校验 SHA-256。
+
+## T8 环境限制披露
+
+`webkit-desktop` 无法在本沙箱运行（缺系统库）；在 CI 或具备依赖的环境中补跑后再更新 `QA_REPORT.json`。

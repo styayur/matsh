@@ -1,0 +1,97 @@
+# 勘误与源文件校勘记录（微积分教材译本）
+
+本文件记录**导入与结构校勘阶段**实际发现并处理的问题。所有计数由仓库内命令重新生成，
+不是人工估计：
+
+```sh
+python3 -B scripts/book/pretext-import.py books/<id>/source.json --write   # 重写 books/<id>/{en,source-report.json}
+python3 -B scripts/book/link-audit.py                                     # 内部引用审计
+LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... \
+python3 -B scripts/book/status-report.py                                  # 重写 TRANSLATION_STATUS.json / QA_REPORT.json
+```
+
+> 重要限定：本文件所述“校勘”全部为**自动结构校勘**（可解析性、引用可达性、公式可排版性）。
+> 人类数学专家审校尚未开始，因此结构指标不得解读为数学正确率，
+> 全部译文均标注“非官方简体中文译本，采用人工智能辅助翻译及校勘，
+> 未经原作者或独立人类数学专家全面审定”。
+
+## 1. 上游源文件中的 TeX 缺陷（已修正）
+
+七册共记录 **1,781** 条原文→发布文本改动，保存在 `books/<id>/en/<section>.json` 的
+`changes` 数组（元素为 `[before, after]`，超过 180 字符截断），逐条可回溯到章节文件。
+一条公式可同时命中多条规则，故下表计数之和大于 1,781。
+
+| 规则（`scripts/book/pretext.py`） | 命中数 | 问题与处理 |
+| --- | ---: | --- |
+| `katexify`：`\amp` → `&` | 1,007 | 上游在 `align` 环境中写 `\amp` 以绕过 PreTeXt 校验；KaTeX 不识别该控制序列。示例 `active-calculus-multi/c-vvf-classic-calc-approach`：`f \amp\approx \frac{f(a+h)-f(a)}{h}` → `f &\approx \frac{f(a+h)-f(a)}{h}`。 |
+| 正文裸 `$` → `\$` | 283 | 金额被 KaTeX 当作数学定界符，导致整段错位。示例 `active-calculus-multi/s-mv-functions`：`A(1000,7) = $1,419.07` → `= \$1,419.07`。 |
+| `hoist`：`\text{}`/`\fbox{}` 内数学提升 | 221 | 上游把数学写进散文组（`\text{for any $a \gt 0$}`、`\fbox{x \gt 0}`），KaTeX 按文本渲染会原样显示控制序列；拆为 `文本 + 数学` 两段。示例 `clp-1/app-highschool`。 |
+| `tags`：`\tag{...}` → `\qquad\text{(}\text{X}\text{)}` | 201 | KaTeX 的 `\tag` 在 display 中只允许出现一次且需文本模式；CLP 在一则解答内多次使用 `\tag{E1}`、`\tag{$*$}`、`\tag{$\dagger$}`。改为行尾可见括号标签，保留原标记内容。示例 `clp-1/app-root-finding`。 |
+| 行尾裸反斜杠清理 | 199 | 源文件行尾遗留 `\`（被解析成未闭合控制空格）。反复裁剪奇数长度尾部反斜杠串。集中于 `clp-3`（58）、`clp-4`（52）。 |
+| `balance`：`\left`/`\right` 配平 | 142 | 上游偶发不成对定界符（跨 `&` 或 `\\`）。按栈补配，不误伤 `\rightarrow`。`active-calculus-multi` 61、`active-calculus-single` 28。 |
+| `roots`：`\root n \of{}` → `\sqrt[n]{}` | 83 | 纯 TeX 习语，KaTeX 不支持；操作数按参数扫描而非固定花括号深度（`clp-1/sec-2-11`：`-\root{3}\of{\frac{y_0}{x_0}}` → `-\sqrt[3]{\frac{y_0}{x_0}}`）。 |
+| 其它等价重写（空格、花括号、宏展开） | 105 | 见各册 `changes`。 |
+| `colours`：xcolor 混合色 → 十六进制 | 2 | `\textcolor{orange!40!black}{…}`（`clp-2/sec-subs`）→ `\textcolor{#996300}{…}`。KaTeX 无 xcolor 混色模型。 |
+| `buildrels`：`\buildrel x \over =` → `\mathrel{\genfrac{}{}{0pt}{}{x}{=}}` | 2 | `\buildrel` 未定义于 KaTeX（`clp-3/sec-vectors`）。 |
+| `squeeze`：剥离 `\html@mathml{A}{B}`、`\mathchoice` 冗余分支 | 宏层 | 出现在册级宏定义（`clp` 记号宏、`Active Calculus` 的 `\vnabla`）而非单条公式，计入 `source-report.json` 的 `macros`。 |
+
+分册改动数：`active-prelude` 12、`active-calculus-single` 208、`active-calculus-multi` 464、
+`clp-1` 315、`clp-2` 401、`clp-3` 260、`clp-4` 121。
+
+## 2. 上游 LaTeX 包缺陷（导入时绕过，未改上游）
+
+| 位置 | 现象 | 处理 |
+| --- | --- | --- |
+| `active-calculus-multi` 的 `activities.sty` | `activitySolution` 环境重复定义 | 导入器按首次定义取用，不重复展开。 |
+| `clp` 各册 `clp_boxes_theorems.sty` | 环境参数跨 `%` 注释行，宏扫描截断 | 注释行按 TeX 规则吞掉行尾后重新扫描。 |
+| `calc3book`/CLP 使用的旧内核 | 无 `\lt`、`\gt`（由 `amssymb`/`unicode-math` 提供） | 在导入宏表中映射为 `<`、`>`。 |
+| `<latex-image>` 内含 CDATA | 直接注入页面会破坏 XML/HTML 结构 | 提取为独立 TeX 图片并用 `mpost`/`pdflatex` 编译成 PNG（见 `scripts/book` 图片编译记录）。 |
+| `active-calculus-multi/ez-S_mv_Linearization.ptx:173` | 公式串中出现孤立的 `\2`（残缺控制序列） | `texFix` 裁剪后该行参与公式检查；未虚构补全。 |
+
+## 3. 结构校勘已修复的渲染缺陷（本仓库转换器的缺陷，非上游）
+
+这些是转换器的错误，已修正并复测：
+
+1. **`\xml:id` 丢失导致脚注断链** — `node()` 的 `fn` 分支原先不登记锚点，CLP 脚注交叉引用失效。改为 `anchor('fn', …)`。
+2. **嵌套块被吞** — `<p>` 中嵌套 `<fact>`/`<theorem>`/`<example>`/`<callout>`/列表/表格时，整块内容此前被压成一段。改为拆分为兄弟块（必要时包 `div(kind=flow)`）。恢复后 `active-calculus-multi` 英文词数 +3,935。
+3. **表格整体丢弃** — PreTeXt 的 `<table><tabular><row>` 结构此前找不到 `row` 而整表丢弃；改为 `el.findall('row') or el/tabular/row`，并输出 `<caption>` 与表格锚点。恢复后 `active-prelude` 公式 12,837→13,644，`active-calculus-single` 32,287→33,698。
+4. **空 `<webwork/>` 造成页面正文过短** — 行文中它是名词（“all non-WeBWorK exercises”），现按 `NOMEN` 转词。
+5. **无题干的活动/习题块** — 需要服务端求解的块保留标题并插入 `kind=server-only` 占位说明（中英双语文案见 `src/library/render-edition.ts`），不再静默丢失。
+
+## 4. 未解决项（须如实披露，不计为完成）
+
+| 类别 | prelude | ac-single | ac-multi | clp-1 | clp-2 | clp-3 | clp-4 | 说明 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `dropped-dynamic` | 29 | 693 | 0 | 0 | 0 | 0 | 0 | 上游 `<dynamic>`/交互组件生成的数值，静态导出中不存在。 |
+| `dropped-static` | 29 | 693 | 0 | 0 | 0 | 0 | 0 | PreTeXt `<static>` 内容未进入导出树。 |
+| `dropped-interactive` | 0 | 3 | 3 | 0 | 0 | 0 | 0 | DoenetML 组件，本仓库不实现求值。 |
+| `dropped-program` | 0 | 0 | 10 | 0 | 0 | 0 | 0 | Sage/Python 演示代码块。 |
+| `statementless-exercise` | 140 | 373 | 815 | 0 | 0 | 0 | 0 | 题干仅由随机量或 WeBWorK 提供，本地无从还原。**决策：保留标题 + 服务端说明，不猜测数学内容。** |
+| `statementless-exploration` | 29 | 89 | 0 | 0 | 0 | 0 | 0 | 同上。 |
+| `server-only-hint` | 396 | 372 | 0 | 0 | 0 | 0 | 0 | 提示需运行时计算。 |
+| `server-only-answer` | 6 | 1 | 8 | 0 | 0 | 0 | 0 | 同上。 |
+| `server-only-solution` | 2 | 2 | 64 | 0 | 0 | 0 | 0 | 同上。 |
+| `heading-only-page` | 0 | 6 | 0 | 3 | 3 | 3 | 3 | 仅有标题的容器页，已折叠，不留空页。 |
+| `unresolved-xref` | 0 | 0 | 1 | 0 | 0 | 0 | 0 | `active-calculus-multi/S-app-conics` 的空 `xml:id`（圆锥曲线附录）。链接审计已排除该处，**待修复**。 |
+
+另有 **1,947** 个 WeBWorK 题（上游 Active Calculus 习题集）的题目文本不在源文件中，
+由在线习题系统渲染；本译本按 `server-only` 说明处理，不虚构题目。
+
+## 5. 发行授权与部署阻断
+
+- **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
+  因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
+  相应册的发行状态为 `RELEASE_BLOCKED`，翻译状态仍为 `TRANSLATION_IN_PROGRESS`。
+  工作保留在本地分支 `calc-zh-editions`（提交 `2fd3678`）。
+- **WebKit 端到端测试不可运行**：沙箱缺少 `libgtk-4.so.1`、`libgraphene-1.0.so.0`、`libevent-2.1.so.7`、
+  `libopus.so.0`、`libgstgl-1.0.so.0`、`libgstcodecparsers-1.0.so.0`、`libavif.so.13`、`libmanette-0.2.so.0`，
+  `webkit-desktop` 项目无法启动；已实跑 `chromium-desktop`、`firefox-desktop`、`mobile-chromium`。
+- **`vector-calculus`（Michael Corral）尚未导入**：`books/vector-calculus/` 不存在，
+  LaTeX 转换器与 GFDL 合规项（修改版本、标题页、作者、历史、许可全文、透明副本）为待办，见 `NEXT_TASK.md`。
+
+## 6. 术语与译文质检
+
+- 术语表 `docs/translation/GLOSSARY.tsv`（135 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：`zh units 150 non-chinese 0`。
+- 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0，未虚构任何人工审校。
