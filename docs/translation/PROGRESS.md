@@ -15,27 +15,28 @@
 | 计划教材 | 8 套（`vector-calculus` 尚未导入） |
 | 已导入并进入构建管线 | 7 册 |
 | 已发布章节页 | 280 |
-| 原文英文词 | 1,127,459 |
+| 原文英文词 | 1,127,541 |
 | 数学环境 | 157,280 |
-| 锚点 | 240,860 |
+| 锚点 | 240,868 |
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
-| 应译单元 | 77,003 |
-| 已译单元 | **150（0.19%）** |
+| 应译单元 | 77,923 |
+| 已译单元 | **1,324（1.70%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
+| 已整节译毕并通过闸门的小节 | **4**（`active-calculus-single` §1.1–§1.4） |
 
 ## 2. 分册状态
 
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,613 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **150** / 16,059 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,273 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,173 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 12,684 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `clp-3` | CLP-3 Multivariable Calculus, 2026 | CLP-3 多元微积分 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 8,886 | 24,257 | 788（节点 908） | 497 / 答案 497、解答 575、提示 177 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `clp-4` | CLP-4 Vector Calculus, 2026 | CLP-4 向量微积分 | CC BY-NC-SA 4.0 | 34 / 34 | 0 / 7,315 | 19,151 | 507（节点 565） | 410 / 答案 410、解答 446、提示 316 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,644 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **1,324** / 16,118 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,289 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,367 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 12,966 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `clp-3` | CLP-3 Multivariable Calculus, 2026 | CLP-3 多元微积分 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 9,046 | 24,257 | 788（节点 908） | 497 / 答案 497、解答 575、提示 177 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `clp-4` | CLP-4 Vector Calculus, 2026 | CLP-4 向量微积分 | CC BY-NC-SA 4.0 | 34 / 34 | 0 / 7,493 | 19,151 | 507（节点 565） | 410 / 答案 410、解答 446、提示 316 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `vector-calculus` | Michael Corral, Vector Calculus（GFDL 源） | 向量微积分 | GFDL 1.2 | 未导入 | — | — | — | — | `TRANSLATION_IN_PROGRESS`（未开始导入） |
 
 CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正文内联导入（附录页已折叠），
@@ -46,35 +47,64 @@ CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正
 发行后复验结果：`not released`。
 
 ## 3. 本阶段完成
+## 3. 本阶段完成
 
-- **内部失效引用归零**：新增离线审计工具 `scripts/book/link-audit.py`（复刻 `scripts/book/verify-editions.mjs` 的断言），
-  收敛过程 23 → 10 → 4 → **0**：`{"books":9,"links":5951,"brokenTargets":0,"missingPages":0}`。
-- 转换器 `scripts/book/pretext.py` 五处修复：脚注锚点、`<p>` 内嵌套块拆分、`<table><tabular><row>` 表格与标题、
-  行文 `<webwork/>` 名词化、无题干块改 `server-only` 占位。
-  效果：`active-calculus-multi` 英文词 +3,935；`active-prelude` 公式 12,837→13,644；`active-calculus-single` 32,287→33,698。
-- 导入器 `scripts/book/pretext-import.py`：`backmatter`/`appendix` 纳入页面、未标 `xml:id` 的 division 生成稳定 key、
-  仅标题页折叠、索引与 colophon 不入页。
-- 渲染层：`src/library/render-edition.ts` 输出 `server-only` 中英双语说明段；
-  `src/pages/[lang]/texts/[book]/[chapter].astro` 补该样式。
-- 版本锁 `books/editions.lock.json` 覆盖全部 9 册（含既有 `ims`、`random`），由
-  `node scripts/book/verify-editions.mjs --pin` 显式更新。
-- 清理：删除 282 个孤儿资源、17 个陈旧 `en/*.json`、33 个陈旧 `drafts/*.json`；
-  清除一次误操作引入的 128 条 `zh == en` 恒等占位译文。
+### 3.1 整节翻译（首个可阅读成果）
+
+- `active-calculus-single` §1.1 `sec-1-1-vel`（319 单元）、§1.2 `sec-1-2-lim`（353 单元）、
+  §1.3 `sec-1-3-derivative-pt`（407 单元）、§1.4 `sec-1-4-derivative-fxn`（245 单元）**整节译毕**：
+  `apply` 报 `ready`，`books/active-calculus-single/zh/index.json` 中该四节 `review: approved`、`blank 0`、`residual 0`。
+- 发布闸门（`src/library/editions.ts`）要求 `review === 'approved'` 且 `upstream` 指纹一致，
+  因此只有整节 0 空白、0 跳过、0 英文残留才会挂出中文版本；四节均满足。
+- 每节译文均按批次写入（`fill`），每批先做 `⟦ ⟧ ⟨ ⟩` 标记计数校验，再做 `sync` 确认
+  `carried 1324 / needs retranslation 0 / vanished 0`。同一节内英文完全相同的单元复用同一译文（§1.1 中 44 例）。
+
+### 3.2 发现的真实缺陷与修复
+
+1. `scripts/book/translate.mjs:serialise()`：进入 inline 包装器（`<details>`、脚注）时把 `units` 置空，
+   导致包装器内的段落永远不会成为翻译单元（英文残留）。改为沿链下传 `units`/`walk`，
+   绝对路径由新参数 `here` 逐层拼接（`blocks(k, under)`）。
+2. `scripts/book/pretext.py`（`node()` 的 `url` 分支）：原规则只接受 `https://`，
+   丢弃 57 个 `http://` 链接与 1 个无协议主机名。改为接受 `https?|mailto`，无协议主机名补 `https://`，
+   与渲染层 `src/library/render-edition.ts:52` 一致。
+3. `scripts/book/translate.mjs:apply`：`blank` 在整册循环外累加，使整册 `apply` 时 `complete` 恒为假
+   （中文版本永远不发布）。改为每节重置 `blank`，并新增 `left` 汇总。
+4. `scripts/universalia/formula-audit.mjs:verifyRenderedFormulas()`：新增 `order` 参数。
+   中文版本（`order=false`，见 `scripts/book/verify-editions.mjs:136`）按 id 一一配对，
+   要求每个公式出现且仅出现一次且 TeX 逐字节相同；仅允许顺序变化，不允许增删改。
+   回归测试：`tests/universalia-integration.test.ts` 新增「lets a translation reorder formulas but never drop, invent or edit one」。
+5. `scripts/book/verify-editions.mjs`：`--pin` 原先只记录新册指纹，重导入后 `expected.manifest` 断言必失败。
+   新增 `restamp`（仅 `--pin` 时生效，重记 manifest/pages/formulas/images/linkedImages）与 `restamped` 日志。
+
+### 3.3 书架与检索实测
+
+- 新增端到端用例 `tests/e2e/calculus.spec.ts`（3 条 × `chromium-desktop`/`firefox-desktop`/`mobile-chromium` = 9 条全绿）：
+  书架中文可用度标记、整节中文版本渲染（`article[data-edition=zh]`、KaTeX `<math>` > 100、无解析错误）、
+  **中文全文检索**命中译文锚点、**TeX 公式检索**（`\lim_{x \to a}`）、书名范围检索、
+  双语对照页无重复 `id`、以及**未整节译毕的小节仍以英文呈现**（不得用半中半英冒充）。
+- 断言不写死已译节数：书架标记用 `简体中文 (n/52)` 正则，随翻译推进仍成立。
+
+### 3.4 检索与来源核验
+
+- **中文全文检索已打通**：`scripts/book/verify-editions.mjs` 的 `prose(n,label)` 在存在 zh 版本时额外索引中文树
+  （锚点与英文原文一致）。重建后 `dist/active-calculus-single-search.json` 含 **815 条中文索引行**（此前为 0）。
+- CLP 四册上游包的 zip 注释即 commit id，与 `git ls-remote https://github.com/arechnitzer/CLP{1..4} HEAD`
+  逐册比对**完全一致**；`SOURCE_MANIFEST.json` 升至 schema 2，写入 7 册 `repository` 与 `revisionVerified`，
+  `measured` 全部改为从 `books/<id>/{source-report,manifest}.json` 与 `drafts/` 重算。
 
 ## 4. 门禁实测（同一环境，Node `/opt/node/node-v22.23.4-linux-x64/bin`）
 
 | 命令 | 结果 |
 | --- | --- |
 | `python3 -B scripts/book/link-audit.py` | 9 册 / 5,951 链接 / 断链 0 / 缺页 0，exit 0 |
-| `npm run check` | 256 files，0 errors 0 warnings |
-| `npm run validate:content` | OK |
-| `npm run gen:coverage && git diff --exit-code -- docs/chapter-coverage.json` | 无 diff |
+| `npm run check` | 257 files，0 errors 0 warnings 0 hints |
+| `npm run validate:content` | OK: registry is consistent |
+| `npm run gen:coverage` | 无 diff |
 | `node --experimental-strip-types scripts/book/formula-check.mjs` | 9 册全部 `failures=0`，`all formulas typeset cleanly` |
-| `npm run test` | 40 文件 / **543 passed** |
-| `npx astro build` | 1,982 页 |
-| `node scripts/book/verify-editions.mjs --pin` | exit 0（资产 3,412、链接 44,778） |
-| `npm run build` | 全链 exit 0 |
-| `npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | **210 passed / 0 failed** |
+| `npm run test` | 40 文件 / **544 passed** |
+| `npm run build` | exit 0；1,976 页；Book pages 222，broken local links 0 |
+| `node scripts/book/verify-editions.mjs` | assets 3,412、links **44,838**、各册 manifest 指纹一致（无 drift） |
+| `npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | **219 passed / 0 failed / 6 skipped**（含新增 `tests/e2e/calculus.spec.ts` 9 条） |
 | `npx playwright test --project=webkit-desktop` | **未能运行**：沙箱缺 GTK/Graphene/libevent/libopus/gstreamer/libavif/libmanette 等系统库（见 `ERRATA.md` 第 5 节） |
 | 干净环境复建 | 未执行（须先固定 TeX Live 组件与 Node ≥ 22.23.4，见 `NEXT_TASK.md`） |
 
@@ -85,7 +115,7 @@ CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正
    需要用户提供凭据或授权以 push-ready 分支交付。
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
-4. **全量自然语言翻译未完成**：77,003 单元中已译 150，其余 76,853 单元为 `PENDING`。
+4. **全量自然语言翻译未完成**：77,923 单元中已译 1,324（1.70%），其余 76,599 单元为 `PENDING`。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。
 
 ## 6. 续作入口

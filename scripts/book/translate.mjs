@@ -42,20 +42,24 @@ const atomic = (node) => typeof node !== 'string' && (
 // Render a block node's children as one marked source string.  Marker paths are
 // dotted positions relative to the block node, so a marker nested inside an
 // inline wrapper can never be confused with one at the top level.
-function serialise(node, prefix, units, walk, abs) {
+function serialise(node, prefix, units, walk, here) {
   const kids = node.slice(2);
   let out = '';
   kids.forEach((k, i) => {
     const key = prefix ? prefix + '.' + i : String(i);
+    const under = here ? here + '.' + i : String(i);
     if (typeof k === 'string') { out += k; return; }
     if (atomic(k)) {
       out += OPEN + key + CLOSE;
       if (walk && units && !['math', 'img', 'code', 'pre'].includes(k[0])) {
-        blocks(k, abs ? abs + '.' + key : key, units);
+        blocks(k, under, units);
       }
       return;
     }
-    out += LO + key + RC + serialise(k, key, null, false, abs) + LO + '/' + key + RC;
+    // A footnote sits inside the sentence it annotates, so its own paragraphs are
+    // reached through an inline wrapper.  Collecting them here (rather than leaving
+    // them inside the wrapper) is what keeps a footnote from staying in English.
+    out += LO + key + RC + serialise(k, key, walk ? units : null, walk, under) + LO + '/' + key + RC;
   });
   return out.replace(/\s+/g, ' ').trim();
 }
@@ -242,7 +246,7 @@ if (mode === 'apply') {
   mkdirSync(root + '/zh', {recursive: true});
   const indexFile = root + '/zh/index.json';
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : {};
-  let done = 0, blank = 0;
+  let done = 0, left = 0;
   for (const section of sections) {
     const draft = root + '/drafts/' + section.id + '.json';
     if (!existsSync(draft)) continue;
@@ -250,7 +254,7 @@ if (mode === 'apply') {
     assert.equal(w.source, section.upstream, 'stale draft: ' + section.id);
     const original = load(section);
     const doc = JSON.parse(JSON.stringify(original));
-    let filled = 0, skipped = 0, zhTitle = null;
+    let filled = 0, skipped = 0, blank = 0, zhTitle = null;
     const order = [...w.units].sort((a, b) =>
       b.i.split('.').length - a.i.split('.').length ||
       (+b.i.split('.').pop()) - (+a.i.split('.').pop()));
@@ -273,7 +277,7 @@ if (mode === 'apply') {
       '\n  ' + problems.join('\n  '));
     // Phase 2 — replace the children of each translated block node.
     for (const u of order) {
-      if (!u.zh) { blank++; continue; }
+      if (!u.zh) { blank++; left++; continue; }
       const node = slot(doc.tree, u.i);
       if (!Array.isArray(node)) { skipped++; continue; }
       const clean = u.zh;
@@ -367,7 +371,7 @@ if (mode === 'apply') {
       residual.length ? 'residual=' + residual.length : '');
   }
   writeJson(indexFile, index);
-  console.log('applied units:', done, 'still blank:', blank);
+  console.log('applied units:', done, 'still blank:', left);
 }
 
 if (mode === 'status') {

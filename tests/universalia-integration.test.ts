@@ -57,6 +57,16 @@ it('detects changed source and displaced translated anchors',()=>{
  expect(()=>verifyRenderedFormulas(span.replace('0','1'),expected,'alt-')).toThrow();
  expect(()=>verifyRenderedFormulas(span,expected,'')).toThrow();
 });
+it('lets a translation reorder formulas but never drop, invent or edit one',()=>{
+ const pair=[{id:'m1',tex:'x < 0'},{id:'m2',tex:'y \\ge 0'}];
+ const first='<span id="m1" class="formula" data-tex="x &lt; 0">';
+ const second='<span id="m2" class="formula display" data-tex="y \\ge 0">';
+ verifyRenderedFormulas(second+first,pair,'',false);
+ expect(()=>verifyRenderedFormulas(second+first,pair,'')).toThrow();
+ expect(()=>verifyRenderedFormulas((second+first).replace('m2','m3'),pair,'',false)).toThrow();
+ expect(()=>verifyRenderedFormulas(first,pair,'',false)).toThrow();
+ expect(()=>verifyRenderedFormulas(second.replace('\\ge','>')+first,pair,'',false)).toThrow();
+});
 it('does not leak the complement mark into free variables or discard a scalar exponent',()=>{
  const event=read('\\P(A \\cap B^c)');
  expect(event.tree?.args[0].args[1].op).toBe('Complement');

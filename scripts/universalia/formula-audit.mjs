@@ -51,12 +51,32 @@ export function formulaAudit(){
  return {record,report};
 }
 
-export function verifyRenderedFormulas(content,expected,prefix){
+const unescape = (raw) => raw.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&amp;','&');
+
+// order=false is for a translated edition: Chinese clause order legitimately moves one
+// anchored formula past another, exactly as src/library/editions.ts:alignment() allows.
+// Every formula must still be present exactly once with byte-identical TeX.
+export function verifyRenderedFormulas(content,expected,prefix,order=true){
  const rendered=[...content.matchAll(/<span id="([\w-]+)" class="formula(?: display)?" data-tex="([^"]*)"/g)];
  assert.equal(rendered.length,expected.length);
- for(const [i,[,anchor,raw]] of rendered.entries()){
-  assert.equal(anchor,prefix+expected[i].id);
-  const tex=raw.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&amp;','&');
-  assert.equal(tex.replace(/\r\n/g,'\n'),expected[i].tex.replace(/\r\n/g,'\n'),anchor);
+ if(order){
+  for(const [i,[,anchor,raw]] of rendered.entries()){
+   assert.equal(anchor,prefix+expected[i].id);
+   assert.equal(unescape(raw).replace(/\r\n/g,'\n'),expected[i].tex.replace(/\r\n/g,'\n'),anchor);
+  }
+  return;
  }
+ const byId=new Map(expected.map((e)=>[e.id,e]));
+ assert.equal(byId.size,expected.length,'duplicate expected anchor');
+ const seen=new Set();
+ for(const [,anchor,raw] of rendered){
+  const id=prefix&&anchor.startsWith(prefix)?anchor.slice(prefix.length):anchor;
+  const want=byId.get(id);
+  assert(want,'rendered formula without a source: '+anchor);
+  assert(!seen.has(id),'formula rendered twice: '+anchor);
+  seen.add(id);
+  assert.equal(unescape(raw).replace(/\r\n/g,'\n'),want.tex.replace(/\r\n/g,'\n'),anchor);
+ }
+ const missing=expected.filter((e)=>!seen.has(e.id)).map((e)=>e.id);
+ assert.equal(seen.size,expected.length,'unrendered formula: '+missing.join(','));
 }

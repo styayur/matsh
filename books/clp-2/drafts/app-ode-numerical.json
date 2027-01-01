@@ -1,7 +1,7 @@
 {
  "section": "app-ode-numerical",
  "source": "3bf75191247171642892dc69594dac642f70b68cb07825a656eaa656ed98328b",
- "count": 268,
+ "count": 298,
  "units": [
   {
    "i": "0",
@@ -22,6 +22,12 @@
    "zh": null
   },
   {
+   "i": "2.1.0.3.1.0",
+   "t": "p",
+   "en": "Leonhard Euler (17071783) was a Swiss mathematician and physicist who spent most of his adult life in Saint Petersberg and Berlin. He gave the name ⟦2⟧ to the ratio of a circle's circumference to its diameter. He also developed the constant ⟦4⟧.",
+   "zh": null
+  },
+  {
    "i": "2.1.0",
    "t": "p",
    "en": "The first order of business is to derive three simple algorithms for generating approximate numerical solutions to the initial value problem ⟦1⟧ The first is called Euler's method because it was developed by (surprise!) Euler⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩.",
@@ -31,6 +37,12 @@
    "i": "2.2.0",
    "t": "h3",
    "en": "Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.21.1.0",
+   "t": "p",
+   "en": "This will be the case as long as ⟦1⟧ is continuous.",
    "zh": null
   },
   {
@@ -73,6 +85,12 @@
    "i": "2.2.6",
    "t": "p",
    "en": "This algorithm is called ⟨1⟩Euler's Method⟨/1⟩. The parameter ⟦3⟧ is called the ⟨5⟩step size⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.2.7.7.1.0",
+   "t": "p",
+   "en": "Even if you haven't learned how to solve initial value problems like this one, you can check that ⟦1⟧ obeys both ⟦3⟧ and ⟦5⟧.",
    "zh": null
   },
   {
@@ -202,6 +220,12 @@
    "zh": null
   },
   {
+   "i": "2.3.1.13.1.0",
+   "t": "p",
+   "en": "Under reasonable hypotheses on ⟦1⟧, there is exactly one such solution. The interested reader should search engine their way to the Picard-Lindelöf theorem.",
+   "zh": null
+  },
+  {
    "i": "2.3.1",
    "t": "p",
    "en": "Euler's method is one algorithm which generates approximate solutions to the initial value problem ⟦1⟧ In applications, ⟦3⟧ is a given function and ⟦5⟧ and ⟦7⟧ are given numbers. The function ⟦9⟧ is unknown. Denote by ⟦11⟧ the exact solution⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩ for this initial value problem. In other words ⟦15⟧ is the function that obeys ⟦17⟧ exactly.",
@@ -229,6 +253,12 @@
    "i": "2.3.7",
    "t": "p",
    "en": "The exact area of this trapezoid is the length ⟦1⟧ of the base multiplied by the average of the heights of the two sides, which is ⟦3⟧. Of course we do not know ⟦5⟧ or ⟦7⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "2.3.8.19.1.0",
+   "t": "p",
+   "en": "Notice that we have made a first approximation for ⟦1⟧ by using Euler's method. Then improved Euler uses the first approximation to build a better approximation for ⟦3⟧. Building an approximation on top of another approximation does not always work, but it works very well here.",
    "zh": null
   },
   {
@@ -499,6 +529,18 @@
    "i": "2.4.0",
    "t": "h3",
    "en": "The Runge-Kutta Method",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.1.1.0",
+   "t": "p",
+   "en": "Carl David Tolmé Runge (18561927) and Martin Wilhelm Kutta (18671944) were German mathematicians.",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.17.1.0",
+   "t": "p",
+   "en": "It is well beyond our scope to derive this algorithm, though the derivation is similar in flavour to that of the improved Euler method. You can find more in, for example, Wikipedia.",
    "zh": null
   },
   {
@@ -934,6 +976,12 @@
    "zh": null
   },
   {
+   "i": "3.1.1.3.1.0",
+   "t": "p",
+   "en": "Typically, evaluating a complicated function will take a great many arithmetic operations, while the actual ODE solver method (as per, for example, (⟨1⟩⟨/1⟩)) takes only an additional handful of operations. So the great bulk of computational time goes into evaulating ⟦3⟧ and we want to do it as few times as possible.",
+   "zh": null
+  },
+  {
    "i": "3.1.1",
    "t": "p",
    "en": "Two obvious considerations in deciding whether or not a given algorithm is of any practical value are ⟦1⟧ For algorithms like our simple ODE solvers, the bulk of the computational effort usually goes into evaluating the function⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ ⟦5⟧. Euler's method uses one evaluation of ⟦7⟧ for each step; the improved Euler's method uses two evaluations of ⟦9⟧ per step; the Runge-Kutta algorithm uses four evaluations of ⟦11⟧ per step. So Runge-Kutta costs four times as much work per step as does Euler. But this fact is extremely deceptive because, as we shall see, you typically get the same accuracy with a few steps of Runge-Kutta as you do with hundreds of steps of Euler.",
@@ -1084,6 +1132,12 @@
    "zh": null
   },
   {
+   "i": "3.1.8.1.27.2.1.1.0",
+   "t": "p",
+   "en": "This is the type of strategy used by the Richardson extrapolation of Section⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
    "i": "3.1.8.1.27.2",
    "t": "li",
    "en": "compute⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ ⟦3⟧ .",
@@ -1204,9 +1258,27 @@
    "zh": null
   },
   {
+   "i": "3.2.8.9.1.0",
+   "t": "p",
+   "en": "For simplicity, we are assuming that ⟦1⟧ takes the same value in every step. If, instead, there is a different ⟦3⟧ in each of the ⟦5⟧ steps, the final error would be ⟦7⟧, where ⟦9⟧ is the average of ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧.",
+   "zh": null
+  },
+  {
    "i": "3.2.8",
    "t": "p",
    "en": "To get from an initial time ⟦1⟧ to a final time ⟦3⟧ using steps of size ⟦5⟧ requires ⟦7⟧ steps. If each step were to introduce an error⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ ⟦11⟧, then the final error in the approximate value of ⟦13⟧ would be ⟦15⟧ This very rough estimate is consistent with the experimental data for the dependence of error on step size with ⟦17⟧ held fixed, shown on the first graph after Remark⟨19⟩⟨/19⟩. But it is not consistent with the experimental time dependence data above, which shows the error growing exponentially, rather than linearly, in ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9.35.1.0",
+   "t": "p",
+   "en": "Note that this ⟦1⟧ obeys both the differential equation ⟦3⟧ and the initial condition ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9.41.1.0",
+   "t": "p",
+   "en": "For example, if the solution is polynomial, then we might expect (by a similar argument) that the error also grows polynomially in ⟦1⟧",
    "zh": null
   },
   {
@@ -1264,9 +1336,21 @@
    "zh": null
   },
   {
+   "i": "3.3.4.9.1.10.1.0",
+   "t": "p",
+   "en": "We are assuming that the derivative ⟦1⟧ doesn't change too rapidly. This will be the case if ⟦3⟧ is a reasonably smooth function.",
+   "zh": null
+  },
+  {
    "i": "3.3.4.9.1",
    "t": "li",
    "en": "The third ⟦1⟧ is exactly the local truncation error. Assuming that ⟦4⟧ for all ⟦7⟧ of interest⟨10⟩⟨10.0⟩Footnote⟨/10.0⟩⟦10.1⟧⟨/10⟩, we can bound the third ⟦12⟧ by ⟦15⟧ This bound follows quickly from the Taylor expansion with remainder ((3.4.32) in the CLP-1 text), ⟦18⟧ for some ⟦21⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.9.2.19.1.0",
+   "t": "p",
+   "en": "Again, this will be the case if ⟦1⟧ is a reasonably smooth function.",
    "zh": null
   },
   {
@@ -1279,6 +1363,12 @@
    "i": "3.3.4",
    "t": "p",
    "en": "Define ⟦1⟧ The first half of the derivation is to find a bound on ⟦3⟧ in terms of ⟦5⟧. ⟦7⟧ where we have massaged the expression into three manageable pieces. ⟦9⟧ Substituting into (E3) gives ⟦11⟧ Hence the (bound on the) magnitude of the total error, ⟦13⟧, consists of two parts. One part is the magnitude of the local truncation error, which is no more than ⟦15⟧ and which is present even if we start the step with no error at all, i.e. with ⟦17⟧. The other part is due to the combined error from all previous steps. This is the ⟦19⟧ term. At the beginning of step number ⟦21⟧, the combined error has magnitude ⟦23⟧. During the step, this error gets magnified by no more than a factor of ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.41.1.0",
+   "t": "p",
+   "en": "When ⟦1⟧ is large, it is not wise to bound the linear ⟦3⟧ by the much larger exponential ⟦5⟧. However when ⟦7⟧ is small, ⟦9⟧ and ⟦11⟧ are almost the same.",
    "zh": null
   },
   {
@@ -1318,6 +1408,12 @@
    "zh": null
   },
   {
+   "i": "4.1.1.5.1.0",
+   "t": "p",
+   "en": "We know that the error will get larger the further we go in ⟦1⟧. So it makes sense to try to limit the error per unit increase in ⟦3⟧.",
+   "zh": null
+  },
+  {
    "i": "4.1.1.33.0",
    "t": "li",
    "en": "we can use ⟦1⟧ to compute an approximate local truncation error and",
@@ -1327,6 +1423,12 @@
    "i": "4.1.1.33.1",
    "t": "li",
    "en": "for efficiency, the two algorithms use almost the same evaluations of ⟦1⟧ . Remember that evaluating the function ⟦4⟧ is typically the most time-consuming part of our computation.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.45.1.0",
+   "t": "p",
+   "en": "Better still, accept ⟦1⟧ minus the computed approximate error in ⟦3⟧ as the approximate value for ⟦5⟧.",
    "zh": null
   },
   {
@@ -1348,9 +1450,51 @@
    "zh": null
   },
   {
+   "i": "4.2.1.23.1.0",
+   "t": "p",
+   "en": "This name is begging for a dance related footnote and we invite the reader to supply their own.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.43.1.0",
+   "t": "p",
+   "en": "Because the two half-steps start at values of ⟦1⟧ only ⟦3⟧ apart, and we are thinking of ⟦5⟧ as being very small, it should not be surprising that we can use the same value of ⟦7⟧ in both. In case you don't believe us, we have included a derivation of the local truncation error for Euler-2step later in this appendix.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.51.1.0",
+   "t": "p",
+   "en": "Recall that every time the symbol ⟦1⟧ is used it can stand for a different function that is bounded by some constant times ⟦3⟧ for small ⟦5⟧. Thus ⟦7⟧ need not be zero, but is ⟦9⟧. What is important here is that if ⟦11⟧ is not zero and if ⟦13⟧ is very small, then ⟦15⟧ is much smaller than ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.0.4.1.0",
+   "t": "p",
+   "en": "The measured error rate, ⟦1⟧, is bigger than the desired error rate ⟦3⟧. That means that it is harder to get the accuracy we want than we thought. So we have to take smaller steps.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.0.15.1.0",
+   "t": "p",
+   "en": "We don't want to make the new ⟦1⟧ too close to ⟦3⟧ since we are only estimating things and we might end up with an error rate bigger that ⟦5⟧. On the other hand, we don't want to make the new ⟦7⟧ too small because that means too much work so we choose it to be just a little smaller than ⟦10⟧ ⟦12⟧ say ⟦14⟧ .",
+   "zh": null
+  },
+  {
    "i": "4.2.1.63.0",
    "t": "li",
    "en": "If this ⟦1⟧ , we reject⟨4⟩⟨4.0⟩Footnote⟨/4.0⟩⟦4.1⟧⟨/4⟩ ⟦6⟧ and repeat the current step with a new trial step size chosen so that ⟦9⟧ , i.e. ⟦12⟧ . To give ourselves a small safety margin, we could use⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.1.4.1.0",
+   "t": "p",
+   "en": "The measured error rate, ⟦1⟧, is smaller than the desired error rate ⟦3⟧. That means that it is easier to get the accuracy we want than we thought. So we can make the next step larger.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.1.15.1.0",
+   "t": "p",
+   "en": "Note that in this case ⟦1⟧. So the new ⟦3⟧ can be bigger than the last ⟦5⟧.",
    "zh": null
   },
   {
@@ -1504,6 +1648,24 @@
    "zh": null
   },
   {
+   "i": "4.4.1.1.1.0",
+   "t": "p",
+   "en": "There are a very large number of such methods. We will only look briefly at a couple of the simpler ones. The interested reader can find more by search engining for such keywords as ⟨1⟩Runge-Kutta methods⟨/1⟩ and ⟨3⟩adaptive step size⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.3.1.0",
+   "t": "p",
+   "en": "E. Fehlberg, NASA Technical Report R315 (1969) and NASA Technical Report R287 (1968).",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.29.1.0",
+   "t": "p",
+   "en": "The interested reader can find Fehlberg's original paper online (at NASA!) and follow the derivation. It requires careful Taylor expansions and then clever algebra to cancel the bigger error terms.",
+   "zh": null
+  },
+  {
    "i": "4.4.1.43.0",
    "t": "li",
    "en": "If ⟦1⟧ we redo this step with a new trial step size chosen so that ⟦4⟧ , i.e. ⟦7⟧ . With our traditional safety factor, we take ⟦10⟧",
@@ -1525,6 +1687,18 @@
    "i": "4.5.0",
    "t": "h3",
    "en": "The Kutta-Merson Process",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.1.1.0",
+   "t": "p",
+   "en": "R.H. Merson, ``An operational method for the study of integration processes'' , Proc. Symp. Data Processing , Weapons Res. Establ. Salisbury , Salisbury (1957) pp. 110125.",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.3.1.0",
+   "t": "p",
+   "en": "Like the other methods described above, the coefficients ⟦1⟧, ⟦3⟧, ⟦5⟧ etc. are chosen so as to cancel larger error terms. While determining the correct choice of coefficients is not conceptually difficult, it does take some work and is beyond the scope of this appendix. The interested reader should search-engine their way to a discussion of adaptive Runge-Kutta methods.",
    "zh": null
   },
   {
@@ -1561,6 +1735,12 @@
    "i": "4.6.2",
    "t": "p",
    "en": "In this section, we will be using partial derivatives and, in particular, the chain rule for functions of two variables. That material is covered in Chapter 2 of the CLP-3 text. If you are not yet comfortable with it, you can either take our word for those bits, or you can delay reading this section until you have learned a little multivariable calculus.",
+   "zh": null
+  },
+  {
+   "i": "4.6.3.1.1.0",
+   "t": "p",
+   "en": "We should note that in serious big numerical computations, one really does have to take rounding errors into account because they can cause serious problems. The interested reader should search-engine their way to the story of Edward Lorenz's numerical simulations and the beginnings of chaos theory. Unfortunately we simply do not have space in this text to discuss all aspects of mathematics.",
    "zh": null
   },
   {

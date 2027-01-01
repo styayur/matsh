@@ -22,7 +22,7 @@ const pinned=json('books/editions.lock.json');
 // imported edition instead of refusing to check it; it is the only way a build can
 // later prove that a page, a formula or an image has not moved since it was reviewed.
 const pin=process.argv.includes('--pin');
-const fresh=new Set();
+const fresh=new Set(),restamped=new Set();
 const report=[];
 const read=path=>readFileSync('dist/'+path,'utf8');
 const catalog=JSON.parse(read('volumes.json')).volumes;
@@ -65,8 +65,13 @@ for(const b of textbooks){
   expected={pages:sections.length,formulas:0,images:0,linkedImages:0};
  }
  const manifestSha=sha(readFileSync('books/'+m.id+'/manifest.json'));
- if(expected.manifest!==undefined)assert.equal(manifestSha,expected.manifest);
- assert.equal(sections.length,expected.pages);
+ // A deliberate re-import changes the manifest fingerprint: only --pin may accept that,
+ // and it then re-records the edition's whole fingerprint instead of comparing it.
+ const restamp=pin&&expected.manifest!==undefined&&manifestSha!==expected.manifest;
+ if(!restamp){
+  if(expected.manifest!==undefined)assert.equal(manifestSha,expected.manifest);
+  assert.equal(sections.length,expected.pages);
+ }
  const entry=catalog.find(v=>v.metadata.id===m.id);
  assert.deepEqual(entry.chapters,sections);
  const stats={id:m.id,revision:m.revision,chapters:sections.length,coverage,formulas:0,images:0,external:0,exercises:0,
@@ -111,14 +116,17 @@ for(const b of textbooks){
    if(a.kind==='exercise')stats.exercises++;
   }
   register(bookChapter(origin,blocks,conceptsAt(s.route)));
-  function prose(n){
+  function prose(n,label){
    if(typeof n==='string')return n;
    const [tag,a,...children]=n;
-   const text=tag==='math'?a.tex:children.map(prose).join('');
-   if(['heading','paragraph'].includes(a.kind)&&text.trim())search.push([s.route,s.editions[m.original].title,a.id,'text',text.trim()]);
+   const text=tag==='math'?a.tex:children.map(c=>prose(c,label)).join('');
+   if(['heading','paragraph'].includes(a.kind)&&text.trim())search.push([s.route,label,a.id,'text',text.trim()]);
    return text;
   }
-  assert(doc.tree.map(prose).join('').trim().length>100,s.id);
+  assert(doc.tree.map(n=>prose(n,s.editions[m.original].title)).join('').trim().length>100,s.id);
+  // A published Chinese edition is indexed in its own words: the anchors are identical to
+  // the original by construction, so a Chinese query lands on the same place of the page.
+  if(s.editions.zh)chapter(b,i,'zh').tree.map(n=>prose(n,s.editions.zh.title));
   stats.formulas+=formulas;stats.images+=images;
   for(const lang of ['en','zh-CN','bilingual']){
    const route='/matsh/'+lang+'/'+s.route;
@@ -126,8 +134,9 @@ for(const b of textbooks){
    const articles=[...page.matchAll(/<article\b[^>]*data-edition="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
    assert.deepEqual(articles.map(a=>a[1]),selectEditions(s.editions,lang),route);
    targets.add(route);
-   for(const [j,[,,content]] of articles.entries()){
-    verifyRenderedFormulas(content,originals,j?'alt-':'');
+   for(const [j,[,edition,content]] of articles.entries()){
+    // A Chinese edition may order its formulas differently; the English one must not.
+    verifyRenderedFormulas(content,originals,j?'alt-':'',edition!=='zh');
     assert(!/<(?:script|iframe|object|embed|style|form)\b|<[^>]*\son\w+=/i.test(content),route);
     assert.equal((content.match(/<math\b/g)??[]).length,formulas,route);
     assert.equal((content.match(/<img\b/g)??[]).length,images,route);
@@ -144,8 +153,9 @@ for(const b of textbooks){
    }
   }
  }
- if(fresh.has(m.id))pinned[m.id]={manifest:manifestSha,pages:sections.length,
+ if(fresh.has(m.id)||restamp)pinned[m.id]={manifest:manifestSha,pages:sections.length,
   formulas:stats.formulas,images:stats.images,linkedImages:stats.external};
+ if(restamp)restamped.add(m.id);
  else{
   assert.equal(stats.formulas,expected.formulas);
   assert.equal(stats.images,expected.images);
@@ -163,7 +173,7 @@ requireLibrary(report);
 writeFileSync('dist/editions-audit.json',JSON.stringify(audit,null,2)+'\n');
 writeFileSync('dist/formula-audit.json',JSON.stringify(auditFormulas.report()));
 writeFileSync('dist/book-ir.json',JSON.stringify({schema:1,chapters:registry}));
-if(fresh.size){
+if(fresh.size||restamped.size){
  const {execSync}=await import('node:child_process');
  const listed=execSync('git ls-files books/editions.lock.json',{encoding:'utf8'}).trim();
  // A build never rewrites the versioned lock file: --pin is the deliberate act of
@@ -173,5 +183,6 @@ if(fresh.size){
  writeFileSync('books/editions.lock.json',JSON.stringify(
   Object.fromEntries(Object.entries(pinned).sort(([a],[b])=>a<b?-1:1)),null,1)+'\n');
  console.log('pinned', [...fresh].join(', '));
+ if(restamped.size)console.log('restamped', [...restamped].join(', '));
 }
 console.log(audit);

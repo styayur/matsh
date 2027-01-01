@@ -57,6 +57,21 @@ python3 -B scripts/book/status-report.py                                  # 重�
 3. **表格整体丢弃** — PreTeXt 的 `<table><tabular><row>` 结构此前找不到 `row` 而整表丢弃；改为 `el.findall('row') or el/tabular/row`，并输出 `<caption>` 与表格锚点。恢复后 `active-prelude` 公式 12,837→13,644，`active-calculus-single` 32,287→33,698。
 4. **空 `<webwork/>` 造成页面正文过短** — 行文中它是名词（“all non-WeBWorK exercises”），现按 `NOMEN` 转词。
 5. **无题干的活动/习题块** — 需要服务端求解的块保留标题并插入 `kind=server-only` 占位说明（中英双语文案见 `src/library/render-edition.ts`），不再静默丢失。
+6. **`<url>` 协议过滤过严** — `scripts/book/pretext.py` 的 `node()` 在 `url` 分支只接受 `https://`，
+   静默丢弃 57 个 `http://` 链接与 1 个无协议主机名。改为接受 `https?|mailto`，无协议主机名补 `https://`，
+   与渲染层 `src/library/render-edition.ts:52` 的白名单一致。修复后需重建全部英文树与版本锁指纹。
+7. **inline 包装器内的段落不成翻译单元** — `scripts/book/translate.mjs:serialise()` 进入 `<details>`、脚注等
+   inline 包装器时把 `units` 置空，包装器内的段落永远不会被翻译（表现为中文页面上的英文残留）。
+   改为沿链下传 `units`/`walk`，绝对路径由新参数 `here` 逐层拼接。修复后应译单元 77,003 → **77,923**
+   （prelude +31、ac-single +59、ac-multi +16、clp-1 +194、clp-2 +282、clp-3 +160、clp-4 +178）。
+8. **`apply` 的 `blank` 跨节累加** — 整册 `apply` 时 `blank` 在节循环之外汇总，使 `complete` 恒为假，
+   已译完的节也永远拿不到 `review: approved`（中文版本不发布）。改为每节重置 `blank` 并新增 `left` 汇总。
+9. **`--pin` 与重导入冲突** — `scripts/book/verify-editions.mjs` 原先只记录新册指纹，重导入后
+   `expected.manifest` 断言必失败。新增 `restamp`（仅显式 `--pin` 时生效）重记
+   manifest/pages/formulas/images/linkedImages 指纹，并输出 `restamped` 清单。
+10. **中文版本不得被公式顺序检查误伤** — `scripts/universalia/formula-audit.mjs:verifyRenderedFormulas()`
+    新增 `order` 参数；中文版本以 `order=false` 调用（`scripts/book/verify-editions.mjs:136`），
+    按 id 配对要求每个公式出现且仅出现一次且 TeX 逐字节相同，只允许顺序变化。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -82,7 +97,7 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
   相应册的发行状态为 `RELEASE_BLOCKED`，翻译状态仍为 `TRANSLATION_IN_PROGRESS`。
-  工作保留在本地分支 `calc-zh-editions`（提交 `2fd3678`）。
+  工作保留在本地分支 `calc-zh-editions`。
 - **WebKit 端到端测试不可运行**：沙箱缺少 `libgtk-4.so.1`、`libgraphene-1.0.so.0`、`libevent-2.1.so.7`、
   `libopus.so.0`、`libgstgl-1.0.so.0`、`libgstcodecparsers-1.0.so.0`、`libavif.so.13`、`libmanette-0.2.so.0`，
   `webkit-desktop` 项目无法启动；已实跑 `chromium-desktop`、`firefox-desktop`、`mobile-chromium`。
@@ -92,6 +107,6 @@ python3 -B scripts/book/status-report.py                                  # 重�
 ## 6. 术语与译文质检
 
 - 术语表 `docs/translation/GLOSSARY.tsv`（135 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：`zh units 150 non-chinese 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的四节（`active-calculus-single` §1.1–§1.4）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0，未虚构任何人工审校。
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 1,324 单元全部为 `TRANSLATED`），未虚构任何人工审校。

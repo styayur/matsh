@@ -709,7 +709,12 @@ class Converter:
             a = {}
             if t == 'url':
                 a['href'] = (el.get('href') or '').strip()
-                if not a['href'].startswith('https://'):
+                if re.match(r'^(?:https?|mailto):', a['href']):
+                    pass
+                elif re.match(r'^[\w.-]+\.[A-Za-z]{2,}(?:[/?#]|$)', a['href']):
+                    # A few upstream sources write the host without a scheme.
+                    a['href'] = 'https://' + a['href']
+                else:
                     return None
             kids = self.inline(el, ctx)
             return [tag, a] + kids if kids else None

@@ -2,26 +2,33 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，76,853 单元待译）
+## T1 全量自然语言翻译（7 册，76,599 单元待译）
 
+已完成 1,324 单元（`active-calculus-single` §1.1–§1.4 四节整节译毕并 `review: approved`）。
 以节为批次推进，每批后跑门禁并提交一次进度。
 
 ```sh
-node scripts/book/translate.mjs worklist active-calculus-single <section>
-# 翻译 → 写回草稿 → 应用
-node scripts/book/translate.mjs fill active-calculus-single <section>
-node scripts/book/translate.mjs apply active-calculus-single <section>
-node scripts/book/translate.mjs status active-calculus-single
+export PATH=/opt/node/node-v22.23.4-linux-x64/bin:$PATH
+node scripts/book/translate.mjs dump <book> <section> > /tmp/w.tsv     # 待译单元（id<TAB>英文）
+# 逐单元翻译写成 TABLE.json（键为单元 id；块标签按 GLOSSARY.tsv 取值）
+python3 -B scripts/book/fill-from-table.py <book> <section> TABLE.json /tmp/f.tsv
+node scripts/book/translate.mjs fill <book> <section> < /tmp/f.tsv
+node scripts/book/translate.mjs apply <book> <section>                 # 须报 <n>/<n> ready
+node scripts/book/translate.mjs sync <book>                            # 须报 needs retranslation 0 vanished 0
 python3 -B scripts/book/link-audit.py
 node --experimental-strip-types scripts/book/formula-check.mjs
 npm run check && npm run validate:content && npm run test && npm run build
 node scripts/book/verify-editions.mjs --pin
-LINKS=... python3 -B scripts/book/status-report.py
+LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3 -B scripts/book/status-report.py
 ```
 
-禁止：`worklist <book>`（不带 section，会重建全部草稿）；跨册按英文文本恢复译文（曾引入 128 条恒等占位）；
-以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` 剩余章节 → `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
+`scripts/book/fill-from-table.py` 拒绝两类静默缺陷：整节未覆盖（按 id 列出）与 `⟦ ⟧ ⟨ ⟩` 标记计数不符；
+同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）。
+禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
+建议起始：`active-calculus-single` §1.5 起的剩余章节 → `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
+每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
+并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
+
 
 ## T2 `vector-calculus`（Michael Corral）导入与 GFDL 合规 — `BLOCKED`（需实现）
 
