@@ -1,0 +1,3781 @@
+{
+ "section": "sec-vectors",
+ "source": "6c16c2c9bbc694a8e394aadc61553cce122db61f6fb5b747564a66ecc878f0cf",
+ "count": 629,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Vectors",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "In many of our applications in 2d and 3d, we will encounter quantities that have both a magnitude (like a distance) and also a direction. Such quantities are called vectors. That is, a ⟨1⟩vector⟨/1⟩ is a quantity which has both a direction and a magnitude, like a velocity. If you are moving, the magnitude (length) of your velocity vector is your speed (distance travelled per unit time) and the direction of your velocity vector is your direction of motion. To specify a vector in three dimensions you have to give three components, just as for a point. To draw the vector with components ⟦3⟧ you can draw an arrow from the point ⟦5⟧ to the point ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "Similarly, to specify a vector in two dimensions you have to give two components and to draw the vector with components ⟦1⟧ you can draw an arrow from the point ⟦3⟧ to the point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "There are many situations in which it is preferable to draw a vector with its tail at some point other than the origin. For example, it is natural to draw the velocity vector of a moving particle with the tail of the velocity vector at the position of the particle, whether or not the particle is at the origin. The sketch below shows a moving particle and its velocity vector at two different times.",
+   "zh": null
+  },
+  {
+   "i": "1.5",
+   "t": "p",
+   "en": "As a second example, suppose that you are analyzing the motion of a pendulum. There are three forces acting on the pendulum bob: gravity ⟦1⟧, which is pulling the bob straight down, tension ⟦3⟧ in the rod, which is pulling the bob in the direction of the rod, and air resistance ⟦5⟧, which is pulling the bob in a direction opposite to its direction of motion. All three forces are acting on the bob. So it is natural to draw all three arrows representing the forces with their tails at the bob.",
+   "zh": null
+  },
+  {
+   "i": "1.7",
+   "t": "p",
+   "en": "In this text, we will used bold faced letters, like ⟦1⟧, ⟦3⟧, ⟦5⟧, to designate vectors. In handwriting, it is clearer to use a small overhead arrow⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩, as in ⟦9⟧, ⟦11⟧, ⟦13⟧, instead. Also, when we want to emphasise that some quantity is a number, rather than a vector, we will call the number a ⟨15⟩scalar⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.8",
+   "t": "p",
+   "en": "Both points and vectors in 2d are specified by two numbers. Until you get used to this, it might confuse you sometimes does a given pair of numbers represent a point or a vector? To distinguish⟨2⟩⟨2.0⟩Footnote⟨/2.0⟩⟦2.1⟧⟨/2⟩ between the components of a vector and the coordinates of the point at its head, when its tail is at some point other than the origin, we shall use angle brackets rather than round brackets around the components of a vector. For example, the figure below shows the two-dimensional vector ⟦4⟧ drawn in three different positions. In each case, when the tail is at the point ⟦6⟧ the head is at ⟦8⟧. We warn you that, out in the real world⟨10⟩⟨10.0⟩Footnote⟨/10.0⟩⟦10.1⟧⟨/10⟩, no one uses notation that distinguishes between components of a vector and the coordinates of its head usually round brackets are used for both. It is up to you to keep straight which is being referred to.",
+   "zh": null
+  },
+  {
+   "i": "1.10",
+   "t": "p",
+   "en": "By way of summary,",
+   "zh": null
+  },
+  {
+   "i": "1.11.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1.1.0",
+   "t": "li",
+   "en": "bold faced letters, like ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , to designate vectors, and",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1.1.1",
+   "t": "li",
+   "en": "angle brackets, like ⟦1⟧ , around the components of a vector, but use",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1.1.2",
+   "t": "li",
+   "en": "round brackets, like ⟦1⟧ , around the coordinates of a point, and use",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1.1.3",
+   "t": "li",
+   "en": "⟨0⟩scalar⟨/0⟩ to emphasise that some quantity is a number, rather than a vector.",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1",
+   "t": "p",
+   "en": "we use ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Addition of Vectors and Multiplication of a Vector by a Scalar",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Just as we have done many times in the CLP texts, when we define a new type of object, we want to understand how it interacts with the basic operations of addition and multiplication. Vectors are no different, and we shall shortly see a natural way to define addition of vectors. Multiplication will be more subtle, and we shall start with multiplication of a vector by a number (rather than with multiplication of a vector by another vector).",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.0",
+   "t": "li",
+   "en": "Suppose that we take a step and, in doing so, we move ⟦1⟧ units parallel to the ⟦4⟧ -axis and ⟦7⟧ units parallel to the ⟦10⟧ -axis. Then we say that ⟦13⟧ is the displacement vector for the step. Suppose now that we take a second step which moves us an additional ⟦16⟧ units parallel to the ⟦19⟧ -axis and an additional ⟦22⟧ units parallel to the ⟦25⟧ -axis, as in the figure on the left below. So the displacement vector for the second step is ⟦28⟧ . All together, we have moved ⟦31⟧ units parallel to the ⟦34⟧ -axis and ⟦37⟧ units parallel to the ⟦40⟧ -axis. The displacement vector for the two steps combined is ⟦43⟧ . We shall define the sum of ⟦46⟧ and ⟦49⟧ , denoted by ⟦52⟧ , to be ⟦55⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.1",
+   "t": "li",
+   "en": "Suppose now that, instead, we decide to step in the same direction as the first step above, but to move twice as far, as in the figure on the right below. That is, our step will move us ⟦1⟧ units in the direction of the ⟦4⟧ -axis and ⟦7⟧ units in the direction of the ⟦10⟧ -axis and the corresponding displacement vector will be ⟦13⟧ . We shall define the product of the number ⟦16⟧ and the vector ⟦19⟧ , denoted by ⟦22⟧ , to be ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "By way of motivation for the definitions of addition and multiplication by a number, imagine that we are out for a walk on the ⟦1⟧-plane. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "Here are the formal definitions.",
+   "zh": null
+  },
+  {
+   "i": "2.5.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.5.1",
+   "t": "h3",
+   "en": "Adding Vectors and Multiplying a Vector by a Number",
+   "zh": null
+  },
+  {
+   "i": "2.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5.2.1",
+   "t": "p",
+   "en": "These two operations have the obvious definitions ⟦1⟧ and similarly in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "2.6.17.0",
+   "t": "li",
+   "en": "changing the vector ⟦1⟧ 's length by the factor ⟦4⟧ , and,",
+   "zh": null
+  },
+  {
+   "i": "2.6.17.1",
+   "t": "li",
+   "en": "if ⟦1⟧ , reversing the arrow's direction,",
+   "zh": null
+  },
+  {
+   "i": "2.6",
+   "t": "p",
+   "en": "Pictorially, you add the vector ⟦1⟧ to the vector ⟦3⟧ by drawing ⟦5⟧ with its tail at the head of ⟦7⟧ and then drawing a vector from the tail of ⟦9⟧ to the head of ⟦11⟧, as in the figure on the left below. For a number ⟦13⟧, we can draw the vector ⟦15⟧, by just ⟦17⟧ as in the other two figures below.",
+   "zh": null
+  },
+  {
+   "i": "2.8",
+   "t": "p",
+   "en": "The special case of multiplication by ⟦1⟧ appears so frequently that ⟦3⟧ is given the shorter notation ⟦5⟧. That is, ⟦7⟧ Of course ⟦9⟧ is ⟦11⟧, the vector all of whose components are zero.",
+   "zh": null
+  },
+  {
+   "i": "2.9",
+   "t": "p",
+   "en": "To subtract ⟦1⟧ from ⟦3⟧ pictorially, you may add ⟦5⟧ (which is drawn by reversing the direction of ⟦7⟧) to ⟦9⟧. Alternatively, if you draw ⟦11⟧ and ⟦13⟧ with their tails at a common point, then ⟦15⟧ is the vector from the head of ⟦17⟧ to the head of ⟦19⟧. That is, ⟦21⟧ is the vector you must add to ⟦23⟧ in order to get ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.11",
+   "t": "p",
+   "en": "The operations of addition and multiplication by a scalar that we have just defined are quite natural and rarely cause any problems, because they inherit from the real numbers the properties of addition and multiplication that you are used to.",
+   "zh": null
+  },
+  {
+   "i": "2.12.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "2.12.1",
+   "t": "h3",
+   "en": "Properties of Addition and Scalar Multiplication",
+   "zh": null
+  },
+  {
+   "i": "2.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.12.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧ and ⟦5⟧ be vectors and ⟦7⟧ and ⟦9⟧ be scalars. Then ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "2.13",
+   "t": "p",
+   "en": "We have just been introduced to many definitions. Let's see some of them in action.",
+   "zh": null
+  },
+  {
+   "i": "2.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.14.1",
+   "t": "p",
+   "en": "For example, if ⟦1⟧ then ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.15.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.15.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.15.1.1.5.0",
+   "t": "li",
+   "en": "are said to be parallel if ⟦1⟧ for some nonzero real number ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.15.1.1.5.1",
+   "t": "li",
+   "en": "are said to have the same direction if ⟦1⟧ for some number ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.15.1.1",
+   "t": "p",
+   "en": "Two vectors ⟦1⟧ and ⟦3⟧ ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.16",
+   "t": "p",
+   "en": "There are some vectors that occur sufficiently commonly that they are given special names. One is the vector ⟦1⟧. Some others are the ⟨3⟩standard basis vectors⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.17.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.17.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.17.1.1",
+   "t": "p",
+   "en": "The standard basis vectors in two dimensions are ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.17.1.3",
+   "t": "p",
+   "en": "The standard basis vectors in three dimensions are ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.18",
+   "t": "p",
+   "en": "We'll explain the little hats in the notation ⟦1⟧, ⟦3⟧, ⟦5⟧ shortly. Some people rename ⟦7⟧, ⟦9⟧ and ⟦11⟧ to ⟦13⟧, ⟦15⟧ and ⟦17⟧ respectively. Using the above properties we have, for all vectors, ⟦19⟧ A sum of numbers times vectors, like ⟦21⟧ is called a linear combination of the vectors. Thus all vectors can be expressed as linear combinations of the standard basis vectors. This makes basis vectors very helpful in computations. The standard basis vectors are unit vectors, meaning that they are of length one, where the length of a vector ⟦23⟧ is denoted⟨25⟩⟨25.0⟩Footnote⟨/25.0⟩⟦25.1⟧⟨/25⟩ ⟦27⟧ and is defined by",
+   "zh": null
+  },
+  {
+   "i": "2.19.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.19.1",
+   "t": "h3",
+   "en": "Length of a Vector",
+   "zh": null
+  },
+  {
+   "i": "2.19.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.19.2.1",
+   "t": "p",
+   "en": "⟦0⟧ A unit vector is a vector of length one. We'll sometimes use the accent ⟦2⟧ to emphasise that the vector ⟦4⟧ is a unit vector. That is, ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.20.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.20.1",
+   "t": "p",
+   "en": "Recall that multiplying a vector ⟦1⟧ by a positive number ⟦3⟧, changes the length of the vector by a factor ⟦5⟧ without changing the direction of the vector. So (assuming that ⟦7⟧ ⟦9⟧ is a unit vector that has the same direction as ⟦11⟧. For example, ⟦13⟧ is a unit vector that points in the same direction as ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.21.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1.0",
+   "t": "li",
+   "en": "start at the origin and",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1.1",
+   "t": "li",
+   "en": "walk due east for 4 units and then",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1.2",
+   "t": "li",
+   "en": "walk northeast for ⟦1⟧ units and then",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1.3",
+   "t": "li",
+   "en": "head towards the point ⟦1⟧ , but we only go",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1.4",
+   "t": "li",
+   "en": "one third of the way.",
+   "zh": null
+  },
+  {
+   "i": "2.21.1",
+   "t": "p",
+   "en": "We go for a walk on a flat Earth. We use a coordinate system with the positive x-axis pointing due east and the positive y-axis pointing due north. We ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.21.3.1.0",
+   "t": "li",
+   "en": "On the first leg of our walk, we go 4 units in the positive ⟦1⟧ -direction. So our displacement vector the vector whose tail is at our starting point and whose head is at the end point of the first leg is ⟦6⟧ . As we started at ⟦9⟧ we finish the first leg of the walk at ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.21.3.1.1",
+   "t": "li",
+   "en": "On the second leg of our walk, our direction of motion is northeast, i.e. is ⟦1⟧ above the direction of the positive ⟦4⟧ -axis. Looking at the figure on the right above, we see that our displacement vector, for the second leg of the walk, has to be in the same direction as the vector ⟦7⟧ . So our displacement vector is the vector of length ⟦10⟧ with the same direction as ⟦13⟧ . The vector ⟦16⟧ has length ⟦19⟧ and so ⟦22⟧ has length one and our displacement vector is ⟦25⟧ If we draw this displacement vector, ⟦28⟧ with its tail at ⟦31⟧ , the starting point of the second leg of the walk, then its head will be at ⟦34⟧ and that is the end point of the second leg of the walk.",
+   "zh": null
+  },
+  {
+   "i": "2.21.3.1.2",
+   "t": "li",
+   "en": "On the final leg of our walk, we start at ⟦1⟧ and walk towards ⟦4⟧ . The vector from ⟦7⟧ to ⟦10⟧ is ⟦13⟧ . As we go only one third of the way, our final displacement vector is ⟦16⟧ If we draw this displacement vector with its tail at ⟦19⟧ , the starting point of the final leg, then its head will be at ⟦22⟧ and that is the end point of the final leg of the walk, and our final location.",
+   "zh": null
+  },
+  {
+   "i": "2.21.3",
+   "t": "p",
+   "en": "We will now use vectors to figure out our final location. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "The Dot Product",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.0",
+   "t": "li",
+   "en": "⟨0⟩scalar plus scalar⟨/0⟩, ⟨2⟩scalar plus vector⟨/2⟩ and ⟨4⟩vector plus vector⟨/4⟩",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1",
+   "t": "li",
+   "en": "⟨0⟩scalar times scalar⟨/0⟩, ⟨2⟩scalar times vector⟨/2⟩ and ⟨4⟩vector times vector⟨/4⟩",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Let's get back to the arithmetic operations of addition and multiplication. We will be using both scalars and vectors. So, for each operation there are three possibilities that we need to explore: ⟦1⟧ We have been using ⟨3⟩scalar plus scalar⟨/3⟩ and ⟨5⟩scalar times scalar⟨/5⟩ since childhood. ⟨7⟩vector plus vector⟨/7⟩ and ⟨9⟩scalar times vector⟨/9⟩ were just defined above. There is no sensible way to define ⟨11⟩scalar plus vector⟨/11⟩, so we won't. This leaves ⟨13⟩vector times vector⟨/13⟩. There are actually two widely used such products. The first is the ⟨15⟩dot product⟨/15⟩, which is the topic of this section, and which is used to easily determine the angle ⟦17⟧ (or more precisely, ⟦19⟧) between two vectors. We'll get to the second, the cross product, later.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9.0",
+   "t": "li",
+   "en": "The first formula is ⟦1⟧ . We will take it as our official definition of ⟦4⟧ . This formula provides us with an easy way to compute dot products.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9.1.0",
+   "t": "p",
+   "en": "The second formula is ⟦1⟧, where ⟦3⟧ is the angle between ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9.1.4",
+   "t": "p",
+   "en": "We will show, in Theorem ⟨1⟩⟨/1⟩ below, that this second formula always gives the same answer as the first formula. The second formula provides us with an easy way to determine the angle between two vectors. In particular, it provides us with an easy way to test whether or not two vectors are perpendicular to each other. For example, the vectors ⟦3⟧ and ⟦5⟧ have dot product ⟦7⟧ This tell us as the angle ⟦9⟧ between the two vectors obeys ⟦11⟧, so that ⟦13⟧. That is, the two vectors are perpendicular to each other.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Here is preview of what we will do in this dot product subsection §⟨1⟩⟨/1⟩. We are going to give two formulae for the dot product, ⟦3⟧, of the pair of vectors ⟦5⟧ and ⟦7⟧. ⟦9⟧ After we give our official definition of the dot product in Definition ⟨11⟩⟨/11⟩, and give the important properties of the dot product, including the formula ⟦13⟧, in Theorem ⟨15⟩⟨/15⟩, we'll give some examples. Finally, to see the dot product in action, we'll define what it means to project one vector on another vector and give an example.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "3.3.1",
+   "t": "h3",
+   "en": "Dot Product",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1",
+   "t": "p",
+   "en": "The dot product of the vectors ⟦1⟧ and ⟦3⟧ is denoted ⟦5⟧ and is defined by ⟦7⟧ in two and three dimensions respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "The properties of the dot product are as follows:",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.5.1",
+   "t": "h3",
+   "en": "Properties of the Dot Product",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧ and ⟦5⟧ be vectors and let ⟦7⟧ be a scalar. Then ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "3.6.1",
+   "t": "p",
+   "en": "Properties 0 through 5 are almost immediate consequences of the definition. For example, for property 3 (which is called the distributive law) in dimension 2, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6.2",
+   "t": "p",
+   "en": "Property 6 is sufficiently important that it is often used as the definition of dot product. It is not at all an obvious consequence of the definition. To verify it, we just write ⟦1⟧ in two different ways. The first expresses ⟦3⟧ in terms of ⟦5⟧. It is ⟦7⟧ Here, ⟦9⟧, for example, means that the equality is a consequence of property 1. The second way we write ⟦11⟧ involves ⟦13⟧ and follows from the cosine law for triangles. Just in case you don't remember the cosine law, we'll derive it right now! Start by applying Pythagoras to the shaded triangle in the right hand figure of",
+   "zh": null
+  },
+  {
+   "i": "3.6.4",
+   "t": "p",
+   "en": "That triangle is a right triangle whose hypotenuse has length ⟦1⟧ and whose other two sides have lengths ⟦3⟧ and ⟦5⟧. So Pythagoras gives ⟦7⟧ This is precisely the cosine law⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩. Observe that, when ⟦11⟧, this reduces to, (surprise!) Pythagoras' theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.6.5",
+   "t": "p",
+   "en": "Setting our two expressions for ⟦1⟧ equal to each other, ⟦3⟧ cancelling the ⟦5⟧ and ⟦7⟧ common to both sides ⟦9⟧ and dividing by ⟦11⟧ gives ⟦13⟧ which is exactly property 6.",
+   "zh": null
+  },
+  {
+   "i": "3.6.6",
+   "t": "p",
+   "en": "Property 7 follows directly from property 6. First note that the dot product ⟦1⟧ is zero if and only if at least one of the three factors ⟦3⟧ is zero. The first factor is zero if and only if ⟦5⟧. The second factor is zero if and only if ⟦7⟧. The third factor is zero if and only if ⟦9⟧, for some integer ⟦11⟧, which in turn is true if and only if ⟦13⟧ and ⟦15⟧ are mutually perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "Because of Property 7 of Theorem ⟨1⟩⟨/1⟩, the dot product can be used to test whether or not two vectors are perpendicular to each other. That is, whether or not the angle between the two vectors is ⟦3⟧. Another name⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ for ⟨7⟩perpendicular⟨/7⟩ is ⟨9⟩orthogonal⟨/9⟩. Testing for orthogonality is one of the main uses of the dot product.",
+   "zh": null
+  },
+  {
+   "i": "3.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.8.1",
+   "t": "p",
+   "en": "Consider the three vectors ⟦1⟧ Their dot products ⟦3⟧ tell us that ⟦5⟧ is perpendicular to both ⟦7⟧ and ⟦9⟧. Since both ⟦11⟧ the first dot product tells us that the angle, ⟦13⟧, between ⟦15⟧ and ⟦17⟧ obeys ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "3.9",
+   "t": "p",
+   "en": "Dot products are also used to compute projections. First, here's the definition.",
+   "zh": null
+  },
+  {
+   "i": "3.10.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "3.10.1",
+   "t": "h3",
+   "en": "Projection",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.1",
+   "t": "p",
+   "en": "Draw two vectors, ⟦1⟧ and ⟦3⟧, with their tails at a common point and drop a perpendicular from the head of ⟦5⟧ to the line that passes through both the head and tail of ⟦7⟧. By definition, the projection of the vector ⟦9⟧ on the vector ⟦11⟧ is the vector from the tail of ⟦13⟧ to the point on the line where the perpendicular hits.",
+   "zh": null
+  },
+  {
+   "i": "3.11",
+   "t": "p",
+   "en": "Think of the projection of ⟦1⟧ on ⟦3⟧ as the part of ⟦5⟧ that is in the direction of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.12",
+   "t": "p",
+   "en": "Now let's develop a formula for the projection of ⟦1⟧ on ⟦3⟧. Denote by ⟦5⟧ the angle between ⟦7⟧ and ⟦9⟧. If ⟦11⟧ is no more than ⟦13⟧, as in the figure on the left above, the length of the projection of ⟦15⟧ on ⟦17⟧ is ⟦19⟧. By Property 6 of Theorem ⟨21⟩⟨/21⟩, ⟦23⟧, so the projection is a vector whose length is ⟦25⟧ and whose direction is given by the unit vector ⟦27⟧. Hence ⟦29⟧ If ⟦31⟧ is larger than ⟦33⟧, as in the figure on the right above, the projection has length ⟦35⟧ and direction ⟦37⟧. In this case ⟦39⟧ too. So the formula",
+   "zh": null
+  },
+  {
+   "i": "3.13.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.14",
+   "t": "p",
+   "en": "is applicable whenever ⟦1⟧. We may rewrite ⟦3⟧. The coefficient, ⟦5⟧, of the unit vector ⟦7⟧, is called the component of ⟦9⟧ in the direction ⟦11⟧. As a special case, if ⟦13⟧ happens to be a unit vector, which, for emphasis, we'll now write has ⟦15⟧, the projection formula simplifies to",
+   "zh": null
+  },
+  {
+   "i": "3.15.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.16.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.16.1",
+   "t": "p",
+   "en": "In this example, we will find the projection of the vector ⟦1⟧ on the vector ⟦3⟧, as in the figure",
+   "zh": null
+  },
+  {
+   "i": "3.16.3",
+   "t": "p",
+   "en": "By Equation ⟨1⟩⟨/1⟩ with ⟦3⟧ and ⟦5⟧, that projection is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.17",
+   "t": "p",
+   "en": "One use of projections is to ⟨1⟩resolve forces⟨/1⟩. There is an example in the next (optional) section.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "(Optional) Using Dot Products to Resolve Forces The Pendulum",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.0",
+   "t": "li",
+   "en": "gravity, which has magnitude ⟦1⟧ and direction ⟦4⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.1",
+   "t": "li",
+   "en": "tension in the rod, whose magnitude ⟦1⟧ automatically adjusts itself so that the distance between the mass and the hinge is fixed at ⟦4⟧ (so that the rod does not stretch or contract) and whose direction is always parallel to the rod,",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.2",
+   "t": "li",
+   "en": "and possibly some frictional forces, like friction in the hinge and air resistance. Assume that the total frictional force has magnitude proportional⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ to the speed of the mass and has direction opposite to the direction of motion of the mass. We'll call the constant of proportionality ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Model a pendulum by a mass ⟦1⟧ that is connected to a hinge by an idealized rod that is massless and of fixed length ⟦3⟧. Denote by ⟦5⟧ the angle between the rod and vertical. The forces acting on the mass are ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "If we use a coordinate system centered on the hinge, the ⟦1⟧ coordinates of the mass at time ⟦3⟧ are ⟦5⟧ where ⟦7⟧ is the angle between the rod and vertical at time ⟦9⟧. We are now going to use Newton's law of motion ⟦11⟧ to determine now ⟦13⟧ evolves in time. By definition, the velocity and acceleration vectors⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ for the position vector ⟦17⟧ are ⟦19⟧ So, the velocity and acceleration vectors of our mass are ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "The negative of the velocity vector is ⟦1⟧, so the total frictional force is ⟦3⟧ with ⟦5⟧ our constant of proportionality.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "The vector ⟦1⟧ has magnitude ⟦3⟧ and direction parallel to the rod pointing from the mass towards the hinge and so is the force due to tension in the rod.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Hence, for this physical system, Newton's law of motion is ⟦1⟧ This is a rather complicated looking equation. Writing out its ⟦3⟧- and ⟦5⟧-components doesn't help. They also look complicated. Instead, the equation can be considerably simplified (and consequently better understood) by ⟨7⟩taking its components parallel to and perpendicular to the direction of motion⟨/7⟩. From the velocity vector ⟦9⟧, we see that ⟦11⟧ is a unit vector parallel to the direction of motion at time ⟦13⟧. Recall, from ⟨15⟩⟨/15⟩, that the projection of any vector ⟦17⟧ on any unit vector ⟦19⟧ (with the ⟨21⟩hat⟨/21⟩ on ⟦23⟧ reminding ourselves that the vector is a unit vector) is ⟦25⟧ The coefficient ⟦27⟧ is, by definition, the component of ⟦29⟧ in the direction ⟦31⟧. So, by dotting both sides of the equation of motion ⟦33⟧ with ⟦35⟧, we extract the component parallel to the direction of motion. Since ⟦37⟧ this gives ⟦39⟧ which is ⟨41⟩much⟨/41⟩ cleaner than ⟦43⟧! When ⟦45⟧ is small, we can approximate ⟦47⟧ and get the equation ⟦49⟧ which is easily solved. There are systematic procedures for finding the solution, but we'll just guess.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "When there is no friction (so that ⟦1⟧), we would expect the pendulum to just oscillate. So it is natural to guess ⟦3⟧ which is an oscillation with (unknown) amplitude ⟦5⟧, frequency ⟦7⟧ (radians per unit time) and phase ⟦9⟧. Substituting this guess into the left hand side, ⟦11⟧, yields ⟦13⟧ which is zero if ⟦15⟧. So ⟦17⟧ is a solution for any amplitude ⟦19⟧ and phase ⟦21⟧, provided the frequency ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "When there is some, but not too much, friction, so that ⟦1⟧ is relatively small, we would expect ⟨3⟩oscillation with decaying amplitude⟨/3⟩. So we guess ⟦5⟧ for some constant decay rate ⟦7⟧, to be determined. With this guess, ⟦9⟧ and the left hand side ⟦11⟧ vanishes if ⟦13⟧ and ⟦15⟧ The second equation tells us the decay rate ⟦17⟧ and then the first tells us the frequency ⟦19⟧ When there is a lot of friction (namely when ⟦21⟧, so that the frequency ⟦23⟧ is not a real number), we would expect damping without oscillation and so would guess ⟦25⟧. You can determine the allowed values of ⟦27⟧ by substituting this guess in.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "To extract the components perpendicular to the direction of motion, we dot with ⟦1⟧ rather than ⟦3⟧. Note that, because ⟦5⟧ the vector ⟦7⟧ really is perpendicular to the direction of motion. Since ⟦9⟧ dotting both sides of the equation of motion ⟦11⟧ with ⟦13⟧ gives ⟦15⟧ This equation just determines the tension ⟦17⟧ in the rod, once you know ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "(Optional) Areas of Parallelograms",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "A parallelogram is naturally determined by the two vectors that define its sides. We'll now develop a formula for the area of a parallelogram in terms of these two vectors.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Construct a parallelogram as follows. Pick two vectors ⟦1⟧ and ⟦3⟧. Draw them with their tails at a common point. Then draw ⟦5⟧ a second time with its tail at the head of ⟦7⟧ and draw ⟦9⟧ a second time with its tail at the head of ⟦11⟧. If the common point is the origin, you get a picture like the figure below.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Any parallelogram can be constructed like this if you pick the common point and two vectors appropriately. Let's compute the area of the parallelogram. The area of the large rectangle with vertices ⟦1⟧ and ⟦3⟧ is ⟦5⟧. The parallelogram we want can be extracted from the large rectangle by deleting the two small rectangles (each of area ⟦7⟧), and the two lightly shaded triangles (each of area ⟦9⟧), and the two darkly shaded triangles (each of area ⟦11⟧). So the desired ⟦13⟧ In the above figure, we have implicitly assumed that ⟦15⟧ and ⟦17⟧. In words, we have assumed that both vectors ⟦19⟧ lie in the first quadrant and that ⟦21⟧ lies above ⟦23⟧. By simply interchanging ⟦25⟧ and ⟦27⟧ in the picture and throughout the argument, we see that when ⟦29⟧ and ⟦31⟧, so that the vector ⟦33⟧ lies below ⟦35⟧, the area of the parallelogram is ⟦37⟧. In fact, all cases are covered by the formula",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Given two vectors ⟦1⟧ and ⟦3⟧, the expression ⟦5⟧ is generally written ⟦7⟧ and is called the ⟨9⟩determinant⟨/9⟩ of the matrix⟨11⟩⟨11.0⟩Footnote⟨/11.0⟩⟦11.1⟧⟨/11⟩ ⟦13⟧ with rows ⟦15⟧ and ⟦17⟧. The determinant of a ⟦19⟧ matrix is the product of the diagonal entries minus the product of the off-diagonal entries.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "There is a similar formula in three dimensions. Any three vectors ⟦1⟧ and ⟦3⟧ in three dimensions",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "determine a parallelepiped (three dimensional parallelogram). Its volume is given by the formula",
+   "zh": null
+  },
+  {
+   "i": "5.10.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "The determinant of a ⟦1⟧ matrix can be defined in terms of some ⟦3⟧ determinants by",
+   "zh": null
+  },
+  {
+   "i": "5.13",
+   "t": "p",
+   "en": "This formula is called ⟨1⟩expansion along the top row⟨/1⟩. There is one term in the formula for each entry in the top row of the ⟦3⟧ matrix. The term is a sign times the entry itself times the determinant of the ⟦5⟧ matrix gotten by deleting the row and column that contains the entry. The sign alternates, starting with a ⟨7⟩⟦7.0⟧⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "We shall not prove this formula completely here⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. It gets a little tedious. But, there is one case in which we can easily verify that the volume of the parallelepiped is really given by the absolute value of the claimed determinant. If the vectors ⟦3⟧ and ⟦5⟧ happen to lie in the ⟦7⟧ plane, so that ⟦9⟧, then ⟦11⟧ The first factor, ⟦13⟧, is the ⟦15⟧-coordinate of the one vector not contained in the ⟦17⟧-plane. It is (up to a sign) the height of the parallelepiped. The second factor is, up to a sign, the area of the parallelogram determined by ⟦19⟧ and ⟦21⟧. This parallelogram forms the base of the parallelepiped. The product is indeed, up to a sign, the volume of the parallelepiped. That the formula is true in general is a consequence of the fact (that we will not prove) that the value of a determinant does not change when one rotates the coordinate system and that one can always rotate our coordinate axes around so that ⟦23⟧ and ⟦25⟧ both lie in the ⟦27⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "The Cross Product",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.0.0",
+   "t": "p",
+   "en": "Consider a parallelogram in three dimensions. A parallelogram is naturally determined by the two vectors that define its sides. One measure of the size of a parallelogram is its area. One way to specify the orientation of the parallelogram is to give a vector that is perpendicular to it. A very compact way to encode both the area and the orientation of the parallelogram is to give a vector whose direction is perpendicular to the plane in which it lies and whose magnitude is its area. We shall see that such a vector can be easily constructed by taking the cross product (definition coming shortly) of the two vectors that give the sides of the parallelogram.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.1.0",
+   "t": "p",
+   "en": "Imagine a rigid body which is rotating at a rate ⟦1⟧ radians per second about an axis whose direction is given by the unit vector ⟦3⟧. Let ⟦5⟧ be any point on the body. We shall see, in the (optional) §⟨7⟩⟨/7⟩, that the velocity, ⟦9⟧, of the point ⟦11⟧ is the cross product (again, definition coming shortly) of the vector ⟦13⟧ with the vector ⟦15⟧ from any point on the axis of rotation to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "We have already seen two different products involving vectors the multiplication of a vector by a scalar and the dot product of two vectors. The dot product of two vectors yields a scalar. We now introduce another product of two vectors, called the ⟨2⟩cross product⟨/2⟩. The cross product of two vectors will give a vector. There are applications which have two vectors as inputs and produce one vector as an output, and which are related to the cross product. Here is a very brief mention of two such applications. We will look at them in much more detail later. ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "Finally, here is the definition of the cross product. Note that it applies only to vectors in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "h3",
+   "en": "Cross Product",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1",
+   "t": "p",
+   "en": "The cross product of the vectors ⟦1⟧ and ⟦3⟧ is denoted ⟦5⟧ and is defined by ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "Note that each component has the form ⟦1⟧. The index ⟦3⟧ of the first ⟦5⟧ in component number ⟦7⟧ of ⟦9⟧ is just after ⟦11⟧ in the list ⟦13⟧. The index ⟦15⟧ of the first ⟦17⟧ is just before ⟦19⟧ in the list. ⟦21⟧ For example, for component number ⟦23⟧, ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "There is a much better way to remember this definition. Recall that a ⟦1⟧ matrix is an array of numbers having two rows and two columns and that the determinant of a ⟦3⟧ matrix is defined by ⟦5⟧ It is the product of the entries on the diagonal minus the product of the entries not on the diagonal.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "A ⟦1⟧ matrix is an array of numbers having three rows and three columns. ⟦3⟧ You will shortly see why the entries in the top row have been given the rather peculiar names ⟦5⟧, ⟦7⟧ and ⟦9⟧. The determinant of a ⟦11⟧ matrix can be defined in terms of some ⟦13⟧ determinants by",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "This formula is called ⟨1⟩expansion of the determinant along the top row⟨/1⟩. There is one term in the formula for each entry in the top row. The term is a sign times the entry itself times the determinant of the ⟦3⟧ matrix gotten by deleting the row and column that contains the entry. The sign alternates, starting with a ⟦5⟧. If we now replace ⟦7⟧ by ⟦9⟧, ⟦11⟧ by ⟦13⟧ and ⟦15⟧ by ⟦17⟧, we get exactly the formula for ⟦19⟧ of Definition ⟨21⟩⟨/21⟩. That is the reason for the peculiar choice of names for the matrix entries. So ⟦23⟧ is a mnemonic device for remembering the definition of ⟦25⟧. It is also good from the point of view of evaluating ⟦27⟧. Here are several examples in which we use the determinant mnemonic device to evaluate cross products.",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.9.1",
+   "t": "p",
+   "en": "In this example, we'll use the mnemonic device to compute two very simple cross products. First",
+   "zh": null
+  },
+  {
+   "i": "6.9.3",
+   "t": "p",
+   "en": "Second",
+   "zh": null
+  },
+  {
+   "i": "6.9.5",
+   "t": "p",
+   "en": "Note that, unlike most (or maybe even all) products that you have seen before, ⟦1⟧ is ⟨3⟩not⟨/3⟩ the same as ⟦5⟧!",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.10.1",
+   "t": "p",
+   "en": "In this example, we'll use the mnemonic device to compute two more complicated cross products. Let ⟦1⟧ and ⟦3⟧. First",
+   "zh": null
+  },
+  {
+   "i": "6.10.3",
+   "t": "p",
+   "en": "Second",
+   "zh": null
+  },
+  {
+   "i": "6.10.5.1.0",
+   "t": "li",
+   "en": "The vectors ⟦1⟧ and ⟦4⟧ are not the same! In fact ⟦7⟧ . We shall see in Theorem ⟨10⟩⟨/10⟩ below that this was not a fluke.",
+   "zh": null
+  },
+  {
+   "i": "6.10.5.1.1",
+   "t": "li",
+   "en": "The vector ⟦1⟧ has dot product zero with both ⟦4⟧ and ⟦7⟧ . So the vector ⟦10⟧ is perpendicular to both ⟦13⟧ and ⟦16⟧ . We shall see in Theorem ⟨19⟩⟨/19⟩ below that this was also not a fluke.",
+   "zh": null
+  },
+  {
+   "i": "6.10.5",
+   "t": "p",
+   "en": "Here are some important observations. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.11.1",
+   "t": "p",
+   "en": "Yet again we use the mnemonic device to compute a more complicated cross product. This time let ⟦1⟧ and ⟦3⟧. Then",
+   "zh": null
+  },
+  {
+   "i": "6.11.3",
+   "t": "p",
+   "en": "We shall see in Theorem ⟨1⟩⟨/1⟩ below that it is not a fluke that the cross product is ⟦3⟧. It is a consequence of the fact that ⟦5⟧ and ⟦7⟧ are parallel.",
+   "zh": null
+  },
+  {
+   "i": "6.12.7.0.0",
+   "t": "h3",
+   "en": "(0)",
+   "zh": null
+  },
+  {
+   "i": "6.12.7.0.1",
+   "t": "p",
+   "en": "⟦0⟧ are vectors in three dimensions and ⟦2⟧ is a vector in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "6.12.7.1.0",
+   "t": "h3",
+   "en": "(1)",
+   "zh": null
+  },
+  {
+   "i": "6.12.7.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is perpendicular to both ⟦2⟧ and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12",
+   "t": "p",
+   "en": "We now move on to learning about the properties of the cross product. Our first properties lead up to a more intuitive geometric definition of ⟦1⟧, which is better for interpreting ⟦3⟧. These properties of the cross product, which state that ⟦5⟧ is a vector and then determine its direction and length, are as follows. We will collect these properties, and a few others, into a theorem shortly. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.13.1",
+   "t": "p",
+   "en": "To check that ⟦1⟧ and ⟦3⟧ are perpendicular, one just has to check that the dot product ⟦5⟧. The six terms in ⟦7⟧ cancel pairwise. The computation showing that ⟦9⟧ is similar.",
+   "zh": null
+  },
+  {
+   "i": "6.14.0.0.0",
+   "t": "h3",
+   "en": "(2)",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.15.1",
+   "t": "p",
+   "en": "The formula ⟦1⟧ is gotten by verifying that ⟦3⟧ To see that ⟦5⟧ is the area of the parallelogram with sides ⟦7⟧ and ⟦9⟧, just recall that the area of any parallelogram is given by the length of its base times its height. Think of ⟦11⟧ as the base of the parallelogram. Then ⟦13⟧ is the length of the base and ⟦15⟧ is the height.",
+   "zh": null
+  },
+  {
+   "i": "6.16",
+   "t": "p",
+   "en": "These properties almost determine ⟦1⟧. Property 1 forces the vector ⟦3⟧ to lie on the line perpendicular to the plane containing ⟦5⟧ and ⟦7⟧. There are precisely two vectors on this line that have the length given by property 2. In the left hand figure of",
+   "zh": null
+  },
+  {
+   "i": "6.18.15.0.0",
+   "t": "h3",
+   "en": "(3)",
+   "zh": null
+  },
+  {
+   "i": "6.18.15.0.1",
+   "t": "p",
+   "en": "⟦0⟧ ⟦2⟧ all follow directly from the definition of the cross product (see, for example, Example ⟨4⟩⟨/4⟩) and all obey the right hand rule. Combining properties 1, 2 and the right hand rule give the geometric definition of ⟦6⟧. To remember these three special cases, just remember this figure.",
+   "zh": null
+  },
+  {
+   "i": "6.18.15.0.3",
+   "t": "p",
+   "en": "The product of any two standard basis vectors, taken in the order of the arrows in the figure, is the third standard basis vector. Going against the arrows introduces a minus sign.",
+   "zh": null
+  },
+  {
+   "i": "6.18.15.1.0",
+   "t": "h3",
+   "en": "(4)",
+   "zh": null
+  },
+  {
+   "i": "6.18.15.1.1",
+   "t": "p",
+   "en": "⟦0⟧ where ⟦2⟧ is the angle between ⟦4⟧, ⟦6⟧, and ⟦8⟧ obey the right hand rule.",
+   "zh": null
+  },
+  {
+   "i": "6.18",
+   "t": "p",
+   "en": "the two vectors are labeled ⟦1⟧ and ⟦3⟧. Which of these two candidates is correct is determined by the right hand rule⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩, which says that if you form your right hand into a fist with your fingers curling from ⟦7⟧ to ⟦9⟧, then when you stick your thumb straight out from the fist, it points in the direction of ⟦11⟧. This is illustrated in the figure on the right above⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩. The important special cases ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "6.19.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.19.1",
+   "t": "h3",
+   "en": "Outline of Proof",
+   "zh": null
+  },
+  {
+   "i": "6.19.2",
+   "t": "p",
+   "en": "We have already seen that the right hand side has the correct length and, except possibly for a sign, direction. To check that the right hand rule holds in general, rotate your coordinate system around⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ so that ⟦3⟧ points along the positive ⟦5⟧ axis and ⟦7⟧ lies in the ⟦9⟧-plane with positive ⟦11⟧ component. That is ⟦13⟧ and ⟦15⟧ with ⟦17⟧. Then ⟦19⟧ The first term vanishes by property 2, because the angle ⟦21⟧ between ⟦23⟧ and ⟦25⟧ is zero. So, by property 3, ⟦27⟧ points along the positive ⟦29⟧ axis, which is consistent with the right hand rule.",
+   "zh": null
+  },
+  {
+   "i": "6.20.9.0.0",
+   "t": "h3",
+   "en": "(5)",
+   "zh": null
+  },
+  {
+   "i": "6.20",
+   "t": "p",
+   "en": "The analog of property 7 of the dot product (which says that ⟦1⟧ is zero if and only if ⟦3⟧ or ⟦5⟧ or ⟦7⟧) follows immediately from property 2. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.21",
+   "t": "p",
+   "en": "The remaining properties are all tools for helping do computations with cross products. Here is a theorem which summarizes the properties of the cross product. We have already seen the first five. The other properties are all tools for helping do computations with cross products.",
+   "zh": null
+  },
+  {
+   "i": "6.22.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "6.22.1",
+   "t": "h3",
+   "en": "Properties of the Cross Product",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.0.0",
+   "t": "h3",
+   "en": "(0)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.0.1",
+   "t": "p",
+   "en": "⟦0⟧ are vectors in three dimensions and ⟦2⟧ is a vector in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.1.0",
+   "t": "h3",
+   "en": "(1)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is perpendicular to both ⟦2⟧ and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.2.0",
+   "t": "h3",
+   "en": "(2)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.3.0",
+   "t": "h3",
+   "en": "(3)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.4.0",
+   "t": "h3",
+   "en": "(4)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.4.1",
+   "t": "p",
+   "en": "⟦0⟧ where ⟦2⟧ is the angle between ⟦4⟧, ⟦6⟧, and ⟦8⟧ obey the right hand rule.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.5.0",
+   "t": "h3",
+   "en": "(5)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.6.0",
+   "t": "h3",
+   "en": "(6)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.7.0",
+   "t": "h3",
+   "en": "(7)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.7.1",
+   "t": "p",
+   "en": "⟦0⟧ for any scalar (i.e. number) ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.8.0",
+   "t": "h3",
+   "en": "(8)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.9.0",
+   "t": "h3",
+   "en": "(9)",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0.10.0",
+   "t": "h3",
+   "en": "(10)",
+   "zh": null
+  },
+  {
+   "i": "6.23.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.23.1",
+   "t": "p",
+   "en": "We have already seen the proofs up to number 5. Numbers 6, 7 and 8 follow immediately from the definition, using a little algebra. To prove numbers 9 and 10 we just write out the definitions of the left hand sides and the right hand sides and observe that they are equal.",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.0.0.0",
+   "t": "h3",
+   "en": "(9)",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.0.0.1",
+   "t": "p",
+   "en": "The left hand side is ⟦1⟧ The right hand side is ⟦3⟧ The left and right hand sides are the same.",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.0.1.0",
+   "t": "h3",
+   "en": "(10)",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.0.1.1",
+   "t": "p",
+   "en": "We will give the straightforward, but slightly tedious, computations in (the optional) §⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.24.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "6.24.1",
+   "t": "p",
+   "en": "Take particular care with properties 6 and 10. They are counterintuitive and are a frequent source of errors. In particular, for general vectors ⟦1⟧, ⟦3⟧, ⟦5⟧, the cross product is neither commutative nor associative, meaning that ⟦7⟧ For example ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.25.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.25.1",
+   "t": "p",
+   "en": "As an illustration of the properties of the dot and cross product, we now derive the formula for the volume of the parallelepiped with edges ⟦1⟧, ⟦3⟧, ⟦5⟧ that was mentioned in §⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.25.3",
+   "t": "p",
+   "en": "The volume of the parallelepiped is the area of its base times its height⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. The base is the parallelogram with sides ⟦3⟧ and ⟦5⟧. Its area is the length of its base, which is ⟦7⟧, times its height, which is ⟦9⟧. (Drop a perpendicular from the head of ⟦11⟧ to the line containing ⟦13⟧). Here ⟦15⟧ is the angle between ⟦17⟧ and ⟦19⟧. So the area of the base is ⟦21⟧, by property 2 of the cross product.",
+   "zh": null
+  },
+  {
+   "i": "6.25.4",
+   "t": "p",
+   "en": "To get the height of the parallelepiped, we drop a perpendicular from the head of ⟦1⟧ to the line that passes through the tail of ⟦3⟧ and is perpendicular to the base of the parallelepiped. In other words, from the head of ⟦5⟧ to the line that contains both the head and the tail of ⟦7⟧. So the height of the parallelepiped is ⟦9⟧. (The absolute values have been included because if the angle between ⟦11⟧ and ⟦13⟧ happens to be greater than ⟦15⟧, the ⟦17⟧ produced by taking the dot product of ⟦19⟧ and ⟦21⟧) will be negative.)",
+   "zh": null
+  },
+  {
+   "i": "6.25.5",
+   "t": "p",
+   "en": "All together ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.26.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.26.1",
+   "t": "p",
+   "en": "As a concrete example of the computation of the volume of a parallelepiped, we consider the parallelepiped with edges ⟦1⟧ Here is a sketch.",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.11.0",
+   "t": "li",
+   "en": "⟦0⟧ has to be perpendicular to both ⟦3⟧ and ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.11.1",
+   "t": "li",
+   "en": "both ⟦1⟧ and ⟦4⟧ lie in the ⟦7⟧ -plane,",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.11.2",
+   "t": "li",
+   "en": "so that ⟦1⟧ has to the perpendicular to the ⟦4⟧ -plane,",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.11.3",
+   "t": "li",
+   "en": "so that ⟦1⟧ has to the parallel to the ⟦4⟧ -axis.",
+   "zh": null
+  },
+  {
+   "i": "6.26.3",
+   "t": "p",
+   "en": "The base of the parallelepiped is the parallelogram with sides ⟦1⟧ and ⟦3⟧. It is the shaded parallelogram in the sketch above. As ⟦5⟧ We should not be surprised that ⟦7⟧ has direction ⟦9⟧. ⟦11⟧ The area of the base, i.e. of the shaded parallelogram in the figure above, is ⟦13⟧ and the volume of the parallelepiped is ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "(Optional) Some Vector Identities",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "Here are a few identities involving dot and cross products.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Lemma",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "7.3.1",
+   "t": "h3",
+   "en": "Proof of (a)",
+   "zh": null
+  },
+  {
+   "i": "7.3.2",
+   "t": "p",
+   "en": "We proved this in Theorem ⟨1⟩⟨/1⟩, by evaluating the left and right hand sides, and observing that they are the same. Here is a second proof, in which we again write out both sides, but this time we express them in terms of determinants. ⟦3⟧ Exchanging two rows in a determinant changes the sign of the determinant. Moving the top row of a ⟦5⟧ determinant to the bottom row requires two exchanges of rows. So the two ⟦7⟧ determinants are equal.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "7.4.1",
+   "t": "h3",
+   "en": "Proof of (b)",
+   "zh": null
+  },
+  {
+   "i": "7.4.2",
+   "t": "p",
+   "en": "The proof is not exceptionally difficult just write out both sides and grind. Substituting in ⟦2⟧ gives, for the left hand side, ⟦4⟧ On the other hand, the right hand side ⟦6⟧ The last formula that we had for the left hand side is the same as the last formula we had for the right hand side. Oof! This is a little tedious to do by hand. But any computer algebra system will do it for you in a flash.",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "7.5.1",
+   "t": "h3",
+   "en": "Proof of (c)",
+   "zh": null
+  },
+  {
+   "i": "7.5.2",
+   "t": "p",
+   "en": "We just apply part (b) three times ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "(Optional) Application of Cross Products to Rotational Motion",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "In most computations involving rotational motion, the cross product shows up in one form or another. This is one of the main applications of the cross product. Consider, for example, a rigid body which is rotating at a constant rate of ⟦1⟧ radians per second about an axis whose direction is given by the unit vector ⟦3⟧. Let ⟦5⟧ be any point on the body. Let's figure out its velocity. Pick any point on the axis of rotation and designate it as the origin of our coordinate system. Denote by ⟦7⟧ the vector from the origin to the point ⟦9⟧. Let ⟦11⟧ denote the angle between ⟦13⟧ and ⟦15⟧. As time progresses the point ⟦17⟧ sweeps out a circle of radius ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.3",
+   "t": "p",
+   "en": "In one second ⟦1⟧ travels along an arc that subtends an angle of ⟦3⟧ radians, which is the fraction ⟦5⟧ of a full circle. The length of this arc is ⟦7⟧ so ⟦9⟧ travels the distance ⟦11⟧ in one second and its speed, which is also the length of its velocity vector, is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.25.2",
+   "t": "li",
+   "en": "⟦0⟧ obey the right hand rule",
+   "zh": null
+  },
+  {
+   "i": "8.4",
+   "t": "p",
+   "en": "Now we just need to figure out the direction of the velocity vector. That is, the direction of motion of the point ⟦1⟧. Imagine that both ⟦3⟧ and ⟦5⟧ lie in the plane of a piece of paper, as in the figure above. Then ⟦7⟧ points either straight into or straight out of the page and consequently is perpendicular to both ⟦9⟧ and ⟦11⟧. To distinguish between the ⟨13⟩into the page⟨/13⟩ and ⟨15⟩out of the page⟨/15⟩ cases, let's impose the conventions that ⟦17⟧ and the axis of rotation ⟦19⟧ is chosen to obey the right hand rule, meaning that if the thumb of your right hand is pointing in the direction ⟦21⟧, then your fingers are pointing in the direction of motion of the rigid body. Under these conventions, the velocity vector ⟦23⟧ obeys ⟦25⟧ That is, ⟦27⟧ is exactly ⟦29⟧. It is conventional to define the ⟨31⟩angular velocity⟨/31⟩ of a rigid body to be vector ⟦33⟧. That is, the vector with length given by the rate of rotation and direction given by the axis of rotation of the rigid body. In particular, the bigger the rate of rotation, the longer the angular velocity vector. In terms of this angular velocity vector, the velocity of the point ⟦35⟧ is ⟦37⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0",
+   "t": "h3",
+   "en": "(Optional) Application of Cross Products to Rotating Reference Frames",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.0",
+   "t": "li",
+   "en": "One observer is fixed (out in space) and measures the position of the particle to be ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.1",
+   "t": "li",
+   "en": "The other observer is tied to a merry-go-round (the Earth) and measures the position of the particle to be ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.1",
+   "t": "p",
+   "en": "Imagine a moving particle that is being tracked by two observers. ⟦1⟧ The merry-go-round is sketched in the figure on the left below. It is rotating about the ⟦3⟧-axis at a (constant) rate of ⟦5⟧ radians per second. The vector ⟦7⟧, whose length is the rate of rotation and whose direction is the axis of rotation, is called the angular velocity.",
+   "zh": null
+  },
+  {
+   "i": "9.3",
+   "t": "p",
+   "en": "The ⟦1⟧- and ⟦3⟧-axes of the moving observer are painted in red on the merry-go-round. The figure on the right above shows a top view of the merry-go-round. The ⟦5⟧- and ⟦7⟧-axes of the moving observer are again red. The ⟦9⟧- and ⟦11⟧-axes of the fixed observer are blue. We are assuming that at time ⟦13⟧, the ⟦15⟧-axis of the moving observer and the ⟦17⟧-axis of the fixed observer coincide. As the merry-go-round is rotating at ⟦19⟧ radians per second, the angle between the ⟦21⟧-axis and ⟦23⟧-axis after ⟦25⟧ seconds is ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.4",
+   "t": "p",
+   "en": "As an example, suppose that the moving particle is tied to the tip of the moving observer's unit ⟦1⟧ vector. Then ⟦3⟧ or, if we write ⟦5⟧ and ⟦7⟧, then ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.5",
+   "t": "p",
+   "en": "In general, denote by ⟦1⟧ the coordinates of the unit ⟦3⟧-vector of the moving observer at time ⟦5⟧, as measured by the fixed observer. Similarly ⟦7⟧ for the unit ⟦9⟧-vector, and ⟦11⟧ for the unit ⟦13⟧-vector. As the merry-go-round is rotating about the ⟦15⟧-axis at a rate of ⟦17⟧ radians per second, the angle between the ⟦19⟧-axis and ⟦21⟧-axis after ⟦23⟧ seconds is ⟦25⟧, and ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "9.7",
+   "t": "p",
+   "en": "The position of the moving particle, as seen by the fixed observer is ⟦1⟧ Differentiating, the velocity of the moving particle, as measured by the fixed observer is ⟦3⟧ We saw, in the last (optional) §⟨5⟩⟨/5⟩, that ⟦7⟧ (You could also verify that these are correct by putting in ⟦9⟧ and explicitly computing the cross products.) So ⟦11⟧ Differentiating a second time, the acceleration of the moving particle (which is also ⟦13⟧, where ⟦15⟧ is the net force being applied to the particle and ⟦17⟧ is the mass of the particle) as measured by the fixed observer is ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "9.8.21.0",
+   "t": "li",
+   "en": "⟦0⟧ is the sum of all external forces acting on the moving particle,",
+   "zh": null
+  },
+  {
+   "i": "9.8.21.1",
+   "t": "li",
+   "en": "⟦0⟧ is called the Coriolis force and",
+   "zh": null
+  },
+  {
+   "i": "9.8.21.2",
+   "t": "li",
+   "en": "⟦0⟧ is called the centrifugal force.",
+   "zh": null
+  },
+  {
+   "i": "9.8.45.0",
+   "t": "li",
+   "en": "if you walk in the direction of rotation (with speed one), as in the figure on the left below, ⟦1⟧ and the Coriolis force ⟦4⟧ tries to push you off of the merry-go-round, while",
+   "zh": null
+  },
+  {
+   "i": "9.8.45.1",
+   "t": "li",
+   "en": "if you walk opposite to the direction of rotation (with speed one), as in the figure on the right below, ⟦1⟧ so that the Coriolis force ⟦4⟧ tries to pull you into the centre of the merry-go-round.",
+   "zh": null
+  },
+  {
+   "i": "9.8",
+   "t": "p",
+   "en": "Recall that the angular velocity ⟦1⟧ does not depend on time. The rotating observer sees ⟦3⟧ as ⟦5⟧, sees ⟦7⟧ as ⟦9⟧, and sees ⟦11⟧ as ⟦13⟧ and so sees ⟦15⟧ where, as usual, ⟦17⟧ So the acceleration of the particle seen by the moving observer is ⟦19⟧ Here ⟦21⟧ As an example, suppose that you are the moving particle and that you are at the edge of the merry-go-round. Let's say ⟦23⟧ and you are at ⟦25⟧. Then ⟦27⟧ is the friction that the surface of the merry-go-round applies to the soles of your shoes. If you are just standing there, ⟦29⟧, so that ⟦31⟧, and the friction ⟦33⟧ exactly cancels the centrifugal force ⟦35⟧ so that you remain at ⟦37⟧. Assume that ⟦39⟧. Now suppose that you start walking around the edge of the merry-go-round. Then, at ⟦41⟧, ⟦43⟧ and ⟦45⟧",
+   "zh": null
+  },
+  {
+   "i": "9.10",
+   "t": "p",
+   "en": "On a rotating ball, such as the Earth, the Coriolis force deflects wind to the right (counterclockwise) in the northern hemisphere and to the left (clockwise) is the southern hemisphere. In particular, hurricanes/cyclones/typhoons rotate counterclockwise in the northern hemisphere and clockwise in the southern hemisphere. On the other hand, when it comes to water draining out of, for example, a toilet, Coriolis force effects are dominated by other factors like asymmetry of the toilet.",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧. Evaluate and sketch ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.1.1",
+   "t": "p",
+   "en": "Determine whether or not the given points are collinear (that is, lie on a common straight line) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.2.1",
+   "t": "p",
+   "en": "If three points are collinear, then the vector from the first point to the second point, and the vector from the first point to the third point must both be parallel to the line, and hence must be parallel to each other (i.e. must be multiples of each other).",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.3.1.0.0",
+   "t": "li",
+   "en": "not collinear",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.3.1.0.1",
+   "t": "li",
+   "en": "collinear",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.4.1",
+   "t": "p",
+   "en": "If three points are collinear, then the vector from the first point to the second point, and the vector from the first point to the third point must both be parallel to the line, and hence must be parallel to each other (i.e. must be multiples of each other).",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.4.3.0.0.0",
+   "t": "p",
+   "en": "The vectors ⟦1⟧ and ⟦3⟧ are not parallel (i.e. are not multiples of each other), so the three points are not on the same line.",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.4.3.0.1.0",
+   "t": "p",
+   "en": "The vectors ⟦1⟧ and ⟦3⟧ are parallel (i.e. are multiples of each other), so the three points are on the same line.",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.1.1",
+   "t": "p",
+   "en": "Determine whether the given pair of vectors is perpendicular ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.2.1",
+   "t": "p",
+   "en": "Review Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.3.1.0.0",
+   "t": "li",
+   "en": "perpendicular",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.3.1.0.1",
+   "t": "li",
+   "en": "perpendicular",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.3.1.0.2",
+   "t": "li",
+   "en": "not perpendicular",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.4.1",
+   "t": "p",
+   "en": "By property 7 of Theorem ⟨1⟩⟨/1⟩, ⟦3⟧ says that the vectors of parts (a) and (b) are perpendicular, while the vectors of part (c) are not perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.1.3.0",
+   "t": "li",
+   "en": "Find a unit vector in the same direction as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.1.3.1",
+   "t": "li",
+   "en": "Find all unit vectors that are parallel to ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.1.3.2",
+   "t": "li",
+   "en": "Find all vectors that are parallel to ⟦1⟧ and have length ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.1.3.3",
+   "t": "li",
+   "en": "Find all unit vectors that are perpendicular to ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.1.1",
+   "t": "p",
+   "en": "Consider the vector ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.2.1",
+   "t": "p",
+   "en": "Review Definition ⟨1⟩⟨/1⟩ and Theorem ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.4.1.0.0",
+   "t": "li",
+   "en": "The vector ⟦1⟧ has length ⟦4⟧ So the vector ⟦7⟧ has length ⟦10⟧ (i.e. is a unit vector) and is in the same direction as ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.4.1.0.1",
+   "t": "li",
+   "en": "Recall, from Definition ⟨1⟩⟨/1⟩, that a vector is parallel to ⟦3⟧ if and only if it is of the form ⟦6⟧ for some nonzero real number ⟦9⟧ . Such a vector is a unit vector if and only if ⟦12⟧ So there are two unit vectors that are parallel to ⟦15⟧ , namely ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.4.1.0.2",
+   "t": "li",
+   "en": "We have already found, in part (b), all vectors that are parallel to ⟦1⟧ and have length ⟦4⟧ , namely ⟦7⟧ . To increase the lengths of those vectors to ⟦10⟧ , we just need to multiply them by ⟦13⟧ , giving ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.4.1.0.3",
+   "t": "li",
+   "en": "A vector ⟦1⟧ is perpendicular to ⟦4⟧ if and only if ⟦7⟧ Such a vector is a unit vector if and only if ⟦10⟧ So there are two unit vectors that are perpendicular to ⟦13⟧ , namely ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.1.1.3.0",
+   "t": "li",
+   "en": "Find a unit vector in the same direction as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.1.1.3.1",
+   "t": "li",
+   "en": "Find all unit vectors that are parallel to ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.1.1.3.2",
+   "t": "li",
+   "en": "Find four different unit vectors that are perpendicular to ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.1.1",
+   "t": "p",
+   "en": "Consider the vector ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.2.1",
+   "t": "p",
+   "en": "Review Definition ⟨1⟩⟨/1⟩ and Theorem ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.3.1.0.2",
+   "t": "li",
+   "en": "A vector is of length one and perpendicular to ⟦1⟧ if and only if it is of the form ⟦4⟧ with ⟦7⟧ . There are infinitely many such vectors. Four of them are ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.4.1.0.0",
+   "t": "li",
+   "en": "The vector ⟦1⟧ has length ⟦4⟧ So the vector ⟦7⟧ has length ⟦10⟧ (i.e. is a unit vector) and is in the same direction as ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.4.1.0.1",
+   "t": "li",
+   "en": "Recall, from Definition ⟨1⟩⟨/1⟩, that a vector is parallel to ⟦3⟧ if and only if it is of the form ⟦6⟧ for some nonzero real number ⟦9⟧ . Such a vector is a unit vector if and only if ⟦12⟧ So there are two unit vectors that are parallel to ⟦15⟧ , namely ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.4.4.1.0.2",
+   "t": "li",
+   "en": "A vector ⟦1⟧ is perpendicular to ⟦4⟧ if and only if ⟦7⟧ Such a vector is a unit vector if and only if ⟦10⟧ There are infinitely many pairs ⟦13⟧ , ⟦16⟧ that obey ⟦19⟧ . We can easily get two of them by setting ⟦22⟧ and choosing ⟦25⟧ to obey ⟦28⟧ , i.e. choosing ⟦31⟧ . We can easily get two more of them by setting ⟦34⟧ and choosing ⟦37⟧ to obey ⟦40⟧ , i.e. choosing ⟦43⟧ . This gives us four vectors of length one that are perpendicular to ⟦46⟧ , namely ⟦49⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Compute the projection of ⟦3⟧ on ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.1.1",
+   "t": "p",
+   "en": "Does the triangle with vertices ⟦1⟧ and ⟦3⟧ have a right angle?",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.2.1",
+   "t": "p",
+   "en": "Yes.",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.6.3.1",
+   "t": "p",
+   "en": "The vector from ⟦1⟧ to ⟦3⟧ is ⟦5⟧. The vector from ⟦7⟧ to ⟦9⟧ is ⟦11⟧. The dot product between these two vectors is ⟦13⟧, so the vectors are perpendicular and the triangle does contain a right angle.",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.1.1",
+   "t": "p",
+   "en": "Show that the area of the parallelogram determined by the vectors ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.3.1",
+   "t": "p",
+   "en": "The area of a parallelogram is the length of its base time its height.",
+   "zh": null
+  },
+  {
+   "i": "10.0.7.3.3",
+   "t": "p",
+   "en": "We can choose the base to be ⟦1⟧. Then, if ⟦3⟧ is the angle between its sides ⟦5⟧ and ⟦7⟧, its height is ⟦9⟧. So ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.1.1",
+   "t": "p",
+   "en": "Show that the volume of the parallelepiped determined by the vectors ⟦1⟧ and ⟦3⟧ is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.2.1",
+   "t": "p",
+   "en": "See the solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.3.1",
+   "t": "p",
+   "en": "The volume of a parallelepiped is the area of its base time its height. We can choose the base to be the parallelogram determined by the vectors ⟦1⟧ and ⟦3⟧. It has area ⟦5⟧. The vector ⟦7⟧ is perpendicular to the base.",
+   "zh": null
+  },
+  {
+   "i": "10.0.8.3.3",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the angle between ⟦3⟧ and the perpendicular ⟦5⟧. The height of the parallelepiped is ⟦7⟧. So ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.1.1",
+   "t": "p",
+   "en": "Verify by direct computation that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.9.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.1.1",
+   "t": "p",
+   "en": "Consider the following statement: ⟨1⟩If ⟦1.1⟧ and if ⟦1.4⟧ then ⟦1.7⟧ .⟨/1⟩ If the statment is true, prove it. If the statement is false, give a counterexample.",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.2.1",
+   "t": "p",
+   "en": "This statement is false. One counterexample is ⟦1⟧, ⟦3⟧. Then ⟦5⟧, but ⟦7⟧. There are ⟨9⟩many⟨/9⟩ other counterexamples.",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.10.3.1",
+   "t": "p",
+   "en": "This statement is false. The two numbers ⟦1⟧, ⟦3⟧ are equal if and only if ⟦5⟧. This in turn is the case if and only if ⟦7⟧ is perpendicular to ⟦9⟧ (under the convention that ⟦11⟧ is perpendicular to all vectors). For example, if ⟦13⟧, ⟦15⟧, then ⟦17⟧ is perpendicular to ⟦19⟧ so that ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.1.1",
+   "t": "p",
+   "en": "Consider the following statement: ⟨1⟩The vector ⟦1.1⟧ is of the form ⟦1.4⟧ for some real numbers ⟦1.7⟧ and ⟦1.10⟧ .⟨/1⟩ If the statement is true, prove it. If the statement is false, give a counterexample.",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.2.1",
+   "t": "p",
+   "en": "True.",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.11.3.1",
+   "t": "p",
+   "en": "This statement is true. In the event that ⟦1⟧ and ⟦3⟧ are parallel, ⟦5⟧ so that ⟦7⟧, so we may assume that ⟦9⟧ and ⟦11⟧ are not parallel. Then as ⟦13⟧ and ⟦15⟧ run over ⟦17⟧, the vector ⟦19⟧ runs over the plane that contains the origin and the vectors ⟦21⟧ and ⟦23⟧. Call this plane ⟦25⟧. Because ⟦27⟧ is nonzero and perpendicular to both ⟦29⟧ and ⟦31⟧, ⟦33⟧ is the plane that contains the origin and is perpendicular to ⟦35⟧. As ⟦37⟧ is always perpendicular to ⟦39⟧, it lies in ⟦41⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.1.1",
+   "t": "p",
+   "en": "What geometric conclusions can you draw from ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.2.1",
+   "t": "p",
+   "en": "None. The given equation is nonsense.",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.12.3.1",
+   "t": "p",
+   "en": "None. The given equation is nonsense. The left hand side is a number while the right hand side is a vector.",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.1.1",
+   "t": "p",
+   "en": "What geometric conclusions can you draw from ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are parallel, then ⟦5⟧ for all ⟦7⟧. If ⟦9⟧ and ⟦11⟧ are not parallel, then ⟦13⟧ must be of the form ⟦15⟧ with ⟦17⟧ and ⟦19⟧ real numbers.",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.13.3.1",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are parallel, then ⟦5⟧ and ⟦7⟧ for all ⟦9⟧. If ⟦11⟧ and ⟦13⟧ are not parallel, ⟦15⟧ if and only if ⟦17⟧ is perpendicular to ⟦19⟧. As we saw in question ⟨21⟩⟨/21⟩, the set of all vectors perpendicular to ⟦23⟧ is the plane consisting of all vectors of the form ⟦25⟧ with ⟦27⟧ and ⟦29⟧ real numbers. So ⟦31⟧ must be of this form.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.0",
+   "t": "li",
+   "en": "the triangle with vertices ⟦1⟧ , ⟦4⟧ and ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.1",
+   "t": "li",
+   "en": "the circumscribing circle for the triangle (i.e. the circle that goes through all three vertices), and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.2.0.1.0",
+   "t": "li",
+   "en": "⟦0⟧ , from ⟦3⟧ to ⟦6⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.2.0.1.1",
+   "t": "li",
+   "en": "⟦0⟧ , from ⟦3⟧ to ⟦6⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.2.0.1.2",
+   "t": "li",
+   "en": "⟦0⟧ , from ⟦3⟧ to ⟦6⟧ , where ⟦9⟧ is the centre of the circumscribing circle.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.1.2.0",
+   "t": "p",
+   "en": "the vectors ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.3.0",
+   "t": "li",
+   "en": "the projection of the vector ⟦1⟧ on the vector ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0.3.1",
+   "t": "li",
+   "en": "the projection of the vector ⟦1⟧ on the vector ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.0.0",
+   "t": "p",
+   "en": "Sketch, in a single figure, ⟦1⟧ Then add to the sketch and evaluate, from the sketch, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.1",
+   "t": "li",
+   "en": "Determine ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.2.0.3.0",
+   "t": "li",
+   "en": "the projection of the vector ⟦1⟧ on the vector ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.2.0.3.1",
+   "t": "li",
+   "en": "the projection of the vector ⟦1⟧ on the vector ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1.7.2.0",
+   "t": "p",
+   "en": "Evaluate, using the formula ⟨1⟩⟨/1⟩, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.1.1",
+   "t": "p",
+   "en": "Consider the three points ⟦1⟧, ⟦3⟧ and ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.2.1",
+   "t": "p",
+   "en": "(a) The three line segments from ⟦1⟧ to ⟦3⟧, from ⟦5⟧ to ⟦7⟧ and from ⟦9⟧ to ⟦11⟧ all have exactly the same length, namely the radius of the circumscribing circle.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.2.2",
+   "t": "p",
+   "en": "(b) Let ⟦1⟧ be the coordinates of ⟦3⟧. Write down the equations that say that ⟦5⟧ is equidistant from the three vertices ⟦7⟧, ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.3.1",
+   "t": "p",
+   "en": "(a), (c)",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.3.4",
+   "t": "p",
+   "en": "(b) The centre of the circumscribing circle is ⟦1⟧ with ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.1.1.0",
+   "t": "li",
+   "en": "from ⟦1⟧ to the line from ⟦4⟧ to ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.1.1.1",
+   "t": "li",
+   "en": "from ⟦1⟧ to the line from ⟦4⟧ to ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ is the vector ⟦3⟧ from ⟦6⟧ to the point ⟦9⟧ , where the perpendicular from ⟦12⟧ to the line from ⟦15⟧ to ⟦18⟧ hits the line, and",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ is the vector ⟦3⟧ from ⟦6⟧ to the point ⟦9⟧ , where the perpendicular from ⟦12⟧ to the line from ⟦15⟧ to ⟦18⟧ hits the line.",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.1",
+   "t": "p",
+   "en": "(a) The sketch for part (a) is on the left below. To sketch the projections, we dropped perpendiculars ⟦1⟧ By definition, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.3.13.0",
+   "t": "li",
+   "en": "the triangle ⟦1⟧ is an isoceles triangle, so that ⟦4⟧ is exactly the midpoint of the line segement from ⟦7⟧ to ⟦10⟧ . That is, ⟦13⟧ is ⟦16⟧ and ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.3.13.1",
+   "t": "li",
+   "en": "Similarly, the triangle ⟦1⟧ is an isoceles triangle, so that ⟦4⟧ is exactly the midpoint of the line segement from ⟦7⟧ to ⟦10⟧ . That is ⟦13⟧ is ⟦16⟧ and ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.3",
+   "t": "p",
+   "en": "To evaluate the projections we observe that the three lines from ⟦1⟧ to ⟦3⟧, from ⟦5⟧ to ⟦7⟧ and from ⟦9⟧ to ⟦11⟧ all have exactly the same length (namely the radius of the circumscribing circle). Consequently (see the figure on the right above), ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.4",
+   "t": "p",
+   "en": "(b) Call the centre of the circumscribing circle ⟦1⟧. This centre must be equidistant from the three vertices. So ⟦3⟧ or, subtracting ⟦5⟧ from all three expression, ⟦7⟧ which implies ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.14.4.5",
+   "t": "p",
+   "en": "(c) From part (b), we have ⟦1⟧ So, by Equation ⟨3⟩⟨/3⟩, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.1.1",
+   "t": "p",
+   "en": "Find the equation of a sphere if one of its diameters has end points ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.2.1",
+   "t": "p",
+   "en": "The centre of the sphere is the midpoint of the diameter.",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.0.4.1",
+   "t": "p",
+   "en": "The center of the sphere is ⟦1⟧. The diameter (i.e. twice the radius) is ⟦3⟧. So the radius of the sphere is ⟦5⟧ and the equation of the sphere is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.1.1",
+   "t": "p",
+   "en": "Use vectors to prove that the line joining the midpoints of two sides of a triangle is parallel to the third side and half its length.",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.2.1.25.0",
+   "t": "li",
+   "en": "the vector from ⟦1⟧ to ⟦4⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.2.1.25.1",
+   "t": "li",
+   "en": "the two vectors from ⟦1⟧ to the two midpoints and finally",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.2.1.25.2",
+   "t": "li",
+   "en": "the vector joining the two midpoints.",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.2.1",
+   "t": "p",
+   "en": "Draw a sketch. Call the vertices of the triangle ⟦1⟧, ⟦3⟧ and ⟦5⟧ with ⟦7⟧ being the vertex that joins the two sides. Let ⟦9⟧ be the vector from ⟦11⟧ to ⟦13⟧ and ⟦15⟧ be the vector from ⟦17⟧ to ⟦19⟧. Determine, in terms of ⟦21⟧ and ⟦23⟧, ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.1",
+   "t": "p",
+   "en": "Call the vertices of the triangle ⟦1⟧, ⟦3⟧ and ⟦5⟧ with ⟦7⟧ being the vertex that joins the two sides. We can always choose our coordinate system so that ⟦9⟧ is at the origin. Let ⟦11⟧ be the vector from ⟦13⟧ to ⟦15⟧ and ⟦17⟧ be the vector from ⟦19⟧ to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.3.0.0",
+   "t": "li",
+   "en": "Then the vector from ⟦1⟧ to the midpoint of the side from ⟦4⟧ to ⟦7⟧ is ⟦10⟧ and",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.3.0.1",
+   "t": "li",
+   "en": "the vector from ⟦1⟧ to the midpoint of the side from ⟦4⟧ to ⟦7⟧ is ⟦10⟧ so that",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.3.0.2",
+   "t": "li",
+   "en": "the vector joining the two midpoints is ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.1.1.4.3",
+   "t": "p",
+   "en": "⟦0⟧ As the vector from ⟦2⟧ to ⟦4⟧ is ⟦6⟧, the line joining the midpoints is indeed parallel to the third side and half its length.",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.1.1",
+   "t": "p",
+   "en": "Compute the areas of the parallelograms determined by the following vectors. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.2.1",
+   "t": "p",
+   "en": "Review § ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.4.1",
+   "t": "p",
+   "en": "(a) By ⟨1⟩⟨/1⟩, the area is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.2.4.2",
+   "t": "p",
+   "en": "(b) By ⟨1⟩⟨/1⟩, the area is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.2.1",
+   "t": "p",
+   "en": "Consider the plane ⟦1⟧, defined by: ⟦3⟧ Find the area of the parallelogram on ⟦5⟧ defined by ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.3.1",
+   "t": "p",
+   "en": "Determine the four corners of the parallelogram.",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.1.1.0",
+   "t": "li",
+   "en": "the point on ⟦1⟧ with ⟦4⟧ , ⟦7⟧ obeys ⟦10⟧ and so has ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.1.1.1",
+   "t": "li",
+   "en": "the point on ⟦1⟧ with ⟦4⟧ , ⟦7⟧ obeys ⟦10⟧ and so has ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.1.1.2",
+   "t": "li",
+   "en": "the point on ⟦1⟧ with ⟦4⟧ , ⟦7⟧ obeys ⟦10⟧ and so has ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.1.1.3",
+   "t": "li",
+   "en": "the point on ⟦1⟧ with ⟦4⟧ , ⟦7⟧ obeys ⟦10⟧ and so has ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.3.5.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧ So the four corners of the parallelogram are ⟦3⟧, ⟦5⟧, ⟦7⟧ and ⟦9⟧. The vectors ⟦11⟧ form two sides of the paralleogram. So the area of the parallelogram is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.1.1",
+   "t": "p",
+   "en": "Compute the volumes of the parallelepipeds determined by the following vectors. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.2.1",
+   "t": "p",
+   "en": "Review §⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.4.1",
+   "t": "p",
+   "en": "(a) By ⟨1⟩⟨/1⟩, the volume is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.4.4.2",
+   "t": "p",
+   "en": "(b) By ⟨1⟩⟨/1⟩, the volume is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.5.1.1",
+   "t": "p",
+   "en": "Compute the dot product of the vectors ⟦1⟧ and ⟦3⟧. Find the angle between them. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.1.1",
+   "t": "p",
+   "en": "Determine the angle between the vectors ⟦1⟧ and ⟦3⟧ if ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.6.3.1",
+   "t": "p",
+   "en": "By property 6 of Theorem ⟨1⟩⟨/1⟩, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.7.1.1",
+   "t": "p",
+   "en": "Determine all values of ⟦1⟧ for which the given vectors are perpendicular. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.1.1.7.2",
+   "t": "li",
+   "en": "The angle between ⟦1⟧ and ⟦4⟧ is ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧. Find ⟦5⟧ so that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.2.1.0.2",
+   "t": "li",
+   "en": "none",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.3.1",
+   "t": "p",
+   "en": "(a) We want ⟦1⟧ or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.3.2",
+   "t": "p",
+   "en": "(b) We want ⟦1⟧ or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.8.3.3",
+   "t": "p",
+   "en": "(c) We want ⟦1⟧. Squaring both sides gives ⟦3⟧ Both of these ⟦5⟧'s give ⟦7⟧ so no ⟦9⟧ works.",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.1.1.5.0",
+   "t": "li",
+   "en": "Find the component of ⟦1⟧ in the direction ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.1.1.5.1",
+   "t": "li",
+   "en": "Find the projection of ⟦1⟧ on ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.1.1.5.2",
+   "t": "li",
+   "en": "Find the projection of ⟦1⟧ perpendicular to ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.1.1",
+   "t": "p",
+   "en": "Define ⟦1⟧ and ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.3.1",
+   "t": "p",
+   "en": "(a) The component of ⟦1⟧ in the direction ⟦3⟧ is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.3.2",
+   "t": "p",
+   "en": "(b) The projection of ⟦1⟧ on ⟦3⟧ is a vector of length ⟦5⟧ in direction ⟦7⟧, namely ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.9.3.3",
+   "t": "p",
+   "en": "(c) The projection of ⟦1⟧ perpendicular to ⟦3⟧ is ⟦5⟧ minus its projection on ⟦7⟧, namely ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.10.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.11.1.1",
+   "t": "p",
+   "en": "Calculate the following cross products. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Check, by direct computation, that ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.1",
+   "t": "p",
+   "en": "(a) See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.2.5",
+   "t": "p",
+   "en": "(e) ⟦1⟧, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.12.3.1",
+   "t": "p",
+   "en": "⟦0⟧ (d) As ⟦2⟧ ⟦4⟧ (e) Using the values of ⟦6⟧ and ⟦8⟧ computed in parts (b) and (c) ⟦10⟧ ⟦12⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.1.1",
+   "t": "p",
+   "en": "Calculate the area of the triangle with vertices ⟦1⟧, ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.3.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the angle between the two vectors ⟦3⟧ and ⟦5⟧. The area of the triangle is one half times the length, ⟦7⟧, of its base times its height ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.13.3.3",
+   "t": "p",
+   "en": "Thus the area of the triangle is ⟦1⟧. By property 2 of the cross product in Theorem ⟨3⟩⟨/3⟩, ⟦5⟧. So ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.2.1",
+   "t": "p",
+   "en": "A particle ⟦1⟧ of unit mass whose position in space at time ⟦3⟧ is ⟦5⟧ has angular momentum ⟦7⟧. If ⟦9⟧ for a scalar function ⟦11⟧, show that ⟦13⟧ is constant, i.e. does not change with time. Here ⟦15⟧ denotes ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.3.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧ by differentiating ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.4.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.1.14.5.1",
+   "t": "p",
+   "en": "The derivative of ⟦1⟧ is ⟦3⟧ Both terms vanish because the cross product of any two parallel vectors is zero. So ⟦5⟧ and ⟦7⟧ is independent of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.1.1",
+   "t": "p",
+   "en": "Show that the diagonals of a parallelogram bisect each other.",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.0.3.1",
+   "t": "p",
+   "en": "The parallelogram determined by the vectors ⟦1⟧ and ⟦3⟧ has vertices ⟦5⟧ and ⟦7⟧. As ⟦9⟧ varies from ⟦11⟧ to ⟦13⟧, ⟦15⟧ traverses the diagonal from ⟦17⟧ to ⟦19⟧. As ⟦21⟧ varies from ⟦23⟧ to ⟦25⟧, ⟦27⟧ traverses the diagonal from ⟦29⟧ to ⟦31⟧. These two straight lines meet when ⟦33⟧ and ⟦35⟧ are such that ⟦37⟧ or ⟦39⟧ Assuming that ⟦41⟧ and ⟦43⟧ are not parallel (i.e. the parallelogram has not degenerated to a line segment), this is the case only when ⟦45⟧ and ⟦47⟧. That is, ⟦49⟧. So the two lines meet at their midpoints.",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.1.1.7.0",
+   "t": "li",
+   "en": "Show that all edges of the tetrahedron ⟦1⟧ have the same length.",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.1.1.7.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the center of the cube. Find the angle between ⟦4⟧ and ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.1.1",
+   "t": "p",
+   "en": "Consider a cube such that each side has length ⟦1⟧. Name, in order, the four vertices on the bottom of the cube ⟦3⟧ and the corresponding four vertices on the top of the cube ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.2.1.0.0",
+   "t": "li",
+   "en": "All ⟦1⟧ edges have length ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.3.1",
+   "t": "p",
+   "en": "We may choose our coordinate axes so that ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧ and ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.3.2",
+   "t": "p",
+   "en": "(a) Then ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.1.3.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧ so that ⟦3⟧ and ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.1.1",
+   "t": "p",
+   "en": "Find the angle between the diagonal of a cube and the diagonal of one of its faces.",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ or ⟦2⟧ or ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.3.1",
+   "t": "p",
+   "en": "Suppose that the cube has height, length and width ⟦1⟧. We may choose our coordinate axes so that the vertices of the cube are at ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧ and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.3.2",
+   "t": "p",
+   "en": "We'll start with a couple of examples. The diagonal from ⟦1⟧ to ⟦3⟧ is ⟦5⟧. One face of the cube has vertices ⟦7⟧, ⟦9⟧, ⟦11⟧ and ⟦13⟧. One diagonal of this face runs from ⟦15⟧ to ⟦17⟧ and hence is ⟦19⟧. The angle between ⟦21⟧ and ⟦23⟧ is ⟦25⟧ A second diagonal for the face with vertices ⟦27⟧, ⟦29⟧, ⟦31⟧ and ⟦33⟧ is that running from ⟦35⟧ to ⟦37⟧. This diagonal is ⟦39⟧. The angle between ⟦41⟧ and ⟦43⟧ is ⟦45⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.2.3.3",
+   "t": "p",
+   "en": "Now we'll consider the general case. Note that every component of every vertex of the cube is either ⟦1⟧ or ⟦3⟧. In general, two vertices of the cube are at opposite ends of a diagonal of the cube if all three components of the two vertices are different. For example, if one end of the diagonal is ⟦5⟧, the other end is ⟦7⟧. The diagonals of the cube are all of the form ⟦9⟧. All of these diagonals are of length ⟦11⟧. Two vertices are on the same face of the cube if one of their components agree. They are on opposite ends of a diagonal for the face if their other two components differ. For example ⟦13⟧ and ⟦15⟧ are both on the face with ⟦17⟧. Because the ⟦19⟧ components ⟦21⟧ are different and the ⟦23⟧ components ⟦25⟧ are different, ⟦27⟧ and ⟦29⟧ are the ends of a diagonal of the face with ⟦31⟧. The diagonals of the faces with ⟦33⟧ or ⟦35⟧ are ⟦37⟧. The diagonals of the faces with ⟦39⟧ or ⟦41⟧ are ⟦43⟧. The diagonals of the faces with ⟦45⟧ or ⟦47⟧ are ⟦49⟧. All of these diagonals have length ⟦51⟧. The dot product of one the cube diagonals ⟦53⟧ with one of the face diagonals ⟦55⟧, ⟦57⟧, ⟦59⟧ is of the form ⟦61⟧ and hence must be either ⟦63⟧ or ⟦65⟧ or ⟦67⟧. In general, the angle between a cube diagonal and a face diagonal is ⟦69⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.1.1",
+   "t": "p",
+   "en": "Consider a skier who is sliding without friction on the hill ⟦1⟧ in a two dimensional world. The skier is subject to two forces. One is gravity. The other acts perpendicularly to the hill. The second force automatically adjusts its magnitude so as to prevent the skier from burrowing into the hill. Suppose that the skier became airborne at some ⟦3⟧ with ⟦5⟧. How fast was the skier going?",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.3.3.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the position of the skier at time ⟦3⟧. As long as the skier remains on the surface of the hill ⟦5⟧ So the velocity and acceleration vectors of the skier are ⟦7⟧ The skier is subject to two forces. One is gravity. The other acts perpendicularly to the hill and has a magnitude such that the skier remains on the surface of the hill. From the velocity vector of the skier (which remain tangential to the hill as long as the skier remains of the surface of the hill),we see that one vector normal to the hill at ⟦9⟧ is ⟦11⟧ This vector is not a unit vector, but that's ok. By Newton's law of motion ⟦13⟧ for some function ⟦15⟧. Dot both sides of this equation with ⟦17⟧. ⟦19⟧ Substituting in ⟦21⟧ As long as ⟦23⟧, the hill is pushing up in order to keep the skier on the surface. When ⟦25⟧ becomes negative, the hill has to pull on the skier in order to keep her on the surface. But the hill can't pull, so the skier becomes airborne instead. This happens when ⟦27⟧ That is when ⟦29⟧. At this time ⟦31⟧, ⟦33⟧ and the speed of the skier is ⟦35⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.1.1",
+   "t": "p",
+   "en": "A marble is placed on the plane ⟦1⟧. The coordinate system has been chosen so that the positive ⟦3⟧-axis points straight up. The coefficient ⟦5⟧ is nonzero and the coefficients ⟦7⟧ and ⟦9⟧ are not both zero. In which direction does the marble roll? Why were the conditions ⟨11⟩⟦11.0⟧⟨/11⟩ and ⟨13⟩⟦13.0⟧ not both zero⟨/13⟩ imposed?",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.2.1",
+   "t": "p",
+   "en": "The marble rolls in the directionn⟦1⟧. If ⟦3⟧, the plane is vertical. In this case, the marble doesn't roll - it falls straight down. If ⟦5⟧, the plane is horizontal. In this case, the marble doesn't roll it remains stationary.",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.4.3.1",
+   "t": "p",
+   "en": "The marble is subject to two forces. The first, gravity, is ⟦1⟧ with ⟦3⟧ being the mass of the marble. The second is the normal force imposed by the plane. This forces acts in a direction perpendicular to the plane. One vector normal to the plane is ⟦5⟧. So the force due to the plane is ⟦7⟧ with ⟦9⟧ determined by the property that the net force perpendicular to the plane must be exactly zero, so that the marble remains on the plane, neither digging into nor flying off of it. The projection of the gravitational force onto the normal vector ⟦11⟧ is ⟦13⟧ The condition that determines ⟦15⟧ is thus ⟦17⟧ The total force on the marble is then (ignoring friction - which will have no effect on the direction of motion) ⟦19⟧ The direction of motion ⟦21⟧. If you want to turn this into a unit vector, just divide by ⟦23⟧. Note that the direction vector in perpendicular ⟦25⟧ and hence is parallel to the plane. If ⟦27⟧, the plane is vertical. In this case, the marble doesn't roll - it falls straight down. If ⟦29⟧, the plane is horizontal. In this case, the marble doesn't roll it remains stationary.",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.1.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.5.3.1",
+   "t": "p",
+   "en": "By definition, the left and right hand sides are ⟦1⟧ (lhs) and (rhs) are the same.",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.1.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.6.3.1",
+   "t": "p",
+   "en": "By definition, ⟦1⟧ (lhs) and (rhs) are the same.",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.1.1",
+   "t": "p",
+   "en": "Derive a formula for ⟦1⟧ that involves dot but not cross products.",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.7.3.1",
+   "t": "p",
+   "en": "By properties 9 and 10 of Theorem ⟨1⟩⟨/1⟩, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.1.3.0",
+   "t": "li",
+   "en": "Verify that three of the faces are parallelograms. Are they rectangular?",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.1.3.1",
+   "t": "li",
+   "en": "Find the length of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.1.3.2",
+   "t": "li",
+   "en": "Find the area of the triangle ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.1.3.3",
+   "t": "li",
+   "en": "Find the volume of the prism.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.1.1",
+   "t": "p",
+   "en": "A prism has the six vertices ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.2.1.0.0.0.0.0",
+   "t": "li",
+   "en": "⟦0⟧ is a parallelogram, but not a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.2.1.0.0.0.0.1",
+   "t": "li",
+   "en": "⟦0⟧ is a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.2.1.0.0.0.0.2",
+   "t": "li",
+   "en": "⟦0⟧ is a parallelogram, but not a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ and ⟦3⟧ are opposite sides of the quadrilateral ⟦5⟧. They have the same length and direction. The same is true for ⟦7⟧ and ⟦9⟧. So ⟦11⟧ is a parallelogram. Because, ⟦13⟧, the neighbouring edges of ⟦15⟧ are not perpendicular and so ⟦17⟧ is ⟨19⟩not⟨/19⟩ a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.2",
+   "t": "p",
+   "en": "Similarly, the quadilateral ⟦1⟧ has opposing sides ⟦3⟧ and ⟦5⟧ and so is a parallelogram. Because ⟦7⟧, the neighbouring edges of ⟦9⟧ are perpendicular, so ⟦11⟧ ⟨13⟩is⟨/13⟩ a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.3",
+   "t": "p",
+   "en": "Finally, the quadilateral ⟦1⟧ has opposing sides ⟦3⟧ and ⟦5⟧ and so is a parallelogram. Because ⟦7⟧, the neighbouring edges of ⟦9⟧ are not perpendicular, so ⟦11⟧ is ⟨13⟩not⟨/13⟩ a rectangle.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.4",
+   "t": "p",
+   "en": "(b) The length of ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.5",
+   "t": "p",
+   "en": "(c) The area of a triangle is one half its base times its height. That is, one half times ⟦1⟧ times ⟦3⟧, where ⟦5⟧ is the angle between ⟦7⟧ and ⟦9⟧. This is precisely ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.8.3.6",
+   "t": "p",
+   "en": "(d) The volume of the prism is the area of its base ⟦1⟧, times its height, which is the length of ⟦3⟧ times the cosine of the angle between ⟦5⟧ and the normal to ⟦7⟧. This coincides with ⟦9⟧, which is one half times the length of ⟦11⟧ (the area of ⟦13⟧) times the length of ⟦15⟧ (the length of ⟦17⟧) times the cosine of the angle between ⟦19⟧ and ⟦21⟧ (the angle between the normal to ⟦23⟧ and ⟦25⟧).",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.1.1",
+   "t": "p",
+   "en": "(Three dimensional Pythagorean Theorem) A solid body in space with exactly four vertices is called a tetrahedron. Let ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧ be the areas of the four faces of a tetrahedron. Suppose that the three edges meeting at the vertex opposite the face of area ⟦9⟧ are perpendicular to each other. Show that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.2.1",
+   "t": "p",
+   "en": "Choose coordinate axes so that the vertex opposite the face of area ⟦1⟧ is at the origin. Denote by ⟦3⟧, ⟦5⟧ and ⟦7⟧ the vertices opposite the sides of area ⟦9⟧, ⟦11⟧ and ⟦13⟧ respectively. Express ⟦15⟧, ⟦17⟧, ⟦19⟧ and ⟦21⟧, which are areas of triangles, as one half times cross products of vectors built from ⟦23⟧, ⟦25⟧ and ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.9.4.1",
+   "t": "p",
+   "en": "Choose our coordinate axes so that the vertex opposite the face of area ⟦1⟧ is at the origin. Denote by ⟦3⟧, ⟦5⟧ and ⟦7⟧ the vertices opposite the sides of area ⟦9⟧, ⟦11⟧ and ⟦13⟧ respectively. Then the face of area ⟦15⟧ has edges ⟦17⟧ and ⟦19⟧ so that ⟦21⟧. Similarly ⟦23⟧ and ⟦25⟧. The face of area ⟦27⟧ is the triangle spanned by ⟦29⟧ and ⟦31⟧ so that ⟦33⟧ By hypothesis, the vectors ⟦35⟧, ⟦37⟧ and ⟦39⟧ are all perpendicular to each other. Consequently the vectors ⟦41⟧ (which is a scalar times ⟦43⟧), ⟦45⟧ (which is a scalar times ⟦47⟧) and ⟦49⟧ (which is a scalar times ⟦51⟧) are also mutually perpendicular. So, when we multiply out ⟦53⟧ all the cross terms vanish, leaving ⟦55⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.1.1",
+   "t": "p",
+   "en": "(Three dimensional law of cosines) Let ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧ be the areas of the four faces of a tetrahedron. Let ⟦9⟧ be the angle between the faces with areas ⟦11⟧ and ⟦13⟧, ⟦15⟧ be the angle between the faces with areas ⟦17⟧ and ⟦19⟧ and ⟦21⟧ be the angle between the faces with areas ⟦23⟧ and ⟦25⟧. (By definition, the angle between two faces is the angle between the normal vectors to the faces.) Show that ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.2.1",
+   "t": "p",
+   "en": "Do problem ⟨1⟩⟨/1⟩ first.",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.2.10.4.1",
+   "t": "p",
+   "en": "As in problem ⟨1⟩⟨/1⟩, ⟦3⟧ But now ⟦5⟧, instead of vanishing, is ⟦7⟧ times ⟦9⟧ times the cosine of the angle between ⟦11⟧ (which is perpendicular to the face of area ⟦13⟧) and ⟦15⟧ (which is perpendicular to the face of area ⟦17⟧). That is ⟦19⟧ (If you're worried about the signs, that is, if you are worried about why ⟦21⟧ rather than ⟦23⟧, note that when ⟦25⟧, ⟦27⟧ is positive and ⟦29⟧ is negative.) Now, expanding out ⟦31⟧",
+   "zh": null
+  }
+ ]
+}

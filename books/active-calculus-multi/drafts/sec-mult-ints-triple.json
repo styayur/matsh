@@ -1,0 +1,1885 @@
+{
+ "section": "sec-mult-ints-triple",
+ "source": "5b9e8edd29af9cd5d3381de88a86da449ab92d2446ea2e167c60581bb12c101a",
+ "count": 313,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Triple Integrals",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How do the ideas of Riemann sums, integrals, and interpretations of integrals generalize to functions of three variables?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can iterated integrals be used to efficiently calculate integrals involving three variables?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section extends the tools of ⟨1⟩⟨/1⟩ to functions of three variables to define triple integrals. While these ideas are geometrically challenging to students (finding bounds of integration and visualization of volumes in three dimensions), many students understand the algebraic mechanics of evaluating iterated integrals of this section quickly and without much prompting.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In this chapter, we defined the double integral of a continuous function ⟦1⟧ over a rectangle ⟦3⟧ as a limit of a double Riemann sum, which paralleled the definition of a single-variable integral for a function ⟦5⟧ on an interval ⟦7⟧. We have also repeatedly emphasized the interpretations and applications of the double integral as stated in ⟨9⟩⟨/9⟩. These ideas will naturally extend to functions with more than two variables, but the geometric elements of these extensions become harder to visualize. In the Preview Activity below, we will setup a Riemann sum as an approximation to integrating a function of three variables (step 1 of a ⟨11⟩classic calculus approach⟨/11⟩).",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "In this activity, we want to try to estimate the mass of large piece of granite. Granite is composed of different minerals such as feldspar and quartz that give distinctive patterns of color and texture. The large piece of granite we are looking at is 4 feet wide, six feet deep, and 8 feet tall which we will describe by ⟦1⟧. This very special piece of granite formed in a region with many geological folds and has its density given by ⟦3⟧. The units for ⟦5⟧ are measured in feet and the density is given in pounds per cubic foot.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1",
+   "t": "p",
+   "en": "For a solid of constant density, we can find the mass by multiplying the density and volume. For our block of granite, the density varies from point to point based on the function ⟦1⟧. In this activity, we will approximate the mass of the block (step 1 of the ⟨3⟩classic calculus approach⟨/3⟩) by slicing the solid into smaller pieces on which there are smaller density changes and thus the density is closer to constant.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1.1.0.0",
+   "t": "p",
+   "en": "the width, given by the ⟦1⟧-interval ⟦3⟧, into two subintervals of equal length",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1.1.1.0",
+   "t": "p",
+   "en": "the depth, given by the ⟦1⟧-interval ⟦3⟧ into three subintervals of equal length",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1.1.2.0",
+   "t": "p",
+   "en": "the height, given by the ⟦1⟧-interval ⟦3⟧ into two subintervals of equal length",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1",
+   "t": "p",
+   "en": "For a first approximation using smaller pieces, we partition the block as follows ⟦1⟧ This partitions the box ⟦3⟧ into sub-boxes as shown in ⟨5⟩Figure⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.2.0",
+   "t": "figcaption",
+   "en": "A partitioned three-dimensional domain",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.3",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the endpoints of the ⟦3⟧-subintervals of ⟦5⟧ after partitioning. Label these endpoints on ⟨7⟩Figure⟨/7⟩. Repeat this process with ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.4.0",
+   "t": "figcaption",
+   "en": "A partitioning of our granite block",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧, ⟦3⟧, and ⟦5⟧; ⟦7⟧, ⟦9⟧, ⟦11⟧, and ⟦13⟧; and ⟦15⟧, ⟦17⟧, and ⟦19⟧. This gives us ⟦21⟧, ⟦23⟧, and ⟦25⟧. These points are labeled in figure below.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧, ⟦3⟧, and ⟦5⟧; ⟦7⟧, ⟦9⟧, ⟦11⟧, and ⟦13⟧; and ⟦15⟧, ⟦17⟧, and ⟦19⟧. This gives us ⟦21⟧, ⟦23⟧, and ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "Our partitions of the ⟦1⟧-intervals created sub-boxes for our granite block. How many sub-boxes were created and what is the volume of the sub-boxes?",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1",
+   "t": "p",
+   "en": "Since we partition the interval ⟦1⟧ into 2 subintervals, the interval ⟦3⟧ into 3 subintervals, and the interval ⟦5⟧ into 2 subintervals, there are ⟦7⟧ sub-boxes of ⟦9⟧. Each sub-box has volume ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.1",
+   "t": "p",
+   "en": "Since we partition the interval ⟦1⟧ into 2 subintervals, the interval ⟦3⟧ into 3 subintervals, and the interval ⟦5⟧ into 2 subintervals, there are ⟦7⟧ sub-boxes of ⟦9⟧. Each sub-box has volume ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "For each sub-box, pick a point in that region and evaluate the density function at that point. Make sure you note what point you chose and the density at that point.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "The answers for this will vary according to the user's choices but there should be twelve points and the density at these points should be between 160 and 171 pounds per cubic foot.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.1",
+   "t": "p",
+   "en": "The answers for this will vary according to the user's choices but there should be twelve points and the density at these points should be between 160 and 171 pounds per cubic foot.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.1",
+   "t": "p",
+   "en": "For each sub-box, multiply the density at your chosen point by the volume of the sub-box to get an estimate of the mass for the sub-box. Sum over all of your sub-boxes to give an estimate of the mass for the entire block, which will complete step 1 of the classic calculus approach to measuring the total mass of our granite block.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.1",
+   "t": "p",
+   "en": "User answers will vary but will likely be around 2000 pounds total.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.1",
+   "t": "p",
+   "en": "User answers will vary but will likely be around 2000 pounds total.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.1",
+   "t": "p",
+   "en": "We partitioned our block, the space of inputs for ⟦1⟧, into a relatively small number of pieces. Write a couple of sentences about what you would change in the process above to improve the approximation of the mass of the block. Be sure to explain why your changes will give a better approximation.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.1",
+   "t": "p",
+   "en": "To improve on the approximation, we will need to subdivide our region into smaller pieces so that that approximation of the average density ⟦1⟧ for the sub-box will be better.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.2",
+   "t": "p",
+   "en": "To determine the mass of our solid, we sum the approximations of the masses on each sub-box and the take the limit as ⟦1⟧, ⟦3⟧, and ⟦5⟧ go to 0. Thus, the mass of our solid is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.3.1",
+   "t": "p",
+   "en": "To improve on the approximation, we will need to subdivide our region into smaller pieces so that that approximation of the average density ⟦1⟧ for the sub-box will be better.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.3.2",
+   "t": "p",
+   "en": "To determine the mass of our solid, we sum the approximations of the masses on each sub-box and the take the limit as ⟦1⟧, ⟦3⟧, and ⟦5⟧ go to 0. Thus, the mass of our solid is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "In the Preview Activity, we completed step 1 and justified step 2 of the, ⟨1⟩classic calculus approach⟨/1⟩ toward integrating a density function in three dimensions. The generalization of our work in the previous part of this chapter on double integrals works much as you would expect, so we be brief in our statements of these generalizations and will spend the rest of this section getting used to the mechanics and geometric arguments that are typical in these types of problems.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Triple Riemann Sums and Triple Integrals",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Through the application of a mass density distribution over a three-dimensional solid block of granite, ⟨1⟩Preview Activity⟨/1⟩ suggests a natural generalization from double Riemann sums of functions of two variables to triple Riemann sums of functions of three variables. In the same way, we can generalize from double integrals to triple integrals. By simply adding a ⟦3⟧-coordinate to our earlier work, we can define both a triple Riemann sum and the corresponding triple integral.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.7.0.0",
+   "t": "p",
+   "en": "Partition the ⟦1⟧-interval ⟦3⟧ into ⟦5⟧ subintervals of equal length, the ⟦7⟧-interval ⟦9⟧ into ⟦11⟧ subintervals of equal length, and the ⟦13⟧-interval ⟦15⟧ into ⟦17⟧ subintervals of equal length.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.7.1.0",
+   "t": "p",
+   "en": "For each sub-box created by this partition, let ⟦1⟧ be a point in the ⟦3⟧-th segment of ⟦5⟧, the ⟦7⟧-th segment of ⟦9⟧, and ⟦11⟧-th segment of ⟦13⟧. The volume of each sub-box is ⟦15⟧ of the total volume.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.7.2.0",
+   "t": "p",
+   "en": "The resulting triple Riemann sum for ⟦1⟧ on ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a continuous function on a box ⟦3⟧. The ⟨5⟩triple Riemann sum of ⟦5.1⟧ over ⟦5.4⟧⟨/5⟩ is created as follows. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "If ⟦1⟧ represents the density of a material in the box ⟦3⟧, then as we saw in ⟨5⟩Preview Activity⟨/5⟩, the triple Riemann sum approximates the total mass of material in the box ⟦7⟧ as step 1 of our classic calculus approach. In order to find the exact mass of the box, we will need to let the number of sub-boxes increase without bound (in other words, let ⟦9⟧, ⟦11⟧, and ⟦13⟧ go to infinity). When we do this, the finite sum of the mass approximations becomes the exact mass of the solid ⟦15⟧. More generally, we have the following definition of the triple integral.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.1",
+   "t": "p",
+   "en": "Using the notation introduced for a triple Riemann sum, the ⟨1⟩triple integral of ⟦1.1⟧ over ⟦1.4⟧⟨/1⟩ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "In the above description, we used equally spaced division of each of the coordinates to separate the region of integration into pieces. As the number of pieces increases (⟦1⟧, ⟦3⟧, and ⟦5⟧ go to infinity), the volume of each piece (⟦7⟧) will go to zero. A more general treatment of this process will show that the pieces do not need to be the same size, but the size of all of the pieces must approach zero in the limit used for the triple Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Just as we did with double integrals, we will use a series of iterated integrals to efficiently evaluate our triple integrals. As you might expect, the volume element ⟦1⟧ is ⟦3⟧ in rectangular coordinates, since we measure the volume of a box as the height times the width times the depth. Thus, a triple integral of a function ⟦5⟧ over a box ⟦7⟧ in rectangular coordinates can be evaluated as an iterated integral of the form ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.1",
+   "t": "p",
+   "en": "Set up and evaluate an iterated integral that will evaluate the triple integral of ⟦1⟧ over the box ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.7.3.1",
+   "t": "p",
+   "en": "As an iterated integral we have ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "Remember that it was our descriptions of two dimensional regions of integration using inequalities corresponding to ⟨1⟩horizontally⟨/1⟩ or ⟨3⟩vertically simple⟨/3⟩ regions that allowed us to convert double integrals into iterated integrals. We will generalize this process to three dimensional regions of integration in order to convert triple integrals into three iterated integrals where the order in which state the bounds on each coordinate corresponds to the order in which variables are integrated. In the next example, we will describe the process of setting up these inequalities, then using three iterated integrals to calculate the triple integral of a three variable function over a region that does not have constant coordinate bounds.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.1",
+   "t": "p",
+   "en": "In this example, we will find the mass of the tetrahedron ⟦1⟧ in the first octant bounded by the coordinate planes and the plane ⟦3⟧ if the density at point ⟦5⟧ is given by ⟦7⟧. A picture of the solid tetrahedron is shown in ⟨9⟩Figure⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.2.0",
+   "t": "figcaption",
+   "en": "The tetrahedron ⟦1⟧ in the first octant bounded by the coordinate planes and the plane ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.3",
+   "t": "p",
+   "en": "We find the mass ⟦1⟧ of the tetrahedron using the triple integral ⟦3⟧. To do this, we will need to generalize our ideas from ⟨5⟩⟨/5⟩ and describe ⟦7⟧ using three sets of inequalities, one for each variable. In this example, we choose to integrate with respect to ⟦9⟧ first for the innermost integral. We will first need to consider how to give bounds on the ⟨11⟩top⟨/11⟩ and ⟨13⟩bottom⟨/13⟩ functions for ⟦15⟧ as a function of ⟦17⟧ and ⟦19⟧. In other words, we need to give functions ⟦21⟧ and ⟦23⟧ such that for any ⟦25⟧ point in our region, ⟦27⟧ will give the largest ⟦29⟧-value we need to consider and ⟦31⟧ will need to give the smallest ⟦33⟧-value. This description will give us an iterated integral of the form ⟦35⟧ Note that the inner integral will be considered with ⟦37⟧ and ⟦39⟧ held constant and ⟦41⟧ being the set of ⟦43⟧ points over which our three dimensional region of integration sits.",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.4",
+   "t": "p",
+   "en": "You can see from ⟨1⟩⟨/1⟩ that the plane containing the points ⟦3⟧ will give us ⟦5⟧ and the ⟦7⟧-plane will give us ⟦9⟧. So we have ⟦11⟧ as our first iterated integral. We now need to consider ⟦13⟧, the region of the ⟦15⟧-plane over which our region ⟦17⟧ sits. In this example, ⟦19⟧ coincides with the triangle in the ⟦21⟧ plane with vertices ⟦23⟧, as drawn in ⟨25⟩⟨/25⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.5",
+   "t": "p",
+   "en": "In order to complete our transformation to iterated integrals, we need to describe ⟦1⟧ as either horizontally simple or vertically simple. We can see that ⟦3⟧ is both vertically simple and horizontally simple, so we could use either description. In this example, we chose to describe the region as vertically simple, as suggested by the dashed lines in ⟨5⟩⟨/5⟩. We will cut our region into vertical slices for ⟦7⟧. Furthermore, the lower bound on each slice is ⟦9⟧, so we just need to find the equation of the top boundary of the region. We can find the equation of the line that determines this top boundary as ⟦11⟧. Solving for ⟦13⟧ gives ⟦15⟧. Therefore, we can describe the base of the tetrahedron as a vertically simple region using the inequalities ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.6.0",
+   "t": "figcaption",
+   "en": "The projection of our tetrahedron to the ⟦1⟧-plane, shown with vertical slices",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.7",
+   "t": "p",
+   "en": "We can now combine our vertically simple description of ⟦1⟧ with our iterated integral above to get ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.8",
+   "t": "p",
+   "en": "We can restate our work above as a description of the solid ⟦1⟧ using the inequalities ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.9",
+   "t": "p",
+   "en": "With our description of ⟦1⟧ in terms of inequalities in hand, we can write an iterated triple integral to find the mass of the tetrahedron by integrating the density function ⟦3⟧: ⟦5⟧. Evaluating the three iterated integrals yields ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "The next activity asks you to find the mass of a solid region that does not have a base lying in the ⟦1⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the solid cone bounded by ⟦3⟧ and ⟦5⟧. The goal of this activity is to set up an iterated integral of the form ⟦7⟧ to represent the mass of ⟦9⟧ in the setting where ⟦11⟧ tells us the density of ⟦13⟧ at the point ⟦15⟧. In particular, we must find the limits on each of the three integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.1",
+   "t": "p",
+   "en": "A picture of ⟦1⟧ is shown in ⟨3⟩Figure⟨/3⟩. Adjust the sliders, which will move the vertical line segment shown inside the solid. Notice that some combinations of slider values show a red point and no line segment, as the point ⟦5⟧ does not correspond to any points inside the solid.",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.2.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ with a vertical segment highlighted for fixed ⟦3⟧ and ⟦5⟧ values",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.1.1",
+   "t": "p",
+   "en": "For the innermost integral of ⟨1⟩equation⟨/1⟩, we need bounds on the ⟦3⟧-coordinate for fixed values of ⟦5⟧ and ⟦7⟧. In ⟨9⟩Figure⟨/9⟩, you can use the sliders to change the values of ⟦11⟧ and ⟦13⟧. When your choices of ⟦15⟧ and ⟦17⟧ correspond to points inside the solid, you see a vertical line segment in the plot from the bottom of the solid to the top of the solid over the point ⟦19⟧ in the ⟦21⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.1.2",
+   "t": "p",
+   "en": "Try several values of ⟦1⟧ and ⟦3⟧. Look at how the length of the segment changes in the ⟦5⟧-direction. In particular, ⟨7⟩for every ⟦7.1⟧ and ⟦7.4⟧ pair⟨/7⟩, the bottom boundary of the solid is the same. Similarly, for every pair of values the top boundary of the solid is the same surface. This allows you to use functions, in terms of ⟦9⟧ and ⟦11⟧, that describe the top and bottom boundaries of the solid. These are the ⟦13⟧-coordinates of the points at the top and bottom of the vertical line segments through the solid shown in the figure. ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.3.1",
+   "t": "p",
+   "en": "Because the top of our solid is given by ⟦1⟧ and the bottom is given by ⟦3⟧ for any set of ⟦5⟧ in our solid, then ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.1.1",
+   "t": "p",
+   "en": "Complete the compound inequality below to provide lower and upper bounds for the ⟦1⟧-coordinates of points in ⟦3⟧ (in terms of ⟦5⟧ and ⟦7⟧). ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.1.1",
+   "t": "p",
+   "en": "Having established upper and lower bounds for ⟦1⟧ as a function of a fixed choice of ⟦3⟧ and ⟦5⟧, we need to describe the set of points ⟦7⟧ in the ⟦9⟧-plane such that a vertical line through ⟦11⟧ will pass through the solid. Notice that if you choose values of ⟦13⟧ and ⟦15⟧ in ⟨17⟩Figure⟨/17⟩ that does not intersect the solid (e.g., ⟦19⟧), then the point is shown in red.",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.1.2",
+   "t": "p",
+   "en": "You can see from ⟨1⟩Figure⟨/1⟩ that there will be ⟦3⟧ and ⟦5⟧ values from ⟦7⟧ to ⟦9⟧ that will correspond to points in our solid. It is tempting to give the region of the ⟦11⟧-plane we need to consider using the inequalities ⟦13⟧ and ⟦15⟧. Write a couple of sentences to explain why the set of ⟦17⟧ points we need to consider is ⟨19⟩not⟨/19⟩ the square ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.2.1",
+   "t": "p",
+   "en": "Not every ⟦1⟧ point in the square ⟦3⟧ will intersect the volume ⟦5⟧. Only those points inside the circle ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.3.1",
+   "t": "p",
+   "en": "Not every ⟦1⟧ point in the square ⟦3⟧ will intersect the volume ⟦5⟧. Only those points inside the circle ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.5.1.1",
+   "t": "p",
+   "en": "On ⟨1⟩⟨/1⟩, draw a plot of ⟦3⟧, the region of ⟦5⟧ points that correspond to points of ⟦7⟧. We refer to ⟦9⟧ as the ⟨11⟩projection⟨/11⟩ of ⟦13⟧ onto the ⟦15⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "4.11.5.1.2.0",
+   "t": "figcaption",
+   "en": "A grid of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.1.1",
+   "t": "p",
+   "en": "To complete the task of writing ⟦1⟧ as an iterated integral, you need to describe the region ⟦3⟧ from the previous part using inequalities, as with double integrals. Do this using a ⟨5⟩vertically simple⟨/5⟩ description in order to have your iterated integral fit the form of ⟨7⟩equation⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.1.2",
+   "t": "p",
+   "en": "Give the inequalities that describe the region ⟦1⟧ from the previous part as vertically simple. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.7.1.1",
+   "t": "p",
+   "en": "Write an iterated integral of the form ⟨1⟩⟨/1⟩ that represents the mass of the cone ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "We did not evaluate the three iterated integrals in the previous activity because the bounds of integration stated would give iterated integrals that turn out to be difficult to do by hand. You may have noticed that the region in ⟨1⟩⟨/1⟩ would be easily described in cylindrical coordinates and might yield more convenient bounds of integration. We will look at this type of transformation for triple integrals in ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "⟨0⟩Algebraic Note:⟨/0⟩ When setting up iterated integrals, the limits on a given variable can be ⟨2⟩only⟨/2⟩ in terms of constants and the variable(s) whose integral(s) are ⟨4⟩outside⟨/4⟩ that integral in the iterated integral. In addition, there are multiple different ways we can choose to set up such an integral. For example, two possibilities for iterated integrals that represent a triple integral ⟦6⟧ over a solid ⟦8⟧ are ⟦10⟧ where ⟦12⟧, ⟦14⟧, ⟦16⟧, ⟦18⟧, ⟦20⟧, ⟦22⟧, ⟦24⟧, and ⟦26⟧ are functions of the indicated variables. There are four other options beyond the two stated here, since the variables ⟦28⟧, ⟦30⟧, and ⟦32⟧ can, in theory, be arranged in any order. In many circumstances, an insightful choice of variable order will make it easier to set up an iterated integral, just as was the case when we worked with double integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "Setting up limits on iterated integrals often requires considerable geometric intuition. It is important not only to create carefully labeled figures for the region of integration, but also to think about how we wish to slice the solid region of inputs for a triple integral. Further, note that when we say ⟨1⟩we will integrate first with respect to ⟦1.1⟧ ,⟨/1⟩ by ⟨3⟩first⟨/3⟩ we are referring to the ⟨5⟩innermost⟨/5⟩ integral in the iterated integral. The next activity explores several different ways we might set up the integral in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.15.1.0",
+   "t": "p",
+   "en": "There are several other ways to set up the integral to give the mass of the tetrahedron in ⟨1⟩Example⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.1",
+   "t": "p",
+   "en": "How many different orders of integration could be used for iterated integrals that are equal to the integral in ⟨1⟩equation⟨/1⟩?",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.2.1",
+   "t": "p",
+   "en": "6",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.1",
+   "t": "p",
+   "en": "We can choose any of ⟦1⟧, ⟦3⟧, or ⟦5⟧ to be our innermost variable of integration. Once we make that choice, there are two variables left for the middle integral, and then only one for the outermost integral. So we have ⟦7⟧ different iterated integrals that are equal to the integral in ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.1",
+   "t": "p",
+   "en": "Set up an iterated integral, integrating first with respect to ⟦1⟧, then ⟦3⟧, then ⟦5⟧ that is equivalent to the integral in ⟨7⟩equation⟨/7⟩. Before you write down the integral, think about ⟨9⟩Figure⟨/9⟩ and draw a plot of the appropriate projection.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.1",
+   "t": "p",
+   "en": "After considering the upper and lower bound surfaces in terms of ⟦1⟧, you will need to project onto the ⟦3⟧-plane and think of this projection as a horizontally simple region.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.4.1",
+   "t": "p",
+   "en": "If we integrate with respect to ⟦1⟧ first, the limits on ⟦3⟧ will remain the same as in ⟨5⟩⟨/5⟩. The projection of the tetrahedron onto the ⟦7⟧-plane is still bounded by the line ⟦9⟧, and this region can be described by the inequalities ⟦11⟧ and ⟦13⟧. So our iterated integral is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.1.1",
+   "t": "p",
+   "en": "Set up an iterated integral, integrating first with respect to ⟦1⟧, then ⟦3⟧, then ⟦5⟧, that is equivalent to the integral in ⟨7⟩equation⟨/7⟩. As above, think carefully about the geometry first and draw a plot of the appropriate projection.",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.3.1",
+   "t": "p",
+   "en": "If we integrate with respect to ⟦1⟧ first, the lower limit on ⟦3⟧ is 0 and the upper limit is the face of the tetrahedron, ⟦5⟧. The projection of the tetrahedron onto the ⟦7⟧-plane is bounded by the coordinate axes and the line ⟦9⟧. This region can be described by the inequalities ⟦11⟧ and ⟦13⟧. So our iterated integral is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.1.1",
+   "t": "p",
+   "en": "Set up an iterated integral, integrating first with respect to ⟦1⟧, then ⟦3⟧, then ⟦5⟧ that is equivalent to the integral in ⟨7⟩equation⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.3.1",
+   "t": "p",
+   "en": "If we integrate with respect to ⟦1⟧ first, the lower limit on ⟦3⟧ is 0 and the upper limit is the face of the tetrahedron, ⟦5⟧. The projection of the tetrahedron onto the ⟦7⟧-plane is bounded by the coordinate axes and the line ⟦9⟧. This region can be described by the inequalities ⟦11⟧ and ⟦13⟧. So our iterated integral is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.16",
+   "t": "p",
+   "en": "As described earlier, if ⟦1⟧ represents the density of the solid ⟦3⟧ at each point ⟦5⟧, then ⟦7⟧ is the mass of ⟦9⟧. Even more importantly, for any continuous function ⟦12⟧ over the solid ⟦14⟧, we can use a triple integral to determine the average value of ⟦16⟧ over ⟦18⟧, ⟦20⟧. We note this generalization of our work with functions of two variables along with several others in ⟨22⟩⟨/22⟩. Note that each of these quantities may actually be considered over a general domain ⟦24⟧ in ⟦26⟧, not simply a box, ⟦28⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.17.1",
+   "t": "h3",
+   "en": "Interpretations of Triple Integrals",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.7.0.0",
+   "t": "p",
+   "en": "The triple integral ⟦1⟧ represents the ⟨3⟩volume⟨/3⟩ of the solid ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.7.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ has density given by ⟦3⟧, then ⟦5⟧ is the ⟨7⟩mass⟨/7⟩ of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.7.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧ has density given by ⟦3⟧, then the ⟨5⟩center of mass⟨/5⟩ ⟦7⟧ can be computed as ⟦9⟧ where ⟦11⟧ is the mass of ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.7.3.0",
+   "t": "p",
+   "en": "The ⟨1⟩average value⟨/1⟩ of a function ⟦3⟧ over ⟦5⟧ is given by ⟦7⟧, where ⟦9⟧ is the volume of the solid ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2",
+   "t": "p",
+   "en": "For a solid region ⟦1⟧ in ⟦3⟧, the following are common and important interpretations of triple integrals over ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.18",
+   "t": "p",
+   "en": "The next activity asks you to practice setting up triple integrals as iterated integrals, including thinking about the interpretations of ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.19.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.19.1.0",
+   "t": "p",
+   "en": "A solid ⟦1⟧ is bounded below by the paraboloid ⟦3⟧ and above by the sphere ⟦5⟧. A picture of ⟦7⟧ is shown in ⟨9⟩Figure⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.19.1.1.0",
+   "t": "figcaption",
+   "en": "The solid bounded below by the paraboloid ⟦1⟧ and above by the sphere ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.1.1",
+   "t": "p",
+   "en": "Set up an iterated triple integral to find the volume of ⟦1⟧. You do not need to evaluate the integral at this time.",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.2.1",
+   "t": "p",
+   "en": "You need to find three compound inequalities that bound ⟦1⟧, ⟦3⟧, and ⟦5⟧ to get your limits of integration. You may find it helpful to recall the approach of ⟨7⟩⟨/7⟩ and imagine a line segment through ⟦9⟧ (parallel to the axis of the inner most variable). When finding the bounds on ⟦11⟧ and ⟦13⟧, you will also likely find it helpful to set up your inequalities in terms of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.1.1",
+   "t": "p",
+   "en": "Suppose the density at point ⟦1⟧ is ⟦3⟧. Set up, but do not evaluate, the necessary iterated integrals to find the center of mass of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2.1",
+   "t": "p",
+   "en": "The following integrals will be needed to calculate the center of mass. ⟦1⟧ ⟦3⟧ ⟦5⟧ ⟦7⟧ Dividing the value of the first integral by each of the other three integrals will yield ⟦9⟧ respectively.",
+   "zh": null
+  },
+  {
+   "i": "4.19.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.19.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Set up but do not evaluate an iterated triple integral to find the average value of ⟦3⟧ on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.19.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.5.1.1",
+   "t": "p",
+   "en": "Use technology to evaluate the iterated triple integrals you wrote in the other three parts of this activity. Write a couple of sentences to explain why the location of the center of mass makes sense.",
+   "zh": null
+  },
+  {
+   "i": "4.19.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.5.2.1",
+   "t": "p",
+   "en": "The mass is approximately 10.0655 and the center of mass is ⟦1⟧. The average value calculation yields ⟦3⟧. Because this region and density have rotational symmetry around the ⟦5⟧-axis, the center of mass will be on the ⟦7⟧-axis. The center of mass should be closer to the top of the region than the bottom, and thus above 3 on the z-axis.",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0",
+   "t": "p",
+   "en": "There is a natural generalization of Riemann sums and integration to functions of three variables that yields the definition for a triple integral as ⟦1⟧ where the triple Riemann sum is defined in the usual way. The definition of the triple integral naturally extends to non-rectangular solid regions.",
+   "zh": null
+  },
+  {
+   "i": "5.0.1.0",
+   "t": "p",
+   "en": "Iterated integrals can be used to efficiently evaluate triple integrals by bounding surfaces in one coordinate, then projecting the solid region onto the remaining coordinate plane. There are six different orders of integration possible in terms of rectangular coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0.7.0.0",
+   "t": "p",
+   "en": "The triple integral ⟦1⟧ represents the ⟨3⟩volume⟨/3⟩ of the solid ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0.7.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ has density given by ⟦3⟧, then ⟦5⟧ is the ⟨7⟩mass⟨/7⟩ of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0.7.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧ has density given by ⟦3⟧, then the ⟨5⟩center of mass⟨/5⟩ ⟦7⟧ can be computed as ⟦9⟧ where ⟦11⟧ is the mass of ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0.7.3.0",
+   "t": "p",
+   "en": "The ⟨1⟩average value⟨/1⟩ of a function ⟦3⟧ over ⟦5⟧ is given by ⟦7⟧, where ⟦9⟧ is the volume of the solid ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0",
+   "t": "p",
+   "en": "For a solid region ⟦1⟧ in ⟦3⟧, the following are common and important interpretations of triple integrals over ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.25.1.0",
+   "t": "p",
+   "en": "Consider the solid ⟦1⟧ that is bounded by the parabolic cylinder ⟦3⟧ and the planes ⟦5⟧ and ⟦7⟧ as shown in ⟨9⟩Figure⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.25.1.1",
+   "t": "p",
+   "en": "Assume the density of ⟦1⟧ is given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.25.1.2.0",
+   "t": "figcaption",
+   "en": "The solid bounded by ⟦1⟧ and the planes ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.1.3.0",
+   "t": "figcaption",
+   "en": "Projections of ⟦1⟧ onto the ⟦3⟧, ⟦5⟧, and ⟦7⟧-planes.",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.1.1",
+   "t": "p",
+   "en": "Set up (but do not evaluate) an iterated integral that represents the mass of ⟦1⟧. Integrate first with respect to ⟦3⟧, then ⟦5⟧, then ⟦7⟧. A picture of the projection of ⟦9⟧ onto the ⟦11⟧-plane is shown at left in ⟨13⟩Figure⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.2.1",
+   "t": "p",
+   "en": "The iterated integral is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.1.1",
+   "t": "p",
+   "en": "Set up (but do not evaluate) an iterated integral that represents the mass of ⟦1⟧. In this case, integrate first with respect to ⟦3⟧, then ⟦5⟧, then ⟦7⟧. A picture of the projection of ⟦9⟧ onto the ⟦11⟧-plane is shown at center in ⟨13⟩Figure⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.2.1",
+   "t": "p",
+   "en": "The iterated integral is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.1.1",
+   "t": "p",
+   "en": "Set up (but do not evaluate) an iterated integral that represents the mass of ⟦1⟧. For this integral, integrate first with respect to ⟦3⟧, then ⟦5⟧, then ⟦7⟧. A picture of the projection of ⟦9⟧ onto the ⟦11⟧-plane is shown at right in ⟨13⟩Figure⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.2.1",
+   "t": "p",
+   "en": "The iterated integral is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.1.1",
+   "t": "p",
+   "en": "Which of these three orders of integration is the most natural to you? Why?",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.2.1",
+   "t": "p",
+   "en": "This may have a variety of answers based on how students are most comfortable viewing the volume of integration. Some may see the top and bottom surface most naturally, while others may see a front and back surface given by the wedge and the rounded back.",
+   "zh": null
+  },
+  {
+   "i": "6.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.26.1.0",
+   "t": "p",
+   "en": "This problem asks you to investigate the average value of some different quantities.",
+   "zh": null
+  },
+  {
+   "i": "6.26.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.26.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.26.2.1.1",
+   "t": "p",
+   "en": "Set up, but do not evaluate, an iterated integral expression whose value is the average sum of all real numbers ⟦1⟧, ⟦3⟧, and ⟦5⟧ that have the following property: ⟦7⟧ is between 0 and 2, ⟦9⟧ is greater than or equal to 0 but cannot exceed ⟦11⟧, and ⟦13⟧ is greater than or equal to 0 but cannot exceed ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.26.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.26.2.2.1",
+   "t": "p",
+   "en": "We want the average value of the sum ⟦1⟧ over the region described. This average value is given by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.1.1",
+   "t": "p",
+   "en": "Set up, but do not evaluate, an integral expression whose value represents the average value of ⟦1⟧ over the solid region in the first octant bounded by the surface ⟦3⟧ and the coordinate planes ⟦5⟧, ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.26.3.2.1",
+   "t": "p",
+   "en": "We will integrate ⟦1⟧ for ⟦3⟧ from ⟦5⟧ to ⟦7⟧. To find the limits on ⟦9⟧ and ⟦11⟧, we project ⟦13⟧ into the ⟦15⟧-⟦17⟧ plane to the parabola ⟦19⟧ or ⟦21⟧. Since we are restricted to the first octant, the average value of ⟦23⟧ over this region is ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.26.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.26.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.26.4.1.1",
+   "t": "p",
+   "en": "How are the quantities in (a) and (b) similar? How are they different?",
+   "zh": null
+  },
+  {
+   "i": "6.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.27.1.0",
+   "t": "p",
+   "en": "Consider the solid that lies between the paraboloids ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.27.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.27.2.1.1",
+   "t": "p",
+   "en": "By eliminating the variable ⟦1⟧, determine the curve of intersection between the two paraboloids, and sketch this curve in the ⟦3⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "6.27.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.27.2.2.1",
+   "t": "p",
+   "en": "Setting ⟦1⟧ equal to ⟦3⟧ we see that the curve of intersection between the two paraboloids is given by ⟦5⟧ or ⟦7⟧. This is the circle centered at the origin with radius ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.27.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.27.3.1.1",
+   "t": "p",
+   "en": "Set up, but do not evaluate, an iterated integral expression whose value determines the mass of the solid, integrating first with respect to ⟦1⟧, then ⟦3⟧, then ⟦5⟧. Assume the solid's density is given by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.27.3.2.1",
+   "t": "p",
+   "en": "To find mass, we integrate density. An iterated integral whose value represent the mass of the solid is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.27.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.27.4.1.1",
+   "t": "p",
+   "en": "Set up, but do not evaluate, iterated integral expressions whose values determine the mass of the solid using all possible remaining orders of integration. Use ⟦1⟧ as the density of the solid.",
+   "zh": null
+  },
+  {
+   "i": "6.27.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.27.4.2.1",
+   "t": "p",
+   "en": "If we interchange the orders of ⟦1⟧ and ⟦3⟧, then symmetry shows that the mass of the solid is given by ⟦5⟧. To integrate with respect to ⟦7⟧ first, notice that the limits on ⟦9⟧ will vary depending on the height. If ⟦11⟧, then the limits on ⟦13⟧ are determined by the paraboloid ⟦15⟧. In this case we have ⟦17⟧. When we project this part of the surface onto the ⟦19⟧-⟦21⟧ plane, the result is the parabola ⟦23⟧. We want the region above this parabola and below ⟦25⟧. If ⟦27⟧, then the limits on ⟦29⟧ are determined by the paraboloid ⟦31⟧. In this case we have ⟦33⟧. When we project this part of the surface onto the ⟦35⟧-⟦37⟧ plane, the result is the parabola ⟦39⟧. We want the region below this parabola and above ⟦41⟧. So the mass of the solid is given by ⟦43⟧. Interchanging the orders of ⟦45⟧ and ⟦47⟧ shows that the mass of the solid is given by ⟦49⟧. Finally, we integrate with respect to ⟦51⟧ first. The symmetry in the surface indicates that these integrals will be similar to ones with ⟦53⟧ first. So the mass of the solid is also given by ⟦55⟧ and ⟦57⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.27.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.27.5.1.1",
+   "t": "p",
+   "en": "Set up, but do not evaluate, iterated integral expressions whose values determine the center of mass of the solid. Again, assume the solid's density is given by ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.27.5.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is the mass of the solid from part (b), then the center of mass ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.27.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.27.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.27.6.1.1",
+   "t": "p",
+   "en": "Which coordinates of the center of mass can you determine ⟨1⟩without⟨/1⟩ evaluating any integral expression? Why?",
+   "zh": null
+  },
+  {
+   "i": "6.27.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.27.6.2.1",
+   "t": "p",
+   "en": "There is symmetry around the ⟦1⟧-axis, so we should expect ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.28.1.0.1.0.0",
+   "t": "p",
+   "en": "Sketch, by hand, the region over which you integrate",
+   "zh": null
+  },
+  {
+   "i": "6.28.1.0.1.1.0",
+   "t": "p",
+   "en": "set up iterated integral expressions which, when evaluated, will determine the value sought",
+   "zh": null
+  },
+  {
+   "i": "6.28.1.0.1.2.0",
+   "t": "p",
+   "en": "use appropriate technology to evaluate each iterated integral expression you develop",
+   "zh": null
+  },
+  {
+   "i": "6.28.1.0",
+   "t": "p",
+   "en": "In each of the following problems, your task is to ⟦1⟧ In some problems you may be able to use a double rather than a triple integral, and polar coordinates may be helpful in some cases.",
+   "zh": null
+  },
+  {
+   "i": "6.28.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.28.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.28.2.1.1",
+   "t": "p",
+   "en": "Consider the solid created by the region enclosed by the circular paraboloid ⟦1⟧ over the region ⟦3⟧ in the ⟦5⟧-plane enclosed by ⟦7⟧ and the circle ⟦9⟧ in the first, second, and fourth quadrants. Determine the solid's volume.",
+   "zh": null
+  },
+  {
+   "i": "6.28.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.28.2.2.1",
+   "t": "p",
+   "en": "We use polar coordinates with ⟦1⟧ and evaluate with a computer algebra system to see that the volume of the solid is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.28.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.28.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.28.3.1.1",
+   "t": "p",
+   "en": "Consider the solid region that lies beneath the circular paraboloid ⟦1⟧ over the triangular region between ⟦3⟧, ⟦5⟧, and ⟦7⟧. Assuming that the solid has its density at point ⟦9⟧ given by ⟦11⟧, measured in grams per cubic cm, determine the center of mass of the solid.",
+   "zh": null
+  },
+  {
+   "i": "6.28.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.28.3.2.1",
+   "t": "p",
+   "en": "Using a computer algebra system we find that the mass of the solid is ⟦1⟧. The center of mass is then ⟦3⟧ where ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.28.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.28.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.28.4.1.1",
+   "t": "p",
+   "en": "In a certain room in a house, the walls can be thought of as being formed by the lines ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧, where length is measured in feet. In addition, the ceiling of the room is vaulted and is determined by the plane ⟦9⟧. A heater is stationed in the corner of the room at ⟦11⟧ and causes the temperature in the room at a particular time to be given by ⟦13⟧ What is the average temperature in the room?",
+   "zh": null
+  },
+  {
+   "i": "6.28.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.28.4.2.1",
+   "t": "p",
+   "en": "The volume of the room is ⟦1⟧, so the average temperature in the room is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.28.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.28.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.28.5.1.1",
+   "t": "p",
+   "en": "Consider the solid enclosed by the cylinder ⟦1⟧ and the planes ⟦3⟧ and ⟦5⟧. Assuming that the solid's density is given by ⟦7⟧, find the mass and center of mass of the solid.",
+   "zh": null
+  },
+  {
+   "i": "6.28.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.28.5.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ lies between ⟦3⟧ and ⟦5⟧ on the cylinder, it follows that the plane ⟦7⟧ lies above the plane ⟦9⟧. The mass of the solid is found using cylindrical coordinates as ⟦11⟧. The center of mass is then ⟦13⟧ where ⟦15⟧.",
+   "zh": null
+  }
+ ]
+}

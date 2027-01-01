@@ -1,0 +1,1189 @@
+{
+ "section": "sec-mult-int-iterated",
+ "source": "e47adf63f8dc77c1ecda6e8e8f49c1ba39f74978e74ea7a8979017406386c07a",
+ "count": 197,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Iterated Integrals",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How do we evaluate a double integral over a rectangle as an iterated integral, and why does this process work?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section introduces iterated integrals as an algebraic tool and motivates their use in evaluating double integrals by using a horizontal or vertical slicing of the domain. Because we are still using rectangular regions of integration, we do not yet introduce horizontally or vertically simple descriptions of regions in the plane. This section can likely be done in a single class but sets up many of the elements that will be defined and used in double integrals over non-rectangular regions. While this section can be given a quick description, the practice with the mechanics of slicing and setting up interated integrals to evaluate double integrals is an important step in student understanding.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we defined the double integral of a continuous function ⟦3⟧ over a rectangle ⟦5⟧ as ⟦7⟧ using the classic calculus approach. Thus ⟦9⟧ is a limit of double Riemann sums. However, while this definition tells us exactly what a double integral ⟨11⟩is⟨/11⟩, it is not very helpful for computing the ⟨13⟩value⟨/13⟩ of a double integral. Fortunately, there is a way to view a double integral as an ⟨15⟩iterated integral⟨/15⟩, which will make computations feasible in many cases.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "The viewpoint of an iterated integral is closely connected to an important idea from single-variable calculus. When we studied solids of revolution, such as the one shown on the left in ⟨1⟩Figure⟨/1⟩, we saw that in some circumstances we could slice the solid perpendicular to an axis and approximate the volume using circular disks (illustrated by the disk on the right of ⟨3⟩Figure⟨/3⟩). From there, we were able to find the volume of each disk, after which we used an integral to add the volumes of the slices and found the total volume of the rotated solid.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "figcaption",
+   "en": "A plot of a volume of revolution (left) with circular disks used in estimating the enclosed volume (right)",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "We will consider an example of this approach in the following Preview Activity. Specifically, you examine how to how use single-variable integrals along traces in a similar way to the rotation volume described above. We will generalize this approach in this section for double integrals over rectangular regions. In ⟨1⟩⟨/1⟩, we will look at using this technique on non-rectangular regions of integration.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.0",
+   "t": "p",
+   "en": "In this activity we will explore the double integral of ⟦1⟧ on the rectangular domain ⟦3⟧ containing the points that satisfy ⟦5⟧ and ⟦7⟧. As with partial derivatives, we may treat one of the variables in ⟦9⟧ as constant and think of the resulting function as a function of a single variable. We will now investigate what this means geometrically and algebraically when we integrate with one input variable fixed.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a fixed value in the interval ⟦3⟧. Compute ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.1",
+   "t": "p",
+   "en": "We will integrate in terms of ⟦1⟧ to get ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1",
+   "t": "p",
+   "en": "The answer of the previous part depended on the value of ⟦1⟧, but the process would be the exact same set of steps for every ⟦3⟧. This allows us to define a function ⟦5⟧ as ⟦7⟧. Write a couple of sentences to explain the geometric meaning of the value of ⟦9⟧. Your explanation should refer to different parts of ⟨11⟩⟨/11⟩, including the surface defined by ⟦13⟧ and the trace determined by the fixed value of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the surface ⟦1⟧ with a cross section shown at ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ on the given domain, the value of ⟦3⟧ tells us the area under the ⟦5⟧-trace curve for that fixed value of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ on the given domain, the value of ⟦3⟧ tells us the area under the ⟦5⟧-trace curve for that fixed value of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.1",
+   "t": "p",
+   "en": "Write a couple of sentences explaining the geometric meaning of ⟦1⟧, where ⟦3⟧ is a fixed value of ⟦5⟧. Your explanation should refer to the parts of ⟨7⟩Figure⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the surface ⟦1⟧ with a cross section area with width shown in pink",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is an area under the ⟦3⟧-trace for the value ⟦5⟧, when we multiply that area by a constant width ⟦7⟧, we obtain the volume of a slab obtained by thickening the region under the ⟦9⟧ trace by a uniform thickness ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is an area under the ⟦3⟧-trace for the value ⟦5⟧, when we multiply that area by a constant width ⟦7⟧, we obtain the volume of a slab obtained by thickening the region under the ⟦9⟧ trace by a uniform thickness ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is continuous on ⟦3⟧, we can define the function ⟦5⟧ at every value of ⟦7⟧ in ⟦9⟧. Think about subdividing the ⟦11⟧-interval ⟦13⟧ into ⟦15⟧ subintervals and choosing a value ⟦17⟧ in each of those subintervals. Write a sentence describing the meaning of the sum ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.2.1",
+   "t": "p",
+   "en": "This sum will give us the sum of volumes of slabs with constant cross sections parallel to the ⟦1⟧-plane, where the cross sections look like the areas under the graphs of the ⟦3⟧ traces.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.1",
+   "t": "p",
+   "en": "This sum will give us the sum of volumes of slabs with constant cross sections parallel to the ⟦1⟧-plane, where the cross sections look like the areas under the graphs of the ⟦3⟧ traces.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1",
+   "t": "p",
+   "en": "Write a couple of sentences to explain why ⟦1⟧ determines the exact value of the volume under the surface ⟦3⟧ over the rectangle ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.2.1",
+   "t": "p",
+   "en": "As we let ⟦1⟧ go to infinity, the thickness of the slabs goes to 0 and we are just adding up all of the cross sectional areas of the surface parallel to the ⟦3⟧-plane, and so ⟦5⟧ gives us the volume of the solid under the surface ⟦7⟧ over the rectangle ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.3.1",
+   "t": "p",
+   "en": "As we let ⟦1⟧ go to infinity, the thickness of the slabs goes to 0 and we are just adding up all of the cross sectional areas of the surface parallel to the ⟦3⟧-plane, and so ⟦5⟧ gives us the volume of the solid under the surface ⟦7⟧ over the rectangle ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Iterated Integrals",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "The ideas that we explored in ⟨1⟩Preview Activity⟨/1⟩ work more generally and lead to the idea of an iterated integral. We will explore how these ideas generalize by considering a surface ⟦3⟧ such as the one shown in ⟨5⟩⟨/5⟩ over a rectangular region ⟦7⟧ satisfying ⟦9⟧ and ⟦11⟧. Our goal will be to use an interated integral to find the volume beneath this surface and above the ⟦13⟧-plane over the region ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "figcaption",
+   "en": "A surface and the region below it",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "To avoid technical issues, we assume that ⟦1⟧ is continuous. As in the Preview Activity, we define a function ⟦3⟧. The function ⟦5⟧ determines the net signed area of a slice of the solid. The slice has a fixed value of ⟦7⟧. By adjusting the slider in ⟨9⟩⟨/9⟩, you can see a tickened version of such a slice, which we will refer to as a slab. (Thus, a slice will is a ⟨11⟩two⟨/11⟩-dimensional object and a slab is a ⟨13⟩three⟨/13⟩-dimensional object.) You should also observe how the ⟨15⟩shape⟨/15⟩ of the slice changes as the value of ⟦17⟧ changes. This illustrates how it is essential to use an integral to find the area of a cross section, as this area cannot be determined by using only the value of ⟦19⟧ and simple formulas from geometry.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "figcaption",
+   "en": "A slab with variable position underneath a surface",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "If we add up the volumes of the slabs in ⟨1⟩⟨/1⟩, then we obtain an approximation for the volume of the solid between the surface and the ⟦3⟧-plane over the region ⟦5⟧. If we let ⟦7⟧ denote the thickness of each slab, the volume of the slab with constant ⟦9⟧-value ⟦11⟧ is ⟦13⟧. Hence, the sum ⟦15⟧ is an approximation of this volume. This sum is a Riemann summ of the single-variable function ⟦17⟧. Therefore, as we let the number ⟦19⟧ of slabs go to infinity we obtain the integral ⟦21⟧ as the volume of the solid.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Now remember how we originally defined ⟦1⟧ by using an integral. Thus, since the double integral represents the (net signed) volume of the solid enclosed by the ⟦3⟧-plane and the surface ⟦5⟧ over the region ⟦7⟧, we have ⟦9⟧. We call these nested integrals an ⟨11⟩iterated integral⟨/11⟩, which will prove to be a frequently-used tool for evaluating double integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "In our future discussions of double integrals, it will be helpful to recognize the roles of the different components of an interated integral. When we consider ⟦1⟧, the differentials ⟦3⟧ and ⟦5⟧ carry both geometric and computational meaning. From a computational perspective, that ⟦7⟧ is the ⟨9⟩inner⟨/9⟩ differential tells us that the limits of integration on the inner integral sign are values of ⟦11⟧: ⟦13⟧ for this rectangular region. Similarly, the position of ⟦15⟧ as the ⟨17⟩outer⟨/17⟩ differential tells us that when computing the inner integral, we consider ⟦19⟧ to be constant. After that computation is complete, we then have a single-variable integral on the interval with ⟦21⟧. Thinking geometrically, since the inner integral computes the area of a cross section of the solid, we can think of ⟦23⟧ as being the width of the rectangles whose areas are summed. Recalling that the ⟦25⟧ arose from the limit where we had previously used ⟦27⟧ to find the volume of a slab, we see that the outer integral can be considered as summing up the volumes of slabs of thickness ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "In our arguments above, we made the choice to integrate first with respect to ⟦1⟧ (holding ⟦3⟧ constant). We could just as easily have chosen to hold ⟦5⟧ constant first, which yields the double integral as an iterated integral that integrates first with respect to ⟦7⟧: ⟦9⟧. ⟨11⟩⟨/11⟩ allows you to change the direction of slicing and provides a visualization of the slabs whose volumes are integrated by the outer integral in this iterated integral.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "figcaption",
+   "en": "Decomposition of the solid below a surface into slices along constant ⟦1⟧-values (left) or ⟦3⟧-values (right)",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "The fact that integrating in either order results in the same value is known as Fubini's Theorem.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "h3",
+   "en": "Fubini's Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.11.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a continuous function on a rectangle ⟦3⟧, then ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "Fubini's theorem enables us to evaluate double integrals by using iterated integrals instead of resorting to the limit definition. Working with one integral at a time, we can use the Fundamental Theorem of Calculus from single-variable calculus to find the exact value of each integral, starting with the inner integral.",
+   "zh": null
+  },
+  {
+   "i": "4.13.0",
+   "t": "p",
+   "en": "This is another time in which we trade a multi-dimensional problem (double integral) for multiple one-dimensional problems that we have much more experience with.",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.14.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ on the rectangular domain ⟦3⟧ with ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.1.1",
+   "t": "p",
+   "en": "Viewing ⟦1⟧ as a fixed constant, use the Fundamental Theorem of Calculus to evaluate the integral ⟦3⟧ Note that you will be integrating with respect to ⟦5⟧, and holding ⟦7⟧ constant. Your result should be a function of ⟦9⟧ only.",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.3.1",
+   "t": "p",
+   "en": "Treating ⟦1⟧ as a constant we have ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.1.1",
+   "t": "p",
+   "en": "Next, use your result from (a) along with the Fundamental Theorem of Calculus to determine the value of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.3.1",
+   "t": "p",
+   "en": "Then ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.1.1",
+   "t": "p",
+   "en": "What is the value of ⟦1⟧? Write a sentence to interpret the meaning of this value for two out of the three different ways mentioned in ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.2.1",
+   "t": "p",
+   "en": "Using the results of parts (a) and (b) we have ⟦1⟧. Since ⟦3⟧ on ⟦5⟧, this result tells us that the volume of the solid bounded above the graph of ⟦7⟧ and below by the rectangle ⟦9⟧ is 800. The area of ⟦11⟧ is 48, so this result also tells us that the average value of ⟦13⟧ on ⟦15⟧ is ⟦17⟧. Additionally, if ⟦19⟧ was a density of a material on the region of integration, there would be 800 units of material total in the region.",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.3.1",
+   "t": "p",
+   "en": "Using the results of parts (a) and (b) we have ⟦1⟧. Since ⟦3⟧ on ⟦5⟧, this result tells us that the volume of the solid bounded above the graph of ⟦7⟧ and below by the rectangle ⟦9⟧ is 800. The area of ⟦11⟧ is 48, so this result also tells us that the average value of ⟦13⟧ on ⟦15⟧ is ⟦17⟧. Additionally, if ⟦19⟧ was a density of a material on the region of integration, there would be 800 units of material total in the region.",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.15.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ on the rectangle ⟦3⟧ with ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧ using an iterated integral. Choose an order for integration by deciding whether you want to integrate first with respect to ⟦3⟧ or ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.1",
+   "t": "p",
+   "en": "We evaluate ⟦1⟧ as an iterated integral, integrating first with respect to ⟦3⟧, then ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧ using the iterated integral whose order of integration is the opposite of the order you chose in (a).",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3.1",
+   "t": "p",
+   "en": "We evaluate ⟦1⟧ as an iterated integral, integrating first with respect to ⟦3⟧, then ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0.5.0.0",
+   "t": "p",
+   "en": "⟦0⟧, or",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0",
+   "t": "p",
+   "en": "We can evaluate the double integral ⟦1⟧ over a rectangle ⟦3⟧ as an iterated integral in one of two ways: ⟦5⟧ This process works because each inner integral represents a cross-sectional (signed) area and the outer integral then sums all of the cross-sectional (signed) areas. Fubini's Theorem guarantees that the resulting value is the same, regardless of the order in which we integrate.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.23.1.0",
+   "t": "p",
+   "en": "Evaluate each of the following double or iterated integrals exactly.",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.23.2.3.1",
+   "t": "p",
+   "en": "We integrate first with respect to ⟦1⟧, then with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.23.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.23.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.23.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.23.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.23.3.3.1",
+   "t": "p",
+   "en": "We integrate first with respect to ⟦1⟧, then with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.23.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.23.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.23.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.23.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.23.4.3.1",
+   "t": "p",
+   "en": "We integrate first with respect to ⟦1⟧, then with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.1.1",
+   "t": "p",
+   "en": "⟦0⟧, where ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.23.5.3.1",
+   "t": "p",
+   "en": "We integrate first with respect to ⟦1⟧, then with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.24.1.0",
+   "t": "p",
+   "en": "The temperature at any point on a metal plate in the ⟦1⟧ plane is given by ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are measured in inches and ⟦9⟧ in degrees Celsius. Consider the portion of the plate that lies on the rectangular region ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.1.1",
+   "t": "p",
+   "en": "Write an iterated integral whose value represents the volume under the surface ⟦1⟧ over the rectangle ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.24.2.3.1",
+   "t": "p",
+   "en": "An iterated integral whose value represents the volume under the surface ⟦1⟧ over the rectangle ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.1.1",
+   "t": "p",
+   "en": "Evaluate the iterated integral you determined in (a).",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.24.3.3.1",
+   "t": "p",
+   "en": "Integrating with respect to ⟦1⟧ then ⟦3⟧ gives us ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.1.1",
+   "t": "p",
+   "en": "Find the area of the rectangle, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.24.4.3.1",
+   "t": "p",
+   "en": "The area of the rectangle, ⟦1⟧, is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.1.1",
+   "t": "p",
+   "en": "Determine the exact average temperature, ⟦1⟧, over the region ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.24.5.3.1",
+   "t": "p",
+   "en": "The exact average temperature, ⟦1⟧, over the region ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.25.1.0",
+   "t": "p",
+   "en": "Consider the box with a sloped top that is given by the following description: the base is the rectangle ⟦1⟧, while the top is given by the plane ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.1.1",
+   "t": "p",
+   "en": "Write an iterated integral whose value represents the volume under ⟦1⟧ over the rectangle ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.2.3.1",
+   "t": "p",
+   "en": "An iterated integral whose value represents the volume under ⟦1⟧ over the rectangle ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.1.1",
+   "t": "p",
+   "en": "Evaluate the iterated integral you determined in (a).",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.3.3.1",
+   "t": "p",
+   "en": "Integrating with respect to ⟦1⟧ then ⟦3⟧ gives us ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.1.1",
+   "t": "p",
+   "en": "What is the exact average value of ⟦1⟧ over ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.4.3.1",
+   "t": "p",
+   "en": "The exact average value of ⟦1⟧ over ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.1.1",
+   "t": "p",
+   "en": "If you wanted to build a rectangular box (with an identical base) that has the same volume as the box with the sloped top described here, how tall would the rectangular box have to be?",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.25.5.3.1",
+   "t": "p",
+   "en": "The average value of ⟦1⟧ over ⟦3⟧ tells us the height of a rectangular box (with an identical base) that has the same volume as the box with the sloped top described here, so we need a box of height ⟦5⟧.",
+   "zh": null
+  }
+ ]
+}

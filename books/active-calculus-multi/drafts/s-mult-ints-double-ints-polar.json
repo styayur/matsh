@@ -1,0 +1,1279 @@
+{
+ "section": "s-mult-ints-double-ints-polar",
+ "source": "7e36c5aff4c434ba6896e754bf20a14b454f3d0e37351dba9d0508211d614029",
+ "count": 212,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Double Integrals in Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is the area element ⟦1⟧ in polar coordinates?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How do we convert a double integral in rectangular coordinates to a double integral in polar coordinates?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "Because we choose to cover polar coordinates in the chapter on the precalculus of multivariable functions, this section jumps right into how polar coordinates work in double integrals and provide some computational advantages. If you did not cover ⟨1⟩⟨/1⟩ when teaching ⟨3⟩⟨/3⟩, you will need to cover at least the subsection on polar coordinates before teaching this section. The preview activity in this section helps students recall important elements of points, graphs, and regions in polar coordinates before we apply the same slicing and iterated integral techniques as in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "This section has only two activities (plus the preview activity). For instructors who introduced polar coordinates in ⟨1⟩⟨/1⟩, it will be easy to cover this section in a single class meeting. Instead of having more activities in this section, we encourage instructors to reinforce that cylindrical coordinates are ⟨3⟩polar coordinates with ⟦3.1⟧⟨/3⟩ so that the section on triple integrals in cylindrical coordinates can also help students build skills in this area.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Suppose that we would like to integrate ⟦1⟧ over the unit disc ⟦3⟧ centered at the origin. Using the methods we have learned thus far tin the chapter, we could evaluate this double integral using the iterated integral ⟦5⟧. This relies on treating ⟦7⟧ as vertically simple, as suggested in ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "figcaption",
+   "en": "A unit disc centered at the origin with slices showing a vertically simple description",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "For this particular integral, we are unable to find an antiderivative of the integrand. Changing the order of integration does not help, as the region and the integrand are symmetric in ⟦1⟧ and ⟦3⟧. Furthermore, even if we could find an antiderivative, the inner limits of integration involve relatively complicated functions. However, the region of integration has rotational symmetry about the origin. This should make you think about polar coordinates, which we introduced in ⟨5⟩⟨/5⟩. In this section, we will see how we can use polar coordinates to write double integrals as iterated integrals, allowing us to both streamline the writing of the limits of integration and make evaluating the iterated integral easier.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "Recall that a point ⟦1⟧ in rectangular coordinates that is described by an ordered pair ⟦3⟧, where ⟦5⟧ is the displacement from ⟦7⟧ to the ⟦9⟧-axis and ⟦11⟧ is the displacement from ⟦13⟧ to the ⟦15⟧-axis can also be described with polar coordinates ⟦18⟧, where ⟦20⟧ is the distance from ⟦22⟧ to the origin and ⟦24⟧ is the angle formed by the line segment ⟦26⟧ and the positive ⟦28⟧-axis, as shown in ⟨30⟩Figure⟨/30⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "figcaption",
+   "en": "A plot with polar coordinate measurements labeled",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "Trigonometry and the Pythagorean Theorem allow for straightforward conversion from rectangular to polar, and vice versa. A reminder of these formulas, which were developed in ⟨1⟩⟨/1⟩, is included below.",
+   "zh": null
+  },
+  {
+   "i": "3.7.0",
+   "t": "h3",
+   "en": "Converting between rectangular and polar coordinates",
+   "zh": null
+  },
+  {
+   "i": "3.7.1.0.0.0",
+   "t": "h3",
+   "en": "From polar to rectangular",
+   "zh": null
+  },
+  {
+   "i": "3.7.1.0.0.1",
+   "t": "p",
+   "en": "Given polar coordinates ⟦1⟧ of a point ⟦3⟧, the rectangular coordinates ⟦5⟧ of ⟦7⟧ satisfy ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.1.0.1.0",
+   "t": "h3",
+   "en": "From rectangular to polar",
+   "zh": null
+  },
+  {
+   "i": "3.7.1.0.1.1",
+   "t": "p",
+   "en": "Given rectangular coordinates ⟦1⟧ of a point ⟦3⟧, the polar coordinates ⟦5⟧ of ⟦7⟧ satisfy ⟦9⟧, assuming ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.8",
+   "t": "p",
+   "en": "The labels in the box above are useful when thinking about converting the ⟨1⟩coordinates⟨/1⟩ of a point from one coordinate system to the other. As we think about iterated integrals, however, we will often need to take a function ⟦3⟧ in which the inputs are described in rectangular coordinates and rewrite it using polar coordinates. This task simply requires using substitutions for ⟦5⟧ and ⟦7⟧ given in the first part of the conversions.",
+   "zh": null
+  },
+  {
+   "i": "3.9",
+   "t": "p",
+   "en": "Recall that when considering polar coordinates, it is important to think about how the sign of ⟦1⟧ influences the position of a point. There are also multiple angle measurements in polar coordinates that can be used for a single point, so it will be helpful to think flexibly about ranges of ⟦3⟧ when describing regions in polar coordinates. Refer to ⟨5⟩⟨/5⟩ and later examples for different ways to interpret and make conversions between rectangular and polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.10",
+   "t": "p",
+   "en": "We can draw graphs of curves in polar coordinates in a similar way to how we do in rectangular coordinates. However, when plotting in polar coordinates, we use a grid that considers changes in angles and changes in distance from the origin. In particular, the angles ⟦1⟧ and distances ⟦3⟧ partition the plane into small wedges as shown in ⟨5⟩Figure⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.11.0",
+   "t": "figcaption",
+   "en": "The polar coordinate grid",
+   "zh": null
+  },
+  {
+   "i": "3.12.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.12.1.0",
+   "t": "p",
+   "en": "This Preview Activity asks you to practice converting some equations and regions between rectangular and polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.1.1",
+   "t": "p",
+   "en": "For each of the following polar equations, draw a plot in the plane of the curve. Write a sentence for each graph to explain why the equation is satisfied. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.12.3.1.1",
+   "t": "p",
+   "en": "Draw a plot of the region described by the following inequalities: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.12.4.1.1",
+   "t": "p",
+   "en": "Sketch the region in the ⟦1⟧-plane with ⟦3⟧, ⟦5⟧, and inside the circle ⟦7⟧. State inequalities for ⟦9⟧ and ⟦11⟧ that describe the region.",
+   "zh": null
+  },
+  {
+   "i": "3.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.12.5.1.1",
+   "t": "p",
+   "en": "Sketch the region in the ⟦1⟧-plane that lies between the circles ⟦3⟧ and ⟦5⟧. State inequalities for ⟦7⟧ and ⟦9⟧ that describe the region.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Integration in Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.0",
+   "t": "li",
+   "en": "Convert the area element to polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.1",
+   "t": "li",
+   "en": "Describe the region of integration with inequalities that correspond to fixing one coordinate and bounding the other in a consistent way.",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.2",
+   "t": "li",
+   "en": "Convert the integrand ⟦1⟧ to polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "To find a way to evaluate the double integral ⟦1⟧ where ⟦3⟧ is the unit disk using polar coordinates, we will find a way to write this double integral as an iterated integral in the variables ⟦5⟧ and ⟦7⟧. We will need to complete three steps to transform this double integral into polar coordinates: ⟦9⟧ The second and third of these steps are already things we have discussed in the context of understanding polar coordinates, and we will return to them for this specific integral shortly. However, understanding how to write the area element ⟦11⟧ in polar coordinates is a new topic. To do this, we focus on how the area element ⟦13⟧ can be written in terms of ⟦15⟧ and ⟦17⟧ in the context of polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "To write ⟦1⟧ in polar coordinates, we start by remembering what ⟦3⟧ represents. It comes from ⟦5⟧, which is the ⟨7⟩area⟨/7⟩ of the base of a rectangular prism used to approximate a volume. In rectangular coordinates, ⟦9⟧, which leads to ⟦11⟧. To think in polar coordinates, we need to consider the area of a ⟨13⟩polar⟨/13⟩ rectangle with ⟦15⟧ and ⟦17⟧. ⟨19⟩⟨/19⟩ shows two polar rectangles with the same values of ⟦21⟧ and ⟦23⟧. However, the figure illustrates that a polar rectangle located farther from the origin has greater area than one located closer to the origin, even when ⟦25⟧ and ⟦27⟧ are the same for the two polar rectangles. This suggests that ⟦29⟧ depends on not only ⟦31⟧ and ⟦33⟧ but also ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "figcaption",
+   "en": "Polar rectangles with the same ⟦1⟧ and ⟦3⟧ at different distances from the origin have different areas",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Before stating and justifying the formula for ⟦1⟧ in polar coordinates, it's worth also thinking about what the units on ⟦3⟧ are. They need to be units of area, so suppose that ⟦5⟧ and ⟦7⟧ are both measured in centimeters. Then ⟦9⟧ in rectangular coordinates has units square centimeters, which is an area unit. However, in polar coordinates, ⟦11⟧ is measured in radians. Conventionally, we treat quantities measured in radians as lacking units, so ⟦13⟧ would have units of centimeters, which is a unit of length, not area.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.1",
+   "t": "p",
+   "en": "In polar coordinates, the area element is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.1",
+   "t": "p",
+   "en": "Remember that the ⟨1⟩⟨/1⟩ to defining the double integral involved breaking each coordinate into smaller pieces which created a collection of smaller (rectangular) regions that we used to create our Riemann sum. We can do the same procedure in terms of polar coordinates, and we could have our smaller pieces be in terms of some small changes in ⟦3⟧ and ⟦5⟧, such as the regions on the polar grid in ⟨7⟩⟨/7⟩. Notice however that, as we showed in ⟨9⟩⟨/9⟩, even though the changes in ⟦11⟧ and ⟦13⟧ used to define the grid are all the same, a region farther from the origin has larger area than one closer to the origin. This suggests that understanding how to measure the area of a piece described by ⟦15⟧ and ⟦17⟧, as shown in ⟨19⟩⟨/19⟩, will be more complicated than in rectangular coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.2",
+   "t": "p",
+   "en": "We first consider the area of the annulus between ⟦1⟧ and ⟦3⟧, shown in ⟨5⟩⟨/5⟩. The area of this region is the difference between the area of a disk of radius ⟦7⟧ and the area of a disk of radius ⟦9⟧: ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.3.0",
+   "t": "figcaption",
+   "en": "The annular region in the plane bounded by the circles of radius ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.4",
+   "t": "p",
+   "en": "We need to measure the area of the portion of the annulus satisfying ⟦1⟧. Let ⟦3⟧ be the change in ⟦5⟧ for the small piece for which we want to find the area. Because we are using radian measures for angles, the fraction of the annulus we are considering is ⟦7⟧. This means that the area of this small piece is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.5.0",
+   "t": "figcaption",
+   "en": "An area described by ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.6",
+   "t": "p",
+   "en": "Now we can reorganize our expression for ⟦1⟧ by writing ⟦3⟧ as the difference of two squares. This gives ⟦5⟧, where ⟦7⟧. Note that as ⟦9⟧ gets smaller, ⟦11⟧ and ⟦13⟧ get closer to the same value, which means that ⟦15⟧. Since we can easily convert the function ⟦17⟧ to polar coordinates with ⟨19⟩the conversion equations⟨/19⟩ to be ⟦21⟧, we can then approximate a double integral ⟦23⟧ with a Riemann sum of the form ⟦25⟧. Notice that here, instead of the ⟦27⟧ that we had in a Riemann sum using rectangular coordinates, our integrand is multiplied by ⟦29⟧. This leads us to the realization that we need to use ⟦31⟧ when writing a double integral as an iterated integral in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Returning briefly to our discussion of units, notice that ⟦1⟧ has units of square centimeters if ⟦3⟧ and ⟦5⟧ (and thus ⟦7⟧) are measured in centimeters. This is an area unit, as desired. Before getting into describing more complicated regions in polar coordinates, we return to the example of evaluating ⟦9⟧ over the unit disc ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ on the disk ⟦3⟧. Our goal in this example is to evaluate ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2",
+   "t": "p",
+   "en": "In rectangular coordinates the double integral ⟦1⟧ can be written as the iterated integral ⟦3⟧, where the vertically simple slicing is shown in ⟨5⟩⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.3",
+   "t": "p",
+   "en": "We cannot evaluate this iterated integral because ⟦1⟧ does not have an elementary antiderivative with respect to either ⟦3⟧ or ⟦5⟧. However, since ⟦7⟧ and the region ⟦9⟧ is circular, it is natural to wonder whether converting to polar coordinates will allow us to evaluate the new integral. To do so, we replace ⟦11⟧ with ⟦13⟧, ⟦15⟧ with ⟦17⟧, and ⟦19⟧ with ⟦21⟧ to obtain ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.4",
+   "t": "p",
+   "en": "The disc ⟦1⟧ is described in polar coordinates by the inequalities ⟦3⟧ and ⟦5⟧. Therefore, it follows that ⟦7⟧. We can evaluate the resulting iterated polar integral as follows: ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "We now focus on the second conversion step: convert the region of integration described by inequalities that correspond to fixing one coordinate and bounding the other in a consistent way. Similar to how we used vertically simple and horizontally simple descriptions for rectangular regions, we want to set up inequalities by holding one of our coordinates constant and setting boundary functions for the other coordinate.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.1",
+   "t": "p",
+   "en": "A region is called ⟨1⟩radially simple⟨/1⟩ if it can be described by a set of inequalities of the form ⟦4⟧, corresponding geometrically to the region in ⟨6⟩⟨/6⟩",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.2.0",
+   "t": "figcaption",
+   "en": "A radially simple region with slices along constant ⟦1⟧ values shown in gray",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.3",
+   "t": "p",
+   "en": "A region is called ⟨1⟩angularly simple⟨/1⟩ if it can be described by a set of inequalities of the form ⟦4⟧, corresponding geometrically to the region in ⟨6⟩⟨/6⟩",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.4.0",
+   "t": "figcaption",
+   "en": "An angularly simple region with slices along constant ⟦1⟧ values shown in gray",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "Note that the unit disc ⟦1⟧ we have considered throughout this section can be considered both radially simple and angularly simple since all of the bounds of integration are constant. ⟨3⟩⟨/3⟩ shows how ⟦5⟧ can be considered radially simple.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "figcaption",
+   "en": "The unit disk centered at the origin with slices showing a radially simple description",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "Regions that are angularly simple but ⟨1⟩not⟨/1⟩ radially simple do not arise with much frequency. Thus, while we have defined both types of simple regions for completeness, we will not spend time on an example of a region that is angularly simple but not radially simple.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "Each of the types of regions above corresponds to exactly the necessary description to use an iterated integral. With a radially simple region, for any fixed value of ⟦1⟧ in the interval ⟦3⟧, a slice along this constant ⟦5⟧ value corresponds to a ray from the origin in the sector between the grey lines in ⟨7⟩⟨/7⟩. Along this ray with ⟦9⟧, the region of interest has upper and lower bounds on the ⟦11⟧-coordinate. In fact, ⟦13⟧ describes the upper boundary for every value of ⟦15⟧ in ⟦17⟧. Similarly, ⟦19⟧ describes the lower boundary for every value of ⟦21⟧ in ⟦23⟧. Geometrically, this means that along every gray dashed slice where ⟦25⟧ is constant, the region has the same upper and lower boundary curves, shown in red and blue, respectively.",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "While angularly simple regions are used less frequently than radially simple regions, a parallel structure is used. Along every slice with a constant value of ⟦1⟧ in ⟦3⟧, represented by the gray, dashed curves in ⟨5⟩⟨/5⟩, the upper bound on ⟦7⟧ is given by the function ⟦9⟧ and the lower bound is given by ⟦11⟧, shown by the red and blue bounding curves in ⟨13⟩⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15",
+   "t": "p",
+   "en": "Just as in the rectangular coordinate case, especially complicated regions may need to be split into several different regions that are radially or angularly simple.",
+   "zh": null
+  },
+  {
+   "i": "4.16.0",
+   "t": "h3",
+   "en": "Double integrals in polar coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.16.1",
+   "t": "p",
+   "en": "The double integral ⟦1⟧ in rectangular coordinates can be converted to a double integral in polar coordinates as ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.16.2",
+   "t": "p",
+   "en": "If the region ⟦1⟧ is radially simple with ⟦3⟧ and ⟦5⟧, then ⟦7⟧. If the region ⟦9⟧ is angularly simple with ⟦11⟧ and ⟦13⟧, then ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17",
+   "t": "p",
+   "en": "Note again that the order of integration corresponds to the manner in which we have sliced the region of integration. The variable being held constant along a slice is the last variable to be integrated, just as was the case with iterated integrals in rectangular coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.18.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.18.1",
+   "t": "p",
+   "en": "Suppose that we have a piece of metal in the shape of a quarter annulus ⟦1⟧, as shown in ⟨3⟩⟨/3⟩. The circular arcs bounding the region have radius ⟦5⟧ and ⟦7⟧, and the region lies in the first quadrant. The metal is heated so that the temperature in degrees Celsius at the point ⟦9⟧ is given by ⟦11⟧. That is, the temperature is 12 times the distance between the origin and the point. In this example, we will find the ⟨13⟩average value⟨/13⟩ of ⟦15⟧ over the region ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.18.2.0",
+   "t": "figcaption",
+   "en": "A planar region representing a metal plate in the shape of one quarter of the annulus between circles of radius 2 and 3",
+   "zh": null
+  },
+  {
+   "i": "4.18.3",
+   "t": "p",
+   "en": "To find the average value of ⟦1⟧ on ⟦3⟧, we must compute ⟦5⟧. We can compute the area of ⟦7⟧ using geometry, as its area is one quarter the area of the annulus between the circles of radius ⟦9⟧ and ⟦11⟧ centered at the origin. That annulus has area ⟦13⟧, so ⟦15⟧ has area ⟦17⟧. To compute the double integral, we will use an iterated integral. This will require finding inequalities that allow us to describe ⟦19⟧. Notice first that ⟦21⟧ is neither horizontally simple nor vertically simple, so evaluating ⟦23⟧ rectangular coordinates would require that we set up multiple iterated integrals. However, in polar coordinates, we see that ⟦25⟧ is both radially simple and angularly simple. That is, ⟦27⟧ is a polar rectangle, which we can describe as ⟦29⟧. Using this description of ⟦31⟧ in polar coordinates along with the facts that ⟦33⟧ and ⟦35⟧, we can evaluate the double integral: ⟦37⟧. Therefore, the average temperature of the metal plate is ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19",
+   "t": "p",
+   "en": "While there is no firm rule for when polar coordinates can or should be used, they are a natural alternative anytime the domain of integration may be expressed simply in polar form and/or when the integrand involves expressions such as ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.20.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.20.1.0",
+   "t": "p",
+   "en": "In this activity, we will find the volume of the solid region ⟦1⟧ above the ⟦3⟧-plane, below the paraboloid ⟦5⟧, and outside the cylinder ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.1.1",
+   "t": "p",
+   "en": "We will find the volume by computing a double integral ⟦1⟧ where ⟦3⟧ is an appropriate region in the ⟦5⟧-plane. Sketch the region ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.2.1",
+   "t": "p",
+   "en": "The annulus between the circles of radius ⟦1⟧ and ⟦3⟧, both centered at the origin.",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.3.1",
+   "t": "p",
+   "en": "The paraboloid intersects the ⟦1⟧-plane in the circle ⟦3⟧, so the region over which we want to integrate is the region ⟨5⟩inside⟨/5⟩ this circle and ⟨7⟩outside⟨/7⟩ the circle ⟦9⟧, which is the intersection of the cylinder with the ⟦11⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.1.1",
+   "t": "p",
+   "en": "Write inequalities to describe ⟦1⟧ in polar coordinates. Write a couple of sentences explaining why it would be very difficult to describe ⟦3⟧ using rectangular coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.3.1",
+   "t": "p",
+   "en": "Because we have a full annulus, the bounds on ⟦1⟧ are ⟦3⟧. The inner circle has radius ⟦5⟧ and the outer circle has radius ⟦7⟧, so we have ⟦9⟧. This region is neither vertically simple nor horizontally simple, so it could not be set up as a single iterated integral in rectangular coordinates. To describe the region in rectangular coordinates (without relying on symmetry) would require four regions. One would have ⟦11⟧, one would have ⟦13⟧, and the other two would have ⟦15⟧ with one having ⟦17⟧ and the other having ⟦19⟧. The boundary functions on these regions would be part of the circles, expressing ⟦21⟧ as a function of ⟦23⟧ for the appropriate portion of the circle.",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.1.1",
+   "t": "p",
+   "en": "Use an interated integral in polar coordinates to find the volume of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.20.4.3.1",
+   "t": "p",
+   "en": "We evaluate the integral in polar coordinates as follows: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.21",
+   "t": "p",
+   "en": "The next activity asks you to find the volume between two surfaces in three-dimensional space. To do this, you will find it useful to think of the functions involved in polar coordinates from the very beginning.",
+   "zh": null
+  },
+  {
+   "i": "4.22.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.22.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.22.1.1",
+   "t": "p",
+   "en": "Use polar coordinates to find the volume of the solid between the cone ⟦1⟧ and the paraboloid ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.22.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.22.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.22.3.1",
+   "t": "p",
+   "en": "In polar coordinates, we have ⟦1⟧ and ⟦3⟧. To see where the cone and the paraboloid intersect, we set the equations equal to one another: ⟦5⟧ Thus, the solid lies entirely above the disc ⟦7⟧ with ⟦9⟧ (and ⟦11⟧). We have that ⟦13⟧ is the upper surface of the solid and ⟦15⟧ is the lower surface. The volume is thus found by ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.23",
+   "t": "p",
+   "en": "Perhaps the surfaces in ⟨1⟩⟨/1⟩ brought thoughts of cylindrical coordinates to your mind. The next section will generalize the idea of a double integral to a triple integral, and after that, we will consider integration using cylindrical and spherical coordinates as well.",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0",
+   "t": "p",
+   "en": "The area element ⟦1⟧ in polar coordinates is determined by the area of a slice of an annulus and is given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0.1.0",
+   "t": "p",
+   "en": "To convert the double integral ⟦1⟧ to an iterated integral in polar coordinates, we substitute ⟦3⟧ for ⟦5⟧, ⟦7⟧ for ⟦9⟧, and ⟦11⟧ for ⟦13⟧ to obtain the iterated integral (where the order of integration is determined by whether the region is described as radially or angularly simple) ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "p",
+   "en": "You can find many more problems involving the conversion of points, graphs, and region between rectangular and polar coordinates in ⟨1⟩⟨/1⟩. The exercises of this section will be focused on applications of these conversion to double integrals.",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.1.3.0.0",
+   "t": "p",
+   "en": "Sketch (and label) the region of integration.",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.1.3.1.0",
+   "t": "p",
+   "en": "Convert the given iterated integral to one in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.1.3.2.0",
+   "t": "p",
+   "en": "Evaluate the iterated integral in (b).",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.1.3.3.0",
+   "t": "p",
+   "en": "State one possible interpretation of the value you found in (c).",
+   "zh": null
+  },
+  {
+   "i": "6.19.1.1",
+   "t": "p",
+   "en": "Consider the iterated integral ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.19.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.19.2.1.0.0.0",
+   "t": "p",
+   "en": "The region ⟦1⟧ defined by ⟦3⟧ and ⟦5⟧ is the portion of the circle centered at the origin of radius 3 that is in the third quadrant.",
+   "zh": null
+  },
+  {
+   "i": "6.19.2.1.0.3.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is the density of the lamina defined by ⟦3⟧, then ⟦5⟧ represents the mass of the lamina.",
+   "zh": null
+  },
+  {
+   "i": "6.19.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.19.3.1.0.0.0",
+   "t": "p",
+   "en": "The region ⟦1⟧ defined by ⟦3⟧ and ⟦5⟧ is the portion of the circle centered at the origin of radius 3 that is in the third quadrant.",
+   "zh": null
+  },
+  {
+   "i": "6.19.3.1.0.1.0",
+   "t": "p",
+   "en": "The region ⟦1⟧ is described in polar coordinates by ⟦3⟧ and ⟦5⟧. With ⟦7⟧ and ⟦9⟧ we have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.19.3.1.0.2.0",
+   "t": "p",
+   "en": "Dividing ⟦1⟧ into ⟦3⟧ shows that ⟦5⟧. Using this fact gives us ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.19.3.1.0.3.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is the density of the lamina defined by ⟦3⟧, then ⟦5⟧ represents the mass of the lamina.",
+   "zh": null
+  },
+  {
+   "i": "6.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.1.3.0.0",
+   "t": "p",
+   "en": "Set up and evaluate an iterated integral in polar coordinates whose value is the area of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.1.3.1.0",
+   "t": "p",
+   "en": "Determine the exact average value of ⟦1⟧ over the upper half of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.1.3.2.0",
+   "t": "p",
+   "en": "Find the exact center of mass of the lamina over the portion of ⟦1⟧ that lies in the first quadrant and has its mass density distribution given by ⟦3⟧. (Before making any calculations, where do you expect the center of mass to lie? Why?)",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.1.3.3.0",
+   "t": "p",
+   "en": "Find the exact volume of the solid that lies under the surface ⟦1⟧ and over the unit disk, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region that lies inside the unit circle in the plane. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.20.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.20.2.1.0.2.0",
+   "t": "p",
+   "en": "The region and density function are symmetric around the line ⟦1⟧, so we should expect the center of mass to lie on this line. The center of mass is at point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.20.3.1.0.0.0",
+   "t": "p",
+   "en": "The unit disk ⟦1⟧ is described in polar coordinates as ⟦3⟧ and ⟦5⟧. So an iterated integral in polar coordinates whose value is the area of ⟦7⟧ is ⟦9⟧. The value of this iterated integral is ⟦11⟧, which is exactly the area of the unit circle.",
+   "zh": null
+  },
+  {
+   "i": "6.20.3.1.0.1.0",
+   "t": "p",
+   "en": "The upper half ⟦1⟧ of ⟦3⟧ is represented by restricting ⟦5⟧ to ⟦7⟧. Since the area of this half-disk is ⟦9⟧, the exact average value of ⟦11⟧ over the upper half of ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.3.1.0.2.0",
+   "t": "p",
+   "en": "The region and density function are symmetric around the line ⟦1⟧, so we should expect the center of mass to lie on this line. The inequalities ⟦3⟧ describe the first quadrant region ⟦5⟧ of ⟦7⟧. The area of ⟦9⟧ is ⟦11⟧. The center of mass ⟦13⟧ of this region with mass density distribution given by ⟦15⟧ is found by ⟦17⟧ and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.20.3.1.0.3.0",
+   "t": "p",
+   "en": "The volume is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.21.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.21.1.1.1.0.0",
+   "t": "p",
+   "en": "sketch and label the region of integration,",
+   "zh": null
+  },
+  {
+   "i": "6.21.1.1.1.1.0",
+   "t": "p",
+   "en": "convert the integral to the other coordinate system (if given in polar, to rectangular; if given in rectangular, to polar), and",
+   "zh": null
+  },
+  {
+   "i": "6.21.1.1.1.2.0",
+   "t": "p",
+   "en": "choose one of the two iterated integrals to evaluate exactly.",
+   "zh": null
+  },
+  {
+   "i": "6.21.1.1",
+   "t": "p",
+   "en": "For each of the following iterated integrals, ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.21.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.21.2.1.0.0.0",
+   "t": "p",
+   "en": "The region is the third quadrant portion of the disk centered at the origin of radius 3. In rectangular coordinates an equivalent iterated integral is ⟦1⟧. Evaluating the integral in polar coordinates yields ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.2.1.0.1.0",
+   "t": "p",
+   "en": "The region is the disk ⟦1⟧ centered at ⟦3⟧ of radius 1. To convert to polar coordinates we substitute for ⟦5⟧ and ⟦7⟧ to see that ⟦9⟧. So an equivalent iterated integral in polar coordinates is ⟦11⟧. Evaluating the integral in polar coordinates yields ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.2.1.0.2.0",
+   "t": "p",
+   "en": "To convert the equation ⟦1⟧ to rectangular coordinates, we proceed as follows: ⟦3⟧. So the equation ⟦5⟧ is the circle centered at the point ⟦7⟧ with radius ⟦9⟧. With ⟦11⟧ we only get the right half of the circle, so an equivalent iterated integral in rectangular coordinates is ⟦13⟧. Evaluating the integral in polar coordinates yields ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.2.1.0.3.0",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ is the line through the origin with slope 1 and the graph of ⟦3⟧ is the top half of the unit circle. The circle and the lie ⟦5⟧ intersect at ⟦7⟧. In polar coordinates the unit circle has equation ⟦9⟧ and the line ⟦11⟧ makes and angle of ⟦13⟧ with the positive ⟦15⟧-axis. Thus, an equivalent iterated integral in polar coordinates is ⟦17⟧. Evaluating the integral in polar coordinates using the identity for yields ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.21.3.1.0.0.0",
+   "t": "p",
+   "en": "The region is the third quadrant portion of the disk centered at the origin of radius 3. In rectangular coordinates an equivalent iterated integral is ⟦1⟧. Evaluating the integral in polar coordinates yields ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.3.1.0.1.0",
+   "t": "p",
+   "en": "The region is the disk ⟦1⟧ centered at ⟦3⟧ of radius 1. To convert to polar coordinates we substitute for ⟦5⟧ and ⟦7⟧ to see that ⟦9⟧. So an equivalent iterated integral in polar coordinates is ⟦11⟧. Evaluating the integral in polar coordinates yields ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.3.1.0.2.0",
+   "t": "p",
+   "en": "To convert the equation ⟦1⟧ to rectangular coordinates, we proceed as follows: ⟦3⟧. So the equation ⟦5⟧ is the circle centered at the point ⟦7⟧ with radius ⟦9⟧. With ⟦11⟧ we only get the right half of the circle, so an equivalent iterated integral in rectangular coordinates is ⟦13⟧. Evaluating the integral in polar coordinates yields ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.21.3.1.0.3.0",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ is the line through the origin with slope 1 and the graph of ⟦3⟧ is the top half of the unit circle. The circle and the lie ⟦5⟧ intersect at ⟦7⟧. In polar coordinates the unit circle has equation ⟦9⟧ and the line ⟦11⟧ makes and angle of ⟦13⟧ with the positive ⟦15⟧-axis. Thus, an equivalent iterated integral in polar coordinates is ⟦17⟧. Evaluating the integral in polar coordinates using the identity for yields ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.22.1.0",
+   "t": "p",
+   "en": "Consider the circle given by ⟦1⟧ as shown in ⟨3⟩Figure⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.22.1.1.0",
+   "t": "figcaption",
+   "en": "The circle ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.1.1",
+   "t": "p",
+   "en": "Determine a polar curve in the form ⟦1⟧ that traces out the circle ⟦3⟧. To do this, you should substitute ⟦5⟧ and ⟦7⟧ into the rectangular coordinate equation and solve for ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.2.1",
+   "t": "p",
+   "en": "After you substitute, you should expand and combine like terms. You will also want to factor your expression and disregard the ⟦1⟧ solution.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.3.1",
+   "t": "p",
+   "en": "The circle ⟦1⟧ can be described as ⟦3⟧ with ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.22.2.4.1",
+   "t": "p",
+   "en": "When expanded, the equation of the circle is ⟦1⟧. We can write this in polar coordinates as ⟦3⟧, or ⟦5⟧. Thus, the circle ⟦7⟧ can be described as ⟦9⟧ with ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.1.1",
+   "t": "p",
+   "en": "Find the exact average value of ⟦1⟧ over the interior of the circle ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.2.1",
+   "t": "p",
+   "en": "Use a radially simple description of your region with your result from part a as the upper bound.",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.22.3.4.1",
+   "t": "p",
+   "en": "The circle ⟦1⟧ has radius 1, so ⟦3⟧. Note that ⟦5⟧ can be written in polar form as ⟦7⟧. Thus, the average value of ⟦9⟧ over ⟦11⟧ is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.1.1",
+   "t": "p",
+   "en": "Find the volume under the surface ⟦1⟧ over the region ⟦3⟧, where ⟦5⟧ is the region bounded above by the line ⟦7⟧ and below by the circle. We have provided a sketch of this as the shaded region in ⟨9⟩Figure⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.1.2.0",
+   "t": "figcaption",
+   "en": "The region between the circle ⟦1⟧ and the line ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.22.4.3.1",
+   "t": "p",
+   "en": "In polar coordinates, the line ⟦1⟧ is represented as ⟦3⟧, or ⟦5⟧, or ⟦7⟧. Therefore, the region ⟦9⟧ is described by ⟦11⟧ with ⟦13⟧. So the under the surface ⟦15⟧ over the region ⟦17⟧ is given by ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.1.1",
+   "t": "p",
+   "en": "Explain why in both of the previous parts it is advantageous to use polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.2.1",
+   "t": "p",
+   "en": "In (b), it is very difficult to integrate ⟦1⟧ in rectangular coordinates, and in (c) the region ⟦3⟧ is much more easily described in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.22.5.3.1",
+   "t": "p",
+   "en": "In (b), it is very difficult to integrate ⟦1⟧ in rectangular coordinates, and in (c) the region ⟦3⟧ is much more easily described in polar coordinates.",
+   "zh": null
+  }
+ ]
+}

@@ -18,6 +18,11 @@ import {requireLibrary} from '../universalia/gates.mjs';
 const sha=data=>createHash('sha256').update(data).digest('hex');
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
 const pinned=json('books/editions.lock.json');
+// node scripts/book/verify-editions.mjs --pin   records the fingerprint of each newly
+// imported edition instead of refusing to check it; it is the only way a build can
+// later prove that a page, a formula or an image has not moved since it was reviewed.
+const pin=process.argv.includes('--pin');
+const fresh=new Set();
 const report=[];
 const read=path=>readFileSync('dist/'+path,'utf8');
 const catalog=JSON.parse(read('volumes.json')).volumes;
@@ -50,9 +55,17 @@ report.push({id:'calculus-with-julia',chapters:original.length,coverage:{en:orig
 const targets=new Set(),links=[],assets=new Set();
 for(const b of textbooks){
  const {manifest:m,sections,coverage}=b;
- const expected=pinned[m.id];
- assert(expected,'Unreviewed edition '+m.id);
- assert.equal(sha(readFileSync('books/'+m.id+'/manifest.json')),expected.manifest);
+ let expected=pinned[m.id];
+ if(!expected){
+  // --pin records the fingerprint of a newly imported edition so that every later
+  // build proves the pages, formulas and images are still the ones that were checked.
+  // Without it an unlisted edition is a regression, not something to silently accept.
+  assert(pin,'Unreviewed edition '+m.id);
+  fresh.add(m.id);
+  expected={pages:sections.length,formulas:0,images:0,linkedImages:0};
+ }
+ const manifestSha=sha(readFileSync('books/'+m.id+'/manifest.json'));
+ if(expected.manifest!==undefined)assert.equal(manifestSha,expected.manifest);
  assert.equal(sections.length,expected.pages);
  const entry=catalog.find(v=>v.metadata.id===m.id);
  assert.deepEqual(entry.chapters,sections);
@@ -131,9 +144,13 @@ for(const b of textbooks){
    }
   }
  }
- assert.equal(stats.formulas,expected.formulas);
- assert.equal(stats.images,expected.images);
- assert.equal(stats.external,expected.linkedImages);
+ if(fresh.has(m.id))pinned[m.id]={manifest:manifestSha,pages:sections.length,
+  formulas:stats.formulas,images:stats.images,linkedImages:stats.external};
+ else{
+  assert.equal(stats.formulas,expected.formulas);
+  assert.equal(stats.images,expected.images);
+  assert.equal(stats.external,expected.linkedImages);
+ }
  report.push(stats);
  writeFileSync('dist/'+m.id+'-search.json',JSON.stringify(search));
  writeFileSync('dist/'+m.id+'-structures.json',JSON.stringify(structures));
@@ -146,4 +163,15 @@ requireLibrary(report);
 writeFileSync('dist/editions-audit.json',JSON.stringify(audit,null,2)+'\n');
 writeFileSync('dist/formula-audit.json',JSON.stringify(auditFormulas.report()));
 writeFileSync('dist/book-ir.json',JSON.stringify({schema:1,chapters:registry}));
+if(fresh.size){
+ const {execSync}=await import('node:child_process');
+ const listed=execSync('git ls-files books/editions.lock.json',{encoding:'utf8'}).trim();
+ // A build never rewrites the versioned lock file: --pin is the deliberate act of
+ // recording an edition, and it says so on the console for the diff to be reviewed.
+ assert(!listed||pin,'books/editions.lock.json is tracked; update it deliberately, not from a build');
+ if(listed)console.log('updating the tracked books/editions.lock.json');
+ writeFileSync('books/editions.lock.json',JSON.stringify(
+  Object.fromEntries(Object.entries(pinned).sort(([a],[b])=>a<b?-1:1)),null,1)+'\n');
+ console.log('pinned', [...fresh].join(', '));
+}
 console.log(audit);

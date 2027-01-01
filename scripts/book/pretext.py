@@ -467,6 +467,9 @@ DROP = {'idx', 'imageinfo', 'recommendations', 'editor', 'version', 'project',
         'publisher', 'isbn', 'webwork', 'annotation', 'inlinemedia', 'slate',
         'precon', 'usages', 'prerequisites', 'notation', 'learning-objectives',
         'comment', 'todo', 'hiddennotes', 'metadata', 'dc', 'cross-references'}
+# An empty <webwork/> in running text names the exercise system rather than embedding a
+# problem: Active Calculus writes "answers to all non-<webwork/> exercises".
+NOMEN = {'webwork': 'WeBWorK'}
 # Elements whose *content* is verbatim and must never be translated.
 OPAQUE = {'pre', 'code', 'verb', 'c', 'sage', 'asy', 'asymptote', 'mathml'}
 FORMAT = {'em': 'em', 'strong': 'strong', 'ti': 'i', 'q': 'q', 'term': 'dfn',
@@ -494,6 +497,11 @@ CALLOUT = {'definition': 'Definition', 'theorem': 'Theorem', 'example': 'Example
 
 def h16(*parts):
     return hashlib.sha256('\x00'.join(parts).encode()).hexdigest()[:16]
+
+
+# Exercise sets are numbered: an item whose statement is only on the exercise server still
+# has to occupy its place in the list.
+KEEP_EMPTY = ('exercise', 'problem', 'question', 'activity', 'exploration')
 
 
 def norm(s):
@@ -665,6 +673,8 @@ class Converter:
     # ---- dispatch ---------------------------------------------------------
     def node(self, el, ctx, order):
         t = el.tag.replace(XI, 'xi:')
+        if t in NOMEN and not (el.get('source') or el.get('href')):
+            return ['span', {}, NOMEN[t]]
         if t in DROP:
             return None
         if t == 'm':
@@ -687,7 +697,8 @@ class Converter:
         if t == 'ref':
             return self.xref(el, ctx, order, own=True)
         if t == 'fn':
-            det = ['details', {'id': self.anchor('fn', None, order, 'footnote'),
+            # An xml:id on a footnote is a target for <xref>, so the fold has to carry it.
+            det = ['details', {'id': self.anchor('fn', el.get(XID), order, 'footnote'),
                                'kind': 'footnote'}]
             det.append(['summary', {}, 'Footnote'])
             body = self.flow(el, ctx, order, 'fn')
@@ -703,7 +714,7 @@ class Converter:
             kids = self.inline(el, ctx)
             return [tag, a] + kids if kids else None
         if t in ('p', 'blockquote', 'paragraphs'):
-            return self.para(el, ctx, order, t)
+            return self.paragraph(el, ctx, order, t)
         if t in ('ul', 'ol'):
             kids = []
             for i, c in enumerate(list(el)):
@@ -749,10 +760,16 @@ class Converter:
             n = self.node(c, ctx, i)
             if n:
                 kids.append(n)
+        # Whatever the element is called upstream, an xml:id on it is a place a
+        # cross-reference can point at, so the container has to carry that anchor.
+        sid = el.get(XID)
+        attr = {'kind': 'x-' + t}
+        if sid:
+            attr['id'] = self.anchor('grp', sid, order, t)
         if kids:
-            return ['div', {'kind': 'x-' + t}] + kids
+            return ['div', attr] + kids
         body = self.inline(el, ctx)
-        return ['div', {'kind': 'x-' + t}] + self.rewrap(body, ctx) if body else None
+        return ['div', attr] + self.rewrap(body, ctx) if body else None
 
     def rewrap(self, parts, ctx):
         """Whitespace-normalise text leaves; keep node order untouched."""
@@ -801,6 +818,11 @@ class Converter:
         if el.text:
             out.append(el.text)
         for i, c in enumerate(list(el)):
+            if c.tag in NOMEN and not (c.get('source') or c.get('href')):
+                out.append(['span', {}, NOMEN[c.tag]])
+                if c.tail:
+                    out.append(c.tail)
+                continue
             if c.tag in DROP:
                 if c.tail:
                     out.append(c.tail)
@@ -816,18 +838,68 @@ class Converter:
                 out.append(c.tail)
         return out
 
-    def para_nodes(self, parts, ctx, order, name):
+    def para_nodes(self, parts, ctx, order, name, sid=None):
         kids = self.rewrap(parts, ctx)
         has = any((not isinstance(k, str)) or k.strip() for k in kids)
         if not has:
             return None
         return ['p', {'kind': 'paragraph',
-                      'id': self.anchor('p', None, order, name + json.dumps(
+                      'id': self.anchor('p', sid, order, name + json.dumps(
                           [k if isinstance(k, str) else k[0] for k in kids],
                           ensure_ascii=False)[:120])}] + kids
 
     def para(self, el, ctx, order, t):
-        return self.para_nodes(self.inline_only(el, ctx), ctx, order, t)
+        return self.para_nodes(self.inline_only(el, ctx), ctx, order, t, el.get(XID))
+
+    def paragraph(self, el, ctx, order, t):
+        """Upstream sometimes nests a whole block inside a running paragraph: CLP puts
+        <fact> and <theorem> boxes inside <p>, Active Calculus an <example>.  A paragraph
+        node cannot hold them and inline_only() would silently drop the box, so the run is
+        split into sibling blocks around each nested element instead."""
+        kids = list(el)
+        # HTML forbids these inside <p>, so an upstream paragraph wrapping one is split.
+        deep = set(BLOCK) | set(CALLOUT) | {'ul', 'ol', 'figure', 'sidebyside',
+                                            'tabular', 'table'}
+        if not any(c.tag in deep for c in kids):
+            return self.para(el, ctx, order, t)
+        out, cur = [], []
+        sid = el.get(XID)
+
+        def flush(first=False):
+            if not cur:
+                return
+            n = self.para_nodes(list(cur), ctx, order, t, sid if first else None)
+            if n:
+                out.append(n)
+            del cur[:]
+
+        if el.text:
+            cur.append(el.text)
+        for i, c in enumerate(kids):
+            if c.tag in DROP:
+                if c.tail:
+                    cur.append(c.tail)
+                continue
+            if c.tag in BLOCK or c.tag in CALLOUT:
+                flush(not out)
+                n = self.node(c, ctx, order + i)
+                if n:
+                    out.append(n)
+            else:
+                n = self.node(c, ctx, order + i)
+                if n:
+                    cur.append(n)
+            if c.tail:
+                cur.append(c.tail)
+        flush(not out)
+        if not out:
+            return None
+        if len(out) == 1:
+            return out[0]
+        a = {'kind': 'flow'}
+        if sid:
+            a['id'] = self.anchor('grp', sid, order, t)
+        return ['div', a] + out
 
     def title(self, el, ctx, order):
         d = ctx.get('depth', 1)
@@ -962,7 +1034,12 @@ class Converter:
     def table(self, el, ctx, order):
         rows = []
         head = el.get('firstrowh') == 'yes' or el.get('header')
-        for ri, r in enumerate(el.findall('row')):
+        # PreTeXt writes rows either as direct children or wrapped in <tabular>.
+        src = el.findall('row')
+        if not src:
+            for tab in el.findall('tabular'):
+                src += tab.findall('row')
+        for ri, r in enumerate(src):
             cells = []
             for ci, c in enumerate(r.findall('cell')):
                 parts = self.inline_only(c, ctx)
@@ -982,7 +1059,20 @@ class Converter:
             return None
         mid = el.get('middle')
         body = rows[1:] if (head and rows) else rows
-        out = ['table', {}]
+        a = {}
+        if el.get(XID):
+            # Active Calculus points its activity cross-references at a table's xml:id.
+            a['id'] = self.anchor('table', el.get(XID), order, 'table')
+        out = ['table', a]
+        cap = el.find('title')
+        if cap is None:
+            cap = el.find('caption')
+        if cap is not None:
+            n = self.para_nodes(self.inline_only(cap, ctx), ctx, order, 'caption')
+            if n:
+                n[0] = 'caption'
+                n[1]['kind'] = 'caption'
+                out.append(n)
         if head and rows:
             out.append(['thead', {}, rows[0]])
         out.append(['tbody', {}] + body)
@@ -1031,6 +1121,27 @@ class Converter:
         ctx['depth'] = saved
         return kids if len(kids) > 1 else None
 
+    def has_content(self, nodes):
+        """True when a block carries something a reader can actually work with.
+
+        A heading or a 'Exercise' label is not content: Active Calculus keeps the text of
+        its WeBWorK and Doenet exercises on the exercise server, so those blocks arrive
+        empty and would otherwise print as a bare title."""
+        for n in nodes:
+            if isinstance(n, str):
+                if n.strip():
+                    return True
+                continue
+            if n[0] in ('math', 'img', 'pre', 'code', 'table', 'ul', 'ol', 'details',
+                        'figure', 'blockquote'):
+                return True
+            if n[0] == 'p' and n[1].get('kind') not in ('label', 'heading',
+                                                        'server-only'):
+                return True
+            if self.has_content(n[2:]):
+                return True
+        return False
+
     def block(self, el, ctx, order, t):
         sid = el.get(XID)
         kind = t
@@ -1046,8 +1157,22 @@ class Converter:
             return kids if len(kids) > 1 else None
         head = CALLOUT.get(t)
         body = self.flow(el, ctx, order, t)
+        titled = any(n[1].get('kind') == 'heading' for n in body)
         if not body:
-            return None
+            if t not in KEEP_EMPTY and el.find('title') is None:
+                # Nothing upstream to show at all: the statement lives on the exercise
+                # server.  Answers and hints are left out quietly, but a missing exercise
+                # would break the numbering of the section, so it keeps its place.
+                self.notes.append(['server-only-' + t, sid or el.get('label') or ''])
+                return None
+            body = []
+        if not self.has_content(body):
+            self.notes.append(['statementless-' + t, sid or el.get('label') or ''])
+            # The reader localises this line: it is apparatus of the edition, not prose
+            # carried over from the source, so it is not a translation unit.
+            body = body + [['p', {'kind': 'server-only',
+                                  'id': self.anchor('p', None, order,
+                                                    'statementless' + t)}]]
         if t in ('solution', 'answer', 'hint'):
             det = ['details', {'kind': kind,
                                'id': self.anchor(kind, sid, order, t)}]
@@ -1079,7 +1204,9 @@ def collect_ids(root, page, out, skip=()):
         sid = el.get(XID) or el.get('id')
         cur = anchor
         if sid and sid not in skip:
-            out.setdefault(sid, {'page': page, 'anchor': sid})
+            # The edition gives every element carrying an xml:id the anchor s-<id>, so a
+            # cross-reference has to name that anchor rather than the bare source id.
+            out.setdefault(sid, {'page': page, 'anchor': 's-' + sid})
             cur = sid
         for c in list(el):
             walk(c, cur)

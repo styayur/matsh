@@ -195,14 +195,22 @@ function unitsOf(doc) {
 }
 
 if (mode === 'worklist') {
-  let n = 0;
+  let n = 0, carried = 0;
   for (const section of sections) {
+    const file = root + '/drafts/' + section.id + '.json';
     const units = unitsOf(load(section));
-    writeJson(root + '/drafts/' + section.id + '.json',
-      {section: section.id, source: section.upstream, count: units.length, units});
+    // A regenerated worklist must never throw away prose already translated: a
+    // translation stays only while its unit is the same unit of the same source.
+    const prior = existsSync(file)
+      ? new Map(JSON.parse(readFileSync(file, 'utf8')).units.map((u) => [u.i, u])) : new Map();
+    for (const u of units) {
+      const p = prior.get(u.i);
+      if (p?.zh && p.en === u.en && p.t === u.t) { u.zh = p.zh; carried++; }
+    }
+    writeJson(file, {section: section.id, source: section.upstream, count: units.length, units});
     n += units.length;
   }
-  console.log('worklist', sections.length, 'sections,', n, 'units');
+  console.log('worklist', sections.length, 'sections,', n, 'units; carried', carried);
 }
 
 // sync: re-derive the worklist after the English source moved (a converter fix,

@@ -1,0 +1,1651 @@
+{
+ "section": "sec-area",
+ "source": "a85f8ff807b2a62459d48734074898b0e127317453060c0412cd89cfd5898a63",
+ "count": 274,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Area between curves",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "h3",
+   "en": "Area between curves",
+   "zh": null
+  },
+  {
+   "i": "1.1",
+   "t": "p",
+   "en": "Before we continue our exploration of different methods for integrating functions, we have now have sufficient tools to examine some simple applications of definite integrals. One of the motivations for our definition of ⟨1⟩integral⟨/1⟩ was the problem of finding the area between some curve and the ⟦3⟧-axis for ⟦5⟧ running between two specified values. More precisely ⟦7⟧ is equal to the signed area between the curve ⟦9⟧, the ⟦11⟧-axis, and the vertical lines ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "We found the area of this region by approximating it by the union of tall thin rectangles, and then found the exact area by taking the limit as the width of the approximating rectangles went to zero. We can use the same strategy to find areas of more complicated regions in the ⟦1⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "As a preview of the material to come, let ⟦1⟧ and ⟦3⟧ and suppose that we are interested in the area of the region ⟦5⟧ that is sketched in the left hand figure below.",
+   "zh": null
+  },
+  {
+   "i": "1.5",
+   "t": "p",
+   "en": "We already know that ⟦1⟧ is the area of the region ⟦3⟧ sketched in the middle figure above and that ⟦5⟧ is the area of the region ⟦7⟧ sketched in the right hand figure above. Now the region ⟦9⟧ of the left hand figure can be constructed by taking the region ⟦11⟧ of center figure and removing from it the region ⟦13⟧ of the right hand figure. So the area of ⟦15⟧ is exactly ⟦17⟧ This computation depended on the assumption that ⟦19⟧ and, in particular, that the curves ⟦21⟧ and ⟦23⟧ did not cross. If they do cross, as in this figure",
+   "zh": null
+  },
+  {
+   "i": "1.7",
+   "t": "p",
+   "en": "then we have to be a lot more careful. The idea is to separate the domain of integration depending on where ⟦1⟧ changes sign i.e. where the curves intersect. We will illustrate this in Example⟨4⟩⟨/4⟩ below.",
+   "zh": null
+  },
+  {
+   "i": "1.8",
+   "t": "p",
+   "en": "Let us start with an example that makes the link to Riemann sums and definite integrals quite explicit.",
+   "zh": null
+  },
+  {
+   "i": "1.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.9.1",
+   "t": "h3",
+   "en": "The area between ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.9.2",
+   "t": "p",
+   "en": "Find the area bounded by the curves ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.0.0",
+   "t": "p",
+   "en": "Before we do any calculus, it is a very good idea to make a sketch of the area in question. The curves ⟦1⟧, ⟦3⟧ and ⟦5⟧ are all straight lines, while the curve ⟦7⟧ is a parabola whose apex is at ⟦9⟧ and then curves down (because of the minus sign in ⟦11⟧) with ⟦13⟧-intercepts at ⟦15⟧. Putting these together gives",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.0.4",
+   "t": "p",
+   "en": "Notice that the curves ⟦1⟧ and ⟦3⟧ intersect when ⟦5⟧, namely when ⟦7⟧. Hence the curve ⟦9⟧ lies above the line ⟦11⟧ for all ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.1",
+   "t": "li",
+   "en": "We are to find the area of the shaded region. Each point ⟦1⟧ in this shaded region has ⟦4⟧ and ⟦7⟧ . When we were defining the integral (way back in Definition⟨10⟩⟨/10⟩) we used ⟦12⟧ and ⟦15⟧ to denote the smallest and largest allowed values of ⟦18⟧ ; let's do that here too. Let's also use ⟦21⟧ to denote the bottom curve (i.e. to denote the smallest allowed value of ⟦24⟧ for a given ⟦27⟧ ) and use ⟦30⟧ to denote the top curve (i.e. to denote the largest allowed value of ⟦33⟧ for a given ⟦36⟧ ). So in this example ⟦39⟧ and the shaded region is ⟦42⟧",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.2.0.3.0",
+   "t": "li",
+   "en": "Pick a natural number ⟦1⟧ (that we will later send to infinity), then",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.2.0.3.1",
+   "t": "li",
+   "en": "subdivide the region into ⟦1⟧ narrow slices, each of width ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.2.0.3.2",
+   "t": "li",
+   "en": "For each ⟦1⟧ , slice number ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , and we approximate its area by the area of a rectangle. We pick a number ⟦13⟧ between ⟦16⟧ and ⟦19⟧ and approximate the slice by a rectangle whose top is at ⟦22⟧ and whose bottom is at ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.2.0.3.3",
+   "t": "li",
+   "en": "Thus the area of slice ⟦1⟧ is approximately ⟦4⟧ (as shown in the figure below).",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.2.0",
+   "t": "p",
+   "en": "We use the same strategy as we used when defining the integral in Section⟨1⟩⟨/1⟩: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.3",
+   "t": "li",
+   "en": "So the Riemann sum approximation of the area is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.9.3.2.4",
+   "t": "li",
+   "en": "By taking the limit as ⟦1⟧ (i.e. taking the limit as the width of the rectangles goes to zero), we convert the Riemann sum into a definite integral (see Definition⟨4⟩⟨/4⟩) and at the same time our approximation of the area becomes the exact area: ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "1.10",
+   "t": "p",
+   "en": "Oof! Thankfully we generally do not need to go through the Riemann sum steps to get to the answer. Usually, provided we are careful to check where curves intersect and which curve lies above which, we can just jump straight to the integral ⟦1⟧ So let us redo the above example.",
+   "zh": null
+  },
+  {
+   "i": "1.11.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.11.1",
+   "t": "h3",
+   "en": "Example ⟨1⟩⟨/1⟩ revisited",
+   "zh": null
+  },
+  {
+   "i": "1.11.2",
+   "t": "p",
+   "en": "Find the area bounded by the curves ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.11.3.2.0.0",
+   "t": "p",
+   "en": "We first sketch the region",
+   "zh": null
+  },
+  {
+   "i": "1.11.3.2.0.4",
+   "t": "p",
+   "en": "and verify ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ that ⟦3⟧ lies above the curve ⟦5⟧ on the region ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.11.3.2.1",
+   "t": "li",
+   "en": "The area between the curves is then ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.12.1",
+   "t": "h3",
+   "en": "The area between ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.12.2",
+   "t": "p",
+   "en": "Find the area of the finite region bounded by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.0.0.1.0",
+   "t": "li",
+   "en": "The curve ⟦1⟧ is a parabola. The point on this parabola with the smallest ⟦4⟧ -coordinate is ⟦7⟧ . As ⟦10⟧ increases, ⟦13⟧ increases so the parabola opens upward.",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.0.0.1.1",
+   "t": "li",
+   "en": "The curve ⟦1⟧ is also a parabola. The point on this parabola with the largest value of ⟦4⟧ has ⟦7⟧ (so that the negative term in ⟦10⟧ is zero). So the point with the largest value of ⟦13⟧ is is ⟦16⟧ . As ⟦19⟧ moves away from ⟦22⟧ , either to the right or to the left, ⟦25⟧ decreases. So the parabola opens downward. The parabola crosses the ⟦28⟧ -axis when ⟦31⟧ . That is, when ⟦34⟧ and ⟦37⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.0.0.1.2",
+   "t": "li",
+   "en": "The two parabolas intersect when ⟦1⟧ , or ⟦4⟧ So there are two points of intersection, one being ⟦7⟧ , ⟦10⟧ and the other being ⟦13⟧ , ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.0.0.1.3",
+   "t": "li",
+   "en": "The finite region between the curves lies between these two points of intersection.",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.0.0",
+   "t": "p",
+   "en": "Start by sketching the region: ⟦1⟧ This leads us to the sketch",
+   "zh": null
+  },
+  {
+   "i": "1.12.3.9.1",
+   "t": "li",
+   "en": "So on this region we have ⟦1⟧ , the top curve is ⟦4⟧ and the bottom curve is ⟦7⟧ . Hence the area is given by ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "1.12.3",
+   "t": "p",
+   "en": "⟦0⟧ This is a little different from the previous question, since we are not given bounding lines ⟦2⟧ and ⟦4⟧ instead we have to determine the minimum and maximum allowed values of ⟦7⟧ by determining where the curves intersect. Hence our very first task is to get a good idea of what the region looks like by sketching it. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.13.1",
+   "t": "h3",
+   "en": "The area between ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.2",
+   "t": "p",
+   "en": "Find the area of the finite region bounded by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.13.3.4.0",
+   "t": "li",
+   "en": "The curve ⟦1⟧ , or equivalently ⟦4⟧ is a parabola. The point on this parabola with the smallest ⟦7⟧ -coordinate has ⟦10⟧ (so that the positive term in ⟦13⟧ is zero). So the point on this parabola with the smallest ⟦16⟧ -coordinate is ⟦19⟧ . As ⟦22⟧ increases, ⟦25⟧ increases so the parabola opens to the right.",
+   "zh": null
+  },
+  {
+   "i": "1.13.3.4.1",
+   "t": "li",
+   "en": "The curve ⟦1⟧ is a straight line of slope ⟦4⟧ that passes through ⟦7⟧ , ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.3.4.2",
+   "t": "li",
+   "en": "The two curves intersect when ⟦1⟧ , or ⟦4⟧ So there are two points of intersection, one being ⟦7⟧ , ⟦10⟧ and the other being ⟦13⟧ , ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.3.4.3.0",
+   "t": "p",
+   "en": "Putting this all together gives us the sketch",
+   "zh": null
+  },
+  {
+   "i": "1.13.3",
+   "t": "p",
+   "en": "⟦0⟧ We show two different solutions to this problem. The first takes the approach we have in Example⟨2⟩⟨/2⟩ but leads to messy algebra. The second requires a little bit of thinking at the beginning but then is quite straightforward. Before we get to that we should start by by sketching the region. ⟦4⟧ As noted above, we can find the area of this region by approximating it by a union of narrow vertical rectangles, as we did in Example ⟨6⟩⟨/6⟩ though it is a little harder. The easy way is to approximate it by a union of narrow horizontal rectangles. Just for practice, here is the hard solution. The easy solution is after it.",
+   "zh": null
+  },
+  {
+   "i": "1.13.4.2.0.0",
+   "t": "p",
+   "en": "As we have done previously, we approximate the region by a union of narrow vertical rectangles, each of width ⟦1⟧. Two of those rectangles are illustrated in the sketch",
+   "zh": null
+  },
+  {
+   "i": "1.13.4.2.1",
+   "t": "li",
+   "en": "In this region, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ . The curve at the top of the region is ⟦10⟧ The curve at the bottom of the region is more complicated. To the left of ⟦13⟧ the lower half of the parabola gives the bottom of the region while to the right of ⟦16⟧ the straight line gives the bottom of the region. So ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.4.2.2",
+   "t": "li",
+   "en": "Just as before, the area is still given by the formula ⟦1⟧ , but to accommodate our ⟦4⟧ , we have to split up the domain of integration when we evaluate the integral. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.4.2.3",
+   "t": "li",
+   "en": "The third integral is straightforward, while we evaluate the first two via the substitution rule. In particular, set ⟦1⟧ and replace ⟦4⟧ . Also ⟦7⟧ . Hence ⟦10⟧ Oof!",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.0",
+   "t": "li",
+   "en": "Look at our sketch of the region again each point ⟦2⟧ in our region has ⟦5⟧ and ⟦8⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.1.0.1.0",
+   "t": "li",
+   "en": "⟦0⟧ to denote the smallest allowed value of ⟦3⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.1.0.1.1",
+   "t": "li",
+   "en": "⟦0⟧ to denote the largest allowed value of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.1.0.1.2",
+   "t": "li",
+   "en": "⟦0⟧ (⟨3⟩⟦3.0⟧⟨/3⟩ stands for ⟨5⟩left⟨/5⟩) to denote the smallest allowed value of ⟦7⟧ , when the ⟦10⟧ -coordinate is ⟦13⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.1.0.1.3",
+   "t": "li",
+   "en": "⟦0⟧ (⟨3⟩⟦3.0⟧⟨/3⟩ stands for ⟨5⟩right⟨/5⟩) to denote the largest allowed value of ⟦7⟧ , when the ⟦10⟧ -coordinate is ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.1.0",
+   "t": "p",
+   "en": "Let's use ⟦1⟧ So, in this example, ⟦3⟧ and the shaded region is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.2.0.3.0",
+   "t": "li",
+   "en": "Pick a natural number ⟦1⟧ (that we will later send to infinity), then",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.2.0.3.1",
+   "t": "li",
+   "en": "subdivide the interval ⟦1⟧ into ⟦4⟧ narrow subintervals, each of width ⟦7⟧ . Each subinterval cuts a thin horizontal slice from the region (see the figure below).",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.2.0.3.2",
+   "t": "li",
+   "en": "We approximate the area of slice number ⟦1⟧ by the area of a thin horizontal rectangle (indicated by the dark rectangle in the figure below). On this slice, the ⟦4⟧ -coordinate runs over a very narrow range. We pick a number ⟦7⟧ , somewhere in that range. We approximate slice ⟦10⟧ by a rectangle whose left side is at ⟦13⟧ and whose right side is at ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.2.0.3.3",
+   "t": "li",
+   "en": "Thus the area of slice ⟦1⟧ is approximately ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.2.0",
+   "t": "p",
+   "en": "Our strategy is now nearly the same as that used in Example⟨1⟩⟨/1⟩: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.5.6.3",
+   "t": "li",
+   "en": "The desired area is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.13.5",
+   "t": "p",
+   "en": "⟦0⟧ The easy way to determine the area of our region is to approximate by narrow horizontal rectangles, rather than narrow vertical rectangles. (Really we are just swapping the roles of ⟦2⟧ and ⟦4⟧ in this problem) ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "1.14",
+   "t": "p",
+   "en": "One last example.",
+   "zh": null
+  },
+  {
+   "i": "1.15.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.15.1",
+   "t": "h3",
+   "en": "Another area",
+   "zh": null
+  },
+  {
+   "i": "1.15.2",
+   "t": "p",
+   "en": "Find the area between the curves ⟦1⟧ and ⟦3⟧ with ⟦5⟧ running from ⟦7⟧ to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.15.3",
+   "t": "p",
+   "en": "⟦0⟧ This one is a little trickier since (as we shall see) the region is split into two pieces and we need to treat them separately.",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.0.0",
+   "t": "p",
+   "en": "Again we start by sketching the region.",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.0.4",
+   "t": "p",
+   "en": "We want the shaded area.",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.1.0.11.0",
+   "t": "li",
+   "en": "to the left of ⟦1⟧ , the top boundary is part of the straight line ⟦4⟧ and the bottom boundary is part of the curve ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.1.0.11.1",
+   "t": "li",
+   "en": "while to the right of ⟦1⟧ , the top boundary is part of the curve ⟦4⟧ and the bottom boundary is part of the straight line ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.1.0",
+   "t": "p",
+   "en": "Unlike our previous examples, the bounding curves ⟦1⟧ and ⟦3⟧ cross in the middle of the region of interest. They cross when ⟦5⟧ and ⟦7⟧, i.e. when ⟦9⟧. So ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.2.0",
+   "t": "p",
+   "en": "Thus the formulae for the top and bottom boundaries are ⟦1⟧ We may compute the area of interest using our canned formula ⟦3⟧ but since the formulas for ⟦5⟧ and ⟦7⟧ change at the point ⟦9⟧, we must split the domain of the integral in two at that point ⟨11⟩⟨11.0⟩Footnote⟨/11.0⟩⟦11.1⟧⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.15.4.0.3",
+   "t": "li",
+   "en": "Our integral over the domain ⟦1⟧ is split into an integral over ⟦4⟧ and one over ⟦7⟧ : ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.1.11.0",
+   "t": "li",
+   "en": "On the graph below, sketch the four rectangles.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.1.11.1",
+   "t": "li",
+   "en": "Calculate the Riemann approximation.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.1",
+   "t": "p",
+   "en": "We want to approximate the area between the graphs of ⟦1⟧ and ⟦3⟧ from ⟦5⟧ to ⟦7⟧ using a left Riemann sum with ⟦9⟧ rectangles. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.2.1",
+   "t": "p",
+   "en": "When we say ⟨1⟩area between,⟨/1⟩ we want positive area, ⟨3⟩not⟨/3⟩ signed area.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.3.1",
+   "t": "p",
+   "en": "Area between curves ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.2.9.0",
+   "t": "li",
+   "en": "⟦0⟧ : The distance from ⟦3⟧ to ⟦6⟧ is 1, so our first rectangle has height 1.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.2.9.1",
+   "t": "li",
+   "en": "⟦0⟧ : The distance from ⟦3⟧ to ⟦6⟧ is 0, so our second rectangle has height 0.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.2.9.2",
+   "t": "li",
+   "en": "⟦0⟧ : The distance from ⟦3⟧ to ⟦6⟧ is 1, so our third rectangle has height 1.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.2.9.3",
+   "t": "li",
+   "en": "⟦0⟧ : The distance from ⟦3⟧ to ⟦6⟧ is ⟦9⟧ , so our fourth rectangle has height ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.4.2",
+   "t": "p",
+   "en": "The intervals of our rectangles are ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧. Since we're taking a left Riemann sum, we find the height of the rectangles at the left endpoints of the intervals. ⟦9⟧ So, our approximation for the area between the two curves is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.1.7.0",
+   "t": "li",
+   "en": "Draw the five (vertical) rectangles on the picture below corresponding to a right Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.1.7.1",
+   "t": "li",
+   "en": "Draw five rectangles on the picture below we might use if we were using horizontal rectangles.",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.1",
+   "t": "p",
+   "en": "We want to approximate the bounded area between the curves ⟦1⟧ and ⟦3⟧ using ⟦5⟧ rectangles. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.2.1",
+   "t": "p",
+   "en": "We're taking rectangles that reach from one function to the other.",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.3.1",
+   "t": "p",
+   "en": "(a) Vertical rectangles:",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.3.3",
+   "t": "p",
+   "en": "(b) One possible answer:",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.4.1.0.0.0",
+   "t": "p",
+   "en": "We are finding the area in the interval from ⟦1⟧ to ⟦3⟧. Since we're taking ⟦5⟧ rectangles, our rectangles cover the following intervals: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.4.1.0.1.0",
+   "t": "p",
+   "en": "We are finding the area in the interval from ⟦1⟧ to ⟦3⟧. (In general, when we switch from horizontal rectangles to vertical, the limits of integration will change--it's only coincidence that they are the same in this example.) Since we're taking ⟦5⟧ rectangles, these rectangles cover the following intervals of the ⟦7⟧-axis: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.4.1.0.1.2",
+   "t": "p",
+   "en": "The question doesn't specify which endpoints we're using. Let's use upper endpoints, to match part (a).",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.2.1",
+   "t": "p",
+   "en": "Write down a definite integral that represents the finite area bounded by the curves ⟦1⟧ and ⟦3⟧ for ⟦5⟧. ⟨7⟩Do not evaluate the integral explicitly.⟨/7⟩",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.3.1",
+   "t": "p",
+   "en": "Draw a sketch first.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.5.1",
+   "t": "p",
+   "en": "The curves intersect when ⟦1⟧ and ⟦3⟧. To find these points, we set: ⟦5⟧ For ⟦7⟧, the curves intersect at ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.5.2",
+   "t": "p",
+   "en": "A handy observation is that, since both curves are continuous and they do not meet each other between ⟦1⟧ and ⟦3⟧, we don't have to worry about dividing our area into two regions: one of the functions is always on the top, and the other is always on the bottom.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.5.3",
+   "t": "p",
+   "en": "Using vertical strips:",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.5.5",
+   "t": "p",
+   "en": "The top and bottom boundaries of the specified region are ⟦1⟧ and ⟦3⟧, respectively. So, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.2.1",
+   "t": "p",
+   "en": "Write down a definite integral that represents the area of the finite region bounded by the line ⟦1⟧ and the parabola ⟦3⟧. ⟨5⟩Do not evaluate the integral explicitly.⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.3.1",
+   "t": "p",
+   "en": "Draw a sketch first.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.5.1",
+   "t": "p",
+   "en": "We need to find where the curves intersect. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.5.2",
+   "t": "p",
+   "en": "The curves intersect at ⟦1⟧ and ⟦3⟧. Using horizontal strips:",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.5.4",
+   "t": "p",
+   "en": "we have ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.2.1",
+   "t": "p",
+   "en": "Write down a definite integral that represents the area of the finite plane region bounded by ⟦1⟧ and ⟦3⟧, where ⟦5⟧ is a constant. ⟨7⟩Do not evaluate the integral explicitly.⟨/7⟩",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.3.1",
+   "t": "p",
+   "en": "You can probably find the intersections by inspection.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.5.1",
+   "t": "p",
+   "en": "If the curves intersect at ⟦1⟧, then ⟦3⟧ The curves intersect at ⟦5⟧ and ⟦7⟧. (It is also possible to find these points by inspection.) Using vertical strips:",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.5.3",
+   "t": "p",
+   "en": "We want the ⟦1⟧-values of the functions. We write the top function as ⟦3⟧ (we care about the positive square root, not the negative one) and we write the bottom function as ⟦5⟧. Then we have ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.2.1",
+   "t": "p",
+   "en": "Write down a definite integral that represents the area of the finite region bounded between the line ⟦1⟧ and the curve ⟦3⟧. ⟨5⟩Do not evaluate the integral explicitly.⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.3.1",
+   "t": "p",
+   "en": "To find the intersection, plug ⟦1⟧ into the equation ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.5.1",
+   "t": "p",
+   "en": "The curves intersect when ⟦1⟧ and ⟦3⟧. So, the curves intersect at ⟦5⟧ and ⟦7⟧. Using vertical strips:",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.5.3",
+   "t": "p",
+   "en": "we have ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.2.1",
+   "t": "p",
+   "en": "Find the area of the region bounded by the graph of ⟦1⟧ and the ⟦3⟧--axis between ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.3.1",
+   "t": "p",
+   "en": "If the bottom function is the ⟦1⟧-axis, this is a familiar question.",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.5.2",
+   "t": "p",
+   "en": "The area between the curve ⟦1⟧ and the ⟦3⟧-axis, with ⟦5⟧ running from ⟦7⟧ to ⟦9⟧, is exactly the definite integral of ⟦11⟧ with limits ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.2.1",
+   "t": "p",
+   "en": "Find the area of the finite region between the curves ⟦1⟧ and ⟦3⟧, by first identifying the points of intersection and then integrating.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.1",
+   "t": "p",
+   "en": "Part of the job is to determine whether ⟦1⟧ lies above or below ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.5.1",
+   "t": "p",
+   "en": "If the curves ⟦1⟧ and ⟦3⟧ intersect at ⟦5⟧, then ⟦7⟧ Furthermore, ⟦9⟧ is positive for all ⟦11⟧. That is, the curve ⟦13⟧ lies above the line ⟦15⟧ for all ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.5.3",
+   "t": "p",
+   "en": "We therefore evaluate the integral: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.2.1",
+   "t": "p",
+   "en": "Calculate the area of the finite region enclosed by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.3.1",
+   "t": "p",
+   "en": "Guess the intersection points by trying small integers.",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.5.1",
+   "t": "p",
+   "en": "The following sketch contains the graphs of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.5.3",
+   "t": "p",
+   "en": "From the sketch, it looks like the two curves cross when ⟦1⟧ and when ⟦3⟧ and nowhere⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ else. Indeed, when ⟦7⟧ we have ⟦9⟧ and when ⟦11⟧ we have ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.2.5.4",
+   "t": "p",
+   "en": "To antidifferentiate ⟦1⟧, we write ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.2.1",
+   "t": "p",
+   "en": "Find the area of the finite region bounded between the two curves ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.3.1",
+   "t": "p",
+   "en": "Draw a sketch first. You can also exploit a symmetry of the region to simplify your solution.",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.5.1",
+   "t": "p",
+   "en": "Here is a sketch of the specified region.",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.5.3",
+   "t": "p",
+   "en": "Both functions are even, so the region is symmetric about the ⟦1⟧--axis. So, we will compute the area of the part with ⟦3⟧ and multiply by ⟦5⟧. The curves ⟦7⟧ and ⟦9⟧ intersect when ⟦11⟧ or ⟦13⟧, which is the case ⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ when ⟦17⟧. So, using vertical strips as in the figure above, the area (including the multiplication by 2) is ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.2.1",
+   "t": "p",
+   "en": "Find the area of the finite region that is bounded by the graphs of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.3.1",
+   "t": "p",
+   "en": "Figure out where the two curves cross. To determine which curve is above the other, try evaluating ⟦1⟧ and ⟦3⟧ for some simple value of ⟦5⟧. Alternatively, consider ⟦7⟧ very close to zero.",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.5.1",
+   "t": "p",
+   "en": "For our computation, we will need an antiderivative of ⟦1⟧, which can be found using the substitution ⟦3⟧, ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.5.2",
+   "t": "p",
+   "en": "The two functions ⟦1⟧ and ⟦3⟧ are clearly equal at ⟦5⟧. If ⟦7⟧, then the functions are equal when ⟦9⟧ The function ⟦11⟧ is the larger of the two on the interval ⟦13⟧, as can be seen by plugging in ⟦15⟧, say, or by observing that when ⟦17⟧ is very small ⟦19⟧ and ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.4.5.4",
+   "t": "p",
+   "en": "The area in question is therefore: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.2.1",
+   "t": "p",
+   "en": "Find the area to the left of the ⟦1⟧--axis and to the right of the curve ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.3.1",
+   "t": "p",
+   "en": "Think about whether it will easier to use vertical strips or horizontal strips.",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.5.1.3.0",
+   "t": "li",
+   "en": "The curve intercepts the ⟦1⟧ -axis when ⟦4⟧ and ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.5.1.3.1",
+   "t": "li",
+   "en": "The ⟦1⟧ -values of the curve are negative when ⟦4⟧ , and positive elsewhere.",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.5.1",
+   "t": "p",
+   "en": "First, let's figure out what our curve ⟦1⟧ looks like. ⟦3⟧ This leads to the figure below. We're evaluating the area from ⟦5⟧ to ⟦7⟧. Since ⟦9⟧ is negative there, the length of our (horizontal) slices are ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.1.1",
+   "t": "p",
+   "en": "Find the area of the finite region below ⟦1⟧ and above both ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.2.1",
+   "t": "p",
+   "en": "Writing an integral for this is nasty. How can you avoid it?",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.4.1",
+   "t": "p",
+   "en": "Let's begin by sketching our region. Note that ⟦1⟧ and ⟦3⟧ are the top halves of circles centred at the origin with radii 1 and 3, respectively.",
+   "zh": null
+  },
+  {
+   "i": "2.1.6.4.3",
+   "t": "p",
+   "en": "Our region is the difference of two quarter-circles, so we find its area using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.2.1",
+   "t": "p",
+   "en": "The graph below shows the finite region between ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.2.3",
+   "t": "p",
+   "en": "Find the area of this region.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.3.1",
+   "t": "p",
+   "en": "You are asked for the area, not the signed area. Be very careful about signs.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.1",
+   "t": "p",
+   "en": "We will compute the area by using thin vertical strips, as in the sketch below:",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.3",
+   "t": "p",
+   "en": "By looking at the sketch above, we guess the line ⟦1⟧ intersects the curve ⟦3⟧ when ⟦5⟧ ⟦7⟧, and ⟦9⟧. Let's make sure these are correct by plugging them into the two equations, and making sure the ⟦11⟧-values match:",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.4.0.0.0.3",
+   "t": "td",
+   "en": "match?",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.5.1.0",
+   "t": "li",
+   "en": "When ⟦1⟧ , the top of the strip is at ⟦4⟧ and the bottom of the strip is at ⟦7⟧ . So the strip has height ⟦10⟧ and width ⟦13⟧ , and hence area ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.5.1.1",
+   "t": "li",
+   "en": "When ⟦1⟧ , the top of the strip is at ⟦4⟧ and the bottom of the strip is at ⟦7⟧ . So the strip has height ⟦10⟧ and width ⟦13⟧ , and hence area ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.0.5.5",
+   "t": "p",
+   "en": "Also from the sketch, we see that: ⟦1⟧ Now we can calculate: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.2.1",
+   "t": "p",
+   "en": "Compute the area of the finite region bounded by the curves ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.3.1",
+   "t": "p",
+   "en": "You are asked for the area, not the signed area. Draw a sketch of the region and be very careful about signs.",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.5.1",
+   "t": "p",
+   "en": "First, here is a sketch of the region. We are not asked for it, but it is crucial for understanding the question.",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.5.3",
+   "t": "p",
+   "en": "The two curves ⟦1⟧ and ⟦3⟧ cross at ⟦5⟧. The area of the part between them with ⟦7⟧ is: ⟦9⟧ The area of the part between the two curves with ⟦11⟧ is: ⟦13⟧ The total area is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.2.1",
+   "t": "p",
+   "en": "Find the total area between the curves ⟦1⟧ and ⟦3⟧, on the interval ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.3.1.1.0",
+   "t": "li",
+   "en": "the curve ⟦1⟧ lies above the line ⟦4⟧ for all ⟦7⟧ or",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.3.1.1.1",
+   "t": "li",
+   "en": "the curve ⟦1⟧ lies below the line ⟦4⟧ for all ⟦7⟧ or",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.3.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧ cross somewhere between ⟦6⟧ and ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.3.1",
+   "t": "p",
+   "en": "You have to determine whether ⟦1⟧ One way to do so is to study the sign of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.5.1",
+   "t": "p",
+   "en": "We need to figure out which curve is on top, when. To do this, set ⟦1⟧. If ⟦3⟧, then ⟦5⟧ is the top curve; if ⟦7⟧, then ⟦9⟧ is the top curve. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.5.2",
+   "t": "p",
+   "en": "That is, ⟦1⟧ is never positive over the interval ⟦3⟧. So, ⟦5⟧ lies above ⟦7⟧ for all ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.5.3",
+   "t": "p",
+   "en": "The area we need to calculate is therefore: ⟦1⟧ To evaluate ⟦3⟧, we use the substitution ⟦5⟧, for which ⟦7⟧; and ⟦9⟧ when ⟦11⟧, while ⟦13⟧ when ⟦15⟧. Therefore ⟦17⟧ For ⟦19⟧ we use the antiderivative directly: ⟦21⟧ Therefore the total area is: ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.1.1",
+   "t": "p",
+   "en": "Find the area of the finite region below ⟦1⟧ and ⟦3⟧, and above ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.2.1",
+   "t": "p",
+   "en": "Flex those geometry muscles.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.1",
+   "t": "p",
+   "en": "Let's begin by sketching our region. Note that ⟦1⟧ is the top half of a circle centred at the origin with radius 3, while ⟦3⟧ is the top half of a circle of radius 1 centred at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.3",
+   "t": "p",
+   "en": "Note ⟦1⟧ intersects ⟦3⟧ at ⟦5⟧, the highest part of the smaller half-circle.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.4",
+   "t": "p",
+   "en": "We can easily take the area of triangles and sectors of circles. With that in mind, we cut up our region the following way:",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.6.0.0",
+   "t": "li",
+   "en": "The desired area is ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.6.0.1",
+   "t": "li",
+   "en": "⟦0⟧ is the area of right a triangle with base 1 and height 1, so ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.6.0.2",
+   "t": "li",
+   "en": "⟦0⟧ is the area of a quarter circle of radius 1, so ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.6.0.3",
+   "t": "li",
+   "en": "⟦0⟧ is the area of an eighth of a circle of radius 3, so ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4.6",
+   "t": "p",
+   "en": "⟦0⟧ So, the area of our region is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.1.1",
+   "t": "p",
+   "en": "Find the area of the finite region bounded by the curve ⟦1⟧ and the line ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.2.1",
+   "t": "p",
+   "en": "These two functions have three points of intersection. This question is slightly messy, but uses the same concepts we've been practicing so far.",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.1",
+   "t": "p",
+   "en": "The first function is a cubic, with intercepts at ⟦1⟧. The second is a straight line with a positive slope.",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.2",
+   "t": "p",
+   "en": "We need to figure out what these functions look like in relation to one another, so let's find their points of intersection. ⟦1⟧ So, our three points of intersection are when ⟦3⟧ and when ⟦5⟧. We note ⟦7⟧ So, we need to see which function is on top over the two intervals ⟦9⟧ and ⟦11⟧. It suffices to check points in these intervals.",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.3.0.0.0.3",
+   "t": "td",
+   "en": "top function:",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.3.0.0.1.0",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.3.0.0.1.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.3.0.0.2.0",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.3.0.0.2.1",
+   "t": "td",
+   "en": "-3",
+   "zh": null
+  },
+  {
+   "i": "2.2.4.4.4",
+   "t": "p",
+   "en": "Since 0 is in the interval ⟦1⟧, ⟦3⟧ is the top function in that interval. Since 1 is in the interval ⟦5⟧, ⟦7⟧ is the top function in that interval. Now we can set up the integral to evaluate the area: ⟦9⟧",
+   "zh": null
+  }
+ ]
+}

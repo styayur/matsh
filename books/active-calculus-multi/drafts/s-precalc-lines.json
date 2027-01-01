@@ -1,0 +1,1615 @@
+{
+ "section": "s-precalc-lines",
+ "source": "6389d2ee1a165a702c9a50cd6e5d907d37058c8b8701dfbc5ecdffa3e0d5ddef",
+ "count": 268,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Lines in Space",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How are lines in ⟦1⟧ similar to and different from lines in ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How do vectors allow us to describe lines in ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section expects students to have familiarity with the notation and operations of vectors from ⟨1⟩⟨/1⟩. This section will develop the parametric form of a line and describe its advantages and drawbacks (like non-uniqueness of representations). The idea of parametric equations and their vector presentations are motivated throughout this section, as well as a reminder of local linearity from single variable calculus. ⟨3⟩⟨/3⟩ is an activity that some instructors may have skipped over but offers a nice connection between the algebra of linear combinations and the construction of the vector equation of a line.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "This section can be covered in a longer class period alongside ⟨1⟩Planes⟨/1⟩. Some faculty will omit the Preview Activity in this case and we would suggest that students can do this Preview Activity as a follow up exercise to verify the development of the ⟨3⟩equations of a plane⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "This section includes extra randomized exercises to allow students to practice with a variety of ways that the direction and base point information can be given in both algebraic and geometric forms.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In single variable calculus, we learn that a differentiable function is ⟨1⟩locally linear⟨/1⟩. In other words, if we zoom in on the graph of a differentiable function around a point, the graph will look like the tangent line to the function at that point. In ⟨4⟩⟨/4⟩ you can look at the graph of a curve and zoom in around a point on that curve to see that eventually the graph of the function will look linear. You can use the sliders at the top of change how zoomed in the plot is displayed or change the location on the curve that is being highlighted. You should visually verify at a several points that this function is differentiable because at any point shown, the graph is locally linear.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "figcaption",
+   "en": "A plot with the ability to zoom in on a point of ⟦1⟧, where ⟦3⟧ is a nonlinear, differentiable function",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "Recall that linear functions have the form ⟦1⟧. These functions play important roles in single variable calculus and are useful in approximating differentiable functions, in approximating roots of functions (Newton's Method), and approximating solutions to first-order differential equations (Euler's Method). In multivariable calculus, we will study curves in space and we will see that connection between local linearity and differentiability exists for curves in three (or more) dimensions. As we extend our study of functions to include those of two (or more!) variables in ⟨3⟩⟨/3⟩, we will see that a function is locally linear at a point if the surface defined by the function looks like a plane (the tangent plane) as we zoom in on the graph.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "Because of their important role in understanding curves and surfaces in ⟦1⟧, it is important for us to understand both lines and planes in space, as can both be thought of as generalizations of lines in two dimensions to three-dimensional space. In your study of one-variable functions, you probably worked with slope, direction, and measuring change using lines several times before you generalized those ideas for a curve in general. Similarly, we will want to understand how we talk about direction and measuring change along flat objects in ⟦3⟧ (lines and planes) before we start generalizing to curved objects. In this section, we discuss how we can use vectors to describe lines in space. The next section will be dedicated to understanding planes.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.0",
+   "t": "p",
+   "en": "We will start our work on lines by considering some familiar ideas in ⟦1⟧ but from a new perspective. You are probably familiar with equations of lines in the ⟦3⟧-plane in the form ⟦5⟧, where ⟦7⟧ is the slope of the line and ⟦9⟧ is the ⟦11⟧-intercept. In this activity, we explore a more flexible way of representing lines that is useful in the ⟦13⟧-plane and higher dimensions. To begin, consider the line through the point ⟦15⟧ with slope ⟦17⟧ as shown in ⟨19⟩Figure⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.1.0",
+   "t": "figcaption",
+   "en": "The line through ⟦1⟧ with slope ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1",
+   "t": "p",
+   "en": "Suppose we increase ⟦1⟧ by 1 from the point ⟦3⟧. How does the ⟦5⟧-value of a point on the line change? What is the point on the line with ⟦7⟧-coordinate ⟦9⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.2.1",
+   "t": "p",
+   "en": "As we increase ⟦1⟧ by 1, the ⟦3⟧-value increases by ⟦5⟧. The point on the line with the ⟦7⟧-coordinate ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.1",
+   "t": "p",
+   "en": "If a line has a slope of ⟦1⟧, this means that an increase of 3 in the ⟦3⟧-direction results in increase of 2 in the ⟦5⟧-direction. If we scale this to a one-unit rate of change, an increase of 1 unit in the ⟦7⟧-direction results in an increase of ⟦9⟧ in the ⟦11⟧-direction. From the point ⟦13⟧ to the point with an ⟦15⟧-value of 3, this requires a 1 unit increase in the rate of change in the ⟦17⟧-direction, which results in an increase of ⟦19⟧ in the ⟦21⟧-direction. Therefore, the point on the line with an ⟦23⟧-coordinate of ⟦25⟧ is ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1",
+   "t": "p",
+   "en": "Suppose we decrease ⟦1⟧ by 3.25 from the point ⟦3⟧. How does the ⟦5⟧-value change? What is the point on the line with ⟦7⟧-coordinate ⟦9⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.2.1",
+   "t": "p",
+   "en": "As we decrease ⟦1⟧ by 3.25 from ⟦3⟧, the ⟦5⟧-value decreases by ⟦7⟧. The point on the line with the ⟦9⟧-coordinate ⟦11⟧ is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.1",
+   "t": "p",
+   "en": "If we decrease ⟦1⟧ by ⟦3⟧ from the point ⟦5⟧ the ⟦7⟧-value will change by ⟦9⟧. Therefore, the point on the line with an ⟦11⟧-coordinate of ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.1",
+   "t": "p",
+   "en": "Now, suppose we increase ⟦1⟧ by some arbitrary value ⟦3⟧ from the point ⟦5⟧. How does the ⟦7⟧-value change? What is the point on the line with ⟦9⟧-coordinate ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.1",
+   "t": "p",
+   "en": "If we increase ⟦1⟧ by an arbitrary value ⟦3⟧, the ⟦5⟧-value will change by ⟦7⟧. The point on the line with ⟦9⟧-coordinate ⟦11⟧ is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.1",
+   "t": "p",
+   "en": "If we increase ⟦1⟧ by some arbitrary value ⟦3⟧ from the point ⟦5⟧, the ⟦7⟧-value will change by ⟦9⟧. The point on the line with ⟦11⟧-coordinate ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.1",
+   "t": "p",
+   "en": "Remember that the horizontal component of a vector describes the ⟨1⟩run⟨/1⟩ and the vertical component measures the ⟨3⟩rise⟨/3⟩ of the vector. So the slope of the line is related to ⟨5⟩any⟨/5⟩ vector whose ⟦7⟧-component divided by the ⟦9⟧-component is the slope of the line. For the line in this activity, we might use the vector ⟦11⟧ to describe the direction of the line. We will look at the following vector-valued function of one variable: ⟦13⟧ For each of the values of ⟦15⟧ below, find ⟦17⟧ and write your result as a single vector (of the form ⟦19⟧) ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.1",
+   "t": "p",
+   "en": "The terminal point of the vector ⟦1⟧ is the point ⟦3⟧. Any vector that is a scalar multiple of ⟦5⟧ has a slope of ⟦7⟧. If we start at the terminal point of ⟦9⟧, which is the point ⟦11⟧, and add scalar multiples of the vector ⟦13⟧, the terminal point of these scalar vectors will trace out the graph of the line through the point ⟦15⟧ with a slope of ⟦17⟧. ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1",
+   "t": "p",
+   "en": "Draw the six vectors from the previous step in standard position (with initial point at the origin) on the plot below.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.2.0",
+   "t": "figcaption",
+   "en": "A blank 2D set of axes",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.1.1",
+   "t": "p",
+   "en": "Write a few sentences that compare the endpoints of your vectors from the previous task to the plot of the line through the point ⟦1⟧ with a slope of ⟦3⟧ (⟨5⟩⟨/5⟩). In particular you should address what aspects of the line are related to ⟦7⟧ or ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.2.1",
+   "t": "p",
+   "en": "The vector ⟦1⟧ corresponds to a point on the line, which we can think of as a base point. This correspondence is seen through starting ⟦3⟧ at the origin (in standard position) and the terminal point will be the base point. The vector ⟦5⟧ corresponds to the direction the line moves (from the base point).",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Lines in Space",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "The way most people draw a line is more connected to the ideas in ⟨1⟩⟨/1⟩ than slope or algebraic forms. Take a minute and draw a plot of the line described by ⟦3⟧. You should not continue reading until you have made a plot (by hand) of ⟦5⟧ that you would be proud to share with classmates.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "figcaption",
+   "en": "A blank 2D set of axes",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.0",
+   "t": "li",
+   "en": "Found a point to start your plot (maybe the ⟦1⟧ -intercept).",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.1",
+   "t": "li",
+   "en": "Found a second point on your plot (perhaps using the slope to find the second point).",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.2",
+   "t": "li",
+   "en": "Drew a line segment from the first point to the second, then extended the line past the second point to the edge of the plot.",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.3",
+   "t": "li",
+   "en": "Returned to the first point and extended the line in the direction opposite of the second point.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "You may have done some algebra or other calculation to get to slope-intercept form or another familiar algebraic structure, but when you went to draw the line you likely did the following steps: ⟦1⟧ In other words, you made a starting point, extended indefinitely far in a particular direction, then added the line in the opposite direction. This is the essence of the general description for a line we will give below.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "In two-dimensional space, a non-vertical line is defined to be the set of points satisfying the equation ⟦1⟧ for some constants ⟦3⟧ and ⟦5⟧. The value of ⟦7⟧ (the slope) tells us how the dependent variable changes for every one unit increase in the independent variable, while the point ⟦9⟧ is the ⟦11⟧-intercept and anchors the line to a location on the ⟦13⟧-axis. Alternatively, we can think of the slope as being related to the vector ⟦15⟧, which tells us the direction of the line, as shown on the left in ⟨17⟩Figure⟨/17⟩. Thus, we can identify a line in space by fixing a point ⟦19⟧ and a direction ⟦21⟧, as shown on the right. Since we also have vectors in ⟦23⟧ to provide direction, this same idea of a point and a direction determining a line works in ⟦25⟧ for any ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "figcaption",
+   "en": "The line through ⟦1⟧ with slope ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.6.1.1",
+   "t": "p",
+   "en": "A ⟨1⟩line⟨/1⟩ in space is the set of terminal points of vectors starting at a given point ⟦3⟧ that are parallel to a fixed vector ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "The vector ⟦1⟧ in ⟨3⟩⟨/3⟩ is called a ⟨5⟩direction vector⟨/5⟩ for the line. As we saw in ⟨7⟩Preview Activity⟨/7⟩, any vector parallel to ⟦9⟧ will have the form ⟦11⟧ for some scalar ⟦13⟧. As a result, any vector emanating from the point ⟦15⟧ in a direction parallel to the vector ⟦17⟧ will be of the form ⟦19⟧ for some scalar ⟦21⟧. (Here we use ⟦23⟧ to denote the origin.)",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "⟨0⟩Figure⟨/0⟩ shows the plot of a line in two-space. The vector ⟦2⟧ is illustrated in blue and points from the origin to our starting point ⟦4⟧. The direction vector ⟦6⟧ as in Equation ⟨8⟩⟨/8⟩ is shown in red with its initial point at point ⟦10⟧. The line is traced out by the terminal points of the green vector ⟦12⟧. In other words, the tips (terminal points) of the green vectors trace out the line as ⟦14⟧ changes. You can see how changing the value of ⟦16⟧ for this example line changes the point on the line being described.. You should pay attention to how ⟦18⟧ changes as ⟦20⟧ varies. Be sure to note that what location corresponds to ⟦22⟧ as well as for negative values of ⟦24⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "figcaption",
+   "en": "A line in 2-space with vector definition",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "To summarize, the terminal points of the vectors of the form in ⟨1⟩⟨/1⟩ define a linear function ⟦3⟧ in space of the following form, which is valid in any dimension and gives some geometric insight into lines in higher dimensions.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "h3",
+   "en": "The vector form of a line",
+   "zh": null
+  },
+  {
+   "i": "4.11.1",
+   "t": "p",
+   "en": "The ⟨1⟩vector form⟨/1⟩ of a line through the point ⟦4⟧ in the direction of the vector ⟦6⟧ is ⟦8⟧ where ⟦10⟧ is the position vector ⟦12⟧ from the origin to the point ⟦14⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.1.1",
+   "t": "p",
+   "en": "Lines in the ⟦1⟧-plane are commonly described using the slope-intercept form ⟦3⟧. The vector form of the line, as described above, is an alternative way to represent lines that has the two advantages. First, in two dimensions, we are able to represent vertical lines, whose slope ⟦5⟧ is not defined, using a vertical direction vector. For example, the vertical line described by ⟦7⟧ could be described in vector form with a direction vector such as ⟦9⟧, giving ⟦11⟧. The second advantage of the vector form of a line is that this description of lines works in ⟨13⟩any⟨/13⟩ dimension whereas the concept of slope of a line does not generalize to three (or more) dimensions.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.1.1",
+   "t": "p",
+   "en": "We will now find a vector form of the line that is the ⟦1⟧-axis in ⟦3⟧. We need to pick a point on our line and a direction vector for our line. A convenient point would be the origin. We can use ⟦5⟧ as our direction vector. This gives a vector form of ⟦7⟧ which can be combined to a single vector form of ⟦9⟧. Since the ⟦11⟧-axis consists of points with ⟦13⟧- and ⟦15⟧-coordinates of zero while the ⟦17⟧-coordinate can be any real number, this form should be consistent with your intuition.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.1.2",
+   "t": "p",
+   "en": "We had many other choices we could have made for the initial point and the direction vector used to create the vector form of the ⟦1⟧-axis. We could have selected the point ⟦3⟧ and the direction vector given by ⟦5⟧. While these are likely not choices you would have made, this point and direction vector still describe the necessary information to give the vector form of the ⟦7⟧-axis. The associated vector form of the ⟦9⟧-axis would be ⟦11⟧. It is unlikely that anyone else has ever described the ⟦13⟧-axis with this equation but the terminal points of the output vectors for ⟦15⟧ do trace out the entire ⟦17⟧-axis. In the next chapter, we will explore how the context in which we wish to arrive at the vector form of a line may influence the choice of initial point and direction vector.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.1.1",
+   "t": "p",
+   "en": "To look at a line that is less familiar, we now consider the line ⟦1⟧ in ⟦3⟧ passing through ⟦5⟧ and in the direction ⟦7⟧. The corresponding vector form is ⟦9⟧. ⟨11⟩⟨/11⟩ shows a plot of this line with a slider that you can use to change the value for ⟦13⟧ and examine how the different aspects of this vector form look. Notice that when ⟦15⟧, we have ⟦17⟧, so the point ⟦19⟧ lies on ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.1.2.0",
+   "t": "figcaption",
+   "en": "A line in 3-space with vector definition",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.1.1",
+   "t": "p",
+   "en": "You can verify visually using ⟨1⟩⟨/1⟩ that the line ⟦3⟧ from the previous part does not intersect the ⟦5⟧-axis. In two dimensions, two lines were parallel if they did not intersect. However, this idea does not translate to higher dimensions because it does not seem appropriate to say that ⟦7⟧ is parallel to the ⟦9⟧-axis. In general, two lines in ⟦11⟧ are ⟨13⟩parallel⟨/13⟩ if they can be described using parallel direction vectors. (Recall that two vectors are parallel if they are non-zero scalar multiples of each other.) This definition is based in the perspective that parallel lines should move in the same direction, but that direction can be described by ⟨15⟩any⟨/15⟩ parallel vector.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "We formalize the discussion in the last part of the previous activity by giving names to the two nonintersecting configurations that lines in ⟦1⟧ for ⟦3⟧ can have.",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.1.1",
+   "t": "p",
+   "en": "Two lines in ⟦1⟧ are said to be ⟨3⟩parallel⟨/3⟩ provided that their direction vectors are parallel. Two lines that do not intersect and whose direction vectors are not parallel are said to be ⟨5⟩skew⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.15.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ and let ⟦5⟧ be the line in ⟦7⟧ through ⟦9⟧ and ⟦11⟧. Note that ⟨13⟩Figure⟨/13⟩ shows a similar example of a line in 3D defined by two points.",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1.1",
+   "t": "p",
+   "en": "Find a direction vector for the line ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.3.1",
+   "t": "p",
+   "en": "The direction vector the for line ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1.1",
+   "t": "p",
+   "en": "Find a vector equation of ⟦1⟧ in the form ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3.1",
+   "t": "p",
+   "en": "Consolidating the previous answer into a single vector, we find that a vector equation of ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.1.1",
+   "t": "p",
+   "en": "Consider the vector equation ⟦1⟧ What is the direction of the line given by ⟦3⟧? Is this new line parallel to line ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧; parallel.",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.3.1",
+   "t": "p",
+   "en": "The direction of the line given by ⟦1⟧ is given by the vector that is multiplied by ⟦3⟧, which is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.4.3.2",
+   "t": "p",
+   "en": "This line is parallel to the line ⟦1⟧ because the ⟦3⟧ meaning the direction vectors are scalar multiples of one another.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.1.1",
+   "t": "p",
+   "en": "Do ⟦1⟧ and ⟦3⟧ represent the same line, ⟦5⟧? Write a couple of sentences to justify why you think ⟦7⟧ and ⟦9⟧ do or do not describe the same set of points.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ do represent the same line.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.3.1",
+   "t": "p",
+   "en": "We know that the lines are parallel to each other from part ⟦1⟧. Now we need to see if they have a point in common, either ⟦3⟧ or ⟦5⟧, by determining if there is a ⟦7⟧-value such that ⟦9⟧ or ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.3.3",
+   "t": "p",
+   "en": "Subtract ⟦1⟧ from both sides to get ⟦3⟧. This equation is true when ⟦5⟧. Therefore, ⟦7⟧ and ⟦9⟧ are the same lines.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Parametric Equations of a Line",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "The vector form of a line, ⟦1⟧ in Equation⟨3⟩⟨/3⟩, describes a line as the set of terminal points of the vectors ⟦5⟧. If ⟦7⟧ and ⟦9⟧, then we can view this vector form in terms of components and get the following: ⟦11⟧ Splitting this vector form into each component equation gives ⟦13⟧ These equations describe the coordinates of the points on the line separately where each is coordinate is a function of ⟦15⟧. The variable ⟦17⟧ represents an arbitrary scalar and is called a ⟨19⟩parameter⟨/19⟩. In particular, we use the following language.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "h3",
+   "en": "The parametric equations of a line",
+   "zh": null
+  },
+  {
+   "i": "5.2.1",
+   "t": "p",
+   "en": "The ⟨1⟩parametric equations⟨/1⟩ for a line through the point ⟦4⟧ in the direction of the vector ⟦6⟧ are ⟦8⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "Notice that there are ⟨1⟩many⟨/1⟩ different parametric equations for the same line. For example, choosing another point ⟦3⟧ on the line or another (parallel) direction vector ⟦5⟧ produces another set of parametric equations. In many physical applications, it is useful to think of ⟦7⟧ as a time parameter and the parametric equations as telling us where we are on the line at each time. In this way, the parametric equations describe a particular way to walk along the line. There are, of course, many possible ways to walk along the same line, including in opposite directions and at different speeds. In mathematical terms, we say that the parameterization of a line is not unique.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧, and let ⟦5⟧ be the line in ⟦7⟧ through ⟦9⟧ and ⟦11⟧. (This is the same line as in ⟨13⟩Activity⟨/13⟩.)",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.1",
+   "t": "p",
+   "en": "Find parametric equations of the line ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.3.1",
+   "t": "p",
+   "en": "The vector form of the line ⟦1⟧ was ⟦3⟧. This corresponds to the parametric equations of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.1",
+   "t": "p",
+   "en": "Does the point ⟦1⟧ lie on ⟦3⟧? If so, what value of ⟦5⟧ results in this point?",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.2.1",
+   "t": "p",
+   "en": "No the point does not lie on ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.3.1",
+   "t": "p",
+   "en": "Set each parametric equation equal to the corresponding component of the given point: ⟦1⟧. Solve each equation to get ⟦3⟧ and ⟦5⟧. Therefore, the point ⟦7⟧ does not lie on ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.1.1",
+   "t": "p",
+   "en": "Consider another line, ⟦1⟧, whose parametric equations are ⟦3⟧ What is the direction of the line ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.2.1",
+   "t": "p",
+   "en": "The direction of ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.3.1",
+   "t": "p",
+   "en": "To find the direction vector of ⟦1⟧, we look at the coefficients of the ⟦3⟧ terms: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.1.1",
+   "t": "p",
+   "en": "Do the lines ⟦1⟧ and ⟦3⟧ intersect? If so, provide the point of intersection and the ⟦5⟧ and ⟦7⟧ values, respectively, that result in the point. If not, explain why. To find a point of intersection, you can set the coordinate equations of each line equal to each other try to solve for ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.2.1",
+   "t": "p",
+   "en": "Remember that the two lines need to go through the same ⟦1⟧ point but do not need to have the same parameter value at that point (which is why we used ⟨3⟩different⟨/3⟩ variable names for the parameters ⟦5⟧ and ⟦7⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ intersect at ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.4.1",
+   "t": "p",
+   "en": "The direction vectors for lines ⟦1⟧ and ⟦3⟧ are not scalar multiples. Therefore the lines will intersect. We can set the corresponding parametric equations equal to each other than then use 2 of the equations to solve a system.",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.4.2",
+   "t": "p",
+   "en": "⟦0⟧. Solve this system to get ⟦2⟧. Plug either of these values into the parametric equations for the corresponding line to get the point ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "Before we move on to our discussion of planes in the next section, we will talk about some terminology that may helpful in describing features and measurements later. A line is a one-dimensional, flat graph in three (or ⟦1⟧) dimensions. We say the line is a one-dimensional graph because there is only one direction (forward/backward) to go while staying on the graph. We say that a line is flat because the direction you are allowed to go doesn't change as you move along the graph. Note that flat does ⟨3⟩not⟨/3⟩ mean horizontal. A circle would be another example of a one-dimensional graph that can be drawn in two or more dimensional space (because there is only one direction to move along the circle). However, a circle is not flat since the direction you go to stay on the figure changes as you move along the graph. As we will see in the next section, a plane in three dimensional space is an example of a flat, two-dimensional graph. If you were an ant on a plane, you would have two directions (forward/backward or left/right) to move in while staying on the graph. However, the directions that the graph extends do not change when you change locations on the plane.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.0",
+   "t": "p",
+   "en": "While lines in ⟦1⟧ do not have a slope, like lines in ⟦3⟧ they can be characterized by a point and a direction vector. Indeed, we define a line in space to be the set of terminal points of vectors emanating from a given point that are parallel to a fixed vector.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.0",
+   "t": "p",
+   "en": "Vectors play a critical role in representing the equation of a line. In particular, the terminal points of the vector ⟦1⟧ define a linear function ⟦3⟧ in space through the terminal point of the vector ⟦5⟧ in the direction of the vector ⟦7⟧, tracing out a line in space.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.1.1",
+   "t": "p",
+   "en": "Give the parametric form of a line that goes through the points ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.2.1",
+   "t": "p",
+   "en": "⟦0⟧, but remember that we could use other base points or any vector that is parallel to the direction vector given here.",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.1.1",
+   "t": "p",
+   "en": "Do the lines given by ⟦1⟧ and ⟦3⟧ intersect? If so, state at what point(s) they intersect.",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.2.1",
+   "t": "p",
+   "en": "By setting the components of the two equations equal, we can see if there is a t and s value that will correspond to a common point between these lines. Algebraically, this means we need to solve the equations ⟦1⟧, ⟦3⟧, and ⟦5⟧. This system of equations does not have a solution, so there is no point of intersection.",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.1.1",
+   "t": "p",
+   "en": "Give a parametric form of the y-axis.",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.1.1",
+   "t": "p",
+   "en": "Give a parametric form of a line that does not intersect the xz-plane.",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.2.1",
+   "t": "p",
+   "en": "Any line that does not intersect the xz-plane cannot have a y coordinate of zero, for example ⟦1⟧ or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.1.1",
+   "t": "p",
+   "en": "Give a parametric form for the line that goes through points given by ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.2.1",
+   "t": "p",
+   "en": "Find two points that would satisfy these equations.",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.3.1",
+   "t": "p",
+   "en": "This line will go through the origin as well as the point ⟦1⟧. Thus a parameterization could be given by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.23.1.0",
+   "t": "p",
+   "en": "The vector and parametric forms of a line allow us to easily describe line segments in space.",
+   "zh": null
+  },
+  {
+   "i": "7.23.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧, and let ⟦5⟧ be the line in ⟦7⟧ through ⟦9⟧ and ⟦11⟧ as in ⟨13⟩Activity⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.1.1",
+   "t": "p",
+   "en": "What value of the parameter ⟦1⟧ makes ⟦3⟧? What value of ⟦5⟧ makes ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.2.1",
+   "t": "p",
+   "en": "The parameter ⟦1⟧ that makes ⟦3⟧ is ⟦5⟧. The parameter ⟦7⟧ that makes ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.3.1",
+   "t": "p",
+   "en": "From activity 9.5.2, ⟦1⟧. The vector form of the line through ⟦3⟧ and ⟦5⟧ is ⟦7⟧. Using parametric equations, this is equal to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.3.2",
+   "t": "p",
+   "en": "To find the corresponding t-values for each point, set each coordinate equal to the corresponding parametric equation. ⟦1⟧. Solve each equation to get ⟦3⟧. For ⟦5⟧. Solve each equation to get ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.1.1",
+   "t": "p",
+   "en": "What ⟦1⟧ values describe the line segment between the points ⟦3⟧ and ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.2.1",
+   "t": "p",
+   "en": "The line segment between points ⟦1⟧ and ⟦3⟧ is defined by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.3.1",
+   "t": "p",
+   "en": "All the points between ⟦1⟧ and ⟦3⟧ will have ⟦5⟧-values between ⟦7⟧ and ⟦9⟧. Therefore, the line segment between ⟦11⟧ and ⟦13⟧ is defined for ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.1.1",
+   "t": "p",
+   "en": "What about the line segment (along the same line) from ⟦1⟧ to ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.2.1",
+   "t": "p",
+   "en": "The line segment between points ⟦1⟧ and ⟦3⟧ is defined by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.3.1",
+   "t": "p",
+   "en": "For ⟦1⟧. Solve each equation to get ⟦3⟧. For ⟦5⟧. Solve each equation to get ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.3.2",
+   "t": "p",
+   "en": "Therefore, line segment between points ⟦1⟧ and ⟦3⟧ is defined by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.1.1",
+   "t": "p",
+   "en": "Now, consider a segment that lies on a different line: parameterize the segment that connects point ⟦1⟧ to ⟦3⟧ in such a way that ⟦5⟧ corresponds to point ⟦7⟧, while ⟦9⟧ corresponds to ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧. We need to find a scalar (direction) vector in the direction of ⟦2⟧. If point ⟦4⟧ is the initial point, then ⟦6⟧. When ⟦8⟧. Solve for ⟦10⟧ to get ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.3.2",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧. This cooresponds to parametric equations ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.24.1.0",
+   "t": "p",
+   "en": "This exercise explores key relationships between a pair of lines. Consider the following two lines: one with parametric equations ⟦1⟧, ⟦3⟧, ⟦5⟧, and the other being the line through ⟦7⟧ in the direction ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.1.1",
+   "t": "p",
+   "en": "Find a direction vector for the first line, which is given in parametric form.",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.3.1",
+   "t": "p",
+   "en": "Identify the coefficients in front of the ⟦1⟧ terms. ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.1.1",
+   "t": "p",
+   "en": "Find parametric equations for the second line, written in terms of the parameter ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.1.1",
+   "t": "p",
+   "en": "Show that the two lines intersect at a single point by finding the values of ⟦1⟧ and ⟦3⟧ that result in the same point. Then find the point of intersection.",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. The point of intersection is ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.3.1",
+   "t": "p",
+   "en": "Write a system of two equations by setting the first two corresponding parametric equations equal to each other for each line ⟦1⟧. Solve to get ⟦3⟧. Plug ⟦5⟧ or ⟦7⟧ into either set of parametric equations to get the point ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.1.1",
+   "t": "p",
+   "en": "Find the acute angle formed where the two lines intersect, noting that this angle will be given by the acute angle between their respective direction vectors.",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.2.1",
+   "t": "p",
+   "en": "The angle formed where the two lines intersect is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.3.1",
+   "t": "p",
+   "en": "The angle between the unit vectors is ⟦1⟧.",
+   "zh": null
+  }
+ ]
+}

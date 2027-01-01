@@ -1,0 +1,625 @@
+{
+ "section": "sec-velocity",
+ "source": "9a27be0d11e48411cede84bb94d4ae0ae93b3cacc2df754fa9c03db1ac32f974",
+ "count": 103,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Another Limit and Computing Velocity",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "h3",
+   "en": "Another Limit and Computing Velocity",
+   "zh": null
+  },
+  {
+   "i": "1.1",
+   "t": "p",
+   "en": "Computing tangent lines is all very well, but what does this have to do with applications or the ⟨1⟩Real World⟨/1⟩? Well - at least initially our use of limits (and indeed of calculus) is going to be a little removed from real world applications. However as we go further and learn more about limits and derivatives we will be able to get closer to real problems and their solutions.",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "So stepping just a little closer to the real world, consider the following problem. You drop a ball from the top of a very very tall building. Let ⟦1⟧ be elapsed time measured in seconds, and ⟦3⟧ be the distance the ball has fallen in metres. So ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "⟨0⟩Quick aside:⟨/0⟩ there is quite a bit going on in the statement of this problem. We have described the general picture tall building, ball, falling but we have also introduced notation, variables and units. These will be common first steps in applications and are necessary in order to translate a real world problem into mathematics in a clear and consistent way.",
+   "zh": null
+  },
+  {
+   "i": "1.4",
+   "t": "p",
+   "en": "Galileo ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ worked out that ⟦3⟧ is a quadratic function: ⟦5⟧ The question that is posed is",
+   "zh": null
+  },
+  {
+   "i": "1.5",
+   "t": "p",
+   "en": "How fast is the ball falling after 1 second?",
+   "zh": null
+  },
+  {
+   "i": "1.6.1.0",
+   "t": "li",
+   "en": "What we do mean by ⟨1⟩after 1 second⟨/1⟩? We know the ball will move faster and faster as time passes, so after 1 second it does not fall at one fixed speed.",
+   "zh": null
+  },
+  {
+   "i": "1.6.1.1",
+   "t": "li",
+   "en": "As it stands a reasonable answer to the question would be just ⟨1⟩really fast⟨/1⟩. If the person asking the question wants a numerical answer it would be better to ask ⟨3⟩At what speed⟨/3⟩ or ⟨5⟩With what velocity⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.6.8.0",
+   "t": "li",
+   "en": "Speed means the distance travelled per unit time and is always a non-negative number. An unmoving object has speed ⟦1⟧ , while a moving object has positive speed.",
+   "zh": null
+  },
+  {
+   "i": "1.6.8.1",
+   "t": "li",
+   "en": "Velocity, on the other hand, also specifies the direction of motion. In this text we will almost exclusively deal with objects moving along straight lines. Because of this velocities will be positive or negative numbers indicating which direction the object is moving along the line. We will be more precise about this later ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.6",
+   "t": "p",
+   "en": "Now before we get to answering this question, we should first be a little more precise. The wording of this question is pretty sloppy for a couple of reasons: ⟦1⟧ We should also be careful using the words ⟨3⟩speed⟨/3⟩ and ⟨5⟩velocity⟨/5⟩ they are not interchangeable. ⟦8⟧ A better question is",
+   "zh": null
+  },
+  {
+   "i": "1.7",
+   "t": "p",
+   "en": "What is the velocity of the ball precisely 1 second after it is dropped?",
+   "zh": null
+  },
+  {
+   "i": "1.8",
+   "t": "p",
+   "en": "or even better:",
+   "zh": null
+  },
+  {
+   "i": "1.9",
+   "t": "p",
+   "en": "What is the velocity of the ball at the 1 second mark?",
+   "zh": null
+  },
+  {
+   "i": "1.10",
+   "t": "p",
+   "en": "This makes it very clear that we want to know what is happening at exactly 1 second after the ball is dropped.",
+   "zh": null
+  },
+  {
+   "i": "1.11",
+   "t": "p",
+   "en": "There is something a little subtle going on in this question. In particular, what do we mean by the velocity at ⟦1⟧?. Surely if we freeze time at ⟦3⟧ second, then the object is not moving at all? This is definitely ⟨5⟩not⟨/5⟩ what we mean.",
+   "zh": null
+  },
+  {
+   "i": "1.12",
+   "t": "p",
+   "en": "If an object is moving at a constant velocity ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ in the positive direction, then that velocity is just the distance travelled divided by the time taken. That is ⟦3⟧ An object moving at constant velocity that moves ⟦5⟧ metres in ⟦7⟧ seconds has velocity ⟦9⟧ When velocity is constant everything is easy.",
+   "zh": null
+  },
+  {
+   "i": "1.13",
+   "t": "p",
+   "en": "However, in our falling object example, the object is being acted on by gravity and its speed is definitely not constant. Instead of asking for ⟨1⟩THE⟨/1⟩ velocity, let us examine the ⟨3⟩average velocity⟨/3⟩ of the object over a certain window of time. In this case the formula is very similar ⟦5⟧ But now I want to be more precise, instead write ⟦7⟧ Now in spoken English we haven't really changed much the distance moved is the difference in position, and the time taken is just the difference in time but the latter is more mathematically precise, and is easy to translate into the following equation ⟦11⟧ This is the formula for the average velocity of our object between time ⟦13⟧ and ⟦15⟧. The denominator is just the difference between these times and the numerator is the difference in position i.e. position at time ⟦18⟧ is just ⟦20⟧ and position at time ⟦22⟧ is just ⟦24⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.14",
+   "t": "p",
+   "en": "So what is the average velocity of the falling ball between ⟦1⟧ and ⟦3⟧ seconds? All we need to do now is plug some numbers into our formula ⟦5⟧ And we have our average velocity. However there is something we should notice about this formula and it is easier to see if we sketch a graph of the function ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "1.16",
+   "t": "p",
+   "en": "So on the left I have drawn the graph and noted the times ⟦1⟧ and ⟦3⟧. The corresponding positions on the axes and the two points on the curve. On the right I have added a few more details. In particular I have noted the differences in position and time, and the line joining the two points. Notice that the slope of this line is ⟦5⟧ which is precisely our expression for the average velocity.",
+   "zh": null
+  },
+  {
+   "i": "1.17",
+   "t": "p",
+   "en": "Let us examine what happens to the average velocity as we look over smaller and smaller time-windows. ⟦1⟧ As we make the time interval smaller and smaller we find that the average velocity is getting closer and closer to ⟦3⟧. We can be a little more precise by finding the average velocity between ⟦5⟧ and ⟦7⟧ this is very similar to what we did for tangent lines. ⟦10⟧ Now as we squeeze this window between ⟦12⟧ and ⟦14⟧ down towards zero, the average velocity becomes the ⟨16⟩instantaneous velocity⟨/16⟩ just as the slope of the secant line becomes the slope of the tangent line. This is our second limit ⟦19⟧ More generally we define the instantaneous velocity at time ⟦21⟧ to be the limit ⟦23⟧ We read this as",
+   "zh": null
+  },
+  {
+   "i": "1.18",
+   "t": "p",
+   "en": "The velocity at time ⟦1⟧ is equal to the limit as ⟦3⟧ goes to zero of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.19",
+   "t": "p",
+   "en": "While we have solved the problem stated at the start of this section, it is clear that if we wish to solve similar problems that we will need to understand limits in a more general and systematic way.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.1.1",
+   "t": "p",
+   "en": "As they are used in this section, what is the difference between speed and velocity?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.2.1",
+   "t": "p",
+   "en": "Speed is nonnegative; velocity has a sign (positive or negative) that indicates direction.",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.0.3.1",
+   "t": "p",
+   "en": "Speed is nonnegative; velocity has a sign (positive or negative) that indicates direction.",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.1",
+   "t": "p",
+   "en": "Speed can never be negative; can it be zero?",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.2.1",
+   "t": "p",
+   "en": "Yes--an object that is not moving has speed 0.",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.3.1",
+   "t": "p",
+   "en": "Yes--an object that is not moving has speed 0.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.1.1",
+   "t": "p",
+   "en": "Suppose you wake up in the morning in your room, then you walk two kilometres to school, walk another two kilometres to lunch, walk four kilometres to a coffee shop to study, then return to your room until the next morning. In the 24 hours from morning to morning, what was your average velocity? (In CLP-1, we are considering functions of one variable. So, at this stage, think of our whole world as being contained in the ⟦1⟧-axis.)",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.2.1",
+   "t": "p",
+   "en": "Where did you start, and where did you end?",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.3.1",
+   "t": "p",
+   "en": "0 kph",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.2.4.1",
+   "t": "p",
+   "en": "Since you started and ended in the same place, your difference in position was 0, and your difference in time was 24 hours. So, your average velocity was ⟦1⟧ kph.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.1.1",
+   "t": "p",
+   "en": "Suppose you drop an object, and it falls for a few seconds. Which is larger: its speed at the one second mark, or its average speed from the zero second mark to the one second mark?",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.2.1",
+   "t": "p",
+   "en": "Is the object falling faster and faster, slower and slower, or at a constant rate?",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.3.1",
+   "t": "p",
+   "en": "The speed at the one second mark is larger than the average speed.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.3.4.1",
+   "t": "p",
+   "en": "Objects accelerate as they fall their speed gets bigger and bigger. So in the entire first second of falling, the object is at its fastest at the one-second mark. We have defined the average speed over a time interval to be ⟦2⟧. We do not yet know how to compute the distanced travelled by an object whose speed is not constant. But our intuition certainly says that the distance travelled is no more than the maximum speed times the time taken, so that the average speed is no larger that the maximum speed. In the next chapter we will verify that intuition mathematically. See Example⟨4⟩⟨/4⟩. So the average speed will be a smaller number then the speed at the one-second mark, which is the maximum speed.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.1.1",
+   "t": "p",
+   "en": "The position of an object at time ⟦1⟧ is given by ⟦3⟧. Then its average velocity over the time interval ⟦5⟧ to ⟦7⟧ is given by ⟦9⟧. Explain why this fraction also gives the slope of the secant line of the curve ⟦11⟧ from the point ⟦13⟧ to the point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.2.1",
+   "t": "p",
+   "en": "Slope is change in vertical component over change in horizontal component.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.3.1",
+   "t": "p",
+   "en": "The slope of a curve is given by ⟦1⟧. The change in the vertical component is exactly ⟦3⟧, and the change in the horizontal component is exactly ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.4.4.1",
+   "t": "p",
+   "en": "The slope of a curve is given by ⟦1⟧. The change in the vertical component is exactly ⟦3⟧, and the change in the horizontal component is exactly ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.1.1",
+   "t": "p",
+   "en": "Below is the graph of the position of an object at time ⟦1⟧. For what periods of time is the object's velocity positive?",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.2.1",
+   "t": "p",
+   "en": "Sign of velocity gives direction of motion: the velocity is positive at time ⟦1⟧ if ⟦3⟧ is increasing at time ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.0.5.4.1",
+   "t": "p",
+   "en": "The velocity is positive when the object is going in the increasing direction; it is going ⟨1⟩up⟨/1⟩ on the graph when ⟦3⟧ is between 0 and 2, and when ⟦5⟧ is between ⟦7⟧ and ⟦9⟧. So, the velocity is positive when ⟦11⟧ is in ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.1.1.5.0",
+   "t": "li",
+   "en": "What is the average velocity of the object from 3 seconds to 5 seconds?",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.1.1.5.1",
+   "t": "li",
+   "en": "What is the velocity of the object at time ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.1.1",
+   "t": "p",
+   "en": "Suppose the position of a body at time ⟦1⟧ (measured in seconds) is given by ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.2.1",
+   "t": "p",
+   "en": "Velocity is distance over time.",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.3.1.0.0",
+   "t": "li",
+   "en": "24 units per second.",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.3.1.0.1",
+   "t": "li",
+   "en": "6 units per second",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.4.1.0.0",
+   "t": "li",
+   "en": "Average velocity: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.0.4.1.0.1",
+   "t": "li",
+   "en": "From the notes, we know the velocity of an object at time ⟦1⟧ is ⟦4⟧ So, in our case: ⟦7⟧ So the velocity when ⟦10⟧ is 6 units per second.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.1.1.5.0",
+   "t": "li",
+   "en": "What is the average velocity of the object from ⟦1⟧ second to ⟦4⟧ seconds?",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.1.1.5.1",
+   "t": "li",
+   "en": "What is the velocity of the object at time ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.1.1.5.2",
+   "t": "li",
+   "en": "What is the velocity of the object at time ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.1.1",
+   "t": "p",
+   "en": "Suppose the position of a body at time ⟦1⟧ (measured in seconds) is given by ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.2.1",
+   "t": "p",
+   "en": "Use that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ units per second",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ units per second",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ units per second",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.3.1",
+   "t": "p",
+   "en": "⟦0⟧ Remark: the average velocity is ⟨2⟩not⟨/2⟩ the average of the two instantaneous velocities.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.4.1.0.0",
+   "t": "li",
+   "en": "Average velocity: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.4.1.0.1",
+   "t": "li",
+   "en": "From the notes, we know the velocity of an object at time ⟦1⟧ is ⟦4⟧ So, in our case: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.4.1",
+   "t": "p",
+   "en": "⟦0⟧ Remark: the average velocity is ⟨2⟩not⟨/2⟩ the average of the two instantaneous velocities.",
+   "zh": null
+  }
+ ]
+}

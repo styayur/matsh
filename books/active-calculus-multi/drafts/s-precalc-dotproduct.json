@@ -1,0 +1,2767 @@
+{
+ "section": "s-precalc-dotproduct",
+ "source": "9820ad62d7d4374e1679d42e1777eb8f15614cbfded1d792eeb889b0ebcdd4f9",
+ "count": 460,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The Dot Product",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How is the dot product of two vectors defined and what geometric information does it tell us?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How do we measure the angle between two vectors?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How can we tell if two vectors in ⟦1⟧ are perpendicular?",
+   "zh": null
+  },
+  {
+   "i": "1.0.3.0",
+   "t": "p",
+   "en": "How can we find how much of one vector is parallel to another?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section only expects students to have familiarity with the notation and operations of vectors from ⟨1⟩⟨/1⟩. This section emphasizes the dot product as a tool in measuring the angle between vectors and in various forms of projections of vectors.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "As fundamentally important as vectors are to most topics in multivariable calculus and great breadth of experience with vectors that students come into this course with, we suggest at least a week on the combined topics in ⟨1⟩⟨/1⟩, ⟨3⟩⟨/3⟩, and ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "There are likely more activities in this section than any one instructor would do for this material, but we have erred on the side of including a larger set of activities in order to allow instructors to personalize how they would like to introduce topics or have students practice calculations. For example, some instructors might view the dot product as only a step on the way to using projections of vectors or some others might skip the orthogonal projection idea altogether. Students familiar with linear algebra may spend more effort on the geometric elements of measuring angles and projections or ensuring they understand how to draw the projection and orthogonal complements.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4",
+   "t": "p",
+   "en": "The idea of angle between vectors is emphasized in ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ and will be used in later sections about the directional derivative. There are several activities, like ⟨5⟩⟨/5⟩ or ⟨7⟩⟨/7⟩, that are fairly generic activity focused on calculations involving dot products.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we considered vector addition and scalar multiplication algebraically and interpreted the corresponding geometric meaning. In this section, we will introduce the first of two types of vector multiplication that we will study. This multiplication produces a scalar that tells us a remarkable amount about the geometric relationship between the vectors that are multiplied. We will start investigating these properties in the Preview Activity, but first, we provide the definition of this form of multiplication for two-dimensional vectors.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Consider the two-dimensional vectors ⟦1⟧ and ⟦3⟧. The ⟨5⟩dot product⟨/5⟩ of ⟦7⟧ and ⟦9⟧ is denoted ⟦11⟧ and defined to be ⟦13⟧. For instance, we have ⟦15⟧. At first glance, this may feel like we've ⟨17⟩lost⟨/17⟩ information, as we have taken two objects with both magnitude and direction, multiplied them, and obtained a scalar. However, this scalar allows us to draw many useful conclusions, as you will now begin exploring.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.3.1.0",
+   "t": "p",
+   "en": "In this activity, we will use the following vectors: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.1",
+   "t": "p",
+   "en": "Draw representatives of each of ⟦1⟧ in standard position using the axes below.",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the 2D plane",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.1",
+   "t": "p",
+   "en": "Compute each of the dot products listed in the table below. Fill in only the ⟨1⟩Value⟨/1⟩ column at this point. The ⟨3⟩Angle Classification⟨/3⟩ column will be completed in the next part.",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.2.0.0.0",
+   "t": "td",
+   "en": "Dot Product",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.2.0.0.1",
+   "t": "td",
+   "en": "Value",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.2.0.0.2",
+   "t": "td",
+   "en": "Angle Classification",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.1.1",
+   "t": "p",
+   "en": "When we look at vectors drawn with the same initial point, as you have done with the vectors in ⟨1⟩⟨/1⟩, we can consider the angle between two vectors to be the ⟨3⟩smaller⟨/3⟩ angle formed by looking at them. This results in an angle between ⟦5⟧ and ⟦7⟧ if we measure in radians or between ⟦9⟧ and ⟦11⟧ if we measure in degrees. Rather than measuring the angles between the vectors you've drawn in ⟨13⟩⟨/13⟩ precisely, classify the angle between the pairs of vectors in the table in ⟨15⟩⟨/15⟩ by writing acute, right, or obtuse in the ⟨17⟩Angle Classification⟨/17⟩ column.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.2.1",
+   "t": "p",
+   "en": "Acute, right, obtuse, obtuse, acute.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.3.1",
+   "t": "p",
+   "en": "Acute, right, obtuse, obtuse, acute.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.1.1",
+   "t": "p",
+   "en": "Look at the values of the dot products that you computed in ⟨1⟩⟨/1⟩ and the classifications of the angles between the vectors that you made in ⟨3⟩⟨/3⟩. Write a sentence or two to describe what you notice about the relationship between the ⟨5⟩sign⟨/5⟩ of the dot product and the type of angle between the vectors.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.2.1",
+   "t": "p",
+   "en": "When the angle between the vectors is acute, the dot product is positive. When the angle is obtuse, the dot product is negative. The dot product is ⟦1⟧ when the vectors are perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.1",
+   "t": "p",
+   "en": "Does the value of the dot product or the classification of the angle change if we change the order in which we consider the vectors?",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.2.1",
+   "t": "p",
+   "en": "No.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.3.1",
+   "t": "p",
+   "en": "No.",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.1.1",
+   "t": "p",
+   "en": "Do you think that knowing only the value of the dot product ⟦1⟧ would be enough to determine the exact value of the angle between ⟦3⟧ and ⟦5⟧ if you didn't know the components of ⟦7⟧ and ⟦9⟧? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.2.1",
+   "t": "p",
+   "en": "Compare the pair of vectors ⟦1⟧ and ⟦3⟧ to ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.3.1",
+   "t": "p",
+   "en": "No. We computed that ⟦1⟧. However, looking at the drawing of the vectors, it appears that the angle between ⟦3⟧ and ⟦5⟧ is closer to ⟦7⟧ than to ⟦9⟧. On the other hand, the angle between ⟦11⟧ and ⟦13⟧ appears to be close to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.1.1",
+   "t": "p",
+   "en": "Although the angle between a vector and itself is ⟦1⟧, the dot product of a vector with itself can be computed. Compute ⟦3⟧ and ⟦5⟧ as well as the magnitude of ⟦7⟧ and ⟦9⟧. What do you notice about the relationship between these values? Write a sentence explaining why this seems reasonable based on the way the dot product of a vector with itself and the magnitude of that vector are computed.",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, ⟦6⟧. The dot product of a vector with itself is the square of the vector's magnitude. This makes sense because the dot product of a vector with itself is exactly what appears under the radical in the magnitude formula.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you have started developing an understanding of how the dot product gives us information about the angle between two vectors in the plane. The rest of this section will formalize this idea about the dot product of two vectors and explore properties of this measurement.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "The Dot Product",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "The idea of multiplying corresponding components of vectors and summing them can be extended to any dimension, which gives us the definition of the dot product.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩dot product⟨/1⟩ of vectors ⟦3⟧ and ⟦5⟧ in ⟦7⟧ is the scalar ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "As we will see shortly, the dot product arises in physics to calculate the work done by a vector force in a given direction. It might be more natural to define the dot product in this context. However, it is more convenient from a mathematical perspective to define the dot product algebraically and then view work as an application of this definition.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "To illustrate the idea of computing a dot product in more than three dimensions, we find that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "Notice that the resulting quantity is a ⟨1⟩scalar⟨/1⟩. In the next section, we will explore another product of vectors for which the resulting quantity is a ⟨3⟩vector⟨/3⟩. For this reason, you will sometimes see the phrase ⟨5⟩scalar product⟨/5⟩ used in place of ⟨7⟩dot product⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "The dot product gives us a way to define a product of two vectors, and we will soon formalize the ideas from ⟨1⟩⟨/1⟩ about what the dot product tells us about the angle between vectors. First, however, we state some useful properties the dot product that show how it behaves in ways that are similar to the product of real numbers. In fact, all of these properties are consequences of properties of addition and multiplication of real numbers.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "h3",
+   "en": "Properties of the dot product",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.9.0.0",
+   "t": "p",
+   "en": "⟦0⟧ (The dot product is ⟨2⟩commutative⟨/2⟩.)",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.9.1.0",
+   "t": "p",
+   "en": "⟦0⟧ (The dot product can be ⟨2⟩distributed⟨/2⟩ across vector addition.)",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.9.2.0",
+   "t": "p",
+   "en": "if ⟦1⟧ is a scalar, then ⟦3⟧ (The dot product is ⟨5⟩associative⟨/5⟩ with scalar multiplication.)",
+   "zh": null
+  },
+  {
+   "i": "4.7.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧ be vectors in ⟦7⟧. Then ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you observed that for two-dimensional vectors, the dot product of a vector with itself is the square of the vector's magnitude. This is so useful, that we state it below.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a vector in ⟦3⟧, then ⟦5⟧. In other words, the dot product of a vector with itself gives the square of the length of the vector.",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1",
+   "t": "p",
+   "en": "We can do this computation directly and find ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "The next activity has you practice computing dot products and applying properties of them.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.1.0",
+   "t": "p",
+   "en": "Determine each of the following.",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be vectors in ⟦3⟧. Suppose that you know that ⟦5⟧ and ⟦7⟧. Compute ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.3.1",
+   "t": "p",
+   "en": "Using the distributive property and the given information, we have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be vectors in ⟦3⟧. Suppose that you know that ⟦5⟧, ⟦7⟧, and ⟦9⟧. Compute ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.3.1",
+   "t": "p",
+   "en": "We first use the distributive property (twice), which tells us that ⟦1⟧. Using the commutative property, this becomes ⟦3⟧. Since ⟦5⟧ and ⟦7⟧, we can now substitute and have ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be vectors in ⟦3⟧. For what value of ⟦5⟧ is ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ (provided ⟦2⟧)",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.4.3.1",
+   "t": "p",
+   "en": "Using the distributive property, we have ⟦1⟧. We can rearrange this to be ⟦3⟧, or ⟦5⟧. Since ⟦7⟧ is a scalar, we can divide by it (so long as it is nonzero) and have ⟦9⟧. If ⟦11⟧, then any value of ⟦13⟧ makes the expression ⟦15⟧ if ⟦17⟧ and if ⟦19⟧, then there is no value of ⟦21⟧ that works.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Angle between Vectors",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "As we saw in ⟨1⟩⟨/1⟩, the sign of the dot product gives us information about the type of angle formed by two vectors. We also saw that the dot product alone does not give us sufficient information to measure the angle. However, with a bit more information about the vectors, we are able to measure the angle, as we will soon see. If we are given two vectors ⟦3⟧ and ⟦5⟧, there are two angles that these vectors create, as depicted in ⟨7⟩⟨/7⟩. We will call ⟦9⟧, the smaller of these angles, the ⟨11⟩angle between these vectors⟨/11⟩. Notice that ⟦13⟧ lies between 0 and ⟦15⟧ because we would consider the angle from the other side if the angle was greater than ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "figcaption",
+   "en": "The angle between vectors for two different configurations of ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1",
+   "t": "p",
+   "en": "Given vectors ⟦1⟧ and ⟦3⟧, let ⟦5⟧ be the smallest angle between ⟦7⟧ and ⟦9⟧. We have the following relationship: ⟦11⟧ Solving for the angle ⟦13⟧, we have: ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1",
+   "t": "p",
+   "en": "Recall that the Law of Cosines says that if we consider any triangle with side lengths ⟦1⟧ and ⟦3⟧ the measure of the angle formed by the sides of length ⟦5⟧ and ⟦7⟧, then ⟦9⟧. To determine the angle ⟦11⟧ here, we may apply the Law of Cosines to the triangle shown in ⟨13⟩⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.2.0",
+   "t": "figcaption",
+   "en": "A triangle of vectors, ⟦1⟧, ⟦3⟧, and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.3",
+   "t": "p",
+   "en": "Using the fact that the dot product of a vector with itself gives us the square of its length, together with other properties of the dot product, we find: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "The powerful conclusion from ⟨1⟩⟨/1⟩ is that the dot product is a simple algebraic calculation that provides us with important geometric information about the angle between the vectors that would be difficult to determine otherwise. While you normally need to consider if the angle that comes out of an inverse trigonometric function needs to be adjusted based on the context of a problem, we do not need to worry about that with ⟨3⟩⟨/3⟩ because the angle measurement and the range of arccosine are both from ⟦5⟧ to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.5.1.0",
+   "t": "p",
+   "en": "Determine each of the following:",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1.1",
+   "t": "p",
+   "en": "The length of the vector ⟦1⟧ using the dot product.",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.3.2",
+   "t": "p",
+   "en": "So ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.1.1",
+   "t": "p",
+   "en": "The angle between the vectors ⟦1⟧ and ⟦3⟧ to the nearest tenth of a degree.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.3.2",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.3.3",
+   "t": "p",
+   "en": "Then ⟦1⟧. So ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.1.1",
+   "t": "p",
+   "en": "The angle between the vectors ⟦1⟧ and ⟦3⟧ to the nearest tenth of a degree.",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.3.2",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.3.3",
+   "t": "p",
+   "en": "Then ⟦1⟧. So ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.1.1",
+   "t": "p",
+   "en": "If the angle between the vectors ⟦1⟧ and ⟦3⟧ is a right angle, what does the expression ⟦5⟧ say about their dot product?",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.3.1",
+   "t": "p",
+   "en": "If the angle between 2 vectors is a right angle, the angle measure is ⟦1⟧. ⟦3⟧. Therefore ⟦5⟧. So ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.1.1",
+   "t": "p",
+   "en": "If the angle between the vectors ⟦1⟧ and ⟦3⟧ is acutethat is, less than ⟦6⟧what does the expression ⟦8⟧ say about their dot product?",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is positive",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.3.1",
+   "t": "p",
+   "en": "If the angle between 2 vectors is acute, the angle measure is between ⟦1⟧ and ⟦3⟧. ⟦5⟧ is between 0 and 1. Therefore ⟦7⟧ is positive. So ⟦9⟧ is positive.",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.1.1",
+   "t": "p",
+   "en": "If the angle between the vectors ⟦1⟧ and ⟦3⟧ is obtusethat is, greater than ⟦6⟧what does the expression ⟦8⟧ say about their dot product?",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is negative",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.7.3.1",
+   "t": "p",
+   "en": "If the angle between 2 vectors is obtuse, the angle measure is between ⟦1⟧ and ⟦3⟧. ⟦5⟧ is between -1 and 0. Therefore ⟦7⟧ is negative. So ⟦9⟧ is negative.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "The last three parts of ⟨1⟩⟨/1⟩ allow us to succinctly state the observations you arrived at in the Preview Activity. The next subsection will state these conclusions explicitly.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "Many important relationships between vectors arise when the angle between two vectors is a right angle. In this case, we say the vectors are ⟨1⟩orthogonal⟨/1⟩. For instance, orthogonality often plays a role in optimization problems: to determine the shortest path from a point in ⟦4⟧ to a given plane, we move along a line orthogonal to the plane. From your prior mathematical experience, you are likely familiar with saying that two objects that form a right angle are ⟨6⟩perpendicular⟨/6⟩. When vectors are involved, we prefer to use the term ⟨8⟩orthogonal⟨/8⟩ because it allows for one (or both) of the vectors to be ⟦10⟧, which is a case where we would not say the vectors are perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "As ⟨1⟩Activity⟨/1⟩ indicates, the dot product provides a simple means to determine whether two vectors are orthogonal to one another. In this case, ⟦3⟧, so we make the following important observation.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "h3",
+   "en": "The dot product and orthogonality",
+   "zh": null
+  },
+  {
+   "i": "5.9.1",
+   "t": "p",
+   "en": "Two vectors ⟦1⟧ and ⟦3⟧ in ⟦5⟧ are orthogonal to each other provided that ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "More generally, the sign of the dot product gives us useful information about the relative orientation of the vectors. Since the magnitudes in equation ⟨1⟩⟨/1⟩ are positive, recalling that ⟦3⟧ This is illustrated in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.11.0",
+   "t": "figcaption",
+   "en": "The orientation of vectors",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "These different orientations of vectors will lead us to seeking to understand how to construct a vector that represents the portion of one vector that is in the direction of (or parallel to) another vector. We examine this question in depth in the next subsection.",
+   "zh": null
+  },
+  {
+   "i": "5.13.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.13.1.1",
+   "t": "p",
+   "en": "Return to ⟨1⟩⟨/1⟩ and use the results of this subsection to determine which pairs of vectors are orthogonal. Also classify the angles between non-orthogonal pairs of vectors as acute or obtuse.",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.1",
+   "t": "p",
+   "en": "The angle between the following pairs is acute: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.2.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.2.1.1",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.2.1.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.2",
+   "t": "p",
+   "en": "The angle between the following pairs is obtuse: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.3.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.3",
+   "t": "p",
+   "en": "The angle between the following pairs is a right angle: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Projections",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Suppose we want to split the vector ⟦1⟧ into parts that are parallel to ⟦3⟧ and orthogonal to ⟦5⟧, which we will call ⟦7⟧ and ⟦9⟧ respectively. In other words, we want to write ⟦11⟧ where ⟦13⟧ and ⟦15⟧. Geometrically, this will look like one of the possibilities shown in ⟨17⟩⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "figcaption",
+   "en": "Different possibilities for splitting ⟦1⟧ into parts that are parallel and orthogonal to ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "Notice that if the angle between ⟦1⟧ and ⟦3⟧ is obtuse, then the amount of ⟦5⟧ that is parallel to ⟦7⟧ will be in the direction ⟨9⟩opposite⟨/9⟩ ⟦11⟧. Before we look at how to calculate the vectors ⟦13⟧ and ⟦15⟧, we will do an activity about drawing the graphical representation of this splitting of a vector into parts that are parallel to and orthogonal to another vector.",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you can see illustrations of splitting ⟦3⟧ into two parts: ⟦5⟧, which is parallel to ⟦7⟧, and ⟦9⟧, which is orthogonal to ⟦11⟧. Use this figure for reference as you do the following.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1",
+   "t": "p",
+   "en": "We know from the previous subsection that there is a third configuration of vectors, which occurs when ⟦1⟧ and ⟦3⟧ are orthogonal. Suppose that ⟦5⟧ and ⟦7⟧ are nonzero orthogonal vectors. What would ⟦9⟧ and ⟦11⟧ be in this case?",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are nonzero orthogonal vectors and ⟦5⟧ where ⟦7⟧ and ⟦9⟧, then ⟦11⟧ and ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.1",
+   "t": "p",
+   "en": "We want to switch the roles of ⟦1⟧ and ⟦3⟧ for the examples in the previous parts. Specifically, for these configuration of vectors, we want to split ⟦5⟧ into parts that are parallel to ⟦7⟧, which we will call ⟦9⟧, and orthogonal to ⟦11⟧, which we will call ⟦13⟧. On ⟨15⟩⟨/15⟩, draw ⟦17⟧ and ⟦19⟧ for each configuration.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.3",
+   "t": "p",
+   "en": "Based on your drawing, is it the case that ⟦1⟧? What about ⟦3⟧ and ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.1",
+   "t": "p",
+   "en": "You may find it useful to rotate your paper so that ⟦1⟧ appears horizontally.",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "Now that we have visually explored the relationship between ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧, we will see how we can find formulas that allow us to compute ⟦9⟧ and ⟦11⟧ in terms of ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.6.1.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ and ⟦3⟧ are vectors in ⟦5⟧. We wish to find ⟦7⟧ and ⟦9⟧ so that ⟦11⟧ is parallel to ⟦13⟧ and ⟦15⟧ is orthogonal to ⟦17⟧, as shown in ⟨19⟩⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.1.1",
+   "t": "p",
+   "en": "Explain why ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.2.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ and the geometric definition of vector addition justify this.",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.2.3.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ illustrates these vectors with the tail of ⟦2⟧ at the tip of ⟦4⟧ and ⟦6⟧ going from the tail of ⟦8⟧ to the tip of ⟦10⟧. This is how we understood vector addition.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧ as ⟦3⟧. Simplify your answer as much as possible, using the fact that ⟦5⟧ is orthogonal to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.6.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.4.1.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is parallel to ⟦3⟧, there is a scalar ⟦5⟧ so that ⟦7⟧. Substitute ⟦9⟧ for ⟦11⟧ in your answer to the previous part and then solve for ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.1.1",
+   "t": "p",
+   "en": "Give a formula for ⟦1⟧ purely in terms of ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.2.1",
+   "t": "p",
+   "en": "Your answer should be a scalar multiple of ⟦1⟧ and include two dot products and a fraction.",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.6.5.4.1",
+   "t": "p",
+   "en": "Substituting ⟦1⟧ into ⟦3⟧ yields ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "The vector ⟦1⟧ we have been considering in this subsection is so useful that it has specific notation. We use the previous activity to state the following definition.",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "6.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.8.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be vectors in ⟦5⟧. The ⟨7⟩projection of ⟦7.1⟧ onto ⟦7.4⟧⟨/7⟩ is the vector ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9",
+   "t": "p",
+   "en": "Using the property that the dot prodcut of a vector with itself is the square of the vector's magnitude, we can write ⟦1⟧. Since ⟦3⟧ is a unit vector, we can see from this form that the magnitude of ⟦5⟧ is ⟦7⟧. We call this scalar the ⟨9⟩component of ⟦9.1⟧ in the direction of ⟦9.4⟧⟨/9⟩ and denote it by ⟦11⟧. Recall from earlier in the section that ⟦13⟧, where ⟦15⟧ is the angle between ⟦17⟧ and ⟦19⟧, we can also write ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.10",
+   "t": "p",
+   "en": "Vector subtraction also gives us a way to solve for the piece ⟦1⟧ of ⟦3⟧ that is orthogonal to ⟦5⟧. We find ⟦7⟧. The ⟨9⟩orthogonal projection of ⟦9.1⟧ onto ⟦9.4⟧⟨/9⟩ is ⟦11⟧. These relationships (for one configuration of ⟦13⟧ and ⟦15⟧) are shown in ⟨17⟩⟨/17⟩. ⟨19⟩Remember that the length of ⟦19.1⟧ is ⟦19.4⟧ .⟨/19⟩ Also notice how the arrangement of the vectors provides an illustration of the fact that ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "figcaption",
+   "en": "The relationship between ⟦1⟧, ⟦3⟧, the projection of ⟦5⟧ onto ⟦7⟧ and the orthogonal projection of ⟦9⟧ onto ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12",
+   "t": "p",
+   "en": "Notice in ⟨1⟩⟨/1⟩ that you can also see ⟦3⟧ which aligns with our earlier formula ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13",
+   "t": "p",
+   "en": "The component of ⟦1⟧ in the direction of ⟦3⟧ will be a scalar measure of how much of ⟦5⟧ is parallel to ⟦7⟧. In fact, this shows up in the second formula for ⟦9⟧. Specifically, we can write ⟦11⟧, which separates the projection of ⟦13⟧ onto ⟦15⟧ into how much of ⟦17⟧ is parallel to ⟦19⟧ (a scalar) times the unit vector in the direction of ⟦21⟧. This useful idea of separating the magnitude of a vector and the direction of a vector (as described by a unit vector) will be used in the analysis of many vector calculations. The first expression for ⟦23⟧ can be interpreted conceptually as saying the projection of ⟦25⟧ onto ⟦27⟧ must be parallel to ⟦29⟧ and ⟦31⟧ is closely related to the length of ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.14.1",
+   "t": "p",
+   "en": "In this example we will look at calculating and making sense of the different parts of the projection of ⟦1⟧ onto ⟦3⟧. For notational purposes, we will let ⟦5⟧ and ⟦7⟧. Applying ⟨9⟩⟨/9⟩, we find ⟦11⟧. Using the other formula for the projection, we have ⟦13⟧. Note that the scalar ⟦15⟧ in the last equation is ⟦17⟧ and the vector ⟦19⟧ is the unit vector in the direction of ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.9.0.0",
+   "t": "p",
+   "en": "The projection of ⟦1⟧ onto ⟦3⟧ is asking how much of ⟦5⟧ is in the vertical direction.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.9.1.0",
+   "t": "p",
+   "en": "The projection of ⟦1⟧ onto ⟦3⟧ can be split into the scalar ⟦5⟧, the component of ⟦7⟧ in the direction of ⟦9⟧, and the unit vector in the direction of ⟦11⟧, ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.9.2.0",
+   "t": "p",
+   "en": "The orthogonal projection of ⟦1⟧ onto ⟦3⟧ will be given by how much of ⟦5⟧ is horizontal because we subtract out all of the vertical component of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3",
+   "t": "p",
+   "en": "We can now compute the orthogonal projection of ⟦1⟧ onto ⟦3⟧ using ⟦5⟧. ⟦7⟧. We can summarize these calculations as follows: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.15",
+   "t": "p",
+   "en": "Going forward, we will use the projection more often than the dot product by itself. This is because the projection precisely measures how much of one vector is in a particular direction rather than the much vauger measurement of the type of angle between the vectors.",
+   "zh": null
+  },
+  {
+   "i": "6.16",
+   "t": "p",
+   "en": "The following activity gives you an opportunity to practice the computations involved with finding parallel and orthogonal projections.",
+   "zh": null
+  },
+  {
+   "i": "6.17.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.17.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find ⟦3⟧, ⟦5⟧, and ⟦7⟧. Draw a picture to illustrate the vectors involved. Finally, express ⟦9⟧ as the sum of two vectors where one is parallel to ⟦11⟧ and the other is perpendicular to ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.17.2.3.4",
+   "t": "p",
+   "en": "⟦0⟧. Solve for ⟦2⟧ to get ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.1.1",
+   "t": "p",
+   "en": "Now let ⟦1⟧. Add ⟦3⟧ to the picture you drew in the previous part. Without doing any calculations, find ⟦5⟧. Explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.17.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is equal to ⟦2⟧. If we sketch the ⟦4⟧ onto ⟦6⟧, these are the same vectors.",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.1.1",
+   "t": "p",
+   "en": "Find a vector ⟦1⟧ not parallel to ⟦3⟧ such that ⟦5⟧ has length ⟦7⟧. Note that there are infinitely many different answers!",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.2.1",
+   "t": "p",
+   "en": "There are an infinite number of answers.",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.17.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧. The vector ⟦2⟧ has a magnitude of 10. So when ⟦4⟧, then ⟦6⟧. Therefore, ⟦8⟧. One such vector is ⟦10⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.18",
+   "t": "p",
+   "en": "It is important to note that in general ⟦1⟧. You can explore in ⟨3⟩⟨/3⟩ how switching the vectors in the projection formula will give a different results.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Work, Force, and Displacement",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "In physics, work is a measure of the energy required to apply a force to an object through a displacement. In ⟨1⟩⟨/1⟩, we can see a diagram showing the force applied to a refrigerator (in orange) that is used to move the refrigerator from point ⟦3⟧ to point ⟦5⟧. The change in location, ⟦7⟧, is called the ⟨9⟩displacement⟨/9⟩. Notice that not all of the force is in the direction of the displacement. The work done on the refrigerator only depends on the amount of force that is in the direction of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "figcaption",
+   "en": "A diagram showing the force applied to the refrigerator as the refrigerator is moved from ⟦1⟧ to ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3",
+   "t": "p",
+   "en": "The work required to move the refrigerator is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4",
+   "t": "p",
+   "en": "This means that the work is determined only by the magnitude of the force applied parallel to the displacement and the length of the displacement. In fact, work is closely related to the projection of the force vector onto the displacement vector. (More precisely, it is the product of the component of the force vector in the direction of the displacement vector times the magnitude of the displacement vector.)",
+   "zh": null
+  },
+  {
+   "i": "7.5",
+   "t": "p",
+   "en": "The units commonly used for work are Joules or Newton-meters in the metric system and foot-pounds in customary units. (In electrical settings, units such as coulomb-volts or kilowatt-hours may be used.) Note that these units come from work being the dot product of a force vector, using units of Newtons or pounds, and a displacement vector, using units of meters or feet.",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.1.1",
+   "t": "p",
+   "en": "Determine the work done by a 25 pound force acting at a ⟦1⟧ angle to the direction of the object's motion, if the object is pulled 10 feet.",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.2.1",
+   "t": "p",
+   "en": "⟦0⟧ lb-ft.",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.3.1",
+   "t": "p",
+   "en": "⟦0⟧ lb-ft.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.1",
+   "t": "p",
+   "en": "Determine if more work or less work is done if the angle to the direction of the object's motion is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.2.1",
+   "t": "p",
+   "en": "Less work is done.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.3.1",
+   "t": "p",
+   "en": "If the angle is increased, the value of ⟦1⟧ decreases and approaches 0. Therefore, less work is done if the angle to the direction of the object's motion is ⟦3⟧. ⟦5⟧ lb-ft.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0.0",
+   "t": "p",
+   "en": "The dot product of two vectors in ⟦1⟧, ⟦3⟧ and ⟦5⟧, is the scalar ⟦7⟧. The dot product is related to the length of a vector since ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.1.0",
+   "t": "p",
+   "en": "The dot product provides us with information about the angle between two vectors since ⟦1⟧ where ⟦3⟧ is the angle between ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.2.0",
+   "t": "p",
+   "en": "Two vectors are orthogonal if the angle between them is ⟦1⟧. In terms of the dot product, the vectors ⟦3⟧ and ⟦5⟧ are orthogonal if and only if ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.3.0",
+   "t": "p",
+   "en": "The projection of a vector ⟦1⟧ in ⟦3⟧ onto a vector ⟦5⟧ in ⟦7⟧ is the vector ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.17.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ in ⟦3⟧, and let ⟦5⟧ in ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ perpendicular to ⟦3⟧? Why or why not?",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is not perpendicular to ⟦2⟧ because the value of the dot product of the 2 vectors is not 0.",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.17.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Since the dot product is not equal to zero, the vectors are not perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.1.1",
+   "t": "p",
+   "en": "Find a unit vector ⟦1⟧ in ⟦3⟧ such that ⟦5⟧ is perpendicular to ⟦7⟧. How many such vectors are there? Justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.2.1",
+   "t": "p",
+   "en": "The unit vector ⟦1⟧ is perpendicular to ⟦3⟧. There are 2 unit vectors that are perpendicular to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ when ⟦2⟧ and ⟦4⟧ or ⟦6⟧ and ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.3.3.2",
+   "t": "p",
+   "en": "⟦0⟧. The unit vectors ⟦2⟧ that are perpenpendicular to ⟦4⟧ are ⟦6⟧ and ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ perpendicular to ⟦3⟧? Why or why not?",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is not perpendicular to ⟦2⟧ because the dot product of the two vectors is not zero.",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.17.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Since the dot product is not equal to zero, the vectors are not perpendicular.",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.1.1",
+   "t": "p",
+   "en": "Find a unit vector ⟦1⟧ in ⟦3⟧ such that ⟦5⟧ is perpendicular to ⟦7⟧. How many such vectors are there?Justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.2.1",
+   "t": "p",
+   "en": "The unit vector ⟦1⟧ is perpendicular to ⟦3⟧. There are an infinite number of unit vectors perpendicular to ⟦5⟧ because the x-coordinate can be any value.",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ when ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.5.3.2",
+   "t": "p",
+   "en": "⟦0⟧. A unit vector ⟦2⟧ that is perpenpendicular to ⟦4⟧ is ⟦6⟧. There are an infinite number of unit vectors perpendicular to ⟦8⟧ because ⟦10⟧ can be any value.",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find a unit vector ⟦3⟧ in ⟦5⟧ such that ⟦7⟧ is perpendicular to both ⟦9⟧ and ⟦11⟧. How many such vectors are there? Explain your process.",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.2.1",
+   "t": "p",
+   "en": "A unit vector that is perpendicular to both ⟦1⟧ and ⟦3⟧ is ⟦5⟧. There are 2 vectors perpendicular to ⟦7⟧ and ⟦9⟧ because any vector of the form ⟦11⟧ is perpendicular to both ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.3.2",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧ and ⟦3⟧. We can choose any value for ⟦5⟧ and then find the corresponding ⟦7⟧ and ⟦9⟧ values.",
+   "zh": null
+  },
+  {
+   "i": "9.17.6.3.3",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ and ⟦5⟧. This unit vector that is perpendicular to ⟦7⟧ and ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.18.1.0",
+   "t": "p",
+   "en": "In this exercise, we will show that the roles of ⟦1⟧ and ⟦3⟧ are not symmetric in projection formula (⟨5⟩⟨/5⟩). We will use the same values as ⟨7⟩⟨/7⟩, namely ⟦9⟧ and ⟦11⟧, but we will be looking at the projection of ⟦13⟧ onto ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.18.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.18.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.18.2.1.1",
+   "t": "p",
+   "en": "Will ⟦1⟧ be parallel to ⟦3⟧ or ⟦5⟧? Use this answer to explain how you know that the result of ⟦7⟧ must be different than ⟦9⟧ (which we calculated in ⟨11⟩⟨/11⟩).",
+   "zh": null
+  },
+  {
+   "i": "9.18.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.18.2.2.1",
+   "t": "p",
+   "en": "The vector ⟦1⟧ will be parallel to ⟦3⟧. Similarly, ⟦5⟧ will be parallel to ⟦7⟧. So ⟦9⟧ and ⟦11⟧ will be not be in the same direction and will be very different vectors.",
+   "zh": null
+  },
+  {
+   "i": "9.18.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.18.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.18.3.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩⟨/1⟩ to calculate ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.18.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.18.3.2.1",
+   "t": "p",
+   "en": "The projection of ⟦1⟧ in the direction of ⟦3⟧ will be given by ⟦5⟧. The parallel component of ⟦7⟧ in the direction of ⟦9⟧ will be given by ⟦11⟧. The orthogonal projection of ⟦13⟧ in the direction of ⟦15⟧ will be given by ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.18.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.18.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.18.4.1.1",
+   "t": "p",
+   "en": "Draw a plot with ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.18.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.18.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.18.5.1.1",
+   "t": "p",
+   "en": "Write a few sentences to explain how and why your plot for the previous part is different than ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.18.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.18.5.2.1",
+   "t": "p",
+   "en": "In our previous plot we have the projection of v onto u in the direction of u where as in the example from this section, we drew the projection of u onto v in a direction parallel to v.",
+   "zh": null
+  },
+  {
+   "i": "9.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.19.1.0",
+   "t": "p",
+   "en": "Consider the triangle in ⟦1⟧ given by ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.1.1",
+   "t": "p",
+   "en": "Find the measure of each of the three angles in the triangle, accurate to ⟦1⟧ degrees.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.2.1",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.2.2",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.2.3",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.2",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.3",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.4",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.2.3.5",
+   "t": "p",
+   "en": "The angle between ⟦1⟧ and ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.1.1.5.0.0",
+   "t": "p",
+   "en": "Compute ⟦1⟧, and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.1.1.5.1.0",
+   "t": "p",
+   "en": "Explain why ⟦1⟧ can be considered a height of triangle ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.1.1.5.2.0",
+   "t": "p",
+   "en": "Find the area of the given triangle.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.1.1",
+   "t": "p",
+   "en": "Choose two sides of the triangle, and call the vectors that form the sides (emanating from a common point) ⟦1⟧ and ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.2.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧ is an altitude of the triangle ⟦2⟧, so this is the height of the triangle.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.3.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.3.1.0.0.10",
+   "t": "p",
+   "en": "Subtract ⟦1⟧ from both sides to get ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.19.3.3.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧ is an altitude of the triangle ⟦2⟧, so this is the height of the triangle.",
+   "zh": null
+  },
+  {
+   "i": "9.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.20.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be vectors in ⟦5⟧ with ⟦7⟧, ⟦9⟧, ⟦11⟧. Use the properties of the dot product to find each of the following.",
+   "zh": null
+  },
+  {
+   "i": "9.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.20.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.20.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.20.5.3.1",
+   "t": "p",
+   "en": "Distribute ⟦1⟧ to get ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.20.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.6.1.1",
+   "t": "p",
+   "en": "⟦0⟧, where ⟦2⟧ is the angle between ⟦4⟧ and ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "9.20.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.20.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.20.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.20.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.20.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.21.1.0",
+   "t": "p",
+   "en": "One of the properties of the dot product is that ⟦1⟧. That is, the dot product distributes over vector addition ⟨3⟩on the right⟨/3⟩. Here we investigate whether the dot product distributes over vector addition ⟨5⟩on the left⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧. Calculate ⟦7⟧ What do you notice?",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧. These values are the same.",
+   "zh": null
+  },
+  {
+   "i": "9.21.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.1.1",
+   "t": "p",
+   "en": "Use the properties of the dot product to show that in general ⟦1⟧ for any vectors ⟦3⟧, ⟦5⟧, and ⟦7⟧ in ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.3.3",
+   "t": "p",
+   "en": "Rearrange to get ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.21.3.3.4",
+   "t": "p",
+   "en": "Factor out the ⟦1⟧ coefficients to get ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.22.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.22.1.1",
+   "t": "p",
+   "en": "When running a sprint, the racers may be aided or slowed by the wind. The wind assistance is a measure of the wind speed that is helping push the runners down the track. It is much easier to run a very fast race if the wind is blowing hard in the direction of the race. So that world records aren't dependent on the weather conditions, times are only recorded as record times if the wind aiding the runners is less than or equal to 2 meters per second. Wind speed for a race is recorded by a wind gauge that is set up close to the track. It is important to note, however, that weather is not always as cooperative as we might like. The wind does not always blow exactly in the direction of the track, so the gauge must account for the angle the wind makes with the track. Suppose a 4 mile per hour wind is blowing to aid runners by making a ⟦1⟧ angle with the race track. Determine if any times set during such a race would qualify as records.",
+   "zh": null
+  },
+  {
+   "i": "9.22.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.22.2.1",
+   "t": "p",
+   "en": "The wind is below 2 m/s so all times would qualify as records.",
+   "zh": null
+  },
+  {
+   "i": "9.22.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.22.3.1",
+   "t": "p",
+   "en": "Convert miles per hour to meters per second. Then ⟦1⟧ which is less than 2 mph.",
+   "zh": null
+  },
+  {
+   "i": "9.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.23.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.23.1.1.0",
+   "t": "p",
+   "en": "Molecular geometry is the geometry determined by arrangements of atoms in molecules. Molecular geometry includes measurements like bond angle, bond length, and torsional angles. These attributes influence several properties of molecules, such as reactivity, color, and polarity.",
+   "zh": null
+  },
+  {
+   "i": "9.23.1.1.1.0",
+   "t": "figcaption",
+   "en": "A methane molecule.",
+   "zh": null
+  },
+  {
+   "i": "9.23.1.2",
+   "t": "p",
+   "en": "As an example of the molecular geometry of a molecule, consider the methane ⟦1⟧ molecule, as illustrated in ⟨3⟩Figure⟨/3⟩. According to the Valence Shell Electron Repulsion (VSEPR) model, atoms that surround single different atoms do so in a way that positions them as far apart as possible. This means that the hydrogen atoms in the methane molecule arrange themselves at the vertices of a regular tetrahedron. The ⟨5⟩bond angle⟨/5⟩ for methane is the angle determined by two consecutive hydrogen atoms and the central carbon atom. To determine the bond angle for methane, we can place the center carbon atom at the point ⟦7⟧ and the hydrogen atoms at the points ⟦9⟧, ⟦11⟧, ⟦13⟧, and ⟦15⟧. Find the bond angle for methane to the nearest tenth of a degree.",
+   "zh": null
+  },
+  {
+   "i": "9.23.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.23.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.23.3.1",
+   "t": "p",
+   "en": "The vector from ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.23.3.2",
+   "t": "p",
+   "en": "The vector from ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  }
+ ]
+}

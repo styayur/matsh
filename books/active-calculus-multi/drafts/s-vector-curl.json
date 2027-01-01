@@ -1,0 +1,1927 @@
+{
+ "section": "s-vector-curl",
+ "source": "9b24ca5971924b46dcf161522046cc8b1d5384ba514fb20875dfa754e8e5e58b",
+ "count": 320,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The Curl of a Vector Field",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is meant by rotation of a vector field in a plane?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can a two-dimensional measurement of rotation be generalized to work in three dimensions?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How can the rotational strength of a vector field be measured?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies heavily on understanding vector fields from ⟨1⟩⟨/1⟩. If the calculation of the curl is your primary purpose for using this section, then you can skip many of the details of ⟨3⟩⟨/3⟩ and ⟨5⟩⟨/5⟩. The details have been made as bite-sized as possible, but the particulars of curl typically aren't easily understood without some of the calculations of circulation density. Additionally, the visualization of vector fields in 3D makes geometric interpretations harder to demonstrate.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.0",
+   "t": "li",
+   "en": "A positive divergence means that the vector field is growing in strength.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.1",
+   "t": "li",
+   "en": "A negative divergence means that the vector field is decreasing in strength.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.2",
+   "t": "li",
+   "en": "A zero divergence means that the vector field is not changing in strength.",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we examined how the strength of a vector field in two (or more) dimensions changed in different regions. In particular, we developed the ⟨3⟩divergence⟨/3⟩ of a vector field as a local (or density) measurement for how the strength of the vector field changes. The key ideas when interpreting divergence are: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "In many physical settings, it is also useful to measure the rotational strength of a vector field at a local scale. For instance, the vector field on the left of ⟨1⟩Figure⟨/1⟩ shows a vector field which flows in a counterclockwise fashion around the origin. The vector field on the right of ⟨3⟩Figure⟨/3⟩ shows a vector field which does not have a rotational aspect to its flow.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "figcaption",
+   "en": "Examples of vector fields with global rotation properties (left) and without rotation in either the global or local sense (right)",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "These global ideas of rotation are nice, but are not always visually apparent or may only appear in some regions. For instance, the vector field on the left of ⟨1⟩⟨/1⟩ seems to have rotation around at least a couple of different points. In each quadrant, the vector field on the right of ⟨3⟩⟨/3⟩ has different rotational patterns.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "figcaption",
+   "en": "Examples of vector fields with varying rotation properties",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.0",
+   "t": "p",
+   "en": "We would like to understand and measure rotation of a vector field near a particular point. In order to investigate this concept, we will look at some two-dimensional vector fields and think about whether the vector field shown will rotate a small pinwheel or spinner placed at a particular location. The sort of spinner we imagine is illustrated in ⟨1⟩⟨/1⟩. It consists of a central axis with a four-bladed paddle placed at one end of the axis. We imagine that the spinner is anchored at a point and the vector field, perhaps thought of as a fluid flow or wind velocity vector field, pushes against the blades of the spinner's paddle. In this activity, we will be trying to assess how the spinner will rotate around the black axel (as an axis of rotation).",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.1.0",
+   "t": "figcaption",
+   "en": "A paddle-bladed spinner",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.2",
+   "t": "p",
+   "en": "To begin our investigation of the rotation of a spinner in a vector field, we will look at the vector field ⟦1⟧ in ⟨3⟩⟨/3⟩. As you think about these questions, draw an ⟨5⟩X⟨/5⟩ at each of the points about which you are asked and consider the vector field as being the pattern of a wind blowing across the plane.",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.3.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.1.1",
+   "t": "p",
+   "en": "Draw an X at the origin to act as your spinner. Draw a vector on the top right blade of your spinner that represents how the wind will push on that blade. Next, draw a vector on each of the other blades of your spinner that represents how the wind will push on that blade.",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.2.1",
+   "t": "p",
+   "en": "The vector on the top right blade will be vertical, going up. The vector on the top left blade will be vertical, going down. The vector on the bottom right blade will be vertical, going up. The vector on the bottom left blade will be vertical, going down.",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.2.3.1",
+   "t": "p",
+   "en": "The vector on the top right blade will be vertical, going up. The vector on the top left blade will be vertical, going down. The vector on the bottom right blade will be vertical, going up. The vector on the bottom left blade will be vertical, going down.",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.1.1",
+   "t": "p",
+   "en": "Use your vector representations from the previous part to describe if a small spinner placed at the origin would spin clockwise, counterclockwise, or not spin at all.",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.2.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the left side will move down and the right side will move up.",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.3.3.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the left side will move down and the right side will move up.",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.1.1",
+   "t": "p",
+   "en": "Now we would like to look at the rotational strength of ⟦1⟧ at the point ⟦3⟧. As before, draw a spinner at this point and draw vectors on each of the blades to represent how the wind will push on that blade. It is important at this stage to draw the relative lengths of the vectors on each blade to scale so you can see which blades have a larger force due to the wind.",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.2.1",
+   "t": "p",
+   "en": "The vector on the top right blade will be vertical, going up. The vector on the top left blade will be vertical, going up but not as long as the top right. The vector on the bottom right blade will be vertical, going up. The vector on the bottom left blade will be vertical, going up but not as long as on the bottom right.",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.4.3.1",
+   "t": "p",
+   "en": "The vector on the top right blade will be vertical, going up. The vector on the top left blade will be vertical, going up but not as long as the top right. The vector on the bottom right blade will be vertical, going up. The vector on the bottom left blade will be vertical, going up but not as long as on the bottom right.",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.1.1",
+   "t": "p",
+   "en": "Use your vector representations from the previous part to describe if a small spinner placed at at ⟦1⟧ would spin clockwise, counterclockwise, or not spin at all. You should pay attention to which blades will have a stronger force (in comparison to the blade on the other side).",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.2.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the force exerted on the right blades to go up will be stronger than the upward force on the left blades.",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.3.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the force exerted on the right blades to go up will be stronger than the upward force on the left blades.",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.1.1",
+   "t": "p",
+   "en": "Would a small spinner placed at ⟦1⟧ spin clockwise, counterclockwise, or not spin at all? Draw a representation of a spinner if necessary to demonstrate your ideas.",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.2.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the force exerted on the left blades to go down will be stronger than the downward force on the right blades.",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.6.3.1",
+   "t": "p",
+   "en": "The spinner will move counterclockwise because the force exerted on the left blades to go down will be stronger than the downward force on the right blades.",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.1.1",
+   "t": "p",
+   "en": "Are there any points on the ⟦1⟧-plane where the spinner would not turn counterclockwise?",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.2.1",
+   "t": "p",
+   "en": "There are no points at which a spinner would not turn counterclockwise under the force of this vector field.",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.6.7.3.1",
+   "t": "p",
+   "en": "There are no points at which a spinner would not turn counterclockwise under the force of this vector field.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Measuring the Circulation Density of Vector Field in ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In this subsection, we will develop the measurement of the circulation density for a two-dimensional vector field. We will use this measurement to generalize to a notion of rotational strength in higher dimensional cases in the next subsection.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "We will start by measuring the circulation of a vector field on a path around the point ⟦1⟧ and use this measurement to define circulation density. Specifically, we will measure the circulation of a vector field as we move around a square centered at ⟦3⟧. Using this measurement, we will calculate the circulation density by dividing our measurement by the area enclosed. This will allow us to compare our measurement across regions of different sizes. By taking the limit of this circulation density as the square's side length goes to zero, we will have the circulation density at the point ⟦5⟧. Just as in our discussion of ⟨7⟩⟨/7⟩, we will look at a two dimensional setting first, then examine how our argument can be generalized to higher dimensions.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Let's start by measuring the circulation around a square with side length ⟦1⟧ centered at a point ⟦3⟧. Namely, we will look at the line integral of our vector field as we move along the square curve shown in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "figcaption",
+   "en": "A square centered at the point ⟦1⟧ with side lengths ⟦3⟧ traveled counterclockwise",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "We can parametrize the top edge of the square using the parametrization ⟦1⟧ for ⟦3⟧. Similarly, the bottom, right, and left can be parametrized (over the same range of values for ⟦5⟧) as follows: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "In order to measure the circulation around the square, we want to know how much of the vector field ⟦1⟧ is parallel to the direction of travel. Thus, along each of the sides of the box, we only need to look at one of the components of the vector field. The only contribution to the circulation on the top and bottom comes from the horizontal component ⟦3⟧. Similarly, the vertical component, ⟦5⟧, is all that contributes to the circulation on the right and left sides. This means that we can simplify our line integrals considerably once we apply ⟨7⟩⟨/7⟩. For instance, the circulation on the top can be written as ⟦9⟧ Similarly, we can simplify the appropriate line integrals on the other sides (ordered below as top, left, bottom, right) to get the total circulation around the square to be ⟦11⟧ Note that on the top and the left sides, we must switch the sign because the direction of travel on these sides is in the negative coordinate direction. It is important to note that by convention, we talk about ⟨13⟩positive⟨/13⟩ rotation being counterclockwise and ⟨15⟩negative⟨/15⟩ rotation being clockwise when looking at these planar graphs. This will be discussed more fully in ⟨17⟩⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "As with our development of divergence, we apply the Mean Value Theorem for Integrals to the four integrals above to simplify future calculations. Specifically, the Mean Value Theorem for Integrals applied to the first integral tells us that there is a value, ⟦1⟧, in the interval ⟦3⟧ such that ⟦5⟧ Applying the same arguments to the other three integrals in our Total Circulation calculation gives ⟦7⟧ Here we have ⟦9⟧ and ⟦11⟧. We can regroup these terms to get the following expression for the total circulation around our square: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "A larger square is likely to have a larger total circulation since there is more distance to accumulate how much the vector field is moving in the same direction as our path. This is why the side length ⟦1⟧ of the square appears as a factor in the formula for our total circulation. In order to compare our rotational or circulation ideas over different sizes of squares, we will now look at the ⟨3⟩circulation density⟨/3⟩ (strength of rotation per unit area), which can be computed directly from our total circulation measurement. We can take the limit of the circulation density as we shrink the square to the central point ⟦5⟧ and get a measurement rotational strength of our vector field at a point.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "We will compute our circulation density as ⟦1⟧. Since the area of the square is ⟦3⟧, this gives us that the circulation density is ⟦5⟧. Recall the central difference method of estimating derivatives from ⟨7⟩Section 1.5.2⟨/7⟩ and notice that as ⟦9⟧, ⟦11⟧ must go to ⟦13⟧ and ⟦15⟧ must go to ⟦17⟧. Therefore, our circulation density measurement at a point is ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "You may have noticed that this argument had a similar flow to the development of divergence in ⟨1⟩Section⟨/1⟩. However, the result here is different because the property of the vector field we were trying to measure was different. Because divergence was developed to measure the change in the ⟨3⟩strength⟨/3⟩ of the vector field (without regard to the direction), divergence is computed using the partial derivatives of the horizontal component of the vector field with respect to the horizontal variable and the vertical component of the vector field with respect to the vertical variable. The circulation density we just developed measures how the ⟨5⟩direction⟨/5⟩ of the vector field is changing, and thus uses partial derivatives of the components with respect to the transverse variable. In other words, the rotational aspects of the vector field depend on how the horizontal component of the vector field changes when we move vertically (and vice versa).",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "We could have used a shape other than a square in the development of the circulation density, but a square allows for calculations that are easier to understand as the area of the shape decreases.",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.12.1",
+   "t": "p",
+   "en": "In this example, we will look at the circulation density of the vector field given by ⟦1⟧ which is plotted in ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12.3",
+   "t": "p",
+   "en": "We can compute the partial derivatives of our component functions to see that ⟦1⟧ will have a circulation density of ⟦3⟧. Thus, we will have a positive circulation density at all points except where ⟦5⟧. You can look at points in the first or third quadrant of ⟨7⟩⟨/7⟩ and see that a spinner will rotate in the counterclockwise direction. In particular, you can see that the strongest rotation will occur near points on the line ⟦9⟧ since those will have a circulation density of 2.",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧ shown around the point (2,2).",
+   "zh": null
+  },
+  {
+   "i": "4.12.5",
+   "t": "p",
+   "en": "If we look at a point where the circulation density is zero, like at ⟦1⟧, then we can see what appears to be a close to a constant vector field, as shown in ⟨3⟩⟨/3⟩. This means that the amount that any blade would be pushed by our vector field, the blade opposite would be pushed in exactly the same way, yeilding no rotation.",
+   "zh": null
+  },
+  {
+   "i": "4.12.6.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧ shown around the point (-2,2).",
+   "zh": null
+  },
+  {
+   "i": "4.13.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.13.1",
+   "t": "h3",
+   "en": "Matching Visual Measurements to Algebraic Calculations",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.0",
+   "t": "p",
+   "en": "Remember that the circulation density of a vector field ⟦1⟧ at a point ⟦3⟧ is calculated as ⟦5⟧. The circulation density will be positive when a small spinner placed at ⟦7⟧ will spin counterclockwise, negative when the spinner will move clockwise, and zero when the spinner does not rotate.",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.1.1.0",
+   "t": "li",
+   "en": "What is the formula for the circulation density of the given vector field?",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.1.1.1",
+   "t": "li",
+   "en": "For what points will you have a positive circulation density?",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.1.1.2",
+   "t": "li",
+   "en": "For what points will you have a negative circulation density?",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.1.1.3",
+   "t": "li",
+   "en": "For what points will you have a zero circulation density?",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.1",
+   "t": "p",
+   "en": "For each of the vector fields given below, answer the following questions: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.2.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.2.1.0.1",
+   "t": "li",
+   "en": "All points will have a positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.2.1.0.2",
+   "t": "li",
+   "en": "There are no points with negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.2.1.0.3",
+   "t": "li",
+   "en": "There are no points with zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.3.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.3.1.0.1",
+   "t": "li",
+   "en": "All points will have a positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.3.1.0.2",
+   "t": "li",
+   "en": "There are no points with negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.3.1.0.3",
+   "t": "li",
+   "en": "There are no points with zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.2.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.2.1.0.1",
+   "t": "li",
+   "en": "There are no points with positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.2.1.0.2",
+   "t": "li",
+   "en": "There are no points with negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.2.1.0.3",
+   "t": "li",
+   "en": "All points have a zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.3.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.3.1.0.1",
+   "t": "li",
+   "en": "There are no points with positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.3.1.0.2",
+   "t": "li",
+   "en": "There are no points with negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.4.3.1.0.3",
+   "t": "li",
+   "en": "All points have a zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.2.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.2.1.0.1",
+   "t": "li",
+   "en": "Points above the ⟦1⟧ -axis (with a positive ⟦4⟧ -coordinate) will have a positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.2.1.0.2",
+   "t": "li",
+   "en": "Points below the ⟦1⟧ -axis (with a negative ⟦4⟧ -coordinate) will have a negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.2.1.0.3",
+   "t": "li",
+   "en": "Points on the ⟦1⟧ -axis (with a zero ⟦4⟧ -coordinate) will have a zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.3.1.0.0",
+   "t": "li",
+   "en": "The circulation density of the vector field is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.3.1.0.1",
+   "t": "li",
+   "en": "Points above the ⟦1⟧ -axis (with a positive ⟦4⟧ -coordinate) will have a positive circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.3.1.0.2",
+   "t": "li",
+   "en": "Points below the ⟦1⟧ -axis (with a negative ⟦4⟧ -coordinate) will have a negative circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.13.5.3.1.0.3",
+   "t": "li",
+   "en": "Points on the ⟦1⟧ -axis (with a zero ⟦4⟧ -coordinate) will have a zero circulation density",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "You can check your work from the previous activity with the ideas presented in previous plots and work. In particular, the vector field from part (a) can be seen as the left plot in ⟨1⟩⟨/1⟩, the vector field from part (b) can be seen as exactly opposite of the field shown in the right plot of ⟨3⟩⟨/3⟩, and the vector field in part (c) can be seen as the left plot of ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Measuring Rotation in Three Dimensions",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "The previous subsection showed how we can measure the circulation density, or strength of rotation, at a point for a two-dimensional vector field. In this subsection, we will look at how this two-dimensional measurement can be used to define circulation density for three dimensional vector fields.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "figcaption",
+   "en": "Rotation as a vector on the ⟦1⟧-plane",
+   "zh": null
+  },
+  {
+   "i": "5.3.13.0",
+   "t": "li",
+   "en": "the direction of the vector represents the axis of rotation and",
+   "zh": null
+  },
+  {
+   "i": "5.3.13.1",
+   "t": "li",
+   "en": "the magnitude of the vector represents the strength of the rotation.",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "We first need to consider how we want to represent and measure rotation in three dimensions. When we developed the circulation density on the ⟦1⟧-plane, we measured the rotational strength at a point ⟦3⟧ with an axis of rotation coming out of the ⟦5⟧-plane. This corresponds to the axis of rotation being given by the blue vector in ⟨7⟩⟨/7⟩. Remember that ⟨9⟩positive⟨/9⟩ rotation corresponds to counterclockwise rotation in the ⟦11⟧-plane. We can generalize this idea to think of rotation in three dimensions as being represented by a vector where ⟦13⟧ By convention, we consider positive ⟨15⟩rotation⟨/15⟩ to correspond to counterclockwise rotation when the vector field is viewed looking from the terminal point of the vector to its initial point. In ⟨17⟩⟨/17⟩, you can see that each vector corresponds to the rotation displayed and is consistent with the conventions described above.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "figcaption",
+   "en": "Rotation as a vector on each coordinate plane",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "If you look carefully at ⟨1⟩⟨/1⟩, you can see that the vector shown in blue will be parallel to ⟦3⟧ and will represent rotations on planes of the form ⟦5⟧. Similarly, the vector shown in yellow will be parallel to ⟦7⟧ and will represent rotations on planes of the form ⟦9⟧. When looking down the blue and yellow vectors (from the terminal to the initial point), you can see the positive coordinate axes as pointing to the right and up⟨11⟩⟨11.0⟩Footnote⟨/11.0⟩⟦11.1⟧⟨/11⟩ (as we would expect on a two-dimensional plot). In contrast, when you look down the magenta vector (from the terminal to the initial point), the positive coordinate axes (the ⟦13⟧ and ⟦15⟧ axes) point to the left and up.⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩ In fact, when we look down the magenta vector the ⟦19⟧-plane is flipped. A positive rotation on a plane of the form ⟦21⟧ will correspond to a rotation vector that is in the direction of ⟦23⟧. This is a consequence of the right-handed coordinate system and our right-handed idea of rotation, as reflected in the relationships amongst the vectors ⟦25⟧ recalled below: ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "By using a vector to represent the rotation of some element, we have enabled all of the tools that vectors allow, especially the ideas of projection and linear combinations. Remember that the projection of a vector ⟦1⟧ onto a vector ⟦3⟧ will give the vector component of ⟦5⟧ that is parallel to ⟦7⟧. In other words, the projection of ⟦9⟧ onto ⟦11⟧ is how much of ⟦13⟧ is parallel to ⟦15⟧. The projection formula will allow us to take a vector representation of rotation and determine how much rotation happens around a given axis of rotation.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "Recall that we have used a set of coordinate vectors (namely ⟦1⟧, ⟦3⟧, and ⟦5⟧) to write other vectors as a linear combination of our base vectors. In other words, a vector ⟦7⟧ in ⟦9⟧ can be written in the form ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.0",
+   "t": "figcaption",
+   "en": "Three different cases where a vector shown in black is decomposed into parts parallel to ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "The linear combination of vectors will allow us to build the total rotation vector by measuring the rotational strength in the direction of three coordinate direction vectors. Just as in ⟨1⟩⟨/1⟩, we will build our total rotation vector as a sum of ⟦3⟧, ⟦5⟧, and ⟦7⟧, but we will think of the initial point of the black vector as being at our point of interest ⟦9⟧A rotation vector in the direction of ⟦11⟧ at a point ⟦13⟧ will measure the circulation density at our point restricted to the trace plane ⟦15⟧. Similarly the rotation vectors in the directions ⟦17⟧ and ⟦19⟧ will measure the circulation density on the trace planes ⟦21⟧ and ⟦23⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Circulation Density in Three Dimensions",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "The previous subsection discussed how we can view the amount of rotation of a three-dimensional vector field in a plane parallel to the ⟦1⟧-, ⟦3⟧-, or ⟦5⟧-plane and recalled that vectors in ⟦7⟧ can be written as a linear combination of the vectors ⟦9⟧, ⟦11⟧, and ⟦13⟧. We use our definition of curl for a two-dimensional vector field to measure the amount of rotation in the appropriate planes, which leads to the following definition.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a three-dimensional vector field. The ⟨3⟩curl⟨/3⟩ of ⟦5⟧ is given by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "h3",
+   "en": "Alternate Notation for Curl",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "p",
+   "en": "As with divergence, there is an alternate notation for curl that uses the del operator ⟦1⟧. Specifically, for a three-dimensional vector field ⟦3⟧, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "The curl is exactly the rotational description described at the end of ⟨1⟩⟨/1⟩. When evaluated at a point ⟦3⟧, the first component of the curl will measure the circulation density of the vector field restricted to the plane ⟦5⟧. Similarly, the second and third components of the curl will measure the circulation density of the vector field restricted to the planes ⟦7⟧ and ⟦9⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "p",
+   "en": "In this example, we will look at ⟦1⟧. Applying ⟨3⟩⟨/3⟩, ⟦5⟧ Thus, ⟦7⟧. This means that ⟦9⟧ will have a rotational aspect only with an axis parallel to the ⟦11⟧-axis. This should not be surprising since the plot of ⟦13⟧ will be the same as ⟨15⟩⟨/15⟩ copied on each plane ⟦17⟧. As you saw in ⟨19⟩⟨/19⟩, this vector field will have constant rotational strength at every point with axis of rotation in the ⟦21⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "We next consider an example where the trace of the vector field in planes parallel to coordinate planes is not as easy to visualize as in the previous example.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.7.1",
+   "t": "p",
+   "en": "In this example, we will look at ⟦1⟧. If we apply ⟨3⟩⟨/3⟩, we obtain ⟦5⟧ Therefore, we have ⟦7⟧. Thus, ⟦9⟧ will have no rotational strength anywhere. In ⟨11⟩⟨/11⟩ we have a plot of ⟦13⟧, which illustrates that dropping a spinner at any point in space will not have the spinner rotate. No matter what orientation the spinner will have, there will be equal force on each side of the spinner, and thus the spinner will not rotate.",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.0",
+   "t": "figcaption",
+   "en": "A plot of the vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.8.1",
+   "t": "p",
+   "en": "In this example, we will look at ⟦1⟧. By ⟨3⟩⟨/3⟩, ⟦5⟧ Therefore, ⟦7⟧. This tells us that the vector field ⟦9⟧ will have a non-zero curl for every point. However, it will be quite difficult to ⟨11⟩see⟨/11⟩ the curl at a particular point. The next activity will take you through the process of trying to visualize and understand the output of curl in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.9.1",
+   "t": "h3",
+   "en": "Estimating Curl in Three Dimensions",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.1.1",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧ plotted in ⟨3⟩⟨/3⟩. You can adjust the size of the region around ⟦5⟧ over which the vector field is plotted using the ⟨7⟩Zoom⟨/7⟩ slider. The ⟨9⟩Density⟨/9⟩ slider allows you to adjust the number of vectors plotted. Try to identify any rotation in the three dimensional vector field plot at the point ⟦11⟧. Write a sentence describing how a spinner placed at ⟦13⟧ would rotate, including along which axis it would rotate. Try to state your answer as a vector representing the rotational strength of the vector field at ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.1.2.0",
+   "t": "figcaption",
+   "en": "A vector field plotted in a region around the point ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.2.1",
+   "t": "p",
+   "en": "The best way to estimate this rotation is to look at the planar approaches described in the next several parts.",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.2.3.1",
+   "t": "p",
+   "en": "The best way to estimate this rotation is to look at the planar approaches described in the next several parts.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.1.1",
+   "t": "p",
+   "en": "You likely found it difficult to decide how you thought a spinner might rotate in this new, three-dimensional setting. Let's look at the vector field in the plane ⟦1⟧, as displayed in ⟨3⟩⟨/3⟩. Do you think a spinner placed on the red point would rotate clockwise, counterclockwise, or not rotate? If the spinner will rotate, you should think about what the axis of rotation would be and whether the rotation should be positive or negative. Summarize your result as a vector representing the rotational strength of ⟦5⟧ in the plane ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.1.2.0",
+   "t": "figcaption",
+   "en": "The trace of ⟦1⟧ in the plane ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.3.3.1",
+   "t": "p",
+   "en": "This figure shows that the forces on the blades of a spinner at the red point would be almost balanced. An important difference is going to be that arrow on the right side do not have quite as large of a vertical component as the vectors on the left. This will cause a spinner to rotate counterclockwise, so the rotational strength at this point will be negative. A representative form would be ⟦1⟧ where ⟦3⟧ represents the rotational strength at the point. So we will use ⟦5⟧ with ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.1.1",
+   "t": "p",
+   "en": "Next we will look at the vector field in the plane ⟦1⟧, as displayed in ⟨3⟩⟨/3⟩. Do you think a spinner placed on the red point would rotate clockwise, counterclockwise, or not rotate? If the spinner will rotate, you should think about what the axis of rotation would be and whether the rotation should be positive or negative. Summarize your result as a vector representing the rotational strength of your vector field in the plane ⟦5⟧. Do you think the rotation in this figure is stronger or weaker than in ⟨7⟩⟨/7⟩?",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.1.2.0",
+   "t": "figcaption",
+   "en": "The trace of ⟦1⟧ in the plane ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.4.3.1",
+   "t": "p",
+   "en": "This figure shows that the forces on the blades of a spinner at the red point would cause the spinner to rotate counterclockwise, so the rotational strength at this point will be positive. Your answer should be of the form ⟦1⟧ where ⟦3⟧ represents the rotational strength at the point. Note that the vector coming out of the page would be in the ⟦5⟧ direction. The strength of the rotation in this example is definitely larger than in part (b), so we will have an estimate of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.1.1",
+   "t": "p",
+   "en": "Finally, consider the trace of ⟦1⟧ in the plane ⟦3⟧, as displayed in ⟨5⟩⟨/5⟩. Do you think a spinner placed on the red point would rotate clockwise, counterclockwise, or not rotate? If the spinner will rotate, you should think about what the axis of rotation would be and whether the rotation should be positive or negative. Summarize your result as a vector representing the rotational strength of your vector field in the plane ⟦7⟧. How do you think the rotation in this figure compares (i.e., stronger or weaker) to that in ⟨9⟩⟨/9⟩ and ⟨11⟩⟨/11⟩?",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.1.2.0",
+   "t": "figcaption",
+   "en": "The trace of ⟦1⟧ in the plane ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.5.3.1",
+   "t": "p",
+   "en": "This figure shows that the forces on the blades of a spinner at the red point would cause the spinner to rotate clockwise, so the rotational strength at this point will be negative. Your answer should be of the form ⟦1⟧ where ⟦3⟧ represents the rotational strength at the point. Note that the vector coming out of the page would be in the ⟦5⟧ direction. The difference in the forces on the blades in this figure are are about the same as those involved in part (c), so we would estimate that this rotation will about the same as in part (c), thus we estimate the rotation vector to be ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.1.1",
+   "t": "p",
+   "en": "Summarize your prediction to what you think the three-dimensional rotational strength of the vector field will be at the point ⟦1⟧ in the form of three-dimensional vector.",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.2.1",
+   "t": "p",
+   "en": "Add your results from the previous three steps.",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.1.1",
+   "t": "p",
+   "en": "Compute the curl of ⟦1⟧. Specifically, what is ⟦3⟧ at the point ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.2.1",
+   "t": "p",
+   "en": "⟦0⟧, so ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.7.3.1",
+   "t": "p",
+   "en": "⟦0⟧, so ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.1.1",
+   "t": "p",
+   "en": "Compare the result of the curl calculation in ⟨1⟩part⟨/1⟩ to your prediction from ⟨3⟩part⟨/3⟩. You likely found it difficult to estimate the magnitude, so your answer there may be incorrect. Hopefully, you did get the signs of the components and their relative strengths (i.e., which is biggest) correct. If you did not, go back and review the previous parts and explain why the calculated components match with the rotational strength for each of the three figures.",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.2.1",
+   "t": "p",
+   "en": "The most likely parts to have missed are the slight rotation involved in part (b) and guessing the relative strengths of the rotations. There are subtle signs of the rotation in for part (b) so you may have said this had zero rotational strength.",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.9.8.3.1",
+   "t": "p",
+   "en": "The most likely parts to have missed are the slight rotation involved in part (b) and guessing the relative strengths of the rotations. There are subtle signs of the rotation in for part (b) so you may have said this had zero rotational strength.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Interpretation and Usage of Curl",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.0",
+   "t": "li",
+   "en": "the direction of the vector represents the axis of rotation and",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.1",
+   "t": "li",
+   "en": "the magnitude of the vector represents the strength of the rotation.",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "It is worth making explicit a fact that we have used implicitly throughout this section: the curl of a vector field is itself a vector field! That is, evaluating ⟦1⟧ at a point gives a vector. As we saw earlier in this section, the vector output of ⟦3⟧ represents the rotational strength of the vector field ⟦5⟧ as a linear combination of rotational strengths (or circulation densities) from two-dimensional planar descriptions. From our description of vectors as a representation of rotations, We can think of rotation in three dimensions as being represented by a vector where ⟦7⟧ By convention, we consider positive ⟨9⟩rotation⟨/9⟩ to correspond to counterclockwise rotation when the vector field is viewed looking from the end of the vector to the base.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.0",
+   "t": "li",
+   "en": "The direction of ⟦1⟧ will be the axis of rotation that has the strongest positive rotational strength.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.1",
+   "t": "li",
+   "en": "The magnitude of ⟦1⟧ will be the circulation density of the vector field in the plane through ⟦4⟧ with normal vector ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2",
+   "t": "p",
+   "en": "With these conventions, the output vector of the curl evaluated at a point ⟦1⟧, written as ⟦3⟧, will have the following properties: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3",
+   "t": "p",
+   "en": "The following theorem allows us to use ⟦1⟧ to measure the rotational strength of ⟦3⟧ around an arbitrary axis. This will be particularly useful to us in later sections.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1",
+   "t": "p",
+   "en": "The rotational strength of a vector field ⟦1⟧ around an axis given by a unit vector ⟦3⟧ at a point ⟦5⟧ can be computed by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1",
+   "t": "p",
+   "en": "This follows from the formula for the component of ⟦1⟧ along ⟦3⟧ and the fact that ⟦5⟧ was selected to be a unit vector.",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "p",
+   "en": "In this activity, we will work on calculating curl algebraically and interpreting it.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.1",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧. If we plot this vector field in any plane through the origin, we will see the vector field shown in ⟨3⟩⟨/3⟩. This two-dimensional vector field has no rotation. The projection of ⟦5⟧ onto any direction therefore must give the zero vector. The only vector that has a zero projection in every direction is the zero vector. Verify this geometric argument for the curl of ⟦7⟧ by doing the calculations necessary to show that ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.2.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧ on every plane through the origin",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0",
+   "t": "p",
+   "en": "Now consider the vector field ⟦1⟧, which is shown in ⟨3⟩⟨/3⟩. The figure is an interactive three-dimensional plot of ⟦5⟧ in which the angle of the yellow plane is changed.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.1.0",
+   "t": "figcaption",
+   "en": "Two views of the vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.2",
+   "t": "p",
+   "en": "The interactive plot below shows what the vector field will look like along the yellow plane, as the angle of the plane with the ⟦1⟧-plane is increased.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.1.1",
+   "t": "p",
+   "en": "Based on the figure, would you estimate the components of ⟦1⟧ to be positive, negative, or zero at the origin? Does your answer change if you pick a different point?",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.2.1",
+   "t": "p",
+   "en": "All points would have positive components of curl since there will be counterclockwise rotation on every plane (not containing the z-axis).",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.3.1",
+   "t": "p",
+   "en": "All points would have positive components of curl since there will be counterclockwise rotation on every plane (not containing the z-axis).",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧ algebraically. Does the curl of this vector field vary depending on the point at which the curl is measured?",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧, so the curl of the vector field does not depend on the point.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.1.1",
+   "t": "p",
+   "en": "Explain why the rotational strength of the vector field on a titled plane through the origin will be given by ⟦1⟧, where ⟦3⟧ is the angle between ⟦5⟧ and the normal vector of the tilted plane.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.2.1",
+   "t": "p",
+   "en": "By ⟨1⟩⟨/1⟩, the rotational strength of the vector field in a plane will be given by the dot product of the curl and the unit normal vector of the plane. Since the dot product of two vectors can be calculated by taking the product of the vector lengths and the cosine of the angle between the vectors, the rotational strength will be given by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.4.3.1",
+   "t": "p",
+   "en": "By ⟨1⟩⟨/1⟩, the rotational strength of the vector field in a plane will be given by the dot product of the curl and the unit normal vector of the plane. Since the dot product of two vectors can be calculated by taking the product of the vector lengths and the cosine of the angle between the vectors, the rotational strength will be given by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩ you can plot a vector field in a region around a point of your choosing in order to look at the rotational properties of the vector field. The check box in ⟨3⟩⟨/3⟩ will show the curl vector at the base point specified so you can make sense of your vector field and its curl.",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.1.3",
+   "t": "p",
+   "en": "Use the figure to estimate the direction of ⟦1⟧ at the point ⟦3⟧. Confirm your estimate by calculating the curl at this point algebraically. Is there any point at which the direction of greatest rotational strength of this vector field has negative ⟦5⟧-component? If there is, find such a point. If not, explain why not.",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. You should be able to rotate to view the point ⟦2⟧ from a direction parallel to each axis to estimate the rotational strength that will correspond to the components of ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧. You should be able to rotate to view the point ⟦2⟧ from a direction parallel to each axis to estimate the rotational strength that will correspond to the components of ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0.0",
+   "t": "p",
+   "en": "The circulation of a vector field on a closed path measures how strong the vector field moves in the direction of travel for the path. The circulation density of a two-dimensional vector field ⟦1⟧ is given by ⟦3⟧. The circulation density can be visualized in terms of how fast a very small spinner anchored to ⟦5⟧ will rotate as a result of the force of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.1.0",
+   "t": "p",
+   "en": "By considering the circulation density of a three-dimensional vector field ⟦1⟧ in planes parallel to the coordinate planes, we can calculate the curl of ⟦3⟧ as ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.2.0",
+   "t": "p",
+   "en": "For a three-dimensional vector field ⟦1⟧, the vector ⟦3⟧ points along the axis of rotation with the greatest rotational strength at the point ⟦5⟧. The magnitude of ⟦7⟧ measures the strength of the rotation in this maximal direction. The strength of rotation around an axis determined by a unit vector ⟦9⟧ is found by calculating ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.1.0",
+   "t": "p",
+   "en": "In this exercise, we will look at how different forms of component function's dependence on our variables will change the curl of the vector field. For each of the vector fields given below, decide if the curl of the vector field must be zero (as a vector) and write a sentence or two to justify your decision.",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.2.2.1",
+   "t": "p",
+   "en": "This vector field will necessarily have a zero curl.",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.3.2.1",
+   "t": "p",
+   "en": "This vector field will necessarily have a zero curl.",
+   "zh": null
+  },
+  {
+   "i": "9.11.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.11.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.4.2.1",
+   "t": "p",
+   "en": "This vector field will not necessarily have a zero curl.",
+   "zh": null
+  },
+  {
+   "i": "9.11.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.11.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.5.2.1",
+   "t": "p",
+   "en": "This vector field will not necessarily have a zero curl.",
+   "zh": null
+  },
+  {
+   "i": "9.11.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.11.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.11.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.11.6.2.1",
+   "t": "p",
+   "en": "This vector field will not neccesarily have a zero curl.",
+   "zh": null
+  },
+  {
+   "i": "9.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.12.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a smooth function of three variables and let ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.12.2.1.1",
+   "t": "p",
+   "en": "Write out the component functions of ⟦1⟧ in terms of partial derivatives of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.12.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.12.3.1.1",
+   "t": "p",
+   "en": "Write the divergence of ⟦1⟧ in terms of derivatives of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.12.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.12.4.1.1",
+   "t": "p",
+   "en": "Is the divergence of ⟦1⟧ necessarily zero? Explain why or why not.",
+   "zh": null
+  },
+  {
+   "i": "9.12.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.12.4.2.1",
+   "t": "p",
+   "en": "The divergence of ⟦1⟧ is not necessarily zero because the second unmixed partials will not necessarily add to zero.",
+   "zh": null
+  },
+  {
+   "i": "9.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.12.5.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧ in terms of derivatives of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.12.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.12.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.12.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.12.6.1.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.12.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.12.6.2.1",
+   "t": "p",
+   "en": "Because Clariut's Theorom holds here, the mixed partials of ⟦1⟧ will be the same and each component function will be zero.",
+   "zh": null
+  }
+ ]
+}

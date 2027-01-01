@@ -1,0 +1,583 @@
+{
+ "section": "app-root-finding",
+ "source": "f944d73c4f83e7213a98af00d7ef9b204a734e868049ace3d28abd58ffb620ab",
+ "count": 96,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Root Finding",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "To this point you have found solutions to equations almost exclusively by algebraic manipulation. This is possible only for the artificially simple equations of problem sets and tests. In the ⟨1⟩real world⟨/1⟩ it is very common to encounter equations that cannot be solved by algebraic manipulation. For example, you found, by completing a square, that the solutions to the quadratic equation ⟦3⟧ are ⟦5⟧. But it is known that there simply does not exist a corresponding formula for the roots of a general polynomial of degree five or more. Fortunately, encountering such an equation is not the end of the world, because usually one does not need to know the solutions exactly. One only needs to know them to within some specified degree of accuracy. For example, one rarely needs to know ⟦7⟧ to more than a few decimal places. There is a whole subject, called numerical analysis, that concerns using algorithms to solve equations (and perform other tasks) approximately, to any desired degree of accuracy.",
+   "zh": null
+  },
+  {
+   "i": "1.1",
+   "t": "p",
+   "en": "We have already had, in Examples ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩, and the lead up to them, a really quick introduction to the bisection method, which is a crude, but effective, algorithm for finding approximate solutions to equations of the form ⟦5⟧. We shall shortly use a little calculus to derive a very efficient algorithm for finding approximate solutions to such equations. But first here is a simple example which provides a review of some of the basic ideas of root finding and the bisection method.",
+   "zh": null
+  },
+  {
+   "i": "1.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.2.1",
+   "t": "h2",
+   "en": "Bisection method",
+   "zh": null
+  },
+  {
+   "i": "1.2.2.11.0",
+   "t": "li",
+   "en": "when ⟦1⟧ is very large and negative, ⟦4⟧ is very large and negative",
+   "zh": null
+  },
+  {
+   "i": "1.2.2.11.1",
+   "t": "li",
+   "en": "when ⟦1⟧ is very large and positive, ⟦4⟧ is very large and positive",
+   "zh": null
+  },
+  {
+   "i": "1.2.2.11.2",
+   "t": "li",
+   "en": "when ⟦1⟧ , ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "1.2.2.11.3",
+   "t": "li",
+   "en": "when ⟦1⟧ , ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "1.2.2.11.4",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ . So ⟦6⟧ increases monotonically with ⟦9⟧ . The graph has a tangent of slope ⟦12⟧ at ⟦15⟧ and tangents of strictly positive slope everywhere else.",
+   "zh": null
+  },
+  {
+   "i": "1.2.2",
+   "t": "p",
+   "en": "Suppose that we are given some function ⟦1⟧ and we have to find solutions to the equation ⟦3⟧. To be concrete, suppose that ⟦5⟧. How do we go about solving ⟦7⟧? To get a rough idea of the lay of the land, sketch the graph of ⟦9⟧. First observe that ⟦11⟧ This tells us that the graph of ⟦13⟧ looks like",
+   "zh": null
+  },
+  {
+   "i": "1.2.4.11.0",
+   "t": "li",
+   "en": "Since ⟦1⟧ and ⟦4⟧ and ⟦7⟧ is continuous, ⟦10⟧ must pass through ⟦13⟧ as ⟦16⟧ travels from ⟦19⟧ to ⟦22⟧ , by Theorem ⟨25⟩⟨/25⟩ (the intermediate value theorem). So ⟦27⟧ takes the value zero for some ⟦30⟧ between ⟦33⟧ and ⟦36⟧ . We will often write this as ⟨39⟩the root is ⟦39.1⟧⟨/39⟩ to indicate the uncertainty.",
+   "zh": null
+  },
+  {
+   "i": "1.2.4.11.1",
+   "t": "li",
+   "en": "To get closer to the root, we evaluate ⟦1⟧ halfway between ⟦4⟧ and ⟦7⟧ . ⟦10⟧ Since ⟦13⟧ and ⟦16⟧ and ⟦19⟧ is continuous, ⟦22⟧ must take the value zero for some ⟦25⟧ between ⟦28⟧ and ⟦31⟧ . The root is ⟦34⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.2.4.11.2",
+   "t": "li",
+   "en": "To get still closer to the root, we evaluate ⟦1⟧ halfway between ⟦4⟧ and ⟦7⟧ . ⟦10⟧ Since ⟦13⟧ and ⟦16⟧ and ⟦19⟧ is continuous, ⟦22⟧ must take the value zero for some ⟦25⟧ between ⟦28⟧ and ⟦31⟧ . The root is ⟦34⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.2.4.11.3",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "1.2.4",
+   "t": "p",
+   "en": "Since ⟦1⟧ strictly increases⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ as ⟦5⟧ increases, ⟦7⟧ can take the value zero for at most one value of ⟦9⟧. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "1.3.5.0",
+   "t": "li",
+   "en": "⟦0⟧ is continuous (⟦3⟧ need not have a derivative) and",
+   "zh": null
+  },
+  {
+   "i": "1.3.5.1",
+   "t": "li",
+   "en": "you can find two numbers ⟦1⟧ with ⟦4⟧ and ⟦7⟧ being of opposite sign.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "The root finding strategy used in Example ⟨1⟩⟨/1⟩ is called the bisection method. The bisection method will home in on a root of the function ⟦3⟧ whenever ⟦5⟧ Denote by ⟦7⟧ the interval ⟦9⟧. Once you have found the interval ⟦11⟧, the bisection method generates a sequence ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧ of intervals by the following rule.",
+   "zh": null
+  },
+  {
+   "i": "1.4.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "1.4.1",
+   "t": "h2",
+   "en": "(bisection method)",
+   "zh": null
+  },
+  {
+   "i": "1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.4.2.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the midpoint of the interval ⟦3⟧. If ⟦5⟧ has the same sign as ⟦7⟧, then ⟦9⟧ and if ⟦11⟧ and ⟦13⟧ have opposite signs, then ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "1.5",
+   "t": "p",
+   "en": "This rule was chosen so that ⟦1⟧ and ⟦3⟧ have opposite sign for every ⟦5⟧. Since ⟦7⟧ is continuous, ⟦9⟧ has a zero in each interval ⟦11⟧. Thus each step reduces the error bars by a factor of ⟦13⟧. That isn't too bad, but we can come up with something that is much more efficient. We just need a little calculus.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h2",
+   "en": "Newton's Method",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Newton's method⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩, also known as the Newton-Raphson method, is another technique for generating numerical approximate solutions to equations of the form ⟦3⟧. For example, one can easily get a good approximation to ⟦5⟧ by applying Newton's method to the equation ⟦7⟧. This will be done in Example ⟨9⟩⟨/9⟩, below.",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "Here is the derivation of Newton's method. We start by simply making a guess for the solution. For example, we could base the guess on a sketch of the graph of ⟦1⟧. Call the initial guess ⟦3⟧. Next recall, from Theorem⟨5⟩⟨/5⟩, that the tangent line to ⟦7⟧ at ⟦9⟧ is ⟦11⟧, where ⟦13⟧ Usually ⟦15⟧ is a pretty good approximation to ⟦17⟧ for ⟦19⟧ near ⟦21⟧. So, instead of trying to solve ⟦23⟧, we solve the linear equation ⟦25⟧ and call the solution ⟦27⟧. ⟦29⟧ Note that if ⟦31⟧ were a linear function, then ⟦33⟧ would be exactly ⟦35⟧ and ⟦37⟧ would solve ⟦39⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.0",
+   "t": "li",
+   "en": "Make a preliminary guess ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.1",
+   "t": "li",
+   "en": "Define ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.2.0",
+   "t": "p",
+   "en": "Iterate. That is, for each natural number ⟦1⟧, once you have computed ⟦3⟧, define",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.2.2.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.2.2.1",
+   "t": "h2",
+   "en": "(Newton's method)",
+   "zh": null
+  },
+  {
+   "i": "2.4.7.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "Now we repeat, but starting with the (second) guess ⟦1⟧ rather than ⟦3⟧. This gives the (third) guess ⟦5⟧. And so on. By way of summary, Newton's method is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.5.1",
+   "t": "h2",
+   "en": "(Approximating ⟦1⟧)",
+   "zh": null
+  },
+  {
+   "i": "2.5.2",
+   "t": "p",
+   "en": "In this example we compute, approximately, the square root of two. We will of course pretend that we do not already know that ⟦1⟧. So we cannot find it by solving, approximately, the equation ⟦3⟧. Instead we apply Newton's method to the equation ⟦5⟧ Since ⟦7⟧, Newton's method says that we should generate approximate solutions by iteratively applying ⟦9⟧ We need a starting point. Since ⟦11⟧ and ⟦13⟧, the square root of two must be between ⟦15⟧ and ⟦17⟧, so let's start Newton's method with the initial guess ⟦19⟧. Here goes⟨21⟩⟨21.0⟩Footnote⟨/21.0⟩⟦21.1⟧⟨/21⟩: ⟦23⟧ It looks like the ⟦25⟧'s, rounded to nine decimal places, have stabilized to ⟦27⟧. So it is reasonable to guess that ⟦29⟧, rounded to nine decimal places, is exactly ⟦31⟧. Recalling that all numbers ⟦33⟧ round to ⟦35⟧, we can check our guess by evaluating ⟦37⟧ and ⟦39⟧. Since ⟦41⟧ and ⟦43⟧ the square root of two must indeed be between ⟦45⟧ and ⟦47⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.6.1",
+   "t": "h2",
+   "en": "(Approximating ⟦1⟧)",
+   "zh": null
+  },
+  {
+   "i": "2.6.2",
+   "t": "p",
+   "en": "In this example we compute, approximately, ⟦1⟧ by applying Newton's method to the equation ⟦3⟧ starting with ⟦5⟧. Since ⟦7⟧, Newton's method says that we should generate approximate solutions by iteratively applying ⟦9⟧ Here goes ⟦11⟧ Since ⟦13⟧ and ⟦15⟧, ⟦17⟧ must be between ⟦19⟧ and ⟦21⟧. Of course to compute ⟦23⟧ in this way, we (or at least our computers) have to be able to evaluate ⟦25⟧ for various values of ⟦27⟧. Taylor expansions can help us do that. See Example⟨29⟩⟨/29⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.7.1",
+   "t": "h2",
+   "en": "wild instability",
+   "zh": null
+  },
+  {
+   "i": "2.7.2",
+   "t": "p",
+   "en": "This example illustrates how Newton's method can go badly wrong if your initial guess is not good enough. We'll try to solve the equation ⟦1⟧ starting with ⟦3⟧. (Of course the solution to ⟦5⟧ is just ⟦7⟧; we chose ⟦9⟧ for demonstration purposes.) Since the derivative ⟦11⟧, Newton's method gives ⟦13⟧ So⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ ⟦17⟧ Looks pretty bad! Our ⟦19⟧'s are not settling down at all!",
+   "zh": null
+  },
+  {
+   "i": "2.7.3",
+   "t": "p",
+   "en": "The figure below shows what went wrong. In this figure, ⟦1⟧ is the tangent line to ⟦3⟧ at ⟦5⟧. Under Newton's method, this tangent line crosses the ⟦7⟧-axis at ⟦9⟧. Then ⟦11⟧ is the tangent to ⟦13⟧ at ⟦15⟧. Under Newton's method, this tangent line crosses the ⟦17⟧-axis at ⟦19⟧. And so on.",
+   "zh": null
+  },
+  {
+   "i": "2.7.4",
+   "t": "p",
+   "en": "The problem arose because the ⟦1⟧'s were far enough from the solution, ⟦3⟧, that the tangent line approximations, while good approximations to ⟦5⟧ for ⟦7⟧, were very poor approximations to ⟦9⟧ for ⟦11⟧. In particular, ⟦13⟧ (i.e. the tangent line at ⟦15⟧) was a bad enough approximation to ⟦17⟧ for ⟦19⟧ that ⟦21⟧ (i.e. the value of ⟦23⟧ where ⟦25⟧ crosses the ⟦27⟧-axis) is farther from the solution ⟦29⟧ than our original guess ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.7.6",
+   "t": "p",
+   "en": "If we had started with ⟦1⟧ instead of ⟦3⟧, Newton's method would have succeeded very nicely: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.8.1",
+   "t": "h2",
+   "en": "interest rate",
+   "zh": null
+  },
+  {
+   "i": "2.8.2",
+   "t": "p",
+   "en": "A car dealer sells a new car for $23,520. He also offers to finance the same car for payments of $420 per month for five years. What interest rate is this dealer charging?",
+   "zh": null
+  },
+  {
+   "i": "2.8.3",
+   "t": "p",
+   "en": "⟦0⟧ By way of preparation, we'll start with a simpler problem. Suppose that you will have to make a single $420 payment ⟦2⟧ months in the future. The simpler problem is to determine how much money you have to deposit now in an account that pays an interest rate of ⟦4⟧ per month, compounded monthly⟨6⟩⟨6.0⟩Footnote⟨/6.0⟩⟦6.1⟧⟨/6⟩, in order to be able to make the $420 payment in ⟦8⟧ months.",
+   "zh": null
+  },
+  {
+   "i": "2.8.4.5.0",
+   "t": "li",
+   "en": "the first month's interest is ⟦1⟧ . So at the end of month #1, the account balance is ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.8.4.5.1",
+   "t": "li",
+   "en": "The second month's interest is ⟦1⟧ . So at the end of month #2, the account balance is ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.8.4.5.2",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "2.8.4.5.3",
+   "t": "li",
+   "en": "So at the end of ⟦1⟧ months, the account balance is ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.8.4",
+   "t": "p",
+   "en": "Let's denote by ⟦1⟧ the initial deposit. Because the interest rate is ⟦3⟧ per month, compounded monthly, ⟦5⟧ In order for the balance at the end of ⟦7⟧ months, ⟦9⟧, to be $420, the initial deposit has to be ⟦11⟧. That is what is meant by the statement ⟨13⟩The present value⟨13.1⟩⟨13.1.0⟩Footnote⟨/13.1.0⟩⟦13.1.1⟧⟨/13.1⟩ of a $420 payment made ⟦13.3⟧ months in the future, when the interest rate is ⟦13.6⟧ per month, compounded monthly, is ⟦13.9⟧ .⟨/13⟩",
+   "zh": null
+  },
+  {
+   "i": "2.8.5",
+   "t": "p",
+   "en": "Now back to the original problem. We will be making 60 monthly payments of $420. The present value of all 60 payments is⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ ⟦3⟧ The interest rate ⟦5⟧ being charged by the car dealer is such that the present value of 60 monthly payments of $420 is $23520. That is, the monthly interest rate being charged by the car dealer is the solution of ⟦7⟧ Set ⟦9⟧. Then ⟦11⟧ or ⟦13⟧ Apply Newton's method with an initial guess of ⟦15⟧. (That's ⟦17⟧% per month or 2.4% per year.) Then ⟦19⟧ So the interest rate is 0.229% per month or 2.75% per year.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h2",
+   "en": "The Error Behaviour of Newton's Method",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Newton's method usually works spectacularly well, provided your initial guess is reasonably close to a solution of ⟦1⟧. A good way to select this initial guess is to sketch the graph of ⟦3⟧. We now explain why ⟨5⟩Newton's method usually works spectacularly well, provided your initial guess is reasonably close to a solution of ⟦5.1⟧⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any solution of ⟦3⟧. Then ⟦5⟧. Suppose that we have already computed ⟦7⟧. The error in ⟦9⟧ is ⟦11⟧. We now derive a formula that relates the error after the next step, ⟦13⟧, to ⟦15⟧. We have seen in (⟨17⟩⟨/17⟩) that ⟦19⟧ for some ⟦21⟧ between ⟦23⟧ and ⟦25⟧. In particular, choosing ⟦27⟧, ⟦29⟧ Recall that ⟦31⟧ is the solution of ⟦33⟧. So ⟦35⟧ We need to get an expression for ⟦37⟧. Subtracting (E2) from (E1) gives ⟦39⟧ If the guess ⟦41⟧ is close to ⟦43⟧, then ⟦45⟧, which must be between ⟦47⟧ and ⟦49⟧, is also close to ⟦51⟧ and we will have ⟦53⟧ and ⟦55⟧ and ⟦57⟧ Even when ⟦59⟧ is not close to ⟦61⟧, if we know that there are two numbers ⟦63⟧ such that ⟦65⟧ obeys: ⟦67⟧ (we'll see examples of this below) then we will have ⟦69⟧ Let's denote by ⟦71⟧ the error, ⟦73⟧, of our initial guess. In fact, let's denote by ⟦75⟧ the error, ⟦77⟧, in ⟦79⟧. Then (E4) says ⟦81⟧ In particular ⟦83⟧ By now we can see a pattern forming, that is easily verified by induction⟨85⟩⟨85.0⟩Footnote⟨/85.0⟩⟦85.1⟧⟨/85⟩. ⟦87⟧ As long as ⟦89⟧ (which gives us a quantitative idea as to how good our first guess has to be in order for Newton's method to work), this goes to zero extremely quickly as ⟦91⟧ increases. For example, suppose that ⟦93⟧. Then ⟦95⟧ Each time you increase ⟦97⟧ by one, the number of zeroes after the decimal place roughly doubles. You can see why from (E5). Since ⟦99⟧ we have, ⟨101⟩very⟨/101⟩ roughly speaking, ⟦103⟧. This ⟨105⟩quadratic⟨/105⟩ behaviour is the reason that Newton's method is so useful.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.3.1",
+   "t": "h2",
+   "en": "(Example ⟨1⟩⟨/1⟩, continued)",
+   "zh": null
+  },
+  {
+   "i": "3.3.2",
+   "t": "p",
+   "en": "Let's consider, as we did in Example⟨1⟩⟨/1⟩, ⟦3⟧, starting with ⟦5⟧. Then ⟦7⟧ Recalling, from (H1) and (H2), that ⟦9⟧ is a lower bound on ⟦11⟧ and ⟦13⟧ is an upper bound on ⟦15⟧, we may certainly take ⟦17⟧ and if, for example, ⟦19⟧ for all ⟦21⟧ (as happened in Example⟨23⟩⟨/23⟩), we may take ⟦25⟧ too. While we do not know what ⟦27⟧ is, we do know that ⟦29⟧ (since ⟦31⟧ and ⟦33⟧). As we took ⟦35⟧, we have ⟦37⟧, so that ⟦39⟧ and ⟦41⟧ This tends to zero very quickly as ⟦43⟧ increases. Furthermore this is an upper bound on the error and not the actual error. In fact (E6) is a very crude upper bound. For example, setting ⟦45⟧ gives the bound ⟦47⟧ and we saw in Example⟨49⟩⟨/49⟩ that the actual error in ⟦51⟧ was smaller than ⟦53⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.4.1",
+   "t": "h2",
+   "en": "(Example ⟨1⟩⟨/1⟩, continued)",
+   "zh": null
+  },
+  {
+   "i": "3.4.2",
+   "t": "p",
+   "en": "Let's consider, as we did in Example⟨1⟩⟨/1⟩, ⟦3⟧, starting with ⟦5⟧. Then ⟦7⟧ As ⟦9⟧, we may certainly take ⟦11⟧. In Example⟨13⟩⟨/13⟩, all ⟦15⟧'s were between ⟦17⟧ and ⟦19⟧. Since (to three decimal places) ⟦21⟧ the IVT (intermediate value theorem) tells us that ⟦23⟧ and ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3",
+   "t": "p",
+   "en": "So ⟦1⟧ and all ⟦3⟧'s and hence all ⟦5⟧'s lie in the interval ⟦7⟧. Since ⟦9⟧ we necessarily have ⟦11⟧ and we may take ⟦13⟧. So ⟦15⟧ This tends to zero very quickly as ⟦17⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "We have now seen two procedures for finding roots of a function ⟦1⟧ the bisection method (which does not use the derivative of ⟦4⟧, but which is not very efficient) and Newton's method (which does use the derivative of ⟦6⟧, and which is very efficient). In fact, there is a whole constellation of other methods⟨8⟩⟨8.0⟩Footnote⟨/8.0⟩⟦8.1⟧⟨/8⟩ and the interested reader should search engine their way to, for example, Wikipedia's article on root finding algorithms. Here, we will just mention two other methods, one being a variant of the bisection method and the other being a variant of Newton's method.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h2",
+   "en": "The false position (regula falsi) method",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a continuous function and let ⟦3⟧ with ⟦5⟧ and ⟦7⟧ being of opposite sign.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "As we have seen, the bisection method generates a sequence of intervals ⟦1⟧, ⟦3⟧ with, for each ⟦5⟧, ⟦7⟧ and ⟦9⟧ having opposite sign (so that, by continuity, ⟦11⟧ has a root in ⟦13⟧). Once we have ⟦15⟧, we choose ⟦17⟧ based on the sign of ⟦19⟧ at the midpoint, ⟦21⟧, of ⟦23⟧. Since we always test the midpoint, the possible error decreases by a factor of 2 each step.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "The false position method tries to make the whole procedure more efficient by testing the sign of ⟦1⟧ at a point that is closer to the end of ⟦3⟧ where the magnitude of ⟦5⟧ is smaller. To be precise, we approximate ⟦7⟧ by the equation of the straight line through ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "The equation of that straight line is ⟦1⟧ Then the false position method tests the sign of ⟦3⟧ at the value of ⟦5⟧ where ⟦7⟧. ⟦9⟧ So once we have the interval ⟦11⟧, the false position method generates the interval ⟦13⟧ by the following rule.⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.6.1",
+   "t": "h2",
+   "en": "false position method",
+   "zh": null
+  },
+  {
+   "i": "4.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.6.2.1",
+   "t": "p",
+   "en": "Set ⟦1⟧. If ⟦3⟧ has the same sign as ⟦5⟧, then ⟦7⟧ and if ⟦9⟧ and ⟦11⟧ have opposite signs, then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h2",
+   "en": "The secant method",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a continuous function. The secant method is a variant of Newton's method that avoids the use of the derivative of ⟦3⟧ which can be very helpful when dealing with the derivative is not easy. It avoids the use of the derivative by approximating ⟦6⟧ by ⟦8⟧ for some ⟦10⟧. That is, it approximates the tangent line to ⟦12⟧ at ⟦14⟧ by a secant line for ⟦16⟧ that passes through ⟦18⟧. To limit the number of evaluations of ⟦20⟧ required, it uses ⟦22⟧ and ⟦24⟧. Here is how it works.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Suppose that we have already found ⟦1⟧. Then we denote by ⟦3⟧ the equation of the (secant) line that passes through ⟦5⟧ and ⟦7⟧ and we choose ⟦9⟧ to be the value of ⟦11⟧ where ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "The equation of the secant line is ⟦1⟧ so that ⟦3⟧ is determined by ⟦5⟧ or, simplifying,",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "5.5.1",
+   "t": "h2",
+   "en": "secant method",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Of course, to get started with ⟦1⟧, we need two initial guesses, ⟦3⟧ and ⟦5⟧, for the root.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.7.1",
+   "t": "h2",
+   "en": "Approximating ⟦1⟧, again",
+   "zh": null
+  },
+  {
+   "i": "5.7.2",
+   "t": "p",
+   "en": "In this example we compute, approximately, the square root of two by applying the secant method to the equation ⟦1⟧ and we'll compare the secant method results with the corresponding Newton's method results. (See Example⟨3⟩⟨/3⟩.)",
+   "zh": null
+  },
+  {
+   "i": "5.7.3",
+   "t": "p",
+   "en": "Since ⟦1⟧, (⟨3⟩⟨/3⟩) says that, under Newton's method, we should iteratively apply ⟦5⟧ while (⟨7⟩⟨/7⟩) says that, under the secant method, we should iteratively apply (after a little simplifying algebra) ⟦9⟧ Here are the results, starting Newton's method with ⟦11⟧ and starting the secant method with ⟦13⟧, ⟦15⟧. (So we are giving the secant method a bit of a head start.) ⟦17⟧ For comparison purposes, the square root of ⟦19⟧, to 15 decimal places, is ⟦21⟧. So the secant method ⟦23⟧ is accurate to 7 decimal places and the Newton's method ⟦25⟧ is accurate to at least 15 decimal places.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "The advantage that the secant method has over Newton's method is that it does not use the derivative of ⟦1⟧. This can be a substantial advantage, for example when evaluation of the derivative is computationally difficult or expensive. On the other hand, the above example suggests that the secant method is not as fast as Newton's method. The following subsection shows that this is indeed the case.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h2",
+   "en": "The Error Behaviour of the Secant Method",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ have two continuous derivatives, and let ⟦3⟧ be any solution of ⟦5⟧. We will now get a pretty good handle on the error behaviour of the secant method near ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the (signed) error in ⟦3⟧ and by ⟦5⟧ the (absolute) error in ⟦7⟧. Then, ⟦9⟧, and, by (⟨11⟩⟨/11⟩), ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "By the Taylor expansion (⟨1⟩⟨/1⟩) and the mean value theorem (Theorem⟨3⟩⟨/3⟩), ⟦5⟧ for some ⟦7⟧ between ⟦9⟧ and ⟦11⟧ and some ⟦13⟧ between ⟦15⟧ and ⟦17⟧. So, for ⟦19⟧ and ⟦21⟧ near ⟦23⟧, ⟦25⟧ and ⟦27⟧ also have to be near ⟦29⟧ and ⟦31⟧ and ⟦33⟧ Taking absolute values, we have ⟦35⟧ We have seen that Newton's method obeys a similar formula (E3) says that, when ⟦38⟧ is near ⟦40⟧, Newton's method obeys ⟦42⟧, also with ⟦44⟧. As we shall now see, the change from ⟦46⟧, in ⟦48⟧, to ⟦50⟧, in ⟦52⟧, does have a substantial impact on the behaviour of ⟦54⟧ for large ⟦56⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "To see the large ⟦1⟧ behaviour, we now iterate (E7). The formulae will look simpler if we multiply (E7) by ⟦3⟧ and write ⟦5⟧. Then (E7) becomes ⟦7⟧ (and we have eliminated ⟦9⟧). The first iterations are ⟦11⟧ Notice that every ⟦13⟧ is of the form ⟦15⟧. Substituting ⟦17⟧ into ⟦19⟧ gives ⟦21⟧ and we have ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "The recursion rule in (E8) is famous⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. The Fibonacci⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ sequence (which is ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧, ⟦21⟧), is defined by ⟦23⟧ So, for ⟦25⟧, ⟦27⟧ and ⟦29⟧ and ⟦31⟧ One of the known properties of the Fibonacci sequence is that, for large ⟦33⟧, ⟦35⟧ This ⟦37⟧ is the golden ratio⟨39⟩⟨39.0⟩Footnote⟨/39.0⟩⟦39.1⟧⟨/39⟩. So, for large ⟦41⟧, ⟦43⟧ Assuming that ⟦45⟧ and ⟦47⟧, we will have ⟦49⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "By way of contrast, for Newton's method, for large ⟦1⟧, ⟦3⟧ As ⟦5⟧ grows quite a bit more quickly than ⟦7⟧ (for example, when n=5, ⟦9⟧ and ⟦11⟧, and when ⟦13⟧, ⟦15⟧ and ⟦17⟧) Newton's method homes in on the root quite a bit faster than the secant method, assuming that you start reasonably close to the root.",
+   "zh": null
+  }
+ ]
+}

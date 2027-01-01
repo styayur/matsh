@@ -1,0 +1,2329 @@
+{
+ "section": "s-precalc-vectors",
+ "source": "a7017d14d23b9a0bd213ca2cb96e3720f5d4741c917a551fd4664558c18aa789",
+ "count": 387,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Vectors",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is a vector?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What does it mean for two vectors to be equal?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How do we add two vectors together or multiply a vector by a scalar?",
+   "zh": null
+  },
+  {
+   "i": "1.0.3.0",
+   "t": "p",
+   "en": "How do we determine the length of a vector? What is a unit vector, and how do we find a unit vector in the direction of a given vector?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section only expects students to have familiarity with measuring distance and coordinates in three dimensions. If your students are very familiar with vectors and their basic operations, then this section can be covered in one class day. Some instructors present the notation and definitions of vectors and associated operations without a lot of motivation. While this algebraic oriented approach can save some time in coverage now, the tradeoff is that students often need more support with how to view vectors geometrically (often in the next several sections).",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "In this text, we have opted to use the over-arrow notation for vectors since that most easily translates to the way that students can write a clear notation in handwriting. We do not put a precedence on using ijk notation versus component form but will often switch between notations to familiarize students with both forms, as they will likely encounter both of these notations in future courses and other sources.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ offers a basic way for students to familiarize themselves with position vectors as a tool to describe locations. ⟨2⟩⟨/2⟩ offers motivation for why you would want to add, subtract, and rescale vectors using a navigation/mapping motivation. ⟨4⟩⟨/4⟩ is a great preview of our development of lines in space and uses of vectors in standard position. The other activities in this section are calculation and algebraically oriented.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4",
+   "t": "p",
+   "en": "Most of the exercises in this section are also oriented toward calculations and algebraic forms used in vector problems. ⟨1⟩⟨/1⟩ offers a basic form diagram problem that many students will see in physics courses. ⟨3⟩⟨/3⟩ is an activity that some instructors may skip over but offers a nice connection between the algebra of linear combinations and the construction of the vector equation of a line. ⟨5⟩⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Quantities like length, speed, area, and mass are all measured using a single number (a ⟨1⟩scalar⟨/1⟩). Other quantities, like velocity, force, and displacement, have two attributes: magnitude (or length) and direction. These quantities are represented by ⟨3⟩vectors⟨/3⟩ and are the focus of this section. For example, we will use vectors to calculate work done by a constant force, calculate torque, determine direction vectors for lines and normal vectors for planes, define curvature, and determine the direction of greatest increase on a surface. For most of these applications, we will be interested in using vectors to measure the direction of some aspect of the application while needing to also pay attention to the magnitude of this measurement. Vectors will be an essential tool for describing the behavior of functions of several variables in Chapters 11 through 13.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0.9.0",
+   "t": "li",
+   "en": "tell Postscript to start at the point ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0.9.1",
+   "t": "li",
+   "en": "draw a line from the point ⟦1⟧ to the point ⟦4⟧ (this is what the ⟦7⟧ and ⟦10⟧ commands do),",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0.9.2",
+   "t": "li",
+   "en": "draw lines from ⟦1⟧ to ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0.9.3",
+   "t": "li",
+   "en": "draw from ⟦1⟧ back to the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "Postscript is a programming language whose primary purpose is to specify how to generate text or graphics. The following is a simple set of Postscript commands that produces the triangle in the plane with vertices ⟦1⟧, ⟦3⟧, and ⟦5⟧: ⟦7⟧ The process described by these commands is ⟦9⟧ Each of these commands encodes two important pieces of information: a direction in which to move and a distance to move. Mathematically, we can capture this information succinctly in a vector. To do so, we record the movement on the map in a pair ⟦11⟧, where ⟦13⟧ is the horizontal displacement and ⟦15⟧ the vertical displacement from one point to another. This pair ⟦17⟧ is a ⟨19⟩vector⟨/19⟩, and we call each number in the pair a ⟨21⟩component⟨/21⟩. As an example, the vector from the origin to the point ⟦23⟧ is represented by ⟦25⟧ while the vector from the point ⟦27⟧ to the origin is represented by ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1",
+   "t": "p",
+   "en": "What is the vector ⟦1⟧ that describes the displacement from the point ⟦3⟧ to the point ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "How can we use the two components of ⟦1⟧ to determine the distance from the point ⟦3⟧ to the point ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.1",
+   "t": "p",
+   "en": "The distance from ⟦1⟧ to ⟦3⟧ is the length (magnitude) of ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "Suppose we want to draw the triangle with vertices ⟦1⟧, ⟦3⟧, and ⟦5⟧. As a shorthand notation, we will denote the vector from the point ⟦7⟧ to the point ⟦9⟧ as ⟦11⟧. Determine the vectors ⟦13⟧, ⟦15⟧, and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.1",
+   "t": "p",
+   "en": "How are the horizontal displacements of ⟦1⟧ and ⟦3⟧ related to the horizontal displacement of ⟦5⟧? Does the same relationship follow for the vertical displacements? Write a couple of sentences to explain your reasoning in the context of this problem.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.1",
+   "t": "p",
+   "en": "The sum of the horizontal displacements of ⟦1⟧ and ⟦3⟧ is the horizontal displacement of ⟦5⟧. Similarly, the sum of the vertical displacements of ⟦7⟧ and ⟦9⟧ is the vertical displacement of ⟦11⟧. You can think of the sum of ⟦13⟧ and ⟦15⟧ as going from A to C with B as an intermediate point. Since the displacement only cares about the net change, the result of going straight from A to C versus going through the point B is the same.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.1",
+   "t": "p",
+   "en": "The sum of the horizontal displacements of ⟦1⟧ and ⟦3⟧ is the horizontal displacement of ⟦5⟧. Similarly, the sum of the vertical displacements of ⟦7⟧ and ⟦9⟧ is the vertical displacement of ⟦11⟧. You can think of the sum of ⟦13⟧ and ⟦15⟧ as going from A to C with B as an intermediate point. Since the displacement only cares about the net change, the result of going straight from A to C versus going through the point B is the same.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Representations of Vectors",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows how we can record the length and direction of a change in position using a pair of numbers ⟦2⟧. In particular, these numbers measure the change in each coordinate direction separately. There are many quantities other than displacement, such as force and velocity, that possess the attributes of magnitude and direction. We will call such quantity a ⟨4⟩vector⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "A ⟨1⟩vector⟨/1⟩ is a quantity that possesses the attributes of magnitude and direction.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "This definition is a common geometric idea but some students will have seen an introduction to linear algebra at this point. In linear algebra, a vector is any kind of object that satisfies the definition of an element of a vector space (see the ⟨1⟩Wikipedia definition of a vector space⟨/1⟩). The idea of a vector can include A LOT of objects that do not look like arrows in two or three dimensions, but the ideas, like linear combinations and measuring length of a vector, are central to why linear algebra is a hugely impactful branch of mathematics.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "We can represent a vector geometrically as a directed line segment, with the magnitude as the length of the segment and an arrowhead indicating direction, as shown at left in ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.0.0",
+   "t": "figcaption",
+   "en": "A vector",
+   "zh": null
+  },
+  {
+   "i": "4.5.0.1.0",
+   "t": "figcaption",
+   "en": "Five different representations of the same vector",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "According to the definition, a vector possesses the attributes of magnitude (length) and direction; the vector's position, however, is not mentioned. Consequently, any two vectors having the same magnitude and direction are equal, as shown in ⟨1⟩⟨/1⟩. In other words, two vectors are ⟨3⟩equal⟨/3⟩ provided they have the same magnitude and direction. This means that the same vector may be drawn in the plane in many different ways.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "Vectors do not have a particular starting or ending point. However, it will be useful to use directed line segments like ⟦1⟧ as a specific representative of a vector. For instance, suppose that we would like to draw the vector ⟦3⟧, which represents a horizontal change of (positive) three units and a vertical change of (positive) four units. We may place the ⟨5⟩tail⟨/5⟩ of the vector (the point from which the vector originates) at the origin and the ⟨7⟩tip⟨/7⟩ (the terminal point of the vector) at ⟦9⟧, as illustrated in ⟨11⟩Figure⟨/11⟩. A vector with its tail at the origin is said to be in ⟨13⟩standard position⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "p",
+   "en": "The point at the tail of a vector is often called the initial point or starting point. The point at the end of the vector is often called the terminal point or final point. The entries of the vector measure the change in each coordinate separately. Remember that change is measured as ⟨1⟩final minus initial⟨/1⟩, in general.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0.0.0",
+   "t": "figcaption",
+   "en": "The vector ⟦1⟧ in standard position",
+   "zh": null
+  },
+  {
+   "i": "4.9.0.1.0",
+   "t": "figcaption",
+   "en": "The vector ⟦1⟧ represented from ⟦3⟧ to ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "Alternatively, we may place the tail of the vector ⟦1⟧ at another point, such as ⟦3⟧. After a displacement of three units to the right and four units up, the tip of the vector is at the point ⟦5⟧ (see the vector in ⟨7⟩⟨/7⟩).",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "In this example, the vector was represented by the directed line segment from ⟦1⟧ to ⟦3⟧, which we denote as ⟦5⟧. We may also turn the situation around: given the two points ⟦7⟧ and ⟦9⟧, we obtain the vector ⟦11⟧ because we move horizontally three units and vertically four units to get from ⟦13⟧ to ⟦15⟧. In other words, ⟦17⟧. In general, the vector ⟦19⟧ from the point ⟦21⟧ to ⟦23⟧ is found by taking the difference of coordinates, so that ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "We will use arrows over the name/letters to represent vectors, such as ⟦1⟧, to distinguish them from scalars. The entries of a vector are called its ⟨3⟩components⟨/3⟩; in the vector ⟦5⟧, the ⟦7⟧-component is ⟦9⟧ and the ⟦11⟧-component is ⟦13⟧. We use pointed brackets ⟦15⟧ and the term ⟨17⟩components⟨/17⟩ to distinguish a vector from a point ⟦19⟧ and its ⟨21⟩coordinates⟨/21⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "There is, however, a close connection between vectors and points. Given a point ⟦1⟧, we will frequently consider the vector ⟦3⟧ from the origin ⟦5⟧ to ⟦7⟧. For instance, if ⟦9⟧, then ⟦11⟧ as in ⟨13⟩⟨/13⟩. In this way, we think of a point ⟦15⟧ as defining a vector ⟦17⟧ whose components agree with the coordinates of ⟦19⟧. The vector ⟦21⟧ is called the ⟨23⟩position vector⟨/23⟩ of ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "figcaption",
+   "en": "A point defines a vector in standard position",
+   "zh": null
+  },
+  {
+   "i": "4.15",
+   "t": "p",
+   "en": "While we often illustrate vectors in the plane since pictures will be easier to draw and demonstrate the necessary characteristics, many situations will require the use of vectors in three or more dimensions. For instance, a vector ⟦1⟧ in ⟦3⟧-dimensional space, ⟦5⟧, has ⟦7⟧ components and may be represented as ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.16",
+   "t": "p",
+   "en": "Our next activity will help us to become accustomed to vectors and their relationship to points in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.17.1.0",
+   "t": "p",
+   "en": "After being bored in your previous calculus class (and definitely not in multivariable calculus) you count the floor tiles to see how large the room is. You now know that the room is 32 feet wide and 42 feet in length. Additionally, your tall friend Chuck can barely jump and touch the ceiling which means the ceiling is 10 feet high. Your calculus professor notices you doing these measurements and decides to create a classroom coordinate system. Your professor walks to the center of the room and notices that their head is five feet above the ground and sets their head as the origin of the classroom coordinate system. Your friend Alice is sitting at ⟦1⟧, a projector is located at position ⟦3⟧, and your friend Carlos is working while sitting on the floor at ⟦5⟧. All distances are measured in feet.",
+   "zh": null
+  },
+  {
+   "i": "4.17.1.1",
+   "t": "p",
+   "en": "For each of the directed line segments given below, determine the components of the indicated vectors and explain in context what each represents.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.17.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.17.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Equality of Vectors",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "Because initial and final locations are not mentioned in the definition of a vector, any two vectors that have the same magnitude and direction are equal. It is helpful to have an algebraic way to determine when this occurs. That is, if we know the components of two vectors ⟦1⟧ and ⟦3⟧, we will want to be able to determine algebraically when ⟦5⟧ and ⟦7⟧ are equal. There is an straightforward set of conditions that we use in terms of components.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "h3",
+   "en": "Equality of Vectors",
+   "zh": null
+  },
+  {
+   "i": "5.2.1",
+   "t": "p",
+   "en": "Two vectors ⟦1⟧ and ⟦3⟧ in ⟦5⟧ are equal if and only if their corresponding components are equal: ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2",
+   "t": "p",
+   "en": "More generally, two vectors ⟦1⟧ and ⟦3⟧ in ⟦5⟧ are equal if and only if ⟦7⟧ for every ⟦9⟧ from ⟦11⟧ to ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Operations on Vectors",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Vectors are not numbers (scalars), but we can now represent vectors with components that are real numbers. As such, we naturally wonder if it is possible to add two vectors together, multiply two vectors, or combine vectors in any other ways. In this section, we will study two operations on vectors: vector addition and scalar multiplication. To begin, we investigate a natural way to think about combining vectors in the context of measuring the change of location.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ is a conceptual activity that motivates the addition, the subtraction, and the rescaling of vectors and we recommend that you do this with a graph or grid paper for students to label and plot the locations and associated vectors.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.0",
+   "t": "p",
+   "en": "In this problem, we will be navigating to help find a friend who is lost at a local state park. We will be navigating using traditional map coordinates with east going in the positive ⟦1⟧-direction and north going in the positive ⟦3⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.1",
+   "t": "p",
+   "en": "Your friend told you they would be staying 3 km east and 4 km north of the main parking lot. You drive to the parking lot and park next to your friend's car, then hike 3 km east and 4 km north. You get to the location you expected your friend to be at, but you don't find your friend and call the ranger station. The ranger station says they think your friend is 2 km west and 1 km north of your current location. We will denote the location of the car with point ⟦1⟧, your friend's originally anticipated location as point ⟦3⟧, and the ranger's suggested location as point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.2",
+   "t": "p",
+   "en": "On the grid below, we have labeled point ⟦1⟧. Draw the location of each of the other points ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.3.0",
+   "t": "figcaption",
+   "en": "A grid for mapping locations needed to find your friend",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.1.1",
+   "t": "p",
+   "en": "Using your picture from the previous task, give the components of the following vectors: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.1.1",
+   "t": "p",
+   "en": "In the context of this problem, explain why you can add the horizontal components of ⟦1⟧ and ⟦3⟧ to get the horizontal component of ⟦5⟧. Write a sentence or two about why this argument should work for the vertical components as well.",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.2.1",
+   "t": "p",
+   "en": "When we look at the horizontal components of vectors in this problem, we are looking how we are traveling in the Eas/West direction only. So the amount we go in the East/West direction from ⟦1⟧ to ⟦3⟧ can be added to the amount we go in the East/West direction from ⟦5⟧ to ⟦7⟧ to find the amount we go in the East/West direction from ⟦9⟧ to ⟦11⟧. We can separate our travel in two dimensions into a displacement argument in each direction (East/West or North/South).",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.1.1",
+   "t": "p",
+   "en": "After hiking to the location suggested by the ranger, you still don't see your friend and call the ranger station again. The regional manager of rangers answers this time. She says the first ranger made a mistake in their navigation. They sent a drone to the location of your car and the drone spotted your friend along the same direction from your car to point ⟦1⟧, but your friend is three times as far away from your car as you were when you were at point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.1.2",
+   "t": "p",
+   "en": "In order to avoid confusion or any other mistakes, you want to compute the vector from your car to the drone's suggested location, which we will call ⟦1⟧. What are the components of ⟦3⟧? Write a sentence or two to compare this vector to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.5.2.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ is in the same direction from ⟦3⟧ toward ⟦5⟧, but three times farther, we can go in the direction given by ⟦7⟧ three times. In other words, we can go three km east and four km north, then go three km east and 4 km north, then go three km east and 4 km north again. In other words, we want to do three times ⟦9⟧ to get ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.6.1.1",
+   "t": "p",
+   "en": "So we need to get from point ⟦1⟧ to point ⟦3⟧. Explain how to use the components of ⟦5⟧ and ⟦7⟧ to find the components of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.6.2.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ and ⟦3⟧ describe the displacement from the same location to ⟦5⟧ and ⟦7⟧, we can look at the componentwise difference between these vectors to get the displacement from ⟦9⟧ to ⟦11⟧. The displacement in the East/West direction from ⟦13⟧ to ⟦15⟧ will be the difference in the first components of the vectors ⟦17⟧ and ⟦19⟧ and similarly for the second components to be used to find the North/South displacement. So, to find the components of ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.7.1.1",
+   "t": "p",
+   "en": "You find your friend at point ⟦1⟧ and want to take them back to your car to go home. Explain how you can use the components of ⟦3⟧ to give directions from point ⟦5⟧ back to your car.",
+   "zh": null
+  },
+  {
+   "i": "6.3.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.7.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, this means we can travel the same components in reverse to get from point ⟦3⟧ back to our car. Algebraically, this means that ⟦5⟧, or we travel 9 km west and 12 km south to get back to our car.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩ we saw how adding two vectors componentwise gave a vector that represented the total change of traveling along one vector followed by doing the change described by the other vector. Additionally, we saw that to go three times as far in a direction given by a vector, we can describe the total change by multiplying each component by three. Finally, we saw that we can find the difference between two vectors by componentwise subtraction. This difference vector completed a triangle formed by positioning the two subtracted vectors with the same initial point. The ideas of adding vectors or multiplying a scalar by a vector generalizes beyond the context of ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "In general, we can add vectors ⟦1⟧ and ⟦3⟧ componentwise to get ⟦5⟧, where ⟦7⟧ gives the total change described by ⟦9⟧ then ⟦11⟧. We define the scalar multiplication of vectors componentwise as well. If ⟦13⟧ is a real number, then ⟦15⟧. Geometrically, the scalar multiplication of ⟦17⟧ by ⟦19⟧ will scale (stretch/shrink) ⟦21⟧ by a factor of ⟦23⟧. We will discuss the way different values of ⟦25⟧ scale vectors in ⟨27⟩⟨/27⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "We can now add vectors and multiply vectors by scalars, and thus we can add together scalar multiples of vectors. This allows us to define ⟨1⟩vector subtraction⟨/1⟩, ⟦3⟧, as the sum of ⟦5⟧ and ⟦7⟧ times ⟦9⟧, so that ⟦11⟧ You can alternatively think of of ⟦13⟧ as the vector you need to add to ⟦15⟧ to get a result of ⟦17⟧ (as you did in ⟨19⟩⟨/19⟩).",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "Using vector addition and scalar multiplication, we will often represent vectors in terms of the special vectors ⟦1⟧ and ⟦3⟧. For instance, we can write the vector ⟦5⟧ in ⟦7⟧ as ⟦9⟧ which means that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "In ⟦1⟧, we let ⟦3⟧, ⟦5⟧, and ⟦7⟧, and we can write the vector ⟦9⟧ in ⟦11⟧ as ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9",
+   "t": "p",
+   "en": "The vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧ are called the ⟨7⟩standard unit vectors⟨/7⟩, and are commonly used in the physical sciences.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Properties of Vector Operations",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "We know that the sum (of scalars) ⟦1⟧ is equal to the sum ⟦3⟧. This is called the ⟨5⟩commutative⟨/5⟩ property of scalar addition. Any time we define operations on objects (like addition of vectors) we usually want to know what kinds of properties the operations have. For example, is addition of vectors a commutative operation? To answer this question we take two ⟨7⟩arbitrary⟨/7⟩ vectors ⟦9⟧ and ⟦11⟧ and add them together and see what happens. Let ⟦13⟧ and ⟦15⟧. Now we use the fact that ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧ are scalars, and that the addition of scalars is commutative to see that ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2",
+   "t": "p",
+   "en": "So the vector sum is a commutative operation. Similar arguments can be used to show the following properties of vector addition and scalar multiplication.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "h3",
+   "en": "Properties of vector operations",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.13.2.0",
+   "t": "p",
+   "en": "The vector ⟦1⟧ has the property that ⟦3⟧. The vector ⟦5⟧ is called the ⟨7⟩zero vector⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.13.3.0",
+   "t": "p",
+   "en": "⟦0⟧. The vector ⟦2⟧ is called the ⟨4⟩additive inverse⟨/4⟩ of the vector ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧ be vectors in ⟦7⟧ and let ⟦9⟧ and ⟦11⟧ be scalars. Then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4",
+   "t": "p",
+   "en": "We verified the first property for vectors in ⟦1⟧. The other properties can be verified to hold for all vectors in ⟦3⟧ in a similar manner because the operations are done componentwise on the vectors.",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "p",
+   "en": "In this activity, use ⟨1⟩⟨/1⟩ to simplify each of the following expressions into a single vector of the form ⟦3⟧. For this activity, let ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.6.1.1",
+   "t": "p",
+   "en": "Give the components of the vector that fills in the blank: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.7.1.1",
+   "t": "p",
+   "en": "Explain why the following expression does not make sense: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.7.2.1",
+   "t": "p",
+   "en": "It is not clear how to combine a vector with three components and a vector with two components. You cannot simply work componentwise because there are not the same number of components in each vector.",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "Geometric Interpretation of Vector Operations",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "Next, we explore the geometric representations of vector addition and scalar multiplication which will allow us to visualize these operations. Let ⟦1⟧ and ⟦3⟧. Then ⟦5⟧, as shown in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.2.0.0.0",
+   "t": "figcaption",
+   "en": "A vector sum",
+   "zh": null
+  },
+  {
+   "i": "8.2.0.1.0",
+   "t": "figcaption",
+   "en": "Summing displacements",
+   "zh": null
+  },
+  {
+   "i": "8.2.0.2.0",
+   "t": "figcaption",
+   "en": "The parallelogram law",
+   "zh": null
+  },
+  {
+   "i": "8.3",
+   "t": "p",
+   "en": "If we think of these vectors as displacements measuring change in position in the plane, we can see a geometric way to envision vector addition. For instance, the vector ⟦1⟧ will represent the displacement obtained by following the displacement ⟦3⟧ with the displacement ⟦5⟧. We may picture this by placing the tail of ⟦7⟧ at the tip of ⟦9⟧, as seen in ⟨11⟩⟨/11⟩. In other words, the change described by ⟦13⟧ is given by going along ⟦15⟧ then immediately along ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4",
+   "t": "p",
+   "en": "Vector addition is commutative. This means we obtain the same sum if we place the tail of ⟦1⟧ at the tip of ⟦3⟧ as if we place the tail of ⟦5⟧ at the tip of ⟦7⟧. We therefore see that ⟦9⟧ appears as the diagonal of the parallelogram determined by ⟦12⟧ and ⟦14⟧, as shown in ⟨16⟩⟨/16⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.5",
+   "t": "p",
+   "en": "Vector subtraction has a similar interpretation. In ⟨1⟩⟨/1⟩ we see vectors ⟦3⟧, ⟦5⟧, and ⟦7⟧. If we rewrite ⟦9⟧, we have the arrangement shown at right in ⟨11⟩⟨/11⟩. In other words, to form the difference ⟦13⟧, we draw a vector from the tip of ⟦15⟧ to the tip of ⟦17⟧. This is consistent with our other interpretation of vector subtraction as well: the vector ⟦19⟧ is what we need to add to ⟦21⟧ to get ⟦23⟧. This is stated algebraically as ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.6.0.0.0",
+   "t": "figcaption",
+   "en": "Vector addition",
+   "zh": null
+  },
+  {
+   "i": "8.6.0.1.0",
+   "t": "figcaption",
+   "en": "Vector subtraction",
+   "zh": null
+  },
+  {
+   "i": "8.7",
+   "t": "p",
+   "en": "In a similar way, we may geometrically represent a scalar multiple of a vector. For instance, if ⟦1⟧, then ⟦3⟧. As shown in ⟨5⟩Figure⟨/5⟩, multiplying ⟦7⟧ by 2 leaves the direction unchanged, but stretches ⟦9⟧ by 2. Remember that ⟦11⟧, which describes the total change of doing ⟦13⟧ then ⟦15⟧ again and thus gives a result that will be in same direction as ⟦17⟧. Also, ⟦19⟧, which shows that multiplying by a negative scalar gives a vector pointing in the opposite direction of ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "figcaption",
+   "en": "Scalar multiplication",
+   "zh": null
+  },
+  {
+   "i": "8.9",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ motivates the following definition of parallel vectors: vectors ⟦2⟧ and ⟦4⟧ in ⟦6⟧ are ⟨8⟩parallel⟨/8⟩ provided that there exists a non-zero scalar ⟦12⟧ such that ⟦14⟧. In other words, parallel vectors are (non-zero) scalar multiples of each other. There are a couple of things to note that are important about parallel vectors. First, the zero vector ⟦16⟧ is ⟦18⟧ parallel to any other vector. Geometrically, this should make sense because the zero vector is the only vector that has no change and that will not correspond to any direction. Second, parallel vectors do not have to be in the same direction; in fact, parallel vectors can be in exactly opposite directions, as shown by ⟦20⟧ and ⟦22⟧ in ⟨24⟩⟨/24⟩. Parallel vectors are important when trying to classify the orientation of lines, planes, and changes on surfaces.",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.0",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ and ⟦3⟧ are the vectors shown in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.1.0.0.0",
+   "t": "figcaption",
+   "en": "Sketch sums",
+   "zh": null
+  },
+  {
+   "i": "8.10.1.1.0.1.0",
+   "t": "figcaption",
+   "en": "Sketch multiples",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.2.1.1",
+   "t": "p",
+   "en": "On the axes in ⟨1⟩⟨/1⟩, sketch the vectors ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.1.1",
+   "t": "p",
+   "en": "What are the components of ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.10.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.4.1.1",
+   "t": "p",
+   "en": "On the axes in ⟨1⟩⟨/1⟩, sketch the vectors ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.1.1",
+   "t": "p",
+   "en": "Give a geometric description of the set of terminal points of the vectors ⟦1⟧ where ⟦3⟧ is any scalar.",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.2.1",
+   "t": "p",
+   "en": "The set of terminal points of the vectors ⟦1⟧ is the line through the origin in the direction of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.10.5.3.1",
+   "t": "p",
+   "en": "The set of terminal points of vectors ⟦1⟧ is the line through the origin in the direction of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.6.1.1",
+   "t": "p",
+   "en": "On the set of axes in ⟨1⟩⟨/1⟩, sketch the vectors ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.1.1",
+   "t": "p",
+   "en": "Give a geometric description of the set of terminal points of the vectors ⟦1⟧ where ⟦3⟧ is any scalar.",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is the line through the terminal point of ⟦2⟧ in the direction of ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.10.7.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is the line through the terminal point of ⟦2⟧ in the direction of ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11",
+   "t": "p",
+   "en": "Before we move on to the magnitude of a vector, we will take a moment to point out a concept that permeates most the mathematics you will see for awhile. Our definitions of vector addition and scalar multiplication give us a way to take a few vectors and generate entire spaces with both familiar algebraic and geometric properties. We say that ⟦1⟧ is a ⟨3⟩linear combination⟨/3⟩ of the vectors ⟦5⟧ and ⟦7⟧ (where ⟦9⟧ and ⟦11⟧ are scalars). Earlier in this section we mentioned how every vector in ⟦13⟧ can be written as a linear combination of ⟦15⟧, ⟦17⟧, and ⟦19⟧. An important question in the next several math courses will be ⟨21⟩Can you write any vector in ⟦21.1⟧ as a linear combination of ⟦21.4⟧ , ⟦21.7⟧ , and ⟦21.10⟧ ?⟨/21⟩ For now, we will point out that much of what has been done in this section is setting up the algebraic and geometric properties of linear combinations as a function of the vectors used.",
+   "zh": null
+  },
+  {
+   "i": "9.0",
+   "t": "h3",
+   "en": "The Magnitude of a Vector",
+   "zh": null
+  },
+  {
+   "i": "9.1",
+   "t": "p",
+   "en": "By definition, vectors have both direction and magnitude (or length). We will now investigate how to calculate the magnitude of a vector. Since a vector ⟦1⟧ can be represented by a directed line segment, we can use the distance formula to calculate the length of the segment. This length is the ⟨3⟩magnitude⟨/3⟩ of the vector ⟦6⟧ and is denoted ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "9.2.1",
+   "t": "p",
+   "en": "The magnitude of a vector is measured as the length of the directed line segments that represent the vector. For example, the directed line segment ⟦1⟧ in ⟨3⟩⟨/3⟩ will represent a vector with components of ⟦5⟧ and ⟦7⟧, which represent the horizontal and vertical changes from ⟦9⟧ to ⟦11⟧. Notice that when we apply the distance formula to find the length of the segment from ⟦13⟧ to ⟦15⟧, we compute ⟦17⟧ and ⟦19⟧, which are the components of the vector we are finding the magnitude of. ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.0.1.0",
+   "t": "figcaption",
+   "en": "An arbitrary vector, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.3",
+   "t": "p",
+   "en": "Because the distance formula in ⟦1⟧ uses the sum of the squares of the change in each coordinate, we can see that given a vector ⟦3⟧ will have magnitude ⟦5⟧. Vectors of length one will be useful for describing directions without a focus on the magnitude. A ⟨7⟩unit vector⟨/7⟩ is a vector whose magnitude is 1. Scalar multiplication gives us a very useful tool for describing a unit vector in a particular direction because we will need to stretch/shrink a given vector to length 1. Our vector given by ⟦10⟧ will have magnitude ⟦12⟧, so the vector ⟦14⟧ will have length 1 and will be in the same direction as ⟦16⟧. ⟦18⟧",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧. Find ⟦5⟧, ⟦7⟧, and ⟦9⟧. Is it true that ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.1.1",
+   "t": "p",
+   "en": "Under what conditions will ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.2.1",
+   "t": "p",
+   "en": "Think about how ⟦1⟧, ⟦3⟧, and ⟦5⟧ form the sides of a triangle.",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ only if ⟦2⟧ and ⟦4⟧ are scalar multiples of one another.",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.2.4.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧ form the sides of a triangle. Put another way, ⟦6⟧ is the path from the tail of ⟦8⟧ to tip of ⟦10⟧. The length of ⟦12⟧ should be shorter than the sum of the lengths of the other sides. The only case where ⟦14⟧ is if the two vectors lie on the same ray and have the same direction. This would mean each vector is a scalar of the other vector.",
+   "zh": null
+  },
+  {
+   "i": "9.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.3.1.1",
+   "t": "p",
+   "en": "With the vector ⟦1⟧, find the lengths of ⟦3⟧, ⟦5⟧, and ⟦7⟧, respectively, and use proper notation to label your results.",
+   "zh": null
+  },
+  {
+   "i": "9.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.4.1.1",
+   "t": "p",
+   "en": "In general, if ⟦1⟧ is any scalar, how will ⟦3⟧ be related to ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "9.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.1.1",
+   "t": "p",
+   "en": "Of the vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧, which are unit vectors?",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ are unit vectors",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is the vector ⟦2⟧. This has a magnitude of 1 in the ⟦4⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.3.2",
+   "t": "p",
+   "en": "⟦0⟧ is the vector ⟦2⟧. This has a magnitude of 1 in the ⟦4⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "9.3.5.3.3",
+   "t": "p",
+   "en": "⟦0⟧ is the vector ⟦2⟧. This vector has a magnitude of ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.1.1",
+   "t": "p",
+   "en": "Find a unit vector ⟦1⟧ whose direction is the same as ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.3.1",
+   "t": "p",
+   "en": "To find a unit vector in the same direction as ⟦1⟧, we need to divide ⟦3⟧ by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.3.6.3.3",
+   "t": "p",
+   "en": "The unit vector ⟦1⟧ in the direction of ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.1.1",
+   "t": "p",
+   "en": "Find a unit vector ⟦1⟧ in the opposite direction to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.3.1",
+   "t": "p",
+   "en": "To find a unit vector in the opposite direction as ⟦1⟧, we need to divide ⟦3⟧ by ⟦5⟧, then multiply by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.3.7.3.3",
+   "t": "p",
+   "en": "The unit vector ⟦1⟧ in the opposite direction of ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.0.0",
+   "t": "p",
+   "en": "A vector is an object that possesses the attributes of magnitude and direction. Examples of vector quantities are position, velocity, acceleration, and force.",
+   "zh": null
+  },
+  {
+   "i": "10.0.1.0",
+   "t": "p",
+   "en": "Two vectors are equal if they have the same direction and magnitude. Notice that position is not considered, so a vector is independent of its location.",
+   "zh": null
+  },
+  {
+   "i": "10.0.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are two vectors in ⟦5⟧, then their vector sum is the vector ⟦7⟧ If ⟦9⟧ is a vector in ⟦11⟧ and ⟦13⟧ is a scalar, then the scalar multiple ⟦15⟧ is the vector ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "10.0.3.0",
+   "t": "p",
+   "en": "The magnitude of the vector ⟦1⟧ in ⟦3⟧ is the scalar ⟦5⟧ A vector ⟦7⟧ is a unit vector provided that ⟦9⟧. If ⟦11⟧ is a nonzero vector, then the vector ⟦13⟧ is a unit vector with the same direction as ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.0.0",
+   "t": "p",
+   "en": "Note that some of the problems use the notation of putting vectors in bold font and not using the arrow over the name.",
+   "zh": null
+  },
+  {
+   "i": "11.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.19.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.19.2.1.1",
+   "t": "p",
+   "en": "Determine the components of the vector ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.19.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.19.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.19.3.1.1",
+   "t": "p",
+   "en": "Determine the components of the vector ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.19.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.19.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.19.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.19.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.19.4.1.1",
+   "t": "p",
+   "en": "Determine the components of the vector ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.19.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.19.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.1.1",
+   "t": "p",
+   "en": "Determine scalars ⟦1⟧ and ⟦3⟧ such that ⟦5⟧. Show all of your work in finding ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.3.2",
+   "t": "p",
+   "en": "Then ⟦1⟧. Set the corresponding components equal to get ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "11.19.5.3.3",
+   "t": "p",
+   "en": "Plug in ⟦1⟧ to ⟦3⟧ to get ⟦5⟧. Solve to get ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.20.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.20.2.1.1",
+   "t": "p",
+   "en": "Determine the components and draw geometric representations of the vectors ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧ on the same set of axes.",
+   "zh": null
+  },
+  {
+   "i": "11.20.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.20.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.20.3.1.1",
+   "t": "p",
+   "en": "Determine the components and draw geometric representations of the vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧ on the same set of axes.",
+   "zh": null
+  },
+  {
+   "i": "11.20.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.20.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.20.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.20.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.20.4.1.1",
+   "t": "p",
+   "en": "Determine the components and draw geometric representations of the vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧ on the same set of axes.",
+   "zh": null
+  },
+  {
+   "i": "11.20.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.20.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.1.1",
+   "t": "p",
+   "en": "Recall that ⟦1⟧. Sketch the vectors ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ on the same set of axes. Use the ⟨11⟩tip to tail⟨/11⟩ perspective for vector addition to explain the geometric relationship between ⟦13⟧, ⟦15⟧, and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.2.1",
+   "t": "p",
+   "en": "The sum of ⟦1⟧ and the opposite of ⟦3⟧ is ⟦5⟧. This is represented geometrically as the 3rd side of a triangle with sides ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.20.5.3.1",
+   "t": "p",
+   "en": "The sum of ⟦1⟧ and the opposite of ⟦3⟧ is ⟦5⟧. This is represented geometrically as the 3rd side of a triangle with sides ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.21.1.0",
+   "t": "p",
+   "en": "Recall that given any vector ⟦1⟧, we can calculate its length, ⟦3⟧. Also, we say that two vectors that are (non-zero) scalar multiples of one another are ⟨5⟩parallel⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ in ⟦3⟧. Compute ⟦5⟧, and determine the components of the vector ⟦7⟧. What is the magnitude of the vector ⟦9⟧? How does its direction compare to ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.2.4",
+   "t": "p",
+   "en": "⟦0⟧ is a unit vector in the direction of ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.21.2.3.4",
+   "t": "p",
+   "en": "⟦0⟧ is a unit vector in the direction of ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.21.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.21.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ in ⟦3⟧. Determine a unit vector ⟦5⟧ in the same direction as ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.21.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ in ⟦3⟧. Compute ⟦5⟧, and determine the components of the vector ⟦7⟧. What is the magnitude of the vector ⟦9⟧? How does its direction compare to ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.2.3",
+   "t": "p",
+   "en": "⟦0⟧ is a unit vector in the direction of ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.21.4.3.4",
+   "t": "p",
+   "en": "⟦0⟧ is a unit vector in the direction of ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.21.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.21.5.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be an arbitrary nonzero vector in ⟦3⟧. Write a general formula for a unit vector that is parallel to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.21.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.21.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "11.22.1.0.0",
+   "t": "p",
+   "en": "A force (like gravity) has both a magnitude and a direction. If two forces ⟦1⟧ and ⟦3⟧ are applied to an object at the same point, the resultant force on the object is the vector sum of the two forces. When a force is applied by a rope or a cable, we call that force ⟨5⟩tension⟨/5⟩. Vectors can be used to determine tension.",
+   "zh": null
+  },
+  {
+   "i": "11.22.1.0.1.0",
+   "t": "figcaption",
+   "en": "Forces acting on an object.",
+   "zh": null
+  },
+  {
+   "i": "11.22.1.1",
+   "t": "p",
+   "en": "As an example, suppose a painting weighing 50 pounds is to be hung from wires attached to the frame as illustrated in ⟨1⟩Figure⟨/1⟩. We need to know how much tension will be on the wires to know what kind of wire to use to hang the picture. Assume the wires are attached to the frame at point ⟦3⟧. Let ⟦5⟧ be the vector emanating from point ⟦7⟧ to the left and ⟦9⟧ the vector emanating from point ⟦11⟧ to the right. Assume ⟦13⟧ makes a ⟦15⟧ angle with the horizontal at point ⟦17⟧ and ⟦19⟧ makes a ⟦21⟧ angle with the horizontal at point ⟦23⟧. Our goal is to determine the vectors ⟦25⟧ and ⟦27⟧ in order to calculate their magnitudes.",
+   "zh": null
+  },
+  {
+   "i": "11.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.22.2.1.1",
+   "t": "p",
+   "en": "Treat point ⟦1⟧ as the origin. Use trigonometry to find the components ⟦3⟧ and ⟦5⟧ so that ⟦7⟧. Since we don't know the magnitude of ⟦9⟧, your components will be in terms of ⟦11⟧ and the cosine and sine of some angle. Then find the components ⟦13⟧ and ⟦15⟧ so that ⟦17⟧. Again, your components will be in terms of ⟦19⟧ and the cosine and sine of some angle.",
+   "zh": null
+  },
+  {
+   "i": "11.22.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.22.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.22.3.1.1",
+   "t": "p",
+   "en": "The total force holding the picture up is given by ⟦1⟧. The force acting to pull the picture down is given by the weight of the picture. Find the force vector ⟦3⟧ acting to pull the picture down.",
+   "zh": null
+  },
+  {
+   "i": "11.22.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.22.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.1.1",
+   "t": "p",
+   "en": "The picture will hang in equilibrium when the force acting to hold it up is equal in magnitude and opposite in direction to the force acting to pull it down. Equate these forces to find the components of the vectors ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.3.3",
+   "t": "p",
+   "en": "Add the x-components and set equal to ⟦1⟧: ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.3.4",
+   "t": "p",
+   "en": "Add the y-components and set equal to ⟦1⟧: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "11.22.4.3.5",
+   "t": "p",
+   "en": "Solve the system to get ⟦1⟧.",
+   "zh": null
+  }
+ ]
+}

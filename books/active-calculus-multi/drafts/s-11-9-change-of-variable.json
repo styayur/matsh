@@ -1,0 +1,1741 @@
+{
+ "section": "s-11-9-change-of-variable",
+ "source": "21c543fe752e693e640dc775edf004699141655b15feaad48ca20a97adea69ce",
+ "count": 289,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Change of Variables",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is a change of variables in a multivariable coordinate system?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can we measure how area and volume are distorted for a change of variables in two or three dimensions?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "Many instructors use ⟨1⟩⟨/1⟩ as an introduction to the general setting of this section and other skip this generalization. We do not address how to find these advantageous changes of coordinates which will transform regions from non-rectangular to rectangular (in the new coordinate space), but rather we develop the Jacobian as the key element in these transitions between coordinates. Also of note, the more time you spent on visualizing regions and setting boundary conditions will yield great benefits in the time needed for students to practice the ideas in this section.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In single variable calculus, we encountered the idea of a change of variable in a definite integral through the method of substitution. For example, given the definite integral ⟦1⟧ we naturally consider the change of variable ⟦3⟧. From this substitution, it follows that ⟦5⟧, and since ⟦7⟧ implies ⟦9⟧ and ⟦11⟧ implies ⟦13⟧, we have transformed the original integral in ⟦15⟧ into a new integral in ⟦17⟧. In particular, ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "The latter integral, of course, is far easier to evaluate.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "Through our work with polar, cylindrical, and spherical coordinates, we have already seen some of the issues and advantages that arise from using a change of variables with two or three variables. In the following Preview Activity, we will look geometrically at a couple of examples of changes of coordinates involving polar coordinates. In particular, we will explore exactly what properties an advantageous change of coordinates will have. In what follows, we seek to understand the general ideas behind any change of variables in a multiple integral.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.1.0",
+   "t": "p",
+   "en": "Consider the double integral ⟦1⟧ where ⟦3⟧ is the upper half of the unit disk (⟦5⟧). Remember the polar conversion equations: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.2.1.1",
+   "t": "p",
+   "en": "Write the double integral ⟦1⟧ given in Equation⟨3⟩⟨/3⟩ as an iterated integral in rectangular coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.2.2.1",
+   "t": "p",
+   "en": "The double integral ⟨1⟩⟨/1⟩ can be evaluated in rectangular coordinates as the iterated integral ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.3.1.1",
+   "t": "p",
+   "en": "Write the double integral ⟦1⟧ given in Equation ⟨4⟩⟨/4⟩ as an iterated integral in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.3.2.1",
+   "t": "p",
+   "en": "By making the change of variables ⟦1⟧ and ⟦3⟧, and ⟦5⟧, we express the double integral ⟨7⟩⟨/7⟩ as the iterated integral ⟦9⟧ in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.4.1.1",
+   "t": "p",
+   "en": "Draw a plot of the region of integration ⟦1⟧ in the ⟦3⟧-plane and label the four ⟨5⟩corners⟨/5⟩ of the polar coordinates (if ⟦7⟧ is described by ⟦9⟧, then the corners will be ⟦11⟧).",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.4.2.1",
+   "t": "p",
+   "en": "Two of your ⟨1⟩corners⟨/1⟩ will be at the same point",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.0",
+   "t": "p",
+   "en": "Suppose you are calibrating a new radar system for your self driving car. This radar system is mounted at the center of your front bumper and can detect objects up to 45 degrees to either side of the forward direction at distances from 1 meter to 3 meters.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.1",
+   "t": "p",
+   "en": "On ⟨1⟩⟨/1⟩, draw a plot of ⟦3⟧, the region that your radar system can detect objects. Assume your car's front bumper is centered at the origin of your coordinate system and the car is facing the positive ⟦5⟧-direction. You should label the four corners of ⟦7⟧ in terms of ⟨9⟩both⟨/9⟩ rectangular and polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.2.0",
+   "t": "figcaption",
+   "en": "A polar grid",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.1.1",
+   "t": "p",
+   "en": "On ⟨1⟩⟨/1⟩, plot the rectangle on the ⟦3⟧-plane that corresponds to the bounds ⟦5⟧ for your radar system. Label the four corners of your figure with their ⟦7⟧ and ⟦9⟧ coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.1.2.0",
+   "t": "figcaption",
+   "en": "A grid on the ⟦1⟧-plane",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Change of Variables in Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "The general idea behind a change of variables is suggested by ⟨1⟩Preview Activity⟨/1⟩. There, we saw that in a change of variables from rectangular coordinates to polar coordinates, a polar rectangle ⟦3⟧ gets mapped to a Cartesian rectangle under the transformation ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.2.1",
+   "t": "p",
+   "en": "The vertices of the polar rectangle ⟦1⟧ given by ⟦3⟧ are transformed into the vertices of a closed and bounded region ⟦5⟧ in rectangular coordinates. If we view the standard coordinate system as having the horizontal axis represent ⟦7⟧ and the vertical axis represent ⟦9⟧, then the polar rectangle ⟦11⟧ appears to us at left in ⟨13⟩Figure⟨/13⟩. The image ⟦15⟧ of the polar rectangle ⟦17⟧ under the transformation given by ⟨19⟩⟨/19⟩ is shown at right in ⟨21⟩Figure⟨/21⟩. We thus see that there is a correspondence between a simple region (a traditional, right-angled rectangle) and a more complicated region (a fraction of an annulus) under the function ⟦23⟧ given by ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "figcaption",
+   "en": "A rectangle ⟦1⟧ and its image ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Furthermore, it follows generally that for an original polar rectangle ⟦1⟧, the area of the transformed rectangle ⟦3⟧ is given by ⟦5⟧. Therefore, as ⟦7⟧ and ⟦9⟧ go to 0, this area becomes the familiar area element ⟦11⟧ in polar coordinates. When we work with other transformations for different changes in coordinates, we will have to understand how the transformation affects area so that we may use the correct area element in the new system of variables.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "General Change of Coordinates",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "We first focus on double integrals. As with single integrals, we may be able to simplify a double integral of the form ⟦1⟧ by making a change of variables (that is, a substitution) of the form ⟦3⟧ where ⟦5⟧ and ⟦7⟧ are functions of new variables ⟦9⟧ and ⟦11⟧. This transformation introduces a correspondence between a problem in the ⟦13⟧-plane and one in the ⟦15⟧-plane. The equations ⟦17⟧ and ⟦19⟧ convert ⟦21⟧ and ⟦23⟧ to ⟦25⟧ and ⟦27⟧; we call these formulas the ⟨29⟩change of variable⟨/29⟩ formulas.",
+   "zh": null
+  },
+  {
+   "i": "5.2.3.0",
+   "t": "li",
+   "en": "understand the area element, ⟦1⟧ , in terms of ⟦4⟧ and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.3.1",
+   "t": "li",
+   "en": "transform the integrand (with the change of variable formulas)",
+   "zh": null
+  },
+  {
+   "i": "5.2.3.2",
+   "t": "li",
+   "en": "write the new region (in the ⟦1⟧ -plane) with a vertically or horizontally simple description",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "To complete the change of our integral to the new ⟦1⟧ variables, we need to ⟦3⟧ The following activity helps to illustrate the idea behind describing the new region in the ⟦5⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.0",
+   "t": "p",
+   "en": "In this activity, we will be looking at what happens to the region ⟦1⟧, as shown in ⟨3⟩⟨/3⟩, under the change of coordinates given by ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.1",
+   "t": "p",
+   "en": "Find the coordinates of the four corner points of the region ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.2.1",
+   "t": "p",
+   "en": "The corner points are ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.1.1",
+   "t": "p",
+   "en": "Given the form of the change of variable equations above, it is not obvious how to change ⟦1⟧ points into ⟦3⟧ points. Show that the following equations are satisfied by our change of variable equations: ⟦5⟧ Use these new relationships between our coordinates to convert each of these four corner points from ⟦7⟧-coordinates to ⟦9⟧-coordinates and draw these points on ⟨11⟩⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.2.1",
+   "t": "p",
+   "en": "Substituting in our change of variable equations into the expressions ⟦1⟧ and ⟦3⟧ gives the following: ⟦5⟧ By taking the appropriate product or ratio of ⟦7⟧ and ⟦9⟧ coordinates, we get the ⟦11⟧ coordinates of ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.1.1",
+   "t": "p",
+   "en": "We hope that the curved boundaries of the region ⟦1⟧ get transformed to horizontal and vertical lines in the ⟦3⟧-plane, as is suggested by the result of the previous task. Let's look at how each of the boundary curves gets transformed by our change of variables formula.",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.1.2",
+   "t": "p",
+   "en": "Use the change of variables equations to write ⟦1⟧ in terms of ⟦3⟧ and ⟦5⟧ coordinates and solve for either ⟦7⟧ or ⟦9⟧ (as would make sense). Plot the resulting line on ⟨11⟩⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.2.1",
+   "t": "p",
+   "en": "Notice that because ⟦1⟧, then ⟦3⟧ goes to ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.1.1",
+   "t": "p",
+   "en": "Write each of the other boundary curves of ⟦1⟧ (⟦3⟧) in terms of ⟦5⟧ and ⟦7⟧ coordinates, solve for either ⟦9⟧ or ⟦11⟧ (as would make sense), and plot the resulting lines on ⟨13⟩⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.2.1",
+   "t": "p",
+   "en": "Notice that because ⟦1⟧ and ⟦3⟧, then ⟦5⟧ goes to ⟦7⟧, ⟦9⟧ goes to ⟦11⟧, and ⟦13⟧ goes to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.1.1",
+   "t": "p",
+   "en": "We have now confirmed that our irregular region ⟦1⟧ gets mapped to a rectangle in the ⟦3⟧-plane by the change of variables formula given. Some areas of the region ⟦5⟧ needed to be stretched more than others in order to straighten out our sides into the nice rectangle you have drawn on ⟨7⟩⟨/7⟩. Write a few sentences to describe what part of ⟦9⟧ you think is stretched the most in the transformation from ⟦11⟧-coordinates to ⟦13⟧-coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.2.1",
+   "t": "p",
+   "en": "Each of the boundary curves gets transformed to a side of a square with length 1.5 but the boundary given by ⟦1⟧ has the shortest length of the sides of ⟦3⟧. So the lower left side of ⟦5⟧, nearest the boundary given by ⟦7⟧ must have been stretched the most in the transformation from ⟦9⟧-coordinates to ⟦11⟧-coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "In ⟨1⟩Activity⟨/1⟩, we used a clever relationship to convert our corner points from ⟦3⟧-coordinates to ⟦5⟧-coordinates, but in general you would need to solve a system of equations to find the corresponding ⟦7⟧ points. For example, if we have change of coordinate equations given by ⟦9⟧ and ⟦11⟧, then the transformation of the point ⟦13⟧, would come from solving the system of equations ⟦15⟧ and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "If we shift our attention to the area element associated with a change of variables, we will need to look at how the area is stretched by the transformation between ⟦1⟧-coordinates to ⟦3⟧-coordinates. Conceptually, derivatives will allow us to measure how quickly coordinates are changing in the context of a change of variables. Let's look back at the single variable example stated in the introduction to this section.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.6.1",
+   "t": "p",
+   "en": "If we look at the integral ⟦1⟧ and consider the change of variable ⟦3⟧ with ⟦5⟧, then ⟦7⟧ implies ⟦9⟧ and ⟦11⟧ implies ⟦13⟧. So we have transformed the original integral in ⟦15⟧ into a new integral in ⟦17⟧. In particular, ⟦19⟧ which we can visualize with the following plots of area under curves.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2",
+   "t": "p",
+   "en": "Both of these shaded regions have the same area but you can see that the scales on the vertical and horizontal axes changed. The vertical axis on each graph corresponds to the output of the function being integrated and the transformation comes from transforming the integrand. The bounds on the integral come from the conversion of the interval ⟦1⟧ in ⟦3⟧-coordinates to the interval ⟦5⟧ in ⟦7⟧-coordinates. The final part of this substitution/change of variable problem is converting the differential.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "We have seen how in a two dimensional setting, we can convert the region of integration (⟨1⟩Activity⟨/1⟩) and the integrand (the function being integrated) using our change of variable equations. As was suggested by the previous example, the partial derivatives of ⟦3⟧ and ⟦5⟧ with respect to ⟦7⟧ or ⟦9⟧ will measure how each variable (⟦11⟧ or ⟦13⟧) is stretched with respect to small a small change in the inputs (⟦15⟧ or ⟦17⟧). We will need to use vectors to quantify how these individual coordinate changes will amount to changes in the way we measure area.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "The following result summarizes how to find the area element corresponding to a change of variables in general. We have included the details of the vector argument as a proof to this result.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.1",
+   "t": "p",
+   "en": "Given a change of coordinates given by ⟦1⟧ and ⟦3⟧, the associated area element is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1",
+   "t": "p",
+   "en": "We partition a rectangular domain in the ⟦1⟧ system into subrectangles. Let ⟦3⟧ be one of these subrectangles. Then we transform this into a region ⟦5⟧ in the standard ⟦7⟧ Cartesian coordinate system. The region ⟦9⟧ is called the ⟨11⟩image⟨/11⟩ of ⟦13⟧; the region ⟦15⟧ is the ⟨17⟩pre-image⟨/17⟩ of ⟦19⟧. Although the sides of this ⟦21⟧ region ⟦23⟧ aren't necessarily straight (linear), we will approximate the element of area ⟦25⟧ for this region with the area of the parallelogram whose sides are given by the vectors ⟦27⟧ and ⟦29⟧, where ⟦31⟧ is the vector from ⟦33⟧ to ⟦35⟧, and ⟦37⟧ is the vector from ⟦39⟧ to ⟦41⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2",
+   "t": "p",
+   "en": "An example of an image ⟦1⟧ in the ⟦3⟧-plane that results from a transformation of a rectangle ⟦5⟧ in the ⟦7⟧-plane is shown in ⟨9⟩Figure⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.0",
+   "t": "figcaption",
+   "en": "Approximating an area of an image resulting from a transformation",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.4",
+   "t": "p",
+   "en": "The components of the vector ⟦1⟧ are ⟦3⟧ and for ⟦5⟧ the components are ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.5",
+   "t": "p",
+   "en": "Slightly rewriting ⟦1⟧ and ⟦3⟧, we have ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.6",
+   "t": "p",
+   "en": "For small ⟦1⟧ and ⟦3⟧, the definition of the partial derivative tells us that ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.7",
+   "t": "p",
+   "en": "Recall that the area of the parallelogram with sides ⟦1⟧ and ⟦3⟧ is the length of the cross product of the two vectors, ⟦5⟧. From this, we observe that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.8",
+   "t": "p",
+   "en": "Finally, by computing the magnitude of the cross product, we see that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.9",
+   "t": "p",
+   "en": "Therefore, as the number of subdivisions increases without bound in each direction, ⟦1⟧ and ⟦3⟧ both go to zero, and we have ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ determines the general change of variable formula in a double integral, and we can now convert all the parts of the double integral to ⟦2⟧ and ⟦4⟧ coordinates. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "5.11.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "5.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.11.1.1",
+   "t": "p",
+   "en": "The quantity ⟦1⟧ is called the ⟨3⟩Jacobian⟨/3⟩, and we denote the Jacobian using the shorthand notation ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "Recall from ⟨1⟩Section⟨/1⟩ that we can also write this Jacobian as the determinant of the ⟦3⟧ matrix ⟦5⟧. Note that, as discussed in ⟨7⟩Section⟨/7⟩, the absolute value of the determinant of ⟦9⟧ is the area of the parallelogram determined by the vectors ⟦11⟧ and ⟦13⟧, and so the area element ⟦15⟧ in ⟦17⟧-coordinates is also represented by the area element ⟦19⟧ in ⟦21⟧-coordinates, and ⟦23⟧ is the factor by which the transformation magnifies area.",
+   "zh": null
+  },
+  {
+   "i": "5.13.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.13.1",
+   "t": "p",
+   "en": "We will look at the Jacobian for the change of variables in ⟨1⟩⟨/1⟩. Given ⟦3⟧ we will need to find the partial derivatives of these with respect to both ⟦5⟧ and ⟦7⟧. ⟦9⟧ The Jacobian will then be ⟦11⟧ which will evaluate to ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.13.2",
+   "t": "p",
+   "en": "It is important to note a couple of interesting features of our Jacobian. First, the Jacobian is negative because in this example the region is flipped; Specifically the ⟨1⟩lower⟨/1⟩ and ⟨3⟩upper⟨/3⟩ bounds in ⟨5⟩⟨/5⟩ given by ⟦7⟧ and ⟦9⟧ are respectively transformed to ⟦11⟧ and ⟦13⟧. In other words, the top and bottom edges get flipped by the transformation which results in this area transformation being negative. Notice that we take the absolute value of the Jacobian when considering the area element because we only care about how the area is deformed in the transformation given by the change of coordinates (and do not care about any flips that occur as part of the transformation).",
+   "zh": null
+  },
+  {
+   "i": "5.13.3",
+   "t": "p",
+   "en": "The second feature is that the Jacobian is not constant, which means that the deformation of the area does not occur the same at every part of our region. In particular, for values where ⟦1⟧ is great than one, we are multiplying by a smaller factor, which means the region is expanded as part of the transformation from ⟦3⟧ to ⟦5⟧ coordinates. For values where ⟦7⟧ is less than one, we are multiplying by a larger factor, which means the region is shrunk as part of the transformation from ⟦9⟧ to ⟦11⟧ coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "To summarize our work on change of variables and double integrals, the preceding change of variable formula we have derived is stated here.",
+   "zh": null
+  },
+  {
+   "i": "5.15.0",
+   "t": "h3",
+   "en": "Change of Variables in a Double Integral",
+   "zh": null
+  },
+  {
+   "i": "5.15.1",
+   "t": "p",
+   "en": "Suppose a change of variables ⟦1⟧ and ⟦3⟧ transforms a closed and bounded region ⟦5⟧ in the ⟦7⟧-plane into a closed and bounded region ⟦9⟧ in the ⟦11⟧-plane. Under modest conditions (that are studied in advanced calculus), it follows that ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.16.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.16.1.0",
+   "t": "p",
+   "en": "In this activity, we will look at a few familiar Jacobians and their interpretations.",
+   "zh": null
+  },
+  {
+   "i": "5.16.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.16.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.16.2.1.1",
+   "t": "p",
+   "en": "Find the Jacobian for the transformation given by ⟦1⟧ and ⟦3⟧. Write a couple of sentences about why the area of a region will not change with respect to this change of coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.16.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.16.2.2.1",
+   "t": "p",
+   "en": "The non-zero partial derivatives will be ⟦1⟧ and ⟦3⟧ which gives a Jacobian of 1. The transformation from ⟦5⟧ to ⟦7⟧ corresponds to a horizontal stretch by a factor of three and a vertical contraction (by a factor of ⟦9⟧), so the area would not change. The shifts in the coordinates ⟦11⟧ to ⟦13⟧ of -1 and +2 will not affect the area of the region.",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.1.1",
+   "t": "p",
+   "en": "Find the Jacobian when changing from rectangular to polar coordinates. Write a couple of sentences to connect to our work on double integrals in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.2.1",
+   "t": "p",
+   "en": "In this case we have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.16.3.2.2",
+   "t": "p",
+   "en": "Since we can assume ⟦1⟧ in polar coordinates, the Jacobian is ⟦3⟧ as expected.",
+   "zh": null
+  },
+  {
+   "i": "5.17",
+   "t": "p",
+   "en": "Given a particular double integral, it is natural to ask, ⟨1⟩how can we find a useful change of variables?⟨/1⟩ There are two general factors to consider: if the integrand is particularly difficult, we might choose a change of variables that would make the integrand easier; or, given a complicated region of integration, we might choose a change of variables that transforms the region of integration into one that has a simpler form. These ideas are illustrated in the next activities.",
+   "zh": null
+  },
+  {
+   "i": "5.18.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.18.1.0",
+   "t": "p",
+   "en": "Consider the problem of finding the area of the region ⟦1⟧ defined by the ellipse ⟦3⟧. In this activity, we will look at what happens when we use a change of variables so that the pre-image of the domain is a circle.",
+   "zh": null
+  },
+  {
+   "i": "5.18.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.18.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.18.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧. Explain why the pre-image of the original ellipse (which lies in the ⟦5⟧ plane) is the circle ⟦7⟧ in the ⟦9⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "5.18.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.18.2.2.1",
+   "t": "p",
+   "en": "Substituting ⟦1⟧ for ⟦3⟧ and ⟦5⟧ for ⟦7⟧ in our ellipse equation gives us ⟦9⟧. So the pre-image of the ellipse in the ⟦11⟧-plane is the circle ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.18.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.18.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.18.3.1.1",
+   "t": "p",
+   "en": "Recall that the area of the ellipse ⟦1⟧ is determined by the double integral ⟦3⟧. Explain why ⟦5⟧ where ⟦7⟧ is the disk bounded by the circle ⟦9⟧. In particular, explain the source of the ⟨11⟩2⟨/11⟩ in the ⟦13⟧ integral.",
+   "zh": null
+  },
+  {
+   "i": "5.18.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.18.3.2.1",
+   "t": "p",
+   "en": "This is just asking us to find the Jacobian ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.18.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.18.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.18.4.1.1",
+   "t": "p",
+   "en": "Without evaluating any of the integrals present, explain why the area of the original elliptical region ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.18.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.18.4.2.1",
+   "t": "p",
+   "en": "We know that ⟦1⟧ is a circle of radius 1 and so has area ⟦3⟧.Therefore, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.19.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.19.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region in the ⟦3⟧-plane bounded by the lines ⟦5⟧, ⟦7⟧, and ⟦9⟧. We will evaluate the double integral ⟦11⟧ with a change of variables.",
+   "zh": null
+  },
+  {
+   "i": "5.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.19.2.1.1",
+   "t": "p",
+   "en": "Sketch the region ⟦1⟧ in the ⟦3⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "5.19.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.19.2.2.2",
+   "t": "p",
+   "en": "A sketch of the ⟦1⟧ domain ⟦3⟧ is shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.1.1",
+   "t": "p",
+   "en": "We would like to make a substitution that makes the integrand easier to antidifferentiate. Let ⟦1⟧ and ⟦3⟧. Explain why this should make antidifferentiation easier by making the corresponding substitutions and writing the new integrand in terms of ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.1",
+   "t": "p",
+   "en": "This change of variable would make the integrand look like ⟦1⟧, which separates the variables and makes the integration easier.",
+   "zh": null
+  },
+  {
+   "i": "5.19.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.19.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.19.4.1.1",
+   "t": "p",
+   "en": "Solve the equations ⟦1⟧ and ⟦3⟧ for ⟦5⟧ and ⟦7⟧. (Doing so determines the standard form of the transformation, since we will have ⟦9⟧ as a function of ⟦11⟧ and ⟦13⟧, and ⟦15⟧ as a function of ⟦17⟧ and ⟦19⟧.)",
+   "zh": null
+  },
+  {
+   "i": "5.19.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.19.4.2.1",
+   "t": "p",
+   "en": "A little algebra shows that ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.1.9.0",
+   "t": "li",
+   "en": "What ⟦1⟧ equation corresponds to the ⟦4⟧ equation ⟦7⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.1.9.1",
+   "t": "li",
+   "en": "What ⟦1⟧ equation corresponds to the ⟦4⟧ equation ⟦7⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.1.9.2",
+   "t": "li",
+   "en": "What ⟦1⟧ equation corresponds to the ⟦4⟧ equation ⟦7⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.1.9.3",
+   "t": "li",
+   "en": "Sketch the ⟦1⟧ region ⟦4⟧ that corresponds to the ⟦7⟧ domain ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.1.1",
+   "t": "p",
+   "en": "To actually execute this change of variables, we need to know the ⟦1⟧-region ⟦3⟧ that corresponds to the ⟦5⟧-region ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.2.1.9.0",
+   "t": "li",
+   "en": "Using our change of variables we have ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.2.1.9.1",
+   "t": "li",
+   "en": "Using our change of variables we have ⟦1⟧ or ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.2.1.9.2",
+   "t": "li",
+   "en": "Using our change of variables we have ⟦1⟧ or ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.19.5.2.1",
+   "t": "p",
+   "en": "To make this change of variables, we will need to know the ⟦1⟧-region ⟦3⟧ that corresponds to the ⟦5⟧-region ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.19.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.19.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.19.6.1.1",
+   "t": "p",
+   "en": "Make the change of variables indicated by ⟦1⟧ and ⟦3⟧ in the double integral ⟨5⟩⟨/5⟩ and set up an iterated integral in ⟦7⟧ variables whose value is the original given double integral. Finally, evaluate the iterated integral.",
+   "zh": null
+  },
+  {
+   "i": "5.19.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.19.6.2.1",
+   "t": "p",
+   "en": "We need the Jacobian ⟦1⟧. Then ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Change of Variables in a Triple Integral",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "The details of an argument for the change of variable formula for triple integrals are more complicated the two dimension case we have just discussed and we omit those here. The general process, though, is the same as the two-dimensional case; Namely, we will use partial derivatives and the determinant of a matrix of the partial derivatives to give the appropriate volume element for the new coordinate.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "Given a solid ⟦1⟧ in the ⟦3⟧-coordinate system in ⟦5⟧, a change of variables transformation ⟦7⟧, ⟦9⟧, and ⟦11⟧ transforms ⟦13⟧ into a region ⟦15⟧ in ⟦17⟧-coordinates. Any function ⟦19⟧ defined on ⟦21⟧ can be considered as a function ⟦23⟧ in ⟦25⟧-coordinates defined on ⟦27⟧. The volume element ⟦29⟧ in ⟦31⟧-coordinates cooresponds to a scaled volume element in ⟦33⟧-coordinates, where the scale factor is given by the absolute value of the Jacobian, ⟦35⟧, which is the determinant of the ⟦37⟧ matrix ⟦39⟧. (Recall that this determinant was introduced in ⟨41⟩Section⟨/41⟩.) That is, ⟦43⟧ is given by ⟦45⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "h3",
+   "en": "Change of Variables in a Triple Integral",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "p",
+   "en": "Suppose a change of variables ⟦1⟧, ⟦3⟧, and ⟦5⟧ transforms a closed and bounded region ⟦7⟧ in ⟦9⟧-coordinates into a closed and bounded region ⟦11⟧ in ⟦13⟧-coordinates. Under modest conditions (that are studied in advanced calculus), the triple integral ⟦15⟧ is equal to ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "Consider the solid ⟦1⟧ defined by the inequalities ⟦3⟧, ⟦5⟧, and ⟦7⟧. Consider the transformation defined by ⟦9⟧, ⟦11⟧, and ⟦13⟧. Let ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1",
+   "t": "p",
+   "en": "The transformation turns the solid ⟦1⟧ in ⟦3⟧-coordinates into a box ⟦5⟧ in ⟦7⟧-coordinates. Apply the transformation to the boundries of the solid ⟦9⟧ to find ⟦11⟧-coordinate descriptions of the box ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.1",
+   "t": "p",
+   "en": "Under the given transformation to ⟦1⟧-coordinates, we get bounds of ⟦3⟧. In order to get the bounds on ⟦5⟧, you can subtract ⟦7⟧ from each part of the inequality ⟦9⟧ to get ⟦11⟧, which using the defintion of ⟦13⟧ gives ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.1",
+   "t": "p",
+   "en": "Compute and simplify the Jacobian ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.1",
+   "t": "p",
+   "en": "Computing partial derivatives gives ⟦1⟧ which has a determinant of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.1",
+   "t": "p",
+   "en": "Use the transformation to perform a change of variables and evaluate ⟦1⟧ by evaluating ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.1",
+   "t": "p",
+   "en": "Substituting our ⟦1⟧ coordinate transformation into ⟦3⟧, the Jacobian, and the differential yeilds ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0",
+   "t": "p",
+   "en": "If an integral is described in terms of one set of variables, we may write that set of variables in terms of another set of the same number of variables. If the new variables are chosen appropriately, the transformed integral may be easier to evaluate.",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "The Jacobian is a scalar function that relates the area or volume element in one coordinate system to the corresponding element in a new system determined by a change of variables.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.16.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region in the ⟦3⟧-plane that is the parallelogram with vertices ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.2.1.1",
+   "t": "p",
+   "en": "Sketch and label the region ⟦1⟧ in the ⟦3⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "8.16.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.2.2.1",
+   "t": "p",
+   "en": "The region ⟦1⟧ is a parallelogram.",
+   "zh": null
+  },
+  {
+   "i": "8.16.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.3.1.1",
+   "t": "p",
+   "en": "Consider the integral ⟦1⟧. Explain why this integral would be difficult to set up as an iterated integral.",
+   "zh": null
+  },
+  {
+   "i": "8.16.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.3.2.1",
+   "t": "p",
+   "en": "Since the boundaries of ⟦1⟧ change in both the ⟦3⟧ and ⟦5⟧ directions, integrating with respect to either ⟦7⟧ or ⟦9⟧ would require multiple integrals.",
+   "zh": null
+  },
+  {
+   "i": "8.16.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.4.1.1",
+   "t": "p",
+   "en": "Let a change of variables be given by ⟦1⟧, ⟦3⟧. Using substitution or elimination, solve this system of equations for ⟦5⟧ and ⟦7⟧ in terms of ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.4.2.1",
+   "t": "p",
+   "en": "Multiplying both sides of ⟦1⟧ and subtracting corresponding sides of ⟦3⟧ leaves us with ⟦5⟧. So ⟦7⟧. Multiplying both sides of ⟦9⟧ and subtracting corresponding sides of ⟦11⟧ leaves us with ⟦13⟧. So ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.5.1.1",
+   "t": "p",
+   "en": "Use your work in (c) to find the pre-image, ⟦1⟧, which lies in the ⟦3⟧-plane, of the originally given region ⟦5⟧, which lies in the ⟦7⟧-plane. For instance, what ⟦9⟧ point corresponds to ⟦11⟧ in the ⟦13⟧-plane?",
+   "zh": null
+  },
+  {
+   "i": "8.16.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.5.2.1",
+   "t": "p",
+   "en": "The vertex ⟦1⟧ of the region ⟦3⟧ corresponds to the point ⟦5⟧ in ⟦7⟧. Similarly, the points ⟦9⟧, ⟦11⟧, and ⟦13⟧ in ⟦15⟧ correspond to the points ⟦17⟧, ⟦19⟧, and ⟦21⟧, respectively, in ⟦23⟧. So the pre-image ⟦25⟧ is the square with vertices ⟦27⟧, ⟦29⟧, ⟦31⟧, and ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.6.1.1",
+   "t": "p",
+   "en": "Use the change of variables in (c) and your other work to write a new iterated integral in ⟦1⟧ and ⟦3⟧ that is equivalent to the original ⟦5⟧ integral ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.6.2.1",
+   "t": "p",
+   "en": "For our change of variables we have ⟦1⟧. Using the change of variables in (c) we have that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.16.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.16.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.16.7.1.1",
+   "t": "p",
+   "en": "Finally, evaluate the ⟦1⟧ integral, and write a sentence to explain why the change of variables made the integration easier.",
+   "zh": null
+  },
+  {
+   "i": "8.16.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.16.7.2.1",
+   "t": "p",
+   "en": "The ⟦1⟧ integral evaluates to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.17.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.17.1.1",
+   "t": "p",
+   "en": "Consider the change of variables ⟦1⟧ which is the transformation from spherical coordinates to rectangular coordinates. Determine the Jacobian of the transformation. How is the result connected to our earlier work with iterated integrals in spherical coordinates?",
+   "zh": null
+  },
+  {
+   "i": "8.17.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.17.2.1",
+   "t": "p",
+   "en": "Here we have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.17.2.2",
+   "t": "p",
+   "en": "This is exactly the volume element in spherical coordinates that we derived earlier.",
+   "zh": null
+  },
+  {
+   "i": "8.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.18.1.0",
+   "t": "p",
+   "en": "In this problem, our goal is to find the volume of the ellipsoid ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.1.1",
+   "t": "p",
+   "en": "Set up an iterated integral in rectangular coordinates whose value is the volume of the ellipsoid. Do so by using symmetry and taking 8 times the volume of the ellipsoid in the first octant where ⟦1⟧, ⟦3⟧, and ⟦5⟧ are all nonnegative.",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.2.1",
+   "t": "p",
+   "en": "Calculating the volume of the first octant portion of the ellipsoid and multiplying by 8, we find that the volume of the ellipsoid is given by ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.1.1",
+   "t": "p",
+   "en": "Explain why it makes sense to use the substitution ⟦1⟧, ⟦3⟧, and ⟦5⟧ in order to make the region of integration simpler.",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.2.1",
+   "t": "p",
+   "en": "The substitution ⟦1⟧, ⟦3⟧, and ⟦5⟧ transforms the ellipsoid into ⟦7⟧, which is the unit sphere.",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.1.1",
+   "t": "p",
+   "en": "Compute the Jacobian of the transformation given in (b).",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.2.1",
+   "t": "p",
+   "en": "The Jacobian of the transformation given in (b) is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.1.1",
+   "t": "p",
+   "en": "Execute the given change of variables and set up the corresponding new iterated integral in ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.2.1",
+   "t": "p",
+   "en": "The change of variables transforms the integral in part (a) into ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.6.1.1",
+   "t": "p",
+   "en": "Explain why this new integral is better, but is still difficult to evaluate. What additional change of variables would make the resulting integral easier to evaluate?",
+   "zh": null
+  },
+  {
+   "i": "8.18.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.6.2.1",
+   "t": "p",
+   "en": "The square roots make this new integral difficult to evaluate, but if we convert to spherical coordinates we can make an integral that is easier to evaluate.",
+   "zh": null
+  },
+  {
+   "i": "8.18.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.7.1.1",
+   "t": "p",
+   "en": "Convert the integral from (d) to a new integral in spherical coordinates.",
+   "zh": null
+  },
+  {
+   "i": "8.18.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.7.2.1",
+   "t": "p",
+   "en": "In spherical coordinates our integral becomes ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.8.1.1",
+   "t": "p",
+   "en": "Finally, evaluate the iterated integral in (f) and hence determine the volume of the ellipsoid.",
+   "zh": null
+  },
+  {
+   "i": "8.18.8.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.8.2.1",
+   "t": "p",
+   "en": "The integral just gives the volume of the unit sphere, which we have previously calculated to be ⟦1⟧. So the volume of the ellipsoid is ⟦3⟧.",
+   "zh": null
+  }
+ ]
+}

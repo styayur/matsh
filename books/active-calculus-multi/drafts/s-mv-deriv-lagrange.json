@@ -1,0 +1,1543 @@
+{
+ "section": "s-mv-deriv-lagrange",
+ "source": "75cf575d754be87b1cc1a85524846e376ef4bafec2a2a9dfc4add7ae16f2deab",
+ "count": 256,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Constrained Optimization: Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What geometric condition enables us to optimize a function ⟦1⟧ subject to a constraint given by ⟦3⟧, where ⟦5⟧ is a constant?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can we exploit this geometric condition to find the extreme values of a function subject to a constraint?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section requires the optimization tools from ⟨1⟩⟨/1⟩ and the interpretations of the gradient from ⟨3⟩⟨/3⟩ and ⟨5⟩⟨/5⟩. This section is omitted for time by some instructors but a requirement at some institutions with engineering programs that need this topic covered. This section can likely be covered in a single class, but that depends a lot on students' algebraic proficiency, as the nonlinear systems that arise in these problems can be challenging for students. Students tend to find the fact that there is not one method that will solve all of these systems frustrating, so giving them a variety of problems to practice on is important for instructors who will be giving anything but the most routine Lagrange multiplier problem on an exam. We have placed the geometric aspect (parallel gradients) prominently throughout the section, which allows for asking graphical questions that do not require intensive algebra questions a viable conceptual method for testing students on this material.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "We previously considered how to find the extreme values of functions on both unrestricted domains and closed, bounded domains. Other types of optimization problems involve maximizing or minimizing a quantity subject to an external constraint. In these cases the extreme values frequently won't occur at the points where the gradient is zero, but rather at other points that satisfy an important geometric condition. These problems are called ⟨1⟩constrained optimization⟨/1⟩ problems and can be solved with the method of Lagrange Multipliers, which we study in this section. This method also provides an alternative approach to looking for maxima or minima on the boundary of a closed, bounded domain and can be useful in cases where parameterizing the boundary is more difficult than the situation we saw in ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "A shipping company places a restriction on packages so that the sum of the package's length and girth must be at most 12 feet. (The girth is the perimeter of the smallest end of the package.) Our goal is to find the largest possible volume of a rectangular package with a ⟨1⟩square⟨/1⟩ end that can be sent by this shipping company.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1.0",
+   "t": "figcaption",
+   "en": "A shipping box with square end",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the length in feet of the side of one square end of the package and ⟦3⟧ be the length in feet of the package. This allows us to define a function that gives the volume of the package as ⟦5⟧ cubic feet. The girth of the package is ⟦7⟧, so we can define ⟦9⟧ to be the sum of the girth and length. The domain on which we wish to maximize ⟦11⟧ is all points for which ⟦13⟧, ⟦15⟧, and ⟦17⟧. A moment of reflection should confirm that any package with ⟦19⟧ cannot maximize the volume, as increasing either ⟦21⟧ or ⟦23⟧ so that ⟦25⟧ remains at most 12 will only lead to a larger volume.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.3",
+   "t": "p",
+   "en": "Thus, we say that we wish to maximize ⟦1⟧ subject to the constraint ⟦3⟧. We call ⟦5⟧ the objective function since it is our goal to find extreme values for this function. We call ⟦7⟧ our contraint function because we are constrainted (limited) to a specific value of this function.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧ and evaluate the gradient at the points ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1",
+   "t": "p",
+   "en": "Computing the ⟦1⟧-partial of the first component and the ⟦3⟧-partial of the second component, we have ⟦5⟧. Evaluation gives ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "The plot below shows the graph of ⟦1⟧ as well as the four points for which you evaluated ⟦3⟧ in the previous part. Sketch ⟦5⟧ at each of the four points. You may not have enough space to sketch get the magnitude of each gradient vector correct, but you should accurately depict the direction of each of the four vectors.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧. Describe the geometric relationship between ⟦3⟧ and the line ⟦5⟧ plotted in the previous part and why they have this relationship.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. They are orthogonal.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.1",
+   "t": "p",
+   "en": "Computing partials, we have ⟦1⟧. Because ⟦3⟧ is a level curve of the function ⟦5⟧, we know that the gradient will be orthogonal to the line.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.1",
+   "t": "p",
+   "en": "Recall that the gradient always points in the direction of steepest ascent. However, in this ⟨1⟩constrained⟨/1⟩ optimization setting, the domain that we allowed to consider for ⟦3⟧ is only those points for which ⟦5⟧. Thus, we may not be able to move in the direction of the gradient while staying within the domain. Look back at the four points at which you sketched ⟦7⟧ in ⟨9⟩⟨/9⟩. For each point, identify which direction you could move ⟨11⟩along the line⟨/11⟩ to increase the value of ⟦13⟧. What is the relationship between ⟦15⟧ and ⟦17⟧ at a point where you cannot move along the line while increasing the value of ⟦19⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.1",
+   "t": "p",
+   "en": "For each of the points in the plot, you may find it helfpul to sketch ⟦1⟧ with its tail at the point.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.1",
+   "t": "p",
+   "en": "For ⟦1⟧ and ⟦3⟧, move toward larger ⟦5⟧-values. For ⟦7⟧ move toward smaller ⟦9⟧-values. The gradients are parallel at ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.4.1",
+   "t": "p",
+   "en": "For ⟦1⟧ and ⟦3⟧, move toward larger ⟦5⟧-values. For ⟦7⟧ move toward smaller ⟦9⟧-values. Because ⟦11⟧, the gradients are parallel at ⟦13⟧ and it is not possible to increase the value of ⟦15⟧ while staying on the line.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Constrained Optimization and Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "We will further examine our work in ⟨1⟩Preview Activity⟨/1⟩ to motivate and understand the general method for solving constrained optimization problems. In ⟨3⟩Preview Activity⟨/3⟩, we considered an optimization problem where there is an external constraint on the variables, namely that the girth plus the length of the package cannot exceed 12 feet.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "You saw in your plots that the direction to move in the ⟦1⟧-plane to increase the volume would take you off of the constraint line. For points ⟦3⟧ and ⟦5⟧ you saw how moving down on the constraint line would move you at least a little bit in the direction of greatest increase (as measured by ⟦7⟧). Similarly, at points ⟦9⟧ and ⟦11⟧ you could move up the constraint line to increase the value of the objective function. So somewhere between ⟦13⟧ and ⟦15⟧ there has to be a place where moving down the constraint line will no longer increase the output of our objective function.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Ultimately, we observed that the gradient of the ⟨1⟩objective function⟨/1⟩ ⟦3⟧ and the gradient of the ⟨5⟩constraint⟨/5⟩ ⟦7⟧ must be parallel when we maximize ⟦9⟧ subject to the constraint. This is because the only way to increase the value of the objective function at such a point is to move off of the constraint curve, which is not allowed. In ⟨11⟩⟨/11⟩, we show the contour ⟦13⟧, the constraint ⟦15⟧, and the point ⟦17⟧ at which these two intersect. We have also included the gradients at this point, illustrating that the gradients are parallel.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "figcaption",
+   "en": "A contour of ⟦1⟧ along with the constraint line and the gradients to each at the point where they intersect.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "After doing the preview activity and looking at ⟨1⟩⟨/1⟩, you may be wondering if there are ⟨3⟩other⟨/3⟩ contours that intersect the constraint line and have a point where the gradient to the objective function and the gradient to the constraint function are parallel. In the next example, we will set up an algebraic approach to finding all points on the constraint where the gradients of the objective and constraint functions are parallel and then find where maximum and minimum values occur for the objective function.",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.6.1",
+   "t": "p",
+   "en": "Summarizing the information from the Preview Activity, we define ⟦1⟧ and wish to maximize ⟦3⟧ subject to the constraint ⟦5⟧. Computing the gradients of both ⟦7⟧ and ⟦9⟧ gives us ⟦11⟧. Now recall that two vectors are parallel exactly when one is a scalar multiple of the other. Algebraically, this happens when one vector is a scalar multiple of the other: ⟦13⟧. We refer to the scalar ⟦15⟧ as a ⟨17⟩Lagrange multiplier⟨/17⟩. For our objective and constraint functions, this gives rise to the system of equations: ⟦20⟧ The first two equations come from equating the first and second components of ⟨22⟩⟨/22⟩, respectively. The third equation is the constraint equation.",
+   "zh": null
+  },
+  {
+   "i": "4.6.2",
+   "t": "p",
+   "en": "Now we must solve the system of equations to find all points where the gradients of ⟦1⟧ and ⟦3⟧ will be parallel. We can use ⟨5⟩⟨/5⟩ to give us an expression for ⟦7⟧ that can be substituted into ⟨9⟩⟨/9⟩. This gives the equation ⟦11⟧, which is equivalent to ⟦13⟧. From this, we can see that either ⟦15⟧ or ⟦17⟧. It is important that we not ⟨19⟩cancel⟨/19⟩ the ⟦21⟧ from ⟦23⟧, as that would lead to us losing the solution ⟦25⟧. We can now substitute these solutions into ⟨27⟩⟨/27⟩, which gives us ⟦29⟧ when ⟦31⟧ and ⟦33⟧ or ⟦35⟧ when ⟦37⟧. Substituting ⟦39⟧ into ⟨41⟩⟨/41⟩ gives us ⟦43⟧. Thus we need to consider the points ⟦45⟧ and ⟦47⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.6.3",
+   "t": "p",
+   "en": "Conceptually, the point ⟦1⟧ would correspond to a minimum volume of zero because the side length on the square side of our box would be zero. Algebraically, we get ⟦3⟧. On the other hand, ⟦5⟧, so we have a maximum value of 16 cubic feet for a rectangular package with a square end subject to the given constraint. You should note that this point occurs between ⟦7⟧ and ⟦9⟧, as we previously reasoned.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "We summarize the process of Lagrange multipliers as follows.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.8.1",
+   "t": "h3",
+   "en": "Method of Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "4.8.2",
+   "t": "p",
+   "en": "The general technique for optimizing a function ⟦1⟧ subject to a constraint ⟦3⟧ is to solve the system ⟦5⟧ and ⟦7⟧ for ⟦9⟧, ⟦11⟧, and ⟦13⟧. We then evaluate the function ⟦15⟧ at each point ⟦17⟧ that results from a solution to the system in order to find the optimum values of ⟦19⟧ subject to the constraint.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "Before getting a chance to practice with the algebraic aspects of Lagrange multipliers, the next activity gives you a chance to review your geometric understanding of the method.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.1.1",
+   "t": "p",
+   "en": "Below is the contour plot of a function ⟦1⟧. Also shown are two lines, which are constraint curves. Use the plot to identify the extreme value(s) of ⟦3⟧ subject to the constraint ⟦5⟧ and the point(s) at which these extrema occur. Repeat this for the constraint ⟦7⟧. Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.2.1",
+   "t": "p",
+   "en": "We look for places where ⟦1⟧, which is orthogonal to the contours, and ⟦3⟧, which is orthogonal to the constraints ⟦5⟧ for ⟦7⟧, are parallel. Thus, for the first constraint, we see a minimum in the first quadrant where marked. The minimum value is 3. For the second constraint, there is a minimum in the third quadrant where marked. (We can tell these is minima because the other values of ⟦9⟧ along each constraint are larger.)",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.1",
+   "t": "p",
+   "en": "The circular curves in the graph below are contours of a function ⟦1⟧. Use the plot to identify the extreme value(s) of ⟦3⟧ subject to the constraint ⟦5⟧, which is also shown in the plot. Also identify the points at which the extreme value(s) occur and write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.1",
+   "t": "p",
+   "en": "We look for places where ⟦1⟧, which is orthogonal to the contours, and ⟦3⟧, which is orthogonal to the constraint ⟦5⟧, are parallel. Thus, we see a minimum value of ⟦7⟧ at two points on the ⟦9⟧-axis and a maximum value of ⟦11⟧ at two points on the ⟦13⟧-axis.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "The next activity gives you an opportunity to practice the algebraic aspects of solving a constrained optimization problem using the method of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.0",
+   "t": "p",
+   "en": "A cylindrical soda can holds about 355 cc of liquid. In this activity, we want to find the dimensions of such a can that will minimize the surface area, since this will minimize the material used to construct this can. For the sake of simplicity, assume the can is a perfect cylinder.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.1.1",
+   "t": "p",
+   "en": "What are the variables in this problem? Based on the context, what restriction(s), if any, are there on these variables? You will likely find it useful to draw a picture of your cylindrical can and label your variables.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ by the radius and ⟦3⟧ the height of the can. We need ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12.2.3.1",
+   "t": "p",
+   "en": "Assume the can is cylindrical. Let ⟦1⟧ by the radius and ⟦3⟧ the height of the can. The volume ⟦5⟧ of the can is constant at 355 cc of liquid. The radius and height can be any positive numbers as long as the volume is 355: ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.1.1",
+   "t": "p",
+   "en": "What quantity do we want to optimize in this problem? What equation describes the constraint? You need to decide which of these functions plays the role of the objective function, ⟦1⟧, and which plays the role of the constraint function, ⟦3⟧, in our discussion of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.2.1",
+   "t": "p",
+   "en": "Minimize surface area ⟦1⟧ subject to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.3.1",
+   "t": "p",
+   "en": "We want to minimize the surface area ⟦1⟧ of the can, where ⟦3⟧. The volume of the can is ⟦5⟧, so our constraint is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.1.1",
+   "t": "p",
+   "en": "Use your choices for the objective and constraint equations to set up a system of equations in terms of your variables and ⟦1⟧ corresponding to the Lagrange Multipliers. Find ⟦3⟧ and the values of your variables that satisfy Equation ⟨5⟩⟨/5⟩ in the context of this problem.",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12.4.3.1",
+   "t": "p",
+   "en": "To solve this constrained optimization problem, we need to find the values of ⟦1⟧, ⟦3⟧, and ⟦5⟧ that satisfy ⟦7⟧. So we have to solve the equations ⟦9⟧. Since ⟦11⟧, these equations simplify to ⟦13⟧. So ⟦15⟧. Now ⟦17⟧, so equation ⟨19⟩⟨/19⟩ becomes ⟦21⟧. Applying some algebra yields ⟦23⟧. This makes ⟦25⟧ and ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.1.1",
+   "t": "p",
+   "en": "Determine the dimensions of the soda can that give the desired solution to this constrained optimization problem.",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12.5.3.1",
+   "t": "p",
+   "en": "To minimize the surface area under the assumptions we have made, the radius should be approximately 3.84 cm and the height approximately 7.66 cm.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "The method of Lagrange multipliers also works for functions of three variables. That is, if we have a function ⟦1⟧ that we want to optimize subject to a constraint ⟦3⟧, the optimal point ⟦5⟧ lies on the level surface ⟦7⟧ defined by the constraint ⟦9⟧. Because gradient vectors are orthogonal to level ⟨11⟩surfaces⟨/11⟩ as well, the argument we made to justify the need for the gradient of the objective function to be parallel to the gradient of the constraint at the location of an exreme value still holds. In other words, just as in the two variable case, we can optimize ⟦13⟧ subject to the constraint ⟦15⟧ by finding all points ⟦17⟧ that satisfy ⟦19⟧ and ⟦21⟧. In fact, this method also works for functions of an arbitrary number of variables.",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you can see a level set of a three variable objective function plotted in light blue and a constraint given by the pink plane. This is three dimensional analog to our plot earlier. You can use the slider at the top of ⟨3⟩⟨/3⟩ to find the value for our objective function where the level surface is tangent to the pink constraint. When these surfaces are tangent, their gradients, visualized as normal vectors to the surfaces, will be parallel.",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "figcaption",
+   "en": "A three dimensional plot of a level surface for ⟦1⟧ shown in blue and a constraint plane shown in pink.",
+   "zh": null
+  },
+  {
+   "i": "4.16",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ illustrates how to use the method of Lagrange multipliers to optimize a function of three variables. The problem in ⟨2⟩⟨/2⟩ is one that you could have solved using only single-variable calculus techniques such as solving the constraint equation for one variable and substituting into the objective function to reduce the number of variable. ⟨4⟩⟨/4⟩ illustrates how Lagrange multipliers can be used to help solve problems that are not amenable to that strategy.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.17.1",
+   "t": "p",
+   "en": "Suppose that we have created a three-dimensional coordinate system for a heated chamber with the origin at the center of the chamber. The temperature, in degrees Celsius, at the point ⟦1⟧ inside the chamber is given by ⟦3⟧. We wish to find the hottest and coldest points on the sphere ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2",
+   "t": "p",
+   "en": "To fit our usual framework of a Lagrange multipliers problem, let ⟦1⟧. Our goal here then becomes to optimize ⟦3⟧ subject to the constraint ⟦5⟧. We begin by computing the gradients: ⟦7⟧ Since the method of Lagrange multipliers tells us that the extreme values will occur where the gradients are parallel, we need ⟦9⟧ as well as ⟦11⟧. This leads to the following equations: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.7.0.1",
+   "t": "p",
+   "en": "In this case, we first isolate ⟦1⟧ and ⟦3⟧ in ⟨5⟩⟨/5⟩ and ⟨7⟩⟨/7⟩, respectively. We then substitute ⟦9⟧, ⟦11⟧, and ⟦13⟧ into ⟨15⟩⟨/15⟩, which gives us ⟦17⟧. We can now substitute the values of ⟦19⟧ into ⟨21⟩⟨/21⟩ and ⟨23⟩⟨/23⟩. This gives us two points: ⟦25⟧ and ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.7.1.1",
+   "t": "p",
+   "en": "By using ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩, this leads us to find directly that ⟦5⟧ and ⟦7⟧. Now we can substitute into ⟨9⟩⟨/9⟩ and solve for ⟦11⟧, which gives ⟦13⟧. Therefore, we have two points to consider: ⟦15⟧ and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3",
+   "t": "p",
+   "en": "The second equation can be rewritten as ⟦1⟧. Thus, we know that solutions of the system must have ⟦3⟧ or ⟦5⟧. We consider each of these cases separately: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.4",
+   "t": "p",
+   "en": "Now that we have found the four potential locations of our extreme values, we need so evaluate ⟦1⟧ at each of these points. The points and the temperature values are shown below.",
+   "zh": null
+  },
+  {
+   "i": "4.17.6",
+   "t": "p",
+   "en": "Therefore, we can see that the minimum temperature of a point on the sphere is ⟦1⟧, which occurs at the points ⟦3⟧ and ⟦5⟧. The maximum temperature of a point on the sphere is ⟦7⟧, which occurs at the point ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.18",
+   "t": "p",
+   "en": "If it has not yet become apparent to you, solving the system of equations is generally the most difficult part of using the method of Lagrange multipliers. In most cases, this system is ⟨1⟩nonlinear⟨/1⟩, meaning that at least one variable will appear to a power other than 1 or variables are multiplied (or perhaps trigonometric, exponential, or logarithmic functions appear). We cannot provide a general method that will work to solve every nonlinear system of equations, so you may need to experiment a bit to find a the solutions. The final activity of this section gives you an opportunity to practice this for another function of three variables.",
+   "zh": null
+  },
+  {
+   "i": "4.19.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.1.1",
+   "t": "p",
+   "en": "Use the method of Lagrange multipliers to find the dimensions of the least expensive rectangular packing crate with a volume of 240 cubic feet when the material for the top costs $2 per square foot, the bottom costs $3 per square foot, and the sides cost $1.50 per square foot.",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.1",
+   "t": "p",
+   "en": "⟦0⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.1",
+   "t": "p",
+   "en": "We want to minimize the cost ⟦1⟧ of the crate. Let ⟦3⟧ be the length, ⟦5⟧ the width, and ⟦7⟧ the height of the crate. The volume ⟦9⟧ of the crate is to be 240 cubic feet, so ⟦11⟧, ⟦13⟧, and ⟦15⟧. The area of the top and bottom of the crate is ⟦17⟧, so the cost of the top of the crate is ⟦19⟧ and the cost of the bottom is ⟦21⟧. The area of the sides of the crate is ⟦23⟧ and so the cost of the sides is ⟦25⟧. Thus, the total cost of the crate is ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2",
+   "t": "p",
+   "en": "The volume of the crate is to be 240 cubic feet, so our constraint is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.3",
+   "t": "p",
+   "en": "Now ⟦1⟧ implies ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4",
+   "t": "p",
+   "en": "So we need to solve the system of equations ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.5",
+   "t": "p",
+   "en": "The last three equations give us ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.6",
+   "t": "p",
+   "en": "Using the fact that ⟦1⟧ we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.7",
+   "t": "p",
+   "en": "Using the equation ⟦1⟧ gives us ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.8",
+   "t": "p",
+   "en": "Then we substitute into the equation ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.9",
+   "t": "p",
+   "en": "Then ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.10",
+   "t": "p",
+   "en": "Also, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.11",
+   "t": "p",
+   "en": "So to minimize the cost of this crate, the crate should be a box of approximate dimensions ⟦1⟧ feet.",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0",
+   "t": "p",
+   "en": "The extrema of a function ⟦1⟧ subject to a constraint ⟦3⟧ occur at points for which the contour of ⟦5⟧ is tangent to the curve that represents the constraint equation. This occurs when ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0.1.0",
+   "t": "p",
+   "en": "We use the condition ⟦1⟧ to generate a system of equations, together with the constraint ⟦3⟧, that may be solved for ⟦5⟧, ⟦7⟧, and ⟦9⟧. Once we have all the solutions, we evaluate ⟦11⟧ at each of the ⟦13⟧ points to determine the extrema.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.1.1",
+   "t": "p",
+   "en": "The Cobb-Douglas production function is used in economics to model production levels based on labor and equipment. Suppose we have a specific Cobb-Douglas function of the form ⟦2⟧ where ⟦4⟧ is the dollar amount spent on labor and ⟦6⟧ the dollar amount spent on equipment. Use the method of Lagrange multipliers to determine how much should be spent on labor and how much on equipment to maximize productivity if we have a total of 1.5 million dollars to invest in labor and equipment.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.1",
+   "t": "p",
+   "en": "We maximize our output when we spend $0.6 million on labor and $0.9 million on equipment.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.1",
+   "t": "p",
+   "en": "To find the values of ⟦1⟧ that satisfy ⟦3⟧ for our Cobb-Douglas function, we calculate both ⟦5⟧ and ⟦7⟧. Now ⟦9⟧, so we need a value of ⟦11⟧ so that ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.2",
+   "t": "p",
+   "en": "Equating components and the original constraint give us the three equations ⟦1⟧ in the three unknowns ⟦3⟧, ⟦5⟧, and ⟦7⟧. Dividing both sides of ⟨9⟩⟨/9⟩ by the corresponding sides of ⟨11⟩⟨/11⟩ yields ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.3",
+   "t": "p",
+   "en": "Substituting into ⟨1⟩⟨/1⟩ gives us ⟦3⟧ or ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.4",
+   "t": "p",
+   "en": "Then ⟦1⟧ and ⟦3⟧. Therefore we maximize our output when we spend $0.6 million on labor and $0.9 million on equipment.",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.12.1.0",
+   "t": "p",
+   "en": "Use the method of Lagrange multipliers to find the point on the line ⟦1⟧ that is closest to the point ⟦3⟧. To do so, respond to the following prompts.",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.1",
+   "t": "p",
+   "en": "Write the function ⟦1⟧ that measures the ⟨3⟩square⟨/3⟩ of the distance from ⟦5⟧ to ⟦7⟧. (The extrema of this function are the same as the extrema of the distance function, but ⟦9⟧ is simpler to work with.)",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.2.1",
+   "t": "p",
+   "en": "The square of the distance from ⟦1⟧ to ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.3.1",
+   "t": "p",
+   "en": "The square of the distance from ⟦1⟧ to ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.1",
+   "t": "p",
+   "en": "What is the constraint ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.2.1",
+   "t": "p",
+   "en": "The constraint is that the point ⟦1⟧ lies on the line ⟦3⟧, so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.3.1",
+   "t": "p",
+   "en": "The constraint is that the point ⟦1⟧ lies on the line ⟦3⟧, so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.1",
+   "t": "p",
+   "en": "Write the equations resulting from ⟦1⟧ and the constraint. Find all the points ⟦3⟧ satisfying these equations.",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧, the equations resulting from ⟦5⟧ and the constraint are ⟦7⟧. Substituting ⟦9⟧ for ⟦11⟧ in the second equation yields ⟦13⟧ or ⟦15⟧. Adding corresponding sides of this new equation with the third equation gives us ⟦17⟧ or ⟦19⟧. Then ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧, the equations resulting from ⟦5⟧ and the constraint are ⟦7⟧. Substituting ⟦9⟧ for ⟦11⟧ in the second equation yields ⟦13⟧ or ⟦15⟧. Adding corresponding sides of this new equation with the third equation gives us ⟦17⟧ or ⟦19⟧. Then ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.1",
+   "t": "p",
+   "en": "Test all the points you found to determine the extrema.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.2.1",
+   "t": "p",
+   "en": "This single critical input gives us an extreme distance of ⟦1⟧. This is the only extreme value and since points on the plane can be found as far as possible from the point ⟦3⟧, we have found the minimum distance.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.3.1",
+   "t": "p",
+   "en": "This single critical input gives us an extreme distance of ⟦1⟧. This is the only extreme value and since points on the plane can be found as far as possible from the point ⟦3⟧, we have found the minimum distance.",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.13.1.0",
+   "t": "p",
+   "en": "Apply the Method of Lagrange Multipliers to solve each of the following constrained optimization problems.",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.1.1",
+   "t": "p",
+   "en": "Determine the absolute maximum and absolute minimum values of ⟦1⟧ subject to the constraint that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.2.1",
+   "t": "p",
+   "en": "The maximum value of ⟦1⟧ subject to this constraint is ⟦3⟧ and occurs at the point ⟦5⟧ while the minimum value is ⟦7⟧ and occurs at ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.3.1",
+   "t": "p",
+   "en": "Here we have ⟦1⟧, so the system of equations resulting from ⟦3⟧ and the constraint is ⟦5⟧. Dividing corresponding sides of the first equation by the second shows that ⟦7⟧ or ⟦9⟧. Simplifying yields ⟦11⟧. Substituting into the constraint equation gives us ⟦13⟧ or ⟦15⟧. Checking the values of ⟦17⟧ at these critical inputs we see that ⟦19⟧. So the maximum value of ⟦21⟧ subject to this constraint is ⟦23⟧ and occurs at the point ⟦25⟧ while the minimum value is ⟦27⟧ and occurs at ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.1.1",
+   "t": "p",
+   "en": "Determine the points on the sphere ⟦1⟧ that are closest to and farthest from the point ⟦3⟧. (As in the preceding exercise, you may find it simpler to work with the square of the distance formula, rather than the distance formula itself.)",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.2.1",
+   "t": "p",
+   "en": "The point on the sphere closest to ⟦1⟧ is ⟦3⟧ and the point on the sphere farthest from ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.3.1",
+   "t": "p",
+   "en": "The square of the distance from ⟦1⟧ to ⟦3⟧ is given by ⟦5⟧. The constraint is ⟦7⟧. The equations resulting from ⟦9⟧ and the constraint are ⟦11⟧. Dividing corresponding sides of the first equation by the second shows that ⟦13⟧ or ⟦15⟧. Simplifying yields ⟦17⟧. Dividing corresponding sides of the second equation by the third shows that ⟦19⟧ or ⟦21⟧. Simplifying yields ⟦23⟧. Substituting into the constraint equation gives us ⟦25⟧ or ⟦27⟧. Checking the values of ⟦29⟧ at these critical inputs we see that ⟦31⟧. So the point on the sphere closest to ⟦33⟧ is ⟦35⟧ and the point on the sphere farthest from ⟦37⟧ is ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.1.1",
+   "t": "p",
+   "en": "Find the absolute maximum and minimum of ⟦1⟧ subject to the constraint that ⟦3⟧. (Hint: here the constraint is a closed, bounded region. Use the boundary of that region for applying Lagrange Multipliers, but don't forget to also test any critical values of the function that lie in the interior of the region.)",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.2.1",
+   "t": "p",
+   "en": "The absolute maximum value of ⟦1⟧ on the domain ⟦3⟧ is ⟦5⟧ and the absolute minimum value is 0.",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.3.1",
+   "t": "p",
+   "en": "First we find the critical inputs of ⟦1⟧ inside the sphere. We have ⟦3⟧ when ⟦5⟧, yielding the single critical input ⟦7⟧. Next we determine the critical inputs of ⟦9⟧ on the boundary of the sphere ⟦11⟧, using the constraint ⟦13⟧. The equations resulting from ⟦15⟧ and the constraint are ⟦17⟧. Dividing corresponding sides of the first equation by the second shows that ⟦19⟧ or ⟦21⟧. Simplifying yields ⟦23⟧. Dividing corresponding sides of the second equation by the third shows that ⟦25⟧ or ⟦27⟧. Simplifying yields ⟦29⟧. Substituting into the constraint equation gives us ⟦31⟧. The quadratic formula reveals that ⟦33⟧. Checking the values of ⟦35⟧ at these critical inputs we see that ⟦37⟧. So the absolute maximum value of ⟦39⟧ on the domain ⟦41⟧ is ⟦43⟧ and the absolute minimum value is 0.",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.14.1.0",
+   "t": "p",
+   "en": "In this exercise we consider how to apply the Method of Lagrange Multipliers to optimize functions of three variable subject to two constraints. Suppose we want to optimize ⟦1⟧ subject to the constraints ⟦3⟧ and ⟦5⟧. Also suppose that the two level surfaces ⟦7⟧ and ⟦9⟧ intersect at a curve ⟦11⟧. The optimum point ⟦13⟧ will then lie on ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.1.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ can be represented parametrically by a vector-valued function ⟦3⟧. Let ⟦5⟧. Use the Chain Rule applied to ⟦7⟧, ⟦9⟧, and ⟦11⟧, to explain why ⟦13⟧ Explain how this shows that ⟦15⟧, ⟦17⟧, and ⟦19⟧ are all orthogonal to ⟦21⟧ at ⟦23⟧. This shows that ⟦25⟧, ⟦27⟧, and ⟦29⟧ all lie in the same plane.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be given by the vector function ⟦3⟧, and set ⟦5⟧. Now let ⟦7⟧. Since ⟦9⟧ is an extremum of ⟦11⟧ on the curve ⟦13⟧, we must have ⟦15⟧ at ⟦17⟧. By Chain Rule ⟦19⟧. Thus ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be given by the vector function ⟦3⟧, and set ⟦5⟧. Now let ⟦7⟧. Since ⟦9⟧ is an extremum of ⟦11⟧ on the curve ⟦13⟧, we must have ⟦15⟧ at ⟦17⟧. By Chain Rule ⟦19⟧. Thus ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.2",
+   "t": "p",
+   "en": "Note that along the curve ⟦1⟧, ⟦3⟧ and ⟦5⟧, so both functions are constant. Thus their rate of change must be ⟦7⟧ and so we have ⟦9⟧. Again by Chain Rule ⟦11⟧ and so ⟦13⟧. Similarly ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.3",
+   "t": "p",
+   "en": "Note that ⟦1⟧ is the tangent vector to ⟦3⟧ at ⟦5⟧. Thus the above results show that ⟦7⟧, and ⟦9⟧ are all orthogonal to the tangent vector of ⟦11⟧ since the dot product of each of these with the tangent vector ⟦13⟧ is ⟦15⟧. Thus all three of these gradient vectors are orthogonal to ⟦17⟧ at ⟦19⟧ and therefore they all lie in the same plane.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.1.1",
+   "t": "p",
+   "en": "Assuming that ⟦1⟧ and ⟦3⟧ are nonzero and not parallel, explain why every point in the plane determined by ⟦5⟧ and ⟦7⟧ has the form ⟦9⟧ for some scalars ⟦11⟧ and ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.2.1",
+   "t": "p",
+   "en": "We are considering the plane that contains the point ⟦1⟧ as well as the non-parallel vectors ⟦3⟧ and ⟦5⟧. Note that we could compute the cross product of these vectors to find a normal vector of the plane, then use that to write an equation of the plane. Here we claim (informally) that any point in the plane can be obtained by starting at ⟦7⟧, moving some distance in the direction of ⟦9⟧ and then moving some distance in the direction of ⟦11⟧. In other words, an arbitrary point in the plane can be expressed as ⟦13⟧. (Using ideas from linear algebra, we claim that the plane determined by ⟦15⟧ and ⟦17⟧ is the span of these two vectors, and thus every point in the plane can be expressed as a linear combination of these two vectors.)",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.3.1",
+   "t": "p",
+   "en": "We are considering the plane that contains the point ⟦1⟧ as well as the non-parallel vectors ⟦3⟧ and ⟦5⟧. Note that we could compute the cross product of these vectors to find a normal vector of the plane, then use that to write an equation of the plane. Here we claim (informally) that any point in the plane can be obtained by starting at ⟦7⟧, moving some distance in the direction of ⟦9⟧ and then moving some distance in the direction of ⟦11⟧. In other words, an arbitrary point in the plane can be expressed as ⟦13⟧. (Using ideas from linear algebra, we claim that the plane determined by ⟦15⟧ and ⟦17⟧ is the span of these two vectors, and thus every point in the plane can be expressed as a linear combination of these two vectors.)",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.1.1",
+   "t": "p",
+   "en": "Parts (a.) and (b.) show that there must exist scalars ⟦1⟧ and ⟦3⟧ such that ⟦5⟧ So to optimize ⟦7⟧ subject to the constraints ⟦9⟧ and ⟦11⟧ we must solve the system of equations ⟦13⟧ for ⟦15⟧, ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.1.2",
+   "t": "p",
+   "en": "Use this idea to find the maximum and minimum values of ⟦1⟧ subject to the constraints ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.2.1",
+   "t": "p",
+   "en": "For this exercise we have ⟦1⟧, and ⟦3⟧. Thus ⟦5⟧, and ⟦7⟧. Therefore the system of equations we have to solve is ⟦9⟧ or ⟦11⟧. From the first equation we get ⟦13⟧. Plugging that into the second and third equations above yields ⟦15⟧ and ⟦17⟧, with ⟦19⟧. Substituting these values into the fourth equation above gives us ⟦21⟧. Simplifying yields ⟦23⟧, and so we find ⟦25⟧. If ⟦27⟧, we have ⟦29⟧ and ⟦31⟧. Substituting these values into the fifth equation above yields ⟦33⟧. Following the same approach for ⟦35⟧ yields ⟦37⟧, and ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.2.2",
+   "t": "p",
+   "en": "Finally, we use these values to find the maximum and minimum of ⟦1⟧ subject to the constraints. Since ⟦3⟧, we have ⟦5⟧ and ⟦7⟧. So, subject to the given constraints, the maximum of ⟦9⟧ is 14 and the minimum of ⟦11⟧ is 6.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.3.1",
+   "t": "p",
+   "en": "For this exercise we have ⟦1⟧, and ⟦3⟧. Thus ⟦5⟧, and ⟦7⟧. Therefore the system of equations we have to solve is ⟦9⟧ or ⟦11⟧. From the first equation we get ⟦13⟧. Plugging that into the second and third equations above yields ⟦15⟧ and ⟦17⟧, with ⟦19⟧. Substituting these values into the fourth equation above gives us ⟦21⟧. Simplifying yields ⟦23⟧, and so we find ⟦25⟧. If ⟦27⟧, we have ⟦29⟧ and ⟦31⟧. Substituting these values into the fifth equation above yields ⟦33⟧. Following the same approach for ⟦35⟧ yields ⟦37⟧, and ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.3.2",
+   "t": "p",
+   "en": "Finally, we use these values to find the maximum and minimum of ⟦1⟧ subject to the constraints. Since ⟦3⟧, we have ⟦5⟧ and ⟦7⟧. So, subject to the given constraints, the maximum of ⟦9⟧ is 14 and the minimum of ⟦11⟧ is 6.",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.15.1.0",
+   "t": "p",
+   "en": "There is a useful interpretation of the Lagrange multiplier ⟦1⟧. Assume that we want to optimize a function ⟦3⟧ with constraint ⟦5⟧. Recall that an optimal solution occurs at a point ⟦7⟧ where ⟦9⟧. As the constraint changes, so does the point at which the optimal solution occurs. So we can think of the optimal point as a function of the parameter ⟦11⟧, that is ⟦13⟧ and ⟦15⟧. The optimal value of ⟦17⟧ subject to the constraint can then be considered as a function of ⟦19⟧ defined by ⟦21⟧. The Chain Rule shows that ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.1.1",
+   "t": "p",
+   "en": "Use the fact that ⟦1⟧ at ⟦3⟧ to explain why ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.2.1",
+   "t": "p",
+   "en": "The Chain Rule shows that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.3.1",
+   "t": "p",
+   "en": "The Chain Rule shows that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.1.1",
+   "t": "p",
+   "en": "Use the fact that ⟦1⟧ to show that ⟦3⟧ Conclude that ⟦5⟧ tells us the rate of change of the function ⟦7⟧ as the parameter ⟦9⟧ increases. In other words, the value of ⟦11⟧ is approximately how much the optimal value of the function ⟦13⟧ will change if we increase the value of ⟦15⟧ by 1 unit.",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we have ⟦3⟧. So ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we have ⟦3⟧. So ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we did not explicity calculate the value of ⟦3⟧ for our maximum value of the objective function. Use our work in ⟨5⟩⟨/5⟩ to find the value of ⟦7⟧ and explain in context of our Preview Activity what the value ⟦9⟧ tells us about the package.",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.2.1",
+   "t": "p",
+   "en": "If we could increase the girth plus the length by 1 inch, the maximum volume of our package will increase by approximately 324 cubic inches.",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.3.1",
+   "t": "p",
+   "en": "You can show that the value of ⟦1⟧ is four for the maximum, which means that if we could increase the girth plus the length by 1 inch, the maximum volume of our package will increase by approximately 4 cubic inches.",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.1.1",
+   "t": "p",
+   "en": "Suppose that the maximum value of a function ⟦1⟧ subject to a constraint ⟦3⟧ is ⟦5⟧. When using the method of Lagrange multipliers and solving ⟦7⟧, we obtain a value of ⟦9⟧ at this maximum. Find an approximation to the maximum value of ⟦11⟧ subject to the constraint ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.2.1",
+   "t": "p",
+   "en": "206",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.5.3.1",
+   "t": "p",
+   "en": "Finding ⟦1⟧ tells us that if the constraint increases by 1 then the value of ⟦3⟧ will change by 15 units. In this case, if our constraint decreases by 2 (from ⟦5⟧ to ⟦7⟧ ), we expect our maximum value of ⟦9⟧ to decrease by ⟦11⟧ units. Thus our approximation for the maximum value of ⟦13⟧ subject to the constraint ⟦15⟧ is ⟦17⟧.",
+   "zh": null
+  }
+ ]
+}

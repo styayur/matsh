@@ -1,0 +1,2689 @@
+{
+ "section": "sec-lagrange",
+ "source": "d06e22b898754df357feb11432d9251a1117813fe15eb49b4826a51cd99c4735",
+ "count": 447,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "In the last section we had to solve a number of problems of the form ⟨1⟩What is the maximum value of the function ⟦1.1⟧ on the curve ⟦1.4⟧ ?⟨/1⟩ In those examples, the curve ⟦3⟧ was simple enough that we could reduce the problem to finding the maximum of a function of one variable. For more complicated problems this reduction might not be possible. In this section, we introduce another method for solving such problems. First some nomenclature.",
+   "zh": null
+  },
+  {
+   "i": "1.1.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.1.1.1.1.0",
+   "t": "li",
+   "en": "⟨0⟩Find the maximum and minimum values of the function ⟦0.1⟧ for ⟦0.4⟧ on the curve ⟦0.7⟧ .⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "1.1.1.1",
+   "t": "p",
+   "en": "A problem of the form ⟦1⟧ is one type of ⟨3⟩constrained optimization⟨/3⟩ problem. The function being maximized or minimized, ⟦5⟧, is called the ⟨7⟩objective function⟨/7⟩. The function, ⟦9⟧, whose zero set is the curve of interest, is called the ⟨11⟩constraint function⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "Such problems are quite common. As we said above, we have already encountered them in the last section on absolute maxima and minima, when we were looking for the extreme values of a function on the boundary of a region. In economics ⟨1⟩utility functions⟨/1⟩ are used to model the relative ⟨3⟩usefulness⟨/3⟩ or ⟨5⟩desirability⟨/5⟩ or ⟨7⟩preference⟨/7⟩ of various economic choices. For example, a utility function ⟦9⟧ might specify the relative level of satisfaction a consumer would get from purchasing a quantity ⟦11⟧ of wine and ⟦13⟧ of coffee. If the consumer wants to spend $100 and wine costs $20 per unit and coffee costs $5 per unit, then the consumer would like to maximize ⟦15⟧ subject to the constraint that ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.3.1.0",
+   "t": "li",
+   "en": "solving ⟦1⟧ for ⟦4⟧ as a function of ⟦7⟧ (or for ⟦10⟧ as a function of ⟦13⟧ ) or by",
+   "zh": null
+  },
+  {
+   "i": "1.3.1.1",
+   "t": "li",
+   "en": "parametrizing the curve ⟦1⟧ . This means writing all points of the curve in the form ⟦4⟧ for some functions ⟦7⟧ and ⟦10⟧ . For example we used ⟦13⟧ , ⟦16⟧ as a parametrization of the circle ⟦19⟧ in Example ⟨22⟩⟨/22⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "To this point we have always solved such constrained optimization problems either by ⟦1⟧ However quite often the function ⟦3⟧ is so complicated that one cannot explicitly solve ⟦5⟧ for ⟦7⟧ as a function of ⟦9⟧ or for ⟦11⟧ as a function of ⟦13⟧ and one also cannot explicitly parametrize ⟦15⟧. Or sometimes you can, for example, solve ⟦17⟧ for ⟦19⟧ as a function of ⟦21⟧, but the resulting solution is so complicated that it is really hard, or even virtually impossible, to work with. Direct attacks become even harder in higher dimensions when, for example, we wish to optimize a function ⟦23⟧ subject to a constraint ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.4",
+   "t": "p",
+   "en": "There is another procedure called the method of ⟨1⟩Lagrange multipliers⟨/1⟩⟨2⟩⟨2.0⟩Footnote⟨/2.0⟩⟦2.1⟧⟨/2⟩ that comes to our rescue in these scenarios. Here is the three dimensional version of the method. There are obvious analogs in other dimensions.",
+   "zh": null
+  },
+  {
+   "i": "1.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "1.5.1",
+   "t": "h2",
+   "en": "Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ have continuous first partial derivatives in a region of ⟦5⟧ that contains the surface ⟦7⟧ given by the equation ⟦9⟧. Further assume that ⟦11⟧ on ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.2",
+   "t": "p",
+   "en": "If ⟦1⟧, restricted to the surface ⟦3⟧, has a local extreme value at the point ⟦5⟧ on ⟦7⟧, then there is a real number ⟦9⟧ such that ⟦11⟧ The number ⟦13⟧ is called a ⟨15⟩Lagrange multiplier⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.6.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "1.6.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is a point of ⟦3⟧ and that ⟦5⟧ for all points ⟦7⟧ on ⟦9⟧ that are close to ⟦11⟧. That is ⟦13⟧ is a local minimum for ⟦15⟧ on ⟦17⟧. Of course the argument for a local maximum is virtually identical.",
+   "zh": null
+  },
+  {
+   "i": "1.6.2",
+   "t": "p",
+   "en": "Imagine that we go for a walk on ⟦1⟧, with the time ⟦3⟧ running, say, from ⟦5⟧ to ⟦7⟧ and that at time ⟦9⟧ we happen to be exactly at ⟦11⟧. Let's say that our position is ⟦13⟧ at time ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.6.3",
+   "t": "p",
+   "en": "Write ⟦1⟧ So ⟦3⟧ is the value of ⟦5⟧ that we see on our walk at time ⟦7⟧. Then for all ⟦9⟧ close to ⟦11⟧, ⟦13⟧ is close to ⟦15⟧ so that ⟦17⟧ for all ⟦19⟧ close to zero. So ⟦21⟧ has a local minimum at ⟦23⟧ and consequently ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.6.4",
+   "t": "p",
+   "en": "By the chain rule, Theorem ⟨1⟩⟨/1⟩, ⟦3⟧ We may rewrite this as a dot product: ⟦5⟧ This is true for all paths on ⟦7⟧ that pass through ⟦9⟧ at time ⟦11⟧. In particular it is true for all vectors ⟦13⟧ that are tangent to ⟦15⟧ at ⟦17⟧. So ⟦19⟧ is perpendicular to ⟦21⟧ at ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.6.5",
+   "t": "p",
+   "en": "But we already know, by Theorem ⟨1⟩⟨/1⟩.a, that ⟦3⟧ is also perpendicular to ⟦5⟧ at ⟦7⟧. So ⟦9⟧ and ⟦11⟧ have to be parallel vectors. That is, ⟦13⟧ for some number ⟦15⟧. That's the Lagrange multiplier rule of our theorem.",
+   "zh": null
+  },
+  {
+   "i": "1.7.11.0",
+   "t": "li",
+   "en": "build up a list of candidate points ⟦1⟧ by finding all solutions to the equations ⟦4⟧ Note that there are four equations and four unknowns, namely ⟦7⟧ , ⟦10⟧ , ⟦13⟧ and ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.7.11.1",
+   "t": "li",
+   "en": "Then you evaluate ⟦1⟧ at each ⟦4⟧ on the list of candidates. The biggest of these candidate values is the absolute maximum and the smallest of these candidate values is the absolute minimum.",
+   "zh": null
+  },
+  {
+   "i": "1.7",
+   "t": "p",
+   "en": "So to find the maximum and minimum values of ⟦1⟧ on a surface ⟦3⟧, assuming that both the objective function ⟦5⟧ and constraint function ⟦7⟧ have continuous first partial derivatives and that ⟦9⟧, you ⟦11⟧ Another way to write the system of equations in the first step is ⟦13⟧ where ⟦15⟧ is the auxiliary function⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩ ⟨19⟩⟨19.0⟩Footnote⟨/19.0⟩⟦19.1⟧⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.9",
+   "t": "p",
+   "en": "Now for a bunch of examples.",
+   "zh": null
+  },
+  {
+   "i": "1.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.10.1.1",
+   "t": "p",
+   "en": "Find the maximum and minimum of the function ⟦1⟧ on the ellipse whose equation is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.1.19.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , (E1) gives ⟦4⟧ , i.e. ⟦7⟧ , and then (E3) gives ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.1.19.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then (E3) gives ⟦4⟧ (and while we could easily use (E1) to solve for ⟦7⟧ , we don't actually need ⟦10⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.1",
+   "t": "p",
+   "en": "For this problem the objective function is ⟦1⟧ and the constraint function is ⟦3⟧. To apply the method of Lagrange multipliers we need ⟦5⟧ and ⟦7⟧. So we start by computing the first order derivatives of these functions. ⟦9⟧ So, according to the method of Lagrange multipliers, we need to find all solutions to ⟦11⟧ Rearranging these equations gives ⟦13⟧ From (E2), we see that we must have either ⟦15⟧ or ⟦17⟧. ⟦19⟧ So the method of Lagrange multipliers, Theorem ⟨21⟩⟨/21⟩ (actually the dimension two version of Theorem ⟨23⟩⟨/23⟩), gives that the only possible locations of the maximum and minimum of the function ⟦25⟧ are ⟦27⟧ and ⟦29⟧. To complete the problem, we only have to compute ⟦31⟧ at those points.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.2.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.2.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.2.0.0.2.1",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.2.0.0.2.2",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.3",
+   "t": "p",
+   "en": "Hence the maximum value of ⟦1⟧ on the ellipse is ⟦3⟧ and the minimum value is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.11",
+   "t": "p",
+   "en": "In the previous example, the objective function and the constraint were specified explicitly. That will not always be the case. In the next example, we have to do a little geometry to extract them.",
+   "zh": null
+  },
+  {
+   "i": "1.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.12.1.1",
+   "t": "p",
+   "en": "Find the rectangle of largest area (with sides parallel to the coordinates axes) that can be inscribed in the ellipse ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.1",
+   "t": "p",
+   "en": "Since this question is so geometric, it is best to start by drawing a picture.",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then (E1) gives ⟦4⟧ too. But ⟦7⟧ violates the constraint equation (E3). Note that, to have a solution, ⟨10⟩all⟨/10⟩ of the equations (E1), (E2) and (E3) must be satisfied.",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.1.0.3.0",
+   "t": "li",
+   "en": "(E2) gives ⟦1⟧ and then",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.1.0.3.1",
+   "t": "li",
+   "en": "(E3) gives ⟦1⟧ or ⟦4⟧ so that",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.1.0.3.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.2.0.3.0",
+   "t": "li",
+   "en": "(E2) gives ⟦1⟧ and then",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.2.0.3.1",
+   "t": "li",
+   "en": "(E3) gives ⟦1⟧ or ⟦4⟧ so that",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.2.0.3.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3.27.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.12.2.3",
+   "t": "p",
+   "en": "Call the coordinates of the upper right corner of the rectangle ⟦1⟧, as in the figure above. The four corners of the rectangle are ⟦3⟧ so the rectangle has width ⟦5⟧ and height ⟦7⟧ and the objective function is ⟦9⟧. The constraint function for this problem is ⟦11⟧. Again, to use Lagrange multipliers we need the first order partial derivatives. ⟦13⟧ So, according to the method of Lagrange multipliers, we need to find all solutions to ⟦15⟧ Equation (E1) gives ⟦17⟧. Substituting this into equation (E2) gives ⟦19⟧ So (E2) is satisfied if either ⟦21⟧ or ⟦23⟧ or ⟦25⟧. ⟦27⟧ We now have four possible values of ⟦29⟧, namely ⟦31⟧, ⟦33⟧, ⟦35⟧ and ⟦37⟧. They are the four corners of a single rectangle. We said that we wanted ⟦39⟧ to be the upper right corner, i.e. the corner in the first quadrant. It is ⟦41⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.13.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.13.1.1",
+   "t": "p",
+   "en": "Find the ends of the major and minor axes of the ellipse ⟦1⟧. They are the points on the ellipse that are farthest from and nearest to the origin.",
+   "zh": null
+  },
+  {
+   "i": "1.13.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.13.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a point on ⟦3⟧. This point is at the end of a major axis when it maximizes its distance from the centre, ⟦5⟧ of the ellipse. It is at the end of a minor axis when it minimizes its distance from ⟦7⟧. So we wish to maximize and minimize the distance ⟦9⟧ subject to the constraint ⟦11⟧ Now maximizing/minimizing ⟦13⟧ is equivalent⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ to maximizing/minimizing its square ⟦17⟧. So we are free to choose the objective function ⟦19⟧ which we will do, because it makes the derivatives cleaner. Again, we use Lagrange multipliers to solve this problem, so we start by finding the partial derivatives. ⟦21⟧ We need to find all solutions to ⟦23⟧ Dividing the first two equations by ⟦25⟧, and then collecting together the ⟦27⟧'s and the ⟦29⟧'s gives ⟦31⟧ To start, let's concentrate on the first two equations. Pretend, for a couple of minutes, that we already know the value of ⟦33⟧ and are trying to find ⟦35⟧ and ⟦37⟧. Note that ⟦39⟧ cannot be zero because if it is, (E1) forces ⟦41⟧ and (E2) forces ⟦43⟧ and ⟦45⟧ is not on the ellipse, i.e. violates (E3). So we may divide by ⟦47⟧ and (E1) gives ⟦49⟧ Subbing this into (E2) gives ⟦51⟧ Again, ⟦53⟧ cannot be zero, since then ⟦55⟧ would give ⟦57⟧ and ⟦59⟧ is still not on the ellipse.",
+   "zh": null
+  },
+  {
+   "i": "1.13.2.2",
+   "t": "p",
+   "en": "So we may divide ⟦1⟧ by ⟦3⟧, giving ⟦5⟧ We now know that ⟦7⟧ must be either ⟦9⟧ or ⟦11⟧. Subbing these into either (E1) or (E2) gives ⟦13⟧ Here ⟨15⟩⟦15.0⟧⟨/15⟩ indicates that we have just used (E3). We now have ⟦17⟧, from ⟦19⟧, and ⟦21⟧ from ⟦23⟧. The distance from ⟦25⟧ to ⟦27⟧, namely ⟦29⟧, is larger than the distance from ⟦31⟧ to ⟦33⟧, namely ⟦35⟧. So the ends of the minor axes are ⟦37⟧ and the ends of the major axes are ⟦39⟧. Those ends are sketched in the figure on the left below. Once we have the ends, it is an easy matter⟨41⟩⟨41.0⟩Footnote⟨/41.0⟩⟦41.1⟧⟨/41⟩ to sketch the ellipse as in the figure on the right below.",
+   "zh": null
+  },
+  {
+   "i": "1.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.14.1.1",
+   "t": "p",
+   "en": "Find the values of ⟦1⟧ and ⟦3⟧ that maximize the utility function ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.1",
+   "t": "p",
+   "en": "The constraint ⟦1⟧ is simple enough that we can easily use it to express ⟦3⟧ in terms of ⟦5⟧, then substitute ⟦7⟧ into ⟦9⟧, and then maximize ⟦11⟧ using the techniques of §3.5 in the CLP-1 textbook.",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.2.15.0",
+   "t": "li",
+   "en": "equation (E1) gives ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.2.15.1",
+   "t": "li",
+   "en": "Substituting this into (E2) gives ⟦1⟧ and hence ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.2.15.2",
+   "t": "li",
+   "en": "Then substituting ⟦1⟧ into (E3) gives ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.14.2.2",
+   "t": "p",
+   "en": "However, for practice purposes, we'll use Lagrange multipliers with the objective function ⟦1⟧ and the constraint function ⟦3⟧. The first order derivatives of these functions are ⟦5⟧ The boundary values ⟦7⟧ and ⟦9⟧ give utility ⟦11⟧, which is obviously not going to be the maximum utility. So it suffices to consider only local maxima. According to the method of Lagrange multipliers, we need to find all solutions to ⟦13⟧ Then ⟦15⟧ So ⟦17⟧ and the maximum utility is ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.15.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.15.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.15.1.1",
+   "t": "p",
+   "en": "Find the point on the sphere ⟦1⟧ that is farthest from ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.15.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.15.2.1",
+   "t": "p",
+   "en": "As before, we simplify the algebra by maximizing the square of the distance rather than the distance itself. So we are to maximize ⟦1⟧ subject to the constraint ⟦3⟧ Since ⟦5⟧ we need to find all solutions to ⟦7⟧ Substituting (E1), (E2) and (E3) into (E4) gives ⟦9⟧ We can then substitute these two values of ⟦11⟧ back into the expressions for ⟦13⟧, ⟦15⟧, ⟦17⟧ in terms of ⟦19⟧ to get the two points ⟦21⟧ and ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.15.2.2",
+   "t": "p",
+   "en": "The vector from ⟦1⟧ to ⟦3⟧, namely ⟦5⟧, is obviously shorter than the vector from ⟦7⟧ to ⟦9⟧, which is ⟦11⟧. So the nearest point is ⟦13⟧ and the farthest point is ⟦15⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "(Optional) An Example with Two Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "In this optional section, we consider an example of a problem of the form ⟨1⟩maximize (or minimize) ⟦1.1⟧ subject to the two constraints ⟦1.4⟧ and ⟦1.7⟧⟨/1⟩. We use the following variant of Theorem ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "2.2.1",
+   "t": "h3",
+   "en": "Two Lagrange Multipliers",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧ and ⟦5⟧ have continuous first partial derivatives in a region of ⟦7⟧ that contains the curve ⟦9⟧ given by the equations ⟦11⟧ Assume⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩ that ⟦15⟧ on ⟦17⟧. If ⟦19⟧, restricted to the curve ⟦21⟧, has a local extreme value at the point ⟦23⟧ on ⟦25⟧, then there are real numbers ⟦27⟧ and ⟦29⟧ such that ⟦31⟧",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "We can reformulate this theorem in terms of the auxiliary function ⟦1⟧ It is a function of five variables the original variables ⟦4⟧, ⟦6⟧ and ⟦8⟧, and two auxiliary variables ⟦10⟧ and ⟦12⟧. If there is a local extreme value at ⟦14⟧ then ⟦16⟧ must obey",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "for some ⟦1⟧ and ⟦3⟧. So solving this system of five equations in five unknowns gives all possible candidates for the locations of local maxima and minima. We'll go through an example shortly.",
+   "zh": null
+  },
+  {
+   "i": "2.6.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "2.6.1",
+   "t": "h3",
+   "en": "Proof of Theorem ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "2.6.2",
+   "t": "p",
+   "en": "Before we get to the example itself, here is why the above approach works. Assume that a local minimum occurs at ⟦1⟧, which is the grey point in the schematic figure below. Imagine that you start walking away from ⟦3⟧ along the curve ⟦5⟧. Your path is the grey line in the schematic figure below.",
+   "zh": null
+  },
+  {
+   "i": "2.6.4",
+   "t": "p",
+   "en": "Call your velocity vector ⟦1⟧. It is tangent to the curve ⟦3⟧. Because ⟦5⟧ has a local minimum at ⟦7⟧, ⟦9⟧ must be increasing (or constant) as we leave ⟦11⟧. So the directional derivative ⟦13⟧ Now start over. Again walk away from ⟦15⟧ along the curve ⟦17⟧, but this time moving in the opposite direction, with velocity vector ⟦19⟧. Again ⟦21⟧ must be increasing (or constant) as we leave ⟦23⟧, so the directional derivative ⟦25⟧ As both ⟦27⟧ and ⟦29⟧ are at least zero, we now have that ⟦31⟧ for all vectors ⟦33⟧ that are tangent to the curve ⟦35⟧ at ⟦37⟧. Let's denote by ⟦39⟧ the set of all vectors ⟦41⟧ that are tangent to the curve ⟦43⟧ at ⟦45⟧ and let's denote by ⟦47⟧ the set of all vectors that are perpendicular to all vectors in ⟦49⟧. So ⟦51⟧ says that ⟦53⟧ must in ⟦55⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.6.5",
+   "t": "p",
+   "en": "We now find all vectors in ⟦1⟧. We can easily guess two such vectors. Since the curve ⟦3⟧ lies inside the surface ⟦5⟧ and ⟦7⟧ is normal to ⟦9⟧ at ⟦11⟧, we have ⟦13⟧ Similarly, since the curve ⟦15⟧ lies inside the surface ⟦17⟧ and ⟦19⟧ is normal to ⟦21⟧ at ⟦23⟧, we have ⟦25⟧ Picking any two constants ⟦27⟧ and ⟦29⟧, multiplying (E1) by ⟦31⟧, multiplying (E2) by ⟦33⟧ and adding gives that ⟦35⟧ for all vectors ⟦37⟧ in ⟦39⟧. Thus, for all ⟦41⟧ and ⟦43⟧, the vector ⟦45⟧ is in ⟦47⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.6.6",
+   "t": "p",
+   "en": "Now the vectors in ⟦1⟧ form a line. (They are all tangent to the same curve at the same point.) So, ⟦3⟧, the set of all vectors perpendicular to ⟦5⟧, forms a plane. As ⟦7⟧ and ⟦9⟧ run over all real numbers, the vectors ⟦11⟧ form a plane. Thus we have found all vector in ⟦13⟧ and we conclude that ⟦15⟧ must be of the form ⟦17⟧ for some real numbers ⟦19⟧ and ⟦21⟧. The three components of the equation ⟦23⟧ are exactly the first three equations of ⟨25⟩⟨/25⟩. This completes the explanation of why Lagrange multipliers work in this setting.",
+   "zh": null
+  },
+  {
+   "i": "2.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.7.1.1",
+   "t": "p",
+   "en": "Find the distance from the origin to the curve that is the intersection of the two surfaces ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.1",
+   "t": "p",
+   "en": "Yet again, we simplify the algebra by maximizing the square of the distance rather than the distance itself. So we are to maximize ⟦1⟧ subject to the constraints ⟦3⟧ Since ⟦5⟧ the method of Lagrange multipliers requires us to find all solutions to ⟦7⟧ Since equation (E2) factors so nicely we start there. It tells us that either ⟦9⟧ or ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.2.6.0",
+   "t": "li",
+   "en": "equation (E1) gives ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.2.6.1",
+   "t": "li",
+   "en": "Then substituting ⟦1⟧ into (E3) gives ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.2.6.2",
+   "t": "li",
+   "en": "Then substituting ⟦1⟧ into (E5) gives ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.2.6.3",
+   "t": "li",
+   "en": "Then substituting ⟦1⟧ and ⟦4⟧ into (E4) gives ⟦7⟧ , which is impossible, since ⟦10⟧ for all ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.2",
+   "t": "p",
+   "en": "⟨0⟩Case ⟦0.1⟧ :⟨/0⟩ When ⟦2⟧ the remaining equations reduce to ⟦4⟧ So ⟦6⟧ So we can't have ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.3",
+   "t": "p",
+   "en": "⟨0⟩Case ⟦0.1⟧ :⟨/0⟩ When ⟦2⟧ the remaining equations reduce to ⟦4⟧ These don't clean up quite so nicely as in the ⟦6⟧ case. But at least equation (E4) tells us that ⟦8⟧. So we have to consider those two possibilities.",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.4",
+   "t": "p",
+   "en": "⟨0⟩Subcase ⟦0.1⟧ , ⟦0.4⟧ :⟨/0⟩ When ⟦2⟧ and ⟦4⟧, the remaining equations reduce to ⟦6⟧ So equation (E5) now tells us that ⟦8⟧ so that ⟦10⟧. (We don't really care what ⟦12⟧ and ⟦14⟧ are. But as they obey ⟦16⟧, ⟦18⟧ we have, adding the two equations together ⟦20⟧ and then, subbing into either equation, ⟦22⟧.)",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.5",
+   "t": "p",
+   "en": "⟨0⟩Subcase ⟦0.1⟧ , ⟦0.4⟧ :⟨/0⟩ When ⟦2⟧ and ⟦4⟧, the remaining equations reduce to ⟦6⟧ So equation (E5) now tells us that ⟦8⟧ so that ⟦10⟧. (Again, we don't really care what ⟦12⟧ and ⟦14⟧ are. But as they obey ⟦16⟧, ⟦18⟧ we have, subtracting the second equation from the first, ⟦20⟧ and then, subbing into either equation, ⟦22⟧.)",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.6",
+   "t": "p",
+   "en": "⟨0⟩Conclusion:⟨/0⟩ We have two candidates for the location of the max and min, namely ⟦2⟧ and ⟦4⟧. The first is a distance ⟦6⟧ from the origin, giving the maximum, and the second is a distance ⟦8⟧ from the origin, giving the minimum. In particular, the distance is ⟦10⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.2.1.0.0",
+   "t": "li",
+   "en": "Does the function ⟦1⟧ have a maximum or a minimum on the curve ⟦4⟧ ? Explain.",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.2.1.0.1",
+   "t": "li",
+   "en": "Find all maxima and minima of ⟦1⟧ on the curve ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ does not have a maximum. It does have a minimum.",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.3.2",
+   "t": "p",
+   "en": "(b) The minima are at ⟦1⟧, where ⟦3⟧ takes the value ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ is the square of the distance from the point ⟦3⟧ to the origin. There are points on the curve ⟦5⟧ that have either ⟦7⟧ or ⟦9⟧ arbitrarily large and so whose distance from the origin is arbitrarily large. So ⟦11⟧ has no maximum on the curve. On the other hand ⟦13⟧ will have a minimum, achieved at the points of ⟦15⟧ that are closest to the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.0.0.4.2",
+   "t": "p",
+   "en": "(b) On the curve ⟦1⟧ we have ⟦3⟧ and hence ⟦5⟧. As ⟦7⟧ and as no point of the curve has ⟦9⟧, the minimum is achieved when ⟦11⟧. So the minima are at ⟦13⟧, where ⟦15⟧ takes the value ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.1.1.25.0",
+   "t": "li",
+   "en": "What is the directional derivative of ⟦1⟧ at ⟦4⟧ in the direction ⟦7⟧ ? Do not use the method of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.1.1.25.1",
+   "t": "li",
+   "en": "What is the directional derivative of ⟦1⟧ at ⟦4⟧ in the direction ⟦7⟧ ? This time use the method of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.1.1",
+   "t": "p",
+   "en": "The surface ⟦1⟧ is given by the equation ⟦3⟧. You are walking on ⟦5⟧ measuring the function ⟦7⟧ as you go. You are currently at the point ⟦9⟧ where ⟦11⟧ takes its largest value on ⟦13⟧, and are walking in the direction ⟦15⟧. Because you are walking on ⟦17⟧, the vector ⟦19⟧ is tangent to ⟦21⟧ at ⟦23⟧. ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.2.1",
+   "t": "p",
+   "en": "(a) The function ⟦1⟧ decreases, or at least does not increase, as you leave ⟦3⟧ in the direction ⟦5⟧. The function ⟦7⟧ also decreases, or at least does not increase, as you leave ⟦9⟧ in the direction ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.3.1",
+   "t": "p",
+   "en": "(a), (b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.4.1",
+   "t": "p",
+   "en": "(a) As you leave ⟦1⟧ walking in the direction ⟦3⟧, ⟦5⟧ has to be decreasing, or at least not increasing, because ⟦7⟧ takes its largest value on ⟦9⟧ at ⟦11⟧. So the directional derivative ⟦13⟧ As you leave ⟦15⟧ walking in the direction ⟦17⟧, ⟦19⟧ also has to be decreasing, or at least not increasing, because ⟦21⟧ still takes its largest value on ⟦23⟧ at ⟦25⟧. So the directional derivative ⟦27⟧ (E1) and (E2) can both be true only if the directional derivative ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.4.2.5.0",
+   "t": "li",
+   "en": "As ⟦1⟧ is a local maximum for ⟦4⟧ on ⟦7⟧ , the method of Lagrange multipliers, Theorem ⟨10⟩⟨/10⟩, gives that ⟦12⟧ for some ⟦15⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.4.2.5.1",
+   "t": "li",
+   "en": "By Theorem ⟨1⟩⟨/1⟩, the vector ⟦3⟧ is perpendicular to the surface ⟦6⟧ at ⟦9⟧ , and, in particular, is perpendicular to the vector ⟦12⟧ , which after all is tangent to the surface ⟦15⟧ at ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.0.1.4.2",
+   "t": "p",
+   "en": "(b) By Definition ⟨1⟩⟨/1⟩, the directional derivative is ⟦3⟧ ⟦5⟧ So ⟦7⟧ and the directional derivative ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.1.1",
+   "t": "p",
+   "en": "Find the maximum and minimum values of the function ⟦1⟧ on the sphere ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.2.1",
+   "t": "p",
+   "en": "The max is ⟦1⟧ and the min is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.0.3.1",
+   "t": "p",
+   "en": "We are to find the maximum and minimum of ⟦1⟧ subject to the constraint ⟦3⟧. According to the method of Lagrange multipliers, we need to find all solutions to ⟦5⟧ Thus the critical points are ⟦7⟧, where ⟦9⟧ and ⟦11⟧, where ⟦13⟧. So, the max is ⟦15⟧ and the min is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ and ⟦3⟧ so that the volume ⟦5⟧ of an ellipsoid ⟦7⟧ passing through the point ⟦9⟧ is as small as possible.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.2.1",
+   "t": "p",
+   "en": "The ellipsoid ⟦1⟧ passes through the point ⟦3⟧ if and only if ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.4.1",
+   "t": "p",
+   "en": "The ellipsoid ⟦1⟧ passes through the point ⟦3⟧ if and only if ⟦5⟧. We are to minimize ⟦7⟧ subject to the constraint that ⟦9⟧. According to the method of Lagrange multipliers, we need to find all solutions to ⟦11⟧ The equations ⟦13⟧ force ⟦15⟧ (since we want ⟦17⟧). The equations ⟦19⟧ force ⟦21⟧. Hence, by (E4), ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.2.1",
+   "t": "p",
+   "en": "Use the Method of Lagrange Multipliers to find the minimum value of ⟦1⟧ subject to ⟦3⟧. At which point or points does the minimum occur?",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.3.1",
+   "t": "p",
+   "en": "The minimum value is ⟦1⟧ at ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.0",
+   "t": "li",
+   "en": "Equation (E1), ⟦1⟧ , gives that either ⟦4⟧ or ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.1",
+   "t": "li",
+   "en": "But substituting ⟦1⟧ in (E3) gives ⟦4⟧ , which is impossible.",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.2",
+   "t": "li",
+   "en": "Also note that ⟦1⟧ is impossible, since substituting ⟦4⟧ in (E1) and (E2) gives ⟦7⟧ , which violates (E3).",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.3",
+   "t": "li",
+   "en": "So ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.4",
+   "t": "li",
+   "en": "Substituting ⟦1⟧ into (E2) gives ⟦4⟧ or ⟦7⟧ . So ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.5",
+   "t": "li",
+   "en": "Substituting ⟦1⟧ , ⟦4⟧ into (E3) gives ⟦7⟧ or ⟦10⟧ or ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1.7.6",
+   "t": "li",
+   "en": "⟦0⟧ gives ⟦3⟧ and ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.2.4.1",
+   "t": "p",
+   "en": "So we are to minimize ⟦1⟧ subject to the constraint ⟦3⟧. According to the method of Lagrange multipliers, we need to find all solutions to ⟦5⟧ ⟦7⟧ So the two critical points are ⟦9⟧ and ⟦11⟧. For both of these critical points, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.2.1",
+   "t": "p",
+   "en": "Use the Method of Lagrange Multipliers to find the radius of the base and the height of a right circular cylinder of maximum volume which can be fit inside the unit sphere ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.1.7.0",
+   "t": "li",
+   "en": "If the axis of the cylinder does not lie exactly on the ⟦1⟧ --axis, we can enlarge the cylinder sideways. (See the first figure below. It shows the ⟦4⟧ cross--section of the cylinder.) So we can assume that the axis of the cylinder lies on the ⟦7⟧ --axis",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.1.7.1",
+   "t": "li",
+   "en": "If the top and/or the bottom of the cylinder does not touch the sphere ⟦1⟧ , we can enlarge the cylinder vertically. (See the second figure below.)",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.1.7.2",
+   "t": "li",
+   "en": "So we may assume that the cylinder is ⟦1⟧ with ⟦4⟧ . See the third figure below.",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ denote the radius and height, respectively, of the cylinder. We can always choose our coordinate system so that the axis of the cylinder is parallel to the ⟦5⟧--axis. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.4.4",
+   "t": "p",
+   "en": "So we are to maximize the volume, ⟦1⟧, of the cylinder subject to the constraint ⟦3⟧. According to the method of Lagrange multipliers, we need to find all solutions to ⟦5⟧ Equation (E1), ⟦7⟧, gives that either ⟦9⟧ or ⟦11⟧. Clearly ⟦13⟧ cannot give the maximum volume, so ⟦15⟧. Substituting ⟦17⟧ into (E2) gives ⟦19⟧ Substituting ⟦21⟧ into (E3) gives ⟦23⟧ Clearly both ⟦25⟧ and ⟦27⟧ have to be positive, so ⟦29⟧ and ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.2.1",
+   "t": "p",
+   "en": "Use the method of Lagrange Multipliers to find the maximum and minimum values of ⟦1⟧ subject to the constraint ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.3.1",
+   "t": "p",
+   "en": "The maximum and minimum values of ⟦1⟧ are ⟦3⟧ and ⟦5⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.4.1",
+   "t": "p",
+   "en": "For this problem the objective function is ⟦1⟧ and the constraint function is ⟦3⟧. To apply the method of Lagrange multipliers we need ⟦5⟧ and ⟦7⟧. So we start by computing the first order derivatives of these functions. ⟦9⟧ So, according to the method of Lagrange multipliers, we need to find all solutions to ⟦11⟧ First observe that none of ⟦13⟧, ⟦15⟧, ⟦17⟧ can be zero, because if at least one of them is zero, then (E1) and (E2) force ⟦19⟧, which violates (E3). Dividing (E1) by (E2) gives ⟦21⟧ so that ⟦23⟧ or ⟦25⟧. Then (E3) gives ⟦27⟧ The method of Lagrange multipliers, Theorem ⟨29⟩⟨/29⟩, gives that the only possible locations of the maximum and minimum of the function ⟦31⟧ are ⟦33⟧. So the maximum and minimum values of ⟦35⟧ are ⟦37⟧ and ⟦39⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.2.1",
+   "t": "p",
+   "en": "Find the maximum and minimum values of ⟦1⟧ subject to the constraint ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.3.1",
+   "t": "p",
+   "en": "min⟦1⟧, max⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.4.1.25.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , (E3) reduces to ⟦4⟧ or ⟦7⟧ . At both ⟦10⟧ we have ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.4.1.25.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , (E3) reduces to ⟦4⟧ or ⟦7⟧ . At both ⟦10⟧ we have ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.4.1.25.2",
+   "t": "li",
+   "en": "If both ⟦1⟧ and ⟦4⟧ are nonzero, we have ⟦7⟧ . Then (E3) reduces to ⟦10⟧ so that ⟦13⟧ and ⟦16⟧ , ⟦19⟧ . At all four of these points, we have ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.4.1",
+   "t": "p",
+   "en": "This is a constrained optimization problem with the objective function being ⟦1⟧ and the constraint function being ⟦3⟧. By Theorem ⟨5⟩⟨/5⟩, any minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧. By equation (E1), ⟦13⟧, which is obeyed if and only if at least one of ⟦15⟧, ⟦17⟧ is obeyed. Similarly, by equation (E2), ⟦19⟧, which is obeyed if and only if at least one of ⟦21⟧, ⟦23⟧ is obeyed. ⟦25⟧ So the minimum value of ⟦27⟧ on ⟦29⟧ is ⟦31⟧ and the maximum value of ⟦33⟧ on ⟦35⟧ is ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.2.1",
+   "t": "p",
+   "en": "Use Lagrange multipliers to find the points on the sphere ⟦1⟧ closest to and farthest from the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is the closest point. ⟦2⟧ is the farthest point.",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.6.4.1",
+   "t": "p",
+   "en": "The function ⟦1⟧ gives the square of the distance from the point ⟦3⟧ to the point ⟦5⟧. So it suffices to find the ⟦7⟧ which minimizes ⟦9⟧ subject to the constraint ⟦11⟧. By Theorem ⟨13⟩⟨/13⟩, any local minimum or maximum ⟦15⟧ must obey the Lagrange multiplier equations ⟦17⟧ for some real number ⟦19⟧. Now ⟦21⟧ (Note that ⟦23⟧ cannot be ⟦25⟧, because if it were (E1) would reduce to ⟦27⟧.) Substituting these into (E4), and using that ⟦29⟧ gives ⟦31⟧ When ⟦33⟧, we have ⟦35⟧ (nasty!), which gives distance zero and so is certainly the closest point. When ⟦37⟧, we have ⟦39⟧, which does not give distance zero and so is certainly the farthest point.",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.2.1",
+   "t": "p",
+   "en": "Use Lagrange multipliers to find the maximum and minimum values of the function ⟦1⟧ on the curve of intersection of the plane ⟦3⟧ and the paraboloid ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.3.1",
+   "t": "p",
+   "en": "The maximum is ⟦1⟧ and the minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.1",
+   "t": "p",
+   "en": "We are to maximize and minimize ⟦1⟧ subject to the constraints ⟦3⟧ and ⟦5⟧. By Theorem ⟨7⟩⟨/7⟩, any local minimum or maximum ⟦9⟧ must obey the double Lagrange multiplier equations ⟦11⟧ for some real numbers ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.2.11.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , equations (E1) and (E2) both reduce to ⟦4⟧ and then the remaining equations reduce to ⟦7⟧ Then (E3) implies ⟦10⟧ , and (E4) in turn implies ⟦13⟧ so that ⟦16⟧ . Finally, substituting ⟦19⟧ and ⟦22⟧ into (E5) gives ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.2.11.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , equations (E4) and (E5) reduce to ⟦4⟧ Substituting ⟦7⟧ , from (E5), into (E4) gives ⟦10⟧ So we have either ⟦13⟧ , ⟦16⟧ , ⟦19⟧ or ⟦22⟧ , ⟦25⟧ , ⟦28⟧ . (In both cases, we could now solve (E1) and (E3) for ⟦31⟧ and ⟦34⟧ , but we don't care what the values of ⟦37⟧ and ⟦40⟧ are.)",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.2",
+   "t": "p",
+   "en": "Equation (E1) gives ⟦1⟧ and equation (E2) gives ⟦3⟧. So ⟦5⟧ So at least one of ⟦7⟧ and ⟦9⟧ must be true. ⟦11⟧ So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.3.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.3.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.3.0.0.2.1",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.3.0.0.2.2",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.3.0.0.2.3",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.1.7.4.4",
+   "t": "p",
+   "en": "So the maximum is ⟦1⟧ and the minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.2.1",
+   "t": "p",
+   "en": "Find the point ⟦1⟧ (with ⟦3⟧, ⟦5⟧ and ⟦7⟧) on the surface ⟦9⟧ that is closest to the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.4.1",
+   "t": "p",
+   "en": "The function ⟦1⟧ gives the square of the distance from the point ⟦3⟧ to the origin. So it suffices to find the ⟦5⟧ (in the first octant) which minimizes ⟦7⟧ subject to the constraint ⟦9⟧. To start, we'll find the minimizers in all of ⟦11⟧. By Theorem ⟨13⟩⟨/13⟩, any local minimum or maximum ⟦15⟧ must obey the Lagrange multiplier equations ⟦17⟧ for some real number ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.4.2",
+   "t": "p",
+   "en": "Multiplying (E1) by ⟦1⟧, (E2) by ⟦3⟧, and (E3) by ⟦5⟧ gives ⟦7⟧ The three right hand sides are all identical. So the three left hand sides must all be equal. ⟦9⟧ Equation (E4) forces ⟦11⟧ and ⟦13⟧ to have the same sign. So we must have ⟦15⟧ and ⟦17⟧. Substituting this into (E4) gives ⟦19⟧ So our minimizer (in all of ⟦21⟧) must be one of ⟦23⟧ or ⟦25⟧. All of these points give exactly the same value of ⟦27⟧ (namely ⟦29⟧). That is all four points are a distance ⟦31⟧ from the origin and all other points on ⟦33⟧ have distance from the origin strictly greater than ⟦35⟧. So the first octant point on ⟦37⟧ that is closest to the origin is ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.2.1",
+   "t": "p",
+   "en": "Find the maximum value of ⟦1⟧ on the ellipsoid ⟦3⟧ Specify all points at which this maximum value occurs.",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.3.1",
+   "t": "p",
+   "en": "The maximum is ⟦1⟧ and is achieved at ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.1.13.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then, by (E1), ⟦4⟧ so that ⟦7⟧ . This cannot possibly be the maximum value of ⟦10⟧ because there are points ⟦13⟧ on ⟦16⟧ (for example ⟦19⟧ , ⟦22⟧ ) with ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.1.13.1.0.11.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ and, by (E4) ⟦7⟧ For these points ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.1.13.1.0.11.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ and, by (E4) ⟦7⟧ For these points ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.1.13.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧, then multiplying (E1) by ⟦3⟧, (E2) by ⟦5⟧, and (E3) by ⟦7⟧ gives ⟦9⟧ ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.9.4.1",
+   "t": "p",
+   "en": "This is a constrained optimization problem with the objective function being ⟦1⟧ and the constraint function being ⟦3⟧ By Theorem ⟨5⟩⟨/5⟩, any local minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧. ⟦13⟧ So the maximum is ⟦15⟧ and is achieved at ⟦17⟧ and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.2.1",
+   "t": "p",
+   "en": "Find the radius of the largest sphere centred at the origin that can be inscribed inside (that is, enclosed inside) the ellipsoid ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.1",
+   "t": "p",
+   "en": "In order for a sphere of radius ⟦1⟧ centred on the origin to be enclosed in the ellipsoid, every point of the ellipsoid must be at least a distance ⟦3⟧ from the origin. So the largest allowed ⟦5⟧ is the distance from the origin to the nearest point on the ellipsoid.",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.2",
+   "t": "p",
+   "en": "We have to minimize ⟦1⟧ subject to the constraint ⟦3⟧. By Theorem ⟨5⟩⟨/5⟩, any local minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.3.7.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , the remaining equations reduce to ⟦4⟧ Note that ⟦7⟧ cannot be ⟦10⟧ if it were, (E1) would reduce to ⟦14⟧ . So equation (E1) gives ⟦17⟧ Equation (E3) gives ⟦20⟧ Substituting ⟦23⟧ and ⟦26⟧ into (E4) gives ⟦29⟧ So we now have two candidates for the location of the max and min, namely ⟦32⟧ and ⟦35⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.3.7.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , the remaining equations reduce to ⟦4⟧ Equation (E1) gives ⟦7⟧ and equation (E3) gives ⟦10⟧ . Substituting these into (E4) gives ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.3",
+   "t": "p",
+   "en": "By equation (E2), ⟦1⟧, which is obeyed if and only if at least one of ⟦3⟧, ⟦5⟧ is obeyed. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.4",
+   "t": "p",
+   "en": "So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.5.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.5.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.5.0.0.2.1",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.5.0.0.2.3",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.5.0.0.2.4",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.10.4.6",
+   "t": "p",
+   "en": "Recalling that ⟦1⟧ is the square of the distance from ⟦3⟧ to the origin, the maximum allowed radius for the enclosed sphere is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.2.1.7.0",
+   "t": "li",
+   "en": "Use Lagrange multipliers to find the maximum value of ⟦1⟧ on ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.2.1.7.1",
+   "t": "li",
+   "en": "What are the coordinates of the lowest point on ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the intersection of the plane ⟦3⟧ and the sphere ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.4.1.23.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , equations (E1) and (E3) reduce to ⟦4⟧ and ⟦7⟧ , which is impossible. So ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.4.1.23.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , equations (E2) through (E5) reduce to ⟦4⟧ By (E4), ⟦7⟧ . Substituting this into (E5) gives ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.4.1",
+   "t": "p",
+   "en": "(a) We are to maximize ⟦1⟧ subject to the constraints ⟦3⟧ and ⟦5⟧. By Theorem ⟨7⟩⟨/7⟩, any local minimum or maximum ⟦9⟧ must obey the double Lagrange multiplier equations ⟦11⟧ for some real numbers ⟦13⟧ and ⟦15⟧. Subtracting (E2) from (E1) gives ⟦17⟧. So at least one of ⟦19⟧ and ⟦21⟧ must be true. ⟦23⟧ The maximum ⟦25⟧ is thus ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.11.4.2",
+   "t": "p",
+   "en": "(b) Presumably the ⟨1⟩lowest point⟨/1⟩ is the point with the minimal ⟦3⟧--coordinate. By our work in part (a), we have that the minimal value of ⟦5⟧ on ⟦7⟧ is ⟦9⟧. We have also already seen in part (a) that ⟦11⟧. When ⟦13⟧, (E4) reduces to ⟦15⟧. So the desired point is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.2.1.0.0",
+   "t": "li",
+   "en": "Use Lagrange multipliers to find the extreme values of ⟦1⟧ on the sphere ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.2.1.0.1",
+   "t": "li",
+   "en": "Find the point on the sphere ⟦1⟧ that is farthest from the point ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.3.1",
+   "t": "p",
+   "en": "(a) The min is ⟦1⟧ and the max is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.1",
+   "t": "p",
+   "en": "(a) This is a constrained optimization problem with the objective function being ⟦1⟧ and the constraint function being ⟦3⟧. By Theorem ⟨5⟩⟨/5⟩, any local minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧. Simplifying ⟦13⟧ Note that we cannot have ⟦15⟧, because then (E1) would reduce to ⟦17⟧. Substituting ⟦19⟧, from (E1), and ⟦21⟧, from (E2), and ⟦23⟧, from (E3), into (E4) gives ⟦25⟧ and hence ⟦27⟧ So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.2.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.2.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.2.0.0.2.1",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.2.0.0.2.2",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.3",
+   "t": "p",
+   "en": "So the minimum is ⟦1⟧ and the maximum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.12.4.4",
+   "t": "p",
+   "en": "(b) ⟦1⟧ is the square of the distance from ⟦3⟧ to ⟦5⟧. So the point on the sphere ⟦7⟧ that is farthest from the point ⟦9⟧ is the point from part (a) that maximizes ⟦11⟧, which is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.2.1.0.0",
+   "t": "li",
+   "en": "Find the minimum of the function ⟦1⟧ subject to the constraint ⟦4⟧ , using the method of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.2.1.0.1",
+   "t": "li",
+   "en": "Give a geometric interpretation of this problem.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.3.2",
+   "t": "p",
+   "en": "(b) The minimum of ⟦1⟧ subject to the constraint ⟦3⟧ is the square of the distance from ⟦5⟧ to the point on the sphere ⟦7⟧ that is nearest ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.1.19.0",
+   "t": "li",
+   "en": "If ⟦1⟧ and ⟦4⟧ , the remaining equations reduce to ⟦7⟧ Substituting ⟦10⟧ , from (E1), and ⟦13⟧ , from (E2), into (E3) gives ⟦16⟧ and hence ⟦19⟧ To aid in the evaluation of ⟦22⟧ at these points note that, at these points, ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.1.19.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , the remaining equations reduce to ⟦4⟧ Since ⟦7⟧ and ⟦10⟧ , neither (E1) nor (E2) has any solution.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.1",
+   "t": "p",
+   "en": "(a) This is a constrained optimization problem with the objective function being ⟦1⟧ and the constraint function being ⟦3⟧. By Theorem ⟨5⟩⟨/5⟩, any local minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧. By equation (E3), ⟦13⟧, which is obeyed if and only if at least one of ⟦15⟧, ⟦17⟧ is obeyed. ⟦19⟧ So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.2.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.2.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.2.0.0.2.1",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.2.0.0.2.2",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.3",
+   "t": "p",
+   "en": "So the minimum is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.13.4.4",
+   "t": "p",
+   "en": "(b) The function ⟦1⟧ is the square of the distance from the point ⟦3⟧ to the point ⟦5⟧. So the minimum of ⟦7⟧ subject to the constraint ⟦9⟧ is the square of the distance from ⟦11⟧ to the point on the sphere ⟦13⟧ that is nearest ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.2.1",
+   "t": "p",
+   "en": "Use Lagrange multipliers to find the minimum and maximum values of ⟦1⟧ subject to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.3.1",
+   "t": "p",
+   "en": "The maximum value is ⟦1⟧ and the minimum value is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.1.21.0",
+   "t": "li",
+   "en": "So dividing (E1) by (E3) gives ⟦1⟧ and hence ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.1.21.1",
+   "t": "li",
+   "en": "Then subbing ⟦1⟧ into (E2) gives ⟦4⟧ . Dividing this equation by (E3) gives ⟦7⟧ or ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.1.21.2",
+   "t": "li",
+   "en": "Then subbing ⟦1⟧ and ⟦4⟧ into (E4) gives ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.1.21.3",
+   "t": "li",
+   "en": "As ⟦1⟧ , we must have ⟦4⟧ or ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.1",
+   "t": "p",
+   "en": "For this problem the objective function is ⟦1⟧ and the constraint function is ⟦3⟧. To apply the method of Lagrange multipliers we need ⟦5⟧ and ⟦7⟧. So we start by computing the first order derivatives of these functions. ⟦9⟧ So, according to the method of Lagrange multipliers, we need to find all solutions to ⟦11⟧ First notice that, since ⟦13⟧, equation (E1) guarantees that ⟦15⟧ and ⟦17⟧ and equation (E3) guarantees that ⟦19⟧ too. ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.2",
+   "t": "p",
+   "en": "Recalling that ⟦1⟧ and ⟦3⟧, the method of Lagrange multipliers, Theorem ⟨5⟩⟨/5⟩, gives that the only possible locations of the maximum and minimum of the function ⟦7⟧ are ⟦9⟧ and ⟦11⟧. To complete the problem, we only have to compute ⟦13⟧ at those points.",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.3.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.3.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.3.0.0.2.1",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.3.0.0.2.2",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.1.14.4.4",
+   "t": "p",
+   "en": "Hence the maximum value of ⟦1⟧ on ⟦3⟧ is ⟦5⟧ and the minimum value is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.2.1",
+   "t": "p",
+   "en": "Find the points on the ellipse ⟦1⟧ which are closest to and farthest from the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.3.1",
+   "t": "p",
+   "en": "The farthest points are ⟦1⟧. The nearest points are ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.15.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a point on ⟦3⟧. We wish to maximize and minimize ⟦5⟧ subject to ⟦7⟧. Define ⟦9⟧. Then ⟦11⟧ Note that ⟦13⟧ cannot be zero because if it is, (1) forces ⟦15⟧ and (2) forces ⟦17⟧, but ⟦19⟧ is not on the ellipse. So equation (1) gives ⟦21⟧. Substituting this into equation (2) gives ⟦23⟧. To get a nonzero ⟦25⟧ we need ⟦27⟧ So ⟦29⟧ must be either ⟦31⟧ or ⟦33⟧. Substituting these into either (1) or (2) gives ⟦35⟧ The farthest points are ⟦37⟧. The nearest points are ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.1.1",
+   "t": "p",
+   "en": "Find the ends of the major and minor axes of the ellipse ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.2.1",
+   "t": "p",
+   "en": "The ends of the major axes are the points on the ellipse which are farthest from the origin. The ends of the minor axes are the points on the ellipse which are closest to the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.3.1",
+   "t": "p",
+   "en": "The ends of the minor axes are ⟦1⟧. The ends of the major axes are ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.16.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a point on ⟦3⟧. This point is at the end of a major axis when it maximizes its distance from the centre, ⟦5⟧, of the ellipse. It is at the end of a minor axis when it minimizes its distance from ⟦7⟧. So we wish to maximize and minimize ⟦9⟧ subject to the constraint ⟦11⟧. According to the method of Lagrange multipliers, we need to find all solutions to ⟦13⟧ To start, let's concentrate on the first two equations. Pretend for a couple of minutes, that we already know the value of ⟦15⟧ and are trying to find ⟦17⟧ and ⟦19⟧. The system of equations ⟦21⟧, ⟦23⟧ has one obvious solution. Namely ⟦25⟧. But this solution is not acceptable because it does not satisfy the equation of the ellipse. If you have already taken a linear algebra course, you know that a system of two linear homogeneous equations in two unknowns has a nonzero solution if and only if the determinant of the matrix of coefficients is zero. (You use this when you find eigenvalues and eigenvectors.) For the equations of interest, this is ⟦27⟧ Even if you have not already taken a linear algebra course, you also come to this conclusion directly when you try to solve the equations. Note that ⟦29⟧ cannot be zero because if it is, (E1) forces ⟦31⟧ and (E2) forces ⟦33⟧. So equation (E1) gives ⟦35⟧. Substituting this into equation (E2) gives ⟦37⟧. To get a nonzero ⟦39⟧ we need ⟦41⟧ By either of these two methods, we now know that ⟦43⟧ must be either ⟦45⟧ or ⟦47⟧. Substituting these into either (E1) or (E2) and then using (E3) gives ⟦49⟧ The ends of the minor axes are ⟦51⟧. The ends of the major axes are ⟦53⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.2.1",
+   "t": "p",
+   "en": "A closed rectangular box with a volume of 96 cubic meters is to be constructed of two materials. The material for the top costs twice as much per square meter as that for the sides and bottom. Use the method of Lagrange multipliers to find the dimensions of the least expensive box.",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.17.4.1",
+   "t": "p",
+   "en": "Let the box have dimensions ⟦1⟧. Use units of money so that the sides and bottom cost one unit per square meter and the top costs two units per square meter. Then the top costs ⟦3⟧, the bottom costs ⟦5⟧ and the four sides cost ⟦7⟧. We are to find the ⟦9⟧, ⟦11⟧ and ⟦13⟧ that minimize the cost ⟦15⟧ subject to the constraint that ⟦17⟧. By the method of Lagrange multipliers (Theorem⟨19⟩⟨/19⟩), the minimizing ⟦21⟧, ⟦23⟧, ⟦25⟧ must obey ⟦27⟧ Multiplying the first equation by ⟦29⟧, the second equation by ⟦31⟧ and the third equation by ⟦33⟧ and then substituting in ⟦35⟧ gives ⟦37⟧ Subtracting the second equation from the first gives ⟦39⟧. Since ⟦41⟧ is impossible, we must have ⟦43⟧. Substituting this in, ⟦45⟧ Subtracting, ⟦47⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.2.1",
+   "t": "p",
+   "en": "Consider the unit sphere ⟦1⟧ in ⟦3⟧. Assume that the temperature at a point ⟦5⟧ of ⟦7⟧ is ⟦9⟧ Find the hottest and coldest temperatures on ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.3.1",
+   "t": "p",
+   "en": "The hottest temperature is ⟦1⟧ and the coldest temperature is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.4.1.31.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ which is possible only if at least one of ⟦7⟧ is zero so that ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.4.1.31.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.18.4.1",
+   "t": "p",
+   "en": "We are to find the ⟦1⟧, ⟦3⟧ and ⟦5⟧ that minimize the temperature ⟦7⟧ subject to the constraint that ⟦9⟧. By the method of Lagrange multipliers (Theorem⟨11⟩⟨/11⟩), the minimizing ⟦13⟧, ⟦15⟧, ⟦17⟧ must obey ⟦19⟧ Multiplying the first equation by ⟦21⟧, the second equation by ⟦23⟧ and the third equation by ⟦25⟧ gives ⟦27⟧ Hence we must have ⟦29⟧ ⟦31⟧ (The sign of ⟦33⟧ and ⟦35⟧ need not be the same.) So the hottest temperature is ⟦37⟧ and the coldest temperature is ⟦39⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.2.1",
+   "t": "p",
+   "en": "Find the dimensions of the box of maximum volume which has its faces parallel to the coordinate planes and which is contained inside the region ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.19.4.1",
+   "t": "p",
+   "en": "The optimal box will have vertices ⟦1⟧, ⟦3⟧ with ⟦5⟧ and ⟦7⟧. (If the lower vertices are not in the ⟦9⟧--plane, the volume of the box can be increased by lowering the bottom of the box to the ⟦11⟧--plane. If any of the four upper vertices are not on the hemisphere, the volume of the box can be increased by moving the upper vertices outwards to the hemisphere.) The volume of this box will be ⟦13⟧. So we are to find the ⟦15⟧, ⟦17⟧ and ⟦19⟧ that maximize the volume ⟦21⟧ subject to the constraint that ⟦23⟧. By the method of Lagrange multipliers (Theorem⟨25⟩⟨/25⟩), the minimizing ⟦27⟧, ⟦29⟧, ⟦31⟧ must obey ⟦33⟧ Multiplying the first equation by ⟦35⟧, the second equation by ⟦37⟧ and the third equation by ⟦39⟧ gives ⟦41⟧ This forces ⟦43⟧. Since ⟦45⟧ cannot be zero (because that would force ⟦47⟧), this in turn gives ⟦49⟧. Substituting in to the fourth equation gives ⟦51⟧ The dimensions of the box of biggest volume are ⟦53⟧ by ⟦55⟧ by ⟦57⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.2.1",
+   "t": "p",
+   "en": "A rectangular bin is to be made of a wooden base and heavy cardboard with no top. If wood is three times more expensive than cardboard, find the dimensions of the cheapest bin which has a volume of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.20.4.1",
+   "t": "p",
+   "en": "Use units of money for which cardboard costs one unit per square meter. Then, if the bin has dimensions ⟦1⟧, it costs ⟦3⟧. We are to find the ⟦5⟧, ⟦7⟧ and ⟦9⟧ that minimize the cost ⟦11⟧ subject to the constraint that ⟦13⟧. By the method of Lagrange multipliers (Theorem⟨15⟩⟨/15⟩), the minimizing ⟦17⟧, ⟦19⟧, ⟦21⟧ must obey ⟦23⟧ Multiplying the first equation by ⟦25⟧, the second equation by ⟦27⟧ and the third equation by ⟦29⟧ and then substituting in ⟦31⟧ gives ⟦33⟧ Subtracting the second equation from the first gives ⟦35⟧. Since ⟦37⟧ is impossible, we must have ⟦39⟧. Substituting this in ⟦41⟧ Subtracting ⟦43⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.2.1",
+   "t": "p",
+   "en": "A closed rectangular box having a volume of ⟦1⟧ cubic metres is to be built with material that costs $8 per square metre for the sides but $12 per square metre for the top and bottom. Find the least expensive dimensions for the box.",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.21.4.1",
+   "t": "p",
+   "en": "If the box has dimensions ⟦1⟧, it costs ⟦3⟧. We are to find the ⟦5⟧, ⟦7⟧ and ⟦9⟧ that minimize the cost ⟦11⟧ subject to the constraint that ⟦13⟧. By the method of Lagrange multipliers (Theorem⟨15⟩⟨/15⟩), the minimizing ⟦17⟧, ⟦19⟧, ⟦21⟧ must obey ⟦23⟧ Multiplying the first equation by ⟦25⟧, the second equation by ⟦27⟧ and the third equation by ⟦29⟧ and then substituting in ⟦31⟧ gives ⟦33⟧ Subtracting the second equation from the first gives ⟦35⟧. Since ⟦37⟧ is impossible, we must have ⟦39⟧. Subbing this in ⟦41⟧ Subtracting ⟦43⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.2.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧, ⟦3⟧, ⟦5⟧ are all greater than zero and let ⟦7⟧ be the pyramid bounded by the plane ⟦9⟧ and the 3 coordinate planes. Use the method of Lagrange multipliers to find the largest possible volume of ⟦11⟧ if the plane ⟦13⟧ is required to pass through the point ⟦15⟧. (The volume of a pyramid is equal to one-third of the area of its base times the height.)",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, max volume⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.1.22.4.1",
+   "t": "p",
+   "en": "The vertices of the pyramid are ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧. So the base of the pyramid is a triangle of area ⟦9⟧ and the height of the pyramid is ⟦11⟧. So the volume of the pyramid is ⟦13⟧. The plane passes through ⟦15⟧ if and only if ⟦17⟧. Thus we are to find the ⟦19⟧, ⟦21⟧ and ⟦23⟧ that maximize the volume ⟦25⟧ subject to the constraint that ⟦27⟧. By the method of Lagrange multipliers (Theorem⟨29⟩⟨/29⟩), the maximizing ⟦31⟧, ⟦33⟧, ⟦35⟧ must obey ⟦37⟧ Dividing the first two equations gives ⟦39⟧ and dividing the first equation by the third gives ⟦41⟧. Substituting ⟦43⟧ and ⟦45⟧ in to the final equation gives ⟦47⟧ and the maximum volume is ⟦49⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.2.1",
+   "t": "p",
+   "en": "Use Lagrange multipliers to find the minimum distance from the origin to all points on the intersection of the curves ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.0.4.1",
+   "t": "p",
+   "en": "We'll find the minimum distance⟦1⟧ and then take the square root. That is, we'll find the minimum of ⟦3⟧ subject to the constraints ⟦5⟧ and ⟦7⟧. By Theorem ⟨9⟩⟨/9⟩, any local minimum or maximum ⟦11⟧ must obey the double Lagrange multiplier equations ⟦13⟧ for some real numbers ⟦15⟧ and ⟦17⟧. Adding (E1)and (E3) and then subtracting 2 times (E2) gives ⟦19⟧ Substituting ⟦21⟧ (from (E4)) into (E5) and (E6) gives ⟦23⟧ Substituing ⟦25⟧ (from (E5')) into (E6') gives ⟦27⟧ So the closest point is ⟦29⟧ and the minimum distance is ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.2.1",
+   "t": "p",
+   "en": "Find the largest and smallest values of ⟦1⟧ on the sphere ⟦3⟧. Determine all points at which these values occur.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.3.1",
+   "t": "p",
+   "en": "The min is ⟦1⟧ at ⟦3⟧ and the max is ⟦5⟧ at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.1.19.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , the remaining equations reduce to ⟦4⟧ Substituting (E3) into (E1) gives ⟦7⟧ , which forces ⟦10⟧ (since ⟦13⟧ ) and gives ⟦16⟧ and then ⟦19⟧ . Substituting this into (E4) gives ⟦22⟧ Write ⟦25⟧ . Then this last equation is ⟦28⟧ When ⟦31⟧ , we have ⟦34⟧ and ⟦37⟧ (by (E4)). When ⟦40⟧ , we have ⟦43⟧ and then ⟦46⟧ (by (E4)).",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.1.19.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , the remaining equations reduce to ⟦4⟧ Substituting (E3) into (E1) gives ⟦7⟧ and hence ⟦10⟧ . Then (E3) gives ⟦13⟧ and (E4) gives ⟦16⟧ or ⟦19⟧ or ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.1",
+   "t": "p",
+   "en": "This is a constrained optimization problem with objective function ⟦1⟧ and constraint function ⟦3⟧. By Theorem ⟨5⟩⟨/5⟩, any local minimum or maximum ⟦7⟧ must obey the Lagrange multiplier equations ⟦9⟧ for some real number ⟦11⟧. By equation (E2), ⟦13⟧, which is obeyed if and only if at least one of ⟦15⟧, ⟦17⟧ is obeyed. ⟦19⟧ So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.2.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.2.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.2.0.0.2.3",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.2.0.0.2.4",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.4.2.0.0.2.5",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.1.11.0",
+   "t": "li",
+   "en": "If a max or min occurs at an interior point ⟦1⟧ of ⟦4⟧ , then ⟦7⟧ must be a critical point of ⟦10⟧ and hence must obey ⟦13⟧ Substituting ⟦16⟧ into the first equation gives ⟦19⟧ and hence ⟦22⟧ and ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.1.11.1",
+   "t": "li",
+   "en": "If a max or min occurs a point ⟦1⟧ on the boundary of ⟦4⟧ , we have ⟦7⟧ and hence ⟦10⟧ and ⟦13⟧ with ⟦16⟧ . So the max or min can occur either when ⟦19⟧ or ⟦22⟧ or at a ⟦25⟧ obeying ⟦28⟧ or equivalently ⟦31⟧ So the max or min can occur either when ⟦34⟧ or ⟦37⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.1",
+   "t": "p",
+   "en": "On the sphere we have ⟦1⟧ and hence ⟦3⟧ and ⟦5⟧. So it suffices to find the max and min of ⟦7⟧ on the disk ⟦9⟧. ⟦11⟧ So we have the following candidates for the locations of the min and max",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.2.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.2.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.2.0.0.2.3",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.2.0.0.2.4",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.5.2.0.0.2.5",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.3.0.0.0.0",
+   "t": "li",
+   "en": "Give the system of equations that must be solved in order to find the warmest and coolest point on the circle ⟦1⟧ by the method of Lagrange multipliers.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.3.0.0.0.1",
+   "t": "li",
+   "en": "Find the warmest and coolest points on the circle by solving that system.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.3.1.0.0.0",
+   "t": "li",
+   "en": "Give the system of equations that must be solved in order to find the critical points of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.3.1.0.0.1",
+   "t": "li",
+   "en": "Find the critical points by solving that system.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.3.2",
+   "t": "li",
+   "en": "Find the coolest point on the solid disc ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1",
+   "t": "p",
+   "en": "The temperature in the plane is given by ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1",
+   "t": "p",
+   "en": "(a - i) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.2",
+   "t": "p",
+   "en": "(a-ii) The warmest point is ⟦1⟧ and the coolest point is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.3",
+   "t": "p",
+   "en": "(b-i) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.4",
+   "t": "p",
+   "en": "(b-ii) ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.5",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.1",
+   "t": "p",
+   "en": "By way of preparation, we have ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.2",
+   "t": "p",
+   "en": "(a-i) For this problem the objective function is ⟦1⟧ and the constraint function is ⟦3⟧. According to the method of Lagrange multipliers, Theorem ⟨5⟩⟨/5⟩, we need to find all solutions to ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.7.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then equation (E3) reduces to ⟦4⟧ , which is obeyed if ⟦7⟧ . Equation (E2) then gives the corresponding values for ⟦10⟧ , which we don't need.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.7.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then equation (E2) reduces to ⟦4⟧ which conflicts with (E3). So we can't have ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3",
+   "t": "p",
+   "en": "(a-ii) According to equation (E1), ⟦1⟧. This condition is satisfied if and only if at least one of ⟦3⟧, ⟦5⟧ is obeyed. ⟦7⟧ So the only possible locations of the maximum and minimum of the function ⟦9⟧ are ⟦11⟧ and ⟦13⟧. To complete the problem, we only have to compute ⟦15⟧ at those points.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.4.0.0.0.0",
+   "t": "td",
+   "en": "point",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.4.0.0.1.0",
+   "t": "td",
+   "en": "value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.4.0.0.2.1",
+   "t": "td",
+   "en": "max",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.4.0.0.2.2",
+   "t": "td",
+   "en": "min",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.5",
+   "t": "p",
+   "en": "Hence the maximum value of ⟦1⟧ on ⟦3⟧ is ⟦5⟧ at ⟦7⟧ and the minimum value is ⟦9⟧ at ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.6",
+   "t": "p",
+   "en": "We remark that, on ⟦1⟧, the objective function ⟦3⟧. So of course the maximum value of ⟦5⟧ is achieved when ⟦7⟧ is a maximum, i.e. when ⟦9⟧, and the minimum value of ⟦11⟧ is achieved when ⟦13⟧ is a minimum, i.e. when ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.7",
+   "t": "p",
+   "en": "(b-i) By definition, the point ⟦1⟧ is a critical point of ⟦3⟧ if ane only if ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.8",
+   "t": "p",
+   "en": "(b-ii) Equation (E1) forces ⟦1⟧. When ⟦3⟧, equation (E2) reduces to ⟦5⟧ So there are two critical points, namely ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.9",
+   "t": "p",
+   "en": "(c) Note that ⟦1⟧ on all of ⟦3⟧. As ⟦5⟧ only at ⟦7⟧, it is obvious that ⟦9⟧ is the coolest point.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.10",
+   "t": "p",
+   "en": "In case you didn't notice that, here is a more conventional solution.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.11",
+   "t": "p",
+   "en": "The coolest point on the solid disc ⟦1⟧ must either be on the boundary, ⟦3⟧, of the disc or be in the interior, ⟦5⟧, of the disc.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.12",
+   "t": "p",
+   "en": "In part (a-ii) we found that the coolest point on the boundary is ⟦1⟧, where ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.13",
+   "t": "p",
+   "en": "If the coolest point is in the interior, it must be a critical point and so must be either ⟦1⟧, where ⟦3⟧, or ⟦5⟧, where ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.14",
+   "t": "p",
+   "en": "So the coolest point is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1.0.0",
+   "t": "li",
+   "en": "By finding the points of tangency, determine the values of ⟦1⟧ for which ⟦4⟧ is a tangent plane to the surface ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1.0.1",
+   "t": "li",
+   "en": "Use the method of Lagrange Multipliers to determine the absolute maximum and minimum values of the function ⟦1⟧ along the surface ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1.0.2",
+   "t": "li",
+   "en": "Why do you get the same answers in (a) and (b)?",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.3",
+   "t": "p",
+   "en": "(c) The level surfaces of ⟦1⟧ are planes with equation of the form ⟦3⟧. To find the largest (smallest) value of ⟦5⟧ on ⟦7⟧ we keep increasing (decreasing) ⟦9⟧ until we get to the largest (smallest) value of ⟦11⟧ for which the plane ⟦13⟧ intersects ⟦15⟧. For this value of ⟦17⟧, ⟦19⟧ is tangent to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.4.1",
+   "t": "p",
+   "en": "(a) A normal vector to ⟦1⟧ at ⟦3⟧ is ⟦5⟧. (Note that this normal vector is never the zero vector because ⟦7⟧ is not on the surface.) So the tangent plane to ⟦9⟧ at ⟦11⟧ is ⟦13⟧ This plane is of the form ⟦15⟧ if and only if ⟦17⟧. A point ⟦19⟧ with ⟦21⟧ is on the surface ⟦23⟧ if and only if ⟦25⟧ When ⟦27⟧, we have ⟦29⟧ and ⟦31⟧ (upper signs go together and lower signs go together) so that the tangent plane ⟦33⟧ is ⟦35⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.4.2",
+   "t": "p",
+   "en": "(b) We are to find the ⟦1⟧, ⟦3⟧ and ⟦5⟧ that minimize or maximize ⟦7⟧ subject to the constraint that ⟦9⟧. By the method of Lagrange multipliers (Theorem⟨11⟩⟨/11⟩), the minimizing/maximizing ⟦13⟧, ⟦15⟧, ⟦17⟧ must obey ⟦19⟧ The first three equations give ⟦21⟧ Substituting this into the fourth equation gives ⟦23⟧ Hence ⟦25⟧, ⟦27⟧ and ⟦29⟧ so that the largest and smallest values of ⟦31⟧ on ⟦33⟧ are ⟦35⟧ or ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.4.3",
+   "t": "p",
+   "en": "(c) The level surfaces of ⟦1⟧ are planes with equation of the form ⟦3⟧. To find the largest (smallest) value of ⟦5⟧ on ⟦7⟧ we keep increasing (decreasing) ⟦9⟧ until we get to the largest (smallest) value of ⟦11⟧ for which the plane ⟦13⟧ intersects ⟦15⟧. For this value of ⟦17⟧, ⟦19⟧ is tangent to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1.7.0",
+   "t": "li",
+   "en": "Define ⟦1⟧ . According to the method of Lagrange multipliers, if ⟦4⟧ is a local minimum or maximum of ⟦7⟧ on the curve ⟦10⟧ , then there is a real number ⟦13⟧ such that ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1.7.1",
+   "t": "li",
+   "en": "On the curve ⟦1⟧ , we have ⟦4⟧ and ⟦7⟧ . Define ⟦10⟧ . If ⟦13⟧ is a local minimum or maximum of ⟦16⟧ , we have that ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ have continuous partial derivatives. Consider the problem of finding local minima and maxima of ⟦3⟧ on the curve ⟦5⟧. ⟦7⟧ Show that (E1) is equivalent to (E2), in the sense that ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.1",
+   "t": "p",
+   "en": "Note that if ⟦1⟧ obeys ⟦3⟧, then ⟦5⟧ is necessarily nonzero. So we may assume that ⟦7⟧. Then ⟦9⟧",
+   "zh": null
+  }
+ ]
+}

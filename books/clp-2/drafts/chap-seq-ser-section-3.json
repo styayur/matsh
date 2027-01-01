@@ -1,0 +1,5641 @@
+{
+ "section": "chap-seq-ser-section-3",
+ "source": "555ee79ea124e6a13064a6a4a2d3ad4813880ed34ed0cecf27e798166ea85caa",
+ "count": 939,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Convergence Tests",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "It is very common to encounter series for which it is difficult, or even virtually impossible, to determine the sum exactly. Often you try to evaluate the sum approximately by truncating it, i.e. having the index run only up to some finite ⟦1⟧, rather than infinity. But there is no point in doing so if the series diverges⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩⟨4⟩⟨4.0⟩Footnote⟨/4.0⟩⟦4.1⟧⟨/4⟩. So you like to at least know if the series converges or diverges. Furthermore you would also like to know what error is introduced when you approximate ⟦6⟧ by the ⟨8⟩truncated series⟨/8⟩ ⟦10⟧. That's called the truncation error. There are a number of ⟨12⟩convergence tests⟨/12⟩ to help you with this.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "The Divergence Test",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.0",
+   "t": "li",
+   "en": "by definition, a series ⟦1⟧ converges to ⟦4⟧ when the partial sums ⟦7⟧ converge to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.1",
+   "t": "li",
+   "en": "Then, as ⟦1⟧ , we have ⟦4⟧ and, because ⟦7⟧ too, we also have ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.2",
+   "t": "li",
+   "en": "So ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Our first test is very easy to apply, but it is also rarely useful. It just allows us to quickly reject some ⟨1⟩trivially divergent⟨/1⟩ series. It is based on the observation that ⟦3⟧ This tells us that, if we already know that a given series ⟦5⟧ is convergent, then the ⟦7⟧ term of the series, ⟦9⟧, must converge to ⟦11⟧ as ⟦13⟧ tends to infinity. In this form, the test is not so useful. However the contrapositive ⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ of the statement is a useful test for ⟨17⟩divergence⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "2.2.1",
+   "t": "h3",
+   "en": "Divergence Test",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.2.1",
+   "t": "p",
+   "en": "If the sequence ⟦1⟧ fails to converge to zero as ⟦3⟧, then the series ⟦5⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "2.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.3.1",
+   "t": "h3",
+   "en": "A simple divergence",
+   "zh": null
+  },
+  {
+   "i": "2.3.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ So the series ⟦5⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.1",
+   "t": "p",
+   "en": "The divergence test is a ⟨1⟩one way test⟨/1⟩. It tells us that if ⟦3⟧ is nonzero, or fails to exist, then the series ⟦5⟧ diverges. But it tells us ⟨7⟩absolutely nothing⟨/7⟩ when ⟦9⟧. In particular, it is perfectly possible for a series ⟦11⟧ to ⟨13⟩diverge⟨/13⟩ even though ⟦15⟧. An example is ⟦17⟧. We'll show in Example ⟨19⟩⟨/19⟩, below, that it diverges.",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Now while convergence or divergence of series like ⟦1⟧ can be determined using some clever tricks see the optional §⟨4⟩⟨/4⟩ , it would be much better to have methods that are more systematic and rely less on being sneaky. Over the next subsections we will discuss several methods for testing series for convergence.",
+   "zh": null
+  },
+  {
+   "i": "2.6",
+   "t": "p",
+   "en": "Note that while these tests will tell us whether or not a series converges, they do not (except in rare cases) tell us what the series adds up to. For example, the test we will see in the next subsection tells us quite immediately that the series ⟦1⟧ converges. However it does not tell us its value ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "The Integral Test",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In the integral test, we think of a series ⟦1⟧, that we cannot evaluate explicitly, as the area of a union of rectangles, with ⟦3⟧ representing the area of a rectangle of width one and height ⟦5⟧. Then we compare that area with the area represented by an integral, that we can evaluate explicitly, much as we did in Theorem ⟨7⟩⟨/7⟩, the comparison test for improper integrals. We'll start with a simple example, to illustrate the idea. Then we'll move on to a formulation of the test in general.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.2.1",
+   "t": "h3",
+   "en": "Convergence of the harmonic series",
+   "zh": null
+  },
+  {
+   "i": "3.2.2",
+   "t": "p",
+   "en": "Visualise the terms of the harmonic series ⟦1⟧ as a bar graph each term is a rectangle of height ⟦4⟧ and width ⟦6⟧. The limit of the series is then the limiting area of this union of rectangles. Consider the sketch on the left below.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4",
+   "t": "p",
+   "en": "It shows that the area of the shaded columns, ⟦1⟧, is bigger than the area under the curve ⟦3⟧ with ⟦5⟧. That is ⟦7⟧ If we were to continue drawing the columns all the way out to infinity, then we would have ⟦9⟧ We are able to compute this improper integral exactly: ⟦11⟧ That is the area under the curve diverges to ⟦13⟧ and so the area represented by the columns must also diverge to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5",
+   "t": "p",
+   "en": "It should be clear that the above argument can be quite easily generalised. For example the same argument holds ⟨1⟩mutatis mutandis⟨/1⟩ ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ for the series ⟦5⟧ Indeed we see from the sketch on the right above that ⟦7⟧ and hence ⟦9⟧ This last improper integral is easy to evaluate: ⟦11⟧ Thus we know that ⟦13⟧ and so the series must converge.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "The above arguments are formalised in the following theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.4.1",
+   "t": "h3",
+   "en": "The Integral Test",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.7.0",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.7.1",
+   "t": "li",
+   "en": "⟦0⟧ decreases as ⟦3⟧ increases and",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.7.2",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any natural number. If ⟦3⟧ is a function which is defined and continuous for all ⟦5⟧ and which obeys ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3",
+   "t": "p",
+   "en": "Then ⟦1⟧ Furthermore, when the series converges, the truncation error ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.5.0",
+   "t": "li",
+   "en": "⟦0⟧ converges if and only if ⟦3⟧ converges removing a fixed finite number of terms from a series cannot impact whether or not it converges.",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.5.1",
+   "t": "li",
+   "en": "Since ⟦1⟧ for all ⟦4⟧ , the sequence of partial sums ⟦7⟧ obeys ⟦10⟧ . That is, ⟦13⟧ increases as ⟦16⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.5.2",
+   "t": "li",
+   "en": "So ⟦1⟧ must either converge to some finite number or increase to infinity. That is, either ⟦4⟧ converges to a finite number or it is ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any fixed integer with ⟦3⟧. Then ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.0",
+   "t": "li",
+   "en": "the first shaded rectangle has height ⟦1⟧ and width ⟦4⟧ , and hence area ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.1",
+   "t": "li",
+   "en": "the second shaded rectangle has height ⟦1⟧ and width ⟦4⟧ , and hence area ⟦7⟧ , and so on",
+   "zh": null
+  },
+  {
+   "i": "3.5.3",
+   "t": "p",
+   "en": "Look at the figure above. The shaded area in the figure is ⟦1⟧ because ⟦3⟧ This shaded area is smaller than the area under the curve ⟦5⟧ for ⟦7⟧. So ⟦9⟧ and, if the integral is finite, the sum ⟦11⟧ is finite too. Furthermore, the desired bound on the truncation error is just the special case of this inequality with ⟦13⟧: ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.5.0",
+   "t": "li",
+   "en": "the first shaded rectangle has height ⟦1⟧ and width ⟦4⟧ , and hence area ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.5.1",
+   "t": "li",
+   "en": "the second shaded rectangle has height ⟦1⟧ and width ⟦4⟧ , and hence area ⟦7⟧ , and so on",
+   "zh": null
+  },
+  {
+   "i": "3.5.5",
+   "t": "p",
+   "en": "For the ⟨1⟩divergence case⟨/1⟩ look at the figure above. The (new) shaded area in the figure is again ⟦3⟧ because ⟦5⟧ This time the shaded area is larger than the area under the curve ⟦7⟧ for ⟦9⟧. So ⟦11⟧ and, if the integral is infinite, the sum ⟦13⟧ is infinite too.",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "Now that we have the integral test, it is straightforward to determine for which values of ⟦1⟧ the series ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ ⟦5⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "3.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.7.1",
+   "t": "h3",
+   "en": "The ⟦1⟧ test: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.0",
+   "t": "li",
+   "en": "To do so, we need a function ⟦1⟧ that obeys ⟦4⟧ for all ⟦7⟧ bigger than some ⟦10⟧ . Certainly ⟦13⟧ obeys ⟦16⟧ for all ⟦19⟧ . So let's pick this ⟦22⟧ and try ⟦25⟧ . (We can always increase ⟦28⟧ later if we need to.)",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.1.0.3.0",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.1.0.3.1",
+   "t": "li",
+   "en": "⟦0⟧ decreases as ⟦3⟧ increases because ⟦6⟧ for all ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.1.0",
+   "t": "p",
+   "en": "This function also obeys the other two conditions of Theorem ⟨1⟩⟨/1⟩: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.2",
+   "t": "li",
+   "en": "So the integral test tells us that the series ⟦1⟧ converges if and only if the integral ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.7.3",
+   "t": "li",
+   "en": "We have already seen, in Example ⟨1⟩⟨/1⟩, that the integral ⟦3⟧ converges if and only if ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.15.0",
+   "t": "li",
+   "en": "In particular, the series ⟦1⟧ , which is called the harmonic series, has ⟦4⟧ and so diverges. As we add more and more terms of this series together, the terms we add, namely ⟦7⟧ , get smaller and smaller and tend to zero, but they tend to zero so slowly that the full sum is still infinite.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.15.1",
+   "t": "li",
+   "en": "On the other hand, the series ⟦1⟧ has ⟦4⟧ and so converges. This time as we add more and more terms of this series together, the terms we add, namely ⟦7⟧ , tend to zero (just) fast enough that the full sum is finite. Mind you, for this example, the convergence takes place very slowly you have to take a huge number of terms to get a decent approximation to the full sum. If we approximate ⟦11⟧ by the truncated series ⟦14⟧ , we make an error of at most ⟦17⟧ This does tend to zero as ⟦20⟧ , but really slowly.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. We'll now use the integral test to determine whether or not the series ⟦3⟧ (which is sometimes called the ⟦5⟧-series) converges. ⟦7⟧ So we conclude that ⟦9⟧ converges if and only if ⟦11⟧. This is sometimes called the ⟦13⟧-test. ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "3.8",
+   "t": "p",
+   "en": "We now know that the dividing line between convergence and divergence of ⟦1⟧ occurs at ⟦3⟧. We can dig a little deeper and ask ourselves how much more quickly than ⟦5⟧ the ⟦7⟧ term needs to shrink in order for the series to converge. We know that for large ⟦9⟧, the function ⟦11⟧ is smaller than ⟦13⟧ for any positive ⟦15⟧ you can convince yourself of this with a quick application of L'Hôpital's rule. So it is not unreasonable to ask whether the series ⟦18⟧ converges. Notice that we sum from ⟦20⟧ because when ⟦22⟧. And we don't need to stop there ⟨24⟩⟨24.0⟩Footnote⟨/24.0⟩⟦24.1⟧⟨/24⟩. We can analyse the convergence of this sum with any power of ⟦26⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.0",
+   "t": "li",
+   "en": "As in the last example, we start by choosing a function that obeys ⟦1⟧ for all ⟦4⟧ bigger than some ⟦7⟧ . Certainly ⟦10⟧ obeys ⟦13⟧ for all ⟦16⟧ . So let's use that ⟦19⟧ and try ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.1.0.3.0",
+   "t": "li",
+   "en": "Both ⟦1⟧ and ⟦4⟧ are positive for all ⟦7⟧ , so ⟦10⟧ for all ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.1.0.3.1",
+   "t": "li",
+   "en": "As ⟦1⟧ increases both ⟦4⟧ and ⟦7⟧ increase and so ⟦10⟧ increases and ⟦13⟧ decreases.",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.1.0",
+   "t": "p",
+   "en": "Now let's check the other two conditions of Theorem ⟨1⟩⟨/1⟩: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.2",
+   "t": "li",
+   "en": "So the integral test tells us that the series ⟦1⟧ converges if and only if the integral ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.5.3",
+   "t": "li",
+   "en": "To test the convergence of the integral, we make the substitution ⟦1⟧ , ⟦4⟧ . ⟦7⟧ We already know that the integral ⟦10⟧ , and hence the integral ⟦13⟧ , converges if and only if ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.9.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. We'll now use the integral test to determine whether or not the series ⟦3⟧ converges. ⟦5⟧ So we conclude that ⟦7⟧ converges if and only if ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "The Comparison Test",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Our next convergence test is the comparison test. It is much like the comparison test for improper integrals (see Theorem ⟨1⟩⟨/1⟩) and is true for much the same reasons. The rough idea is quite simple. A sum of larger terms must be bigger than a sum of smaller terms. So if we know the big sum converges, then the small sum must converge too. On the other hand, if we know the small sum diverges, then the big sum must also diverge. Formalising this idea gives the following theorem.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.2.1",
+   "t": "h3",
+   "en": "The Comparison Test",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1.5.0",
+   "t": "li",
+   "en": "If ⟦1⟧ for all ⟦4⟧ and ⟦7⟧ converges, then ⟦10⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1.5.1",
+   "t": "li",
+   "en": "If ⟦1⟧ for all ⟦4⟧ and ⟦7⟧ diverges, then ⟦10⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a natural number and let ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.3.1",
+   "t": "h3",
+   "en": "⟨0⟩Proof⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.5.0",
+   "t": "li",
+   "en": "If ⟦1⟧ converges to a finite number and if the terms in ⟦4⟧ are smaller than the terms in ⟦7⟧ , then it is no surprise that ⟦10⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.5.1",
+   "t": "li",
+   "en": "If ⟦1⟧ diverges (i.e. adds up to ⟦4⟧ ) and if the terms in ⟦7⟧ are larger than the terms in ⟦10⟧ , then of course ⟦13⟧ adds up to ⟦16⟧ , and so diverges, too.",
+   "zh": null
+  },
+  {
+   "i": "4.3.2",
+   "t": "p",
+   "en": "We will not prove this theorem here. We'll just observe that it is very reasonable. That's why there are quotation marks around ⟨1⟩Proof⟨/1⟩. For an actual proof see the optional section ⟨3⟩⟨/3⟩. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "The comparison test for series is also used in much the same way as is the comparison test for improper integrals. Of course, one needs a good series to compare against, and often the series ⟦1⟧ (from Example⟨3⟩⟨/3⟩), for some ⟦5⟧, turns out to be just what is needed.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.13.0",
+   "t": "li",
+   "en": "⟨0⟩Step 1: Develop intuition.⟨/0⟩ In this case, when ⟦2⟧ is very large ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ ⟦7⟧ so that ⟦10⟧ . We already know, from Example ⟨13⟩⟨/13⟩, that ⟦15⟧ converges if and only if ⟦18⟧ . So ⟦21⟧ , which has ⟦24⟧ , converges, and we would expect that ⟦27⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.13.1",
+   "t": "li",
+   "en": "⟨0⟩Step 2: Verify intuition.⟨/0⟩ We can use the comparison test to confirm that this is indeed the case. For any ⟦2⟧ , ⟦5⟧ , so that ⟦8⟧ . So the comparison test, Theorem ⟨11⟩⟨/11⟩, with ⟦13⟧ and ⟦16⟧ , tells us that ⟦19⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2",
+   "t": "p",
+   "en": "We could determine whether or not the series ⟦1⟧ converges by applying the integral test. But it is not worth the effort ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩. Whether or not any series converges is determined by the behaviour of the summand ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ for very large ⟦7⟧. So the first step in tackling such a problem is to develop some intuition about the behaviour of ⟦9⟧ when ⟦11⟧ is very large. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Of course the previous example was ⟨1⟩rigged⟨/1⟩ to give an easy application of the comparison test. It is often relatively easy, using arguments like those in Example ⟨3⟩⟨/3⟩, to find a ⟨5⟩simple⟨/5⟩ series ⟦7⟧ with ⟦9⟧ almost the same as ⟦11⟧ when ⟦13⟧ is large. However it is pretty rare that ⟦15⟧ for all ⟦17⟧. It is much more common that ⟦19⟧ for some constant ⟦21⟧. This is enough to allow application of the comparison test. Here is an example.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.0.0.4.0",
+   "t": "li",
+   "en": "⟦0⟧ so that the numerator ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.0.0.4.1",
+   "t": "li",
+   "en": "⟦0⟧ so that the denominator ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.0.0",
+   "t": "p",
+   "en": "⟨0⟩Step 1: Develop intuition.⟨/0⟩ When ⟦2⟧ is very large, ⟦4⟧ So when ⟦6⟧ is very large ⟦8⟧ We already know from Example ⟨10⟩⟨/10⟩, with ⟦12⟧, that ⟦14⟧ converges, so we would expect that ⟦16⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.0.0.5.0",
+   "t": "li",
+   "en": "⟦0⟧ and",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.0.0",
+   "t": "p",
+   "en": "First consider the numerator ⟦1⟧. For all ⟦3⟧ ⟦5⟧ So the numerator ⟦7⟧ is always smaller than ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.1.0.3.0",
+   "t": "li",
+   "en": "When ⟦1⟧ , ⟦4⟧ lies between ⟦7⟧ and ⟦10⟧ so that",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.1.0.3.1",
+   "t": "li",
+   "en": "⟦0⟧ is between ⟦3⟧ and ⟦6⟧ and consequently",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.1.0.3.2",
+   "t": "li",
+   "en": "⟦0⟧ is between ⟦3⟧ and ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.1.0",
+   "t": "p",
+   "en": "Next consider the denominator ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0.26.2",
+   "t": "li",
+   "en": "As the numerator ⟦1⟧ is always smaller than ⟦4⟧ and ⟦7⟧ is always smaller than ⟦10⟧ , the fraction ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5.1.0",
+   "t": "p",
+   "en": "⟨0⟩Step 2: Verify intuition.⟨/0⟩ We can use the comparison test to confirm that this is indeed the case. To do so we need to find a constant ⟦2⟧ such that ⟦4⟧ is smaller than ⟦6⟧ for all ⟦8⟧. A good way ⟨10⟩⟨10.0⟩Footnote⟨/10.0⟩⟦10.1⟧⟨/10⟩ to do that is to factor the dominant term (in this case ⟦12⟧) out of the numerator and also factor the dominant term (in this case ⟦14⟧) out of the denominator. ⟦16⟧ So now we need to find a constant ⟦18⟧ such that ⟦20⟧ is smaller than ⟦22⟧ for all ⟦24⟧. ⟦26⟧ We now know that ⟦28⟧ and, since we know ⟦30⟧ converges, the comparison test tells us that ⟦32⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2",
+   "t": "p",
+   "en": "As in the previous example, the first step is to develop some intuition about the behaviour of ⟦1⟧ when ⟦3⟧ is very large. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "The last example was actually a relatively simple application of the comparison theorem finding a suitable constant ⟦2⟧ can be ⟨4⟩really⟨/4⟩ tedious ⟨6⟩⟨6.0⟩Footnote⟨/6.0⟩⟦6.1⟧⟨/6⟩. Fortunately, there is a variant of the comparison test that completely eliminates the need to explicitly find ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "The idea behind this isn't too complicated. We have already seen that the convergence or divergence of a series depends not on its first few terms, but just on what happens when ⟦1⟧ is really large. Consequently, if we can work out how the series terms behave for really big ⟦3⟧ then we can work out if the series converges. So instead of comparing the terms of our series for all ⟦5⟧, just compare them when ⟦7⟧ is big.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.10.1",
+   "t": "h3",
+   "en": "Limit Comparison Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.11.0",
+   "t": "li",
+   "en": "If ⟦1⟧ converges, then ⟦4⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.11.1",
+   "t": "li",
+   "en": "If ⟦1⟧ and ⟦4⟧ diverges, then ⟦7⟧ diverges too.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be two series with ⟦5⟧ for all ⟦7⟧. Assume that ⟦9⟧ exists. ⟦11⟧ In particular, if ⟦13⟧, then ⟦15⟧ converges if and only if ⟦17⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.0",
+   "t": "li",
+   "en": "when ⟦1⟧ is large, ⟦4⟧ is very close to ⟦7⟧ , so that ⟦10⟧ is very close to ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.1",
+   "t": "li",
+   "en": "In particular, there is some natural number ⟦1⟧ so that ⟦4⟧ , for all ⟦7⟧ , and hence",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.2",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ , for all ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.3.3",
+   "t": "li",
+   "en": "The comparison Theorem ⟨1⟩⟨/1⟩ now implies that ⟦3⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "4.11.1",
+   "t": "p",
+   "en": "(a) Because we are told that ⟦1⟧, we know that, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.11.0",
+   "t": "li",
+   "en": "when ⟦1⟧ is large, ⟦4⟧ is very close to ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.11.1",
+   "t": "li",
+   "en": "In particular, there is some natural number ⟦1⟧ so that ⟦4⟧ , and hence",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.11.2",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ , for all ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.11.2.11.3",
+   "t": "li",
+   "en": "The comparison Theorem ⟨1⟩⟨/1⟩ now implies that ⟦3⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "4.11.2",
+   "t": "p",
+   "en": "(b) Let's suppose that ⟦1⟧. (If ⟦3⟧, just replace ⟦5⟧ with ⟦7⟧.) Because we are told that ⟦9⟧, we know that, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "The next two examples illustrate how much of an improvement the above theorem is over the straight comparison test (though of course, we needed the comparison test to develop the limit comparison test).",
+   "zh": null
+  },
+  {
+   "i": "4.13.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.7.0",
+   "t": "li",
+   "en": "⟨0⟩Step 1: Develop intuition.⟨/0⟩ When ⟦2⟧ , the numerator ⟦5⟧ , and the denominator ⟦8⟧ so that ⟦11⟧ and it looks like our series should converge by Example ⟨14⟩⟨/14⟩ with ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.7.1",
+   "t": "li",
+   "en": "⟨0⟩Step 2: Verify intuition.⟨/0⟩ To confirm our intuition we set ⟦2⟧ and compute the limit ⟦5⟧ Again it is a good idea to factor the dominant term out of the numerator and the dominant term out of the denominator. ⟦8⟧ We already know that the series ⟦11⟧ converges by Example ⟨14⟩⟨/14⟩ with ⟦16⟧ . So our series converges by the limit comparison test, Theorem ⟨19⟩⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.13.2",
+   "t": "p",
+   "en": "Set ⟦1⟧. We first try to develop some intuition about the behaviour of ⟦3⟧ for large ⟦5⟧ and then we confirm that our intuition was correct. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.14.1",
+   "t": "h3",
+   "en": "⟦0⟧, again",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.7.0",
+   "t": "li",
+   "en": "The numerator isn't too bad since for all ⟦1⟧ : ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.7.1",
+   "t": "li",
+   "en": "The denominator is quite a bit more tricky, since we need a ⟨1⟩lower⟨/1⟩ bound, rather than an upper bound, and we cannot just write ⟦3⟧ , which is false. Instead we have to make a more careful argument. In particular, we'd like to find ⟦6⟧ and ⟦9⟧ so that ⟦12⟧ , i.e. ⟦15⟧ for all ⟦18⟧ . For ⟦21⟧ , we have ⟦24⟧ . So for ⟦27⟧ , ⟦30⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.2",
+   "t": "p",
+   "en": "We can also try to deal with the series of Example ⟨1⟩⟨/1⟩, using the comparison test directly. But that requires us to find ⟦3⟧ so that ⟦5⟧ We might do this by examining the numerator and denominator separately: ⟦7⟧ Putting the numerator and denominator back together we have ⟦9⟧ and the comparison test then tells us that our series converges. It is pretty clear that the approach of Example ⟨11⟩⟨/11⟩ was much more straightforward.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Alternating Series Test",
+   "zh": null
+  },
+  {
+   "i": "5.1.15.0",
+   "t": "li",
+   "en": "The first partial sum is ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.1.15.1",
+   "t": "li",
+   "en": "The second partial sum, ⟦1⟧ , is smaller than ⟦4⟧ by ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.1.15.2",
+   "t": "li",
+   "en": "The third partial sum, ⟦1⟧ , is bigger than ⟦4⟧ by ⟦7⟧ , but because ⟦10⟧ , ⟦13⟧ remains smaller than ⟦16⟧ . See the figure below.",
+   "zh": null
+  },
+  {
+   "i": "5.1.15.3",
+   "t": "li",
+   "en": "The fourth partial sum, ⟦1⟧ , is smaller than ⟦4⟧ by ⟦7⟧ , but because ⟦10⟧ , ⟦13⟧ remains bigger than ⟦16⟧ . Again, see the figure below.",
+   "zh": null
+  },
+  {
+   "i": "5.1.15.4",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "When the signs of successive terms in a series alternate between ⟦1⟧ and ⟦3⟧, like for example in ⟦5⟧, the series is called an ⟨7⟩alternating series⟨/7⟩. More generally, the series ⟦9⟧ is alternating if every ⟦11⟧. Often (but not always) the terms in alternating series get successively smaller. That is, then ⟦13⟧. In this case: ⟦15⟧ So the successive partial sums oscillate, but with ever decreasing amplitude. If, in addition, ⟦17⟧ tends to ⟦19⟧ as ⟦21⟧ tends to ⟦23⟧, the amplitude of oscillation tends to zero and the sequence ⟦25⟧, ⟦27⟧, ⟦29⟧, ⟦31⟧ converges to some limit ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "This is illustrated in the figure",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Here is a convergence test for alternating series that exploits this structure, and that is really easy to apply.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.5.1",
+   "t": "h3",
+   "en": "Alternating Series Test",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ (i.e. the sequence is monotone decreasing) and",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a sequence of real numbers that obeys ⟦3⟧ Then ⟦5⟧ converges and, for each natural number ⟦7⟧, ⟦9⟧ is between ⟦11⟧ and (the first dropped term) ⟦13⟧. Here ⟦15⟧ is, as previously, the ⟦17⟧ partial sum ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.6.1",
+   "t": "h3",
+   "en": "⟨0⟩Proof⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "5.6.2.11.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , with ⟦4⟧ even, ⟦7⟧ This tells us that ⟦10⟧ for all ⟦13⟧ , both even and odd.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2.11.1",
+   "t": "li",
+   "en": "Similarly, if ⟦1⟧ , with ⟦4⟧ odd, ⟦7⟧ This tells us that ⟦10⟧ for all for all ⟦13⟧ , both even and odd.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2",
+   "t": "p",
+   "en": "We shall only give part of the proof here. For the rest of the proof see the optional section ⟨1⟩⟨/1⟩. We shall fix any natural number ⟦3⟧ and concentrate on the last statement, which gives a bound on the truncation error (which is the error introduced when you approximate the full series by the partial sum ⟦5⟧) ⟦7⟧ This is of course another series. We're going to study the partial sums ⟦9⟧ for that series. ⟦11⟧ So we now know that ⟦13⟧ lies between its first term, ⟦15⟧, and ⟦17⟧ for all ⟦19⟧. While we are not going to prove it here (see the optional section ⟨21⟩⟨/21⟩), this implies that, since ⟦23⟧ as ⟦25⟧, the series converges and that ⟦27⟧ lies between ⟦29⟧ and ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.7.1",
+   "t": "h3",
+   "en": "Convergence of the alternating harmonic series",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.9.0",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ , so that ⟦6⟧ really is an alternating series, and",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.9.1",
+   "t": "li",
+   "en": "⟦0⟧ decreases as ⟦3⟧ increases, and",
+   "zh": null
+  },
+  {
+   "i": "5.7.2",
+   "t": "p",
+   "en": "We have already seen, in Example ⟨1⟩⟨/1⟩, that the harmonic series ⟦3⟧ diverges. On the other hand, the series ⟦5⟧ converges by the alternating series test with ⟦7⟧. Note that ⟦9⟧ so that all of the hypotheses of the alternating series test, i.e. of Theorem ⟨11⟩⟨/11⟩, are satisfied. We shall see, in Example⟨13⟩⟨/13⟩, that ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "5.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.9.0",
+   "t": "li",
+   "en": "The terms in the series alternate in sign.",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.9.1",
+   "t": "li",
+   "en": "The magnitude of the ⟦1⟧ term in the series decreases monotonically as ⟦4⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.9.2",
+   "t": "li",
+   "en": "The ⟦1⟧ term in the series converges to zero as ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.8.2",
+   "t": "p",
+   "en": "You may already know that ⟦1⟧. In any event, we shall prove this in Example⟨3⟩⟨/3⟩, below. In particular ⟦5⟧ is an alternating series and satisfies all of the conditions of the alternating series test, Theorem⟨7⟩⟨/7⟩a: ⟦9⟧ So the alternating series test guarantees that, if we approximate, for example, ⟦11⟧ then the error in this approximation lies between ⟦13⟧ and the next term in the series, which is ⟦15⟧. That is ⟦17⟧ so that ⟦19⟧ which, to seven decimal places says ⟦21⟧ (To seven decimal places ⟦23⟧.)",
+   "zh": null
+  },
+  {
+   "i": "5.8.3",
+   "t": "p",
+   "en": "The alternating series test tells us that, for any natural number ⟦1⟧, the error that we make when we approximate ⟦3⟧ by the partial sum ⟦5⟧ has magnitude no larger than ⟦7⟧. This tends to zero spectacularly quickly as ⟦9⟧ increases, simply because ⟦11⟧ increases spectacularly quickly as ⟦13⟧ increases ⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩. For example ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.9.1",
+   "t": "h3",
+   "en": "Computing ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2",
+   "t": "p",
+   "en": "We will shortly see, in Example ⟨1⟩⟨/1⟩, that if ⟦3⟧, then ⟦5⟧ Suppose that we have to compute ⟦7⟧ to within an accuracy of ⟦9⟧. Since ⟦11⟧, we can get ⟦13⟧ by evaluating ⟦15⟧ at ⟦17⟧, so that ⟦19⟧ By the alternating series test, this series converges. Also by the alternating series test, approximating ⟦21⟧ by throwing away all but the first ⟦23⟧ terms ⟦25⟧ introduces an error whose magnitude is no more than the magnitude of the first term that we threw away. ⟦27⟧ To achieve an error that is no more than ⟦29⟧, we have to choose ⟦31⟧ so that ⟦33⟧ The best way to do so is simply to guess we are not going to be able to manipulate the inequality ⟦36⟧ into the form ⟦38⟧, and even if we could, it would not be worth the effort. We need to choose ⟦40⟧ so that the denominator ⟦42⟧ is at least ⟦44⟧. That is easy, because the denominator contains the factor ⟦46⟧ which is at least ⟦48⟧ whenever ⟦50⟧, i.e. whenever ⟦52⟧. So we will achieve an error of less than ⟦54⟧ if we choose ⟦56⟧. ⟦58⟧ This is not the smallest possible choice of ⟦60⟧, but in practice that just doesn't matter your computer is not going to care whether or not you ask it to compute a few extra terms. If you really need the smallest ⟦63⟧ that obeys ⟦65⟧, you can next just try ⟦67⟧, then ⟦69⟧, and so on. ⟦71⟧ So in this problem, the smallest acceptable ⟦73⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "The Ratio Test",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "The idea behind the ratio test comes from a reexamination of the geometric series. Recall that the geometric series ⟦1⟧ converges when ⟦3⟧ and diverges otherwise. So the convergence of this series is completely determined by the number ⟦5⟧. This number is just the ratio of successive terms that is ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "In general the ratio of successive terms of a series, ⟦1⟧, is not constant, but depends on ⟦3⟧. However, as we have noted above, the convergence of a series ⟦5⟧ is determined by the behaviour of its terms when ⟦7⟧ is large. In this way, the behaviour of this ratio when ⟦9⟧ is small tells us nothing about the convergence of the series, but the limit of the ratio as ⟦11⟧ does. This is the basis of the ratio test.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "h3",
+   "en": "Ratio Test",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.7.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.7.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , or ⟦4⟧ , then ⟦7⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any positive integer and assume that ⟦3⟧ for all ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1",
+   "t": "p",
+   "en": "Beware that the ratio test provides absolutely no conclusion about the convergence or divergence of the series ⟦1⟧ if ⟦3⟧. See Example ⟨5⟩⟨/5⟩, below.",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "p",
+   "en": "(a) Pick any number ⟦1⟧ obeying ⟦3⟧. We are assuming that ⟦5⟧ approaches ⟦7⟧ as ⟦9⟧. In particular there must be some natural number ⟦11⟧ so that ⟦13⟧ for all ⟦15⟧. So ⟦17⟧ for all ⟦19⟧. In particular ⟦21⟧ for all ⟦23⟧. The series ⟦25⟧ is a geometric series with ratio ⟦27⟧ smaller than one in magnitude and so converges. Consequently, by the comparison test with ⟦29⟧ replaced by ⟦31⟧ and ⟦33⟧ replaced by ⟦35⟧, the series ⟦37⟧ converges. So the series ⟦39⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2",
+   "t": "p",
+   "en": "(b) We are assuming that ⟦1⟧ approaches ⟦3⟧ as ⟦5⟧. In particular there must be some natural number ⟦7⟧ so that ⟦9⟧ for all ⟦11⟧. So ⟦13⟧ for all ⟦15⟧. That is, ⟦17⟧ increases as ⟦19⟧ increases as long as ⟦21⟧. So ⟦23⟧ for all ⟦25⟧ and ⟦27⟧ cannot converge to zero as ⟦29⟧. So the series diverges by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.6.2",
+   "t": "p",
+   "en": "Fix any two nonzero real numbers ⟦1⟧ and ⟦3⟧. We have already seen in Example⟨5⟩⟨/5⟩ and Lemma⟨7⟩⟨/7⟩ we have just renamed ⟦10⟧ to ⟦12⟧ that the geometric series ⟦15⟧ converges when ⟦17⟧ and diverges when ⟦19⟧. We are now going to consider a new series, constructed by differentiating ⟨21⟩⟨21.0⟩Footnote⟨/21.0⟩⟦21.1⟧⟨/21⟩ each term in the geometric series ⟦23⟧. This new series is ⟦25⟧ Let's apply the ratio test. ⟦27⟧ The ratio test now tells us that the series ⟦29⟧ converges if ⟦31⟧ and diverges if ⟦33⟧. It says nothing about the cases ⟦35⟧. But in both of those cases ⟦37⟧ does not converge to zero as ⟦39⟧ and the series diverges by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "Notice that in the above example, we had to apply another convergence test in addition to the ratio test. This will be commonplace when we reach power series and Taylor series the ratio test will tell us something like",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "The series converges for ⟦1⟧ and diverges for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9",
+   "t": "p",
+   "en": "Of course, we will still have to to determine what happens when ⟦1⟧. To determine convergence or divergence in those cases we will need to use one of the other tests we have seen.",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.10.2",
+   "t": "p",
+   "en": "Once again, fix any two nonzero real numbers ⟦1⟧ and ⟦3⟧. We again start with the geometric series ⟦5⟧ but this time we construct a new series by integrating ⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ each term, ⟦9⟧, from ⟦11⟧ to ⟦13⟧ giving ⟦15⟧. The resulting new series is ⟦17⟧ To apply the ratio test we need to compute ⟦19⟧ The ratio test now tells us that the series ⟦21⟧ converges if ⟦23⟧ and diverges if ⟦25⟧. It says nothing about the cases ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.10.3",
+   "t": "p",
+   "en": "If ⟦1⟧, the series reduces to ⟦3⟧ which is just ⟦5⟧ times the harmonic series, which we know diverges, by Example ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.10.4",
+   "t": "p",
+   "en": "If ⟦1⟧, the series reduces to ⟦3⟧ which converges by the alternating series test. See Example ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.10.5",
+   "t": "p",
+   "en": "In conclusion, the series ⟦1⟧ converges if and only if ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11",
+   "t": "p",
+   "en": "The ratio test is often quite easy to apply, but one must always be careful when the limit of the ratio is ⟦1⟧. The next example illustrates this.",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.12.2",
+   "t": "p",
+   "en": "In this example, we are going to see three different series that all have ⟦1⟧. One is going to diverge and the other two are going to converge.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0.0",
+   "t": "li",
+   "en": "The first series is the harmonic series ⟦1⟧ We have already seen, in Example ⟨4⟩⟨/4⟩, that this series diverges. It has ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0.1",
+   "t": "li",
+   "en": "The second series is the alternating harmonic series ⟦1⟧ We have already seen, in Example ⟨4⟩⟨/4⟩, that this series converges. But it also has ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0.2",
+   "t": "li",
+   "en": "The third series is ⟦1⟧ We have already seen, in Example ⟨4⟩⟨/4⟩ with ⟦6⟧ , that this series converges. But it also has ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13",
+   "t": "p",
+   "en": "Let's do a somewhat artificial example that forces us to combine a few of the techniques we have seen.",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.0",
+   "t": "li",
+   "en": "Let us start with the ratio test so we compute ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.1",
+   "t": "li",
+   "en": "The ratio test then tells us that if ⟦1⟧ the series diverges, while when ⟦4⟧ the series converges.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.2",
+   "t": "li",
+   "en": "This leaves us with the cases ⟦1⟧ and ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.3",
+   "t": "li",
+   "en": "Setting ⟦1⟧ gives the series ⟦4⟧ The fact that the terms alternate here suggests that we use the alternating series test. That will show that this series converges provided ⟦7⟧ decreases as ⟦10⟧ increases. So we define the function ⟦13⟧ (which is constructed by replacing the ⟦16⟧ in ⟦19⟧ with ⟦22⟧ ) and verify that ⟦25⟧ is a decreasing function of ⟦28⟧ . To prove that, it suffices to show its derivative is negative when ⟦31⟧ : ⟦34⟧ When ⟦37⟧ this is negative and so ⟦40⟧ is a decreasing function. Thus we can apply the alternating series test to show that the series converges when ⟦43⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.3.4",
+   "t": "li",
+   "en": "When ⟦1⟧ the series becomes ⟦4⟧ Notice that when ⟦7⟧ is large, the summand is approximately ⟦10⟧ which suggests that the series will diverge by comparison with ⟦13⟧ . To formalise this, we can use the limit comparison theorem: ⟦16⟧ So since this ratio has a finite limit and the series ⟦19⟧ diverges, we know that our series also diverges.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2",
+   "t": "p",
+   "en": "Again, the convergence of this series will depend on ⟦1⟧. ⟦3⟧ So in summary the series converges when ⟦5⟧ and diverges otherwise.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Convergence Test List",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.0.0.2.0",
+   "t": "li",
+   "en": "works well when the ⟦1⟧ term in the series ⟨4⟩fails⟨/4⟩ to converge to zero as ⟦6⟧ tends to infinity",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.0.0",
+   "t": "p",
+   "en": "⟨0⟩Divergence Test⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0.2.0",
+   "t": "li",
+   "en": "works well when successive terms in the series alternate in sign",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0.2.1",
+   "t": "li",
+   "en": "don't forget to check that successive terms decrease in magnitude and tend to zero as ⟦1⟧ tends to infinity",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0",
+   "t": "p",
+   "en": "⟨0⟩Alternating Series Test⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0.2.0",
+   "t": "li",
+   "en": "works well when, if you substitute ⟦1⟧ for ⟦4⟧ in the ⟦7⟧ term you get a function, ⟦10⟧ , that you can integrate",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0.2.1",
+   "t": "li",
+   "en": "don't forget to check that ⟦1⟧ and that ⟦4⟧ decreases as ⟦7⟧ increases",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0",
+   "t": "p",
+   "en": "⟨0⟩Integral Test⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0.2.0",
+   "t": "li",
+   "en": "works well when ⟦1⟧ simplifies enough that you can easily compute ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0.2.1",
+   "t": "li",
+   "en": "this often happens when ⟦1⟧ contains powers, like ⟦4⟧ , or factorials, like ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0.2.2",
+   "t": "li",
+   "en": "don't forget that ⟦1⟧ tells you nothing about the convergence/divergence of the series",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0",
+   "t": "p",
+   "en": "⟨0⟩Ratio Test⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0.2.0",
+   "t": "li",
+   "en": "works well when, for very large ⟦1⟧ , the ⟦4⟧ term ⟦7⟧ is approximately the same as a simpler term ⟦10⟧ (see Example ⟨13⟩⟨/13⟩) and it is easy to determine whether or not ⟦15⟧ converges",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0.2.1",
+   "t": "li",
+   "en": "don't forget to check that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0.2.2",
+   "t": "li",
+   "en": "usually the Limit Comparison Test is easier to apply than the Comparison Test",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0",
+   "t": "p",
+   "en": "⟨0⟩Comparison Test and Limit Comparison Test⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "We now have half a dozen convergence tests: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "Optional The Leaning Tower of Books",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "Imagine that you are about to stack a bunch of identical books on a table. But you don't want to just stack them exactly vertically. You want to built a ⟨1⟩leaning tower of books⟨/1⟩ that overhangs the edge of the table as much as possible.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.0.0",
+   "t": "p",
+   "en": "Let's start by just putting book #1 on the table. It's the red book labelled ⟨1⟩⟦1.0⟧⟨/1⟩ in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.0.4.7.0",
+   "t": "li",
+   "en": "In order for the book to not topple off of the table, we need its centre of mass to lie above the table. That is, we need the ⟦1⟧ -coordinate of the centre mass of ⟦4⟧ , which we shall denote ⟦7⟧ , to obey ⟦10⟧ Assuming that our books have uniform density and are of length ⟦13⟧ , ⟦16⟧ will be exactly half way between the right hand end of the book, which is at ⟦19⟧ , and the left hand end of the book, which is at ⟦22⟧ . So ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.0.4",
+   "t": "p",
+   "en": "Use a horizontal ⟦1⟧-axis with ⟦3⟧ corresponding to the right hand edge of the table. Imagine that we have placed book #1 so that its right hand edge overhangs the end of the table by a distance ⟦5⟧. ⟦7⟧ Thus book #1 does not topple off of the table provided ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1.0",
+   "t": "p",
+   "en": "Now let's put books #1 and #2 on the table, with the right hand edge of book #1 at ⟦1⟧ and the right hand edge of book #2 at ⟦3⟧, as in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1.4.0.0",
+   "t": "li",
+   "en": "In order for book #2 to not topple off of book #1, we need the centre of mass of book #2 to lie above book #1. That is, we need the ⟦1⟧ -coordinate of the centre mass of ⟦4⟧ , which is ⟦7⟧ , to obey ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1.4.0.1.0",
+   "t": "p",
+   "en": "Assuming that book #2 does not topple off of book #1, we still need to arrange that the pair of books does not topple off of the table. Think of the pair of books as the combined red object in the figure",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1.4.0.1.4",
+   "t": "p",
+   "en": "In order for the combined red object to not topple off of the table, we need the centre of mass of the combined red object to lie above the table. That is, we need the ⟦1⟧-coordinate of the centre mass of the combined red object, which we shall denote ⟦3⟧, to obey ⟦5⟧ The centre of mass of the combined red object is the weighted average ⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ of the centres of mass of ⟦9⟧ and ⟦11⟧. As ⟦13⟧ and ⟦15⟧ have the same weight, ⟦17⟧ and the combined red object does not topple off of the table if ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1.4",
+   "t": "p",
+   "en": "⟦0⟧ In conclusion, our two-book tower survives if ⟦2⟧ In particular we may choose ⟦4⟧ and ⟦6⟧ to satisfy ⟦8⟧ and ⟦10⟧. Then, substituting ⟦12⟧ into ⟦14⟧ gives ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.0",
+   "t": "p",
+   "en": "Before considering the general ⟨1⟩⟦1.0⟧ -book tower⟨/1⟩, let's now put books #1, #2 and #3 on the table, with the right hand edge of book #1 at ⟦3⟧, the right hand edge of book #2 at ⟦5⟧, and the right hand edge of book #3 at ⟦7⟧, as in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4.0.0",
+   "t": "li",
+   "en": "In order for book #3 to not topple off of book #2, we need the centre of mass of book #3 to lie above book #2. That is, we need the ⟦1⟧ -coordinate of the centre mass of ⟦4⟧ , which is ⟦7⟧ , to obey ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4.0.1.0",
+   "t": "p",
+   "en": "Assuming that book #3 does not topple off of book #2, we still need to arrange that the pair of books, book #2 plus book #3 (the red object in the figure below), does not topple off of book #1.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4.0.1.4",
+   "t": "p",
+   "en": "In order for this combined red object to not topple off of book #1, we need the ⟦1⟧-coordinate of its centre mass, which we denote ⟦3⟧, to obey ⟦5⟧ The centre of mass of the combined red object is the weighted average of the centre of masses of ⟦7⟧ and ⟦9⟧. As ⟦11⟧ and ⟦13⟧ have the same weight, ⟦15⟧ and the combined red object does not topple off of book #1 if ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4.0.2.0",
+   "t": "p",
+   "en": "Assuming that book #3 does not topple off of book #2, and also that the combined book #2 plus book #3 does not topple off of book #1, we still need to arrange that the whole tower of books, book #1 plus book #2 plus book #3 (the red object in the figure below), does not topple off of the table.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4.0.2.4",
+   "t": "p",
+   "en": "In order for this combined red object to not topple off of the table, we need the ⟦1⟧-coordinate of its centre mass, which we denote ⟦3⟧, to obey ⟦5⟧ The centre of mass of the combined red object is the weighted average of the centre of masses of ⟦7⟧ and ⟦9⟧ and ⟦11⟧. As they all have the same weight, ⟦13⟧ and the combined red object does not topple off of the table if ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2.4",
+   "t": "p",
+   "en": "⟦0⟧ In conclusion, our three-book tower survives if ⟦2⟧ In particular, we may choose ⟦4⟧, ⟦6⟧ and ⟦8⟧ to satisfy ⟦10⟧ Substituting the second equation into the first gives ⟦12⟧ Next substituting the third equation into the second, and then using the formula above for ⟦14⟧, gives ⟦16⟧ and finally ⟦18⟧",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.3",
+   "t": "li",
+   "en": "We are finally ready for the general ⟨1⟩⟦1.0⟧ -book tower⟨/1⟩. Stack ⟦3⟧ books on the table, with book ⟦6⟧ on the bottom and book ⟦9⟧ at the top, and with the right hand edge of book #⟦12⟧ at ⟦15⟧ . The same centre of mass considerations as above show that the tower survives if ⟦18⟧ In particular, we may choose the ⟦21⟧ 's to obey ⟦24⟧ Substituting ⟦27⟧ from the second equation into the first equation gives ⟦30⟧ Substituting ⟦33⟧ from the third equation into the second equation gives ⟦36⟧ Just keep going. We end up with ⟦39⟧ Our overhang is ⟦42⟧ . This is ⟦45⟧ times the ⟦48⟧ partial sum of the harmonic series ⟦51⟧ . As we saw in Example ⟨54⟩⟨/54⟩ (the ⟦56⟧ test), the harmonic series diverges. So, as ⟦59⟧ goes to infinity ⟦62⟧ also goes to infinity. We may make the overhang as large ⟨65⟩⟨65.0⟩Footnote⟨/65.0⟩⟦65.1⟧⟨/65⟩ as we like!",
+   "zh": null
+  },
+  {
+   "i": "8.3",
+   "t": "p",
+   "en": "How big an overhang can you get? The answer to that question, which we'll now derive, uses a series! ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0",
+   "t": "h3",
+   "en": "Optional The Root Test",
+   "zh": null
+  },
+  {
+   "i": "9.1",
+   "t": "p",
+   "en": "There is another test that is very similar in spirit to the ratio test. It also comes from a reexamination of the geometric series ⟦1⟧ The ratio test was based on the observation that ⟦3⟧, which largely determines whether or not the series converges, could be found by computing the ratio ⟦5⟧. The root test is based on the observation that ⟦7⟧ can also be determined by looking that the ⟦9⟧ root of the ⟦11⟧ term with ⟦13⟧ very large: ⟦15⟧ Of course, in general, the ⟦17⟧ term is not exactly ⟦19⟧. However, if for very large ⟦21⟧, the ⟦23⟧ term is approximately proportional to ⟦25⟧, with ⟦27⟧ given by the above limit, we would expect the series to converge when ⟦29⟧ and diverge when ⟦31⟧. That is indeed the case.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "9.2.1",
+   "t": "h3",
+   "en": "Root Test",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.1.5.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.1.5.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , or ⟦4⟧ , then ⟦7⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ exists or is ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.3.1.1",
+   "t": "p",
+   "en": "Beware that the root test provides absolutely no conclusion about the convergence or divergence of the series ⟦1⟧ if ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "9.4.1",
+   "t": "p",
+   "en": "(a) Pick any number ⟦1⟧ obeying ⟦3⟧. We are assuming that ⟦5⟧ approaches ⟦7⟧ as ⟦9⟧. In particular there must be some natural number ⟦11⟧ so that ⟦13⟧ for all ⟦15⟧. So ⟦17⟧ for all ⟦19⟧ and the series ⟦21⟧ converges by comparison to the geometric series ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "9.4.2",
+   "t": "p",
+   "en": "(b) We are assuming that ⟦1⟧ approaches ⟦3⟧ (or grows unboundedly) as ⟦5⟧. In particular there must be some natural number ⟦7⟧ so that ⟦9⟧ for all ⟦11⟧. So ⟦13⟧ for all ⟦15⟧ and the series diverges by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "9.5.2.7.0",
+   "t": "li",
+   "en": "Write ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.5.2.7.1",
+   "t": "li",
+   "en": "We compute ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.5.2.7.2",
+   "t": "li",
+   "en": "We'll now show that the limit of ⟦1⟧ as ⟦4⟧ is exactly ⟦7⟧ . To do, so we first compute the limit of the logarithm. ⟦10⟧ So ⟦13⟧ An essentially identical computation also gives that ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.5.2.7.3",
+   "t": "li",
+   "en": "So ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.5.2",
+   "t": "p",
+   "en": "We have already used the ratio test, in Example ⟨1⟩⟨/1⟩, to show that this series converges when ⟦3⟧ and diverges when ⟦5⟧. We'll now use the root test to draw the same conclusions. ⟦7⟧ and the root test also tells us that if ⟦9⟧ the series diverges, while when ⟦11⟧ the series converges.",
+   "zh": null
+  },
+  {
+   "i": "9.6",
+   "t": "p",
+   "en": "We have done the last example once, in Example ⟨1⟩⟨/1⟩, using the ratio test and once, in Example ⟨3⟩⟨/3⟩, using the root test. It was clearly much easier to use the ratio test. Here is an example that is most easily handled by the root test.",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "9.7.2",
+   "t": "p",
+   "en": "Write ⟦1⟧. Then ⟦3⟧ Now we take the limit, ⟦5⟧ by Example 3.7.20 in the CLP-1 text with ⟦7⟧. As the limit is strictly smaller than ⟦9⟧, the series ⟦11⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "9.7.3",
+   "t": "p",
+   "en": "To draw the same conclusion using the ratio test, one would have to show that the limit of ⟦1⟧ as ⟦3⟧ is strictly smaller than 1. It's clearly better to stick with the root test.",
+   "zh": null
+  },
+  {
+   "i": "10.0",
+   "t": "h3",
+   "en": "Optional Harmonic and Basel Series",
+   "zh": null
+  },
+  {
+   "i": "10.1.0",
+   "t": "h4",
+   "en": "The Harmonic Series",
+   "zh": null
+  },
+  {
+   "i": "10.1.1",
+   "t": "p",
+   "en": "The series ⟦1⟧ that appeared in Warning ⟨3⟩⟨/3⟩, is called the Harmonic series ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩, and its partial sums ⟦7⟧ are called the Harmonic numbers. Though these numbers have been studied at least as far back as Pythagoras, the divergence of the series was first proved in around 1350 by Nicholas Oresme (1320-5 1382), though the proof was lost for many years and rediscovered by Mengoli (16261686) and the Bernoulli brothers (Johann 16671748 and Jacob 16551705).",
+   "zh": null
+  },
+  {
+   "i": "10.1.2",
+   "t": "p",
+   "en": "Oresme's proof is beautiful and all the more remarkable that it was produced more than 300 years before calculus was developed by Newton and Leibnitz. It starts by grouping the terms of the harmonic series carefully: ⟦1⟧ So one can see that this is ⟦3⟧ and so must diverge ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.1.3",
+   "t": "p",
+   "en": "There are many variations on Oresme's proof for example, using groups of two or three. A rather different proof relies on the inequality ⟦2⟧ which follows immediately from the Taylor series for ⟦4⟧ given in Theorem ⟨6⟩⟨/6⟩. From this we can bound the exponential of the Harmonic numbers: ⟦8⟧ Since ⟦10⟧ grows unboundedly with ⟦12⟧, the harmonic series diverges.",
+   "zh": null
+  },
+  {
+   "i": "10.2.0",
+   "t": "h4",
+   "en": "The Basel Problem",
+   "zh": null
+  },
+  {
+   "i": "10.2.1",
+   "t": "p",
+   "en": "The problem of determining the exact value of the sum of the series ⟦1⟧ is called the Basel problem. The problem is named after the home town of Leonhard Euler, who solved it. One can use telescoping series to show that this series must converge. Notice that ⟦3⟧ Hence we can bound the partial sum: ⟦5⟧ Thus, as ⟦7⟧ increases, the partial sum ⟦9⟧ increases (the series is a sum of positive terms), but is always smaller than ⟦11⟧. So the sequence of partial sums converges.",
+   "zh": null
+  },
+  {
+   "i": "10.2.2",
+   "t": "p",
+   "en": "Mengoli posed the problem of evaluating the series exactly in 1644 and it was solved not entirely rigorously by Euler in 1734. A rigorous proof had to wait another 7 years. Euler used some extremely cunning observations and manipulations of the sine function to show that ⟦3⟧ He used the Maclaurin series ⟦5⟧ and a product formula for sine ⟦7⟧ Extracting the coefficient of ⟦9⟧ from both expansions gives the desired result. The proof of the product formula is well beyond the scope of this course. But notice that at least the values of ⟦11⟧ which make the left hand side of ⟨13⟩⟨/13⟩ zero, namely ⟦15⟧ with ⟦17⟧ integer, are exactly the same as the values of ⟦19⟧ which make the right hand side of ⟨21⟩⟨/21⟩ zero ⟨23⟩⟨23.0⟩Footnote⟨/23.0⟩⟦23.1⟧⟨/23⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.2.3",
+   "t": "p",
+   "en": "This approach can also be used to compute ⟦1⟧ for ⟦3⟧ and show that they are rational multiples ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ of ⟦7⟧. The corresponding series of odd powers are significantly nastier and getting closed form expressions for them remains a famous open problem.",
+   "zh": null
+  },
+  {
+   "i": "11.0",
+   "t": "h3",
+   "en": "Optional Some Proofs",
+   "zh": null
+  },
+  {
+   "i": "11.1",
+   "t": "p",
+   "en": "In this optional section we provide proofs of two convergence tests. We shall repeatedly use the fact that any sequence ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, of real numbers which is increasing (i.e. ⟦9⟧ for all ⟦11⟧) and bounded (i.e. there is a constant ⟦13⟧ such that ⟦15⟧ for all ⟦17⟧) converges. We shall not prove this fact ⟨19⟩⟨19.0⟩Footnote⟨/19.0⟩⟦19.1⟧⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "11.2",
+   "t": "p",
+   "en": "We start with the comparison test, and then move on to the alternating series test.",
+   "zh": null
+  },
+  {
+   "i": "11.3.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "11.3.1",
+   "t": "h3",
+   "en": "The Comparison Test (stated again)",
+   "zh": null
+  },
+  {
+   "i": "11.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.3.2.1.5.0",
+   "t": "li",
+   "en": "If ⟦1⟧ for all ⟦4⟧ and ⟦7⟧ converges, then ⟦10⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "11.3.2.1.5.1",
+   "t": "li",
+   "en": "If ⟦1⟧ for all ⟦4⟧ and ⟦7⟧ diverges, then ⟦10⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "11.3.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a natural number and let ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "11.4.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "11.4.1",
+   "t": "p",
+   "en": "(a) By hypothesis ⟦1⟧ converges. So it suffices to prove that ⟦3⟧ converges, because then, by our Arithmetic of series Theorem ⟨5⟩⟨/5⟩, ⟦7⟧ will converge too. But for all ⟦9⟧, ⟦11⟧ so that, for all ⟦13⟧, the partial sums ⟦15⟧ increase with ⟦17⟧, but never gets bigger than the finite number ⟦19⟧. So the partial sums ⟦21⟧ converge as ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.4.2",
+   "t": "p",
+   "en": "(b) For all ⟦1⟧, the partial sum ⟦3⟧ By hypothesis, ⟦5⟧, and hence ⟦7⟧, grows without bound as ⟦9⟧. So ⟦11⟧ as ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "11.5.1",
+   "t": "h3",
+   "en": "Alternating Series Test (stated again)",
+   "zh": null
+  },
+  {
+   "i": "11.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "11.5.2.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "11.5.2.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ for all ⟦3⟧ (i.e. the sequence is monotone decreasing) and",
+   "zh": null
+  },
+  {
+   "i": "11.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a sequence of real numbers that obeys ⟦3⟧ Then ⟦5⟧ converges and, for each natural number ⟦7⟧, ⟦9⟧ is between ⟦11⟧ and (the first dropped term) ⟦13⟧. Here ⟦15⟧ is, as previously, the ⟦17⟧ partial sum ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "11.6.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "11.6.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be an even natural number. Then the ⟦3⟧ partial sum obeys ⟦5⟧ and ⟦7⟧ So the sequence ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧ of even partial sums is a bounded, increasing sequence and hence converges to some real number ⟦17⟧. Since ⟦19⟧ and ⟦21⟧ converges zero as ⟦23⟧, the odd partial sums ⟦25⟧ also converge to ⟦27⟧. That ⟦29⟧ is between ⟦31⟧ and (the first dropped term) ⟦33⟧ was already proved in §⟨35⟩⟨/35⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.1",
+   "t": "p",
+   "en": "Select the series below that diverge by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.2",
+   "t": "p",
+   "en": "(A) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.3",
+   "t": "p",
+   "en": "(B) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.4",
+   "t": "p",
+   "en": "(C)⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.1.5",
+   "t": "p",
+   "en": "(D) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.2.1",
+   "t": "p",
+   "en": "That is, which series have terms whose limit is not zero?",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.3.1",
+   "t": "p",
+   "en": "(B), (C)",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ , so the divergence test is inconclusive. It's true that this series diverges, but we can't show it using the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ , which is not zero, so the divergence test tells us this series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.1.0.2.0",
+   "t": "p",
+   "en": "We'll show below that ⟦1⟧ does not exist. In particular, it is not zero. Therefore, the divergence test tells us this series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.1.0.2.2",
+   "t": "p",
+   "en": "Now we'll show that ⟦1⟧ does not exist. Suppose that it does exist and takes the value ⟦3⟧. We will now see that this assumption leads to a contradiction. Add together the two trig identities (see Appendix ⟨5⟩⟨/5⟩) ⟦7⟧ This gives ⟦9⟧ Taking the limit ⟦11⟧ gives ⟦13⟧. Since ⟦15⟧, this forces ⟦17⟧. Now the first trig identity above gives ⟦19⟧ Taking the limit as ⟦21⟧ of that gives ⟦23⟧ But that provides the contradiction. Because ⟦25⟧, we can't have both ⟦27⟧ and ⟦29⟧ converging to zero. So ⟦31⟧ does not exist.",
+   "zh": null
+  },
+  {
+   "i": "12.0.0.4.1.0.3",
+   "t": "li",
+   "en": "For all whole numbers ⟦1⟧ , ⟦4⟧ , so ⟦7⟧ and the divergence test is inconclusive.",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.1",
+   "t": "p",
+   "en": "Select the series below whose terms satisfy the conditions to apply the integral test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.2",
+   "t": "p",
+   "en": "(A) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.3",
+   "t": "p",
+   "en": "(B) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.4",
+   "t": "p",
+   "en": "(C)⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.1.5",
+   "t": "p",
+   "en": "(D) ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.2.1",
+   "t": "p",
+   "en": "That is, if ⟦1⟧ is a function with ⟦3⟧ for all whole numbers ⟦5⟧, is ⟦7⟧ nonnegative and decreasing?",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.3.1",
+   "t": "p",
+   "en": "(A)",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.1.13.0",
+   "t": "li",
+   "en": "⟦0⟧ , which is positive and decreasing for all ⟦3⟧ , so the integral test does apply here.",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.1.13.1",
+   "t": "li",
+   "en": "⟦0⟧ , which is not decreasing in fact, it goes to infinity. So, the integral test does not apply here. (The divergence test tells us the series diverges, though.)",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.1.13.2",
+   "t": "li",
+   "en": "⟦0⟧ , which is neither consistently positive nor consistently decreasing, so the integral test does not apply. (The divergence test tells us the series diverges, though.)",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.1.13.3",
+   "t": "li",
+   "en": "⟦0⟧ is positive for all whole numbers ⟦3⟧ . To determine whether it is decreasing, we consider its derivative. ⟦6⟧ This is sometimes positive, and sometimes negative. (For example, if ⟦9⟧ , ⟦12⟧ , but if ⟦15⟧ then ⟦18⟧ .) Then ⟦21⟧ is not a decreasing function, so the integral test does not apply.",
+   "zh": null
+  },
+  {
+   "i": "12.0.1.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function with ⟦3⟧ for all whole numbers ⟦5⟧. In order to apply the integral test (Theorem ⟨7⟩⟨/7⟩) we need ⟦9⟧ to be positive and decreasing for all sufficiently large values of ⟦11⟧. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.1",
+   "t": "p",
+   "en": "Suppose there is some threshold after which a person is considered old, and before which they are young.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.2.1.0",
+   "t": "li",
+   "en": "Suppose I am older than Olaf. Am I old?",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.2.1.1",
+   "t": "li",
+   "en": "Suppose I am younger than Olaf. Am I old?",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.2.1.2",
+   "t": "li",
+   "en": "Suppose I am older than Yuan. Am I young?",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.2.1.3",
+   "t": "li",
+   "en": "Suppose I am younger than Yuan. Am I young?",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.1.2",
+   "t": "p",
+   "en": "Let Olaf be an old person, and let Yuan be a young person. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.2.1",
+   "t": "p",
+   "en": "This isn't a trick. It's meant to give you intuition to the direct comparison test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.3.1",
+   "t": "p",
+   "en": "(a) I am old⟦1⟧ (b) not enough information to tell",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.3.2",
+   "t": "p",
+   "en": "(c) not enough information to tell ⟦1⟧ (d) I am young",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.1",
+   "t": "p",
+   "en": "(a) If Olaf is old, and I am ⟨1⟩even older⟨/1⟩, then I am old as well.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.2",
+   "t": "p",
+   "en": "(b) If Olaf is old, and I am {not as old}, then perhaps I am old as well (just slightly less so), or perhaps I am young. There is not enough information to tell.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.3",
+   "t": "p",
+   "en": "(c) If Yuan is young, and I am older, then perhaps I am much older and I am old, or perhaps I am only a little older, and I am young. There is not enough information to tell.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.4",
+   "t": "p",
+   "en": "(d) If Yuan is young, and I am ⟨1⟩even younger⟨/1⟩, then I must also be young.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.5",
+   "t": "p",
+   "en": "Another way to think about this is with a timeline of birthdates. People born before the threshold are old, and people born after it are young.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.7",
+   "t": "p",
+   "en": "If I'm born before (older than) Olaf, I'm born before the threshold, so I'm old. If I'm born after (younger than) Yuan I'm born after the threshold, so I'm young.",
+   "zh": null
+  },
+  {
+   "i": "12.0.2.4.9",
+   "t": "p",
+   "en": "If I'm born after Olaf or before Yuan, I don't know which side of the threshold I'm on. I could be old or I could be young.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.1.1",
+   "t": "p",
+   "en": "Below are graphs of two sequences with positive terms. Assume the sequences continue as shown. Fill in the table with conclusions that can be made from the direct comparison test, if any.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.1.3.0.0.0.1",
+   "t": "td",
+   "en": "if ⟦1⟧ converges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.1.3.0.0.0.2",
+   "t": "td",
+   "en": "if ⟦1⟧ diverges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.2.1",
+   "t": "p",
+   "en": "The comparison test is Theorem⟨1⟩⟨/1⟩. However, rather than trying to memorize which way the inequalities go in all cases, you can use the same reasoning as Question⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.3.1.0.0.0.1",
+   "t": "td",
+   "en": "if ⟦1⟧ converges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.3.1.0.0.0.2",
+   "t": "td",
+   "en": "if ⟦1⟧ diverges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.3.1.0.0.1.2",
+   "t": "td",
+   "en": "inconclusive",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.3.1.0.0.2.1",
+   "t": "td",
+   "en": "inconclusive",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.1",
+   "t": "p",
+   "en": "The comparison test is Theorem⟨1⟩⟨/1⟩. However, rather than trying to memorize which way the inequalities go in all cases, we use the same reasoning as Question⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.2",
+   "t": "p",
+   "en": "If a sequence has positive terms, it either converges, or it diverges to infinity, with the partial sums increasing and increasing without bound. If one sequence diverges, and the other sequence is larger, then the other sequence diverges just like being older than an old person makes you old.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.3",
+   "t": "p",
+   "en": "If ⟦1⟧ converges, and ⟦3⟧ is the red (larger) series, then ⟦5⟧ converges: it's smaller than a sequence that doesn't add up to infinity, so it too does not add up to infinity.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.4",
+   "t": "p",
+   "en": "If ⟦1⟧ diverges, and ⟦3⟧ is the blue (smaller) series, then ⟦5⟧ diverges: it's larger than a sequence that adds up to infinity, so it too adds up to infinity.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.5",
+   "t": "p",
+   "en": "In the other cases, we can't say anything. If ⟦1⟧ is the red (larger) series, and ⟦3⟧ diverges, then perhaps ⟦5⟧ behaves similarly to ⟦7⟧ and ⟦9⟧ diverges, or perhaps ⟦11⟧ is much, much smaller than ⟦13⟧ and ⟦15⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.6",
+   "t": "p",
+   "en": "Similarly, if ⟦1⟧ is the blue (smaller) series, and ⟦3⟧ converges, then perhaps ⟦5⟧ behaves similarly to ⟦7⟧ and ⟦9⟧ converges, or perhaps ⟦11⟧ is much, much bigger than ⟦13⟧ and ⟦15⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.7.0.0.0.1",
+   "t": "td",
+   "en": "if ⟦1⟧ converges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.7.0.0.0.2",
+   "t": "td",
+   "en": "if ⟦1⟧ diverges",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.7.0.0.1.2",
+   "t": "td",
+   "en": "inconclusive",
+   "zh": null
+  },
+  {
+   "i": "12.0.3.4.7.0.0.2.1",
+   "t": "td",
+   "en": "inconclusive",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.1.5.0",
+   "t": "li",
+   "en": "⟦0⟧ compared to the divergent series ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.1.5.1",
+   "t": "li",
+   "en": "⟦0⟧ compared to the convergent series ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.1.5.2",
+   "t": "li",
+   "en": "⟦0⟧ compared to the convergent series ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.1.5.3",
+   "t": "li",
+   "en": "⟦0⟧ compared to the divergent series ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.1.1",
+   "t": "p",
+   "en": "For each pair of series below, decide whether the second series is a valid comparison series to determine the convergence of the first series, using the ⟨1⟩direct⟨/1⟩ comparison test and/or the ⟨3⟩limit⟨/3⟩ comparison test. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.2.1",
+   "t": "p",
+   "en": "Think about Question⟨1⟩⟨/1⟩ to remind yourself which way the inequalities have to go for direct comparison.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.2.2",
+   "t": "p",
+   "en": "Note that all the comparison series have positive terms, so we don't need to worry about that part of the limit comparison test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.3.1",
+   "t": "p",
+   "en": "(a) both direct comparison and limit comparison",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.3.2",
+   "t": "p",
+   "en": "(b) direct comparison",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.3.3",
+   "t": "p",
+   "en": "(c) limit comparison ⟦1⟧ (d) neither",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.1",
+   "t": "p",
+   "en": "(a) Since ⟦1⟧ is divergent, we can only use it to prove series with ⟨3⟩larger⟨/3⟩ terms are divergent. This is the case here, since ⟦5⟧. So, the direct comparison test is valid.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.2",
+   "t": "p",
+   "en": "For the limit comparison test, we calculate: ⟦1⟧ Since the limit exists and is not zero, the limit comparison test is also valid.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.3",
+   "t": "p",
+   "en": "(b) Since the series ⟦1⟧ converges, we can only use the direct comparison test to show the convergence of a series if its terms have ⟨3⟩smaller⟨/3⟩ absolute values. Indeed, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.4",
+   "t": "p",
+   "en": "so the series are set for a direct comparison.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.5",
+   "t": "p",
+   "en": "To check whether a limit comparison will work, we compute: ⟦1⟧ The limit does not exist, so the limit comparison test is not a valid test to compare these two series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.6",
+   "t": "p",
+   "en": "(c) Since the series ⟦1⟧ converges, we can only use the direct comparison test to conclude something about a series with ⟨3⟩smaller⟨/3⟩ terms. However, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.7",
+   "t": "p",
+   "en": "Therefore the direct comparison test does not apply to this pair of series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.8",
+   "t": "p",
+   "en": "For the limit comparison test, we calculate: ⟦1⟧ Since the limit is a nonzero real number, we can use the limit comparison test to compare this pair of series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.9",
+   "t": "p",
+   "en": "(d) Since the series ⟦1⟧ diverges, we can only use the direct comparison test to show that a series with ⟨3⟩larger⟨/3⟩ terms diverges. However, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.10",
+   "t": "p",
+   "en": "so the direct comparison test isn't valid with this pair of series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.4.4.11",
+   "t": "p",
+   "en": "For the limit comparison test, we calculate: ⟦1⟧ Since the series ⟦3⟧ diverges, it is part (b) of the limit comparison test, Theorem⟨5⟩⟨/5⟩, that is appropriate here. Since the limit is ⟦7⟧, the limit comparison test doesn't apply.",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.1.1",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ is a sequence with ⟦3⟧. Does ⟦5⟧ converge or diverge, or is it not possible to determine this from the information given? Why?",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.2.1",
+   "t": "p",
+   "en": "The divergence test is Theorem⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.3.1",
+   "t": "p",
+   "en": "It diverges by the divergence test, because ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.5.4.1",
+   "t": "p",
+   "en": "It diverges by the divergence test, because ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.0",
+   "t": "p",
+   "en": "What flaw renders the following reasoning invalid?",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.1.0.0",
+   "t": "p",
+   "en": "Q: Determine whether ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.1.0.1.3.0",
+   "t": "li",
+   "en": "Note ⟦1⟧ for ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.1.0.1.3.1",
+   "t": "li",
+   "en": "Note also that ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.1.0.1.3.2",
+   "t": "li",
+   "en": "Therefore, by the Squeeze Theorem, ⟦1⟧ as well.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.1.1.1.0.1",
+   "t": "p",
+   "en": "A: First, we will evaluate ⟦1⟧. ⟦3⟧ So, by the divergence test, ⟦5⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.2.1",
+   "t": "p",
+   "en": "The limit is calculated correctly.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.3.1",
+   "t": "p",
+   "en": "We cannot use the divergence test to show that a series converges. It is inconclusive in this case.",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.6.4.1",
+   "t": "p",
+   "en": "The divergence test (Theorem⟨1⟩⟨/1⟩) is inconclusive when ⟦3⟧. We cannot use the divergence test to show that a series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.1.1.0",
+   "t": "p",
+   "en": "What flaw renders the following reasoning invalid?",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.1.1.1.0.0",
+   "t": "p",
+   "en": "Q: Determine whether ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.1.1.1.0.1",
+   "t": "p",
+   "en": "A: We use the integral test. Let ⟦1⟧. Note ⟦3⟧ is always positive, since ⟦5⟧. Also, ⟦7⟧ is continuous. ⟦9⟧ By the integral test, since the integral diverges, also ⟦11⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.2.1",
+   "t": "p",
+   "en": "It is true that ⟦1⟧ is positive. What else has to be true of ⟦3⟧ for the integral test to apply?",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.3.1",
+   "t": "p",
+   "en": "The integral test does not apply because ⟦1⟧ is not decreasing.",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.7.4.1",
+   "t": "p",
+   "en": "The integral test does not apply because ⟦1⟧ is not decreasing.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.0",
+   "t": "p",
+   "en": "What flaw renders the following reasoning invalid?",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.0",
+   "t": "p",
+   "en": "Q: Determine whether the series ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.1",
+   "t": "p",
+   "en": "A: We want to compare this series to the series ⟦1⟧. Note both this series and the series in the question have positive terms.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.2.5.0",
+   "t": "li",
+   "en": "We note that ⟦1⟧ for ⟦4⟧ sufficiently large.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.2.5.1",
+   "t": "li",
+   "en": "Therefore, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.2.5.2",
+   "t": "li",
+   "en": "Therefore, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.2.5.3",
+   "t": "li",
+   "en": "Since ⟦1⟧ and ⟦4⟧ are both expressions that work out to be positive for the values of ⟦7⟧ under consideration, we can divide both sides of the inequality by these terms without having to flip the inequality. So, ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.2",
+   "t": "p",
+   "en": "First, we find that ⟦1⟧ when ⟦3⟧ is sufficiently large. The justification for this claim is as follows: ⟦5⟧ Now, we claim ⟦7⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.3",
+   "t": "p",
+   "en": "Note ⟦1⟧. This is a geometric series with ⟦3⟧. Since ⟦5⟧, the series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.1.1.1.0.4",
+   "t": "p",
+   "en": "Now, by the Direct Comparison Test, we conclude that ⟦1⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.2.1",
+   "t": "p",
+   "en": "Refer to Question⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.3.1",
+   "t": "p",
+   "en": "The inequality goes the wrong way, so the direct comparison test (with this comparison series) is inconclusive.",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.8.4.1",
+   "t": "p",
+   "en": "The inequality goes the wrong way, so the direct comparison test (with this comparison series) is inconclusive.",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.1",
+   "t": "p",
+   "en": "Which of the series below are alternating?",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.2",
+   "t": "p",
+   "en": "(A) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.3",
+   "t": "p",
+   "en": "(B) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.4",
+   "t": "p",
+   "en": "(C) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.1.5",
+   "t": "p",
+   "en": "(D) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.2.1",
+   "t": "p",
+   "en": "The definition of an alternating series is given in the start of Section⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.3.1",
+   "t": "p",
+   "en": "(B), (D)",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.4.1",
+   "t": "p",
+   "en": "Although the terms of (A) are sometimes negative and sometimes positive, they are not strictly alternating in a positive-negative-positive-negative pattern. For instance, ⟦1⟧ and ⟦3⟧ are both postive. So, (A) is not an alternating series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.4.2",
+   "t": "p",
+   "en": "When ⟦1⟧ is a whole number, ⟦3⟧, so (B) is alternating.",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.4.3",
+   "t": "p",
+   "en": "Since the exponent of ⟦1⟧ in (C) is even, the terms are always positive. Therefore (C) is not alternating.",
+   "zh": null
+  },
+  {
+   "i": "12.0.9.4.4",
+   "t": "p",
+   "en": "(D) is an alternating series.",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.1.1",
+   "t": "p",
+   "en": "Give an example of a convergent series for which the ratio test is inconclusive.",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.2.1",
+   "t": "p",
+   "en": "For the ratio test to be inconclusive, ⟦1⟧ should be 1 or nonexistent.",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.3.1",
+   "t": "p",
+   "en": "One possible answer: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.4.1",
+   "t": "p",
+   "en": "One possible answer: ⟦1⟧. This series converges (it's a ⟦3⟧-series with ⟦5⟧), but if we take the ratio of consecutive terms: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.10.4.2",
+   "t": "p",
+   "en": "The limit of the ratio is 1, so the ratio test is inconclusive.",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.1.1",
+   "t": "p",
+   "en": "Imagine you're taking an exam, and you momentarily forget exactly how the inequality in the ratio test works. You remember there's a ratio, but you don't remember which term goes on top; you remember there's something about the limit being greater than or less than one, but you don't remember which way implies convergence.",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.1.2",
+   "t": "p",
+   "en": "Explain why ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.1.3",
+   "t": "p",
+   "en": "or, equivalently, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.1.4",
+   "t": "p",
+   "en": "should mean that the sum ⟦1⟧ ⟨3⟩diverges⟨/3⟩ (rather than converging).",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.2.1",
+   "t": "p",
+   "en": "By the divergence test, for a series ⟦1⟧ to ⟨3⟩converge⟨/3⟩, we need ⟦5⟧. That is, the magnitude (absolute value) of the terms needs to be getting smaller.",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.3.1",
+   "t": "p",
+   "en": "By the divergence test, for a series ⟦1⟧ to ⟨3⟩converge⟨/3⟩, we need ⟦5⟧. That is, the magnitude (absolute value) of the terms needs to be getting smaller. If ⟦7⟧ or (equivalently) ⟦9⟧, then ⟦11⟧ for sufficiently large ⟦13⟧, so the terms are actually ⟨15⟩growing⟨/15⟩ in magnitude. That means the series diverges, by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.11.4.1",
+   "t": "p",
+   "en": "By the divergence test, for a series ⟦1⟧ to ⟨3⟩converge⟨/3⟩, we need ⟦5⟧. That is, the magnitude (absolute value) of the terms needs to be getting smaller. If ⟦7⟧ or (equivalently) ⟦9⟧, then ⟦11⟧ for sufficiently large ⟦13⟧, so the terms are actually ⟨15⟩growing⟨/15⟩ in magnitude. That means the series diverges, by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.1.1.9.0",
+   "t": "li",
+   "en": "⟦0⟧ diverges, while",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.1.1.9.1",
+   "t": "li",
+   "en": "⟦0⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.1.1",
+   "t": "p",
+   "en": "Give an example of a series ⟦1⟧, with a function ⟦3⟧ such that ⟦5⟧ for all whole numbers ⟦7⟧, such that: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is positive and decreasing, then the integral test tells you that the integral and the series either both increase or both decrease. So, in order to find an example with the properties required in the question, you need ⟦3⟧ to ⟨5⟩not⟨/5⟩ be both positive and decreasing.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.3.1",
+   "t": "p",
+   "en": "One possible answer: ⟦1⟧, ⟦3⟧ for every ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.3.2",
+   "t": "p",
+   "en": "By the integral test, any answer will use a function ⟦1⟧ that is ⟨3⟩not⟨/3⟩ both positive and decreasing.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.4.1",
+   "t": "p",
+   "en": "The terms of the series only see a small portion of the domain of the integral. We can try to think of a function ⟦1⟧ that behaves ⟨3⟩nicely⟨/3⟩ when ⟦5⟧ is a whole number (that is, it produces a sequence whose sum converges), but is more unruly when ⟦7⟧ is not a whole number.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.4.2.9.0",
+   "t": "li",
+   "en": "⟦0⟧ Since the limit does not exist, the integral diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.4.2.9.1",
+   "t": "li",
+   "en": "⟦0⟧ . The series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.12.4.2",
+   "t": "p",
+   "en": "For example, suppose ⟦1⟧. Then ⟦3⟧ for every integer ⟦5⟧, but this is not representative of the function as a whole. Indeed, our corresponding series has terms ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.2.1",
+   "t": "p",
+   "en": "Suppose that you want to use the Limit Comparison Test on the series ⟦1⟧ where ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.2.2",
+   "t": "p",
+   "en": "Write down a sequence ⟦1⟧ such that ⟦3⟧ exists and is nonzero. (You don't have to carry out the Limit Comparison Test)",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.3.1",
+   "t": "p",
+   "en": "Review Theorem ⟨1⟩⟨/1⟩ and Example ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.4.1",
+   "t": "p",
+   "en": "One possible answer: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.13.5.1",
+   "t": "p",
+   "en": "When ⟦1⟧ is very large, the term ⟦3⟧ dominates the numerator, and the term ⟦5⟧ dominates the denominator. So when ⟦7⟧ is very large ⟦9⟧. Therefore we should take ⟦11⟧. Note that, with this choice of ⟦13⟧, ⟦15⟧ as desired.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.2.1",
+   "t": "p",
+   "en": "Decide whether each of the following statements is true or false. If false, provide a counterexample. If true provide a brief justification.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.2.2.0.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.2.2.0.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.2.2.0.2",
+   "t": "li",
+   "en": "If ⟦1⟧ and ⟦4⟧ diverges, then ⟦7⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.3.1",
+   "t": "p",
+   "en": "Don't jump to conclusions about properties of the ⟦1⟧'s.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.4.1",
+   "t": "p",
+   "en": "(a) In general false. The harmonic series ⟦1⟧ provides a counterexample.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.4.2",
+   "t": "p",
+   "en": "(b) In general false. If ⟦1⟧, then ⟦3⟧ is again the harmonic series ⟦5⟧, which diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.4.3",
+   "t": "p",
+   "en": "(c) In general false. Take, for example, ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.5.1",
+   "t": "p",
+   "en": "(a) In general false. The harmonic series ⟦1⟧ diverges by the ⟦3⟧-test with ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.5.2",
+   "t": "p",
+   "en": "(b) Be careful. You were not told that the ⟦1⟧'s are positive. So this is false in general. If ⟦3⟧, then ⟦5⟧ is again the harmonic series ⟦7⟧, which diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.0.14.5.3",
+   "t": "p",
+   "en": "(c) In general false. Take, for example, ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.2.1",
+   "t": "p",
+   "en": "Does the series ⟦1⟧ converge?",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.3.1",
+   "t": "p",
+   "en": "Always try the divergence test first (in your head).",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.4.1",
+   "t": "p",
+   "en": "No. It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.0.5.1",
+   "t": "p",
+   "en": "First, we'll check the divergence test. It doesn't always work, but if it does, it's likely the easiest path. ⟦1⟧ Since the limit of the terms being added is not zero, the series diverges by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.2.1",
+   "t": "p",
+   "en": "Determine, with explanation, whether the series ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.3.1",
+   "t": "p",
+   "en": "Which test should you always try first (in your head)?",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.4.1",
+   "t": "p",
+   "en": "It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.1.5.1",
+   "t": "p",
+   "en": "This precise question was asked on a 2014 final exam. Note that the ⟦1⟧ term in the series is ⟦3⟧ and does ⟨5⟩not⟨/5⟩ depend on ⟦7⟧! There are two possibilities. Either this was intentional (and the instructor was being particularly nasty) or it was a typo and the intention was to have ⟦9⟧. In both cases, the limit ⟦11⟧ is nonzero, so the series diverges by the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.2.1",
+   "t": "p",
+   "en": "Determine whether the series ⟦1⟧ is convergent or divergent. If it is convergent, find its value.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.3.1",
+   "t": "p",
+   "en": "Review the integral test, which is Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.4.1",
+   "t": "p",
+   "en": "The series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.5.1",
+   "t": "p",
+   "en": "We usually check the divergence test first, to look for low-hanging fruit. The limit of the terms being added is zero: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.5.2",
+   "t": "p",
+   "en": "so the divergence test is inconclusive. That is, we need to look harder.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.5.3",
+   "t": "p",
+   "en": "Next, we might consider a comparison test these can also provide us (if we're lucky) with an easy path. The terms we're adding look somewhat like ⟦2⟧, but our terms are ⟨4⟩smaller⟨/4⟩ than these terms, which form the terms of the ⟨6⟩divergent⟨/6⟩ harmonic series. So, a direct comparison seems unlikely. Now we search for more exotic tests.",
+   "zh": null
+  },
+  {
+   "i": "12.1.2.5.4",
+   "t": "p",
+   "en": "Let ⟦1⟧. Note ⟦3⟧ is positive and decreases as ⟦5⟧ increases. So, by the integral test, which is Theorem ⟨7⟩⟨/7⟩, the given series converges if and only if the integral ⟦9⟧ converges. Since ⟦11⟧ diverges, the series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.2.1",
+   "t": "p",
+   "en": "A comparison might be helpful try some algebraic manipulation to find a likely series to compare it to.",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.3.1",
+   "t": "p",
+   "en": "It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.4.1",
+   "t": "p",
+   "en": "The terms of the series tend to 0, so we can't use the divergence test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.4.2",
+   "t": "p",
+   "en": "To generate a guess about its convergence, we do the following: ⟦1⟧ We guess that our series behaves like the harmonic series, and the harmonic series diverges (which can be demonstrated by ⟦3⟧-test or integral test). So, we guess that our series diverges. However, in order to directly compare our series to the harmonic series and show our series diverges, our terms would have to be ⟨5⟩bigger⟨/5⟩ than the terms in the harmonic series, and this is not the case. So, we use limit comparison.",
+   "zh": null
+  },
+  {
+   "i": "12.1.3.4.4",
+   "t": "p",
+   "en": "Since 1 is a real number greater than 0, by the Limit Comparison Test, ⟦1⟧ diverges, like ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.1.1",
+   "t": "p",
+   "en": "Evaluate the following series, or show that it diverges: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.2.1",
+   "t": "p",
+   "en": "This is a geometric series.",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.3.1",
+   "t": "p",
+   "en": "This is a geometric series with ⟦1⟧. Since ⟦3⟧, it is divergent.",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.4.4.1",
+   "t": "p",
+   "en": "This is a geometric series with ⟦1⟧. Since ⟦3⟧, it is divergent.",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.1.1",
+   "t": "p",
+   "en": "Evaluate the following series, or show that it diverges: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.2.1",
+   "t": "p",
+   "en": "Notice that the series is geometric, but it doesn't start at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.3.1",
+   "t": "p",
+   "en": "The series converges to ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.4.1",
+   "t": "p",
+   "en": "This is a geometric series with ⟦1⟧. Since ⟦3⟧, it is convergent.",
+   "zh": null
+  },
+  {
+   "i": "12.1.5.4.2",
+   "t": "p",
+   "en": "We want to use the formula ⟦1⟧, but our series does not start at 0, so we re-write it: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.2.1",
+   "t": "p",
+   "en": "Note ⟦1⟧ only takes integer values: what's ⟦3⟧ when ⟦5⟧ is an integer?",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.3.1",
+   "t": "p",
+   "en": "The series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.6.4.1",
+   "t": "p",
+   "en": "For any integer ⟦1⟧, ⟦3⟧, so ⟦5⟧. So, this series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.2.1",
+   "t": "p",
+   "en": "Note ⟦1⟧ only takes integer values: what's ⟦3⟧ when ⟦5⟧ is an integer?",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.3.1",
+   "t": "p",
+   "en": "It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.7.4.1",
+   "t": "p",
+   "en": "For any integer ⟦1⟧, ⟦3⟧, so ⟦5⟧. By the divergence test, this series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.2.1",
+   "t": "p",
+   "en": "What's the test that you should always think of when you see a factorial?",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.3.1",
+   "t": "p",
+   "en": "The series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.8.4.1",
+   "t": "p",
+   "en": "Factorials grow super fast. Like, wow, really fast. Even faster than exponentials. So the terms are going to zero, and the divergence test won't help us. Let's use ratio it's a good go-to test with factorials. ⟦2⟧ Since ⟦4⟧, by the ratio test, the series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.1.1",
+   "t": "p",
+   "en": "Evaluate the following series, or show that it diverges: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.2.1",
+   "t": "p",
+   "en": "This is a geometric series, but you'll need to do a little algebra to figure out ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.3.1",
+   "t": "p",
+   "en": "The series converges to ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.9.4.1",
+   "t": "p",
+   "en": "This is close to being in the form of a geometric series. First, we should have our powers be ⟦1⟧, not ⟦3⟧, but we notice ⟦5⟧, so: ⟦7⟧ In conclusion: this (geometric) series is convergent, and its sum is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.2.1",
+   "t": "p",
+   "en": "Which test fits most often with factorials?",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.3.1",
+   "t": "p",
+   "en": "The series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.10.4.1",
+   "t": "p",
+   "en": "Usually with factorials, we want to use the divergence test or the ratio test. Since the terms are indeed tending towards zero, we are left with the ratio test. ⟦1⟧ So ⟦3⟧ Since the limit is a number less than 1, the series converges by the ratio test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.1.1",
+   "t": "p",
+   "en": "Does the following series converge or diverge? ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.2.1",
+   "t": "p",
+   "en": "Try finding a nice comparison.",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.3.1",
+   "t": "p",
+   "en": "It converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.4.1",
+   "t": "p",
+   "en": "We want to make an estimation, when ⟦1⟧ gets big: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.4.2",
+   "t": "p",
+   "en": "Since ⟦1⟧ is a convergent series (by ⟦3⟧-test, or integral test), we guess that our series is convergent as well. If we wanted to use comparison test, we should have to show ⟦5⟧, which seems unpleasant, so let's use limit comparison. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.11.4.3",
+   "t": "p",
+   "en": "Since the limit is a positive finite number, by the Limit Comparison Test, ⟦1⟧ does the same thing ⟦3⟧ does: it converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.2.1",
+   "t": "p",
+   "en": "Show that the series ⟦1⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.3.1",
+   "t": "p",
+   "en": "With the substitution ⟦1⟧, the function ⟦3⟧ is easily integrable.",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ is positive and decreases as ⟦5⟧ increases. So the sum ⟦7⟧ and the integral ⟦9⟧ either both converge or both diverge, by the integral test, which is Theorem ⟨11⟩⟨/11⟩. For the integral, we use the substitution ⟦13⟧, ⟦15⟧ to get ⟦17⟧ which converges by the ⟦19⟧-test (which is Example ⟨21⟩⟨/21⟩) with ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.5.1",
+   "t": "p",
+   "en": "First, we rule out some of the easier tests. The limit of the terms being added is zero, so the divergence test is inconclusive. The terms being added are smaller than the terms of the (divergent) harmonic series, ⟦1⟧, so we can't directly compare these two series, and there isn't another obvious series to compare ours to. However, the terms being added seem like a function we could integrate.",
+   "zh": null
+  },
+  {
+   "i": "12.1.12.5.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ is positive and decreases as ⟦5⟧ increases. So the sum ⟦7⟧ and the integral ⟦9⟧ either both converge or both diverge, by the integral test, which is Theorem ⟨11⟩⟨/11⟩. For the integral, we use the substitution ⟦13⟧, ⟦15⟧ to get ⟦17⟧ which converges by the ⟦19⟧-test (which is Example ⟨21⟩⟨/21⟩) with ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.2.1",
+   "t": "p",
+   "en": "Find the values of ⟦1⟧ for which the series ⟦3⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.3.1",
+   "t": "p",
+   "en": "Combine the integral test with the results about ⟦1⟧-series, Example⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ is positive for ⟦5⟧, and ⟦7⟧ decreases as ⟦9⟧ increases. So, we can use the integral test, Theorem ⟨11⟩⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.13.5.2",
+   "t": "p",
+   "en": "⟦0⟧ Using the results about ⟦2⟧-series, Example⟨4⟩⟨/4⟩, we know this integral converges if and only if ⟦6⟧, so the same is true for the series by the integral test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.2.1",
+   "t": "p",
+   "en": "Does ⟦1⟧ converge or diverge?",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.3.1",
+   "t": "p",
+   "en": "Try the substitution ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.4.1",
+   "t": "p",
+   "en": "It converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.5.1",
+   "t": "p",
+   "en": "As usual, let's see whether the ⟨1⟩easy⟨/1⟩ tests work. The terms we're adding converge to zero: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.5.2",
+   "t": "p",
+   "en": "so the divergence test is inconclusive. Our series isn't geometric, and it doesn't seem obvious how to compare it to a geometric series. However, the terms we're adding seem like they would make an integrable function.",
+   "zh": null
+  },
+  {
+   "i": "12.1.14.5.3",
+   "t": "p",
+   "en": "Set ⟦1⟧. For ⟦3⟧, this function is positive and decreasing (since it is the product of the two positive decreasing functions ⟦5⟧ and ⟦7⟧). We use the integral test with this function. Using the substitution ⟦9⟧, so that ⟦11⟧, we see that ⟦13⟧ and so this improper integral converges. By the integral test, the given series also converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.2.1",
+   "t": "p",
+   "en": "Use the comparison test (not the limit comparison test) to show whether the series ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.3.1",
+   "t": "p",
+   "en": "Review Example ⟨1⟩⟨/1⟩ for developing intuition about comparisons, and Example⟨3⟩⟨/3⟩ for an example where finding an appropriate comparison series calls for some creativity.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.4.1",
+   "t": "p",
+   "en": "The series ⟦1⟧ converges by the ⟦3⟧-test with ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.4.2",
+   "t": "p",
+   "en": "Note that ⟦1⟧ for all ⟦3⟧. As the series ⟦5⟧ converges, the comparison test says that ⟦7⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.5.1",
+   "t": "p",
+   "en": "We first develop some intuition. For very large ⟦1⟧, ⟦3⟧ dominates ⟦5⟧ so that ⟦7⟧ The series ⟦9⟧ converges by the ⟦11⟧-test with ⟦13⟧, so we expect the given series to converge too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.15.5.2",
+   "t": "p",
+   "en": "To verify that our intuition is correct, it suffices to observe that ⟦1⟧ for all ⟦3⟧. As the series ⟦5⟧ converges, the comparison test says that ⟦7⟧ converges too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.2.1",
+   "t": "p",
+   "en": "Determine whether the series ⟦1⟧ converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.3.1",
+   "t": "p",
+   "en": "What does the summand look like when ⟦1⟧ is very large?",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.4.1",
+   "t": "p",
+   "en": "The series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.5.1",
+   "t": "p",
+   "en": "We first develop some intuition. For very large ⟦1⟧, ⟦3⟧ dominates ⟦5⟧ so that the numerator ⟦7⟧, and ⟦9⟧ dominates 9 so that the denominator ⟦11⟧ and the summand ⟦13⟧ The series ⟦15⟧ converges by the ⟦17⟧-test with ⟦19⟧, so we expect the given series to converge too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.5.2",
+   "t": "p",
+   "en": "To verify that our intuition is correct, we apply the limit comparison test with ⟦1⟧ which is valid since ⟦3⟧ exists. Since the series ⟦5⟧ is a convergent ⟦7⟧-series (with ratio ⟦9⟧), the given series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.5.3",
+   "t": "p",
+   "en": "Note: to apply the direct comparison test with our chosen comparison series, we would need to show that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.16.5.4",
+   "t": "p",
+   "en": "for all ⟦1⟧ sufficiently large. However, this is not true: the opposite inequality holds when ⟦3⟧ is large.",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.2.1",
+   "t": "p",
+   "en": "Does ⟦1⟧ converge or diverge?",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.3.1",
+   "t": "p",
+   "en": "What does the summand look like when ⟦1⟧ is very large?",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.4.1",
+   "t": "p",
+   "en": "It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.0.0",
+   "t": "p",
+   "en": "Solution 1: Let's see whether the divergence test works here. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.0.2",
+   "t": "p",
+   "en": "The summands of our series do not converge to zero. By the divergence test, the series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.1.0",
+   "t": "p",
+   "en": "Solution 2: Let's develop some intuition for a comparison. For very large ⟦1⟧, ⟦3⟧ dominates ⟦5⟧ so that ⟦7⟧ The series ⟦9⟧ is a geometric series with ratio ⟦11⟧ and so diverges. (It also fails the divergence test.) We expect the given series to diverge too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.1.2",
+   "t": "p",
+   "en": "To verify that our intuition is correct, we apply the limit comparison test with ⟦1⟧ which is valid since ⟦3⟧ exists and is nonzero. Since the series ⟦5⟧ is a divergent geometric series (with ratio ⟦7⟧), the given series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.1.4",
+   "t": "p",
+   "en": "(It is possible to use the plain comparison test as well. One needs to show something like ⟦1⟧.)",
+   "zh": null
+  },
+  {
+   "i": "12.1.17.5.1.0.2.0",
+   "t": "p",
+   "en": "Solution 3: Alternately, one can apply the ratio test: ⟦1⟧ Since the ratio of consecutive terms is greater than one, by the ratio test, the series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.2.1",
+   "t": "p",
+   "en": "Determine, with explanation, whether each of the following series converge or diverge.",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is a sneaky way to write ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.4.1",
+   "t": "p",
+   "en": "(a) diverges⟦1⟧ (b) converges",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.5.1",
+   "t": "p",
+   "en": "(a) For large ⟦1⟧, ⟦3⟧ and so ⟦5⟧. This suggests that we apply the limit comparison test with ⟦7⟧ and ⟦9⟧. Since ⟦11⟧ and since ⟦13⟧ diverges, the given series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.18.5.2",
+   "t": "p",
+   "en": "(b) Since ⟦1⟧, the given series converges by the alternating series test. To check that ⟦3⟧ decreases to ⟦5⟧ as ⟦7⟧ tends to infinity, note that ⟦9⟧ is smaller than ⟦11⟧ (so that ⟦13⟧) for all ⟦15⟧, and is smaller than ⟦17⟧ (so ⟦19⟧) for all ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.2.1",
+   "t": "p",
+   "en": "Determine whether the series ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.3.1",
+   "t": "p",
+   "en": "What is the behaviour for large ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.4.1",
+   "t": "p",
+   "en": "The series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.5.1",
+   "t": "p",
+   "en": "For large ⟦1⟧, ⟦3⟧ and ⟦5⟧ so ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.19.5.2",
+   "t": "p",
+   "en": "This suggests that we apply the limit comparison test with ⟦1⟧ and ⟦3⟧. Since ⟦5⟧ and since ⟦7⟧ diverges (by the ⟦9⟧-test with ⟦11⟧), the given series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.2.1",
+   "t": "p",
+   "en": "Determine whether each of the following series converge or diverge.",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.3.1",
+   "t": "p",
+   "en": "When ⟦1⟧ is large, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.4.1",
+   "t": "p",
+   "en": "(a) converges ⟦1⟧(b) diverges",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.5.1",
+   "t": "p",
+   "en": "(a) For large ⟦1⟧, ⟦3⟧ and so the numerator ⟦5⟧. For large ⟦7⟧, ⟦9⟧ and so the denominator ⟦11⟧. So, for large ⟦13⟧, ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.5.2",
+   "t": "p",
+   "en": "This suggests that we apply the limit comparison test with ⟦1⟧ and ⟦3⟧. Since ⟦5⟧ exists and is nonzero, and since ⟦7⟧ converges (by the ⟦9⟧-test with ⟦11⟧), the given series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.5.3",
+   "t": "p",
+   "en": "(b) For large ⟦1⟧, ⟦3⟧ and so ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.20.5.4",
+   "t": "p",
+   "en": "This suggests that we apply the limit comparison test with ⟦1⟧ and ⟦3⟧. (We could also use ⟦5⟧.) Since ⟦7⟧ exists and is nonzero, and since ⟦9⟧ diverges (by the ⟦11⟧-test with ⟦13⟧), the given series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.1.1",
+   "t": "p",
+   "en": "Evaluate the following series, or show that it diverges: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.2.1",
+   "t": "p",
+   "en": "This is a geometric series, but it doesn't start at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.21.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.2.1",
+   "t": "p",
+   "en": "Determine whether the series ⟦1⟧ is convergent or divergent. If it is convergent, find its value.",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.3.1",
+   "t": "p",
+   "en": "The series is geometric.",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.22.5.1",
+   "t": "p",
+   "en": "This is a geometric series. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.2.1",
+   "t": "p",
+   "en": "Determine, with explanation, whether each of the following series converge or diverge.",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.3.1",
+   "t": "p",
+   "en": "The first series can be written as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.4.1",
+   "t": "p",
+   "en": "(a) diverges by limit comparison with the harmonic series",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.4.2",
+   "t": "p",
+   "en": "(b) converges by the ratio test",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.5.1.1.0.0",
+   "t": "p",
+   "en": "Solution 1: The given series is ⟦1⟧ First we'll develop some intuition by observing that, for very large ⟦3⟧, ⟦5⟧. We know that the series ⟦7⟧ diverges by the ⟦9⟧-test with ⟦11⟧. So let's apply the limit comparison test with ⟦13⟧. Since ⟦15⟧ the series ⟦17⟧ converges if and only if the series ⟦19⟧ converges. So the given series diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.5.1.1.1.0",
+   "t": "p",
+   "en": "Solution 2: The series ⟦1⟧ The series in the brackets is the harmonic series which we know diverges, by the ⟦3⟧-test with ⟦5⟧. So the series on the right hand side diverges. By the direct comparison test, the series on the left hand side diverges too.",
+   "zh": null
+  },
+  {
+   "i": "12.1.23.5.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ (b) We'll use the ratio test with ⟦3⟧. Since ⟦5⟧ the series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.2.1",
+   "t": "p",
+   "en": "Determine, with explanation, whether each of the following series converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.3.1",
+   "t": "p",
+   "en": "(a) Converges by the limit comparison test with ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.3.2",
+   "t": "p",
+   "en": "(b) Diverges by the ratio test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.3.3",
+   "t": "p",
+   "en": "(c) Diverges by the integral test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.4.1",
+   "t": "p",
+   "en": "(a) For very large ⟦1⟧, ⟦3⟧ so that ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.4.2",
+   "t": "p",
+   "en": "We apply the limit comparison test with ⟦1⟧. Since ⟦3⟧ exists and is nonzero, and ⟦5⟧ converges (by the ⟦7⟧-test with ⟦9⟧), the given series converges by the limit comparison test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.4.3",
+   "t": "p",
+   "en": "(b) The ⟦1⟧ term in this series is ⟦3⟧. Factorials often work well with the ratio test, because they simplify so nicely in quotients. ⟦5⟧ As ⟦7⟧ tends to ⟦9⟧, this converges to ⟦11⟧. So the series diverges by the ratio test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.24.4.4",
+   "t": "p",
+   "en": "(c) We'll use the integal test. The ⟦1⟧ term in the series is ⟦3⟧ with ⟦5⟧, which is continuous, positive and decreasing for ⟦7⟧. ⟦9⟧ Since the integral is divergent, the series is divergent as well by the integral test.",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.2.1",
+   "t": "p",
+   "en": "Determine whether the series ⟦1⟧ is convergent or divergent.",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.3.1",
+   "t": "p",
+   "en": "What does the summand look like when ⟦1⟧ is very large?",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.4.1",
+   "t": "p",
+   "en": "It converges.",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.25.5.1",
+   "t": "p",
+   "en": "For large ⟦1⟧, the numerator ⟦3⟧ and the denominator ⟦5⟧, so the ⟦7⟧th term is approximately ⟦9⟧. So we apply the limit comparison test with ⟦11⟧ and ⟦13⟧. Since ⟦15⟧ exists and is nonzero, the given series ⟦17⟧ converges if and only if the series ⟦19⟧ converges. Since the series ⟦21⟧ is a convergent ⟦23⟧-series (with ⟦25⟧), both series converge.",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.2.1",
+   "t": "p",
+   "en": "What is the smallest value of ⟦1⟧ such that the partial sum ⟦3⟧ approximates ⟦5⟧ within an accuracy of ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.3.1",
+   "t": "p",
+   "en": "Review the alternating series test, which is given in Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.26.5.1",
+   "t": "p",
+   "en": "By the alternating series test, the error introduced when we approximate the series ⟦1⟧ by ⟦3⟧ is at most the magnitude of the first omitted term, ⟦5⟧. By trial and error, we find that this expression becomes smaller than ⟦7⟧ when ⟦9⟧. So the smallest allowable value is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.2.1",
+   "t": "p",
+   "en": "It is known that ⟦1⟧ (you don't have to show this). Find ⟦3⟧ so that ⟦5⟧, the ⟦7⟧ partial sum of the series, satisfies ⟦9⟧. Be sure to say why your method can be applied to this particular series.",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.3.1",
+   "t": "p",
+   "en": "Review the alternating series test, which is given in Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.27.5.1",
+   "t": "p",
+   "en": "The sequence ⟦1⟧ decreases to zero as ⟦3⟧ increases to infinity. So, by the alternating series error bound, which is given in Theorem ⟨5⟩⟨/5⟩, ⟦7⟧ lies between zero and the first omitted term, ⟦9⟧. We therefore need ⟦11⟧, which is equivalent to ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.2.1",
+   "t": "p",
+   "en": "The series ⟦1⟧ converges to some number⟦3⟧ (you don't have to prove this). According to the Alternating Series Estimation Theorem, what is the smallest value of ⟦5⟧ for which the ⟦7⟧ partial sum of the series is at most ⟦9⟧ away from ⟦11⟧? For this value of ⟦13⟧, write out the ⟦15⟧ partial sum of the series.",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.3.1",
+   "t": "p",
+   "en": "Review the alternating series test, which is given in Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.4.1",
+   "t": "p",
+   "en": "We need ⟦1⟧ and then ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.1.28.5.1",
+   "t": "p",
+   "en": "The error introduced when we approximate ⟦1⟧ by the ⟦3⟧ partial sum ⟦5⟧ lies between ⟦7⟧ and the first term dropped, which is ⟦9⟧. So we need the smallest positive integer ⟦11⟧ obeying ⟦13⟧ So we need ⟦15⟧ and then ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.2.1",
+   "t": "p",
+   "en": "Determine, with explanation, whether the following series converge or diverge.",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.3.1",
+   "t": "p",
+   "en": "(a) converges ⟦1⟧ (b) converges",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.4.1",
+   "t": "p",
+   "en": "(a) There are plenty of powers/factorials. So let's try the ratio test with ⟦1⟧. ⟦3⟧ Here we have used that ⟦5⟧. See Example3.7.20 in the CLP-1 text, with ⟦8⟧ and ⟦10⟧. As ⟦12⟧, our series converges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.0.4.2",
+   "t": "p",
+   "en": "(b) We know that the series ⟦1⟧ converges, by the ⟦3⟧-test with ⟦5⟧, and also that ⟦7⟧ for all ⟦9⟧. So let's use the limit comparison test with ⟦11⟧ and ⟦13⟧. ⟦15⟧ So our series converges, by the limit comparison test.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.2.1",
+   "t": "p",
+   "en": "(a) Prove that ⟦1⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.2.2",
+   "t": "p",
+   "en": "(b) Explain why you ⟨1⟩cannot⟨/1⟩ conclude that ⟦3⟧ diverges from part (a) and the Integral Test.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.2.3",
+   "t": "p",
+   "en": "(c) Determine, with explanation, whether ⟦1⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.3.1",
+   "t": "p",
+   "en": "For part (a), see Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.3.2",
+   "t": "p",
+   "en": "For part (b), review Theorem ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.3.3",
+   "t": "p",
+   "en": "For part (c), see Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.4.1",
+   "t": "p",
+   "en": "(a) See the solution.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ is not a decreasing function.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.4.3",
+   "t": "p",
+   "en": "(c) See the solution.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.0",
+   "t": "li",
+   "en": "Our first task is to identify the potential sources of impropriety for this integral.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.1",
+   "t": "li",
+   "en": "The domain of integration extends to ⟦1⟧ . On the domain of integration the denominator is never zero so the integrand is continuous. Thus the only problem is at ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.2.0.5.0",
+   "t": "li",
+   "en": "⟦0⟧ , so that the numerator ⟦3⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.2.0.5.1",
+   "t": "li",
+   "en": "⟦0⟧ , so that denominator ⟦3⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.2.0.5.2",
+   "t": "li",
+   "en": "the integrand ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.2.0",
+   "t": "p",
+   "en": "Our second task is to develop some intuition about the behavior of the integrand for very large ⟦1⟧. When ⟦3⟧ is very large: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.3",
+   "t": "li",
+   "en": "Now, since ⟦1⟧ diverges, we would expect ⟦4⟧ to diverge too.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.4",
+   "t": "li",
+   "en": "Our final task is to verify that our intuition is correct. To do so, we set ⟦1⟧ and compute ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0.1.5.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ diverges, by Example ⟨3⟩⟨/3⟩ ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩, with ⟦7⟧, Theorem ⟨9⟩⟨/9⟩(b) now tells us that ⟦11⟧ diverges too.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.0.0",
+   "t": "p",
+   "en": "Solution 1: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.1.0.5.0",
+   "t": "li",
+   "en": "⟦0⟧ , so if we can show ⟦3⟧ converges, we can conclude that ⟦6⟧ converges as well by the comparison test.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.1.0.5.2",
+   "t": "li",
+   "en": "⟦0⟧ converges (by the ⟦3⟧ -test with ⟦6⟧ )",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.1.0.5.3",
+   "t": "li",
+   "en": "So the integral ⟦1⟧ converges by the comparison test, and hence",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.1.0.5.4",
+   "t": "li",
+   "en": "⟦0⟧ converges as well.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1.1.1.0",
+   "t": "p",
+   "en": "Solution 2: Let's break up the integrand as ⟦1⟧. First, we consider the integral ⟦3⟧. ⟦5⟧ Therefore, ⟦7⟧ converges if and only if ⟦9⟧ converges. But ⟦11⟧ diverges, so ⟦13⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.2",
+   "t": "p",
+   "en": "(b) The problem is that ⟦1⟧ is not a decreasing function. To see this, compute the derivative: ⟦3⟧ If ⟦5⟧, the numerator is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.3",
+   "t": "p",
+   "en": "Therefore, the integral test does not apply.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.4.1.0.0.7.0",
+   "t": "li",
+   "en": "⟨0⟩Step 1: Develop intuition.⟨/0⟩ When ⟦2⟧ , the numerator ⟦5⟧ , and the denominator ⟦8⟧ so that ⟦11⟧ and it looks like our series should diverge by the ⟦14⟧ -test (Example ⟨17⟩⟨/17⟩) with ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.4.1.0.0.7.1",
+   "t": "li",
+   "en": "⟨0⟩Step 2: Verify intuition.⟨/0⟩ To confirm our intuition we set ⟦2⟧ and compute the limit ⟦5⟧ We already know that the series ⟦8⟧ diverges by the ⟦11⟧ -test with ⟦14⟧ . So our series diverges by the limit comparison test, Theorem ⟨17⟩⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.4.1.0.0",
+   "t": "p",
+   "en": "Solution 1: Set ⟦1⟧. We first try to develop some intuition about the behaviour of ⟦3⟧ for large ⟦5⟧ and then we confirm that our intuition was correct. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.4.1.1.0",
+   "t": "p",
+   "en": "Solution 2: Since ⟦1⟧ and the series ⟦3⟧ converges by the ⟦5⟧-test with ⟦7⟧, the series ⟦9⟧ converges. Hence ⟦11⟧ converges if and only if the series ⟦13⟧ converges. Now ⟦15⟧ is a continuous, positive, decreasing function on ⟦17⟧ since ⟦19⟧ is negative for all ⟦21⟧. We saw in part (a) that the integral ⟦23⟧ diverges. So the integral ⟦25⟧ diverges too and the sum ⟦27⟧ diverges by the integral test. So ⟦29⟧ diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.1.5.4",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.2.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧ converges and find an interval of length ⟦3⟧ or less that contains its exact value.",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.3.1",
+   "t": "p",
+   "en": "The truncation error arising from the approximation ⟦1⟧ is precisely ⟦3⟧. You'll want to find a bound on this sum using the integral test.",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.3.2",
+   "t": "p",
+   "en": "A key observation is that, since ⟦1⟧ is decreasing, we can show that ⟦3⟧ for every ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.4.1",
+   "t": "p",
+   "en": "The sum is between 0.9035 and 0.9535.",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.2.5.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧ decreases as ⟦3⟧ increases. Hence, for every ⟦5⟧, ⟦7⟧ Then, for every ⟦9⟧, ⟦11⟧ Substituting ⟦13⟧, ⟦15⟧, ⟦17⟧ This shows that ⟦19⟧ converges and is between ⟦21⟧ and ⟦23⟧. Since ⟦25⟧, we may truncate the series at ⟦27⟧. ⟦29⟧ The sum is between 0.9035 and 0.9535. (This even allows for a roundoff error of ⟦31⟧ in each term as we were calculating the partial sum.)",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.2.1",
+   "t": "p",
+   "en": "Suppose that the series ⟦1⟧ converges and that ⟦3⟧ for all ⟦5⟧. Prove that the series ⟦7⟧ also converges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.3.1",
+   "t": "p",
+   "en": "What does the fact that the series ⟦1⟧ converges guarantee about the behavior of ⟦3⟧ for large ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, there must be some integer ⟦3⟧ such that ⟦5⟧ for all ⟦7⟧. Then, for ⟦9⟧, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.5.1",
+   "t": "p",
+   "en": "Let's get some intuition to guide us through a proof. Since ⟦1⟧, converges ⟦3⟧ must converge to zero as ⟦5⟧. So, when ⟦7⟧ is quite large, ⟦9⟧, and we know ⟦11⟧ converges. So, we want to separate the ⟨13⟩large⟨/13⟩ indices from a finite number of smaller ones.",
+   "zh": null
+  },
+  {
+   "i": "12.2.3.5.2",
+   "t": "p",
+   "en": "Since ⟦1⟧, there must be ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ some integer ⟦5⟧ such that ⟦7⟧ for all ⟦9⟧. Then, for ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.2.1",
+   "t": "p",
+   "en": "Suppose that the series ⟦1⟧ converges, where ⟦3⟧ for ⟦5⟧. Determine whether the series ⟦7⟧ converges or diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.3.1",
+   "t": "p",
+   "en": "What does the fact that the series ⟦1⟧ converges guarantee about the behavior of ⟦3⟧ for large ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.4.1",
+   "t": "p",
+   "en": "It diverges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.4.5.1",
+   "t": "p",
+   "en": "By the divergence test, the fact that ⟦1⟧ converges guarantees that ⟦3⟧, or equivalently, that ⟦5⟧. So, by the divergence test, a second time, the fact that ⟦7⟧ guarantees that ⟦9⟧ diverges too.",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.2.1",
+   "t": "p",
+   "en": "Assume that the series ⟦1⟧ converges, where ⟦3⟧ for ⟦5⟧. Is the following series ⟦7⟧ convergent? If your answer is NO, justify your answer. If your answer is YES, evaluate the sum of the series ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.3.1",
+   "t": "p",
+   "en": "What does the fact that the series ⟦1⟧ converges guarantee about the behavior of ⟦3⟧ for large ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.4.1",
+   "t": "p",
+   "en": "It converges to ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.5.5.1",
+   "t": "p",
+   "en": "By the divergence test, the fact that ⟦1⟧ converges guarantees that ⟦3⟧, or equivalently, that ⟦5⟧ The series of interest can be written ⟦7⟧ which looks like a telescoping series. So we'll compute the partial sum ⟦9⟧ and then take the limit ⟦11⟧ ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.2.1",
+   "t": "p",
+   "en": "Prove that if ⟦1⟧ for all ⟦3⟧ and if the series ⟦5⟧ converges, then the series ⟦7⟧ also converges.",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.3.1",
+   "t": "p",
+   "en": "What does the fact that the series ⟦1⟧ converges guarantee about the behavior of ⟦3⟧ for large ⟦5⟧? When is ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.4.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.6.5.1",
+   "t": "p",
+   "en": "We are told that ⟦1⟧ converges. Thus we must have that ⟦3⟧. In particular, there is an index ⟦5⟧ such that ⟦7⟧ for all ⟦9⟧. Then: ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.7.0",
+   "t": "p",
+   "en": "A number of phenomena roughly follow a distribution called Zipf's law. We discuss some of these in Questions⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.1.1.0",
+   "t": "p",
+   "en": "Suppose the frequency of word use in a language has the following pattern:",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.1.1.2",
+   "t": "p",
+   "en": "So, in a text of 100 words, we expect the most frequently used word to appear ⟦1⟧ times, while the second-most-frequently used word should appear about ⟦3⟧ times, and so on.",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.1.2",
+   "t": "p",
+   "en": "If books written in this language use ⟦1⟧ distinct words, then the most commonly used word accounts for roughly what percentage of total words used?",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.2.1",
+   "t": "p",
+   "en": "If we add together the frequencies of all the words, they should amount to 100%. We can approximate this sum using ideas from Example⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.3.1",
+   "t": "p",
+   "en": "About 9% to 10%",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.1",
+   "t": "p",
+   "en": "The most-commonly used word makes up ⟦1⟧ percent of all the words. So, we want to find ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.2",
+   "t": "p",
+   "en": "If we add together the frequencies of all the words, they should amount to 100%. That is, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.3",
+   "t": "p",
+   "en": "We can approximate the sum (with ⟦1⟧ left as a parameter) using the ideas behind the integral test. (See Example⟨3⟩⟨/3⟩.)",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.5",
+   "t": "p",
+   "en": "As we see in the diagram above, ⟦1⟧ (which is the sum of the areas of the rectangles) is ⟨3⟩greater⟨/3⟩ than ⟦5⟧ (the area under the curve). That is, ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.6",
+   "t": "p",
+   "en": "Using the fact that our language's 20,000 words make up 100% of the words used, we can find a lower bound for ⟦1⟧. ⟦3⟧ We can find an upper bound for ⟦5⟧ in a similar manner.",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.8",
+   "t": "p",
+   "en": "From the diagram, we see ⟦1⟧ (which is the sum of the areas of the rectangles, excluding the first) is ⟨3⟩less⟨/3⟩ than ⟦5⟧. (The reason for excluding the first rectangle is to avoid comparing our series to an integral that diverges.) That is, ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.9",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧ Using a calculator, we see ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "12.2.8.4.10",
+   "t": "p",
+   "en": "So, the most-commonly used word makes up about 9-10 percent of the total words.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.1.1",
+   "t": "p",
+   "en": "Suppose the sizes of cities in a country adhere to the following pattern: if the largest city has population ⟦1⟧, then the ⟦3⟧-th largest city has population ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.1.2",
+   "t": "p",
+   "en": "If the largest city in this country has 2 million people and the smallest city has 1 person, then the population of the entire country is ⟦1⟧. (For many ⟦3⟧'s in this sum ⟦5⟧ is not an integer. Ignore that.) Evaluate this sum approximately, with an error of no more than 1 million people.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.2.1",
+   "t": "p",
+   "en": "We are approximating a finite sum not an infinite series. To get greater accuracy, use exact values for the first several terms in the sum, and use an integral to approximate the rest.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.3.1",
+   "t": "p",
+   "en": "The total population is between 29,820,091 and 30,631,021 people.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.1",
+   "t": "p",
+   "en": "Generalizing our work in Question⟨1⟩⟨/1⟩, we find the approximations: ⟦3⟧ when ⟦5⟧. The inequality ⟦7⟧ can be read off of the sketch",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.3",
+   "t": "p",
+   "en": "and the inequality ⟦1⟧ can be read off of the sketch",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.5",
+   "t": "p",
+   "en": "We will evaluate the total population by writing ⟦1⟧ and applying the above integral approximations to the second sum. We want our error to be less than one million, so we need to choose a value of ⟦3⟧ such that:",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.6",
+   "t": "p",
+   "en": "⟦0⟧ The first term is extremely close to 0, so we ignore it. ⟦2⟧ Since ⟦4⟧, we use ⟦6⟧. That is, we will approximate the value of ⟦8⟧ using an integral. Then, we will use that approximation to estimate our total population.",
+   "zh": null
+  },
+  {
+   "i": "12.2.9.4.7",
+   "t": "p",
+   "en": "⟦0⟧ So the population, namely ⟦2⟧, is between ⟦4⟧ and ⟦6⟧",
+   "zh": null
+  }
+ ]
+}

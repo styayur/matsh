@@ -14,7 +14,7 @@ import json, os, re, sys, hashlib
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pretext import Converter, parse, flatten, collect_ids, katexify, XID
+from pretext import Converter, parse, flatten, collect_ids, katexify, XID, DROP
 from texrender import Renderer
 
 HERE = os.path.abspath('.')
@@ -45,9 +45,10 @@ def unique(base, seen):
     return k
 
 
-PARTS = ('section', 'exercises', 'worksheet', 'answersandhints', 'solutions')
+PARTS = ('section', 'exercises', 'worksheet', 'answersandhints', 'solutions',
+         'appendix')
 TOPS = ('chapter', 'frontmatter', 'appendix', 'part', 'section', 'exercises',
-        'answersandhints', 'objectives')
+        'answersandhints', 'objectives', 'backmatter')
 
 
 def pages_of(chapter_el, chapter_key, seen):
@@ -56,14 +57,16 @@ def pages_of(chapter_el, chapter_key, seen):
     PreTeXt puts <objectives> and <introduction> on the chapter's own page and
     gives every other part its own, so the split follows that rather than
     inventing a page for a chapter summary."""
-    kids = list(chapter_el)
+    NONPAGE = DROP | {'index', 'colophon'}
+    # A generated index, a colophon or a discarded element is no page to publish.
+    kids = [c for c in list(chapter_el) if c.tag not in NONPAGE]
     parts = [c for c in kids if c.tag in PARTS]
     if not parts:
         return [(chapter_key, chapter_el)]
     # A division with no prose of its own is one page upstream: an exercise set
     # stays with the heading it belongs to instead of leaving a title behind.
     prose = [c for c in kids if c.tag not in PARTS and c.tag != 'title']
-    if prose == [] and not any(c.tag == 'section' for c in parts):
+    if prose == [] and not any(c.tag in ('section', 'appendix') for c in parts):
         return [(chapter_key, chapter_el)]
     out = []
     head = [c for c in kids if c.tag not in PARTS]
@@ -75,7 +78,8 @@ def pages_of(chapter_el, chapter_key, seen):
             shell.append(c)
         out.append((chapter_key, shell))
     for c in parts:
-        base = key_for(sid(c) or (chapter_key + '-' + c.tag))
+        # An unlabelled division still needs a stable key: its heading is the best name.
+        base = key_for(sid(c) or (title_of(c) or (chapter_key + '-' + c.tag)))
         out.append((unique(base, seen), c))
     return out
 
@@ -111,7 +115,8 @@ def clean(tree):
             kids = clean(kids)
         n[2:] = kids
         has_text = any(isinstance(c, str) and c.strip() for c in kids)
-        protected = n[0] == 'math' or n[1].get('kind') in ('image', 'code', 'verbatim')
+        protected = n[0] == 'math' or n[1].get('kind') in (
+            'image', 'code', 'verbatim', 'server-only')
         if protected or has_text or kids:
             out.append(n)
     return out
@@ -236,6 +241,33 @@ def preamble_text(path):
     return raw
 
 
+def headings_only(tree):
+    """True when a converted page carries nothing but headings.
+
+    Active Calculus' project and preview pages hold only WeBWorK problems, which need
+    the publisher's server: after the dynamic content is dropped, what would print is
+    the page's own title and nothing else.  Such a page is left out of the edition and
+    recorded, and its references are moved to the page that follows it."""
+    for n in tree:
+        if isinstance(n, str):
+            if n.strip():
+                return False
+            continue
+        tag, attr = n[0], n[1]
+        # A heading, an 'Exercise' label or the notice that a statement is online-only is
+        # not something a reader can read, so none of them keep a page in the edition.
+        if attr.get('kind') in ('heading', 'label', 'server-only', 'caption'):
+            continue
+        if tag in ('math', 'img'):
+            return False
+        if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
+            continue
+        if headings_only(n[2:]):
+            continue
+        return False
+    return True
+
+
 def tex_renderer(spec, here):
     """A compiler for figures the book gives as TeX source rather than as files."""
     cfg = spec.get('texFigures')
@@ -290,7 +322,8 @@ def main():
         if base in skip:
             continue
         ck = unique(base, seen)
-        is_chapter = el.tag in ('chapter', 'frontmatter', 'appendix', 'part')
+        is_chapter = el.tag in ('chapter', 'frontmatter', 'appendix', 'part',
+                                'backmatter')
         groups.append({'key': ck, 'tag': el.tag, 'title': title_of(el),
                        'chapter': is_chapter})
         if is_chapter:
@@ -307,6 +340,12 @@ def main():
     index = {}
     for k, el in pages:
         collect_ids(el, k, index)
+        # The reading page IS its own section, so a reference to the section that opens
+        # the page has no anchor to point at: it lands on the page.  Leaving the anchor
+        # in place would ask the reader for an element the page never prints.
+        own = sid(el)
+        if own:
+            index[own] = {'page': k}
     # A dropped chapter heading still has to answer the references made to it.
     for ref, page in folded.items():
         if page:
@@ -346,7 +385,7 @@ def main():
             notes.append(['empty-page', k])
             notes.extend(conv.notes)
             continue
-        if len(tree) == 1 and tree[0][1].get('kind') == 'heading':
+        if headings_only(tree):
             # Active Calculus' project pages hold only WeBWorK problems, which need the
             # publisher's server.  A section that would print nothing but its own
             # heading is recorded here and left out of the edition.

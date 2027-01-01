@@ -1,0 +1,1615 @@
+{
+ "section": "app-ode-numerical",
+ "source": "3bf75191247171642892dc69594dac642f70b68cb07825a656eaa656ed98328b",
+ "count": 268,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Numerical Solution of ODE's",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "In Section⟨1⟩⟨/1⟩ we solved a number of inital value problems of the form ⟦3⟧ Here ⟦5⟧ is a given function, ⟦7⟧ is a given initial time and ⟦9⟧ is a given initial value for ⟦11⟧. The unknown in the problem is the function ⟦13⟧. There are a number of other techniques for analytically solving some problems of this type. However it is often simply not possible to find an explicit solution. This appendix introduces some simple algorithms for generating approximate numerical solutions to such problems.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h2",
+   "en": "Simple ODE Solvers Derivation",
+   "zh": null
+  },
+  {
+   "i": "2.1.0",
+   "t": "p",
+   "en": "The first order of business is to derive three simple algorithms for generating approximate numerical solutions to the initial value problem ⟦1⟧ The first is called Euler's method because it was developed by (surprise!) Euler⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "h3",
+   "en": "Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "2.2.1",
+   "t": "p",
+   "en": "Our goal is to approximate (numerically) the unknown function ⟦1⟧ for ⟦3⟧. We are told explicitly the value of ⟦5⟧, namely ⟦7⟧. So we know ⟦9⟧. But we do not know the integrand ⟦11⟧ for ⟦13⟧. On the other hand, if ⟦15⟧ is close ⟦17⟧, then ⟦19⟧ will remain close⟨21⟩⟨21.0⟩Footnote⟨/21.0⟩⟦21.1⟧⟨/21⟩ to ⟦23⟧. So pick a small number ⟦25⟧ and define ⟦27⟧ By the above argument ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.3",
+   "t": "p",
+   "en": "Now we start over from the new point ⟦1⟧. We now know an approximate value for ⟦3⟧ at time ⟦5⟧. If ⟦7⟧ were exactly ⟦9⟧, then the instantaneous rate of change of ⟦11⟧ at time ⟦13⟧, namely ⟦15⟧, would be exactly ⟦17⟧ and ⟦19⟧ would remain close to ⟦21⟧ for ⟦23⟧ close to ⟦25⟧. Defining ⟦27⟧ we have ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.4",
+   "t": "p",
+   "en": "We just repeat this argument ad infinitum. Define, for ⟦1⟧ ⟦3⟧ Suppose that, for some value of ⟦5⟧, we have already computed an approximate value ⟦7⟧ for ⟦9⟧. Then the rate of change of ⟦11⟧ for ⟦13⟧ close to ⟦15⟧ is ⟦17⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.1",
+   "t": "h3",
+   "en": "Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.6",
+   "t": "p",
+   "en": "This algorithm is called ⟨1⟩Euler's Method⟨/1⟩. The parameter ⟦3⟧ is called the ⟨5⟩step size⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.2.7",
+   "t": "p",
+   "en": "Here is a table applying a few steps of Euler's method to the initial value problem ⟦1⟧ with step size ⟦3⟧. For this initial value problem ⟦5⟧ Of course this initial value problem has been chosen for illustrative purposes only. The exact solution is⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.1.0",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.1.1",
+   "t": "td",
+   "en": "0.0",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.1.2",
+   "t": "td",
+   "en": "3.000",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.2.0",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.2.1",
+   "t": "td",
+   "en": "0.1",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.2.2",
+   "t": "td",
+   "en": "3.300",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.3.0",
+   "t": "td",
+   "en": "2",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.3.1",
+   "t": "td",
+   "en": "0.2",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.3.2",
+   "t": "td",
+   "en": "3.610",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.4.0",
+   "t": "td",
+   "en": "3",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.4.1",
+   "t": "td",
+   "en": "0.3",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.4.2",
+   "t": "td",
+   "en": "3.931",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.5.0",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.5.1",
+   "t": "td",
+   "en": "0.4",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.5.2",
+   "t": "td",
+   "en": "4.264",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.6.0",
+   "t": "td",
+   "en": "5",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.6.1",
+   "t": "td",
+   "en": "0.5",
+   "zh": null
+  },
+  {
+   "i": "2.2.8.0.0.6.2",
+   "t": "td",
+   "en": "4.611",
+   "zh": null
+  },
+  {
+   "i": "2.2.9",
+   "t": "p",
+   "en": "The exact solution at ⟦1⟧ is ⟦3⟧, to four decimal places. We expect that Euler's method will become more accurate as the step size becomes smaller. But, of course, the amount of effort goes up as well. If we recompute using ⟦5⟧, we get (after much more work) ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.3.0",
+   "t": "h3",
+   "en": "The Improved Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "2.3.1",
+   "t": "p",
+   "en": "Euler's method is one algorithm which generates approximate solutions to the initial value problem ⟦1⟧ In applications, ⟦3⟧ is a given function and ⟦5⟧ and ⟦7⟧ are given numbers. The function ⟦9⟧ is unknown. Denote by ⟦11⟧ the exact solution⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩ for this initial value problem. In other words ⟦15⟧ is the function that obeys ⟦17⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "2.3.2",
+   "t": "p",
+   "en": "Fix a step size ⟦1⟧ and define ⟦3⟧. By turning the problem into one of approximating integrals, we now derive another algorithm that generates approximate values for ⟦5⟧ at the sequence of equally spaced time values ⟦7⟧. We shall denote the approximate values ⟦9⟧ with ⟦11⟧ By the fundamental theorem of calculus and the differential equation, the exact solution obeys ⟦13⟧ Fix any ⟦15⟧ and suppose that we have already found ⟦17⟧. Our algorithm for computing ⟦19⟧ will be of the form ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "2.3.3",
+   "t": "p",
+   "en": "In Euler's method, we approximated ⟦1⟧ for ⟦3⟧ by the constant ⟦5⟧. Thus ⟦7⟧ So Euler approximates the area of the complicated region ⟦9⟧, ⟦11⟧ (represented by the shaded region under the parabola in the left half of the figure below) by the area of the rectangle ⟦13⟧, ⟦15⟧ (the shaded rectangle in the right half of the figure below).",
+   "zh": null
+  },
+  {
+   "i": "2.3.5",
+   "t": "p",
+   "en": "Our second algorithm, the improved Euler's method, gets a better approximation by using the trapezoidal rule. That is, we approximate the integral by the area of the trapezoid on the right below, rather than the rectangle on the right above.",
+   "zh": null
+  },
+  {
+   "i": "2.3.7",
+   "t": "p",
+   "en": "The exact area of this trapezoid is the length ⟦1⟧ of the base multiplied by the average of the heights of the two sides, which is ⟦3⟧. Of course we do not know ⟦5⟧ or ⟦7⟧ exactly.",
+   "zh": null
+  },
+  {
+   "i": "2.3.8",
+   "t": "p",
+   "en": "Recall that we have already found ⟦1⟧ and are in the process of finding ⟦3⟧. So we already have an approximation for ⟦5⟧, namely ⟦7⟧. But we still need to approximate ⟦9⟧. We can do so by using one step of the original Euler method! That is ⟦11⟧ So our approximation of ⟦13⟧ is ⟦15⟧ and ⟦17⟧ Putting everything together⟨19⟩⟨19.0⟩Footnote⟨/19.0⟩⟦19.1⟧⟨/19⟩, the improved Euler's method algorithm is",
+   "zh": null
+  },
+  {
+   "i": "2.3.9.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.3.9.1",
+   "t": "h3",
+   "en": "Improved Euler",
+   "zh": null
+  },
+  {
+   "i": "2.3.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.3.10",
+   "t": "p",
+   "en": "Here are the first two steps of the improved Euler's method applied to ⟦1⟧ with ⟦3⟧. In each step we compute ⟦5⟧, followed by ⟦7⟧, which we denote ⟦9⟧, followed by ⟦11⟧, followed by ⟦13⟧. ⟦15⟧ Here is a table which gives the first five steps.",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.0",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.1",
+   "t": "td",
+   "en": "0.0",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.2",
+   "t": "td",
+   "en": "3.000",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.3",
+   "t": "td",
+   "en": "3.000",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.4",
+   "t": "td",
+   "en": "3.300",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.5",
+   "t": "td",
+   "en": "3.100",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.1.6",
+   "t": "td",
+   "en": "3.305",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.0",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.1",
+   "t": "td",
+   "en": "0.1",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.2",
+   "t": "td",
+   "en": "3.305",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.3",
+   "t": "td",
+   "en": "3.105",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.4",
+   "t": "td",
+   "en": "3.616",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.5",
+   "t": "td",
+   "en": "3.216",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.2.6",
+   "t": "td",
+   "en": "3.621",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.0",
+   "t": "td",
+   "en": "2",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.1",
+   "t": "td",
+   "en": "0.2",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.2",
+   "t": "td",
+   "en": "3.621",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.3",
+   "t": "td",
+   "en": "3.221",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.4",
+   "t": "td",
+   "en": "3.943",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.5",
+   "t": "td",
+   "en": "3.343",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.3.6",
+   "t": "td",
+   "en": "3.949",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.0",
+   "t": "td",
+   "en": "3",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.1",
+   "t": "td",
+   "en": "0.3",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.2",
+   "t": "td",
+   "en": "3.949",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.3",
+   "t": "td",
+   "en": "3.349",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.4",
+   "t": "td",
+   "en": "4.284",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.5",
+   "t": "td",
+   "en": "3.484",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.4.6",
+   "t": "td",
+   "en": "4.291",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.0",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.1",
+   "t": "td",
+   "en": "0.4",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.2",
+   "t": "td",
+   "en": "4.291",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.3",
+   "t": "td",
+   "en": "3.491",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.4",
+   "t": "td",
+   "en": "4.640",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.5",
+   "t": "td",
+   "en": "3.640",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.5.6",
+   "t": "td",
+   "en": "4.647",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.6.0",
+   "t": "td",
+   "en": "5",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.6.1",
+   "t": "td",
+   "en": "0.5",
+   "zh": null
+  },
+  {
+   "i": "2.3.11.0.0.6.2",
+   "t": "td",
+   "en": "4.647",
+   "zh": null
+  },
+  {
+   "i": "2.3.12",
+   "t": "p",
+   "en": "As we saw at the end of Section⟨1⟩⟨/1⟩, the exact ⟦3⟧ is 4.6487, to four decimal places, and Euler's method gave 4.611.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "h3",
+   "en": "The Runge-Kutta Method",
+   "zh": null
+  },
+  {
+   "i": "2.4.1",
+   "t": "p",
+   "en": "The Runge-Kutta⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ algorithm is similar to the Euler and improved Euler methods in that it also uses, in the notation of the last subsection, ⟦3⟧ But rather than approximating ⟦5⟧ by the area of a rectangle, as does Euler, or by the area of a trapezoid, as does improved Euler, it approximates by the area under a parabola. That is, it uses Simpson's rule. According to Simpson's rule (which is derived in Section⟨7⟩⟨/7⟩) ⟦9⟧ Analogously to what happened in our development of the improved Euler method, we don't know ⟦11⟧, ⟦13⟧ or ⟦15⟧. So we have to approximate them as well. The Runge-Kutta algorithm, incorporating all these approximations, is⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩",
+   "zh": null
+  },
+  {
+   "i": "2.4.2.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.4.2.1",
+   "t": "h3",
+   "en": "Runge-Kutta",
+   "zh": null
+  },
+  {
+   "i": "2.4.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.1.0",
+   "t": "li",
+   "en": "⟦0⟧ to approximate ⟦3⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.1.1",
+   "t": "li",
+   "en": "both ⟦1⟧ and ⟦4⟧ to approximate ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.1.2",
+   "t": "li",
+   "en": "⟦0⟧ to approximate ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.3",
+   "t": "p",
+   "en": "That is, Runge-Kutta uses ⟦1⟧ Here are the first two steps of the Runge-Kutta algorithm applied to ⟦3⟧ with ⟦5⟧. ⟦7⟧ Now, while this might look intimidating written out in full like this, one should keep in mind that it is quite easy to write a program to do this. Here is a table giving the first five steps. The data is only given to three decimal places even though the computation has been done to many more.",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.0",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.1",
+   "t": "td",
+   "en": "0.0",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.2",
+   "t": "td",
+   "en": "3.000",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.3",
+   "t": "td",
+   "en": "3.000",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.4",
+   "t": "td",
+   "en": "3.150",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.5",
+   "t": "td",
+   "en": "3.050",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.6",
+   "t": "td",
+   "en": "3.153",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.7",
+   "t": "td",
+   "en": "3.053",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.8",
+   "t": "td",
+   "en": "3.305",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.9",
+   "t": "td",
+   "en": "3.105",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.1.10",
+   "t": "td",
+   "en": "3.305",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.0",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.1",
+   "t": "td",
+   "en": "0.1",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.2",
+   "t": "td",
+   "en": "3.305",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.3",
+   "t": "td",
+   "en": "3.105",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.4",
+   "t": "td",
+   "en": "3.460",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.5",
+   "t": "td",
+   "en": "3.160",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.6",
+   "t": "td",
+   "en": "3.463",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.7",
+   "t": "td",
+   "en": "3.163",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.8",
+   "t": "td",
+   "en": "3.621",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.9",
+   "t": "td",
+   "en": "3.221",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.2.10",
+   "t": "td",
+   "en": "3.621",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.0",
+   "t": "td",
+   "en": "2",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.1",
+   "t": "td",
+   "en": "0.2",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.2",
+   "t": "td",
+   "en": "3.621",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.3",
+   "t": "td",
+   "en": "3.221",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.4",
+   "t": "td",
+   "en": "3.782",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.5",
+   "t": "td",
+   "en": "3.282",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.6",
+   "t": "td",
+   "en": "3.786",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.7",
+   "t": "td",
+   "en": "3.286",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.8",
+   "t": "td",
+   "en": "3.950",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.9",
+   "t": "td",
+   "en": "3.350",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.3.10",
+   "t": "td",
+   "en": "3.949",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.0",
+   "t": "td",
+   "en": "3",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.1",
+   "t": "td",
+   "en": "0.3",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.2",
+   "t": "td",
+   "en": "3.950",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.3",
+   "t": "td",
+   "en": "3.350",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.4",
+   "t": "td",
+   "en": "4.117",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.5",
+   "t": "td",
+   "en": "3.417",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.6",
+   "t": "td",
+   "en": "4.121",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.7",
+   "t": "td",
+   "en": "3.421",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.8",
+   "t": "td",
+   "en": "4.292",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.9",
+   "t": "td",
+   "en": "3.492",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.4.10",
+   "t": "td",
+   "en": "4.291",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.0",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.1",
+   "t": "td",
+   "en": "0.4",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.2",
+   "t": "td",
+   "en": "4.292",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.3",
+   "t": "td",
+   "en": "3.492",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.4",
+   "t": "td",
+   "en": "4.466",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.5",
+   "t": "td",
+   "en": "3.566",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.6",
+   "t": "td",
+   "en": "4.470",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.7",
+   "t": "td",
+   "en": "3.570",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.8",
+   "t": "td",
+   "en": "4.649",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.9",
+   "t": "td",
+   "en": "3.649",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.5.10",
+   "t": "td",
+   "en": "4.648",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.6.0",
+   "t": "td",
+   "en": "5",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.6.1",
+   "t": "td",
+   "en": "0.5",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.0.0.6.2",
+   "t": "td",
+   "en": "4.6487206",
+   "zh": null
+  },
+  {
+   "i": "2.4.5",
+   "t": "p",
+   "en": "As we saw at the end of Section⟨1⟩⟨/1⟩, the exact ⟦3⟧ is 4.6487213, to seven decimal places, Euler's method gave 4.611, and improved Euler gave 4.647.",
+   "zh": null
+  },
+  {
+   "i": "2.4.6",
+   "t": "p",
+   "en": "So far we have, hopefully, motivated the Euler, improved Euler and Runge-Kutta algorithms. We have not attempted to see how efficient and how accurate the algorithms are. A first look at those questions is provided in the next section.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h2",
+   "en": "Simple ODE Solvers Error Behaviour",
+   "zh": null
+  },
+  {
+   "i": "3.1.0",
+   "t": "p",
+   "en": "We now provide an introduction to the error behaviour of Euler's Method, the improved Euler's method and the Runge-Kutta algorithm for generating approximate solutions to the initial value problem ⟦1⟧ Here ⟦3⟧ is a given known function, ⟦5⟧ is a given initial time and ⟦7⟧ is a given initial value for ⟦9⟧. The unknown in the problem is the function ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1.0",
+   "t": "li",
+   "en": "the amount of computational effort required to execute the algorithm and",
+   "zh": null
+  },
+  {
+   "i": "3.1.1.1.1",
+   "t": "li",
+   "en": "the accuracy that this computational effort yields.",
+   "zh": null
+  },
+  {
+   "i": "3.1.1",
+   "t": "p",
+   "en": "Two obvious considerations in deciding whether or not a given algorithm is of any practical value are ⟦1⟧ For algorithms like our simple ODE solvers, the bulk of the computational effort usually goes into evaluating the function⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ ⟦5⟧. Euler's method uses one evaluation of ⟦7⟧ for each step; the improved Euler's method uses two evaluations of ⟦9⟧ per step; the Runge-Kutta algorithm uses four evaluations of ⟦11⟧ per step. So Runge-Kutta costs four times as much work per step as does Euler. But this fact is extremely deceptive because, as we shall see, you typically get the same accuracy with a few steps of Runge-Kutta as you do with hundreds of steps of Euler.",
+   "zh": null
+  },
+  {
+   "i": "3.1.2",
+   "t": "p",
+   "en": "To get a first impression of the error behaviour of these methods, we apply them to a problem that we know the answer to. The solution to the first order constant coefficient linear initial value problem ⟦1⟧ is ⟦3⟧ In particular, the exact value of ⟦5⟧, to ten decimal places, is ⟦7⟧. The following table lists the error in the approximate value for this number generated by our three methods applied with three different step sizes. It also lists the number of evaluations of ⟦9⟧ required to compute the approximation.",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.0.1",
+   "t": "td",
+   "en": "Euler",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.0.2",
+   "t": "td",
+   "en": "Improved Euler",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.0.3",
+   "t": "td",
+   "en": "Runge Kutta",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.0",
+   "t": "td",
+   "en": "steps",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.1",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.2",
+   "t": "td",
+   "en": "#evals",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.3",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.4",
+   "t": "td",
+   "en": "#evals",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.5",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.0.0.1.6",
+   "t": "td",
+   "en": "#evals",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.1.0",
+   "t": "li",
+   "en": "Using 20 evaluations of ⟦1⟧ worth of Runge-Kutta gives an error 90 times smaller than 500 evaluations of ⟦4⟧ worth of Euler.",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.1.1",
+   "t": "li",
+   "en": "With Euler's method, decreasing the step size by a factor of ten appears to reduce the error by about a factor of ten.",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.1.2",
+   "t": "li",
+   "en": "With improved Euler, decreasing the step size by a factor of ten appears to reduce the error by about a factor of one hundred.",
+   "zh": null
+  },
+  {
+   "i": "3.1.4.1.3",
+   "t": "li",
+   "en": "With Runge-Kutta, decreasing the step size by a factor of ten appears to reduce the error by about a factor of about ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.4",
+   "t": "p",
+   "en": "Observe ⟦1⟧ Use ⟦3⟧, ⟦5⟧ and ⟦7⟧ to denote the approximate value of ⟦9⟧ given by Euler, improved Euler and Runge-Kutta, respectively, with step size ⟦11⟧. It looks like",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.1.1",
+   "t": "p",
+   "en": "⟦0⟧ with some constants ⟦2⟧ and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.6",
+   "t": "p",
+   "en": "To test these conjectures further, we apply our three methods with about ten different step sizes of the form ⟦1⟧ with ⟦3⟧ integer. Below are three graphs, one for each method. Each contains a plot of ⟦5⟧, the (base 2) logarithm of the error for step size ⟦7⟧, against the logarithm (of base 2) of ⟦9⟧. The logarithm of base 2 is used because ⟦11⟧ nice and simple.",
+   "zh": null
+  },
+  {
+   "i": "3.1.7",
+   "t": "p",
+   "en": "Here is why it is a good reason to plot ⟦1⟧ against ⟦3⟧. If, for some algorithm, there are (unknown) constants ⟦5⟧ and ⟦7⟧ such that ⟦9⟧ then the error with step size ⟦11⟧ is ⟦13⟧ and obeys ⟦15⟧ The graph of ⟦17⟧ against ⟦19⟧ is the straight line ⟦21⟧ of slope ⟦23⟧ and ⟦25⟧ intercept ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.0",
+   "t": "p",
+   "en": "Remark",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.1.27.0",
+   "t": "li",
+   "en": "read off ⟦1⟧ from the slope of the line and then",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.1.27.1",
+   "t": "li",
+   "en": "compute ⟦1⟧ from the ⟦4⟧ intercept ⟦7⟧ and then",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.1.27.2",
+   "t": "li",
+   "en": "compute⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.1.8.1",
+   "t": "p",
+   "en": "This procedure can still be used even if we do not know the exact value of ⟦1⟧. Suppose, more generally, that we have some algorithm that generates approximate values for some (unknown) exact value ⟦3⟧. Call ⟦5⟧ the approximate value with step size ⟦7⟧. Suppose that ⟦9⟧ with ⟦11⟧ and ⟦13⟧ constant (but also unknown). Then plotting ⟦15⟧ against ⟦17⟧ gives the straight line ⟦19⟧ with slope ⟦21⟧ and ⟦23⟧ intercept ⟦25⟧. So we can ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "3.1.9",
+   "t": "p",
+   "en": "Here are the three graphs one each for the Euler method, the improved Euler method and the Runge-Kutta method.",
+   "zh": null
+  },
+  {
+   "i": "3.1.12",
+   "t": "p",
+   "en": "Each graph contains about a dozen data points, ⟦1⟧, and also contains a straight line, chosen by linear regression, to best fit the data. The method of linear regression for finding the straight line which best fits a given set of data points is covered in Example 2.9.11 of the CLP-3 text. The three straight lines have slopes ⟦3⟧ for Euler, ⟦5⟧ for improved Euler and ⟦7⟧ for Runge Kutta. Reviewing (E1), it sure looks like ⟦9⟧ for Euler, ⟦11⟧ for improved Euler and ⟦13⟧ for Runge-Kutta (at least if ⟦15⟧ is integer).",
+   "zh": null
+  },
+  {
+   "i": "3.1.13",
+   "t": "p",
+   "en": "So far we have only looked at the error in the approximate value of ⟦1⟧ as a function of the step size ⟦3⟧ with ⟦5⟧ held fixed. The graph below illustrates how the error behaves as a function of ⟦7⟧, with ⟦9⟧ held fixed. That is, we hold the step size fixed and look at the error as a function of the distance, ⟦11⟧, from the initial point.",
+   "zh": null
+  },
+  {
+   "i": "3.1.15",
+   "t": "p",
+   "en": "From the graph, it appears that the error grows exponentially with ⟦1⟧. But it is not so easy to visually distinguish exponential curves from other upward curving curves. On the other hand, it is pretty easy to visually distinguish straight lines from other curves, and taking a logarithm converts the exponential curve ⟦3⟧ into the straight line ⟦5⟧. Here is a graph of the logarithm, ⟦7⟧, of the error at time ⟦9⟧, ⟦11⟧, against ⟦13⟧. We have added a straight line as an aide to your eye.",
+   "zh": null
+  },
+  {
+   "i": "3.1.17",
+   "t": "p",
+   "en": "It looks like the ⟦1⟧ of the error grows very quickly initially, but then settles into a straight line. Hence it really does look like, at least in this example, except at the very beginning, the error ⟦3⟧ grows exponentially with ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.1.18",
+   "t": "p",
+   "en": "The above numerical experiments have given a little intuition about the error behaviour of the Euler, improved Euler and Runge-Kutta methods. It's time to try and understand what is going on more rigorously.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "h3",
+   "en": "Local Truncation Error for Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "3.2.1",
+   "t": "p",
+   "en": "We now try to develop some understanding as to why we got the above experimental results. We start with the error generated by a single step of Euler's method.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1",
+   "t": "h3",
+   "en": "Local truncation error",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1",
+   "t": "p",
+   "en": "The (signed) error generated by a single step of Euler's method, under the assumptions that we start the step with the exact solution and that there is no roundoff error, is called the ⟨1⟩local truncation error⟨/1⟩ for Euler's method. That is, if ⟦3⟧ obeys ⟦5⟧ and ⟦7⟧, and if ⟦9⟧, then the local truncation error for Euler's method is ⟦11⟧ That is, it is difference between the exact value, ⟦13⟧, and the approximate value generated by a single Euler method step, ⟦15⟧, ignoring any numerical issues caused by storing numbers in a computer.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the exact solution to the initial value problem ⟦3⟧ That is, ⟦5⟧ obeys ⟦7⟧ for all ⟦9⟧. Now execute one more step of Euler's method with step size h: ⟦11⟧ Because we are assuming that ⟦13⟧ ⟦15⟧ Because ⟦17⟧ is the exact solution, ⟦19⟧ and ⟦21⟧ The local truncation error in ⟦23⟧ is, by definition, ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4",
+   "t": "p",
+   "en": "Taylor expanding (see (3.4.10) in the CLP-1 text) ⟦1⟧ about ⟦3⟧ ⟦5⟧ so that ⟦7⟧ Notice that the constant and ⟦9⟧ terms have cancelled out. So the first term that appears is proportional to ⟦11⟧. Since ⟦13⟧ is typically a very small number, the ⟦15⟧, ⟦17⟧, ⟦19⟧ terms will usually be much smaller than the ⟦21⟧ term.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5",
+   "t": "p",
+   "en": "We conclude that the local truncation error for Euler's method is ⟦1⟧ times some unknown constant (we usually don't know the value of ⟦3⟧ because we don't usually know the solution ⟦5⟧ of the differential equation) plus smaller terms that are proportional to ⟦7⟧ with ⟦9⟧. This conclusion is typically written",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.7",
+   "t": "p",
+   "en": "The symbol ⟦1⟧ is used to designate any function that, for small ⟦3⟧, is bounded by a constant times ⟦5⟧. So, if ⟦7⟧ is very small, ⟦9⟧ will be a lot smaller than ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.8",
+   "t": "p",
+   "en": "To get from an initial time ⟦1⟧ to a final time ⟦3⟧ using steps of size ⟦5⟧ requires ⟦7⟧ steps. If each step were to introduce an error⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ ⟦11⟧, then the final error in the approximate value of ⟦13⟧ would be ⟦15⟧ This very rough estimate is consistent with the experimental data for the dependence of error on step size with ⟦17⟧ held fixed, shown on the first graph after Remark⟨19⟩⟨/19⟩. But it is not consistent with the experimental time dependence data above, which shows the error growing exponentially, rather than linearly, in ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.9",
+   "t": "p",
+   "en": "We can get some rough understanding of this exponential growth as follows. The general solution to ⟦1⟧ is ⟦3⟧. The arbitrary constant, ⟦5⟧, is to be determined by initial conditions. When ⟦7⟧, ⟦9⟧. At the end of step 1, we have computed an approximation ⟦11⟧ to ⟦13⟧. This ⟦15⟧ is not exactly ⟦17⟧. Instead, it is a number that differs from ⟦19⟧ by ⟦21⟧. We choose to write the number ⟦23⟧ as ⟦25⟧ with ⟦27⟧ of order of magnitude ⟦29⟧. That is, we choose to write ⟦31⟧ If we were to make no further errors we would end up with the solution to ⟦33⟧ which is⟨35⟩⟨35.0⟩Footnote⟨/35.0⟩⟦35.1⟧⟨/35⟩ ⟦37⟧ So, once as error has been introduced, the natural time evolution of the solutions to this differential equation cause the error to grow exponentially. Other differential equations with other time evolution characteristics will exhibit different ⟦39⟧ dependence of errors⟨41⟩⟨41.0⟩Footnote⟨/41.0⟩⟦41.1⟧⟨/41⟩. In the next section, we show that, for many differential equations, errors grow at worst exponentially with ⟦43⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "h3",
+   "en": "Global Truncation Error for Euler's Method",
+   "zh": null
+  },
+  {
+   "i": "3.3.1",
+   "t": "p",
+   "en": "Suppose once again that we are applying Euler's method with step size ⟦1⟧ to the initial value problem ⟦3⟧ Denote by ⟦5⟧ the exact solution to the initial value problem and by ⟦7⟧ the approximation to ⟦9⟧, given by ⟦11⟧ steps of Euler's method (applied without roundoff error).",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1",
+   "t": "h3",
+   "en": "Global truncation error",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.2.1",
+   "t": "p",
+   "en": "The (signed) error in ⟦1⟧ is ⟦3⟧ and is called the ⟨5⟩global truncation error⟨/5⟩ at time ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.3",
+   "t": "p",
+   "en": "The word ⟨1⟩truncation⟨/1⟩ is supposed to signify that this error is due solely to Euler's method and does not include any effects of roundoff error that might be introduced by our not writing down an infinite number of decimal digits for each number that we compute along the way. We now derive a bound on the global truncation error.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.9.0",
+   "t": "li",
+   "en": "The first ⟦1⟧ is exactly ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.9.1",
+   "t": "li",
+   "en": "The third ⟦1⟧ is exactly the local truncation error. Assuming that ⟦4⟧ for all ⟦7⟧ of interest⟨10⟩⟨10.0⟩Footnote⟨/10.0⟩⟦10.1⟧⟨/10⟩, we can bound the third ⟦12⟧ by ⟦15⟧ This bound follows quickly from the Taylor expansion with remainder ((3.4.32) in the CLP-1 text), ⟦18⟧ for some ⟦21⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.9.2",
+   "t": "li",
+   "en": "Finally, by the mean value theorem, the magnitude of the second ⟦1⟧ is ⟦4⟧ times ⟦7⟧ assuming that ⟦10⟧ for all ⟦13⟧ and ⟦16⟧ of interest⟨19⟩⟨19.0⟩Footnote⟨/19.0⟩⟦19.1⟧⟨/19⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4",
+   "t": "p",
+   "en": "Define ⟦1⟧ The first half of the derivation is to find a bound on ⟦3⟧ in terms of ⟦5⟧. ⟦7⟧ where we have massaged the expression into three manageable pieces. ⟦9⟧ Substituting into (E3) gives ⟦11⟧ Hence the (bound on the) magnitude of the total error, ⟦13⟧, consists of two parts. One part is the magnitude of the local truncation error, which is no more than ⟦15⟧ and which is present even if we start the step with no error at all, i.e. with ⟦17⟧. The other part is due to the combined error from all previous steps. This is the ⟦19⟧ term. At the beginning of step number ⟦21⟧, the combined error has magnitude ⟦23⟧. During the step, this error gets magnified by no more than a factor of ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5",
+   "t": "p",
+   "en": "The second half of the derivation is to repeatedly apply (E4-n) with ⟦1⟧. By definition ⟦3⟧ so that ⟦5⟧, so ⟦7⟧ Continuing in this way ⟦9⟧ This is the beginning of a geometric series, and we can sum it up by using ⟦11⟧ (which is Theorem⟨13⟩⟨/13⟩(a)) with ⟦15⟧ and ⟦17⟧ gives ⟦19⟧ We are interested in how this behaves as ⟦21⟧ increases and/or ⟦23⟧ decreases. Now ⟦25⟧ so that ⟦27⟧. When ⟦29⟧ is small, the behaviour of ⟦31⟧ is not so obvious. So we'll use a little trickery to make it easier to understand. Setting ⟦33⟧ in ⟦35⟧ (the exponential series ⟦37⟧ was derived in Example⟨39⟩⟨/39⟩. gives⟨41⟩⟨41.0⟩Footnote⟨/41.0⟩⟦41.1⟧⟨/41⟩ ⟦43⟧. Hence ⟦45⟧, since ⟦47⟧, and we arrive at the conclusion",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.7",
+   "t": "p",
+   "en": "This is of the form ⟦1⟧ with ⟦3⟧ and the coefficient ⟦5⟧ growing exponentially with ⟦7⟧. If we keep ⟦9⟧ fixed and increase ⟦11⟧ we see exponential growth, but if we fix ⟦13⟧ and decrease ⟦15⟧ we see the error decrease linearly. This is just what our experimental data suggested.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h2",
+   "en": "Variable Step Size Methods",
+   "zh": null
+  },
+  {
+   "i": "4.1.0",
+   "t": "p",
+   "en": "We now introduce a family of procedures that decide by themselves what step size to use. In all of these procedures the user specifies an acceptable error rate and the procedure attempts to adjust the step size so that each step introduces error at no more than that rate. That way the procedure uses a small step size when it is hard to get an accurate approximation, and a large step size when it is easy to get a good approximation.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.33.0",
+   "t": "li",
+   "en": "we can use ⟦1⟧ to compute an approximate local truncation error and",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.33.1",
+   "t": "li",
+   "en": "for efficiency, the two algorithms use almost the same evaluations of ⟦1⟧ . Remember that evaluating the function ⟦4⟧ is typically the most time-consuming part of our computation.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1",
+   "t": "p",
+   "en": "Suppose that we wish to generate an approximation to the initial value problem ⟦1⟧ for some range of ⟦3⟧'s and we want the error introduced per unit increase⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ of ⟦7⟧ to be no more than about some small fixed number ⟦9⟧. This means that if ⟦11⟧ and ⟦13⟧, then we want the local truncation error in the step from ⟦15⟧ to ⟦17⟧ to be no more than about ⟦19⟧. Suppose further that we have already produced the approximate solution as far as ⟦21⟧. The rough strategy is as follows. We do the step from ⟦23⟧ to ⟦25⟧ twice using two different algorithms, giving two different approximations to ⟦27⟧, that we call ⟦29⟧ and ⟦31⟧. The two algorithms are chosen so that ⟦33⟧ In the event that the local truncation error, divided by ⟦35⟧, (i.e. the error per unit increase of ⟦37⟧) is smaller than ⟦39⟧, we set ⟦41⟧, accept ⟦43⟧ as the approximate value⟨45⟩⟨45.0⟩Footnote⟨/45.0⟩⟦45.1⟧⟨/45⟩ for ⟦47⟧, and move on to the next step. Otherwise we pick, using what we have learned from ⟦49⟧, a new trial step size ⟦51⟧ and start over again at ⟦53⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.2",
+   "t": "p",
+   "en": "Now for the details. We start with a very simple procedure. We will later soup it up to get a much more efficient procedure.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "h3",
+   "en": "Euler and Euler-2step (preliminary version)",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.0",
+   "t": "li",
+   "en": "If this ⟦1⟧ , we reject⟨4⟩⟨4.0⟩Footnote⟨/4.0⟩⟦4.1⟧⟨/4⟩ ⟦6⟧ and repeat the current step with a new trial step size chosen so that ⟦9⟧ , i.e. ⟦12⟧ . To give ourselves a small safety margin, we could use⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.63.1",
+   "t": "li",
+   "en": "If ⟦1⟧ we can accept⟨4⟩⟨4.0⟩Footnote⟨/4.0⟩⟦4.1⟧⟨/4⟩ ⟦6⟧ as an approximate value for ⟦9⟧ , with ⟦12⟧ , and move on to the next step, starting with the new trial step size⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the exact solution to ⟦3⟧ that satisfies the initial condition ⟦5⟧. If we apply one step of Euler with step size ⟦7⟧, giving ⟦9⟧ we know, from (⟨11⟩⟨/11⟩), that ⟦13⟧ The problem, of course, is that we don't know what the error is, even approximately, because we don't know what the constant ⟦15⟧ is. But we can estimate ⟦17⟧ simply by redoing the step from ⟦19⟧ to ⟦21⟧ using a judiciously chosen second algorithm. There are a number of different second algorithms that will work. We call the simple algorithm that we use in this subsection Euler-2step⟨23⟩⟨23.0⟩Footnote⟨/23.0⟩⟦23.1⟧⟨/23⟩. One step of Euler-2step with step size ⟦25⟧ just consists of doing two steps of Euler with step size ⟦27⟧: ⟦29⟧ Here, the first half-step took us from ⟦31⟧ to ⟦33⟧ and the second half-step took us from ⟦35⟧ to ⟦37⟧. The local truncation error introduced in the first half-step is ⟦39⟧. That for the second half-step is ⟦41⟧ with the same⟨43⟩⟨43.0⟩Footnote⟨/43.0⟩⟦43.1⟧⟨/43⟩ ⟦45⟧, though with a different ⟦47⟧. All together ⟦49⟧ The difference is⟨51⟩⟨51.0⟩Footnote⟨/51.0⟩⟦51.1⟧⟨/51⟩ ⟦53⟧ So if we do one step of both Euler and Euler-2step, we can estimate ⟦55⟧ We now know that in the step just completed Euler-2step introduced an error of about ⟦57⟧. That is, the current error rate is about ⟦59⟧ per unit increase of ⟦61⟧. ⟦63⟧ That is our preliminary version of the Euler/Euler-2step variable step size method. We call it the preliminary version, because we will shortly tweak it to get a much more efficient procedure.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1",
+   "t": "p",
+   "en": "As a concrete example, suppose that our problem is ⟦1⟧ and that we have gotten as far as ⟦3⟧ Then, using ⟦5⟧ to denote the magnitude of the estimated local truncation error in ⟦7⟧ and ⟦9⟧ the corresponding error rate ⟦11⟧ Since ⟦13⟧, the current step size is unacceptable and we have to recompute with the new step size ⟦15⟧ to give ⟦17⟧ This time ⟦19⟧, is acceptable so we set ⟦21⟧ and ⟦23⟧ The initial trial step size from ⟦25⟧ to ⟦27⟧ is ⟦29⟧ By a fluke, it has turned out that the new ⟦31⟧ is the same as the old ⟦33⟧ (to three decimal places). If ⟦35⟧ had been significantly smaller than ⟦37⟧, then the new ⟦39⟧ would have been signficantly bigger than the old ⟦41⟧ - indicating that it is (relatively) easy to estimate things in this region, making a larger step size sufficient.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3",
+   "t": "p",
+   "en": "As we said above, we will shortly upgrade the above variable step size method, that we are calling the preliminary version of the Euler/Euler-2step method, to get a much more efficient procedure. Before we do so, let's pause to investigate a little how well our preliminary procedure does at controlling the rate of error production.",
+   "zh": null
+  },
+  {
+   "i": "4.2.4",
+   "t": "p",
+   "en": "We have been referring, loosely, to ⟦1⟧ as the desired rate for introduction of error, by our variable step size method, as ⟦3⟧ advances. If the rate of increase of error were exactly ⟦5⟧, then at final time ⟦7⟧ the accumulated error would be exactly ⟦9⟧. But our algorithm actually chooses the step size ⟦11⟧ for each step so that the estimated local truncation error in ⟦13⟧ for that step is about ⟦15⟧. We have seen that, once some local truncation error has been introduced, its contribution to the global truncation error can grow exponentially with ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.5",
+   "t": "p",
+   "en": "Here are the results of a numerical experiment that illustrate this effect. In this experiment, the above preliminary Euler/Euler-2step method is applied to the initial value problem ⟦1⟧ for ⟦3⟧ (ten different values) and for ⟦5⟧. Here is a plot of the resulting ⟦7⟧ against ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.7",
+   "t": "p",
+   "en": "If the rate of introduction of error were exactly ⟦1⟧, we would have ⟦3⟧. There is a small square on the graph for each different pair ⟦5⟧. So for each value of ⟦7⟧ there are ten (possibly overlapping) squares on the line ⟦9⟧. This numerical experiment suggests that ⟦11⟧ is relatively independent of ⟦13⟧ and starts, when ⟦15⟧ is small, at about one, as we want, but grows (perhaps exponentially) with ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "h3",
+   "en": "Euler and Euler-2step (final version)",
+   "zh": null
+  },
+  {
+   "i": "4.3.1",
+   "t": "p",
+   "en": "We are now ready to use a sneaky bit of arithemtic to supercharge our Euler/Euler-2step method. As in our development of the preliminary version of the method, denote by ⟦1⟧ the exact solution to ⟦3⟧ that satisfies the initial condition ⟦5⟧. We have seen, at the beginning of §⟨7⟩⟨/7⟩, that applying one step of Euler with step size ⟦9⟧, gives ⟦11⟧ and applying one step of Euler-2step with step size ⟦13⟧ (i.e. applying two steps of Euler with step size ⟦15⟧) gives ⟦17⟧ because the local truncation error introduced in the first half-step was ⟦19⟧ and that introduced in the second half-step was ⟦21⟧. Now here is the sneaky bit. Equations (E5) and (E6) are very similar and we can eliminate all ⟦23⟧'s by subtracting (E5) from ⟦25⟧ times (E6). This gives ⟦27⟧ (no more ⟦29⟧ term!) or ⟦31⟧ which tells us that choosing ⟦33⟧ would give a local truncation error of order ⟦35⟧, rather than the order ⟦37⟧ of the preliminary Euler/Euler-2step method. To convert the preliminary version to the final version, we just replace ⟦39⟧ by ⟦41⟧:",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.1",
+   "t": "h3",
+   "en": "Euler/Euler-2step Method",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.1.9.0",
+   "t": "li",
+   "en": "compute ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.1.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , repeat the first bullet but with the new step size ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.1.9.2",
+   "t": "li",
+   "en": "If ⟦1⟧ set ⟦4⟧ and move on to the next step. Note that since ⟦7⟧ , ⟦10⟧ which indicates that the new ⟦13⟧ can be larger than the old ⟦16⟧ . We include the ⟦19⟧ to be careful not to make the error of the next step too big.",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.1",
+   "t": "p",
+   "en": "Given ⟦1⟧, ⟦3⟧, ⟦5⟧ and the current step size ⟦7⟧ ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.0",
+   "t": "li",
+   "en": "The step size here, as in the preliminary version, is chosen so that the local truncation error in ⟦1⟧ per unit increase of ⟦4⟧ , namely ⟦7⟧ , is approximately ⟦10⟧ . So ⟦13⟧ is roughly proportional to ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.1",
+   "t": "li",
+   "en": "On the other hand, (E7) shows that, in the full method, local truncation error is being added to ⟦1⟧ at a rate of ⟦4⟧ per unit increase in ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.2",
+   "t": "li",
+   "en": "So one would expect that local truncation increases the error at a rate proportional to ⟦1⟧ per unit increase in ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.3",
+   "t": "li",
+   "en": "If the rate of increase of error were exactly a constant time ⟦1⟧ , then the error accumulated between the initial time ⟦4⟧ and the final time ⟦7⟧ would be exactly a constant times ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.4",
+   "t": "li",
+   "en": "However we have seen that, once some local truncation error has been introduced, its contribution to the global error can grow exponentially with ⟦1⟧ . So we would expect that, under the full Euler/Euler-2step method, ⟦4⟧ to be more or less independent of ⟦7⟧ , but still growing exponentially in ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.3.3",
+   "t": "p",
+   "en": "Let's think a bit about how our final Euler/Euler-2step method should perform. ⟦1⟧ Here are the results of a numerical experiment that illustrate this. In this experiment, the above final Euler/Euler-2step method, (⟨3⟩⟨/3⟩), is applied to the initial value problem ⟦5⟧ for ⟦7⟧ (ten different values) and for ⟦9⟧. In the following plot, there is a small square for the resulting ⟦11⟧ for each different pair ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.5",
+   "t": "p",
+   "en": "It does indeed look like ⟦1⟧ is relatively independent of ⟦3⟧ but grows (perhaps exponentially) with ⟦5⟧. Note that ⟦7⟧ contains a factor of ⟦9⟧ in the denominator. The actual error rate ⟦11⟧ is much smaller than is suggested by the graph.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "h3",
+   "en": "Fehlberg's Method",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.43.0",
+   "t": "li",
+   "en": "If ⟦1⟧ we redo this step with a new trial step size chosen so that ⟦4⟧ , i.e. ⟦7⟧ . With our traditional safety factor, we take ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.43.1",
+   "t": "li",
+   "en": "If ⟦1⟧ we set ⟦4⟧ and ⟦7⟧ (since ⟦10⟧ should be considerably more accurate than ⟦13⟧ ) and move on to the next step with trial step size ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.1",
+   "t": "p",
+   "en": "Of course, in practice more efficient and more accurate methods⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ than Euler and Euler-2step are used. Fehlberg's method⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ uses improved Euler and a second more accurate method. Each step involves three calculations of ⟦5⟧: ⟦7⟧ Once these three evaluations have been made, the method generates two approximations for ⟦9⟧: ⟦11⟧ Denote by ⟦13⟧ the exact solution to ⟦15⟧ that satisfies the initial condition ⟦17⟧. Now ⟦19⟧ is just the ⟦21⟧ produced by the improved Euler's method. The local truncation error for the improved Euler's method is of order ⟦23⟧, one power of ⟦25⟧ smaller than that for Euler's method. So ⟦27⟧ and it turns out⟨29⟩⟨29.0⟩Footnote⟨/29.0⟩⟦29.1⟧⟨/29⟩ that ⟦31⟧ So the error in ⟦33⟧ is ⟦35⟧ and our estimate for rate at which error is being introduced into ⟦37⟧ is ⟦39⟧ per unit increase of ⟦41⟧. ⟦43⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "h3",
+   "en": "The Kutta-Merson Process",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.37.0",
+   "t": "li",
+   "en": "If ⟦1⟧ we redo this step with a new trial step size chosen so that ⟦4⟧ , i.e. ⟦7⟧ . With our traditional safety factor, we take ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.37.1",
+   "t": "li",
+   "en": "If ⟦1⟧ we set ⟦4⟧ and ⟦7⟧ (since ⟦10⟧ is our estimate of the signed error in ⟦13⟧ ) and move on to the next step with trial step size ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.1",
+   "t": "p",
+   "en": "The Kutta-Merson process⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ uses two variations of the Runge-Kutta method. Each step involves five calculations⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ of ⟦5⟧: ⟦7⟧ Once these five evaluations have been made, the process generates two approximations for ⟦9⟧: ⟦11⟧ The (signed) error in ⟦13⟧ is ⟦15⟧ while that in ⟦17⟧ is ⟦19⟧ with the same constant ⟦21⟧. So ⟦23⟧ and the unknown constant ⟦25⟧ can be determined, to within an error ⟦27⟧, by ⟦29⟧ and the approximate (signed) error in ⟦31⟧ and its corresponding rate per unit increase of ⟦33⟧ are ⟦35⟧ ⟦37⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "h3",
+   "en": "The Local Truncation Error for Euler-2step",
+   "zh": null
+  },
+  {
+   "i": "4.6.1",
+   "t": "p",
+   "en": "In our description of Euler/Euler-2step above we simply stated the local truncation error without an explanation. In this section, we show how it may be derived. We note that very similar calculations underpin the other methods we have described.",
+   "zh": null
+  },
+  {
+   "i": "4.6.2",
+   "t": "p",
+   "en": "In this section, we will be using partial derivatives and, in particular, the chain rule for functions of two variables. That material is covered in Chapter 2 of the CLP-3 text. If you are not yet comfortable with it, you can either take our word for those bits, or you can delay reading this section until you have learned a little multivariable calculus.",
+   "zh": null
+  },
+  {
+   "i": "4.6.3",
+   "t": "p",
+   "en": "Recall that, by definition, the local truncation error for an algorithm is the (signed) error generated by a single step of the algorithm, under the assumptions that we start the step with the exact solution and that there is no roundoff error⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. Denote by ⟦3⟧ the exact solution to ⟦5⟧ In other words, ⟦7⟧ obeys ⟦9⟧ In particular ⟦11⟧ and, carefully using the chain rule, which is (2.4.2) in the CLP-3 text, ⟦13⟧ Remember that ⟦15⟧ is the partial derivative of ⟦17⟧ with respect to ⟦19⟧, and that ⟦21⟧ is the partial derivative of ⟦23⟧ with respect to ⟦25⟧. We'll need (E9) below.",
+   "zh": null
+  },
+  {
+   "i": "4.6.4",
+   "t": "p",
+   "en": "By definition, the local truncation error for Euler is ⟦1⟧ while that for Euler-2step is ⟦3⟧ To understand how ⟦5⟧ and ⟦7⟧ behave for small ⟦9⟧ we can use Taylor expansions ((3.4.10) in the CLP-1 text) to write them as power series in ⟦11⟧. To be precise, we use ⟦13⟧ to expand both ⟦15⟧ and ⟦17⟧ in powers of ⟦19⟧ to order ⟦21⟧. Note that, in the expression for ⟦23⟧, ⟦25⟧ and ⟦27⟧ are constants they do not vary with ⟦30⟧. So computing derivatives of ⟦32⟧ with respect to ⟦34⟧ is actually quite simple. ⟦36⟧ By Taylor, the local truncation error for Euler obeys",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.6.6",
+   "t": "p",
+   "en": "Computing arguments of ⟦1⟧ with respect to ⟦3⟧ is a little harder, since ⟦5⟧ now appears in the arguments of the function ⟦7⟧. As a consequence, we have to include some partial derivatives. ⟦9⟧ Since we only need ⟦11⟧ and its derivatives at ⟦13⟧, we don't have to compute the ⟦15⟧ term (thankfully) and we also do not need to compute the ⟦17⟧ term in ⟦19⟧. We do, however, need ⟦21⟧ for ⟦23⟧. ⟦25⟧ By Taylor, the local truncation error for Euler-2step obeys",
+   "zh": null
+  },
+  {
+   "i": "4.6.7.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.6.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.6.8",
+   "t": "p",
+   "en": "Observe that the ⟦1⟧ in (⟨3⟩⟨/3⟩) is identical to the ⟦5⟧ in (⟨7⟩⟨/7⟩). This is exactly what we needed in our analysis of Sections ⟨9⟩⟨/9⟩ and ⟨11⟩⟨/11⟩.",
+   "zh": null
+  }
+ ]
+}

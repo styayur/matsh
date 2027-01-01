@@ -1,0 +1,2785 @@
+{
+ "section": "s-vvf-plotting",
+ "source": "145c24413c26801c41a455e169effdbef8a11bdc6c82bdc5b1a9494bc5f3d883",
+ "count": 463,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Vector-Valued Functions of One Variable",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is a vector-valued function? What do we mean by the graph of a vector-valued function?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is a parameterization of a curve in ⟦1⟧? In ⟦3⟧? What can the parameterization of a curve tell us?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "We encourage instructors to read through the ⟨1⟩⟨/1⟩, which will be used for many of the new measurements and tools of this chapter (and most other new concepts in this text). Since we will get into calculus elements in this chapter, we offer a quick review of some vital concepts from single variable calculus. Of particular note is the description of integration as measuring the ⟨3⟩accumulation⟨/3⟩ of a scalar valued function, which is not always covered as an interpretation of integration in single variable calculus.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "This section expects students to have familiarity with vectors and the parametric form of a line from ⟨1⟩⟨/1⟩. Conic sections (and variations on these in 3D) are used several times as examples of curves we will want to parameterize and describe motion along. The activities in this section offer a variety of depths in working with parameterizations of curves in space with ⟨3⟩⟨/3⟩ looking at multiple ways to parameterize the same path, ⟨5⟩⟨/5⟩ looking at variations some common curves, and ⟨7⟩⟨/7⟩ working to think of traces of a surface as curves in space.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "The preview activities throughout ⟨1⟩⟨/1⟩ will all use our self driving car company ⟨3⟩Steer Clear⟨/3⟩ and tracking location over time to motivate the topics covered in this chapter. This section introduces the tracking system for our self driving car having a transmitter and receiver and giving an output of a vector from the receiver to the transmitter, which is a concept we will use in Preview Activities throughout this chapter.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4",
+   "t": "p",
+   "en": "As a final note to the instructor, we encourage you to spend more time than typical in this chapter. Many instructors skip most, if not all, of the material in this chapter. The authors have found that the material in this chapter allows students to recall their derivative/integral rules and get used to the many vector tools that will be used in later chapters.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In our previous work, we have seen several examples of curves in space, such as lines in three dimensions and conic sections (in two dimensions). ⟨1⟩For a line through a fixed point ⟦1.1⟧ in the direction of vector ⟦1.3⟧⟨/1⟩, we can express the line parametrically through the vector equation ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "We call ⟦1⟧ a vector-valued function of one variable (or simply a vector-valued function, when the single variable aspect is clear in context) because there is one scalar input (⟦3⟧) and the output of ⟦5⟧ is a vector that will vary based on the value of the scalar input. When the output vectors are graphed with initial point at the origin, the terminal points of these vector outputs trace out the line in space. ⟨7⟩⟨/7⟩ and ⟨9⟩⟨/9⟩ provide illustrations of this idea.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "Similar to lines, other curves in space are classified as one-dimensional objects because there is only one way to move along this object. We refer to this direction as forward/backward depending on whether motion is toward larger (forward) or smaller (backward) values of the input variable.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "We will similarly express the coordinates of points on a curve in terms of a single variable. This expression will describe movement along this path. For instance, the graph of an ellipse, such as the one shown in ⟨1⟩⟨/1⟩, cannot be expressed with ⟦3⟧ as a function of ⟦5⟧. However, we still classify an ellipse as a one-dimensional graph because at any point on the graph, there is only one dimension to move along the graph.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "figcaption",
+   "en": "The ellipse ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "Vector-valued functions of one variable are the perfect vehicle for describing curves in general. We use vectors starting at the origin to identify points in space and the terminal points of these vectors trace out a curve in space. This approach allows us to draw a wide variety of graphs in two- and three-dimensional space. We can also describe curves in ⟦1⟧ for any ⟦3⟧. This same approach to drawing curves will also allow us to represent slices of surfaces in space, which we will discuss more in ⟨5⟩⟨/5⟩ and many times in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.7.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.7.1.0",
+   "t": "p",
+   "en": "After graduating, you decide to start a self-driving car company because it didn't look too hard based on a few articles you scrolled past online. You decide to call your company ⟨1⟩Steer Clear⟨/1⟩ and start working on the self-driving part of the car. Your first task is to understand how the location tracking equipment you bought online works. There are two parts to your location tracking system: a receiver box and a tracker that you put in the object you want to track.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.1.1",
+   "t": "p",
+   "en": "After putting the tracker in your pocket, you get in a car and drive around the receiver box. When you download the data about your drive, you notice that the software is outputting a vector from the receiver box to the tracker. The software also seems to love math, because these vectors are written in terms of trig functions.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.1.2",
+   "t": "p",
+   "en": "Below are some of the output vectors from the software. Evaluate each of these vectors and draw these vectors with initial point at the origin on the axes in ⟨1⟩⟨/1⟩. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.1.3.0",
+   "t": "figcaption",
+   "en": "Two-dimensional axes for plotting points",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.2.1",
+   "t": "p",
+   "en": "The first vector has an initial point of ⟦1⟧ and terminal point ⟦3⟧. The second vector has an initial point of ⟦5⟧ and terminal point ⟦7⟧. The third vector has an initial point of ⟦9⟧ and terminal point ⟦11⟧. The fourth vector has an initial point of ⟦13⟧ and terminal point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.7.2.3.1",
+   "t": "p",
+   "en": "The first vector has an initial point of ⟦1⟧ and terminal point ⟦3⟧. The second vector has an initial point of ⟦5⟧ and terminal point ⟦7⟧. The third vector has an initial point of ⟦9⟧ and terminal point ⟦11⟧. The fourth vector has an initial point of ⟦13⟧ and terminal point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.1.1",
+   "t": "p",
+   "en": "Below are a few more output vectors from your software. Evaluate each of these vectors and draw each of these vectors with initial point at the origin on the axes in ⟨1⟩⟨/1⟩. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.2.1",
+   "t": "p",
+   "en": "The first vector has an initial point of ⟦1⟧ and terminal point ⟦3⟧. The second vector has an initial point of ⟦5⟧ and terminal point ⟦7⟧. The third vector has an initial point of ⟦9⟧ and terminal point ⟦11⟧. The fourth vector has an initial point of ⟦13⟧ and terminal point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.7.3.3.1",
+   "t": "p",
+   "en": "The first vector has an initial point of ⟦1⟧ and terminal point ⟦3⟧. The second vector has an initial point of ⟦5⟧ and terminal point ⟦7⟧. The third vector has an initial point of ⟦9⟧ and terminal point ⟦11⟧. The fourth vector has an initial point of ⟦13⟧ and terminal point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.1.1",
+   "t": "p",
+   "en": "Based on the data you are seeing from the two sets of vector outputs of your software, it appears that the output of your software is the set of vectors of the form ⟦1⟧, where ⟦3⟧ goes from ⟦5⟧ to ⟦7⟧. Add to ⟨9⟩⟨/9⟩ a sketch the set of ⟨11⟩terminal⟨/11⟩ points (only) of vectors ⟦13⟧ plotted in standard position (with initial point at the origin). You should allow ⟦15⟧ to assume values from ⟦17⟧ to ⟦19⟧. Write a couple sentences about what path your drive took.",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.2.1",
+   "t": "p",
+   "en": "The resulting picture is a circle traced counterclockwise with radius ⟦1⟧, an initial point at ⟦3⟧, and terminal point at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.7.4.3.1",
+   "t": "p",
+   "en": "The resulting picture is a circle traced counterclockwise with radius ⟦1⟧, an initial point at ⟦3⟧, and terminal point at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.1.1",
+   "t": "p",
+   "en": "What part of the path you drove is described by ⟦1⟧, where ⟦3⟧ goes from 0 to ⟦5⟧? What would the path be if you drove along ⟦7⟧ for ⟦9⟧ from 0 to ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.2.1",
+   "t": "p",
+   "en": "The resulting picture is a semicircle traced counterclockwise with radius ⟦1⟧, an initial point at ⟦3⟧, and terminal point at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.2.2",
+   "t": "p",
+   "en": "If the bounds changed to ⟦1⟧ to ⟦3⟧, the same clockwise circle with radius ⟦5⟧ would be traced a second time for ⟦7⟧ to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.3.1",
+   "t": "p",
+   "en": "The resulting picture is a semicircle traced counterclockwise with radius ⟦1⟧, an initial point at ⟦3⟧, and terminal point at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7.5.3.2",
+   "t": "p",
+   "en": "If the bounds changed to ⟦1⟧ to ⟦3⟧, the same clockwise circle with radius ⟦5⟧ would be traced a second time for ⟦7⟧ to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.8",
+   "t": "p",
+   "en": "In the preview activity, we saw how location data for how an object is moving along a curve can be given by vectors with a common initial point. In this section, we will continue to look at the implications of using this as an algebraic description of movement along a curve. In particular, we will look at algebraic rules and definitions for functions using the output vectors as points and we will conclude this section by generating several families of examples.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Vector-Valued Functions",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "As in ⟨1⟩Preview Activity⟨/1⟩, we can think of a point on the curve shown in ⟨3⟩Figure⟨/3⟩ as the terminal point of a vector starting at the origin. As the point we are looking at moves along the curve, the vector changes to terminate at the desired point. ⟨5⟩⟨/5⟩ shows a curve in space with a vector from the origin to a highlighted point on the curve. Use the slider to change the location on the curve to see how changing the scalar input gives different outputs with terminal points on the curve.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "figcaption",
+   "en": "A plot of a curve in space with a position vector shown",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "This correspondence between a location and a vector starting at the origin will allow us to think of a curve as a collection of terminal points of vectors emanating from the origin. We can describe an object traveling along this curve by defining a function ⟦1⟧ whose input is the variable ⟦3⟧ and whose output is the vector from the origin to the point on the curve at time ⟦5⟧. In so doing, we have introduced a new type of function, one whose input is a scalar and whose output is a vector.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "The terminal points of the output vectors of ⟦1⟧ will trace out the curve in space. From this perspective, the ⟦3⟧, ⟦5⟧, and ⟦7⟧ coordinates of the points on the curve are functions of time, ⟦9⟧, ⟦11⟧, and thus we have three coordinate functions that represent the collection of points on the curve. The variable ⟦13⟧ is called a ⟨15⟩parameter⟨/15⟩ and the equations ⟦17⟧, ⟦19⟧, and ⟦21⟧ are called ⟨23⟩parametric equations⟨/23⟩ (or a ⟨25⟩parameterization of the curve⟨/25⟩). The function ⟦27⟧ whose output is the vector from the origin to a point on the curve is defined by ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.1",
+   "t": "p",
+   "en": "A ⟨1⟩vector-valued function of one variable⟨/1⟩ is a function whose input is a real parameter ⟦3⟧ and whose output is a vector that depends on ⟦5⟧. The ⟨7⟩graph⟨/7⟩ of a vector-valued function is the set of all terminal points of the output vectors with their initial points at the origin.",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.2",
+   "t": "p",
+   "en": "⟨0⟩Parametric equations⟨/0⟩ for a curve in space are equations of the form ⟦2⟧ that describe the ⟦4⟧ coordinates of a point on a curve in ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Note that every set of parametric equations determines a vector-valued function of the form ⟦1⟧ and every vector-valued function defines a set of parametric equations for a curve. Moreover, we can consider vector-valued functions as parameterizations in ⟦3⟧, ⟦5⟧, or any dimension.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "As a reminder, in ⟨1⟩Section⟨/1⟩, we determined the parametric equations of a line in space using a point and a direction vector. For a nonlinear example, the curve in ⟨3⟩Figure⟨/3⟩ has the parametric equations ⟦5⟧. We represent this as the vector-valued function ⟦7⟧ given by ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "Before we start working on parameterizations of curves, you may be asking yourself ⟨1⟩Why can't we just have the output of our function be a point? Why do vectors need to be involved?!?⟨/1⟩ This is a good question because simpler tends to be better. However, using vectors means we will have significantly more tools at our disposal. These vector tools will make calculations easier and help us make geometric sense of measurements throughout the rest of this course. For example, we used a constant vector to indicate the direction of a line and this vector is related to the location vectors along the path. Remember that we already have vector tools that allow us to separate measurements into different pieces (like magnitude or direction), determine how much of a vector is in a particular direction, or determine how much of a vector is orthogonal to another direction.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "In the next activity, you will be working with multiple parameterizations. While we hope that you will be able to visualize these ideas yourself, we would like to remind you that Desmos, Geogebra, CalcPlot3D, and other software are able to plot parameteriztions of curves in two and three dimensions. You can use these online tools to check your work and make sense of some of the experimentation you will do throughout this chapter. Additionally, you can utilize ⟨1⟩⟨/1⟩ to plot two dimensional curves and examine thier properties dynamically.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.0",
+   "t": "p",
+   "en": "The same curve can be represented with different parameterizations. Use appropriate technology to plot each of the curves generated by the following vector-valued functions for values of ⟦1⟧ from ⟦3⟧ to ⟦5⟧. For each example, you should write a few sentences to explain how the graphs are alike and how they are different. Be sure to pay attention to how the parameter values are related to different points on the curve.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.3.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.2.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧, but the circle is traced twice since the period of the parametric trigonometric functions are ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.3.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧, but the circle is traced twice since the period of the parametric trigonometric functions are ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.2.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.3.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧. The circle is traced multiple times.",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.3.1",
+   "t": "p",
+   "en": "This vector-valued function is a circle traced in the clockwise direction with radius ⟦1⟧, initial point ⟦3⟧, and terminal point ⟦5⟧. The circle is traced multiple times.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "A mantra we will use when parameterizing curves is ⟨1⟩There is more than one way to walk the same path⟨/1⟩, which means there is not a unique way to parameterize a curve in space. The examples in ⟨3⟩⟨/3⟩ illustrate that a parameterization allows us not only to describe a curve in space as the graph of a vector-valued function of one variable but also to specify the direction and speed at which the graph is traversed as ⟦5⟧ changes. In the different parameterizations of the circle, we see that we can start at different points and move around the circle in either direction. In ⟨7⟩⟨/7⟩, we will begin to investigate the calculus of vector-valued functions. This will enable us to precisely quantify the direction, speed, and acceleration of an object moving along a curve in space. As such, describing curves parametrically will not only allow us to indicate the points on the curve itself, but also to describe motion along the curve.",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "While the ideas of a path or curve in space are closely related to a parameterization, we will take a moment here to clarify the precise meaning of these terms. A ⟨1⟩curve in space⟨/1⟩ refers to the collection of points on the path. A curve does ⟨3⟩not⟨/3⟩ have a specific direction to be traveled or even a particular way to move along points. A ⟨5⟩parameterization⟨/5⟩ is an explicit description for how to travel along the points on the curve in terms of the parameter ⟦7⟧. A common analogy we will use is that a curve in space would be represented by a bike path or road while a parameterization would be a description of how you took a trip along this bike path or road as a function of time.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "In general, we will avoid having parameterizations that pause at any point on the curve or reverse their direction along the curve because many of the measurements we consider in this chapter will be undefined when this occurs. It is common in practice to split parameterizations up into separate pieces that correspond to the intervals between where these pauses or direction changes happen.",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "The ⟨1⟩graph⟨/1⟩ of a vector-valued function of one variable is the curve traced out by the endpoints of the output vectors, but this graph does not typically have parameter values labeled. This means that there is significant information lost when considering only the graph of a vector-valued function because no information about how the path was traveled/parameterized is available.",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.0",
+   "t": "li",
+   "en": "dividing by zero,",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.1",
+   "t": "li",
+   "en": "taking the square root of negative numbers, and",
+   "zh": null
+  },
+  {
+   "i": "4.15.5.2",
+   "t": "li",
+   "en": "restricted domains from other functions like ⟦1⟧ or logarithms.",
+   "zh": null
+  },
+  {
+   "i": "4.15",
+   "t": "p",
+   "en": "In the next subsection, we will cover some ideas that will be useful in parameterizing curves. First, however, we will address a couple of ideas related to the new category of functions we will be studying. Remember that the key idea behind functions is that for each input there is exactly one output assigned to that input. The ⟨1⟩domain⟨/1⟩ of a function is the set of allowed inputs for the function. Sometimes a restricted set will be given that limits what inputs should be considered. Unless otherwise stated, however, the domain of a function will be the largest set of inputs for which the function is defined. Common ways for scalar functions to ⟦3⟧ be defined for a particular input include: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.16",
+   "t": "p",
+   "en": "The domain of a vector-valued function of one variable will be the subset of ⟦1⟧ where ⟨3⟩all⟨/3⟩ of the component functions are defined. In other words, the domain of a vector-valued function of one variable is the intersection of the domains for the component functions, because that is the set of inputs for which the vector output will be defined.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.17.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. The domains of the component functions are ⟦3⟧ for the ⟦5⟧-component, ⟦7⟧ for the ⟦9⟧-component, and ⟦11⟧ for the ⟦13⟧-component. The function ⟦15⟧ has an output for only the parameter values for which ⟨17⟩all⟨/17⟩ three component functions are defined. Thus, the domain of ⟦19⟧ is ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Parameterizing Curves",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "We now discuss how to parameterize several types of curves in space. An important idea that will be used throughout the rest of the text is the way that different relationships of between coordinates can be expressed or understood, such as expressing one coordinate as a function of the other or relationships such as trig identities between the coordinate values.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Using parametric equations to define vector-valued functions in two dimensions is a more versatile way of describing curves than defining ⟦1⟧ as a function of ⟦3⟧. In fact, if ⟦5⟧ is a function of ⟦7⟧, then we can parameterize the graph of ⟦9⟧ by ⟦11⟧. Hence, the graph of every single-variable function can be described parametrically. In addition, as we saw in ⟨13⟩⟨/13⟩ and ⟨15⟩⟨/15⟩, we can use vector-valued functions to represent curves in the plane that cannot be described with ⟦17⟧ as a function of ⟦19⟧ (or ⟦21⟧ as a function of ⟦23⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.3.1",
+   "t": "h3",
+   "en": "Parameterizing ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2",
+   "t": "p",
+   "en": "Consider the parabola given by ⟦1⟧. From ⟨3⟩⟨/3⟩, you can see that the graph of ⟦5⟧ passes the vertical line test. Therefore, we can write the ⟦7⟧-coordinate as a function of the ⟦9⟧-coordinate. Specifically, we isolate ⟦11⟧ and obtain ⟦13⟧. Using the idea above, we set ⟦15⟧ to be our parameter. Now we can express both coordinates of points on our curve as functions of ⟦17⟧. In particular, setting ⟦19⟧ means that we can write ⟦21⟧ as a function of ⟦23⟧ because ⟦25⟧. Thus ⟦27⟧ and ⟦29⟧ will parameterize the parabola given by ⟦31⟧. This corresponds to the vector-valued function ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.0",
+   "t": "figcaption",
+   "en": "A plot of the parabola given by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.4",
+   "t": "p",
+   "en": "Remember that there is ⟨1⟩not⟨/1⟩ a unique way to parameterize a curve. This means that the choices we made above are not the only way to describe motion on this parabola. You could move along the curve with double the speed (relative to our original parameterization). In this case, the parameterization would be ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.5",
+   "t": "p",
+   "en": "Other choices for the parameterization might include wanting to have the vertex ⟦1⟧ of the parabola correspond to a specific parameter value, such as ⟦3⟧. One parameterization with this property would be ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "The next activity has you consider a few examples of curves generated by vector-valued functions, including in three dimensions.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.5.1.0",
+   "t": "p",
+   "en": "Vector-valued functions can be used to generate many interesting curves. Graph each of the following using an ⟨1⟩appropriate technological tool⟨/1⟩, and then write one sentence for each function to describe the behavior of the resulting curve.",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.2.1",
+   "t": "p",
+   "en": "This function has an initial point of ⟦1⟧ with a radius that increases as ⟦3⟧ increase. This is a growing spiral in the ⟦5⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.2.3.1",
+   "t": "p",
+   "en": "This function has an initial point of ⟦1⟧ with a radius that increases as ⟦3⟧ increase. This is a growing spiral in the ⟦5⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.2.1",
+   "t": "p",
+   "en": "The domain for ⟦1⟧ is ⟦3⟧. As ⟦5⟧ increases, the ⟦7⟧-value keeps increasing in both the positive and negative directions. This is an expanding figure 8 like graph.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.3.3.1",
+   "t": "p",
+   "en": "The domain for ⟦1⟧ is ⟦3⟧. As ⟦5⟧ increases, the ⟦7⟧-value keeps increasing in both the positive and negative directions. This is an expanding figure 8 like graph.",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.2.1",
+   "t": "p",
+   "en": "This function is called a Lissajous, or Bowditch, curve.",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.4.3.1",
+   "t": "p",
+   "en": "This function is called a Lissajous, or Bowditch, curve.",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.1.1",
+   "t": "p",
+   "en": "⟦0⟧. (Note that this defines a curve in three-dimensional space.)",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.2.1",
+   "t": "p",
+   "en": "For ⟦1⟧, the function has ⟦3⟧-values between 0 and 1. For ⟦5⟧, the function has ⟦7⟧-values between -1 and 0. The function snakes its way outwards and then goes back to zero. It behaves similarly in the ⟦9⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.5.5.3.1",
+   "t": "p",
+   "en": "For ⟦1⟧, the function has ⟦3⟧-values between 0 and 1. For ⟦5⟧, the function has ⟦7⟧-values between -1 and 0. The function snakes its way outwards and then goes back to zero. It behaves similarly in the ⟦9⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "5.5.6.0",
+   "t": "p",
+   "en": "Experiment with different formulas for ⟦1⟧ and ⟦3⟧ and ranges for ⟦5⟧ to see what other interesting curves you can generate. Share your best results with peers.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "The next example helps illustrate how thinking of curves as graphs of vector-valued functions can help make it easier to algebraically address some ideas about the graphs of functions that are tricker when working from the perspective of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1.1",
+   "t": "p",
+   "en": "Consider a one-to-one function, such as ⟦1⟧ on ⟦3⟧. The graph of this function is shown in ⟨5⟩⟨/5⟩. In this scenario, we can also find the inverse function ⟦7⟧ and graph it as well. Algebraically, this can sometimes be rather complex. However, when we parameterize the function as we did in ⟨9⟩⟨/9⟩, plotting the inverse function using a vector-valued function becomes routine. The method for doing this will rely on the fact that the graph of the inverse ⟦11⟧ the reflection of the graph of ⟦13⟧ across the line ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1.2.0",
+   "t": "figcaption",
+   "en": "The graph of a function and its inverse",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1.3",
+   "t": "p",
+   "en": "As in ⟨1⟩⟨/1⟩, we parameterize the graph of ⟦3⟧ on ⟦5⟧ as ⟦7⟧ for ⟦9⟧. The points on the graph of the inverse function are determined by swapping the coordinates of the points on the graph of ⟦11⟧, so we swap the components of our vector-valued function that has parameterized the graph and consider ⟦13⟧. Notice here that while we do not have an algebraic formula that allows us to take a given ⟦15⟧ and find ⟦17⟧, we do have a nice way of graphing the inverse function with absolutely no algebra required.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.1",
+   "t": "p",
+   "en": "Now suppose that we need to think about the parabola with equation ⟦1⟧. If we wanted to graph this using familiar tools from precalculus or single-variable calculus, we would need to graph ⟨3⟩two⟨/3⟩ functions, since this curve does not pass the vertical line test. However, if we think parametrically, we can view ⟦5⟧ as the parameter here. This is similar to what we did in ⟨7⟩⟨/7⟩, but now we are thinking of a vector-valued function ⟦9⟧ where ⟦11⟧. With that settled, we then have that ⟦13⟧. This leads us to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.2.0",
+   "t": "figcaption",
+   "en": "The graph of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "The intersection of surfaces in space are often curves. Thus, we may determine parameterizations for these curves defined by satisfying multiple equations. For example, if we want to describe the intersection of the surface ⟦1⟧ and the fundamental plane ⟦3⟧, then we can set ⟦5⟧ in ⟦7⟧. We then let ⟦9⟧ be parameterized by the variable ⟦11⟧. This tells us that the intersection of ⟦13⟧ and the fundamental plane ⟦15⟧ is the curve parameterized as ⟦17⟧. The next activity guides you through similar questions for a more familiar surface. You may find it useful to use the idea of using a variable other than ⟦19⟧ as the parameter, as we did in the second part of ⟨21⟩⟨/21⟩",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0",
+   "t": "p",
+   "en": "For this activity we will consider the paraboloid with equation ⟦1⟧. You do not need to know what the graph of ⟦3⟧ looks like at this point.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1.1",
+   "t": "p",
+   "en": "Parameterize the intersection of the paraboloid with the fundamental plane ⟦1⟧. What type of curve is the intersection?",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧. A parabola.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Let ⟦2⟧. Then ⟦4⟧. This is a parabola in the ⟦6⟧-plane at ⟦8⟧ that opens up in the positive ⟦10⟧-direction with a vertex of ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.1",
+   "t": "p",
+   "en": "Parameterize the intersection of the paraboloid with the fundamental plane ⟦1⟧. What type of curve is the intersection?",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧. A parabola.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Let ⟦2⟧. Then ⟦4⟧. This is a parabola in the ⟦6⟧-plane at ⟦8⟧ that opens up in the positive ⟦10⟧-direction with a vertex of ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.1.1",
+   "t": "p",
+   "en": "Parameterize the intersection of the paraboloid with the fundamental plane ⟦1⟧. What type of curve is the intersection?",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. A circle.",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Let ⟦2⟧. Then ⟦4⟧ and ⟦6⟧. Or a circle with radius of 5 is defined by ⟦8⟧. Then ⟦10⟧. This is a circle with radius ⟦12⟧ in the plane ⟦14⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.1.1",
+   "t": "p",
+   "en": "How do your responses change to all three of the preceding questions if you instead consider the surface defined by ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.2.1",
+   "t": "p",
+   "en": "For generating one of the parameterizations you may want to consider ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.3.1",
+   "t": "p",
+   "en": "The parabola in (a) opens down. The parabola in (b) shifts down and the vertex is ⟦1⟧. The function in (c) is a hyperbola.",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.5.4.1",
+   "t": "p",
+   "en": "The parabola in (a) opens down. The parabola in (b) shifts down and the vertex is ⟦1⟧. The function in (c) is a hyperbola.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "As you saw in ⟨1⟩⟨/1⟩, it is convenient to parameterize conic sections and other curves defined by common relationships between coordinates. In ⟨3⟩⟨/3⟩, we will generalize our work for parameterizing circles earlier to give a general parameterization of a translated ellipse. These ideas are extended in ⟨5⟩⟨/5⟩, which asks you to parameterize hyperbolas.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.0",
+   "t": "p",
+   "en": "A vector-valued function is a function whose input is a real parameter ⟦1⟧ and whose output is a vector that depends on ⟦3⟧. The graph of a vector-valued function is the set of all terminal points of the output vectors with their initial points at the origin.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.0",
+   "t": "p",
+   "en": "Every vector-valued function provides a parameterization of a curve. In ⟦1⟧, a parameterization of a curve is a pair of equations ⟦3⟧ and ⟦5⟧ that describes the coordinates of a point ⟦7⟧ on the curve in terms of a parameter ⟦9⟧. In ⟦11⟧, a parameterization of a curve is a set of three equations ⟦13⟧, ⟦15⟧, and ⟦17⟧ that describes the coordinates of a point ⟦19⟧ on the curve in terms of a parameter ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "The WeBWorK problems are written by many different authors. Some authors use parentheses when writing vectors, e.g., ⟦1⟧ instead of angle brackets ⟦3⟧. Please keep this in mind when working WeBWorK exercises.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.22.1.0",
+   "t": "p",
+   "en": "A standard parameterization for the unit circle is ⟦1⟧, for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that describes a point traveling along the unit circle so that at time ⟦3⟧ the point is at ⟦5⟧ and travels clockwise along the circle as ⟦7⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.2.3.1",
+   "t": "p",
+   "en": "For an initial point of ⟦1⟧, the initial inputs must be ⟦3⟧. Therefore, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that describes a point traveling along the unit circle so that at time ⟦3⟧ the point is at ⟦5⟧ and travels counter-clockwise along the circle as ⟦7⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.3.3.1",
+   "t": "p",
+   "en": "In order for the circle to be traced in the counter-clockwise direction, we need to switch ⟦1⟧ and ⟦3⟧. Therefore, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that describes a point traveling along the unit circle so that at time ⟦3⟧ the point is at ⟦5⟧ and travels clockwise along the circle as ⟦7⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.4.3.1",
+   "t": "p",
+   "en": "In order for the circle to have an initial point at ⟦1⟧, the input for ⟦3⟧ and ⟦5⟧ must be ⟦7⟧. Therefore ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that describes a point traveling along the unit circle so that at time ⟦3⟧ the point is at ⟦5⟧ and makes one complete revolution around the circle in the counter-clockwise direction on the interval ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.22.5.3.1",
+   "t": "p",
+   "en": "The period of the function must be ⟦1⟧. Therefore, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.23.1.0",
+   "t": "p",
+   "en": "You might recall the pythagorean identity from trigonometry given by ⟦1⟧ We want to use this identity to parameterize the circle with center ⟦3⟧ and radius ⟦5⟧ given by ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.1.1",
+   "t": "p",
+   "en": "Reorganize the general equation of a circle ⟦1⟧ to be of the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.1.1",
+   "t": "p",
+   "en": "Because identities work for any value, we can use the pythagorean identity to parameterize the general equation of a circle. Fill in the blanks below with each of the respective quantities from the previous task ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.1.1",
+   "t": "p",
+   "en": "Solve each of the two equations from the previous part for ⟦1⟧ and ⟦3⟧ to get parametric equations for a generalized circle.",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.23.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.1.1",
+   "t": "p",
+   "en": "Write a couple sentences about what ⟦1⟧, ⟦3⟧, and ⟦5⟧ mean in the parametric equations for a generalized circle.",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.23.5.2.1",
+   "t": "p",
+   "en": "The parameter ⟦1⟧ stretches both the ⟦3⟧ and ⟦5⟧ coordinates by ⟦7⟧ and the parameters ⟦9⟧ and ⟦11⟧ shift the ⟦13⟧ and ⟦15⟧ coordinates.",
+   "zh": null
+  },
+  {
+   "i": "7.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.24.1.0",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we saw that to parametrize the implicit equation of a circle with center ⟦3⟧ and radius ⟦5⟧ given by ⟦7⟧ we can use the relationship between ⟦9⟧ and ⟦11⟧. We found a parametric equations for the generalized circle can be expressed by ⟦13⟧ The conic section most closely related to the circle is the ellipse. The general equation of an ellipse (centered at the origin) is given by ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.1.1",
+   "t": "p",
+   "en": "We can continue to make use of the relationship between ⟦1⟧ and ⟦3⟧ to discover parametric equations for an ellipse. In fact, without the ⟦5⟧ and ⟦7⟧ in the equation things would work perfectly. To remedy this (that is, get rid of ⟦9⟧) we simply multiply by ⟦11⟧ and ⟦13⟧ by these values. Consider the equations ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.1.1",
+   "t": "p",
+   "en": "Substitute the equations for ⟦1⟧ above into ⟦3⟧ and simplify.",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.1.1",
+   "t": "p",
+   "en": "Consider the ellipse given by ⟦1⟧ What are the parametric equations for this ellipse? Graph them below to ensure you obtain the exact same graph.",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.1.2.0",
+   "t": "figcaption",
+   "en": "A Desmos Interactive for ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, update the equation in ⟦3⟧ and ⟦5⟧ as well as the parametric equations for the ellipse ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.1.1",
+   "t": "p",
+   "en": "Write a few sentences about the orientation of the parametric equations given as your answer for the previous couple of tasks. In particular, you should talk about the following: at what point do you \"start\", i.e. what point corresponds to ⟦1⟧? How do you move around the ellipse (clockwise or counterclockwise)?",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.2.1",
+   "t": "p",
+   "en": "Start at the right most point and travels counterclockwise.",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.5.3.1",
+   "t": "p",
+   "en": "For each of the parameterizations given, the point corresponding to ⟦1⟧ will be the right-most point on the ellipse. All of these parameterizations move counterclockwise around the ellipse.",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.1.1",
+   "t": "p",
+   "en": "Update your equations in ⟦1⟧ and ⟦3⟧ from part (c), as well as the parametric equations that were your answer to part (c), so that the ellipse has a center of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.6.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.1.1",
+   "t": "p",
+   "en": "Since we know that ⟦1⟧ and the form of a translated ellipse is given by ⟦3⟧ set ⟦5⟧ and solve for x.",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.1.2",
+   "t": "p",
+   "en": "Set up a similar equation involving ⟦1⟧ and ⟦3⟧ then solve for ⟦5⟧ to get a general set of parametric equations for the translated ellipse.",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.24.7.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.25.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be positive real numbers. You have probably seen the equation ⟦5⟧ that generates an ellipse, centered at ⟦7⟧, with a horizontal axis of length ⟦9⟧ and a vertical axis of length ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.1.1",
+   "t": "p",
+   "en": "Write a few sentences to explain why the vector function ⟦1⟧ defined by ⟦3⟧, ⟦5⟧ is a parameterization of the ellipse ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ traces the values from ⟦2⟧ to ⟦4⟧ and back to ⟦6⟧ for ⟦8⟧. ⟦10⟧ traces the values from ⟦12⟧ to ⟦14⟧ to ⟦16⟧ and back to ⟦18⟧ for ⟦20⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.25.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ traces the values from ⟦2⟧ to ⟦4⟧ and back to ⟦6⟧ for ⟦8⟧. ⟦10⟧ traces the values from ⟦12⟧ to ⟦14⟧ to ⟦16⟧ and back to ⟦18⟧ for ⟦20⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.1.1",
+   "t": "p",
+   "en": "Find a parameterization of the ellipse ⟦1⟧ that is traversed clockwise.",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ or ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.25.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ or ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.1.1",
+   "t": "p",
+   "en": "Find a parameterization of the ellipse ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.25.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Solve for ⟦2⟧ to get ⟦4⟧. ⟦6⟧. Solve for ⟦8⟧ to get ⟦10⟧. Therefore ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.1.1",
+   "t": "p",
+   "en": "Determine the ⟦1⟧-equation of the ellipse that is parameterized by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Solve for ⟦2⟧ to get ⟦4⟧. Square both sides to get ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.3.2",
+   "t": "p",
+   "en": "⟦0⟧. Solve for ⟦2⟧ to get ⟦4⟧. Square both sides to get ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.25.5.3.3",
+   "t": "p",
+   "en": "The equation for the ellipse is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.26.1.0",
+   "t": "p",
+   "en": "In this exercise, we will examine the graph of ⟦1⟧. You do not need to know what this graph looks like, but we will look at the intersection of this graph with several types of fundamental planes.",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.1.1",
+   "t": "p",
+   "en": "Determine a vector-valued function ⟦1⟧ that parameterizes the curve which is the ⟦3⟧ trace of ⟦5⟧. Plot the resulting curve. Do likewise for ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value trace. The vector-valued functions are of the form ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.26.2.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value trace. The vector-valued functions are of the form ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.1.1",
+   "t": "p",
+   "en": "Determine a vector-valued function ⟦1⟧ that parameterizes the curve which is the ⟦3⟧ trace of ⟦5⟧. Plot the resulting curve. Do likewise for ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value trace. The vector-valued functions are of the form ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.26.3.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value trace. The vector-valued functions are of the form ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.1.1",
+   "t": "p",
+   "en": "Determine a vector-valued function ⟦1⟧ that parameterizes the curve which is the ⟦3⟧ contour of ⟦5⟧. Plot the resulting curve. Do likewise for ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value level curve, and use ⟦5⟧ and ⟦7⟧ for ⟦9⟧ and ⟦11⟧ respectively.",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the ⟦3⟧-value level curve, and use ⟦5⟧ and ⟦7⟧ for ⟦9⟧ and ⟦11⟧ respectively. Then ⟦13⟧. Solve for ⟦15⟧ to get ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.3.2",
+   "t": "p",
+   "en": "Also ⟦1⟧. Solve for ⟦3⟧ to get ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.4.3.3",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.1.1",
+   "t": "p",
+   "en": "Use the traces and contours you've just investigated to create a wireframe plot of the surface generated by ⟦1⟧. In addition, write a couple sentences to describe the characteristics of the surface.",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.2.1",
+   "t": "p",
+   "en": "The traces in the ⟦1⟧ and ⟦3⟧ directions are parabolas. The contours are circles whose radii increase as ⟦5⟧ increases. The surface is an upward facing paraboloid that is shifted up two units on the z-axis.",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.26.5.3.1",
+   "t": "p",
+   "en": "The traces in the ⟦1⟧ and ⟦3⟧ directions are parabolas. The contours are circles whose radii increase as ⟦5⟧ increases. The surface is an upward facing paraboloid that is shifted up two units on the z-axis.",
+   "zh": null
+  },
+  {
+   "i": "7.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.27.1.0",
+   "t": "p",
+   "en": "Recall that any line in space may be represented parametrically by a vector-valued function.",
+   "zh": null
+  },
+  {
+   "i": "7.27.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.27.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.27.2.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that parameterizes the line through ⟦3⟧ in the direction of the vector ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.27.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.1.1",
+   "t": "p",
+   "en": "Find a vector-valued function ⟦1⟧ that parameterizes the line of intersection of the planes ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.3.1",
+   "t": "p",
+   "en": "Solve the first equation for ⟦1⟧ to get ⟦3⟧. Substiture into the second equation to get ⟦5⟧. Solve for ⟦7⟧ to get ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.3.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧. Substitute these equations into ⟦5⟧ to get ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.3.3",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.3.3.4",
+   "t": "p",
+   "en": "If you let ⟦1⟧, you would get ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.1.1",
+   "t": "p",
+   "en": "Determine the point of intersection of the lines given by ⟦1⟧ ⟦3⟧ Then, find a vector-valued function ⟦5⟧ that parameterizes the line that passes through the point of intersection you just found and is perpendicular to both of the given lines.",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.2.1",
+   "t": "p",
+   "en": "The point of intersection is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.3.1",
+   "t": "p",
+   "en": "Set the ⟦1⟧ equations equal to each other, set the ⟦3⟧ equations equal to each other, and set the ⟦5⟧ equations equal to each other. ⟦7⟧. Solve the system using substitution to get ⟦9⟧. Plug either ⟦11⟧ into the first set of parametric equations or ⟦13⟧ into the second set of parametric equations to get the point ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.3.2",
+   "t": "p",
+   "en": "For the line in (a), the direction vector is ⟦1⟧. The direction vector of the second line is ⟦3⟧. Find the cross product between these two vectors to get the normal vector ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.27.4.3.3",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.28.1.0",
+   "t": "p",
+   "en": "For each of the following, describe the effect of the parameter ⟦1⟧ on the parametric curve for ⟦3⟧ in the interval ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ shifts the curve left and right.",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.28.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ shifts the curve left and right.",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ shifts the curve left and right.",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.28.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ shifts the curve left and right.",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ stretches/shrinks the graph in the ⟦2⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.28.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧ stretches/shrinks the graph in the ⟦2⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ stretches/shrinks the graph in the ⟦2⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.28.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ stretches/shrinks the graph in the ⟦2⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.2.1",
+   "t": "p",
+   "en": "⟦0⟧ determines how far around the circle the curve is graphed.",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.28.6.3.1",
+   "t": "p",
+   "en": "⟦0⟧ determines how far around the circle the curve is graphed.",
+   "zh": null
+  },
+  {
+   "i": "7.29.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.29.1",
+   "t": "h2",
+   "en": "Parameterizing a Translated Hyperbola",
+   "zh": null
+  },
+  {
+   "i": "7.29.2.0",
+   "t": "p",
+   "en": "Another conic section that will be useful to quickly parameterize is the hyperbola. The translated hyperbola is given by ⟦1⟧ for horizontal orientation and ⟦3⟧ for vertical orientation.",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.1.1",
+   "t": "p",
+   "en": "Find a trig identity (using the variable ⟦1⟧) of the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.2.1",
+   "t": "p",
+   "en": "Look for one involving secant and tangent.",
+   "zh": null
+  },
+  {
+   "i": "7.29.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.29.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.29.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.29.4.1.1",
+   "t": "p",
+   "en": "Set the first blank element of your trig identity (⟦1⟧) from the previous part equal to ⟦3⟧ and then solve for ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.29.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.29.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.1.1",
+   "t": "p",
+   "en": "Set up a similar equation involving ⟦1⟧ and the trig function from the second blank of ⟨3⟩⟨/3⟩ then solve for ⟦5⟧ to get a general set of parametric equations for the translated hyperbola.",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.29.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.29.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.29.6.1",
+   "t": "p",
+   "en": "Substitute in your parametric equations for the translated hyperbola (your answers for parts (b) and (c) above) into the Desmos Interactive below. You should check that your equations trace the same graph as the translated hyperbola. You should move the sliders for ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧ to convince yourself that this set of parametric equations works for all cases (of the horizontal orientation).",
+   "zh": null
+  },
+  {
+   "i": "7.29.6.2.0",
+   "t": "figcaption",
+   "en": "A Desmos Interactive for ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "7.30.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.30.1.0",
+   "t": "p",
+   "en": "For each of the following equations, give a parameterization and be sure state the bounds of your parameterization.",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ with ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.30.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ with ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ with ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.30.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ with ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ for ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.30.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ for ⟦4⟧",
+   "zh": null
+  }
+ ]
+}

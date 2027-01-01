@@ -1,0 +1,2401 @@
+{
+ "section": "s-precalc-crossproduct",
+ "source": "80cea67483f0414a7b43e6a6a0d18782d5f2c0b5f6005a7d6844c439fda95abd",
+ "count": 399,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The Cross Product",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How and when is the cross product of two vectors defined?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is the relationship between the direction of the cross product of two vectors to the direction of those vectors?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "What does the magnitude of the cross product represent?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section only expects students to have familiarity with the notation and operations of vectors from ⟨1⟩⟨/1⟩ and only when working with the triple product do we use the dot product in this section. As stated earlier, we suggest at least a week on the combined topics in ⟨3⟩⟨/3⟩, ⟨5⟩⟨/5⟩, and ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "This section emphasizes the cross product as a tool for finding a third vector orthogonal to the two input vectors that will create a right handed coordinate system. We introduce the ideas of determinants of two by two and three by three matrices without motivation or context (other than as a useful computational tool).",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "In our discussion of applications, the idea of area for the associated parallelogram is described and used. This idea will be used several times in ⟨1⟩⟨/1⟩ when we are approximating surface area for curved surfaces and setting up surface integrals.",
+   "zh": null
+  },
+  {
+   "i": "2.0.4",
+   "t": "p",
+   "en": "We encourage all users to look at ⟨1⟩⟨/1⟩ to see an activity that encourages students to think about the types of objects being used in the many vector operations. This is a key meta skill for student to improve on before courses like linear algebra and differential equations which can be notationally difficult for students.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "The last two sections have introduced some basic algebraic operations and useful geometric interpretations for vector addition, scalar multiplication, and the dot product. In this section, we will define and explore the ⟨1⟩cross product⟨/1⟩, another algebraic operation which measures useful geometric information related to pairs of vectors in ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Remember that we use a right-handed coordinate system, as described in ⟨1⟩⟨/1⟩. In particular, recall that the vectors ⟦3⟧, ⟦5⟧, and ⟦7⟧ are oriented as shown below in ⟨9⟩⟨/9⟩. We would like to think of a right-handed coordinate system in terms of vectors that are not just ⟦11⟧, ⟦13⟧, and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "figcaption",
+   "en": "Basis vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "We will call an ordered list of vectors ⟦1⟧ a ⟨3⟩right-handed coordinate system⟨/3⟩ (or right-handed orientation) provided that putting the fingers of your right hand in the direction of ⟦5⟧ and curling your fingers in the direction of ⟦7⟧ results in the thumb of your right hand pointing in the direction of ⟦9⟧. Remember that to get this orientation correct, you may need to rotate your right hand to get your fingers to curl in the correct direction, which will then give you the proper direction for the third vector ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "figcaption",
+   "en": "A right-handed orientation of vectors ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "We would like to create a product of two vectors, which we will call the cross product, that creates a right handed coordinate system with the input vectors as the first two vectors in our coordinate system. We will denote the cross product of ⟦1⟧ and ⟦3⟧ by ⟦5⟧. If ⟦7⟧ and ⟦9⟧ are not parallel, we want the cross product of ⟦11⟧ with ⟦13⟧ to make ⟦15⟧ a right-handed coordinate system. Additionally, we would like the cross product to work well with linear combinations of vectors. Specifically, we want the following algebraic property to be satisfied: ⟦17⟧ ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7.0",
+   "t": "p",
+   "en": "In other sources, you may see the dot product referred to as the scalar product of vectors and the cross product referred to as the vector product. These terms comes from the result of the dot product being a scalar and the result of the cross product being a vector.",
+   "zh": null
+  },
+  {
+   "i": "3.8.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.1",
+   "t": "p",
+   "en": "Our first task is to understand what it means to complete a right-handed coordinate system. For each of the cases below, you need to give a vector that fills in the blank to create a right-handed coordinate system. For example, the answer that would complete ⟦1⟧ would be ⟦3⟧. You should be careful to when you have vectors that are in the opposite directions of ⟦5⟧ or ⟦7⟧ or ⟦9⟧. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.1.1",
+   "t": "p",
+   "en": "Explain why there is not a way to complete ⟦1⟧ to be a right-handed coordinate system.",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.2.1",
+   "t": "p",
+   "en": "Because both vectors are in the same direction, it is not possible to specify a right handed orientation. You can't curl your fingers in the same direction they are extended in the right handed orientation definition.",
+   "zh": null
+  },
+  {
+   "i": "3.8.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.8.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.3.1.1",
+   "t": "p",
+   "en": "As we said above, we would like the cross product to distribute over vector sums (⟦1⟧). Complete each of the following right-handed coordinate systems geometrically. Focus on the direction of the vector needed to complete the right-handed coordinate system and do not worry about the length of the vector you choose. ⟦3⟧ Be sure to note how your thumb is oriented in the last case and verify that the sum of the first two results gives you the last case.",
+   "zh": null
+  },
+  {
+   "i": "3.8.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.1.1.0",
+   "t": "li",
+   "en": "What direction should the third vector in the right-handed coordinate system ⟦1⟧ be?",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.1.1.1",
+   "t": "li",
+   "en": "What direction should the third vector in the right-handed coordinate system ⟦1⟧ be?",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.1.1.2",
+   "t": "li",
+   "en": "Note that ⟦1⟧ , so ⟦4⟧ . What do you think the vector ⟦7⟧ will be?",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.1.1.3",
+   "t": "li",
+   "en": "What do you think the result of ⟦1⟧ will be?",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.1.1",
+   "t": "p",
+   "en": "Finally, we want to address the relationship between the cross product and scalar multiplication. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.2.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ direction",
+   "zh": null
+  },
+  {
+   "i": "3.8.4.2.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ direction",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Computing the cross product",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "As we have seen in ⟨1⟩Preview Activity⟨/1⟩, the cross product ⟦3⟧ will be defined for two vectors ⟦5⟧ and ⟦7⟧ in ⟦9⟧ and produces another vector in ⟦11⟧. Using the right-hand rule, we saw that ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "We also want the cross product to distribute over linear combinations so that ⟦1⟧. Using the ideas directly above, we can compute the cross product in terms of the components of general vectors. Applying these ideas of right-handed coordinate systems and the cross product working with linear combinations of vectors gives us the following: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "Like the dot product, the cross product arises in physical applications, e.g., torque, but it is more convenient mathematically to begin from an algebraic perspective.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩cross product⟨/1⟩ ⟦3⟧ of vectors ⟦5⟧ and ⟦7⟧ in ⟦9⟧ is the vector ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "As presented, the expression in ⟨1⟩⟨/1⟩ is complicated, and the variety of subscripts and minus signs may appear difficult to remember. However, we can rewrite this definition using determinants, which allows important structure to emerge. The determinant of a ⟦3⟧ matrix is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "It follows that we can thus rewrite Equation ⟨1⟩⟨/1⟩ in the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "For those familiar with the determinant of a ⟦1⟧ matrix, we write the mnemonic as ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.8.1",
+   "t": "p",
+   "en": "We will use the definition of cross product to check some of our work from ⟨1⟩⟨/1⟩. First, we want to check a calculation like ⟦3⟧ from part (⟨5⟩⟨/5⟩). We will write both ⟦7⟧ and ⟦9⟧ in their component forms of ⟦11⟧ and ⟦13⟧. So ⟦15⟧ will be computed as ⟦17⟧ which matches our answer of ⟦19⟧ from the Preview Activity.",
+   "zh": null
+  },
+  {
+   "i": "4.8.2",
+   "t": "p",
+   "en": "Next we want to check our work from part (⟨1⟩⟨/1⟩) when we found ⟦3⟧ geometrically. ⟦5⟧ which matches our answer of ⟦7⟧ from part (⟨9⟩⟨/9⟩) of the Preview Activity.",
+   "zh": null
+  },
+  {
+   "i": "4.8.3",
+   "t": "p",
+   "en": "For our last part of this example we will verify our calculation of ⟦1⟧ from part (⟨3⟩⟨/3⟩) of the Preview Activity. ⟦5⟧ Which should match our work of ⟦7⟧ from the last part of the Preview Activity.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "The next activity gives you an opportunity to practice computing cross products and to start investigating its algebraic properties.",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.0",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ and ⟦3⟧. Use equation ⟨5⟩⟨/5⟩ for the following.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.1",
+   "t": "p",
+   "en": "Find the cross product ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.1.1",
+   "t": "p",
+   "en": "Evaluate the dot products ⟦1⟧ and ⟦3⟧. What does this tell you about the geometric relationship among ⟦5⟧, ⟦7⟧, and ⟦9⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧. This tells us ⟦4⟧ and ⟦6⟧ are both orthogonal to ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.1.1",
+   "t": "p",
+   "en": "Find the cross product ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.1.1",
+   "t": "p",
+   "en": "Recall that multiplication of real numbers is ⟨1⟩associative⟨/1⟩. For example, ⟦3⟧. Is it true that the cross product of vectors is associative? For instance, is it true that ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.1",
+   "t": "p",
+   "en": "The associative property does not hold for the cross product",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.3.5",
+   "t": "p",
+   "en": "The associative property does not hold for the cross product.",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.1.1",
+   "t": "p",
+   "en": "Find the cross product ⟦1⟧ and write a sentence or two to explain the meaning of your result.",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.2.1",
+   "t": "p",
+   "en": "Your ideas for ⟨1⟩⟨/1⟩ will apply here.",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.10.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "The cross product satisfies the following properties, some of which were illustrated in ⟨1⟩Preview Activity⟨/1⟩ or may be verified from the definition ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "h3",
+   "en": "Properties of the cross product",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.11.3.0",
+   "t": "p",
+   "en": "⟦0⟧ if ⟦2⟧ and ⟦4⟧ are parallel.",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.11.4.0",
+   "t": "p",
+   "en": "The cross product is not associative; that is, in general ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧ be vectors in ⟦7⟧, and let ⟦9⟧ be a scalar. Then ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "While some of these properties may not seem natural, we need to look at these from the perspective of what we desired the cross product to measure. 1) The result of the cross product should complete a right handed coordinate system and 2) the cross product should work well with linear combinations by distributing across vector addition and scalar multiplication. The first property above is a consequence of the cross product being the vector needed to complete the associated right-handed coordinate system. If you switch the order of the first two vectors in our right-handed coordinate system, then the third vector must switch direction in order for the orientation to follow the right hand rule. The second and third properties are what we meant for the cross product to work well with linear combinations and can be verified algebraically from ⟨1⟩⟨/1⟩, and the fifth should make sense after thinking about ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Vector Nature of the Cross Product",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "The output of the cross product is a vector and thus has both magnitude and direction. In this section, we will split up the cross product's geometric meaning into these two fundamental properties of vectors. We will begin by first mentioning that the direction of the cross product (as defined in equation ⟨1⟩⟨/1⟩) satisfies the claim need from the introduction to this section.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1",
+   "t": "p",
+   "en": "The cross product of ⟦1⟧ and ⟦3⟧ is oriented to make ⟦5⟧ a right-handed coordinate system. In particular, this means that ⟦7⟧ is orthogonal to both ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1",
+   "t": "p",
+   "en": "Remember from ⟨1⟩Preview Activity⟨/1⟩ that the cross product of ⟦3⟧ and ⟦5⟧ will complete the right handed coordinate system, ⟦7⟧. In particular, the last vector in our right handed coordinate system will be at a ⟦9⟧ or ⟦11⟧ angle to the other vectors because your thumb makes a ⟦13⟧ angle with the plane that your fingers can extend and curl in. We defined the cross product to satisfy the right-hand orientation relationship for ⟦15⟧, ⟦17⟧, and ⟦19⟧ (and for linear combinations of these vectors), so we need only verify the orthogonal relationship algebraically by computing ⟦21⟧. ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.2",
+   "t": "p",
+   "en": "To summarize, we have ⟦1⟧, which implies that ⟦3⟧ is orthogonal to ⟦5⟧. A similar algebraic argument will show that ⟦7⟧ is orthogonal to ⟦9⟧, and thus the output of ⟦11⟧ is a vector that is perpendicular to both input vectors, ⟦13⟧ and ⟦15⟧. Because the cross product works well with linear combinations, ⟦17⟧ is perpendicular to any linear combination of ⟦19⟧ and ⟦21⟧ (to be shown in ⟨23⟩⟨/23⟩).",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "We now look at the magnitude of ⟦1⟧ in terms of the vector attributes (magnitude and direction) of the input vectors ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.1",
+   "t": "p",
+   "en": "The length of the cross product of ⟦1⟧ and ⟦3⟧ satisfies ⟦5⟧ where ⟦7⟧ is the angle between ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1",
+   "t": "p",
+   "en": "To investigate, we will compute the square of the length ⟦1⟧ and denote by ⟦3⟧ the angle between ⟦5⟧ and ⟦7⟧, as in ⟨9⟩⟨/9⟩. The following simplification is not intuitive, but you can find through some significant algebra that ⟦11⟧ Therefore, we have found ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "Note that ⟨1⟩⟨/1⟩ stated above implies ⟦3⟧ if ⟦5⟧ and ⟦7⟧ are parallel. If ⟦9⟧ and ⟦11⟧ are parallel, then ⟦13⟧ or ⟦15⟧. Thus, equation ⟨17⟩⟨/17⟩ tells us that ⟦19⟧ implies ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Applications of the Cross Product",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Equation ⟨1⟩⟨/1⟩ is also related to the parallelogram formed by two vectors ⟦3⟧ and ⟦5⟧, as shown in ⟨7⟩Figure⟨/7⟩. We say that ⟦9⟧ is the ⟨11⟩outward direction⟨/11⟩ of the parallelogram formed by ⟦13⟧ and ⟦15⟧ provided that ⟦17⟧ is perpendicular (in ⟦19⟧) to the parallelogram and ⟦21⟧ has a right-handed orientation. You should now convince yourself that in ⟨23⟩⟨/23⟩ the outward direction is coming directly out of the page (or screen). Remember that the order of our vectors matters for orientation purposes, so the outward direction for the parallelogram formed by ⟦25⟧ and ⟦27⟧ would be ⟨29⟩into⟨/29⟩ the page.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "figcaption",
+   "en": "The parallelogram formed by ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.1",
+   "t": "p",
+   "en": "The magnitude of the cross product, ⟦1⟧, is the area of the parallelogram defined by ⟦3⟧ and ⟦5⟧. Additionally, ⟦7⟧ is the outward direction for the parallelogram defined by ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1",
+   "t": "p",
+   "en": "The area of a parallelogram is the product of its base and height. Based on ⟨1⟩⟨/1⟩, we consider the base of the parallelogram to be ⟦3⟧ and the height to be ⟦5⟧. This means that the area of the parallelogram formed by ⟦7⟧ and ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.2",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are vectors in the ⟦5⟧-plane, then Equation ⟨7⟩⟨/7⟩ shows that the area of the parallelogram determined by ⟦9⟧ and ⟦11⟧ is ⟦13⟧ is the absolute value of the ⟦15⟧ determinant ⟦17⟧. Thus, the absolute value of a determinant of a ⟦19⟧ matrix is also the area of a parallelogram.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.3",
+   "t": "p",
+   "en": "The outward direction of the parallelogram is a consequence of ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "The next activity gives you a chance to practice thinking about how to use the cross product to answer questions about parallelograms.",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.1.1",
+   "t": "p",
+   "en": "Find the area of the parallelogram formed by the vectors ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.3.1",
+   "t": "p",
+   "en": "The area of a parallelogram formed by two vectors is the magnitude of the cross product of the 2 vectors.",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.3.3",
+   "t": "p",
+   "en": "The magnitude is ⟦1⟧. The area of the parallelogram is 11.79.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.1.1",
+   "t": "p",
+   "en": "Find the area of the parallelogram in ⟦1⟧ whose vertices are ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.2.1",
+   "t": "p",
+   "en": "It might be helpful to draw a picture to see how the vertices are arranged so you can determine which vectors you might use.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.4.1",
+   "t": "p",
+   "en": "The vector that connects ⟦1⟧ and ⟦3⟧ is ⟦5⟧. The vector that connects ⟦7⟧ and ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.4.3",
+   "t": "p",
+   "en": "The magnitude is ⟦1⟧. The area of the parallelogram is approximately 1.414.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "There is yet one more geometric implication we may draw from ⟨1⟩⟨/1⟩. Suppose ⟦3⟧, ⟦5⟧, and ⟦7⟧ are vectors in ⟦9⟧ that are not coplanar. (That is, ⟦11⟧ is not a linear combination of ⟦13⟧ and ⟦15⟧.) In this case, ⟦17⟧, ⟦19⟧, and ⟦21⟧ define a three-dimensional solid called a ⟨23⟩parallelepiped⟨/23⟩ and depicted in ⟨25⟩Figure⟨/25⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "figcaption",
+   "en": "The parallelepiped determined by ⟦1⟧, ⟦3⟧, and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "The volume of the parallelepiped is determined by multiplying the area ⟦1⟧ of the base by the height ⟦3⟧. As we have just seen, the area of the base is ⟦5⟧. Moreover, ⟦7⟧ where ⟦9⟧ is the angle between ⟦11⟧ and the vector ⟦13⟧ orthogonal to the plane formed by ⟦15⟧ and ⟦17⟧. Since ⟦19⟧ is parallel to ⟦21⟧, the angle between ⟦23⟧ and ⟦25⟧ is also ⟦27⟧. This shows that ⟦29⟧. We summarize this useful relationship below.",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "h3",
+   "en": "The cross product and the volume of a parallelepiped",
+   "zh": null
+  },
+  {
+   "i": "6.9.1",
+   "t": "p",
+   "en": "The volume of the parallelepiped determined by ⟦1⟧, ⟦3⟧, and ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.10",
+   "t": "p",
+   "en": "As a dot product of two vectors, the quantity ⟦1⟧ is a scalar and is called the ⟨3⟩scalar triple product⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.11.1.0",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.1.1",
+   "t": "p",
+   "en": "Find two unit vectors orthogonal to both ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.3.1",
+   "t": "p",
+   "en": "The cross product of 2 vectors is a vector that is perpendicular to both vectors. ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.3.2",
+   "t": "p",
+   "en": "The magnitude of this vector is ⟦1⟧. Divide the cross product vector by the magnitude to get a unit vector orthogonal to ⟦3⟧ and ⟦5⟧ which is ⟦7⟧. The second unit vector is the opposite of this unit vector.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.1.1",
+   "t": "p",
+   "en": "Find the volume of the parallelepiped formed by the vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.3.1",
+   "t": "p",
+   "en": "The volume of a parallelepiped is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.1.1",
+   "t": "p",
+   "en": "Find a vector orthogonal to the parallelogram containing the points ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.4.3.1",
+   "t": "p",
+   "en": "Two vectors between these 3 points are ⟦1⟧ and ⟦3⟧. We need to find the cross product between these 2 vectors to fin an orthogonal vector ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.1.1",
+   "t": "p",
+   "en": "Given the vectors ⟦1⟧ and ⟦3⟧ shown below in ⟨5⟩Figure⟨/5⟩, sketch the cross products ⟦7⟧ and ⟦9⟧. Both ⟦11⟧ and ⟦13⟧ are in the ⟦15⟧-plane.",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.1.2.0",
+   "t": "figcaption",
+   "en": "Vectors ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.2.1",
+   "t": "p",
+   "en": "Sketch the cross product vectors",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.5.3.1",
+   "t": "p",
+   "en": "The vector ⟦1⟧ will be in the direction opposite of the positive x axis and ⟦3⟧ will be in the direction of the positive x-axis.",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.1.1",
+   "t": "p",
+   "en": "Are the vectors ⟦1⟧,⟦3⟧, and ⟦5⟧ in standard position coplanar? Use the concepts from this section to explain your answer.",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.2.1",
+   "t": "p",
+   "en": "All 3 vectors lie in the same plane.",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.3.1",
+   "t": "p",
+   "en": "If we find the cross product and all 3 vectors are perpendicular to this vector, they will all lie in the same plane. Assume ⟦1⟧ and ⟦3⟧ lie in the same plane. The cross product of ⟦5⟧ and ⟦7⟧ is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.6.3.2",
+   "t": "p",
+   "en": "If ⟦1⟧ is perpendicular to the cross product vector, the dot product between the vectors will be zero. ⟦3⟧. Therefore, all 3 vectors lie in the same plane.",
+   "zh": null
+  },
+  {
+   "i": "6.12",
+   "t": "p",
+   "en": "We have seen that the cross product enables us to produce a vector perpendicular to two given vectors, to measure the area of a parallelogram, and to measure the volume of a parallelepiped. Besides these geometric applications, the cross product also enables us to describe a physical quantity called ⟨1⟩torque⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.13",
+   "t": "p",
+   "en": "Suppose that we would like to turn a bolt using a wrench as shown in ⟨1⟩Figure⟨/1⟩. If a force ⟦3⟧ is applied to the wrench and ⟦5⟧ is the vector from the position on the wrench at which the force is applied to center of the bolt, we define the ⟨7⟩torque⟨/7⟩, ⟦9⟧, to be ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "figcaption",
+   "en": "A force applied to a wrench",
+   "zh": null
+  },
+  {
+   "i": "6.15",
+   "t": "p",
+   "en": "When a force is applied to an object, Newton's Second Law tells us that the force is equal to the rate of change of the object's linear momentum. Similarly, the torque applied to an object is equal to the rate of change of the object's angular momentum. In other words, torque will cause the bolt to rotate.",
+   "zh": null
+  },
+  {
+   "i": "6.16",
+   "t": "p",
+   "en": "In many industrial applications, bolts are required to be tightened using a specified torque. Of course, the magnitude of the torque is ⟦1⟧. Thus, to produce a larger torque, we can increase either ⟦3⟧ or ⟦5⟧, which you may know if you have ever removed lug nuts when changing a flat tire. Increasing ⟦7⟧ means you exert more force and increasing ⟦9⟧ means you use a longer wrench. The ancient Greek scientist and mathematician Archimedes said: ⟨11⟩Give me a lever long enough and a fulcrum on which to place it, and I shall move the world.⟨/11⟩ A modern spin on this statement is: ⟨13⟩Allow me to make ⟦13.1⟧ large enough, and I shall produce a torque large enough to move the world.⟨/13⟩",
+   "zh": null
+  },
+  {
+   "i": "6.17",
+   "t": "p",
+   "en": "When opening a door, you use the knob or push bar as far from the hinge as possible. If you were to try to open a door by pushing on the middle of the door (rather than the edge farthest from the hinges), you would need to push twice as hard as normal because you have half of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Comparing the dot and cross products",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.0.0",
+   "t": "p",
+   "en": "⟦0⟧ is a scalar, while ⟦2⟧ is a vector.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0",
+   "t": "p",
+   "en": "⟦0⟧, while ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0",
+   "t": "p",
+   "en": "⟦0⟧, while ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0",
+   "t": "p",
+   "en": "⟦0⟧ if ⟦2⟧ and ⟦4⟧ are perpendicular, while ⟦6⟧ if ⟦8⟧ and ⟦10⟧ are parallel.",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "In this subsection, we will summarize the last few sections by comparing and contrasting several properties of the dot and cross products. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "Object Types and Vector Notation",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "In this final subsection, we practice making sense of different expressions involving vectors by describing what kind object the result will be. It is easy to get caught up in all of the manipulations of symbols and new operations and write an expression that ⟨1⟩looks⟨/1⟩ reasonable but is not defined. For example, ⟦3⟧ looks like a nice and reasonable calculation involving vectors (and looks a lot like a scalar triple product!). However, ⟦5⟧ is undefined because the quantity in the parentheses is a scalar and you can't take the cross product of a scalar and a vector.",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.0",
+   "t": "p",
+   "en": "In this activity, we are focused on the type of objects being used and whether the expression makes sense to do at all. We are ⟨1⟩not⟨/1⟩ going to worry about interpreting or understanding what is being measured by these expressions.",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.1.1",
+   "t": "p",
+   "en": "For each of the expressions below, state whether the result is a scalar, a vector, or undefined. You should write a sentence or two about each to explain your reasoning. (Assume that vectors are nonzero and not orthogonal.) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.0",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.1",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.2",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.3",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.4",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.5",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.6",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.7",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.8",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.1.0.9",
+   "t": "li",
+   "en": "scalar",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.0",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.1",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.2",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.3",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.4",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.5",
+   "t": "li",
+   "en": "vector",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.6",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.7",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.8",
+   "t": "li",
+   "en": "undefined",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.3.1.0.9",
+   "t": "li",
+   "en": "scalar",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.1.1",
+   "t": "p",
+   "en": "Use the operations of dot product and vector subtraction to write an expression involving ⟦1⟧, ⟦3⟧, and ⟦5⟧ that evaluates to a scalar. You can use other operations if you want.",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.2.1",
+   "t": "p",
+   "en": "There are many ways to accomplish this. For example, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.1.1",
+   "t": "p",
+   "en": "Use the operations of cross product, scalar multiplication, and vector addition to write an expression involving ⟦1⟧, ⟦3⟧, and ⟦5⟧ that evaluates to a vector. You can use other operations if you want.",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.2.1",
+   "t": "p",
+   "en": "There are many ways to accomplish this. For example, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.1.1",
+   "t": "p",
+   "en": "Use the operations of dot product and vector addition to write an expression involving ⟦1⟧, ⟦3⟧, and ⟦5⟧ that is undefined. You can use other operations if you want.",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.2.1",
+   "t": "p",
+   "en": "There are many ways to accomplish this. For example, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0.0",
+   "t": "p",
+   "en": "The cross product is defined ⟨1⟩only⟨/1⟩ for vectors in ⟦3⟧. The cross product of vectors ⟦5⟧ and ⟦7⟧ in ⟦9⟧ is the vector ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.0",
+   "t": "p",
+   "en": "Geometrically, the cross product is ⟦1⟧ where ⟦3⟧ is the angle between ⟦5⟧ and ⟦7⟧ and ⟦9⟧ is a unit vector perpendicular to both ⟦11⟧ and ⟦13⟧ as determined by the right-hand rule.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.0",
+   "t": "p",
+   "en": "The cross product of vectors ⟦1⟧ and ⟦3⟧ is a vector perpendicular to both ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.0",
+   "t": "p",
+   "en": "The magnitude ⟦1⟧ of the cross product of the vectors ⟦3⟧ and ⟦5⟧ gives the area of the parallelogram determined by ⟦7⟧ and ⟦9⟧. Also, the scalar triple product ⟦11⟧ gives the volume of the parallelepiped determined by ⟦13⟧, ⟦15⟧, and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.17.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be vectors in ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.1.1",
+   "t": "p",
+   "en": "Without doing any computations, find a unit vector that is orthogonal to both ⟦1⟧ and ⟦3⟧. What does this tell you about the formula for ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧. Since each vector lies in the xy-plane, a perpendicular vector will be in the z-direction.",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.17.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧. Since each vector lies in the xy-plane, a perpendicular vector will be in the z-direction.",
+   "zh": null
+  },
+  {
+   "i": "10.17.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.17.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.17.3.1.1",
+   "t": "p",
+   "en": "Using the properties of the cross product and what you know about cross products involving the fundamental vectors ⟦1⟧ and ⟦3⟧, compute ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.17.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.17.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.1.1",
+   "t": "p",
+   "en": "Next, use the determinant version of Equation⟨1⟩⟨/1⟩ to compute ⟦3⟧. Write one sentence that compares your results in (a), (b), and (c).",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. The work in (b) and (c) confirm that the cross product will be a vector in the k-direction.",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.17.4.3.1",
+   "t": "p",
+   "en": "The work in (b) and (c) confirm that the cross product will be a vector in the k-direction.",
+   "zh": null
+  },
+  {
+   "i": "10.17.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.17.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.17.5.1.1",
+   "t": "p",
+   "en": "Find the area of the parallelogram determined by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.17.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.17.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.18.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.1.1",
+   "t": "p",
+   "en": "Are ⟦1⟧ and ⟦3⟧ orthogonal? Are ⟦5⟧ and ⟦7⟧ parallel? Clearly explain how you know, using appropriate vector products.",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ are not orthogonal because their dot product is not zero. ⟦4⟧ and ⟦6⟧ are not parallel because ⟦8⟧ is not a multiple of ⟦10⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.18.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧. The dot product is not zero so the two vectors are not orthogonal. ⟦2⟧ and ⟦4⟧ are not parallel because ⟦6⟧ is not a multiple of ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.18.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.18.3.1.1",
+   "t": "p",
+   "en": "Find a unit vector that is orthogonal to both ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.18.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.18.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.18.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.18.4.1.1",
+   "t": "p",
+   "en": "Express ⟦1⟧ as the sum of two vectors: one parallel to ⟦3⟧, the other orthogonal to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.18.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.1.1",
+   "t": "p",
+   "en": "Determine the area of the parallelogram formed by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.18.5.3.1",
+   "t": "p",
+   "en": "The area of the parallelogram is the magnitude of the cross product. ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.19.1.0",
+   "t": "p",
+   "en": "Consider the triangle in ⟦1⟧ formed by ⟦3⟧, ⟦5⟧, and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.19.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.1.1",
+   "t": "p",
+   "en": "Observe that the area of ⟦1⟧ is half of the area of the parallelogram formed by ⟦3⟧ and ⟦5⟧. Hence find the area of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.2.1",
+   "t": "p",
+   "en": "The area of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.19.3.3.1",
+   "t": "p",
+   "en": "The area of the parallelogram formed by ⟦1⟧ and ⟦3⟧ is the magnitude of the cross product ⟦5⟧. The area of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.1.1",
+   "t": "p",
+   "en": "Find a unit vector that is orthogonal to the plane that contains points ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.19.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is orthogonal to the plan containing P, Q, and R. The unit vector in this direction is ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.1.1",
+   "t": "p",
+   "en": "Determine the measure of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.19.5.3.2",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.20.1.0",
+   "t": "p",
+   "en": "One of the properties of the cross product is that ⟦1⟧. That is, the cross product distributes over vector addition ⟨3⟩on the right⟨/3⟩. Here we investigate whether the cross product distributes over vector addition ⟨5⟩on the left⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧. Calculate ⟦7⟧ What do you notice?",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.2.1",
+   "t": "p",
+   "en": "We get ⟦1⟧ for both.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.1",
+   "t": "p",
+   "en": "Calculate the left side: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.2",
+   "t": "p",
+   "en": "Then ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.3",
+   "t": "p",
+   "en": "Calculate the right side: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.4",
+   "t": "p",
+   "en": "And ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.5",
+   "t": "p",
+   "en": "Then ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.6",
+   "t": "p",
+   "en": "Therefore, the two expressions are equal.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.1.1",
+   "t": "p",
+   "en": "Use the properties of the cross product to show that in general ⟦1⟧ for any vectors ⟦3⟧, ⟦5⟧, and ⟦7⟧ in ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.1",
+   "t": "p",
+   "en": "Using property 1, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2",
+   "t": "p",
+   "en": "Using property 2, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.3",
+   "t": "p",
+   "en": "Distribute -1 to get ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.4",
+   "t": "p",
+   "en": "Using property 1, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.5",
+   "t": "p",
+   "en": "Therefore, for any vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧ in ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.1",
+   "t": "p",
+   "en": "Using property 1, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2",
+   "t": "p",
+   "en": "Using property 2, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.3",
+   "t": "p",
+   "en": "Distribute -1 to get ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.4",
+   "t": "p",
+   "en": "Using property 1, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.5",
+   "t": "p",
+   "en": "Therefore, for any vectors ⟦1⟧, ⟦3⟧, and ⟦5⟧ in ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.21.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧, and ⟦5⟧ be vectors in ⟦7⟧. In this exercise we investigate properties of the triple scalar product ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.1.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.2.1",
+   "t": "p",
+   "en": "Calculate the left side: ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.2.2",
+   "t": "p",
+   "en": "Then ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.2.3",
+   "t": "p",
+   "en": "Calculate the right side: the determinant of the 3x3 matrix using technology is ⟦1⟧. We can reorder to get ⟦3⟧. Therefore, these expressions are equal.",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.1.1",
+   "t": "p",
+   "en": "Show that ⟦1⟧. Conclude that interchanging the first two rows in a ⟦3⟧ matrix changes the sign of the determinant. In general (although we won't show it here), interchanging any two rows in a ⟦5⟧ matrix changes the sign of the determinant.",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.2.1",
+   "t": "p",
+   "en": "Calculate the right side: the determinant of the 3x3 matrix using technology is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.1.1",
+   "t": "p",
+   "en": "Use the results of parts (a) and (b) to argue that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.1.7.0.0",
+   "t": "p",
+   "en": "Given that the parallepiped determined by ⟦1⟧, ⟦3⟧, and ⟦5⟧ must have positive volume, what can we say about ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.1.7.1.0",
+   "t": "p",
+   "en": "Now suppose that ⟦1⟧, ⟦3⟧, and ⟦5⟧ all lie in the same plane. What value must ⟦7⟧ have? Why?",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.1.7.2.0",
+   "t": "p",
+   "en": "Explain how (i.) and (ii.) show that if ⟦1⟧, ⟦3⟧, and ⟦5⟧ all eminate from the same initial point, then ⟦7⟧, ⟦9⟧, and ⟦11⟧ lie in the same plane if and only if ⟦13⟧. This provides a straightforward computational method for determining when three vectors are co-planar.",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.1",
+   "t": "p",
+   "en": "Now suppose that ⟦1⟧, ⟦3⟧, and ⟦5⟧ do not lie in a plane when they emanate from a common initial point. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ must be positive.",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.2.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧. The cross product of ⟦2⟧ and ⟦4⟧ is a vector perpendicular to both. If ⟦6⟧ lies in the same plane as ⟦8⟧ and ⟦10⟧, then the cross product of ⟦12⟧ and ⟦14⟧ will also be perpendicular to ⟦16⟧. The dot product between perpendicular vectors is ⟦18⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.2.1.0.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧, ⟦3⟧, and ⟦5⟧ do not lie in the same plane, then ⟦7⟧ is positive. The only time that ⟦9⟧ is if ⟦11⟧, ⟦13⟧, and ⟦15⟧ all lie in the same plane.",
+   "zh": null
+  },
+  {
+   "i": "10.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.22.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.22.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we stated ⟨3⟩Because the cross product works well with linear combinations, ⟦3.1⟧ is perpendicular to any linear combination of ⟦3.4⟧ and ⟦3.7⟧ .⟨/3⟩ We want to verify this algebraically here. Specifically, show that ⟦5⟧ will be orthogonal to any vector of the form ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.22.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.22.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  }
+ ]
+}

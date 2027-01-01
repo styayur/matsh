@@ -1,0 +1,3313 @@
+{
+ "section": "sec-polars",
+ "source": "b281bfd525491452e0ac9f031f92e7c9dc4c9cd15ae78cf5a2acb959e85a8a89",
+ "count": 551,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Double Integrals in Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "So far, in setting up integrals, we have always cut up the domain of integration into tiny rectangles by drawing in many lines of constant ⟦1⟧ and many lines of constant ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "There is no law that says that we must cut up our domains of integration into tiny pieces in that way. Indeed, when the objects of interest are sort of round and centered on the origin, it is often advantageous⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ to use polar coordinates, rather than Cartesian coordinates.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "It may have been a while since you did anything in polar coordinates. So let's review before we resume integrating.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.1",
+   "t": "p",
+   "en": "The polar coordinates⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ of any point ⟦3⟧ in the ⟦5⟧-plane are ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "Cartesian and polar coordinates are related, via a quick bit of trigonometry, by",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "The following two figures show a number of lines of constant ⟦1⟧, on the left, and curves of constant ⟦3⟧, on the right.",
+   "zh": null
+  },
+  {
+   "i": "2.7",
+   "t": "p",
+   "en": "Note that the polar angle ⟦1⟧ is only defined up to integer multiples of ⟦3⟧. For example, the point ⟦5⟧ on the ⟦7⟧-axis could have ⟦9⟧, but could also have ⟦11⟧ or ⟦13⟧. It is sometimes convenient to assign ⟦15⟧ negative values. When ⟦17⟧, the counter-clockwise⟨19⟩⟨19.0⟩Footnote⟨/19.0⟩⟦19.1⟧⟨/19⟩ angle ⟦21⟧ refers to the clockwise angle ⟦23⟧. For example, the point ⟦25⟧ on the negative ⟦27⟧-axis can have ⟦29⟧ and can also have ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.9",
+   "t": "p",
+   "en": "It is also sometimes convenient to extend the above definitions by saying that ⟦1⟧ and ⟦3⟧ even when ⟦5⟧ is negative. For example, the following figure shows ⟦7⟧ for ⟦9⟧, ⟦11⟧ and for ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.11",
+   "t": "p",
+   "en": "Both points lie on the line through the origin that makes an angle of ⟦1⟧ with the ⟦3⟧-axis and both are a distance one from the origin. But they are on opposite sides of the origin.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Polar Curves",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Here are a couple of examples in which we sketch curves specified by equations in terms of polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.2.1",
+   "t": "h3",
+   "en": "The Cardioid",
+   "zh": null
+  },
+  {
+   "i": "3.2.2",
+   "t": "p",
+   "en": "Let's sketch the curve ⟦1⟧ Our starting point will be to understand how ⟦3⟧ varies with ⟦5⟧. So it will be helpful to remember what the graph of ⟦7⟧ looks like for ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4",
+   "t": "p",
+   "en": "From this we see that the graph of ⟦1⟧ is",
+   "zh": null
+  },
+  {
+   "i": "3.2.6",
+   "t": "p",
+   "en": "Now let's pick some easy ⟦1⟧ values, find the corresponding ⟦3⟧'s and sketch them.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.0",
+   "t": "li",
+   "en": "When ⟦1⟧ , we have ⟦4⟧ . To sketch the point with ⟦7⟧ and ⟦10⟧ , we first draw in the half-line consisting of all points with ⟦13⟧ , ⟦16⟧ . That's the positive ⟦19⟧ -axis, sketched in gray in the leftmost figure below. Then we put in a dot on that line a distance ⟦22⟧ from the origin. That's the red dot in the first figure below.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.1.0",
+   "t": "p",
+   "en": "Now increase ⟦1⟧ a bit (to another easy place to evaluate), say to ⟦3⟧. As we do so ⟦5⟧ decreases to ⟦7⟧. To sketch the point with ⟦9⟧ and ⟦11⟧, we first draw in the half-line consisting of all points with ⟦13⟧, ⟦15⟧. That's the upper gray line in the second figure below. Then we put in a dot on that line a distance ⟦17⟧ from the origin. That's the upper red dot in the second figure below.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.2.0.3.1",
+   "t": "li",
+   "en": "followed by ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.2.0.3.2",
+   "t": "li",
+   "en": "followed by ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.2.0.3.3",
+   "t": "li",
+   "en": "followed by ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.2.0.3.4",
+   "t": "li",
+   "en": "followed by ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.2.0",
+   "t": "p",
+   "en": "Now increase ⟦1⟧ still more, say to ⟦3⟧ As ⟦5⟧ increases, ⟦7⟧ decreases, hitting ⟦9⟧ when ⟦11⟧ and ending at ⟦13⟧ when ⟦15⟧. For each of these ⟦17⟧'s, we first draw in the half-line consisting of all points with that ⟦19⟧ and ⟦21⟧. Those are the five gray lines in the figure on the right above. Then we put in a dot on each ⟦23⟧-line a distance ⟦25⟧ from the origin. Those are the red dots on the gray lines in the figure on the right above.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.3.0",
+   "t": "p",
+   "en": "We could continue the above procedure for ⟦1⟧. Or we can look at the graph of ⟦3⟧ above and notice that the graph of ⟦5⟧ for ⟦7⟧ is exactly the mirror image, about ⟦9⟧, of the graph of ⟦11⟧ for ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.3.4",
+   "t": "p",
+   "en": "That is, ⟦1⟧ so that ⟦3⟧. So we get the figure.",
+   "zh": null
+  },
+  {
+   "i": "3.2.7.0.4.0",
+   "t": "p",
+   "en": "Finally, we fill in a smooth curve through the dots and we get the graph below. This curve is called a ⟨1⟩cardioid⟨/1⟩ because it looks like a heart⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.3.1",
+   "t": "h3",
+   "en": "The Three Petal Rose",
+   "zh": null
+  },
+  {
+   "i": "3.3.2",
+   "t": "p",
+   "en": "Now we'll use the same procedure as in the last example to sketch the graph of ⟦1⟧ Again it will be useful to remember what the graph of ⟦3⟧ looks like for ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0.7.0",
+   "t": "li",
+   "en": "starts with ⟦1⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0.7.1",
+   "t": "li",
+   "en": "increases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0.7.2",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0.7.3",
+   "t": "li",
+   "en": "decreases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0.7.4",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , again.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.0",
+   "t": "p",
+   "en": "We'll first consider ⟦1⟧, so that ⟦3⟧. On this interval ⟦5⟧ ⟦7⟧ Here is a table giving a few values of ⟦9⟧ for ⟦11⟧. Notice that we have chosen values of ⟦13⟧ for which ⟦15⟧ is easy to compute.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.2.0.0.1.0",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.2.0.0.1.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.2.0.0.1.2",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.0.4",
+   "t": "p",
+   "en": "and here is a sketch exhibiting those values and another sketch of the part of the curve with ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.7.0",
+   "t": "li",
+   "en": "starts with ⟦1⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.7.1",
+   "t": "li",
+   "en": "decreases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.7.2",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.7.3",
+   "t": "li",
+   "en": "increases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.7.4",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , again.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.21.0",
+   "t": "li",
+   "en": "the (dashed) half-line consisting of all points with that ⟦1⟧ and ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0.21.1",
+   "t": "li",
+   "en": "the dot with that ⟦1⟧ and ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.1.0",
+   "t": "p",
+   "en": "Next consider ⟦1⟧, so that ⟦3⟧. On this interval ⟦5⟧ ⟦7⟧ We are now encountering, for the first time, ⟦9⟧'s that are negative. The figure on the left below contains, for each of ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧ and ⟦19⟧ ⟦21⟧ The figure on the right below provides a sketch of the part of the curve ⟦23⟧ with ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.13.0",
+   "t": "li",
+   "en": "starts with ⟦1⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.13.1",
+   "t": "li",
+   "en": "increases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.13.2",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , and then",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.13.3",
+   "t": "li",
+   "en": "decreases as ⟦1⟧ increases until",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.13.4",
+   "t": "li",
+   "en": "⟦0⟧ , i.e. ⟦3⟧ , where ⟦6⟧ , again.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.25.0",
+   "t": "li",
+   "en": "the (solid) half-line consisting of all points with that ⟦1⟧ and ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0.25.1",
+   "t": "li",
+   "en": "the dot with that ⟦1⟧ and ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0.2.0",
+   "t": "p",
+   "en": "Finally consider ⟦1⟧ (because ⟦3⟧, the part of the curve with ⟦5⟧ just retraces the part with ⟦7⟧), so that ⟦9⟧. On this interval ⟦11⟧ ⟦13⟧ The figure on the left below contains, for each of ⟦15⟧, ⟦17⟧, ⟦19⟧, ⟦21⟧ and ⟦23⟧ ⟦25⟧ The figure on the right below provides a sketch of the part of the curve ⟦27⟧ with ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4",
+   "t": "p",
+   "en": "⟦0⟧ Putting the three lobes together gives the full curve, which is called the ⟨2⟩three petal rose⟨/2⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6",
+   "t": "p",
+   "en": "There is an infinite family of similar rose curves (also called rhodonea⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ curves).",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Integrals in Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "We now return to the problem of using polar coordinates to set up double integrals. So far, we have used Cartesian coordinates, in the sense that we have cut up our domains of integration into tiny rectangles (on which the integrand is essentially constant) by drawing in many lines of constant ⟦1⟧ and many lines of constant ⟦3⟧. To use polar coordinates, we instead draw in both lines of constant ⟦5⟧ and curves of constant ⟦7⟧. This cuts the ⟦9⟧-plane up into approximate rectangles.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Here is an enlarged sketch of one such approximate rectangle.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "One side has length ⟦1⟧, the spacing between the curves of constant ⟦3⟧. The other side is a portion of a circle of radius ⟦5⟧ that subtends, at the origin, an angle ⟦7⟧, the angle between the lines of constant ⟦9⟧. As the circumference of the full circle is ⟦11⟧ and as ⟦13⟧ is the fraction ⟦15⟧ of a full circle⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩, the other side of the approximate rectangle has length ⟦19⟧. So the shaded region has area approximately",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "By way of comparison, using Cartesian coordinates we had ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "This intuitive computation has been somewhat handwavy⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. But using it in the usual integral setup procedure, in which we choose ⟦3⟧ and ⟦5⟧ to be constants times ⟦7⟧ and then take the limit ⟦9⟧, gives, in the limit, error exactly zero. A sample argument, in which we see the error going to zero in the limit ⟦11⟧, is provided in the (optional) section §⟨13⟩⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.9.1",
+   "t": "h3",
+   "en": "Mass",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be constants and let ⟦3⟧ be the region ⟦5⟧ where the functions ⟦7⟧ and ⟦9⟧ are continuous and obey ⟦11⟧ for all ⟦13⟧. Find the mass of ⟦15⟧ if it has density ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.1",
+   "t": "p",
+   "en": "The figure on the left below is a sketch of ⟦1⟧. Notice that ⟦3⟧ is the outer curve while ⟦5⟧ is the inner curve.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.3",
+   "t": "p",
+   "en": "Divide ⟦1⟧ into wedges (as in wedges of pie⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ or wedges of cheese) by drawing in many lines of constant ⟦5⟧, with the various values of ⟦7⟧ differing by a tiny amount ⟦9⟧. The figure on the right above shows one such wedge, outlined in blue.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.4",
+   "t": "p",
+   "en": "Concentrate on any one wedge. Subdivide the wedge further into approximate rectangles by drawing in many circles of constant ⟦1⟧, with the various values of ⟦3⟧ differing by a tiny amount ⟦5⟧. The figure below shows one such approximate rectangle, in black.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.6.7.0",
+   "t": "li",
+   "en": "the area of that rectangle is essentially ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.6.7.1",
+   "t": "li",
+   "en": "As the mass density on the rectangle is essentially ⟦1⟧ , the mass of the rectangle is essentially ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.6.7.2",
+   "t": "li",
+   "en": "To get the mass of any one wedge, say the wedge whose polar angle runs from ⟦1⟧ to ⟦4⟧ , we just add up the masses of the approximate rectangles in that wedge, by integrating ⟦7⟧ from its smallest value on the wedge, namely ⟦10⟧ , to its largest value on the wedge, namely ⟦13⟧ . The mass of the wedge is thus ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.6.7.3",
+   "t": "li",
+   "en": "Finally, to get the mass of ⟦1⟧ , we just add up the masses of all of the different wedges, by integrating ⟦4⟧ from its smallest value on ⟦7⟧ , namely ⟦10⟧ , to its largest value on ⟦13⟧ , namely ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.6",
+   "t": "p",
+   "en": "Now concentrate on one such rectangle. Let's say that it contains the point with polar coordinates ⟦1⟧ and ⟦3⟧. As we saw in ⟨5⟩⟨/5⟩ above, ⟦7⟧ In conclusion, ⟦9⟧ We have repeatedly used the word ⟨11⟩essentially⟨/11⟩ above to avoid getting into the nitty-gritty details required to prove things rigorously. The mathematically correct proof of ⟨13⟩⟨/13⟩ follows the same intuition, but requires some more careful error bounds, as in the optional §⟨15⟩⟨/15⟩ below.",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "In the last example, we derived the important formula that the mass of the region ⟦1⟧ with mass density ⟦3⟧ is",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "We can immediately adapt that example to calculate areas and derive the formula that the area of the region ⟦1⟧ is",
+   "zh": null
+  },
+  {
+   "i": "4.13.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "We just have set the density to ⟦1⟧. We do so in the next example.",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.15.1",
+   "t": "h3",
+   "en": "Polar Area",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.15.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be constants. Find the area of the region ⟦3⟧ where the function ⟦5⟧ is continuous.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.1",
+   "t": "p",
+   "en": "To get the area of ⟦1⟧ we just need to assign it a density one and find the resulting mass. So, by ⟨3⟩⟨/3⟩, with ⟦5⟧, ⟦7⟧ and ⟦9⟧, ⟦11⟧ In this case we can easily do the inner ⟦13⟧ integral, giving ⟦15⟧ The expression ⟦17⟧ in ⟨19⟩⟨/19⟩ has a geometric interpretation. It is just the area of a wedge of a circular disk of radius ⟦21⟧ (with ⟦23⟧ treated as a constant) that subtends the angle ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.3",
+   "t": "p",
+   "en": "To see this, note that area of the wedge is the fraction ⟦1⟧ of the area of the entire disk, which is ⟦3⟧. So ⟨5⟩⟨/5⟩ just says that the area of ⟦7⟧ can be computed by cutting ⟦9⟧ up into tiny wedges and adding up the areas of all of the tiny wedges.",
+   "zh": null
+  },
+  {
+   "i": "4.16.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.16.1",
+   "t": "h3",
+   "en": "Polar Area",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.1",
+   "t": "p",
+   "en": "Find the area of one petal of the three petal rose ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.1",
+   "t": "p",
+   "en": "Looking at the last figure in Example ⟨1⟩⟨/1⟩, we see that we want the area of ⟦3⟧ So, by ⟨5⟩⟨/5⟩ with ⟦7⟧, ⟦9⟧, and ⟦11⟧, ⟦13⟧ In the first step we used the double angle formula ⟦15⟧. Unsurprisingly, trig identities show up a lot when polar coordinates are used.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.17.1",
+   "t": "h3",
+   "en": "Volumes Using Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.1",
+   "t": "p",
+   "en": "A cylindrical hole of radius ⟦1⟧ is drilled symmetrically (i.e. along a diameter) through a metal sphere of radius ⟦3⟧. Find the volume of metal removed.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.1",
+   "t": "p",
+   "en": "Let's use a coordinate system with the sphere centred on ⟦1⟧ and with the centre of the drill hole following the ⟦3⟧-axis. In particular, the sphere is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.2",
+   "t": "p",
+   "en": "Here is a sketch of the part of the sphere in the first octant. The hole in the sphere made by the drill is outlined in red. By symmetry the total amount of metal removed will be eight times the amount from the first octant.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.0.0",
+   "t": "p",
+   "en": "Divide ⟦1⟧ into wedges by drawing in many lines of constant ⟦3⟧, with the various values of ⟦5⟧ differing by a tiny amount ⟦7⟧. The figure on the left below shows one such wedge, outlined in blue.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.1",
+   "t": "li",
+   "en": "Concentrate on any one wedge. Subdivide the wedge further into approximate rectangles by drawing in many circles of constant ⟦1⟧ , with the various values of ⟦4⟧ differing by a tiny amount ⟦7⟧ . The figure on the right above shows one such approximate rectangle, in black.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.2.0.7.0",
+   "t": "li",
+   "en": "the area of that rectangle is essentially ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.2.0.7.1.0",
+   "t": "p",
+   "en": "The part of ⟦1⟧ that is above that rectangle is like an office tower whose height is essentially ⟦3⟧, and whose base has area ⟦5⟧. It is outlined in black in the figure below. So the volume of the part of ⟦7⟧ that is above the rectangle is essentially ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.2.0",
+   "t": "p",
+   "en": "Concentrate on one such rectangle. Let's say that it contains the point with polar coordinates ⟦1⟧ and ⟦3⟧. As we saw in ⟨5⟩⟨/5⟩ above, ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.3.0",
+   "t": "p",
+   "en": "To get the volume of the part of ⟦1⟧ above any one wedge (outlined in blue in the figure below), say the wedge whose polar angle runs from ⟦3⟧ to ⟦5⟧, we just add up the volumes above the approximate rectangles in that wedge, by integrating ⟦7⟧ from its smallest value on the wedge, namely ⟦9⟧, to its largest value on the wedge, namely ⟦11⟧. The volume above the wedge is thus ⟦13⟧ Notice that this quantity is independent of ⟦15⟧. If you think about this for a moment, you can see that this is a consequence of the fact that our solid is invariant under rotations about the ⟦17⟧-axis.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.4",
+   "t": "li",
+   "en": "Finally, to get the volume of ⟦1⟧ , we just add up the volumes over all of the different wedges, by integrating ⟦4⟧ from its smallest value on ⟦7⟧ , namely ⟦10⟧ , to its largest value on ⟦13⟧ , namely ⟦16⟧ . ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4.9.5",
+   "t": "li",
+   "en": "In conclusion, the total volume of metal removed is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.4",
+   "t": "p",
+   "en": "That is, the volume of metal removed will be eight times the volume of the solid ⟦1⟧ where the base region ⟦3⟧ In polar coordinates ⟦5⟧ We follow our standard divide and sum up strategy. We will cut the base region ⟦7⟧ into small pieces and sum up the volumes that lie above each small piece. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.5.1.0",
+   "t": "li",
+   "en": "If the radius of the drill bit ⟦1⟧ , no metal is removed at all. So the total volume removed should be zero. Our answer does indeed give ⟦4⟧ in this case.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.5.1.1",
+   "t": "li",
+   "en": "If the radius of the drill bit ⟦1⟧ , the radius of the sphere, then the entire sphere disappears. So the total volume removed should be the volume of a sphere of radius ⟦4⟧ . Our answer does indeed give ⟦7⟧ in this case.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.5.1.2",
+   "t": "li",
+   "en": "If the radius, ⟦1⟧ , of the sphere and the radius, ⟦4⟧ , of the drill bit are measured in units of meters, then the remaining volume ⟦7⟧ , has units ⟦10⟧ , as it should.",
+   "zh": null
+  },
+  {
+   "i": "4.17.3.5",
+   "t": "p",
+   "en": "Note that we can easily apply a couple of sanity checks to our answer. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.18",
+   "t": "p",
+   "en": "The previous two problems were given to us (or nearly given to us) in polar coordinates. We'll now get a little practice converting integrals into polar coordinates, and recognising when it is helpful to do so.",
+   "zh": null
+  },
+  {
+   "i": "4.19.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.19.1",
+   "t": "h3",
+   "en": "Changing to Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.1",
+   "t": "p",
+   "en": "Convert the integral ⟦1⟧ to polar coordinates and evaluate the result.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.1",
+   "t": "p",
+   "en": "First recall that in polar coordinates ⟦1⟧, ⟦3⟧ and ⟦5⟧ so that the integrand (and ⟦7⟧) ⟦9⟧ is very simple. So whether or not this integral will be easy to evaluate using polar coordinates will be largely determined by the domain of integration.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2.3.0",
+   "t": "li",
+   "en": "the variable ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2.3.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ , ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.2",
+   "t": "p",
+   "en": "So our main task is to sketch the domain of integration. To prepare for the sketch, note that in the integral ⟦1⟧ ⟦3⟧ So the domain of integration is ⟦5⟧ which is sketched in the figure on the left below. It is a right angled triangle.",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.1.0",
+   "t": "li",
+   "en": "The ⟦1⟧ -axis, i.e. ⟦4⟧ , is ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.1.1",
+   "t": "li",
+   "en": "The line ⟦1⟧ is ⟦4⟧ or ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.1.2",
+   "t": "li",
+   "en": "Finally, (in the first quadrant) the line ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.0.0.9.0",
+   "t": "li",
+   "en": "The first wedge has ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.0.0.9.1",
+   "t": "li",
+   "en": "The last wedge has ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.0.0",
+   "t": "p",
+   "en": "Divide ⟦1⟧ into wedges by drawing in many lines of constant ⟦3⟧, with the various values of ⟦5⟧ differing by a tiny amount ⟦7⟧. The figure on the right above shows one such wedge. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.1.0.7.0",
+   "t": "li",
+   "en": "The rectangle that contains the point with polar coordinates ⟦1⟧ and ⟦4⟧ has area (essentially) ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.1.0.7.1",
+   "t": "li",
+   "en": "The first rectangle has ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.1.0.7.2",
+   "t": "li",
+   "en": "The last rectangle has ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4.7.1.0",
+   "t": "p",
+   "en": "Concentrate on any one wedge. Subdivide the wedge further into approximate rectangles by drawing in many circles of constant ⟦1⟧, with the various values of ⟦3⟧ differing by a tiny amount ⟦5⟧. The figure on the right above shows one such approximate rectangle, in black. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.19.3.4",
+   "t": "p",
+   "en": "Next we express the domain of integration in terms of polar coordinates, by expressing the equations of each of the boundary lines in terms of polar coordinates. ⟦1⟧ So, in polar coordinates, we can write the domain of integration as ⟦3⟧ We can now slice up ⟦5⟧ using polar coordinates. ⟦7⟧ So our integral is ⟦9⟧ Because the ⟦11⟧-integral treats ⟦13⟧ as a constant, we can pull the ⟦15⟧ out of the inner ⟦17⟧-integral. ⟦19⟧ Make the substitution ⟦21⟧ When ⟦23⟧, ⟦25⟧ and when ⟦27⟧, ⟦29⟧. So ⟦31⟧",
+   "zh": null
+  },
+  {
+   "i": "4.20.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.20.1",
+   "t": "h3",
+   "en": "Changing to Polar Coordinates",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.20.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.1",
+   "t": "p",
+   "en": "This is actually a trick question. In fact it is a famous trick question⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.20.3.2",
+   "t": "p",
+   "en": "The integrand ⟦1⟧ does not have an antiderivative that can be expressed in terms of elementary functions⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩. So we cannot evaluate this integral using the usual Calculus II methods. However we can evaluate it's square ⟦5⟧ precisely because this double integral can be easily evaluated just by changing to polar coordinates! The domain of integration is the first quadrant ⟦7⟧. In polar coordinates, ⟦9⟧ and the first quadrant is ⟦11⟧ So ⟦13⟧ As ⟦15⟧ runs all the way to ⟦17⟧, this is an improper integral, so we should be a little bit careful. ⟦19⟧ and so we get the famous result ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "4.21.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.21.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.21.1.1",
+   "t": "p",
+   "en": "Find the area of the region that is inside the circle ⟦1⟧ and to the left of the line ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.1",
+   "t": "p",
+   "en": "First, let's check that ⟦1⟧ really is a circle and figure out what circle it is. To do so, we'll convert the equation ⟦3⟧ into Cartesian coordinates. Multiplying both sides by ⟦5⟧ gives ⟦7⟧ So ⟦9⟧ is the circle of radius ⟦11⟧ centred on ⟦13⟧. We'll also need the intersection point(s) of ⟦15⟧ and ⟦17⟧. At such an intersection point ⟦19⟧ Here is a sketch of the region of interest, which we'll call ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.3",
+   "t": "p",
+   "en": "We could figure out the area of ⟦1⟧ by using some high school geometry, because ⟦3⟧ is a circular wedge with a triangle removed. (See Example ⟨5⟩⟨/5⟩, below.)",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.5",
+   "t": "p",
+   "en": "Instead, we'll treat its computation as an exercise in integration using polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.6",
+   "t": "p",
+   "en": "As ⟦1⟧ is symmetric about the ⟦3⟧-axis, the area of ⟦5⟧ is twice the area of the part that is above the ⟦7⟧-axis. We'll denote by ⟦9⟧ the upper half of ⟦11⟧. Note that we can write the equation ⟦13⟧ in polar coordinates as ⟦15⟧. Here is a sketch of ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.8.9.0",
+   "t": "li",
+   "en": "if ⟦1⟧ , then ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , while",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.8.9.1",
+   "t": "li",
+   "en": "if ⟦1⟧ , then ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.21.2.8",
+   "t": "p",
+   "en": "Observe that, on ⟦1⟧, for any fixed ⟦3⟧ between ⟦5⟧ and ⟦7⟧, ⟦9⟧ This naturally leads us to split the domain of integration at ⟦11⟧: ⟦13⟧ As ⟦15⟧, ⟦17⟧ and ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "4.22.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.22.1",
+   "t": "h3",
+   "en": "Optional Example ⟨2⟩⟨/2⟩ by high school geometry",
+   "zh": null
+  },
+  {
+   "i": "4.22.2",
+   "t": "p",
+   "en": "We'll now again compute the area of the region ⟦1⟧ that is inside the circle ⟦3⟧ and to the left of the line ⟦5⟧. That was the region of interest in Example ⟨7⟩⟨/7⟩. This time we'll just use some geometry. Think of ⟦9⟧ as being the wedge ⟦11⟧, of the figure on the left below, with the triangle ⟦13⟧, of the figure on the right below, removed.",
+   "zh": null
+  },
+  {
+   "i": "4.22.4.0.0",
+   "t": "li",
+   "en": "First we'll get the area of ⟦1⟧ . The cosine of the angle between the ⟦4⟧ axis and the radius vector from ⟦7⟧ to ⟦10⟧ is ⟦13⟧ . So that angle is ⟦16⟧ and ⟦19⟧ subtends an angle of ⟦22⟧ . The entire circle has area ⟦25⟧ , so that ⟦28⟧ , which is the fraction ⟦31⟧ of the full circle, has area ⟦34⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.22.4.0.1",
+   "t": "li",
+   "en": "Now we'll get the area of the triangle ⟦1⟧ . Think of ⟦4⟧ as having base ⟦7⟧ . Then the length of the base of ⟦10⟧ is ⟦13⟧ and the height of ⟦16⟧ is ⟦19⟧ . So ⟦22⟧ has area ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.22.4",
+   "t": "p",
+   "en": "⟦0⟧ All together ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.23",
+   "t": "p",
+   "en": "We used some hand waving in deriving the area formula ⟨1⟩⟨/1⟩: the word ⟨3⟩essentially⟨/3⟩ appeared quite a few times. Here is how do that derivation more rigorously.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Optional Error Control for the Polar Area Formula>",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. In Examples ⟨3⟩⟨/3⟩ and ⟨5⟩⟨/5⟩ we derived the formula ⟦7⟧ for the area of the region ⟦9⟧ In the course of that derivation we approximated the area of the shaded region in",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "by ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "We will now justify that approximation, under the assumption that ⟦1⟧ for all ⟦3⟧. That is, ⟦5⟧ is bounded and its derivative exists and is bounded too.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "Divide the interval ⟦1⟧ into ⟦3⟧ equal subintervals, each of length ⟦5⟧. Let ⟦7⟧ be the midpoint of the ⟦9⟧ interval. On the ⟦11⟧ interval, ⟦13⟧ runs from ⟦15⟧ to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "By the mean value theorem ⟦1⟧ for some ⟦3⟧ between ⟦5⟧ and ⟦7⟧. Because ⟦9⟧ ⟦11⟧ This tells us that the difference between ⟦13⟧ and ⟦15⟧ can't be too big compared to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "On the ⟦1⟧ interval, the radius ⟦3⟧ runs over all values of ⟦5⟧ with ⟦7⟧ satisfying ⟦9⟧. By ⟦11⟧, all of these values of ⟦13⟧ lie between ⟦15⟧ and ⟦17⟧. Consequently the part of ⟦19⟧ having ⟦21⟧ in the ⟦23⟧ subinterval, namely, ⟦25⟧ must contain all of the circular sector ⟦27⟧ and must be completely contained inside the circular sector ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "That is, we have found one circular sector that is bigger than the one we are approximating, and one circular sector that is smaller. The area of a circular disk of radius ⟦1⟧ is ⟦3⟧. A circular sector of radius ⟦5⟧ that subtends an angle ⟦7⟧ is the fraction ⟦9⟧ of the full disk and so has the area ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "So the area of ⟦1⟧ must lie between ⟦3⟧ Observe that ⟦5⟧ implies that, since ⟦7⟧, ⟦9⟧ Hence (multiplying by ⟦11⟧ to turn them into areas) ⟦13⟧ and the total area ⟦15⟧ obeys the bounds ⟦17⟧ and ⟦19⟧ Since ⟦21⟧, ⟦23⟧ Now take the limit as ⟦25⟧. Since ⟦27⟧ we have that ⟦29⟧ exactly, as desired.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.1.1.5.0",
+   "t": "li",
+   "en": "sketch, in the ⟦1⟧ -plane, the point ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.1.1.5.1",
+   "t": "li",
+   "en": "find polar coordinates ⟦1⟧ and ⟦4⟧ , with ⟦7⟧ and ⟦10⟧ , for the point ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.1.1",
+   "t": "p",
+   "en": "Consider the points ⟦1⟧ For each ⟦3⟧, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.2.1",
+   "t": "p",
+   "en": "The first hand sketch below contains the points, ⟦1⟧, ⟦3⟧, ⟦5⟧, that are on the axes. The second hand sketch below contains the points, ⟦7⟧, ⟦9⟧, that are not on the axes.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.3.1",
+   "t": "p",
+   "en": "The first hand sketch below contains the points, ⟦1⟧, ⟦3⟧, ⟦5⟧, that are on the axes. The second hand sketch below contains the points, ⟦7⟧, ⟦9⟧, that are not on the axes.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.3.4",
+   "t": "p",
+   "en": "Recall that the polar coordinates ⟦1⟧, ⟦3⟧ are related to the cartesian coordinates ⟦5⟧, ⟦7⟧, by ⟦9⟧, ⟦11⟧. So ⟦13⟧ and ⟦15⟧ (assuming that ⟦17⟧ and ⟦19⟧) and ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.1.1.3.0",
+   "t": "li",
+   "en": "find ⟨1⟩all⟨/1⟩ pairs ⟦3⟧ such that ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.1.1.3.1",
+   "t": "li",
+   "en": "in particular, find a pair ⟦1⟧ with ⟦4⟧ and ⟦7⟧ such that ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.1.1",
+   "t": "p",
+   "en": "For each of the following points ⟦1⟧, ⟦3⟧ ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is allowed to be negative.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ or ⟦3⟧. In particular, ⟦5⟧ has ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ or ⟦3⟧, with ⟦5⟧ integer. In particular, ⟦7⟧ has ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧ or ⟦3⟧, with ⟦5⟧ integer. In particular, ⟦7⟧ has ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧ or ⟦3⟧, with ⟦5⟧ integer. In particular, ⟦7⟧ has ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.3.5",
+   "t": "p",
+   "en": "(e) ⟦1⟧ or ⟦3⟧, with ⟦5⟧ integer. In particular, ⟦7⟧ has ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.1",
+   "t": "p",
+   "en": "In this solution, we'll supress the subscripts. That is, we'll write ⟦1⟧ in place of ⟦3⟧ and ⟦5⟧ in place of ⟦7⟧. Note that the distance from the point ⟦9⟧ to the origin is ⟦11⟧ Thus ⟦13⟧ can be either the distance to the origin or minus the distance to the origin.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.2.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.2.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.2",
+   "t": "p",
+   "en": "(a) The distance from ⟦1⟧ to the origin is ⟦3⟧. So either ⟦5⟧ or ⟦7⟧. ⟦9⟧ In particular, ⟦11⟧ has ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.3",
+   "t": "p",
+   "en": "In the figure on the left below, the blue half-line is the set of all points with polar coordinates ⟦1⟧, ⟦3⟧ and the orange half-line is the set of all points with polar coordinates ⟦5⟧, ⟦7⟧. In the figure on the right below, the blue half-line is the set of all points with polar coordinates ⟦9⟧, ⟦11⟧ and the orange half-line is the set of all points with polar coordinates ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.5.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.5.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.5",
+   "t": "p",
+   "en": "(b) The distance from ⟦1⟧ to the origin is ⟦3⟧. So either ⟦5⟧ or ⟦7⟧. ⟦9⟧ In particular, ⟦11⟧ has ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.6",
+   "t": "p",
+   "en": "In the figure on the left below, the blue half-line is the set of all points with polar coordinates ⟦1⟧, ⟦3⟧ and the orange half-line is the set of all points with polar coordinates ⟦5⟧, ⟦7⟧. In the figure on the right below, the blue half-line is the set of all points with polar coordinates ⟦9⟧, ⟦11⟧ and the orange half-line is the set of all points with polar coordinates ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.8.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.8.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.8",
+   "t": "p",
+   "en": "(c) The distance from ⟦1⟧ to the origin is ⟦3⟧. So either ⟦5⟧ or ⟦7⟧. ⟦9⟧ In particular, ⟦11⟧ has ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.9",
+   "t": "p",
+   "en": "In the figure on the left below, the blue half-line is the set of all points with polar coordinates ⟦1⟧, ⟦3⟧ and the orange half-line is the set of all points with polar coordinates ⟦5⟧, ⟦7⟧. In the figure on the right below, the blue half-line is the set of all points with polar coordinates ⟦9⟧, ⟦11⟧ and the orange half-line is the set of all points with polar coordinates ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.11.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.11.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.11",
+   "t": "p",
+   "en": "(d) The distance from ⟦1⟧ to the origin is ⟦3⟧. So either ⟦5⟧ or ⟦7⟧. ⟦9⟧ In particular, ⟦11⟧ has ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.12",
+   "t": "p",
+   "en": "In the figure on the left below, the blue half-line is the set of all points with polar coordinates ⟦1⟧, ⟦3⟧ and the orange half-line is the set of all points with polar coordinates ⟦5⟧, ⟦7⟧. In the figure on the right below, the blue half-line is the set of all points with polar coordinates ⟦9⟧, ⟦11⟧ and the orange half-line is the set of all points with polar coordinates ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.14.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.14.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ must obey ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.14",
+   "t": "p",
+   "en": "(e) The distance from ⟦1⟧ to the origin is ⟦3⟧. So either ⟦5⟧ or ⟦7⟧. ⟦9⟧ In particular, ⟦11⟧ has ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.4.15",
+   "t": "p",
+   "en": "In the figure on the left below, the blue half-line is the set of all points with polar coordinates ⟦1⟧, ⟦3⟧ and the orange half-line is the set of all points with polar coordinates ⟦5⟧, ⟦7⟧. In the figure on the right below, the blue half-line is the set of all points with polar coordinates ⟦9⟧, ⟦11⟧ and the orange half-line is the set of all points with polar coordinates ⟦13⟧, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.1.1.7.0",
+   "t": "li",
+   "en": "Determine, for each angle ⟦1⟧ , the lengths of the vectors ⟦4⟧ and ⟦7⟧ and the angle between the vectors ⟦10⟧ and ⟦13⟧ . Compute ⟦16⟧ (viewing ⟦19⟧ and ⟦22⟧ as vectors in three dimensions with zero ⟦25⟧ components).",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.1.1.7.1",
+   "t": "li",
+   "en": "For each ⟦1⟧ , sketch, in the ⟦4⟧ -plane, the point ⟦7⟧ and the vectors ⟦10⟧ and ⟦13⟧ . In your sketch of the vectors, place the tails of the vectors ⟦16⟧ and ⟦19⟧ at ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.1.1",
+   "t": "p",
+   "en": "Consider the points ⟦1⟧ Also define, for each angle ⟦3⟧, the vectors ⟦5⟧ ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.2.1",
+   "t": "p",
+   "en": "Compute, for each angle ⟦1⟧, the dot product ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.3.1",
+   "t": "p",
+   "en": "(a) Both ⟦1⟧ and ⟦3⟧ have length 1. The angle between them is ⟦5⟧. The cross product is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.3.2",
+   "t": "p",
+   "en": "(b) Here is a sketch of ⟦1⟧, ⟦3⟧, ⟦5⟧ for ⟦7⟧ (the points on the axes)",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.3.4",
+   "t": "p",
+   "en": "and here is a sketch (to a different scale) of ⟦1⟧, ⟦3⟧, ⟦5⟧ for ⟦7⟧ (the points off the axes).",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.1",
+   "t": "p",
+   "en": "(a) The lengths are ⟦1⟧ As ⟦3⟧ the two vectors are perpendicular and the angle between them is ⟦5⟧. The cross product is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.2.7.0",
+   "t": "li",
+   "en": "the vector ⟦1⟧ is a unit vector in the same direction as the vector from ⟦4⟧ to ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.2.7.1",
+   "t": "li",
+   "en": "the vector ⟦1⟧ is a unit vector that is perpendicular to ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.2.7.2",
+   "t": "li",
+   "en": "The ⟦1⟧ -component of ⟦4⟧ has the same sign as the ⟦7⟧ -component of ⟦10⟧ . The ⟦13⟧ -component of ⟦16⟧ has opposite sign to that of the ⟦19⟧ -component of ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.2",
+   "t": "p",
+   "en": "(b) Note that for ⟦1⟧ determined by ⟦3⟧, ⟦5⟧, ⟦7⟧ Here is a sketch of ⟦9⟧, ⟦11⟧, ⟦13⟧ for ⟦15⟧ (the points on the axes)",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.4.4",
+   "t": "p",
+   "en": "and here is a sketch (to a different scale) of ⟦1⟧, ⟦3⟧, ⟦5⟧ for ⟦7⟧ (the points off the axes).",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.1.1.13.0",
+   "t": "li",
+   "en": "Express ⟦1⟧ and ⟦4⟧ in terms of ⟦7⟧ and ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.1.1.13.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the vector gotten by rotating ⟦4⟧ by an angle ⟦7⟧ about its tail. Express ⟦10⟧ and ⟦13⟧ in terms of ⟦16⟧ , ⟦19⟧ and ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a vector. Let ⟦3⟧ be the length of ⟦5⟧ and ⟦7⟧ be the angle between ⟦9⟧ and the ⟦11⟧-axis. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.2.1",
+   "t": "p",
+   "en": "Sketch ⟦1⟧ and ⟦3⟧. The trigonometric addition formulas ⟦5⟧ will help.",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.4.1",
+   "t": "p",
+   "en": "Here is a sketch of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.4.3",
+   "t": "p",
+   "en": "(a) From the sketch, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.3.4.4",
+   "t": "p",
+   "en": "(b) The length of the vector ⟦1⟧ is again ⟦3⟧ and the angle between ⟦5⟧ and the ⟦7⟧-axis is ⟦9⟧. So ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.1.0.0.0",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.1.0.0.2",
+   "t": "p",
+   "en": "(b)",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.1.0.1.0",
+   "t": "p",
+   "en": "(c)",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.1.0.1.2",
+   "t": "p",
+   "en": "(d)",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.1.2",
+   "t": "p",
+   "en": "For each of the regions ⟦1⟧ sketched below, express ⟦3⟧ as an iterated integral in polar coordinates in two different ways.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.2.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.2.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.2.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.2.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.1.3.0",
+   "t": "li",
+   "en": "the circle ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.1.3.1",
+   "t": "li",
+   "en": "the line ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ or ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.1.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.1.7.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.1",
+   "t": "p",
+   "en": "(a) The region ⟦1⟧ In polar coordinates, ⟦3⟧ Thus the domain of integration is ⟦5⟧ On this domain, ⟦7⟧ In polar coordinates ⟦9⟧, so that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.3.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.3.3.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the figure on the right above.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.3",
+   "t": "p",
+   "en": "Alternatively, on ⟦1⟧, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.3.0",
+   "t": "li",
+   "en": "the circle ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.3.1",
+   "t": "li",
+   "en": "the circle ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.3.2",
+   "t": "li",
+   "en": "the positive ⟦1⟧ -axis, ⟦4⟧ , ⟦7⟧ , becomes ⟦10⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.3.3",
+   "t": "li",
+   "en": "the positive ⟦1⟧ -axis, ⟦4⟧ , ⟦7⟧ , becomes ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4.7.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.4",
+   "t": "p",
+   "en": "(b) The region ⟦1⟧ In polar coordinates, ⟦3⟧ Thus the domain of integration is ⟦5⟧ On this domain, ⟦7⟧ In polar coordinates ⟦9⟧, so that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.6.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.6.3.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the figure on the right above.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.6",
+   "t": "p",
+   "en": "Alternatively, on ⟦1⟧, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.7.13.0",
+   "t": "li",
+   "en": "when ⟦1⟧ , ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.7.13.1",
+   "t": "li",
+   "en": "as ⟦1⟧ increases from ⟦4⟧ towards ⟦7⟧ , ⟦10⟧ decreases but remains strictly bigger than ⟦13⟧ (look at the figure below), until",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.7.13.2",
+   "t": "li",
+   "en": "when ⟦1⟧ , ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.7",
+   "t": "p",
+   "en": "(c) The region ⟦1⟧ In polar coordinates, the circle ⟦3⟧, or ⟦5⟧, is ⟦7⟧ or ⟦9⟧. Note that, on ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.9.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.9.3.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.9",
+   "t": "p",
+   "en": "Thus the domain of integration is ⟦1⟧ On this domain, ⟦3⟧ In polar coordinates ⟦5⟧, so that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.11.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ (at the point ⟦6⟧ ) to ⟦9⟧ (at the point ⟦12⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.11.3.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ (which was gotten by solving ⟦13⟧ for ⟦16⟧ as a function of ⟦19⟧ ), as in the figure on the right above.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.11",
+   "t": "p",
+   "en": "Alternatively, on ⟦1⟧, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12.3.0",
+   "t": "li",
+   "en": "the line ⟦1⟧ becomes ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12.3.1",
+   "t": "li",
+   "en": "the positive ⟦1⟧ -axis, ⟦4⟧ , ⟦7⟧ , becomes ⟦10⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12.3.2",
+   "t": "li",
+   "en": "the line ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ or ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12.7.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ , as in the first figure below.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.12",
+   "t": "p",
+   "en": "(d) The region ⟦1⟧ In polar coordinates, ⟦3⟧ Thus the domain of integration is ⟦5⟧ On this domain, ⟦7⟧ In polar coordinates ⟦9⟧, so that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.15.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ (at the point ⟦6⟧ ) to ⟦9⟧ (at the point ⟦12⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.15.3.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ , ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ , as in the second figure above.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.15.3.2",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ , ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ (which was gotten by solving ⟦19⟧ for ⟦22⟧ as a function of ⟦25⟧ ), as in the third figure above.",
+   "zh": null
+  },
+  {
+   "i": "6.0.4.3.15",
+   "t": "p",
+   "en": "Alternatively, on ⟦1⟧, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.1.1",
+   "t": "p",
+   "en": "Sketch the domain of integration in the ⟦1⟧-plane for each of the following polar coordinate integrals. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.2.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.2.3",
+   "t": "p",
+   "en": "(b)",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.2.5",
+   "t": "p",
+   "en": "(c)",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.7.1",
+   "t": "li",
+   "en": "for each ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.9.0",
+   "t": "li",
+   "en": "⟦0⟧ is the circle ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.9.1",
+   "t": "li",
+   "en": "⟦0⟧ is the circle ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.9.2",
+   "t": "li",
+   "en": "⟦0⟧ is the ray ⟦3⟧ , ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1.9.3",
+   "t": "li",
+   "en": "⟦0⟧ is the ray ⟦3⟧ , ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.1",
+   "t": "p",
+   "en": "(a) Let ⟦1⟧ denote the domain of integration. The symbols ⟦3⟧ say that, on ⟦5⟧, ⟦7⟧ In Cartesian coordinates ⟦9⟧ So ⟦11⟧ Here are two sketches. ⟦13⟧ is the shaded region in the sketch on the right.",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3.7.1",
+   "t": "li",
+   "en": "for each ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3.9.0",
+   "t": "li",
+   "en": "⟦0⟧ is the positive ⟦3⟧ -axis and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3.9.1",
+   "t": "li",
+   "en": "⟦0⟧ is the ray ⟦3⟧ , ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3.9.2",
+   "t": "li",
+   "en": "⟦0⟧ , or equivalently ⟦3⟧ , is the line ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.3",
+   "t": "p",
+   "en": "(b) Let ⟦1⟧ denote the domain of integration. The symbols ⟦3⟧ say that, on ⟦5⟧, ⟦7⟧ In Cartesian coordinates ⟦9⟧ Looking at the sketch on the left below, we see that, since the lines ⟦11⟧ and ⟦13⟧ cross at ⟦15⟧, ⟦17⟧ ⟦19⟧ is the shaded region in the sketch on the right.",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.5.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs all the way from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.5.7.1",
+   "t": "li",
+   "en": "for each ⟦1⟧ , ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.5.9.0",
+   "t": "li",
+   "en": "⟦0⟧ , or equivalently ⟦3⟧ , is the ellipse ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0.5.3.5",
+   "t": "p",
+   "en": "(c) Let ⟦1⟧ denote the domain of integration. The symbols ⟦3⟧ say that, on ⟦5⟧, ⟦7⟧ In Cartesian coordinates ⟦9⟧ So ⟦11⟧ is the interior of the ellipse ⟦13⟧ and ⟦15⟧ is the shaded region in the lower sketch.",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ where ⟦3⟧ is the region in the first quadrant lying inside the disc ⟦6⟧ and under the line ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ , where ⟦3⟧ is the disc segment ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ where ⟦3⟧ is the triangle with vertices ⟦6⟧ and ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.1.1",
+   "t": "p",
+   "en": "Use polar coordinates to evaluate each of the following integrals. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.2.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.1",
+   "t": "p",
+   "en": "(a) In polar coordinates, the domain of integration, ⟦1⟧, ⟦3⟧, becomes ⟦5⟧ The integral is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.2",
+   "t": "p",
+   "en": "(b) In polar coordinates, the domain of integration, ⟦1⟧, ⟦3⟧,",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.4",
+   "t": "p",
+   "en": "becomes ⟦1⟧ For ⟦3⟧ to be nonempty, we need ⟦5⟧ or ⟦7⟧. By symmetry under ⟦9⟧, the integral is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.5",
+   "t": "p",
+   "en": "(c) In polar coordinates, the triangle with vertices ⟦1⟧ and ⟦3⟧ has sides ⟦5⟧, ⟦7⟧ and ⟦9⟧ (which is the polar coordinates version of ⟦11⟧). The integral is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.0.3.6",
+   "t": "p",
+   "en": "(d) In polar coordinates, the domain of integration, ⟦1⟧, becomes ⟦3⟧, ⟦5⟧. So ⟦7⟧ To be picky, ⟦9⟧ tends to ⟦11⟧ as ⟦13⟧ tends to ⟦15⟧. So ⟦17⟧ is an improper integral. The careful way to evaluate it is ⟦19⟧ That ⟦21⟧ was shown in Example 3.7.15 of the CLP-1 text.",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.1.1",
+   "t": "p",
+   "en": "Find the volume lying inside the sphere ⟦1⟧ and above the paraboloid ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.3.1",
+   "t": "p",
+   "en": "The top surface ⟦1⟧ meets the bottom surface ⟦3⟧ when ⟦5⟧ obeys ⟦7⟧. That is, when ⟦9⟧. The root ⟦11⟧ is inconsistent with ⟦13⟧. So the top and bottom surfaces meet at the circle ⟦15⟧, ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.1.3.2",
+   "t": "p",
+   "en": "In polar coordinates, the top surface is ⟦1⟧, or equivalently ⟦3⟧, and the bottom surface is ⟦5⟧. So the height of the volume above the point with polar coordinates ⟦7⟧ is ⟦9⟧ and ⟦11⟧ In Cartesian coordinates ⟦13⟧ The ⟦15⟧ integral can be done using the substitution ⟦17⟧, but it is easier to use polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find the volume lying inside the cylinder ⟦3⟧ and between the upper and lower halves of the cone ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.3.1",
+   "t": "p",
+   "en": "For this region ⟦1⟧ and ⟦3⟧ run over the interior of the cylinder ⟦5⟧. For each ⟦7⟧ inside the cylinder, ⟦9⟧ runs from ⟦11⟧ to ⟦13⟧. As ⟦15⟧ if and only if ⟦17⟧, the cylinder has equation ⟦19⟧, or equivalently, ⟦21⟧, in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.1.2.3.3",
+   "t": "p",
+   "en": "Thus ⟦1⟧ runs over ⟦3⟧ and for each ⟦5⟧ in this region ⟦7⟧ runs from ⟦9⟧ to ⟦11⟧. By symmetry under ⟦13⟧, the volume is ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find the volume common to the cylinders ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.3.1",
+   "t": "p",
+   "en": "The figure below shows the top view of the specified solid. ⟦1⟧ runs over the interior of the circle ⟦3⟧. For each fixed ⟦5⟧ in this disk, ⟦7⟧ runs from ⟦9⟧ to ⟦11⟧. In polar coordinates, the circle is ⟦13⟧ or ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.3.3",
+   "t": "p",
+   "en": "The solid is symmetric under ⟦1⟧ and ⟦3⟧, so we can restrict to ⟦5⟧, ⟦7⟧ and multiply by 4. The volume is ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.2.1.7.0",
+   "t": "li",
+   "en": "Draw a reasonably accurate picture of ⟦1⟧ in 3--dimensions. Be sure to show the units on the coordinate axes.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.2.1.7.1.0",
+   "t": "p",
+   "en": "Use polar coordinates to find the volume of ⟦1⟧. Note that you will be ⟨3⟩using polar coordinates⟨/3⟩ if you solve this problem by means of cylindrical coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.2.1",
+   "t": "p",
+   "en": "Consider the region ⟦1⟧ in 3--dimensions specified by the inequalities ⟦3⟧ and ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.4.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.4.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.1.1.0",
+   "t": "li",
+   "en": "The equation ⟦1⟧ is equivalent to the equation ⟦4⟧ , which is the equation of the cylinder whose ⟦7⟧ cross--section is the horizontal circle of radius ⟦10⟧ , centred on ⟦13⟧ , ⟦16⟧ , ⟦19⟧ . The part of this cylinder in the first octant is sketched in the first figure below.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ is the equation of the cone with vertex ⟦3⟧ , and axis the positive ⟦6⟧ --axis, whose radius at height ⟦9⟧ is ⟦12⟧ . The part of this cone in the first octant is sketched in the second figure below.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.4",
+   "t": "p",
+   "en": "The region ⟦1⟧ is the part of the cylinder that is above the ⟦3⟧--plane (since ⟦5⟧) outside the cone (since ⟦7⟧). The part of ⟦9⟧ that is in the first octant is outlined in red in the figure below. Both ⟦11⟧ and ⟦13⟧ are invariant under ⟦15⟧. So ⟦17⟧ is also invariant under ⟦19⟧. That is, ⟦21⟧ is symmetric about the ⟦23⟧--plane and contains, in the octant ⟦25⟧, ⟦27⟧, ⟦29⟧, a mirror image of the first octant part of ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6.15.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ . (Recall that ⟦9⟧ is contained in the first quadrant.)",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6.15.1",
+   "t": "li",
+   "en": "For each ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6.17.0",
+   "t": "li",
+   "en": "in polar coordinates ⟦1⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6.17.1",
+   "t": "li",
+   "en": "the height of ⟦1⟧ above each point ⟦4⟧ in ⟦7⟧ is ⟦10⟧ , or, in polar coordinates, ⟦13⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6.17.2",
+   "t": "li",
+   "en": "the volume of ⟦1⟧ is twice the volume of the part of ⟦4⟧ in the first octant,",
+   "zh": null
+  },
+  {
+   "i": "6.1.4.5.6",
+   "t": "p",
+   "en": "(b) In polar coordinates, ⟦1⟧ becomes ⟦3⟧ Let us denote by ⟦5⟧ the base region of the part of ⟦7⟧ in the first octant (i.e. the shaded region in the figure above). Think of ⟦9⟧ as being part of the ⟦11⟧--plane. In polar coordinates, on ⟦13⟧ ⟦15⟧ Because ⟦17⟧ we have ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.2.1",
+   "t": "p",
+   "en": "Evaluate the iterated double integral ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ runs for ⟦3⟧ to ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.1.1.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ . The equation ⟦13⟧ is equivalent to ⟦16⟧ , ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.1",
+   "t": "p",
+   "en": "On the domain of integration ⟦1⟧ This domain is sketched in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.3.1.0",
+   "t": "li",
+   "en": "the integrand, ⟦1⟧ , is invariant under rotations about the origin and",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.3.1.1",
+   "t": "li",
+   "en": "the outer curve, ⟦1⟧ , is invariant under rotations about the origin",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.3.3.0",
+   "t": "li",
+   "en": "the outer curve, ⟦1⟧ , is ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.3.3.1",
+   "t": "li",
+   "en": "the integrand, ⟦1⟧ is ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.4.3",
+   "t": "p",
+   "en": "Considering that ⟦1⟧ we'll use polar coordinates. In polar coordinates, ⟦3⟧ Looking at the figure on the right above, we see that the given integral is, in polar coordinates, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.2.1.0.0",
+   "t": "li",
+   "en": "Sketch the region ⟦1⟧ (in the first quadrant of the ⟦4⟧ --plane) with boundary curves ⟦7⟧ The mass of a thin lamina with a density function ⟦10⟧ over the region ⟦13⟧ is given by ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.2.1.0.1",
+   "t": "li",
+   "en": "Find an expression for ⟦1⟧ as an integral in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.2.1.0.2",
+   "t": "li",
+   "en": "Find M when ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.3.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.3.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.3.4",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.1",
+   "t": "p",
+   "en": "(a) The region ⟦1⟧ is sketched in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.1.0",
+   "t": "li",
+   "en": "the circle ⟦1⟧ is ⟦4⟧ or ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.1.1",
+   "t": "li",
+   "en": "the circle ⟦1⟧ is ⟦4⟧ or ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.1.2",
+   "t": "li",
+   "en": "the line ⟦1⟧ is ⟦4⟧ , or ⟦7⟧ , or (for the part in the first quadrant) ⟦10⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.1.3",
+   "t": "li",
+   "en": "the positive ⟦1⟧ --axis (⟦4⟧ , ⟦7⟧ ) is ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.5.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.5.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3.5.2",
+   "t": "li",
+   "en": "⟦0⟧ is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.3",
+   "t": "p",
+   "en": "(b) In polar coordinates ⟦1⟧ Looking at the figure on the right above, we see that, in ⟦3⟧, ⟦5⟧ So ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.6.4.4",
+   "t": "p",
+   "en": "(c) When ⟦1⟧ we have ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.7.4.1",
+   "t": "p",
+   "en": "We'll use polar coordinates. The domain of integration is ⟦1⟧ The given integral is improper, so we'll start by integrating ⟦3⟧ from ⟦5⟧ to an arbitrary ⟦7⟧, and then we'll take the limit ⟦9⟧. In polar coordinates, the integrand ⟦11⟧, and ⟦13⟧, so ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.2.1",
+   "t": "p",
+   "en": "Evaluate the double integral ⟦1⟧ over the region ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.4.1",
+   "t": "p",
+   "en": "Let's switch to polar coordinates. In polar coordinates, the circle ⟦1⟧ is ⟦3⟧ and the line ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.8.4.3",
+   "t": "p",
+   "en": "In polar coordinates ⟦1⟧, so the integral ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.2.1.3.0",
+   "t": "li",
+   "en": "Sketch the domain of integration.",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.2.1.3.1",
+   "t": "li",
+   "en": "Evaluate the integral by transforming to polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.2.1",
+   "t": "p",
+   "en": "This question is about the integral ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.3.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.3.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.4.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ . In inequalities, ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.4.1.1.1",
+   "t": "li",
+   "en": "For each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ . In inequalities, that is ⟦13⟧ . Note that the inequalities ⟦16⟧ , ⟦19⟧ are equivalent to ⟦22⟧ , ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.4.1",
+   "t": "p",
+   "en": "(a) On the domain of integration ⟦1⟧ Note that the line ⟦3⟧ and the circle ⟦5⟧ intersect when ⟦7⟧, i.e. ⟦9⟧. Here is a sketch.",
+   "zh": null
+  },
+  {
+   "i": "6.1.9.4.3",
+   "t": "p",
+   "en": "(b) In polar coordinates, the circle ⟦1⟧ is ⟦3⟧ and the line ⟦5⟧, i.e. ⟦7⟧, is ⟦9⟧ or ⟦11⟧. As ⟦13⟧, the domain of integration is ⟦15⟧ and ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region in the ⟦3⟧--plane bounded on the left by the line ⟦5⟧ and on the right by the circle ⟦7⟧. Evaluate ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.4.1",
+   "t": "p",
+   "en": "Here is a sketch of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.10.4.3",
+   "t": "p",
+   "en": "We'll use polar coordinates. In polar coordinates the circle ⟦1⟧ is ⟦3⟧ and the line ⟦5⟧ is ⟦7⟧. So ⟦9⟧ and, as ⟦11⟧, the specified integral is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.2.1.11.0",
+   "t": "li",
+   "en": "Sketch ⟦1⟧ including an accurate description of the center and radius of the given disk. Then describe ⟦4⟧ in polar coordinates ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.2.1.11.1",
+   "t": "li",
+   "en": "Find the volume of the solid below ⟦1⟧ and above ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.2.1",
+   "t": "p",
+   "en": "In the ⟦1⟧--plane, the disk ⟦3⟧ is cut into ⟦5⟧ pieces by the line ⟦7⟧. Let ⟦9⟧ be the larger piece. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.4.1",
+   "t": "p",
+   "en": "(a) The inequality ⟦1⟧ is equivalent to ⟦3⟧ and says that ⟦5⟧ is to be inside the disk of radius ⟦7⟧ centred on ⟦9⟧. Here is a sketch.",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.4.3",
+   "t": "p",
+   "en": "In polar coordinates, ⟦1⟧, ⟦3⟧ so that the line ⟦5⟧ is ⟦7⟧ and the circle ⟦9⟧ is ⟦11⟧ Consequently ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.11.4.4",
+   "t": "p",
+   "en": "(b) The solid has height ⟦1⟧ above the point in ⟦3⟧ with polar coordinates ⟦5⟧, ⟦7⟧. So the ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the shaded region in the diagram. Find the average distance of points in ⟦3⟧ from the origin. You may use that ⟦5⟧ for all natural numbers ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.4.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.4.1.3.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ , ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.1.12.4.1",
+   "t": "p",
+   "en": "We'll use polar coordinates. In ⟦1⟧ ⟦3⟧ So the area of ⟦5⟧ is ⟦7⟧ We are interested in the average value of ⟦9⟧ on ⟦11⟧, which is ⟦13⟧ Now we evaluate the integrals of the various powers of cosine. ⟦15⟧ So ⟦17⟧ and ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.2.1.7.0",
+   "t": "li",
+   "en": "Sketch the region ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.2.1.7.1",
+   "t": "li",
+   "en": "Express the integral ⟦1⟧ a sum of iterated integrals ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.2.1.7.2",
+   "t": "li",
+   "en": "Express the integral ⟦1⟧ as an iterated integral in polar coordinates ⟦4⟧ where ⟦7⟧ and ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region in ⟦3⟧ given by ⟦5⟧ ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.3.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.3.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.3.4",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.1.1.0",
+   "t": "li",
+   "en": "the condition ⟦1⟧ restricts ⟦4⟧ to the interior of the circle of radius ⟦7⟧ centred on the origin, and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.1.1.1",
+   "t": "li",
+   "en": "the conditions ⟦1⟧ restricts ⟦4⟧ to ⟦7⟧ , ⟦10⟧ , i.e. to the first quadrant, and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.1.1.2",
+   "t": "li",
+   "en": "the conditions ⟦1⟧ and ⟦4⟧ restrict ⟦7⟧ . So ⟦10⟧ lies below the (steep) line ⟦13⟧ and lies above the (not steep) line ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.1",
+   "t": "p",
+   "en": "(a) Observe that ⟦1⟧ Here is a sketch of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.3",
+   "t": "p",
+   "en": "(b) Observe that the line ⟦1⟧ crosses the circle ⟦3⟧ at a point ⟦5⟧ obeying ⟦7⟧ and that the line ⟦9⟧ crosses the circle ⟦11⟧ at a point ⟦13⟧ obeying ⟦15⟧ So the intersection point of ⟦17⟧ and ⟦19⟧ in the first octant is ⟦21⟧ and the intersection point of ⟦23⟧ and ⟦25⟧ in the first octant is ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.4",
+   "t": "p",
+   "en": "We'll set up the iterated integral using horizontal strips as in the sketch",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.6.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.6.3.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ , ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.6.3.2",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.6",
+   "t": "p",
+   "en": "Looking at that sketch, we see that, on ⟦1⟧, ⟦3⟧ So ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.7.1.0",
+   "t": "li",
+   "en": "the equation ⟦1⟧ becomes ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.7.1.1",
+   "t": "li",
+   "en": "the equation ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.7.1.2",
+   "t": "li",
+   "en": "the equation ⟦1⟧ becomes ⟦4⟧ or ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.7",
+   "t": "p",
+   "en": "(b) In polar coordinates ⟦1⟧ Looking at the sketch",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.9.3.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.9.3.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.0.4.9",
+   "t": "p",
+   "en": "we see that, on ⟦1⟧, ⟦3⟧ As ⟦5⟧, and ⟦7⟧, ⟦9⟧, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2.1.3.0",
+   "t": "li",
+   "en": "Sketch the region of integration.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2.1.3.1",
+   "t": "li",
+   "en": "Reverse the order of integration.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2.1.3.2",
+   "t": "li",
+   "en": "Evaluate ⟦1⟧ by using polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2.1",
+   "t": "p",
+   "en": "Consider ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.3.1",
+   "t": "p",
+   "en": "(a)",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.3.3",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.3.4",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.1.1.1",
+   "t": "li",
+   "en": "for each ⟦1⟧ in that range, ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ . We can rewrite ⟦13⟧ in the more familiar form ⟦16⟧ , ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.1",
+   "t": "p",
+   "en": "(a) On the domain of integration ⟦1⟧ The figure on the left below provides a sketch of the domain of integration. It also shows the generic horizontal slice that was used to set up the given iterated integral.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.3.1.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.3.1.1",
+   "t": "li",
+   "en": "for each ⟦1⟧ in the range ⟦4⟧ , ⟦7⟧ runs from ⟦10⟧ to ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.3.1.2",
+   "t": "li",
+   "en": "for each ⟦1⟧ in the range ⟦4⟧ , ⟦7⟧ runs from ⟦10⟧ to ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.3",
+   "t": "p",
+   "en": "(b) To reverse the order of integration observe, we use vertical, rather than horizontal slices. From the figure on the right above that, on the domain of integration, ⟦1⟧ So the integral ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.4.4",
+   "t": "p",
+   "en": "(c) In polar coordinates, the line ⟦1⟧ is ⟦3⟧, the circle ⟦5⟧ is ⟦7⟧, and ⟦9⟧. So ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.1.1",
+   "t": "p",
+   "en": "Find the volume of the region in the first octant below the paraboloid ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.1",
+   "t": "p",
+   "en": "The paraboloid hits the ⟦1⟧--plane at ⟦3⟧. ⟦5⟧ Think of this integral as being of the form ⟦7⟧ Then, substituting ⟦9⟧, ⟦11⟧ Now switch to polar coordinates using ⟦13⟧, ⟦15⟧. ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.1",
+   "t": "p",
+   "en": "A symmetrical coffee percolator holds 24 cups when full. The interior has a circular cross-section which tapers from a radius of 3' at the centre to 2' at the base and top, which are 12' apart. The bounding surface is parabolic. Where should the mark indicating the 6 cup level be placed?",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.2.1",
+   "t": "p",
+   "en": "About 3.5'' above the bottom",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the radius of the urn at height ⟦3⟧ above its middle. Because the bounding surface of the urn is parabolic, ⟦5⟧ must be a quadratic function of ⟦7⟧ that varies between ⟦9⟧ at ⟦11⟧ and ⟦13⟧ at ⟦15⟧. That is, ⟦17⟧ must be of the form ⟦19⟧. The condition that ⟦21⟧ tells us that ⟦23⟧. The conditions that ⟦25⟧ tells us that ⟦27⟧ So ⟦29⟧ and ⟦31⟧ so that ⟦33⟧. All together ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.3.2",
+   "t": "p",
+   "en": "Slice the urn into horzontal slices, with the slice at height ⟦1⟧ a disk of radius ⟦3⟧ and thickness ⟦5⟧ and hence of volume ⟦7⟧. The volume to height ⟦9⟧ is ⟦11⟧ We are told that the mark is to be at the 6 cup level and that the urn holds 24 cups. So the mark is to be at the height ⟦13⟧ for which the volume, ⟦15⟧, is one quarter of the total volume, ⟦17⟧. That is, we are to choose ⟦19⟧ so that ⟦21⟧ or ⟦23⟧ or ⟦25⟧ Since ⟦27⟧ and ⟦29⟧, there is a solution ⟦31⟧ (to two decimal places). The mark should be about 3.5'' above the bottom.",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.2.1.5.0",
+   "t": "li",
+   "en": "Compute the volume under ⟦1⟧ and above the disk ⟦4⟧ in the ⟦7⟧ -plane.",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.2.1.5.1",
+   "t": "li",
+   "en": "The volume under ⟦1⟧ and above a certain region ⟦4⟧ in the ⟦7⟧ -plane is ⟦10⟧ Sketch ⟦13⟧ and express the volume as a single iterated integral with the order of integration reversed. ⟨16⟩Do not compute either integral in part (b).⟨/16⟩",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.2.1",
+   "t": "p",
+   "en": "Consider the surface ⟦1⟧ given by ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.1",
+   "t": "p",
+   "en": "(a) In polar coordinates, the base region ⟦1⟧ is ⟦3⟧, ⟦5⟧. So the ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.2",
+   "t": "p",
+   "en": "(b) The two integrals have domains ⟦1⟧ The union of those two domains (as well as horizontal strips that were used in setting up the two given integrals) is sketched in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.4.1.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.4.1.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ between ⟦4⟧ and ⟦7⟧ , ⟦10⟧ runs from ⟦13⟧ to ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.4.4",
+   "t": "p",
+   "en": "To reverse the order of integration, we decompose the domain using vertical strips as in the figure on the right above. As ⟦1⟧ we have that the ⟦3⟧",
+   "zh": null
+  }
+ ]
+}

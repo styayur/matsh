@@ -1,0 +1,1213 @@
+{
+ "section": "sec-pde",
+ "source": "be98867bee0933cec19baa7988c70979a0a133a83bb23f1b25d872cb98a61691",
+ "count": 201,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "A First Look at Partial Differential Equations",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "Many phenomena are modelled by equations that relate the rates of change of various quantities. As rates of change are given by derivatives, the resulting equations contain derivatives and so are called differential equations. We saw a number of such differential equations in §2.4 of the CLP-2 text. In particular, a partial differential equation is an equation for an unknown function of two or more variables that involves the partial derivatives of the unknown function. The standard acronym for partial differential equation is PDE. PDEs⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ play a central role in modelling a huge number of different phenomena. Here is a table giving a bunch of named PDEs and what they are used for. It is far from complete.",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.0.0",
+   "t": "td",
+   "en": "Maxwell's equations",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.0.1",
+   "t": "td",
+   "en": "describes electromagnetic radiation",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.1.0",
+   "t": "td",
+   "en": "Navier-Stokes equations",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.1.1",
+   "t": "td",
+   "en": "describes fluid motion",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.2.0",
+   "t": "td",
+   "en": "Heat equation",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.2.1",
+   "t": "td",
+   "en": "describes heat flow",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.3.0",
+   "t": "td",
+   "en": "Wave equation",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.3.1",
+   "t": "td",
+   "en": "describes wave motion",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.4.0",
+   "t": "td",
+   "en": "Schrödinger equation",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.4.1",
+   "t": "td",
+   "en": "describes atoms, molecules and crystals",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.5.0",
+   "t": "td",
+   "en": "Black-Scholes models",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.5.1",
+   "t": "td",
+   "en": "used for pricing financial options",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.6.0",
+   "t": "td",
+   "en": "Einstein's equations",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.6.1",
+   "t": "td",
+   "en": "connects gravity and geometry",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.7.0",
+   "t": "td",
+   "en": "Laplace's equation",
+   "zh": null
+  },
+  {
+   "i": "1.1.0.0.7.1",
+   "t": "td",
+   "en": "used in many applications, including electrostatics",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "We are just going to scratch the surface of the study of partial differential equations. Many of you will take a separate course on the subject. Some very important PDEs are very hard. One of the million U.S. dollar prizes⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ announced in 2000 by the Clay Institute concerns the Navier-Stokes equations. On the other hand, we already know enough to accomplish some PDE tasks. In particular, we can check if a given function really does satisfy a given PDE. Here are some examples.",
+   "zh": null
+  },
+  {
+   "i": "1.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.3.2.1",
+   "t": "p",
+   "en": "Show that the function ⟦1⟧ obeys ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.3.3.1",
+   "t": "p",
+   "en": "We simply evaluate the two terms on the left hand side when ⟦1⟧. ⟦3⟧ So ⟦5⟧ and ⟦7⟧ really does solve the PDE ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.3.3.2",
+   "t": "p",
+   "en": "Beware however, that while we have found one solution to the given PDE, we have not found all solutions. There are many others. Trivially, if ⟦1⟧, or any other constant, then we certainly have ⟦3⟧ and ⟦5⟧ so that ⟦7⟧. Less trivially, in the next example, we'll find a ton⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩⟨10⟩⟨10.0⟩Footnote⟨/10.0⟩⟦10.1⟧⟨/10⟩ of solutions.",
+   "zh": null
+  },
+  {
+   "i": "1.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.4.1",
+   "t": "h2",
+   "en": "⟦0⟧, again",
+   "zh": null
+  },
+  {
+   "i": "1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.4.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any differentiable function. Show that the function ⟦3⟧ obeys ⟦5⟧ for all ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.4.3.1",
+   "t": "p",
+   "en": "We again simply evaluate the two terms on the left hand side when ⟦1⟧. By the chain rule ⟦3⟧ So ⟦5⟧ and ⟦7⟧ really does solve the PDE ⟦9⟧. Note that we can rewrite the solution ⟦11⟧ of Example⟨13⟩⟨/13⟩ as ⟦15⟧, which is of the form ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.5.1",
+   "t": "h2",
+   "en": "Harmonic",
+   "zh": null
+  },
+  {
+   "i": "1.5.2",
+   "t": "p",
+   "en": "A function ⟦1⟧ is said to be harmonic if it satisfies Laplace's equation ⟦3⟧ We will now find all harmonic polynomials (in the variables ⟦5⟧ and ⟦7⟧) of degree at most two. Any polynomial of degree at most two is of the form ⟦9⟧ for some constants ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧, ⟦21⟧. We will need ⟦23⟧ and ⟦25⟧, so we compute them now. ⟦27⟧ The polynomial ⟦29⟧ is harmonic if and only if ⟦31⟧ So the polynomial ⟦33⟧ is harmonic if and only if ⟦35⟧, i.e. if and only if the polynomial is of the form ⟦37⟧ with ⟦39⟧, ⟦41⟧, ⟦43⟧, ⟦45⟧, and ⟦47⟧ all constants. Notice that since both terms in the equation involve a second derivative, we would not expect there to be any conditions on the constant and linear terms. There aren't. Beware that, while we have found all harmonic degree-two polynomials, there are many other ⟨49⟩harmonic functions⟨/49⟩, like, for example ⟦51⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Optional Solving the Advection and Wave Equations",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "In this section we consider ⟦1⟧ This is an extremely important⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ partial differential equation called the ⟨5⟩wave equation⟨/5⟩ (in one spatial dimension) that is used in modelling water waves, sound waves, seismic waves, light waves and so on. The reason that we are looking at it here is that we can use what we have just learned to see that its solutions are waves travelling with speed ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.0",
+   "t": "li",
+   "en": "we can rewrite the above equation as ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.1",
+   "t": "li",
+   "en": "This equation tells that the gradient of any solution ⟦1⟧ must always be perpendicular to the constant vector ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.2",
+   "t": "li",
+   "en": "A vector ⟦1⟧ is perpendicular to ⟦4⟧ if and only if ⟦7⟧ That is, a vector is perpendicular to ⟦10⟧ if and only if it is parallel to ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.3",
+   "t": "li",
+   "en": "Thus the gradient of any solution ⟦1⟧ must always be parallel to the constant vector ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.4",
+   "t": "li",
+   "en": "Recall that one of our implications following Definition ⟨1⟩⟨/1⟩ is that the gradient of ⟦3⟧ must always be perpendicular to the level curves of ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.5.0",
+   "t": "p",
+   "en": "So the level curves of ⟦1⟧ are always perpendicular to the constant vector ⟦3⟧. They must be straight lines with equations of the form ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.3.6",
+   "t": "li",
+   "en": "That is, for each constant ⟦1⟧ , ⟦4⟧ takes the same value at each point of the straight line ⟦7⟧ . Call that value ⟦10⟧ . So ⟦13⟧ for some function ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "To start, we'll use gradients and the chain rule to find the solution of the slightly simpler equation ⟦1⟧ which is called an advection equation. By way of motivation for what will follow, note that ⟦3⟧ This solution represents a wave packet moving to the left with speed ⟦5⟧. You can see this by observing that all points ⟦7⟧ in space-time for which ⟦9⟧ takes the same fixed value, say ⟦11⟧, have the same value of ⟦13⟧, namely ⟦15⟧. So if you move so that your position at time ⟦17⟧ is ⟦19⟧ (i.e. move the left with speed ⟦21⟧) you always see the same value of ⟦23⟧. The figure below illustrates this. It contains the graphs of ⟦25⟧, ⟦27⟧ and ⟦29⟧ for a bump shaped ⟦31⟧. In the figure the location of the tick ⟦33⟧ on the ⟦35⟧-axis was chosen so that so that ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "The above argument that lead to the solution ⟦1⟧ was somewhat handwavy. But we can easily turn it into a much tighter argument by simply changing variables from ⟦3⟧ to ⟦5⟧ with ⟦7⟧. It doesn't much matter what we choose (within reason) for the new variable ⟦9⟧. Let's take ⟦11⟧. Then ⟦13⟧ and ⟦15⟧ and it is easy to translate back and forth between ⟦17⟧ and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Now define the function ⟦1⟧ by ⟦3⟧ By the chain rule ⟦5⟧ and ⟦7⟧ Subtracting ⟦9⟧ times the second equation from the first equation gives ⟦11⟧ So ⟦13⟧ The equation ⟦15⟧ means that ⟦17⟧ is independent of ⟦19⟧, so that ⟦21⟧ is of the form ⟦23⟧, for some function ⟦25⟧, and, so finally, ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "2.6",
+   "t": "p",
+   "en": "Now that we have solved our toy equation, let's move on to the 1d wave equation.",
+   "zh": null
+  },
+  {
+   "i": "2.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.7.1",
+   "t": "h3",
+   "en": "Wave Equation",
+   "zh": null
+  },
+  {
+   "i": "2.7.2",
+   "t": "p",
+   "en": "We'll now expand the above argument to find the general solution to ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.7.3.43.0",
+   "t": "li",
+   "en": "This tells us that the ⟦1⟧ -derivative of ⟦4⟧ is zero, so that ⟦7⟧ is independent of ⟦10⟧ . That is ⟦13⟧ for some function ⟦16⟧ . The reason that we have called it ⟦19⟧ instead of ⟦22⟧ with become evident shortly.",
+   "zh": null
+  },
+  {
+   "i": "2.7.3.43.1",
+   "t": "li",
+   "en": "Recall that to apply ⟦1⟧ , you treat ⟦4⟧ as a constant and differentiate with respect to ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.3.43.2",
+   "t": "li",
+   "en": "So ⟦1⟧ says that, when ⟦4⟧ is thought of as a constant, ⟦7⟧ is an antiderivative of ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.3.43.3",
+   "t": "li",
+   "en": "That is, ⟦1⟧ , with ⟦4⟧ being an arbitrary constant. As ⟦7⟧ is being thought of as a constant, ⟦10⟧ is allowed to depend on ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7.3",
+   "t": "p",
+   "en": "We'll again make the change of variables from ⟦1⟧ to ⟦3⟧ with ⟦5⟧ and ⟦7⟧ and again define the function ⟦9⟧ by ⟦11⟧ By the chain rule, we still have ⟦13⟧ We now need to differentiate a second time. Write ⟦15⟧ and ⟦17⟧ so that ⟦19⟧ Using the chain rule again ⟦21⟧ with all of the functions on the right hand sides having arguments ⟦23⟧. So, subtracting ⟦25⟧ times the second from the first, we get ⟦27⟧ and ⟦29⟧ obeys ⟦31⟧ for all ⟦33⟧ and ⟦35⟧ if and only if ⟦37⟧ for all ⟦39⟧ and ⟦41⟧. ⟦43⟧ So, denoting by ⟦45⟧ any antiderivative of ⟦47⟧, we can write our solution in a very neat form. ⟦49⟧ and the function we want is⟨51⟩⟨51.0⟩Footnote⟨/51.0⟩⟦51.1⟧⟨/51⟩ ⟦53⟧ As we saw above ⟦55⟧ represents a wave packet moving to the left with speed ⟦57⟧. Similarly, ⟦59⟧ represents a wave packet moving to the right with speed ⟦61⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.7.4",
+   "t": "p",
+   "en": "Notice that ⟦1⟧ is a solution regardless of what ⟦3⟧ and ⟦5⟧ are. The differential equation cannot tell us what ⟦7⟧ and ⟦9⟧ are. To determine them, we need more information about the system usually in the form of initial conditions, like ⟦12⟧ and ⟦14⟧. General techniques for solving partial differential equations lie beyond this text but definitely require a good understanding of multivariable calculus. A good reason to keep on reading!",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Really Optional Derivation of the Wave Equation",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In this section we derive the wave equation ⟦1⟧ in one application. To be precise, we apply Newton's law to an elastic string, and conclude that small amplitude transverse vibrations of the string obey the wave equation.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Here is a sketch of a tiny element of the string.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.0",
+   "t": "li",
+   "en": "tension pulling to the right, which has magnitude ⟦1⟧ and acts at an angle ⟦4⟧ above horizontal",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1",
+   "t": "li",
+   "en": "tension pulling to the left, which has magnitude ⟦1⟧ and acts at an angle ⟦4⟧ below horizontal and, possibly,",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2",
+   "t": "li",
+   "en": "various external forces, like gravity. We shall assume that all of the external forces act vertically and we shall denote by ⟦1⟧ the net magnitude of the external force acting on the element of string.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "The basic notation that we will use (most of which appears in the sketch) is ⟦1⟧ The forces acting on the tiny element of string at time ⟦3⟧ are ⟦5⟧ The length of the element of string is essentially ⟦7⟧ so that the mass of the element of string is essentially ⟦9⟧ and the vertical component of Newton's law ⟦11⟧ says that ⟦13⟧ Dividing by ⟦15⟧ and taking the limit as ⟦17⟧ gives ⟦19⟧ We can dispose of all the ⟦21⟧'s by observing from the figure above that ⟦23⟧ which implies, using the figure below, that ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "Substituting these formulae into (E1) give a horrendous mess. However, we can get considerable simplification by looking only at small vibrations. By a small vibration, we mean that ⟦1⟧ for all ⟦3⟧ and ⟦5⟧. This implies that ⟦7⟧, hence that ⟦9⟧ and hence that ⟦11⟧ Substituting these into equation (E1) give ⟦13⟧ which is indeed relatively simple, but still exhibits a problem. This is one equation in the two unknowns ⟦15⟧ and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "Fortunately there is a second equation lurking in the background, that we haven't used yet. Namely, the horizontal component of Newton's law of motion. As a second simplification, we assume that there are only transverse vibrations. That is, our tiny string element moves only vertically. Then the net horizontal force on it must be zero. That is, ⟦1⟧ Dividing by ⟦3⟧ and taking the limit as ⟦5⟧ tends to zero gives ⟦7⟧ Thus ⟦9⟧ is independent of ⟦11⟧. For small amplitude vibrations, ⟦13⟧ is very close to one, for all ⟦15⟧. So ⟦17⟧ is a function of ⟦19⟧ only, which is determined by how hard you are pulling on the ends of the string at time ⟦21⟧. So for small, transverse vibrations, (E3) simplifies further to ⟦23⟧ In the event that the string density ⟦25⟧ is a constant, independent of ⟦27⟧, the string tension ⟦29⟧ is a constant independent of ⟦31⟧ (in other words you are not continually playing with the tuning pegs) and there are no external forces ⟦33⟧ we end up with the wave equation ⟦35⟧ as desired.",
+   "zh": null
+  },
+  {
+   "i": "3.8",
+   "t": "p",
+   "en": "The equation that is called the wave equation has built into it a lot of approximations. By going through the derivation, we have seen what those approximations are, and we can get some idea as to when they are applicable.",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find a function ⟦3⟧ so that ⟦5⟧ obeys the partial differential equation ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.2.1",
+   "t": "p",
+   "en": "Just evaluate ⟦1⟧ and ⟦3⟧ and stare at them for a while.",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.0.0.4.1",
+   "t": "p",
+   "en": "We start by evaluating ⟦1⟧ and ⟦3⟧ when ⟦5⟧. ⟦7⟧ So ⟦9⟧ For this to equal ⟦11⟧, we need ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.1.1.0.0",
+   "t": "li",
+   "en": "Find all functions ⟦1⟧ that obey the partial differential equation ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.1.1.0.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be a given function. Find all functions ⟦4⟧ that obey the partial differential equation ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.2.1",
+   "t": "p",
+   "en": "(a), (b) Fix any ⟦1⟧ and set ⟦3⟧. What is ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ with ⟦3⟧ being any function of the single variable ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ where ⟦3⟧ is any function obeying ⟦5⟧ (i.e. any antiderivative of ⟦7⟧) and ⟦9⟧ is any function of the single variable ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.4.1",
+   "t": "p",
+   "en": "(a) Fix any ⟦1⟧ and set ⟦3⟧. Then ⟦5⟧ So, for each fixed ⟦7⟧, ⟦9⟧, which is a function of ⟦11⟧, has to be a constant. The constant may be different for each different choice of ⟦13⟧. So ⟦15⟧ with ⟦17⟧ depending only on ⟦19⟧, not on ⟦21⟧. Or, renaming ⟦23⟧ back to ⟦25⟧, ⟦27⟧ with ⟦29⟧ being any function of the single variable ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.0.1.4.2",
+   "t": "p",
+   "en": "(b) Fix any ⟦1⟧ and set ⟦3⟧. Then ⟦5⟧ In words, ⟦7⟧ has to have derivative ⟦9⟧, i.e. be an antiderivative of ⟦11⟧. So if ⟦13⟧ is any function whose derivative is ⟦15⟧, i.e. if ⟦17⟧ is any antiderivative of ⟦19⟧, then, for each fixed ⟦21⟧, ⟦23⟧, with ⟦25⟧ being a constant. The constant may be different for each different choice of ⟦27⟧. So ⟦29⟧ with ⟦31⟧ depending only on ⟦33⟧, not on ⟦35⟧. Or, renaming ⟦37⟧ back to ⟦39⟧, ⟦41⟧ with ⟦43⟧ being any antiderivative of ⟦45⟧ and ⟦47⟧ being any function of the single variable ⟦49⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.1.1",
+   "t": "p",
+   "en": "Solutions of Laplace's equation ⟦1⟧ are called ⟨3⟩harmonic functions⟨/3⟩. Which of the following functions are harmonic? ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.2.1",
+   "t": "p",
+   "en": "(a), (d) and (e) are harmonic. (b) and (c) are not harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.1",
+   "t": "p",
+   "en": "(a) If ⟦1⟧, then ⟦3⟧ So ⟦5⟧ and ⟦7⟧ ⟨9⟩is⟨/9⟩ harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.2",
+   "t": "p",
+   "en": "(b) If ⟦1⟧, then ⟦3⟧ So ⟦5⟧ is not identically zero and ⟦7⟧ ⟨9⟩is not⟨/9⟩ harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.3",
+   "t": "p",
+   "en": "(c) If ⟦1⟧, then ⟦3⟧ So ⟦5⟧ is not identically zero and ⟦7⟧ ⟨9⟩is not⟨/9⟩ harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.4",
+   "t": "p",
+   "en": "(d) If ⟦1⟧, then ⟦3⟧ So ⟦5⟧ and ⟦7⟧ ⟨9⟩is⟨/9⟩ harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.0.3.5",
+   "t": "p",
+   "en": "(e) If ⟦1⟧, then ⟦3⟧ So ⟦5⟧ and ⟦7⟧ ⟨9⟩is⟨/9⟩ harmonic.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ where ⟦3⟧ is a constant. Find ⟦5⟧ such that ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.3.1",
+   "t": "p",
+   "en": "Just substitute the given ⟦1⟧ into the given PDE.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.5.1",
+   "t": "p",
+   "en": "We evaluate both sides of the given PDE with ⟦1⟧. Since ⟦3⟧ the left hand side of the PDE is ⟦5⟧ and the right hand side of the PDE is ⟦7⟧ The left and right hand sides are equal if and only if ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ where ⟦3⟧ is a constant. Find all ⟦5⟧'s such that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.2.1",
+   "t": "p",
+   "en": "Just substitute the given ⟦1⟧ into the given PDE.",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.2.4.1",
+   "t": "p",
+   "en": "We evaluate ⟦1⟧ with ⟦3⟧. Since ⟦5⟧ We have ⟦7⟧ This is zero (for all ⟦9⟧, ⟦11⟧, ⟦13⟧) if and only if ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ where ⟦3⟧ and ⟦5⟧ are constants. Find all ⟦7⟧'s and ⟦9⟧'s such that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.2.1",
+   "t": "p",
+   "en": "Just substitute the given ⟦1⟧ into the given PDE.",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.3.1",
+   "t": "p",
+   "en": "⟦0⟧, for any real number ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.3.4.1",
+   "t": "p",
+   "en": "We evaluate both sides of the given PDE with ⟦1⟧. Since ⟦3⟧ the left hand side of the PDE is ⟦5⟧ and the right hand side of the PDE is ⟦7⟧ The left and right hand sides are equal if and only if ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be any differentiable function of one variable. Define ⟦3⟧. Is the partial differential equation ⟦5⟧ necessarily satisfied? You must justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.2.1",
+   "t": "p",
+   "en": "Just substitute the given ⟦1⟧ into the given PDE.",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.3.1",
+   "t": "p",
+   "en": "Yes it is. For the justification, see the solution.",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.4.1",
+   "t": "p",
+   "en": "We simply evaluate the two terms on the left hand side when ⟦1⟧. By the chain rule, ⟦3⟧ So ⟦5⟧ and ⟦7⟧ really does solve the PDE ⟦9⟧ for any differentiable function ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find all functions ⟦3⟧ such that such that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.2.1",
+   "t": "p",
+   "en": "Substitute the given ⟦1⟧ into the given PDE. Review Theorem 3.3.2 in the CLP-1 text.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ with ⟦2⟧ being an arbitrary constant.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.4.1",
+   "t": "p",
+   "en": "We evaluate both sides of the given PDE with ⟦1⟧. Since ⟦3⟧ the left hand side of the PDE is ⟦5⟧ and the right hand side of the PDE is ⟦7⟧ The left and right hand sides are equal if and only if ⟦9⟧ This is the type of ordinary differential equation that we studied in Section 3.3, on exponential growth and decay, in the CLP-1 text. We found in Theorem 3.3.2 there that the general solution to this ODE is ⟦11⟧ with ⟦13⟧ being an arbitrary constant.",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ both be solutions of the wave equation ⟦5⟧ and let ⟦7⟧ and ⟦9⟧ be constants. Show that ⟦11⟧ is also a solution of ⟦13⟧. Because of this property, the wave equation is said to be a ⟨15⟩linear PDE⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.6.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ obey ⟦5⟧ and ⟦7⟧. Then ⟦9⟧ obeys ⟦11⟧ as desired.",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a harmonic function. That is, ⟦3⟧ obeys ⟦5⟧. Let ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧ be constants. Show that if the vectors ⟦15⟧ and ⟦17⟧ have the same length and are mutually ⟦19⟧ (fill in the missing word), then ⟦21⟧ is also a harmonic function.",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧ for the given ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.3.1",
+   "t": "p",
+   "en": "perpendicular",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.4.1.9.0",
+   "t": "li",
+   "en": "If ⟦1⟧ , i.e. if ⟦4⟧ and ⟦7⟧ have the same length, then the first line of the right hand side is zero, since ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.4.1.9.1",
+   "t": "li",
+   "en": "If ⟦1⟧ , i.e. if ⟦4⟧ and ⟦7⟧ are mutally perpendicular, then the second line of the right hand side is zero.",
+   "zh": null
+  },
+  {
+   "i": "4.1.7.4.1",
+   "t": "p",
+   "en": "We evaluate ⟦1⟧ with ⟦3⟧. Since, by the chain rule, ⟦5⟧ we have ⟦7⟧ ⟦9⟧ So if ⟦11⟧ and ⟦13⟧ have the same length and are mutally perpendicular, then ⟦15⟧. The missing word is ⟨17⟩perpendicular⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.1.1",
+   "t": "p",
+   "en": "The distance from the point ⟦1⟧ to the origin ⟦3⟧ is ⟦5⟧ Find all functions ⟦7⟧, with ⟦9⟧ being a real constant, that obey Laplace's equation ⟦11⟧ for all ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.3.1",
+   "t": "p",
+   "en": "In preparation for substituting into the PDE, we compute ⟦1⟧, ⟦3⟧ and ⟦5⟧. ⟦7⟧ So ⟦9⟧ This is zero if and only if ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.1.13.0",
+   "t": "li",
+   "en": "Show that ⟦1⟧ , with ⟦4⟧ and ⟦7⟧ nonzero, obeys the PDE ⟦10⟧ if and only if ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.1.13.1",
+   "t": "li",
+   "en": "Show that ⟦1⟧ if and only if there is a constant ⟦4⟧ such that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.1.13.2",
+   "t": "li",
+   "en": "Find the general solutions to ⟦1⟧ and ⟦4⟧ with ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.1",
+   "t": "p",
+   "en": "In this question we are going to find all solutions ⟦1⟧ to the PDE ⟦3⟧ that are of the special form ⟦5⟧, with, for simplicity, ⟦7⟧ and ⟦9⟧. We will use a technique called ⟨11⟩separation of variables⟨/11⟩. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.2.1",
+   "t": "p",
+   "en": "(b) The left hand side is independent of ⟦1⟧ and the right hand side is independent of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.2.2",
+   "t": "p",
+   "en": "(c) Review Section 3.3 in the CLP-1 text and Section 2.4 in the CLP-2 text.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.3.1",
+   "t": "p",
+   "en": "(a), (b) See the solutions.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.3.2",
+   "t": "p",
+   "en": "(c) ⟦1⟧, ⟦3⟧, ⟦5⟧ with ⟦7⟧, ⟦9⟧ and ⟦11⟧ being arbitrary positive constants.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.4.1",
+   "t": "p",
+   "en": "(a) Substituting ⟦1⟧ into the given PDE yields ⟦3⟧ Then dividing both sides by ⟦5⟧ gives ⟦7⟧ as desired.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.4.2",
+   "t": "p",
+   "en": "(b) The left hand side ⟦1⟧ is independent of ⟦3⟧, and the right hand side ⟦5⟧ is independent of ⟦7⟧. The left and right hand sides are equal to each other, so both are independent of both ⟦9⟧ and ⟦11⟧, i.e. are constant. If we call the constant ⟦13⟧, then ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.4.3",
+   "t": "p",
+   "en": "(c) The equation ⟦1⟧ is the type of ordinary differential equation that we studied in Section 3.3, on exponential growth and decay, in the CLP-1 text. We found in Theorem 3.3.2 there that the general solution to this ODE is ⟦3⟧ with ⟦5⟧ being an arbitrary constant, which we require to be positive to make ⟦7⟧. The equation ⟦9⟧ is a separable ODE. We studied such ODE's in Section 2.4 in the CLP-2 text. To solve it, we divide across by ⟦11⟧, giving ⟦13⟧ So ⟦15⟧ solves the PDE ⟦17⟧ for ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ obeys the PDE ⟦3⟧ where ⟦5⟧ and ⟦7⟧ are given functions. Let ⟦9⟧ be a curve⟨11⟩⟨11.0⟩Footnote⟨/11.0⟩⟦11.1⟧⟨/11⟩ in the ⟦13⟧-plane that obeys ⟦15⟧ Show that ⟦17⟧ is constant along that curve. That is, show that ⟦19⟧ is independent of ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.4.1",
+   "t": "p",
+   "en": "By the chain rule, ⟦1⟧ But evaluating ⟦3⟧ at ⟦5⟧, ⟦7⟧ gives ⟦9⟧ so ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.1.1.0.0",
+   "t": "li",
+   "en": "Suppose that ⟦1⟧ obeys the PDE ⟦4⟧ . Define ⟦7⟧ . Find a PDE that ⟦10⟧ obeys.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.1.1.0.1",
+   "t": "li",
+   "en": "Suppose that ⟦1⟧ obeys the PDE ⟦4⟧ . Define ⟦7⟧ . Find a PDE that ⟦10⟧ obeys.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.4.1",
+   "t": "p",
+   "en": "(a) Suppose that ⟦1⟧ obeys the PDE ⟦3⟧ Define ⟦5⟧. Then, by the chain rule, ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.4.2",
+   "t": "p",
+   "en": "(b) Define ⟦1⟧. Then, by the chain rule, ⟦3⟧ Now notice that if ⟦5⟧, then, evaluating at ⟦7⟧ and ⟦9⟧ gives ⟦11⟧ So ⟦13⟧",
+   "zh": null
+  }
+ ]
+}
