@@ -1,5 +1,7 @@
 # 《线性代数》第二版简体中文本地化：构建与验收报告
 
+> **Matsh 复核说明**　第 4 节所述 E-14 修订未体现在[Matsh 分发的离线包](README.md)中。第 3 章单射性练习的解答仍含笔误。正确结论见[勘误 E-14](ERRATA.zh-CN.md)。下文保留译本发布时的验收记录。
+
 > 本文收录自线性代数简体中文译本发布仓库（本地提交 `a210ad28ef593e208e69b90a4e8cf004cd386626`，标签 `v1.0.0`）的对应验收文档；文中 `linear-algebra-zh-cn/`、`.build/`、`.qa/` 与 `dist/` 等路径均指原翻译工程目录，用于说明本离线包的测试方法与实测证据。
 - 版本：**v1.0.0**（本地分支 `zh-CN`，本地发布标签 `v1.0.0`）
 - 原书：André Hensbergen & Nikolaas Verhulst, *Linear Algebra – 2nd edition*, TU Delft OPEN Books (2025)
