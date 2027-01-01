@@ -398,9 +398,13 @@ if (mode === 'status') {
   };
   const rows = manifest.chapters.map((c) => {
     const t = index[c.id];
+    // The denominator is the current worklist, not the count recorded the last time the
+    // section was applied: a re-import can add units to a section that already has an
+    // index entry, and reporting the stale figure would hide pending work.
+    const units = drafted(c.id) || (t ? t.units : 0);
     return {id: c.id, words: c.words, formulas: c.formulas, anchors: c.anchors,
-      units: t?.units ?? drafted(c.id), filled: t?.filled ?? 0,
-      pct: t?.units ? +(100 * t.filled / t.units).toFixed(1) : 0,
+      units, filled: t?.filled ?? 0,
+      pct: units ? +(100 * (t?.filled ?? 0) / units).toFixed(1) : 0,
       review: t?.review ?? 'PENDING', residual: t?.residual ?? 0};
   });
   const total = rows.reduce((a, r) => a + r.units, 0);

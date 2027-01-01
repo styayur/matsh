@@ -778,22 +778,40 @@ class Converter:
         if t in ('video', 'interactive', 'asymptote', 'sageplot',
                  'static', 'dynamic', 'program', 'java', 'javascript'):
             return self.embed(el, ctx, order, t)
-        # generic container: recurse and splice
-        kids = []
-        for i, c in enumerate(list(el)):
-            n = self.node(c, ctx, i)
-            if n:
-                kids.append(n)
+        # generic container: recurse and splice, keeping text where it stands
+        INLINE_TAGS = ('m', 'md', 'me', 'mrow', 'tex2xo', 't', 'text', 'xref', 'term',
+                       'idx', 'indexref', 'acronym', 'gterm', 'name', 'personname',
+                       'organization', 'location', 'datename', 'citation', 'ticket',
+                       'version', 'termforix', 'hyperlink', 'url', 'a', 'em', 'ti',
+                       'alert', 'error', 'warn', 'subscript', 'superscript', 'v', 'svar',
+                       'n', 'integers', 'rationals', 'reals', 'complexes', 'word', 'markup')
+        lead = re.sub(r'\s+', ' ', (el.text or '').replace('\xa0', ' ')).strip()
+        tails = ''.join(re.sub(r'\s+', ' ', (c.tail or '').replace('\xa0', ' ')).strip()
+                        for c in list(el))
+        prose = bool(lead or tails)
         # Whatever the element is called upstream, an xml:id on it is a place a
         # cross-reference can point at, so the container has to carry that anchor.
         sid = el.get(XID)
         attr = {'kind': 'x-' + t}
         if sid:
             attr['id'] = self.anchor('grp', sid, order, t)
-        if kids:
-            return ['div', attr] + kids
-        body = self.inline(el, ctx)
-        return ['div', attr] + self.rewrap(body, ctx) if body else None
+        if prose and all(c.tag in INLINE_TAGS for c in list(el)):
+            # Prose with formulas inline: one paragraph keeps the order, and a paragraph
+            # is what makes the text a translation unit.  Bare text under a div never
+            # becomes one, so a ProTEUS match/card statement would stay in English.
+            body = self.rewrap(self.inline(el, ctx), ctx)
+            return ['div', attr, ['p', {'kind': 'paragraph'}] + body] if body else None
+        kids = []
+        if lead:
+            kids.append(['p', {'kind': 'paragraph'}, lead])
+        for i, c in enumerate(list(el)):
+            n = self.node(c, ctx, i)
+            if n:
+                kids.append(n)
+            tail = re.sub(r'\s+', ' ', (c.tail or '').replace('\xa0', ' ')).strip()
+            if tail:
+                kids.append(['p', {'kind': 'paragraph'}, tail])
+        return ['div', attr] + kids if kids else None
 
     def rewrap(self, parts, ctx):
         """Whitespace-normalise text leaves; keep node order untouched."""

@@ -186,3 +186,38 @@ it('keeps a blank written inside a formula identical in both reader editions',()
  const {html}=renderEdition(book,index,'zh','zh-CN','/');
  expect((html.match(/kaTeX-underline|munder/g)||[]).length).toBeGreaterThan(0);
 });
+
+it('turns text written directly inside an upstream container into translatable prose',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ // A ProTEUS card statement and an alert label are bare text under a <div> upstream, and
+ // bare text is not prose: it never becomes a translation unit, so the activity would stay
+ // in English on a page the reader is told is finished.  The import has to wrap it.
+ const texts=(id:string,kind:string,language:'en'|'zh')=>{
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   if(node[0]==='div'&&(node[1]||{}).kind===kind){
+    // No child may be a bare string, or the reader has nothing to translate.
+    expect(node.slice(2).every((child:any)=>Array.isArray(child)),kind+' keeps bare text').toBe(true);
+    node.slice(2).forEach((child:any)=>{
+     if((child[1]||{}).kind==='paragraph')out.push(child.slice(2).filter((x:any)=>typeof x==='string').join(''));
+    });
+   }
+   node.slice(2).forEach(walk);
+  })(chapter(book,at(id),language).tree);
+  return out;
+ };
+ const cards=texts('sec-1-6-second-d','x-premise','en');
+ expect(cards.length).toBe(9);
+ expect(cards.some((t)=>/[A-Za-z]/.test(t))).toBe(true);
+ const translated=texts('sec-1-6-second-d','x-premise','zh');
+ expect(translated.length).toBe(9);
+ expect(translated.every((t)=>/[一-鿿]/.test(t))).toBe(true);
+ // The label of an <alert> is prose too, and it opens a sentence the student must read.
+ expect(texts('sec-1-1-vel','x-alert','zh')).toEqual(['特别注意']);
+ expect(texts('sec-1-4-derivative-fxn','x-alert','zh')).toEqual(['注记']);
+ const {html}=renderEdition(book,at('sec-1-6-second-d'),'zh','zh-CN','/');
+ expect(html).toContain('切线位于图像的下方');
+ expect(html).not.toContain('the tangent line lies below the graph');
+});

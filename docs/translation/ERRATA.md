@@ -87,8 +87,11 @@ python3 -B scripts/book/status-report.py                                  # 重�
     而 `pretext.py:tex()` 的遍历只拼接节点文本，空元素无痕消失，练习的作答槽位缺失。
     修复：`tex()` 内 `walk()` 为 `fillin` 生成 `\underline{\hspace{<N>ex}}` 并记 `fillin-math-blank`；
     KaTeX 不支持 `ch` 单位，故取“N 个字符宽 = N ex”的换算，且已实测两种下划线空位写法均可排版。
-    修复后数学空位：`active-calculus-single` 279 处、`active-calculus-multi` 67 处（上游元素
+    修复后数学空位：`active-calculus-single` 158 处、`active-calculus-multi` 49 处（上游元素
     208 / 49 个，其余位于未导入的动态/仅服务端内容或按 PreTeXt 的重复包含展开）。
+    计数口径订正：本条此前记为 279 / 67 处，原因是统计时把 `books/<id>/en/*.json` 的 `changes`
+    字段（源文件校改记录，内含同名 TeX 片段）一并计入，属重复计数；现只数 `math` 节点的 `tex`，
+    与导入器注释 `fillin-math-blank` 的出现次数（158 / 49）逐册吻合。
 13. **阅读页中文标题不是节标题** — `scripts/book/translate.mjs` 的 `apply` 以“最深单元先应用”的顺序
     取第一个 h1–h6 作为 `zhTitle`，命中的是节内预习活动或例题标题（§1.5 曾显示「人口增长」）。
     改为收集全部标题（含 `depth`、`seq`）后取最浅者。修正后 §1.1–§1.5 与 `manifest.json`
@@ -101,6 +104,25 @@ python3 -B scripts/book/status-report.py                                  # 重�
     未 `apply` 过的小节没有条目，单元数记为 0（`active-calculus-multi`、CLP 四册显示 `units=0/0`）。
     改为在无登记时回退到 `drafts/<section>.json` 的单元数；复测七册单元合计 77,923，与
     `docs/translation/TRANSLATION_STATUS.json` 一致。
+    订正：该回退只覆盖“完全没有登记”的小节，已经 `apply` 过的小节仍沿用上次登记时的分母，
+    重导入新增单元后进度分母不变（`active-calculus-single` 少 105、`active-prelude` 少 39）。
+    现改为一律以当前工作清单为分母（`units = drafted(id) || index.units`），
+    修正后 `status` 与 `status-report.py` 逐册一致，七册合计 **79,715**。
+16. **直接写在容器里的文本永远译不到** — 上游把 ProTEUS 卡片排序活动的题面写成裸文本
+    （`source/proteus/proteus-1-6.xml:58`：`<premise> the tangent line lies below the graph near the point P </premise>`），
+    把 `<alert>` 的标签写成裸文本（`source/sec-1-1-vel.xml:104`：`<alert>Note well</alert>`，无 `<title>`）；
+    `scripts/book/pretext.py:node()` 的通用容器分支只在“有子元素”时递归，否则退回 `inline()`，
+    产出的 `div` 直接挂字符串。翻译单元只取自 `p`/`h1`–`h6`/`li`/`caption`/`alt` 等文本槽，
+    裸字符串因此既不进工作清单、也不进 `residual` 统计——
+    §1.6 在草稿 `380/380` 全部填完的情况下仍报 `residual=6`，整节无法达到发布条件。
+    修复分两条路径：容器有直接文本且子元素全属 inline 集合时包成**一个** `p`（保持文档顺序，
+    公式与文字不换位）；否则按文档顺序把首段文本与每个子元素之后的尾随文本各存为独立 `p`。
+    中途曾出现的“丢弃裸文本并记 `container-text-dropped`”版本已废弃，重导入后 7 册该注释均为 0。
+    影响：`active-calculus-single` 新增 116 个可译单元（§1.6 卡片语句 9、§1.1「Note well」1、
+    §1.4「Note」1，其余分布在尚未翻译的小节），全库应译单元 77,923 → 79,715；
+    `apply sec-1-6-second-d` 现报 `389/389 ready`、`residual 0`。
+    回归测试：`tests/universalia-integration.test.ts`
+    「turns text written directly inside an upstream container into translatable prose」。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -130,9 +152,10 @@ python3 -B scripts/book/status-report.py                                  # 重�
   合并后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 9（主线随后又推进到
   `079db88`，已再次 `git merge --no-ff`，合并提交 `cfbc02e`，上游改动仅 `src/lib/book-render.ts`
   一个文件，与本分支改动文件交集为空），全部门禁重跑结果不变。
-  本阶段在此之上继续提交进度；因 `fillin` 修复合法改变了英文树，已用
+  本阶段在此之上继续提交进度；第 3 节 11、12、16 条的修复合法改变了英文树，已用
   `node scripts/book/verify-editions.mjs --pin` 重新盖章 `books/editions.lock.json`，
-  随后不带 `--pin` 复验通过；Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。
+  随后不带 `--pin` 复验通过；`git rev-list --left-right --count origin/main...HEAD` = 0 / 10，
+  Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
   分支对象改由带前置条件的 Git bundle 离线交付（见 `PROGRESS.md` 第 3.5 节、`NEXT_TASK.md` T7）。
@@ -144,13 +167,13 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（143 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
+- 术语表 `docs/translation/GLOSSARY.tsv`（155 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
 - 已定稿 `critical point` 的译法并补入相关条目（此前标为 `check` 的“极值点候选”一行改为）：
   临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
   依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
   “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的五节（`active-calculus-single` §1.1–§1.5）`residual 0`、`blank 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的六节（`active-calculus-single` §1.1–§1.6）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 1,667 单元全部为 `TRANSLATED`），未虚构任何人工审校。
-  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 1,668，多出的单元 `2.3.1`
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,058 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,059，多出的单元 `2.3.1`
   原文即专有名词 `WeBWorK`，中英同形、不含中文字符，故不计入 `status-report.py` 的保守计数。

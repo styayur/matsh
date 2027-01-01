@@ -2,10 +2,10 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，76,256 单元待译）
+## T1 全量自然语言翻译（7 册，77,657 单元待译）
 
-已完成 1,667 单元（保守口径；册内登记 1,668，含 1 个专有名词单元 `WeBWorK`），
-即 `active-calculus-single` §1.1–§1.5 五节整节译毕并 `review: approved`。
+已完成 2,058 单元（保守口径；册内登记 2,059，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.6 六节整节译毕并 `review: approved`。
 以节为批次推进，每批后跑门禁并提交一次进度。
 
 ```sh
@@ -26,7 +26,7 @@ LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3
 `scripts/book/fill-from-table.py` 拒绝两类静默缺陷：整节未覆盖（按 id 列出）与 `⟦ ⟧ ⟨ ⟩` 标记计数不符；
 同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §1.6 `sec-1-6-second-d`（380 单元，含 14 个正文填空空格）起的剩余章节 →
+建议起始：`active-calculus-single` §1.7 `sec-1-7-lim-cont-diff`（386 单元）起的剩余章节 →
 `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
@@ -54,9 +54,12 @@ GFDL 1.2 声明位于 `\lowertitleback`，参考 PDF `/data/upstream/vc.pdf`。
 - 复核 `dropped-dynamic`（722）、`dropped-static`（722）、`dropped-interactive`（6）、`dropped-program`（10）：
   逐类给出处置说明（不实现 DoenetML 求值的决策已在 `ERRATA.md` 第 4 节记录），不得静默丢弃。
 - WeBWorK（上游 1,947 题）文本缺失须在读者页面可见地说明。
-- 填空空格已停止丢失（`ERRATA.md` 第 3 节 11–12 条）：正文 `fillin` 节点 27 / 23 个、数学空位 279 / 67 处。
+- 填空空格已停止丢失（`ERRATA.md` 第 3 节 11–12 条）：正文 `fillin` 节点 27 / 23 个、数学空位 158 / 49 处。
   后续须复核两点：一是空位宽度换算（`ch` 与 `ex`）在 PDF 与窄屏下的排版；二是这些空位为静态呈现，
   不得包装成可交互判分功能。
+- 容器裸文本已停止丢失（`ERRATA.md` 第 3 节 16 条）：ProTEUS 卡片题面与 `<alert>` 标签现为可译单元，
+  后续各册翻译须覆盖这些新增单元（全库应译单元 77,923 → 79,715）；
+  卡片排序、配对一类的上游活动在本译本仍为**静态呈现**，不得声称为可交互判分组件。
 
 ## T4 书架与检索集成实测（P4/M2/M3）
 
@@ -82,7 +85,9 @@ PDF/EPUB 受阻不得阻塞已合格的在线 HTML 与离线 ZIP。
 
 用户决定：**不向本环境提供凭据**，以 push-ready 分支 `calc-zh-editions` 交付；各册最终状态保持 `RELEASE_BLOCKED`，
 翻译状态保持 `TRANSLATION_IN_PROGRESS`。已两次 `git merge --no-ff origin/main`
-（`5768307` → 合并提交 `f2587eb`；`079db88` → 合并提交 `cfbc02e`，零冲突），分支现可快进推送。本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
+（`5768307` → 合并提交 `f2587eb`；`079db88` → 合并提交 `cfbc02e`，零冲突），分支现可快进推送
+（本阶段末 `git fetch origin main` 仍为 `079db88`，`git rev-list --left-right --count origin/main...HEAD` = 0 / 11）。
+本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
 因此**未执行** push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
 
 由用户本人执行（本环境无法代跑）。取回分支（bundle 已随交付提供，无需本环境凭据）：
