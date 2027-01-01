@@ -470,6 +470,13 @@ DROP = {'idx', 'imageinfo', 'recommendations', 'editor', 'version', 'project',
 # An empty <webwork/> in running text names the exercise system rather than embedding a
 # problem: Active Calculus writes "answers to all non-<webwork/> exercises".
 NOMEN = {'webwork': 'WeBWorK'}
+# PreTeXt writes punctuation as empty elements.  They carry no child and no text, so the
+# generic container branch returns None and the punctuation silently vanishes from the
+# reader page - Active Calculus loses "is too large <mdash/> the local linearization
+# overshoots", CLP loses "Section<nbsp/><xref .../>".  Emit the character as running text
+# so it lands inside the translation unit instead of becoming a marker slot.
+TYPO = {'mdash': '—', 'ndash': '–', 'ellipsis': '…', 'nbsp': ' ',
+        'lq': '“', 'rq': '”', 'shortrule': '—'}
 # Elements whose *content* is verbatim and must never be translated.
 OPAQUE = {'pre', 'code', 'verb', 'c', 'sage', 'asy', 'asymptote', 'mathml'}
 FORMAT = {'em': 'em', 'strong': 'strong', 'ti': 'i', 'q': 'q', 'term': 'dfn',
@@ -651,6 +658,11 @@ class Converter:
         if el.text is not None:
             out.append(el.text)
         for i, c in enumerate(list(el)):
+            if c.tag in TYPO and not len(c):
+                out.append(TYPO[c.tag])
+                if c.tail is not None:
+                    out.append(c.tail)
+                continue
             node = self.node(c, ctx, i)
             if node is not None:
                 out.append(node)
@@ -869,6 +881,11 @@ class Converter:
                 if c.tail:
                     out.append(c.tail)
                 continue
+            if c.tag in TYPO and not len(c):
+                out.append(TYPO[c.tag])
+                if c.tail:
+                    out.append(c.tail)
+                continue
             if c.tag in BLOCK or c.tag in CALLOUT:
                 if c.tail:
                     out.append(c.tail)
@@ -919,6 +936,11 @@ class Converter:
             cur.append(el.text)
         for i, c in enumerate(kids):
             if c.tag in DROP:
+                if c.tail:
+                    cur.append(c.tail)
+                continue
+            if c.tag in TYPO and not len(c):
+                cur.append(TYPO[c.tag])
                 if c.tail:
                     cur.append(c.tail)
                 continue

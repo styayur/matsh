@@ -126,6 +126,23 @@ python3 -B scripts/book/status-report.py                                  # 重�
 17. **术语括注落在定义处而非字面首次出现处** — 见第 6 节的规则说明；
     该规则使 §1.3 `4.4.1.0.1`、§1.4 `5.1.0.3.0` 与 §1.7 七个单元需要重新 `fill` + `apply`，
     两节仍分别报 `407/407`、`246/246` `ready`。
+18. **`<mdash/>` 等标点空元素被整段丢弃** — PreTeXt 用空元素书写标点：`<mdash/>`、`<ndash/>`、
+    `<ellipsis/>`、`<nbsp/>`、`<lq/>`、`<rq/>`、`<shortrule/>`。
+    `pretext.py:node()` 没有相应分支，落入通用容器分支后因“无文本、无子节点”返回 `None`，
+    标点因此从读者页面消失（`active-calculus-single` 上游 55 处 `mdash`、16 处 `ndash`；
+    七册合计 1,740 处 `mdash`、152 处 `ndash`）。
+    表现为「`our estimate of <m>f(2.07)</m> is too large <mdash/> the local linearization overshoots`」
+    被读成两句粘连，一度被误记为上游文字缺陷。
+    修复：新增模块级 `TYPO` 表，在 `inline()`、`inline_only()`、`paragraph()` 三处行内遍历中
+    把空的标点元素展开为**文本叶子**（而非节点），使其留在翻译单元内、不占用 `⟦ ⟧` 标记位。
+    重新导入 7 册后：`active-calculus-single` 恢复 `—` 26 处、`–` 2 处；
+    全书 `sections / words / formulas / anchors / images` 与应译单元总数 79,715 均未变化，
+    即修复只补回标点，不改动结构与工作量。英文树指纹随之改变，
+    已发布八节中 7 个受影响单元（§1.1 `5.1`、`7.17.1.2.0.2.0`、`8.9.1.2.0.2.0`，
+    §1.5 `5.3`，§1.6 `2.6`，§1.8 `5.10.0.7.4.1`、`5.12`）由 `sync` 标记为需重译并重新填写，
+    `apply` 后四节仍报 `320/320`、`344/344`、`389/389`、`369/369` `ready`、`blank 0`，
+    `sync` 回到 `carried 2814 / needs retranslation 0 / vanished 0`；
+    `verify-editions.mjs --pin` 重新盖章后不带 `--pin` 复验通过。
 
 ### 3.1 上游正文的文字与标记缺陷（照实译出，不作推断性修正）
 
@@ -140,6 +157,14 @@ python3 -B scripts/book/status-report.py                                  # 重�
   未带节号。译文作「在⟨1⟩该节⟨/1⟩中…」，保留原链接、不补写“§1.2”，以免改变原文所示范围。
 - `source/exercises/ez-1-7.xml` 的作图提示保留上游符号：
   `open circles (○) and filled circles (●)` → 「空心点（○）与实心点（●）」。
+- `source/activities/act-1-8-3.xml:350`（§1.8 内）：`Since <m>f''(3) = 0.2</m> ande <m>g''(3)=-1</m>` —
+  上游把 `and` 误作 `ande`。语义仍是「由于 ⟦1⟧ 且 ⟦3⟧」，译文按语义处理，不复制该拼写错误。
+- `source/exercises/ez-1-8.xml:429`、`:464`，`source/exercises/ez-1-8-D.xml:389`、`:424`（§1.8 内）：
+  `the object is slowing down as it moves toward toward its starting position` — 上游介词叠写。
+  译文作「物体在 ⟦1⟧ 时正朝起始位置运动，且速率在减小（即减速）」，只保留一次方向表述。
+- 曾疑为 §1.8 上游缺标点的三句（`is too large the local linearization overshoots`、
+  `Another important question one that we study in depth …`）实为**本仓库转换器丢弃
+  `<mdash/>` 空元素**所致，上游原文分别带有 `—`（见第 3 节第 18 条），现已修复并重译相应单元。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -185,20 +210,24 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（**171 行**，本轮新增 17 条）优先采用全国科学技术名词审定委员会
+- 术语表 `docs/translation/GLOSSARY.tsv`（**179 行**，§1.7 一轮新增 17 条、§1.8 一轮新增 7 条）优先采用全国科学技术名词审定委员会
   公布词与大陆主流教材通行译法，重要术语保留英文原名。
   **括注位置规则**：英文原名只在**给出该术语定义的单元**括注一次，不在字面首次出现处括注。
   原因：同一英文句子在书内会重复出现（§1.7 有 30 余个单元的英文完全相同，
   `The table below gives values of the difference quotient ...` 在 §1.3 出现 4 次），
   若按字面首次出现括注，同一英文句在不同单元会得到不同中文，属译文自相矛盾。
-  本轮据此括注了 differentiable（§1.3）、cusp（§1.4），以及 §1.7 的
-  locally linear、jump、one-sided、left-hand limit、right-hand limit、hole、continuous、sharp corner。
+  本轮据此括注了 differentiable（§1.3）、cusp（§1.4），§1.7 的
+  locally linear、jump、one-sided、left-hand limit、right-hand limit、hole、continuous、sharp corner，
+  以及 §1.8 的 tangent line approximation（`1.0.0.0`）、local linearization（`5.1`）、
+  point-slope form（`2.2.11.1.0`）、principle of local linearity（`6.1.0.1.0`）。
+  **小节标题不带括注**：标题单元同时充当书架、目录与面包屑文案，
+  `sec-1-8` 的 `zhTitle` 定为「切线近似」，英文原名留在正文定义处（回归用例已断言）。
 - 已定稿 `critical point` 的译法并补入相关条目（此前标为 `check` 的“极值点候选”一行改为）：
   临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
   依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
   “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的七节（`active-calculus-single` §1.1–§1.7）`residual 0`、`blank 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的八节（`active-calculus-single` §1.1–§1.8）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,444 单元全部为 `TRANSLATED`），未虚构任何人工审校。
-  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,445，多出的单元 `2.3.1`
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,813 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,814，多出的单元 `2.3.1`
   原文即专有名词 `WeBWorK`，中英同形、不含中文字符，故不计入 `status-report.py` 的保守计数。

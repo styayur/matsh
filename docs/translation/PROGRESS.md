@@ -21,14 +21,14 @@
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
 | 应译单元 | 79,715 |
-| 已译单元 | **2,444（3.07%）** |
+| 已译单元 | **2,813（3.53%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
-| 已整节译毕并通过闸门的小节 | **7**（`active-calculus-single` §1.1–§1.7） |
+| 已整节译毕并通过闸门的小节 | **8**（`active-calculus-single` §1.1–§1.8） |
 | 保留的“填空”空格 | 正文 `fillin` 节点 50（`active-calculus-single` 27、`active-prelude` 23）；公式内空格 207 处（`active-calculus-single` 158、`active-calculus-multi` 49） |
 
 「已译单元」取 `scripts/book/status-report.py` 的保守判据（译文须含中日韩字符）。
-`node scripts/book/translate.mjs status active-calculus-single` 报 2,445，差 1 个单元：
+`node scripts/book/translate.mjs status active-calculus-single` 报 2,814，差 1 个单元：
 `sec-1-5-units` 的 `2.3.1` 单元原文即专有名词 `WeBWorK`，中英同形，无中文字符。
 「应译单元」较上一版增加 1,792：本阶段修复了容器裸文本不成为翻译单元的缺陷（见 3.2 第 11 条），
 原先被静默留在英文的语句现在进入工作清单。
@@ -41,7 +41,7 @@
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,683 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **2,445** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **2,814** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,364 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,743 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 13,533 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
@@ -71,13 +71,14 @@ CLP 四册各仅 3 条纯标题页。上述项逐条登记于 `docs/translation/
 - `active-calculus-single` §1.1 `sec-1-1-vel`（320 单元）、§1.2 `sec-1-2-lim`（353 单元）、
   §1.3 `sec-1-3-derivative-pt`（407 单元）、§1.4 `sec-1-4-derivative-fxn`（246 单元）、
   §1.5 `sec-1-5-units`（344 单元）、§1.6 `sec-1-6-second-d`（389 单元）、
-  §1.7 `sec-1-7-lim-cont-diff`（386 单元）**整节译毕**：
-  `apply` 报 `ready`，`books/active-calculus-single/zh/index.json` 中该七节 `review: approved`、`blank 0`、`residual 0`。
+  §1.7 `sec-1-7-lim-cont-diff`（386 单元）、
+  §1.8 `sec-1-8-tan-line-approx`（369 单元）**整节译毕**：
+  `apply` 报 `ready`，`books/active-calculus-single/zh/index.json` 中该八节 `review: approved`、`blank 0`、`residual 0`。
 - 发布闸门（`src/library/editions.ts`）要求 `review === 'approved'` 且 `upstream` 指纹一致，
-  因此只有整节 0 空白、0 跳过、0 英文残留才会挂出中文版本；七节均满足。
+  因此只有整节 0 空白、0 跳过、0 英文残留才会挂出中文版本；八节均满足。
   §1.6 在补齐 ProTEUS 卡片语句（380 → 389 单元）后才达到该条件。
 - 每节译文均按批次写入（`fill`），每批先做 `⟦ ⟧ ⟨ ⟩` 标记计数校验，再做 `sync` 确认
-  `carried 2445 / needs retranslation 0 / vanished 0`（§1.7 填入后；本阶段未改转换器，
+  `carried 2814 / needs retranslation 0 / vanished 0`（§1.8 填入后；本阶段未改转换器，
   故已发布节的 `upstream` 指纹未失配，`books/editions.lock.json` 无需重新盖章）。
   同一节内英文完全相同的单元复用同一译文（§1.1 中 44 例）。
 
@@ -116,8 +117,8 @@ CLP 四册各仅 3 条纯标题页。上述项逐条登记于 `docs/translation/
    与转换注释 `fillin-math-blank` 的出现次数逐册一致；§1.2 的中文树与英文树的该公式 TeX 逐字节一致。
 8. **阅读页中文标题取错**：`scripts/book/translate.mjs` 的 `apply` 按“最深单元先应用”的顺序取第一个
    h1–h6，命中的是预习活动/例题标题（§1.5 曾显示「人口增长」）。改为收集全部标题后取最浅者。
-   修正后七节标题与 `manifest.json` 英文标题逐一对应：
-   我们如何度量速度？／极限的概念／函数在某一点处的导数／导函数／导数的解读、估计与使用／二阶导数／极限、连续与可导。
+   修正后八节标题与 `manifest.json` 英文标题逐一对应：
+   我们如何度量速度？／极限的概念／函数在某一点处的导数／导函数／导数的解读、估计与使用／二阶导数／极限、连续与可导／切线近似。
 9. **转换项计数被当成 1**：`source-report.json` 的 `conversionNotes` 是“去重 + 截断到 40 条”的样例，
    按前缀统计会把 693 次 `dropped-dynamic` 记成 1 次，进度文档因此低估残留。
    修复：`pretext-import.py` 另存出现次数 `conversionNoteCounts`，`status-report.py` 改以其为据，
@@ -148,17 +149,52 @@ CLP 四册各仅 3 条纯标题页。上述项逐条登记于 `docs/translation/
     §1.4 `5.1.0.3.0` 补「尖点（cusp）」、§1.7 `1.0.2.0`／`4.2`／`4.3`／`4.4.1.1`／`4.11`／`5.4`／`6.3`
     分别补「局部线性（locally linear）」「跳跃（jump）」「单侧（one-sided）」
     「左极限（left-hand limit）」「右极限（right-hand limit）」「空洞（hole）」
-    「连续（continuous）」「尖角（sharp corner）」。
-    `docs/translation/GLOSSARY.tsv` 相应由 155 行增至 **171 行**（新增 17 条 §1.7 术语，
-    含此前缺失的「差商 difference quotient」「对应法则 rule」「角点 corner point」「空心点 open circle」等）。
+    「连续（continuous）」「尖角（sharp corner）」；
+    §1.8 据此在 `1.0.0.0`／`5.1`／`2.2.11.1.0`／`6.1.0.1.0` 补
+    「切线近似（tangent line approximation）」「局部线性化（local linearization）」
+    「点斜式（point-slope form）」「局部线性原理（principle of local linearity）」，
+    共四个括注，逐条在全节出现一次。
+    同轮把 `sec-1-8` 的小节标题定为「切线近似」而不带括注：该单元同时是
+    `zh/index.json` 的 `zhTitle`，会出现在书架、目录与面包屑里，
+    括注留在正文定义处更合适（回归测试断言标题不含英文原句）。
+    `docs/translation/GLOSSARY.tsv` 相应由 155 行增至 **179 行**（§1.7 新增 17 条，
+    含此前缺失的「差商 difference quotient」「对应法则 rule」「角点 corner point」「空心点 open circle」等；
+    §1.8 新增 7 条「局部线性化 local linearization」「切线近似 tangent line approximation」
+    「局部线性近似 local linear approximation」「高估 overestimate」「低估 underestimate」
+    「局部线性原理 principle of local linearity」「减速 slowing down」，
+    并把「线性化 linearisation」补充为亦作 `linearization`）。
     两处补注需重新 `apply` §1.3、§1.4：两节仍为 `407/407`、`246/246` `ready`，
     因 `upstream` 指纹取自英文源树，中文改动不影响发布状态。
+13. **PreTeXt 的标点空元素被转换器整段丢弃**：§1.8 收尾时先按“上游漏标点”记录了三句
+    （`is too large the local linearization overshoots`、`Another important question one that …`），
+    核对上游后发现是我方缺陷：PreTeXt 把破折号写成空元素 `<mdash/>`，
+    `pretext.py:node()` 无对应分支，落入通用容器分支后因“无文本、无子节点”返回 `None`，
+    标点因此在读者页面消失。上游合计 `mdash` 1,740 处、`ndash` 152 处（七册），
+    `active-calculus-single` 为 55 / 16 处。
+    修复：新增 `TYPO` 表（`mdash`→`—`、`ndash`→`–`、`ellipsis`→`…`、`nbsp`→空格、
+    `lq`/`rq`→弯引号、`shortrule`→`—`），在 `inline()`、`inline_only()`、`paragraph()`
+    三处行内遍历中展开为**文本叶子**，使它留在翻译单元内、不占用 `⟦ ⟧` 标记位。
+    重导入 7 册后：`sections / englishWords / formulas / anchors / images / macros` 与
+    应译单元总数 79,715 全部不变（只补回标点，不改结构与工作量）；
+    `active-calculus-single` 英文树恢复 `—` 26 处、`–` 2 处。
+    英文树指纹随之改变，`sync` 精确列出 7 个受影响单元（§1.1 `5.1`、`7.17.1.2.0.2.0`、
+    `8.9.1.2.0.2.0`，§1.5 `5.3`，§1.6 `2.6`，§1.8 `5.10.0.7.4.1`、`5.12`）为需重译，
+    重填后四节报 `320/320`、`344/344`、`389/389`、`369/369` `ready`、`blank 0`，
+    `sync` 回到 `carried 2814 / needs retranslation 0 / vanished 0`；
+    本轮据 `verify-editions.mjs` 第 72 行的断言失败（未 `--pin` 时构建即失败）确认
+    改动英文树必须显式重新盖章，`--pin` 后共 7 册 `books/editions.lock.json` 的
+    `manifest` 指纹更新，不带 `--pin` 复验 exit 0。
+    该缺陷同样存在于其余六册尚未翻译的内容中，因此**修复必须在大批量翻译之前完成**，
+    否则每补一次标点就要重译一批单元。
 
 回归测试：`tests/universalia-integration.test.ts` 新增「carries every fill-in blank of the imported calculus
 text into both reader editions」、「keeps a blank written inside a formula identical in both reader editions」
 、「turns text written directly inside an upstream container into translatable prose」
 与「publishes a section on the terms it defines, with the English original alongside」（断言 §1.7 中英两版 `fillin` 数量相等、
-中文树内不存在连续三个以上英文词、九个术语括注全部命中）；
+中文树内不存在连续三个以上英文词、九个术语括注全部命中）
+、「glosses each key term once and keeps the section title free of English」（断言 §1.8 四个术语括注各出现一次、
+剔除括注后正文无连续三个英文词、`title.zh` 为纯中文「切线近似」、渲染页不含 `The tangent line approximation`
+与 `is concave down there`、中英两版 `fillin` 数量相等）；
 `tests/e2e/calculus.spec.ts` 新增「fill-in blanks survive the import and the translation, and the reading
 title is the section heading」。
 
@@ -170,13 +206,26 @@ title is the section heading」。
   双语对照页无重复 `id`、**填空空位在中英两版数量一致且阅读标题为节标题**、
   以及**未整节译毕的小节仍以英文呈现**（不得用半中半英冒充）。
 - 断言不写死已译节数：书架标记用 `简体中文 (n/52)` 正则，随翻译推进仍成立。
+- §1.8 成品页实测（`dist/zh-CN/texts/active-calculus-single/sec-1-8-tan-line-approx/index.html`，
+  350,678 字节）：`data-edition="zh"` 1 处、`data-edition="en"` 0 处、`<math>` 770 个（与该节
+  数学环境数一致）、`katex-error` 0、四个术语括注各出现 1 次、`⟦ ⟧ ⟨ ⟩` 泄漏 0、
+  `The tangent line approximation`／`is concave down there`／`is too large — the local linearization overshoots`
+  等英文原句各 0 次。同页含 `—` 9 处（含本轮恢复的破折号）。
+  另三节的恢复标点同样实测在页：`sec-1-1-vel` 3 处、`sec-1-5-units` 5 处、`sec-1-6-second-d` 7 处。
 
 ### 3.4 检索与来源核验
 
 - **中文全文检索已打通**：`scripts/book/verify-editions.mjs` 的 `prose(n,label)` 在存在 zh 版本时额外索引中文树
-  （锚点与英文原文一致）。重建后 `dist/active-calculus-single-search.json` 含 **1,596 条中文索引行**
-  （此前为 0；该文件是单行 JSON 数组，共 46,585 行条目，不可按物理行统计）。
-  §1.7 发布使该文件新增 271 条索引行，且新增行全部含中文，逐条带 `sec-1-7-lim-cont-diff` 锚点。
+  （锚点与英文原文一致）。该文件是单行 JSON 数组、元素为 `[route,title,anchor,kind,text]`，不可按物理行统计。
+  两个口径须分开记（口径不同数值差一倍，混用会自相矛盾）：
+  **正文（`text`）含中文**的行与**标题（`title`）含中文**的行。
+  §1.7 出版后为条目 46,585 / 正文 1,494 / 标题 1,596；§1.8 出版后为
+  **条目 46,825 / 正文 1,720 / 标题 1,836**。
+  §1.8 自身在索引中占 1,250 行（`kind=tex` 770 行 + `kind=text` 480 行；480 行正文中
+  含中文 226、纯英文 287、中英混排 7——后者是带英文原名括注的译文），逐条带 `sec-1-8-tan-line-approx` 锚点。
+  条目净增只有 240 而非 1,250：已整节译毕的小节**同时**索引中英两版正文行（§1.7 为
+  542 行正文 = 250 中文 + 306 纯英文 + 6 混排），未译小节只索引英文行（§2.1 为 289 行正文、中文 0），
+  因此发布一节带来的只是中文正文行的增量。
 - CLP 四册上游包的 zip 注释即 commit id，与 `git ls-remote https://github.com/arechnitzer/CLP{1..4} HEAD`
   逐册比对**完全一致**；`SOURCE_MANIFEST.json` 升至 schema 2，写入 7 册 `repository` 与 `revisionVerified`，
   `measured` 全部改为从 `books/<id>/{source-report,manifest}.json` 与 `drafts/` 重算。
@@ -216,14 +265,14 @@ title is the section heading」。
 | `python3 -B scripts/book/link-audit.py` | 9 册 / 5,951 链接 / 断链 0 / 缺页 0，exit 0 |
 | `npm run check` | 257 files，0 errors 0 warnings 0 hints |
 | `npm run validate:content` | OK: registry is consistent |
-| `npm run gen:coverage` | 无 diff |
+| `npm run gen:coverage` | 仅 `books/active-calculus-single/TRANSLATION_STATUS.json` 变化：`sec-1-8` 由 `0/369 draft residual 191` 变为 `369/369 approved residual 0`，整册 `filled 2445 → 2814`、`pct 15.06 → 17.33`、`readySections 7 → 8`、`pendingSections 45 → 44` |
 | `node --experimental-strip-types scripts/book/formula-check.mjs` | 9 册全部 `failures=0`，`all formulas typeset cleanly` |
-| `python3 -B scripts/book/pretext-import.py books/<id>/source.json --write`（7 册全量重导入） | 零失败；`fillin` 空格保留 27 / 23 个正文节点、158 / 49 处数学空位；容器裸文本注释 `container-text-dropped` 归零；`node scripts/book/verify-editions.mjs --pin` 重新盖章后，不带 `--pin` 复验通过 |
-| `node scripts/book/translate.mjs sync <book>`（7 册） | `needs retranslation 0 / vanished 0`；`active-calculus-single` carried 2,445（`status` 报 `units=2445/16234 ready=7`） |
-| `npm run test` | 40 文件 / **548 passed** |
+| `python3 -B scripts/book/pretext-import.py books/<id>/source.json --write`（7 册全量重导入） | 零失败；本轮因 `TYPO` 修复重导入，`sections / englishWords / formulas / anchors / images / macros` 与应译单元总数 79,715 逐项不变；`fillin` 空格保留 27 / 23 个正文节点、158 / 49 处数学空位；`container-text-dropped` 仍为 0；`--pin` 重新盖章后不带 `--pin` 复验通过 |
+| `node scripts/book/translate.mjs sync <book>`（7 册） | `needs retranslation 0 / vanished 0`；`active-calculus-single` carried 2,814（`status` 报 `units=2814/16234 ready=8`） |
+| `npm run test` | 40 文件 / **549 passed** |
 | `npm run build` | exit 0；1,976 页；Book pages 222，broken local links 0，largest gzip 104538 |
-| `node scripts/book/verify-editions.mjs` | exit 0；assets 3,412、links **44,896**、各册 manifest 指纹一致（无 drift），`books/editions.lock.json` 无改动 |
-| `npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | **222 passed / 0 failed / 6 skipped**（含 `tests/e2e/calculus.spec.ts` 12 条） |
+| `node scripts/book/verify-editions.mjs` | 不带 `--pin`：exit 0；assets 3,412、links **44,904**、各册 manifest 指纹与锁一致。本轮因改动英文树（第 3.2 节第 13 条）先用 `--pin` 重新盖章，`books/editions.lock.json` 中 7 册 `manifest` 指纹更新 |
+| `npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | **222 passed / 0 failed / 6 skipped**（含 `tests/e2e/calculus.spec.ts` 12 条）。首轮曾出现 1 例超时：`mobile-chromium › tests/e2e/unified.spec.ts` 综合检索用例在 3 worker 并发下跑到 30.5 s 触发 30 s 上限；单独复跑 1.1 s 通过，随后整套复跑 222 passed / 0 failed，判定为并发抖动而非功能回归（未调高超时、未改用例以回避） |
 | `npx playwright test --project=webkit-desktop` | **未能运行**：沙箱缺 GTK/Graphene/libevent/libopus/gstreamer/libavif/libmanette 等系统库（见 `ERRATA.md` 第 5 节） |
 | 干净环境复建 | 未执行（须先固定 TeX Live 组件与 Node ≥ 22.23.4，见 `NEXT_TASK.md`） |
 
@@ -237,8 +286,8 @@ title is the section heading」。
    各册最终状态相应为 `RELEASE_BLOCKED`（不是 `RELEASED_*`），翻译状态 `TRANSLATION_IN_PROGRESS`。
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
-4. **全量自然语言翻译未完成**：79,715 单元中已译 2,444（3.07%），其余 77,271 单元为 `PENDING`；
-   整节译毕仅 `active-calculus-single` 的前 7 节。
+4. **全量自然语言翻译未完成**：79,715 单元中已译 2,813（3.53%），其余 76,902 单元为 `PENDING`；
+   整节译毕仅 `active-calculus-single` 的前 8 节。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。
 6. **填空空位是静态排版，不是交互判分**：正文 `class="fillin"` 空位与公式内
    `\underline{\hspace{Nex}}` 只还原原题的作答位置，不接收输入、不判分；上游对应的
@@ -252,11 +301,14 @@ node scripts/book/translate.mjs status <book>                 # 单元进度
 node scripts/book/translate.mjs worklist <book> <section>     # 取某节待译单元
 node scripts/book/translate.mjs fill <book> <section> && \
   node scripts/book/translate.mjs apply <book> <section>      # 写回 zh 树
+python3 -B scripts/book/fill-from-table.py <book> <section> TABLE.json OUT.tsv
+  # TABLE.json 以单元 id 为键；fill-from-table 负责覆盖完整性与 ⟦ ⟧ ⟨ ⟩ 计数校验，
+  # 生成的 OUT.tsv 再喂给 `translate.mjs fill`。术语括注须写进这张表，否则重跑 fill 会被覆盖。
 python3 -B scripts/book/pretext-import.py books/<id>/source.json --write   # 仅在改动转换器后重导入
 python3 -B scripts/book/link-audit.py
 node --experimental-strip-types scripts/book/formula-check.mjs
 npm run check && npm run validate:content && npm run test && npm run build
-node scripts/book/verify-editions.mjs --pin
+node scripts/book/verify-editions.mjs --pin   # 仅改动英文树/转换器后需要；纯中文改动不带 --pin
 LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3 -B scripts/book/status-report.py
 ```
 

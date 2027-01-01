@@ -261,3 +261,38 @@ it('publishes a section on the terms it defines, with the English original along
  expect(blanks(zh)).toBe(blanks(en));
  expect(blanks(zh)).toBeGreaterThan(0);
 });
+
+it('glosses each key term once and keeps the section title free of English',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ const index=at('sec-1-8-tan-line-approx');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ expect((zh as any).review).not.toBe('draft');
+ expect(zh.tree.length).toBe(en.tree.length);
+ const runs=(doc:any)=>{
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   const kids=typeof node[0]==='string'?node.slice(2):node;
+   kids.forEach((child:any)=>{if(typeof child==='string')out.push(child);else walk(child);});
+  })(doc.tree);
+  return out;
+ };
+ const zhText=runs(zh).join(' ');
+ // A term that the English original names is glossed exactly where the Chinese first defines it.
+ for(const term of ['切线近似（tangent line approximation）','局部线性化（local linearization）',
+  '点斜式（point-slope form）','局部线性原理（principle of local linearity）']){
+  expect(zhText.split(term).length-1,term).toBe(1);
+ }
+ // Prose must not smuggle English through: glosses aside, three words in a row is untranslated.
+ const bare=(t:string)=>t.replace(/（[A-Za-z][A-Za-z ,.\/-]*）/g,'');
+ expect(runs(zh).some((t)=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/.test(bare(t)))).toBe(false);
+ // The heading doubles as the shelf label and breadcrumb, so it stays Chinese-only.
+ expect(book.sections[index].title.zh).toBe('切线近似');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).toContain('切线近似');
+ expect(html).not.toContain('The tangent line approximation');
+ expect(html).not.toContain('is concave down there');
+ const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
+ expect(blanks(zh)).toBe(blanks(en));
+});
