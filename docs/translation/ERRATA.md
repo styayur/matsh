@@ -123,6 +123,23 @@ python3 -B scripts/book/status-report.py                                  # 重�
     `apply sec-1-6-second-d` 现报 `389/389 ready`、`residual 0`。
     回归测试：`tests/universalia-integration.test.ts`
     「turns text written directly inside an upstream container into translatable prose」。
+17. **术语括注落在定义处而非字面首次出现处** — 见第 6 节的规则说明；
+    该规则使 §1.3 `4.4.1.0.1`、§1.4 `5.1.0.3.0` 与 §1.7 七个单元需要重新 `fill` + `apply`，
+    两节仍分别报 `407/407`、`246/246` `ready`。
+
+### 3.1 上游正文的文字与标记缺陷（照实译出，不作推断性修正）
+
+- `source/proteus/proteus-1-7.xml:65`：右极限一句写作 `as <m>t</m> gets close to 112`，
+  而对应的左极限一句（同文件第 60 行）为 `gets close to <m>112</m>`。上游少了一对 `<m>`，
+  112 因此以正文字形出现。译文保留「当 ⟦1⟧ 趋于 112 时的右极限」，既不擅自补数学标记，
+  也不改数值语义（112 天正是题干 `after 16 weeks (112 days)` 中的理发当日）。
+- `source/exercises/ez-1-7.xml:381`、`source/exercises/ez-1-7-D.xml:327`：
+  `the function is not continus at <m>a = -2</m>` — 上游拼写错误（`continus`），语义仍为“不连续”，译文按语义处理，不复制拼写错误。
+- `source/activities/act-1-7-1.xml:135`：`\lim_{x \to -2} f(x) does not exists` — 上游语法错误，译文按“不存在”处理。
+- `source/sec-1-7-lim-cont-diff.xml:51`、`:70`：交叉引用文字只有 `<xref ref="sec-1-2-lim">Section</xref>`，
+  未带节号。译文作「在⟨1⟩该节⟨/1⟩中…」，保留原链接、不补写“§1.2”，以免改变原文所示范围。
+- `source/exercises/ez-1-7.xml` 的作图提示保留上游符号：
+  `open circles (○) and filled circles (●)` → 「空心点（○）与实心点（●）」。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -154,7 +171,8 @@ python3 -B scripts/book/status-report.py                                  # 重�
   一个文件，与本分支改动文件交集为空），全部门禁重跑结果不变。
   本阶段在此之上继续提交进度；第 3 节 11、12、16 条的修复合法改变了英文树，已用
   `node scripts/book/verify-editions.mjs --pin` 重新盖章 `books/editions.lock.json`，
-  随后不带 `--pin` 复验通过；`git rev-list --left-right --count origin/main...HEAD` 左值为 0，
+  随后不带 `--pin` 复验通过；本阶段（§1.7 翻译与术语括注）未改英文树，`--pin` 后
+  `books/editions.lock.json` 无改动；`git rev-list --left-right --count origin/main...HEAD` 左值为 0，
   Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
@@ -167,13 +185,20 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（155 行）优先采用全国科学技术名词审定委员会公布词与大陆主流教材通行译法，重要术语首次出现保留英文原名。
+- 术语表 `docs/translation/GLOSSARY.tsv`（**171 行**，本轮新增 17 条）优先采用全国科学技术名词审定委员会
+  公布词与大陆主流教材通行译法，重要术语保留英文原名。
+  **括注位置规则**：英文原名只在**给出该术语定义的单元**括注一次，不在字面首次出现处括注。
+  原因：同一英文句子在书内会重复出现（§1.7 有 30 余个单元的英文完全相同，
+  `The table below gives values of the difference quotient ...` 在 §1.3 出现 4 次），
+  若按字面首次出现括注，同一英文句在不同单元会得到不同中文，属译文自相矛盾。
+  本轮据此括注了 differentiable（§1.3）、cusp（§1.4），以及 §1.7 的
+  locally linear、jump、one-sided、left-hand limit、right-hand limit、hole、continuous、sharp corner。
 - 已定稿 `critical point` 的译法并补入相关条目（此前标为 `check` 的“极值点候选”一行改为）：
   临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
   依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
   “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的六节（`active-calculus-single` §1.1–§1.6）`residual 0`、`blank 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的七节（`active-calculus-single` §1.1–§1.7）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,058 单元全部为 `TRANSLATED`），未虚构任何人工审校。
-  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,059，多出的单元 `2.3.1`
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 2,444 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 2,445，多出的单元 `2.3.1`
   原文即专有名词 `WeBWorK`，中英同形、不含中文字符，故不计入 `status-report.py` 的保守计数。

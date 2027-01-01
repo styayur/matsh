@@ -221,3 +221,43 @@ it('turns text written directly inside an upstream container into translatable p
  expect(html).toContain('切线位于图像的下方');
  expect(html).not.toContain('the tangent line lies below the graph');
 });
+
+it('publishes a section on the terms it defines, with the English original alongside',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const at=(id:string)=>book.sections.findIndex(s=>s.id===id);
+ const index=at('sec-1-7-lim-cont-diff');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ // The gate that lets a Chinese page be served at all: reviewed, and still matching upstream.
+ expect((zh as any).review).not.toBe('draft');
+ expect(zh.tree.length).toBe(en.tree.length);
+ // A term is introduced where it is defined, so the reader can meet the English original there.
+ const prose=(doc:any)=>{
+  // A term may sit inside an emphasised or linked child, so read every run of reader text.
+  // TeX lives in node attributes and never reaches this collector.
+  const out:string[]=[];
+  (function walk(node:any){
+   if(!Array.isArray(node))return;
+   // A tree is a list of sibling nodes, an element is [tag, attrs, ...children].
+   const kids=typeof node[0]==='string'?node.slice(2):node;
+   kids.forEach((child:any)=>{
+    if(typeof child==='string')out.push(child);else walk(child);
+   });
+  })(doc.tree);
+  return out;
+ };
+ const zhText=prose(zh).join(' ');
+ for(const term of ['连续（continuous）','可导','局部线性（locally linear）','单侧（one-sided）',
+  '左极限（left-hand limit）','右极限（right-hand limit）','空洞（hole）','跳跃（jump）','尖角（sharp corner）']){
+  expect(zhText,term).toContain(term);
+ }
+ // No English sentence may survive as prose: three words in a row would mean an untranslated unit.
+ expect(prose(zh).some((t)=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/.test(t))).toBe(false);
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).toContain('极限、连续与可导');
+ expect(html).not.toContain('is continuous at');
+ expect(html).not.toContain('the overall limit does not exist');
+ // Fill-in blanks are structural: losing one would silently shorten an exercise.
+ const blanks=(doc:any)=>[...elements(doc.tree)].filter(([tag])=>tag==='fillin').length;
+ expect(blanks(zh)).toBe(blanks(en));
+ expect(blanks(zh)).toBeGreaterThan(0);
+});

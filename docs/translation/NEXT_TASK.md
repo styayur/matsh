@@ -2,10 +2,10 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，77,657 单元待译）
+## T1 全量自然语言翻译（7 册，77,271 单元待译）
 
-已完成 2,058 单元（保守口径；册内登记 2,059，含 1 个专有名词单元 `WeBWorK`），
-即 `active-calculus-single` §1.1–§1.6 六节整节译毕并 `review: approved`。
+已完成 2,444 单元（保守口径；册内登记 2,445，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.7 七节整节译毕并 `review: approved`。
 以节为批次推进，每批后跑门禁并提交一次进度。
 
 ```sh
@@ -19,14 +19,15 @@ node scripts/book/translate.mjs sync <book>                            # 须报 
 python3 -B scripts/book/link-audit.py
 node --experimental-strip-types scripts/book/formula-check.mjs
 npm run check && npm run validate:content && npm run test && npm run build
-node scripts/book/verify-editions.mjs --pin
+node scripts/book/verify-editions.mjs            # 仅当改动英文树/转换器时才加 --pin
 LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3 -B scripts/book/status-report.py
 ```
 
 `scripts/book/fill-from-table.py` 拒绝两类静默缺陷：整节未覆盖（按 id 列出）与 `⟦ ⟧ ⟨ ⟩` 标记计数不符；
-同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）。
+同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）；
+术语的英文原名括注只写在**定义处且英文全库唯一**的单元，避免同一英文句出现两种中文（见 `ERRATA.md` 第 6 节）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §1.7 `sec-1-7-lim-cont-diff`（386 单元）起的剩余章节 →
+建议起始：`active-calculus-single` §1.8 `sec-1-8-tan-line-approx` 起的剩余章节 →
 `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
@@ -60,6 +61,9 @@ GFDL 1.2 声明位于 `\lowertitleback`，参考 PDF `/data/upstream/vc.pdf`。
 - 容器裸文本已停止丢失（`ERRATA.md` 第 3 节 16 条）：ProTEUS 卡片题面与 `<alert>` 标签现为可译单元，
   后续各册翻译须覆盖这些新增单元（全库应译单元 77,923 → 79,715）；
   卡片排序、配对一类的上游活动在本译本仍为**静态呈现**，不得声称为可交互判分组件。
+- 上游正文的文字与标记缺陷（拼写 `continus`、语法 `does not exists`、`proteus-1-7.xml:65` 缺 `<m>`、
+  `<xref>` 文字仅为 “Section”）已按原文语义照实译出并登记于 `ERRATA.md` 第 3.1 节；
+  是否向上游提交勘误属对外可见动作，需用户授权后另行处理，本仓库不擅自“修正”原书。
 
 ## T4 书架与检索集成实测（P4/M2/M3）
 
