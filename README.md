@@ -62,8 +62,10 @@ docs/            build, math-verification, i18n, content-model, limitations
 ```
 
 ## Develop
+Use Node.js 24 and npm from the project root.
+
 ```sh
-npm install
+npm ci
 npm run dev            # http://localhost:4321/matsh/
 ```
 `/matsh/` base is required — the whole site is built for the GitHub Pages
@@ -86,8 +88,6 @@ Regenerate the chapter map after upstream syncs: `node scripts/gen_chapters.mjs`
 (requires the local Quarto tree; see `docs/`).
 
 ## Deployment
-Pushing `main` runs `.github/workflows/ci.yml` (gates) and
-`.github/workflows/deploy.yml` (verify → build → publish to GitHub Pages at the
-`/matsh` sub-path).
+A push to `main` starts [CI](.github/workflows/ci.yml). After verification, CI calls the [deployment workflow](.github/workflows/deploy.yml), which checks that the tested revision is still at the tip of `main` and publishes the tested build under `/matsh/`.
 
 See the [security policy](SECURITY.md) for private reporting instructions.

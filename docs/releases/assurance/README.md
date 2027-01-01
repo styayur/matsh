@@ -1,4 +1,4 @@
-# Assurance 施工记录
+# Assurance · 入口故障与构建验证
 
 2026-12-26 基线 25cd014。匿名 Chromium 访问 /matsh 经 301 进入 /matsh/，200 文档中的刷新标记实际指向 /zh-CN，丢失项目目录、查询和片段，随后在 github.io 和 styayur.co.uk 两次收到 404。见 [原始导航](production-before.json)。直接打开带语言的目录可以阅读。根目录改为共用首页模板，章节增加 78 个稳定片段，修复滑块和语言切换时的地址丢失。
 
