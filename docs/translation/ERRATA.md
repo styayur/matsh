@@ -185,6 +185,22 @@ python3 -B scripts/book/status-report.py                                  # 重�
   译文在对应位置补足「。」（「…似乎 ⟦3⟧ 且 ⟦5⟧。每种情形只需考虑…」），只补句读，不增删语义。
 - `source/sec-2-2-sin-cos.xml:127`（§2.2 内）：`careful analysis of the graph of<m>f(x) = 2^x</m>` —
   正文与行内公式之间上游缺空格。译文同样紧邻排版（「仔细分析⟦7⟧的图像」），以免引入原文没有的间隔。
+- `source/exercises/ez-2-3.xml:835`、`source/exercises/ez-2-3-D.xml:800`（§2.3 内）：
+  `we expect that the car will ues about <m>0.082</m> more liters of fuel per hour` —
+  上游把 `use` 误作 `ues`。译文作「每小时大约要多耗 ⟦11⟧ 升燃油」，按语义处理，不复制拼写错误。
+- `source/exercises/ez-2-3.xml:388`、`source/exercises/ez-2-3-D.xml:353`（§2.3 内）：
+  `For all values of <m>t</m> for which , the product rule applies` —
+  `for which` 之后的条件在上游整段缺失，留下悬空逗号。译文作「对所有满足条件的 ⟦1⟧ 值，乘积法则都适用」，
+  **不臆测缺失的条件**（该句所在的 (d) 问只讨论分段线性函数 ⟦5⟧ 与 ⟦7⟧，补任何具体条件都是推断）。
+- `source/exercises/ez-2-3.xml:744-746`、`source/exercises/ez-2-3-D.xml:709-711`（§2.3 内）：
+  `<m>g'(80) = -0.16</m>.` 之后又另起 `kilometers per liter per kilometer per hour.` ——
+  上游把一个句子写成两段并叠用句点。译文合为一句「…以及 ⟦2⟧ 千米每升每千米每小时。」，只保留一个句末标点。
+- **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
+  转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
+  全部草稿中该形态共 **3,125** 个单元（`active-calculus-single` 67 个）。
+  中文译文一律去掉「标点前的空格」：已修 `sec-1-5-units` 的 `5.13.0.3.1.1` 与 `sec-2-3-prod-quot` 的 `4.3.7.0`
+  两处（其余已发布节此前未复现）。修根须改英文树，届时须重新 `apply` 全部已发布节并
+  `verify-editions.mjs --pin` 重新盖章，故列入 `NEXT_TASK.md` T3 单独处理，不在本轮夹带。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
