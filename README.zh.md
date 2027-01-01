@@ -49,7 +49,7 @@ src/
   components/      Rich、CodeBlock、Experiment（规范化的八段式布局）
   layouts/         Base（导航、目录、搜索、信息、语言、状态保持）
   pages/           [lang]/首页、实验、章节；search-index 端点；404
-  styles/          global.css（Pearlite 风格的浅色设计令牌）
+  styles/          global.css 与 tokens.css（纸白、暖白和深色主题）
 public/julia/      可复现的 Julia 参考环境
 scripts/           gen_chapters.mjs · gen_coverage.mjs · validate_content.mjs · gen_refs.jl · assert_refs_match.mjs
 tests/             math.test.ts · content.test.ts · audit.test.ts · coverage.test.ts · refs.test.ts · expr.test.ts · teaching.test.ts · e2e/（Playwright）
@@ -57,8 +57,10 @@ docs/              构建、数学核验、多语言、内容模型、已知限�
 ```
 
 ## 开发
+在项目根目录使用 Node.js 24 和 npm。
+
 ```sh
-npm install
+npm ci
 npm run dev            # http://localhost:4321/matsh/
 ```
 `/matsh/` 基路径为必需——整站按 GitHub Pages 项目子路径构建。
@@ -76,5 +78,4 @@ npm run test:e2e         # Playwright（Chromium/Firefox/WebKit + 移动端）�
 上游同步后重新生成章节映射：`node scripts/gen_chapters.mjs`（需本地 Quarto 目录，见 `docs/`）。
 
 ## 部署
-推送 `main` 触发 `.github/workflows/ci.yml`（验收门禁）与
-`.github/workflows/deploy.yml`（校验 → 构建 → 发布到 GitHub Pages 的 `/matsh` 子路径）。
+向 `main` 推送后，[CI](.github/workflows/ci.yml) 先构建和验证站点，再调用[部署工作流](.github/workflows/deploy.yml)。部署前会确认 `main` 仍指向通过验证的提交，然后将该构建发布到 GitHub Pages 的 `/matsh/` 路径。
