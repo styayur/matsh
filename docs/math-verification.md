@@ -1,44 +1,49 @@
 # Mathematical correctness
 
-Correctness is a first-class acceptance gate, not an afterthought. Three
-independent layers corroborate every numeric claim shown on the site.
+## Numerical tests
 
-## 1. A tested numerical core (`src/math/calculus.ts`)
-Framework-free functions the experiments call directly. The Vitest suite
-(`tests/math.test.ts`, 21 cases) asserts analytic identities and convergence
-rates, e.g.:
-- derivative of `x²` → `2x`; higher-order via finite-difference weights, step
-  scaled as `h = ε^(1/(order+2))` to balance truncation vs round-off.
-- `riemann`/`trapezoid`/`simpson` on `x²` over `[0,2]` → `8/3`, with the expected
-  `O(1/n²)` (midpoint/trap) and higher-order (Simpson) error decay.
-- `newton` on the book's own `x⁵−x−1` → `1.1673039782614187`, `f(root) < 1e-9`.
-- `taylorCoeffs(exp,0,n)` = `1/k!` and `T_n(1) → e` monotonically.
-- `arcLength` of a radius-2 semicircle → `2π`.
-- `euler`/`heun` on `y'=y` → `e³`, Heun error ≪ Euler error at the same `h`.
+Run `npm test` from the repository root after `npm ci`.
+[The core tests](../tests/math.test.ts) exercise the functions in
+[`src/math/calculus.ts`](../src/math/calculus.ts). For example, they check that
 
-Run: `npm run test`.
+- the first derivative of `x³` at 2 is 12 and the second derivative of `x⁴` at 1 is 12,
+- the midpoint and trapezoidal rules approximate the integral of `x²` on `[0, 1]` as `1/3`,
+- Simpson’s rule integrates `sin(x)` on `[0, π]` to 2,
+- Newton’s method for `x⁵ − x − 1` uses `5x⁴ − 1` and gives a root near `1.1673039782614187` with absolute residual below `1e-9`,
+- the Taylor coefficients of `exp(x)` at zero agree with `1/k!` through order six,
+- a parametric semicircle of radius 2 has length `2π`, and
+- for `y′ = y`, `y(0) = 1`, Heun’s method at step size 0.05 gets closer to `e` at `t = 1` than Euler’s method does.
 
-## 2. Per-experiment `checks`
-Each experiment declares 1–3 short bilingual claims it actually satisfies
-(`checks: [{ en, zh }]`), surfaced on the page next to the live readout. The
-readout is computed by the *same* functions the unit tests verify, so the number
-you watch change is the number under test.
+## Reading an experiment
 
-## 3. Julia ground truth (`public/julia/`, `scripts/gen_refs.jl`)
-The browser never runs Julia (that is not faked). Instead,
-`julia --project=public/julia scripts/gen_refs.jl` recomputes the reference
-constants using independent engines — `Calculus.jl` (`D`, `integrate`),
-`ForwardDiff.jl` (exact AD), `QuadGK.jl` (adaptive quadrature), `Roots.jl`
-(bisection), `SymPy.jl` (symbolic Taylor), `DifferentialEquations.jl`
-(`Tsit5`). When the TypeScript and Julia values agree to the stated tolerance,
-the mathematics is confirmed by two unrelated implementations.
+An experiment can include bilingual `checks` alongside the live readout.
+These notes describe what to look for. To see which inputs and tolerances
+the tests cover, compare the experiment’s `readout` in `src/data/exp/` with
+the cases in `tests/math.test.ts` and `tests/refs.test.ts`.
 
-## Handling of the hard parts
-- **Discontinuities / asymptotes:** curves return `NaN`/`±Infinity` outside the
-  domain; the SVG path splitter (`src/visualizations/svg.ts` → `curvePaths`)
-  never connects across a gap and also splits on large `|Δy|` jumps, so `1/x`,
-  `tan` and piecewise functions render correctly.
-- **Domains:** sampling respects the function's real domain (e.g. `sqrt`, `log`,
-  `1/x²` improper tail).
-- **Precision:** display uses `fmt` (6 significant digits); tests use tolerances
-  matched to the method's order, not hand-picked passes.
+## Regenerating the Julia references
+
+The browser runs the TypeScript calculations. To check the committed
+reference values independently, run these commands from the repository
+root with Julia 1.10 and Node.js 24. Choose an unused output filename.
+
+```sh
+julia --startup=no scripts/gen_refs.jl julia_refs_new.json
+node scripts/assert_refs_match.mjs tests/fixtures/julia_refs.json julia_refs_new.json
+```
+
+The generator uses Julia’s built-in facilities for analytic formulas,
+composite Simpson integration, bisection and fourth-order Runge–Kutta
+steps. The comparison uses each reference’s absolute tolerance.
+[`tests/refs.test.ts`](../tests/refs.test.ts) compares TypeScript results
+against the committed values, including the Newton iterates.
+The packages in [the optional Julia environment](../public/julia/README.md)
+are for running textbook snippets separately.
+
+## Reading a plotted curve
+
+[`curvePaths`](../src/visualizations/svg.ts) breaks the path at nonfinite
+samples and checks for large vertical jumps. Sampling can miss a singularity
+between points. Check the domain before interpreting a line across a
+possible asymptote. The displayed values are rounded. Use the underlying
+numbers and the tolerance in the test when comparing results.
