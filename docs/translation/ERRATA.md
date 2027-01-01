@@ -127,7 +127,9 @@ python3 -B scripts/book/status-report.py                                  # 重�
   `RELEASE_BLOCKED`（翻译状态仍为 `TRANSLATION_IN_PROGRESS`）。为达到 push-ready，已把上游主线
   `origin/main@5768307` 以 `git merge --no-ff` 并入分支（合并提交 `f2587eb`，零冲突；两侧改动文件交集为空，
   上游唯一代码改动是 `src/lib/book-render.ts` 的读者订正数组，与本分支的中文教材渲染路径无关），
-  合并后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 6，全部门禁重跑结果不变。
+  合并后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 9（主线随后又推进到
+  `079db88`，已再次 `git merge --no-ff`，合并提交 `cfbc02e`，上游改动仅 `src/lib/book-render.ts`
+  一个文件，与本分支改动文件交集为空），全部门禁重跑结果不变。
   本阶段在此之上继续提交进度；因 `fillin` 修复合法改变了英文树，已用
   `node scripts/book/verify-editions.mjs --pin` 重新盖章 `books/editions.lock.json`，
   随后不带 `--pin` 复验通过；Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。

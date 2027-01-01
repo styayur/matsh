@@ -81,15 +81,15 @@ PDF/EPUB 受阻不得阻塞已合格的在线 HTML 与离线 ZIP。
 ## T7 发行与部署（M6/P7）— `RELEASE_BLOCKED`（用户已授权以 push-ready 分支交付）
 
 用户决定：**不向本环境提供凭据**，以 push-ready 分支 `calc-zh-editions` 交付；各册最终状态保持 `RELEASE_BLOCKED`，
-翻译状态保持 `TRANSLATION_IN_PROGRESS`。已 `git merge --no-ff origin/main`（`5768307` → 合并提交 `f2587eb`，零冲突），
-分支现可快进推送。本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
+翻译状态保持 `TRANSLATION_IN_PROGRESS`。已两次 `git merge --no-ff origin/main`
+（`5768307` → 合并提交 `f2587eb`；`079db88` → 合并提交 `cfbc02e`，零冲突），分支现可快进推送。本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
 因此**未执行** push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
 
 由用户本人执行（本环境无法代跑）。取回分支（bundle 已随交付提供，无需本环境凭据）：
 
 ```sh
 git clone https://github.com/styayur/matsh && cd matsh
-git bundle verify ../calc-zh-editions-<head>.bundle     # 须 is okay，且要求 origin/main@5768307
+git bundle verify ../calc-zh-editions-<head>.bundle     # 须 is okay，且要求已含 origin/main@079db88
 git fetch ../calc-zh-editions-<head>.bundle calc-zh-editions:calc-zh-editions
 git rev-parse calc-zh-editions                          # 与交付说明中的 HEAD 一致
 git push origin calc-zh-editions

@@ -143,18 +143,22 @@ title is the section heading」。
 
 - 用户授权：**不提供凭据，以 push-ready 分支 `calc-zh-editions` 交付**，各册发行状态保持 `RELEASE_BLOCKED`。
   因此本轮不执行 `git push`、PR、合并、Pages/Actions 部署、Release 上传与匿名下载复验，也不声称任何已上线地址。
-- 为满足 push-ready（可无冲突快进推送）：`origin/main` 在本地工作期间推进到 `5768307`
-  （“docs: explain 33 calculus and Julia examples in both reader languages (#41)”），分支与主线曾 5/5 分叉。
-  实查两侧改动文件集合**不相交**（上游 18 个文件 vs 本分支 3,096 个文件，交集为空；
+- 为满足 push-ready（可无冲突快进推送）：`origin/main` 在本地工作期间两次推进。
+  第一次推进到 `5768307`（“docs: explain 33 calculus and Julia examples in both reader languages (#41)”），
+  分支与主线曾 5/5 分叉；实查两侧改动文件集合**不相交**（上游 18 个文件 vs 本分支 3,096 个文件，交集为空；
   上游唯一代码改动是向 `src/lib/book-render.ts` 的 `corrections` 数组追加 33 条中文/英文读者订正，
   该数组只服务于 Julia 读者页，与本分支的 `src/library/render-edition.ts` 无关）。
-  已 `git merge --no-ff origin/main`（合并提交 `f2587eb`），零冲突；合并后
-  `git rev-list --left-right --count origin/main...HEAD` = **0 / 6**，即 `origin/main` 是 HEAD 的祖先。
+  已 `git merge --no-ff origin/main`（合并提交 `f2587eb`），零冲突。
+  随后主线又推进到 `079db88`（“docs: annotate 157 more examples in 27 Calculus with Julia chapters (#43)”），
+  本次新增改动**只涉及 `src/lib/book-render.ts` 一个文件**（619 行读者订正），与本分支 3,542 个改动文件的交集为空；
+  再次 `git merge --no-ff origin/main`（合并提交 `cfbc02e`），零冲突。
+  合并后 `git rev-list --left-right --count origin/main...HEAD` = **0 / 9**，即 `origin/main` 是 HEAD 的祖先；
+  全部闸门在合并后复跑，数值与合并前逐项一致（1,976 页、222 教材页、0 断链、546 单测、222 端到端）。
 - 合并后全部闸门重跑，下表数值即**合并后**复跑所得，与合并前逐项一致。
 - 交付入口：仓库 `https://github.com/styayur/matsh`，分支 `calc-zh-editions`。
   因本环境无凭据、无法推送，分支对象另以带前置条件的 Git bundle 离线交付，命令固定为
   `git bundle create calc-zh-editions-<head>.bundle origin/main..calc-zh-editions`
-  （`git bundle verify` 须报 `is okay`，要求接收方已含 `origin/main@5768307`）；
+  （`git bundle verify` 须报 `is okay`，要求接收方已含 `origin/main@079db88`）；
   bundle 文件名与 SHA-256 随该次交付单独记录（`BUNDLE-SHA256.txt`），不写入分支内文档，避免自指。
   推送与后续发行需用户本人执行（见 `NEXT_TASK.md` T7）。
 
@@ -162,7 +166,7 @@ title is the section heading」。
 
 | 命令 | 结果 |
 | --- | --- |
-| `git merge --no-ff origin/main` | 零冲突（合并提交 `f2587eb`）；`git rev-list --left-right --count origin/main...HEAD` = 0 / 6 |
+| `git merge --no-ff origin/main` | 两次均零冲突（`f2587eb` 并入 `5768307`，`cfbc02e` 并入 `079db88`）；`git rev-list --left-right --count origin/main...HEAD` = 0 / 9 |
 | `python3 -B scripts/book/link-audit.py` | 9 册 / 5,951 链接 / 断链 0 / 缺页 0，exit 0 |
 | `npm run check` | 257 files，0 errors 0 warnings 0 hints |
 | `npm run validate:content` | OK: registry is consistent |
@@ -179,7 +183,7 @@ title is the section heading」。
 ## 5. 阻断（不掩饰）
 
 1. **发行授权已确定为 push-ready 分支交付，但推送本身仍未执行**：用户授权不使用凭据，
-   分支 `calc-zh-editions`（已含 `origin/main@5768307`，可快进推送；本阶段最终 HEAD 记在交付的
+   分支 `calc-zh-editions`（已含 `origin/main@079db88`，可快进推送；本阶段最终 HEAD 记在交付的
    bundle 文件名 `calc-zh-editions-<head>.bundle` 中，其 SHA-256 随该次交付单独记录，不写入分支）即为交付物。
    本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
    因此推送、PR、合并、Pages/Actions 部署、Release 附件与匿名下载 SHA-256 复验**均无法由本环境执行**。
