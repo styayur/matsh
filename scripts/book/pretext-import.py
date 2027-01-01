@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pretext import Converter, parse, flatten, collect_ids, katexify, XID
+from texrender import Renderer
 
 HERE = os.path.abspath('.')
 WORDS = re.compile(r"[A-Za-z][A-Za-z'\-]*")
@@ -212,6 +213,47 @@ def image_index(spec, here):
     return out
 
 
+PREAMBLE_XML = re.compile(r'<latex-image-preamble>(.*?)</latex-image-preamble>', re.S)
+XML_COMMENT = re.compile(r'<!--.*?-->', re.S)
+
+
+def preamble_text(path):
+    """The TeX a book declares for its own <latex-image> figures.
+
+    PreTeXt keeps it in a <latex-image-preamble> element, either in a file of its own
+    or inside the book information; the comments around it are XML markup, not TeX, and
+    the entities inside it are the XML ones, so > and & reach LaTeX as characters."""
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        raw = fh.read()
+    m = PREAMBLE_XML.search(raw)
+    if not m:
+        raw = raw
+    else:
+        raw = XML_COMMENT.sub('', m.group(1))
+    for ent, ch in (('&#x9;', '\t'), ('&#9;', '\t'), ('&lt;', '<'), ('&gt;', '>'),
+                    ('&quot;', '"'), ('&apos;', "'"), ('&amp;', '&')):
+        raw = raw.replace(ent, ch)
+    return raw
+
+
+def tex_renderer(spec, here):
+    """A compiler for figures the book gives as TeX source rather than as files."""
+    cfg = spec.get('texFigures')
+    if not cfg:
+        return None
+    pre = cfg.get('preamble', '')
+    if cfg.get('preambleFile'):
+        pre += preamble_text(os.path.join(here, cfg['preambleFile'])) + '\n'
+    return Renderer(cache=os.path.join(here, cfg.get('cache', '.cache/texfigures')),
+                    preamble=pre,
+                    paths=[os.path.join(here, p) for p in cfg.get('paths', [])],
+                    style_files=[os.path.join(here, p)
+                                 for p in cfg.get('styleFiles', [])],
+                    packages=cfg.get('packages'),
+                    libraries=cfg.get('libraries'),
+                    timeout=cfg.get('timeout', 120))
+
+
 def measure(tree):
     words = formulas = nodes = 0
     stack = list(tree)
@@ -276,6 +318,9 @@ def main():
     print('%s: %d math macros loaded from upstream, %d LaTeX-only definitions skipped'
           % (book, len(macros), dropped))
     resources = {}
+    figures = tex_renderer(spec, HERE)
+    if figures:
+        print('%s: compiling TeX-source figures with the book preamble' % book)
     chapters, notes, repairs, records = [], [], [], []
     tw = tm = ta = 0
     for k, el in pages:
@@ -287,6 +332,7 @@ def main():
         conv.out_dir = spec.get('outDir', 'public/texts')
         conv.image_license = spec['license']
         conv.tex_fix = [(p, r) for p, r in spec.get('texFix', [])]
+        conv.tex_render = figures
         tree = []
         for i, c in enumerate(list(el)):
             node = conv.node(c, {'depth': 1}, i)

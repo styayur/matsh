@@ -738,7 +738,9 @@ class Converter:
             return self.sect(el, ctx, order, t)
         if t in ('remark', 'observation', 'observation', 'proof', 'objectives'):
             return self.block(el, ctx, order, t)
-        if t in ('video', 'interactive', 'asymptote', 'sageplot', 'latex-image',
+        if t == 'latex-image':
+            return self.texfigure((el.text or '').strip(), el, order)
+        if t in ('video', 'interactive', 'asymptote', 'sageplot',
                  'static', 'dynamic', 'program', 'java', 'javascript'):
             return self.embed(el, ctx, order, t)
         # generic container: recurse and splice
@@ -841,12 +843,18 @@ class Converter:
 
     def image(self, el, ctx, order):
         raw = (el.get('source') or '').strip()
+        tex = ''
         if not raw:
             for c in list(el):
-                if c.tag in ('latex-image', 'image', 'static', 'weblink'):
+                if c.tag == 'latex-image':
+                    tex = (c.text or '').strip()
+                    break
+                if c.tag in ('image', 'static', 'weblink'):
                     raw = (c.text or '').strip()
                     if raw:
                         break
+        if tex:
+            return self.texfigure(tex, el, order)
         if not raw:
             return None
         path = self.find_image(raw)
@@ -863,6 +871,37 @@ class Converter:
             self.notes.append(['image-missing', raw])
             return None
         return ['img', a]
+
+    def texfigure(self, source, el, order):
+        """Draw a figure the book gives as TeX source instead of as a file.
+
+        The TeX is the author's, compiled with the author's own preamble; a source
+        that will not build is reported as unrendered, never substituted."""
+        alt = norm(' '.join(d.text or '' for d in el.iter() if d.tag == 'description'))
+        a = {'id': self.anchor('image', el.get(XID), order, source), 'kind': 'image'}
+        if alt:
+            a['alt'] = alt[:1500]
+        render = getattr(self, 'tex_render', None)
+        file = render.svg(source) if render else None
+        if not file:
+            self.notes.append(['image-unrendered',
+                               ' '.join(source.split())[:90]])
+            return None
+        a['src'] = self.stage_tex(file)
+        return ['img', a]
+
+    def stage_tex(self, file):
+        data = open(file, 'rb').read()
+        d = hashlib.sha256(data).hexdigest()
+        key = d + '.svg'
+        self.resources.setdefault(key, {'name': key, 'sha256': d,
+                                        'license': self.image_license,
+                                        'origin': 'compiled from the source TeX'})
+        out = os.path.join(self.out_dir, key)
+        os.makedirs(self.out_dir, exist_ok=True)
+        if not os.path.exists(out):
+            open(out, 'wb').write(data)
+        return key
 
     def find_image(self, raw):
         if re.match(r'^https?://', raw):
