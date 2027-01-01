@@ -1,0 +1,111 @@
+name: Published page check
+on:
+  push:
+    branches: [verify/reader-check-079db88d7]
+permissions: {}
+jobs:
+  browser:
+    if: github.repository_id == '1512384641' && github.actor_id == '324560549' && github.event.created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          python - <<'PYCODE'
+          from playwright.sync_api import sync_playwright,expect
+          import hashlib
+          url='https://styayur.github.io/matsh/'
+          sha='079db88d7abe5b53d93f7150719fcde524a054b0'
+          with sync_playwright() as pw:
+           b=pw.chromium.launch()
+           for width in [1280,375]:
+            p=b.new_page(viewport=dict(width=width,height=840),locale='zh-CN')
+            r=p.goto(url)
+            assert r.ok
+            p.set_default_timeout(45000)
+            def revision():
+             rev=p.request.get(url+'revision.json',headers={'Cache-Control':'no-cache'})
+             assert rev.ok and rev.json()['sha']==sha
+             return rev.json()
+            meta=revision()
+            info=p.request.get(url+'source-info.json').json()
+            assert info['repository']=='styayur/matsh' and info['commit']==sha and info['indexSha256']==hashlib.sha256(r.body()).hexdigest()
+            anchor='<a href="./source-info.html" aria-label="Source and licenses · 源码与许可" title="Source and licenses · 源码与许可" style="position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#253142dc;color:white;text-decoration:none;font:italic bold 16px Georgia,serif">i</a>'.encode()
+            assert r.body().count(anchor)==1
+            built=r.body().replace(anchor,b'')
+            assert r.ok and len(built)==meta['homeHTML'] and hashlib.sha256(built).hexdigest()=='cff9d2f69331ec6ef9b3bb419073c0866ee0ca2392b3b22d058d90ce0b083e68'
+            print('Homepage and source link verified',width,len(built),len(r.body()))
+            assert '可视化微积分' in r.body().decode('utf-8')
+            def visit(rel):
+             res=p.goto(url+rel,wait_until='domcontentloaded')
+             assert res.ok and p.url.split('#')[0]==url+rel.split('#')[0]
+             return res
+            visit('zh-CN/library/')
+            shelf=p.locator('#volume-linear-algebra')
+            expect(shelf.locator('h3 a')).to_be_visible()
+            assert '/matsh/linear-algebra/' in shelf.locator('h3 a').get_attribute('href')
+            target='books/linear-algebra/ERRATA.zh-CN.md'
+            for path in ['linear-algebra/','linear-algebra/Chapter3/Injectivity_and_surjectivity.html']:
+             visit(path)
+             link=p.locator('.matsh-nav').get_by_role('link',name='勘误',exact=True)
+             expect(link).to_be_visible()
+             expect(link).to_have_attribute('href','https://github.com/styayur/matsh/blob/main/'+target)
+             assert link.evaluate('e => e.getBoundingClientRect().right <= innerWidth+1')
+            doc=p.request.get('https://raw.githubusercontent.com/styayur/matsh/'+sha+'/'+target)
+            assert doc.ok
+            data=doc.body()
+            assert hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()=='2038757b8a89cd61725b777181ce7f76a9e45515'
+            assert 'E-14 单射性练习' in data.decode() and '这两个解相同' in data.decode()
+            print(width,'E14 navigation and pinned erratum OK')
+            def check(lang,slug,number,needle,prefix=''):
+             expect(p.locator('[data-reader]')).to_have_attribute('data-reader',slug)
+             art=p.locator('article.book-body[lang="'+lang+'"]')
+             expect(art.locator('.formula math').first).to_be_attached()
+             cell='cell-'+str(number)
+             note=art.locator('#'+prefix+'erratum-'+cell)
+             expect(note).to_have_count(1)
+             note.scroll_into_view_if_needed()
+             expect(note).to_be_visible()
+             expect(note).to_contain_text('Correction' if lang=='en' else '勘误')
+             expect(note).to_contain_text(needle)
+             assert note.evaluate('(e,id) => e.nextElementSibling?.id === id && e.scrollWidth <= e.clientWidth+1 && e.getBoundingClientRect().right <= innerWidth+1',prefix+cell)
+             expect(art.locator('#'+prefix+cell+' pre.julia').first).to_be_attached()
+             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            cases=[('integrals-integration-by-parts',5,'sin(x) + C'),('precalc-exp-log-functions',4,'72 ÷ 8'),('derivatives-first-second-derivatives',68,'−2π')]
+            for slug,num,needle in cases:
+             visit('zh-CN/read/'+slug+'/')
+             check('zh-CN',slug,num,needle)
+             p.locator('[data-translation]').click()
+             expect(p.locator('html')).to_have_attribute('data-lang','en')
+             check('en',slug,num,needle)
+             bi='bilingual/read/'+slug+'/'
+             online=visit(bi)
+             check('zh-CN',slug,num,needle)
+             check('en',slug,num,needle,'en-')
+             print(width,slug,'zh, en and bilingual notes OK')
+            digest=hashlib.sha256(online.body()).hexdigest()
+            local=p.locator('details#local-data')
+            if not local.evaluate('e => e.open'):
+             local.locator(':scope > summary').click()
+            local.locator('.offline [data-action="save"]').click()
+            expect(local.locator('.offline output')).to_contain_text('已保存，可离线阅读',timeout=65000)
+            p.wait_for_function('() => !!navigator.serviceWorker.controller')
+            assert p.evaluate('async ([name,key]) => (await caches.has(name)) && !!(await (await caches.open(name)).match(key))',['matsh-reader-'+sha,url+bi])
+            p.context.set_offline(True)
+            try:
+             offline=p.reload(wait_until='domcontentloaded')
+             assert offline.ok and offline.from_service_worker
+             assert hashlib.sha256(offline.body()).hexdigest()==digest
+             check('zh-CN',slug,num,needle)
+             check('en',slug,num,needle,'en-')
+            finally:
+             p.context.set_offline(False)
+            assert revision()['sha']==sha
+            print(width,'offline reload from service worker matched online page',digest)
+
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            print(width,sha,'PASS')
+            p.close()
+           b.close()
+          PYCODE
