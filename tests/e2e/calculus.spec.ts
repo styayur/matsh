@@ -89,3 +89,22 @@ test('Chinese full text, TeX and title search reach the translated anchors, and 
   });
   expect(dup, 'one anchor may not name two blocks').toEqual([]);
 });
+
+test('fill-in blanks survive the import and the translation, and the reading title is the section heading', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  // §1.5 asks the student to complete sentences; upstream marks those holes with <fillin>,
+  // an empty element that a naive importer erases, leaving statements that read as nonsense.
+  await page.goto('zh-CN/texts/' + book + '/sec-1-5-units/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('导数的解读、估计与使用');
+  const blanks = zh.locator('.fillin');
+  const zhBlanks = await blanks.count();
+  expect(zhBlanks, 'every blank of the source is still there').toBeGreaterThan(0);
+  await expect(blanks.first()).toBeVisible();
+  expect(await blanks.first().evaluate(el => getComputedStyle(el).borderBottomWidth)).not.toBe('0px');
+  expect(await blanks.first().getAttribute('aria-label')).toBe('填空处');
+
+  await page.goto('en/texts/' + book + '/sec-1-5-units/');
+  const enBlanks = await page.locator('article[data-edition=en] .fillin').count();
+  expect(zhBlanks, 'no blank invented or lost in translation').toBe(enBlanks);
+});

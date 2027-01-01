@@ -115,8 +115,10 @@ def clean(tree):
             kids = clean(kids)
         n[2:] = kids
         has_text = any(isinstance(c, str) and c.strip() for c in kids)
-        protected = n[0] == 'math' or n[1].get('kind') in (
-            'image', 'code', 'verbatim', 'server-only')
+        # A fill-in blank is an empty element by design: it is the hole the student fills in,
+        # so it has to survive the sweep that removes nodes which ended up empty.
+        protected = n[0] == 'math' or n[0] == 'fillin' or n[1].get('kind') in (
+            'image', 'code', 'verbatim', 'server-only', 'fillin')
         if protected or has_text or kids:
             out.append(n)
     return out
@@ -456,6 +458,10 @@ def main():
                'sections': len(chapters), 'englishWords': tw, 'formulas': tm,
                'anchors': ta, 'images': len(resources), 'macros': len(macros),
                'sourceCorrections': len(repairs),
+               # conversionNotes is a sorted sample capped for readability; the counts
+               # are what the progress record must report, otherwise a residual class
+               # with hundreds of occurrences looks like a single note.
+               'conversionNoteCounts': dict(sorted(kinds.items())),
                'conversionNotes': sorted(set('%s %s' % (a, b) for a, b in notes))[:40],
                'groupTitles': groups,
                'foldedHeadings': dict(sorted(folded.items()))},

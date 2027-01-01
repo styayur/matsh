@@ -581,6 +581,16 @@ class Converter:
                 if done:
                     buf.append(done + ' ')
                 return
+            if t == 'fillin':
+                # A blank the reader is meant to write in, placed inside a formula
+                # (Active Calculus asks for f'(x) or a table entry this way).  It has
+                # no text of its own, so without a rendering here the exercise loses
+                # its answer slot entirely.  KaTeX cannot size a gap in "ch", so the
+                # character count becomes that many "ex", the closest metric width.
+                chars = re.sub(r'\D', '', node.get('characters') or '') or '10'
+                self.notes.append(['fillin-math-blank', chars])
+                buf.append('\\underline{\\hspace{%sex}}' % chars)
+                return
             if node.text:
                 buf.append(node.text)
             kids = list(node)
@@ -688,6 +698,15 @@ class Converter:
                      'kind': 'code' if t != 'pre' else 'verbatim'}, body]
         if t == 'title':
             return self.title(el, ctx, order)
+        if t == 'fillin':
+            # Active Calculus leaves a blank inside a sentence the student completes, e.g.
+            # "means that the instantaneous rate of change of <fillin/> when …".  The element
+            # carries no text, so the generic fallback would silently erase the blank and turn
+            # the exercise statement into nonsense; keep it as an atomic placeholder instead.
+            chars = re.sub(r'\D', '', el.get('characters') or '') or '20'
+            chars = str(min(200, max(1, int(chars))))
+            self.notes.append(['fillin-blank', chars])
+            return ['fillin', {'kind': 'fillin', 'characters': chars}]
         if t == 'image':
             return self.image(el, ctx, order)
         if t == 'figure':

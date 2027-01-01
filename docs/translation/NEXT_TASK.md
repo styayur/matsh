@@ -2,9 +2,10 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，76,599 单元待译）
+## T1 全量自然语言翻译（7 册，76,256 单元待译）
 
-已完成 1,324 单元（`active-calculus-single` §1.1–§1.4 四节整节译毕并 `review: approved`）。
+已完成 1,667 单元（保守口径；册内登记 1,668，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.5 五节整节译毕并 `review: approved`。
 以节为批次推进，每批后跑门禁并提交一次进度。
 
 ```sh
@@ -25,7 +26,8 @@ LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3
 `scripts/book/fill-from-table.py` 拒绝两类静默缺陷：整节未覆盖（按 id 列出）与 `⟦ ⟧ ⟨ ⟩` 标记计数不符；
 同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §1.5 起的剩余章节 → `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
+建议起始：`active-calculus-single` §1.6 `sec-1-6-second-d`（380 单元，含 14 个正文填空空格）起的剩余章节 →
+`clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
 
@@ -52,6 +54,9 @@ GFDL 1.2 声明位于 `\lowertitleback`，参考 PDF `/data/upstream/vc.pdf`。
 - 复核 `dropped-dynamic`（722）、`dropped-static`（722）、`dropped-interactive`（6）、`dropped-program`（10）：
   逐类给出处置说明（不实现 DoenetML 求值的决策已在 `ERRATA.md` 第 4 节记录），不得静默丢弃。
 - WeBWorK（上游 1,947 题）文本缺失须在读者页面可见地说明。
+- 填空空格已停止丢失（`ERRATA.md` 第 3 节 11–12 条）：正文 `fillin` 节点 27 / 23 个、数学空位 279 / 67 处。
+  后续须复核两点：一是空位宽度换算（`ch` 与 `ex`）在 PDF 与窄屏下的排版；二是这些空位为静态呈现，
+  不得包装成可交互判分功能。
 
 ## T4 书架与检索集成实测（P4/M2/M3）
 

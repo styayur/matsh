@@ -72,6 +72,35 @@ python3 -B scripts/book/status-report.py                                  # 重�
 10. **中文版本不得被公式顺序检查误伤** — `scripts/universalia/formula-audit.mjs:verifyRenderedFormulas()`
     新增 `order` 参数；中文版本以 `order=false` 调用（`scripts/book/verify-editions.mjs:136`），
     按 id 配对要求每个公式出现且仅出现一次且 TeX 逐字节相同，只允许顺序变化。
+11. **`<fillin>` 填空空格在正文中被静默删除** — 上游 `<fillin characters="N"/>` 无文本，转换后是空 inline
+    节点，又被 `scripts/book/pretext-import.py:clean()` 的“清空空元素”逻辑删掉，作答位置整体消失。
+    表现为 §1.5 的活动读作“该汽车已行驶 miles 时的瞬时变化率”（数量与单位被吞）。
+    修复：`scripts/book/pretext.py:node()` 新增 `fillin` 分支返回 `['fillin',{'kind':'fillin','characters':N}]`
+    并记 `fillin-blank`；`clean()` 的 `protected` 判定纳入 `fillin`。
+    渲染：`src/library/render-edition.ts` 输出 `class="fillin"`（`role="textbox"`、`aria-label="填空处"`、
+    `width:Nch`），`src/library/editions.ts` 的 `Attributes` 增 `characters?:string`，
+    样式位于 `src/pages/[lang]/texts/[book]/[chapter].astro` 的 `article :global(.fillin)`
+    （教材阅读页容器是 `<article>`，早期写在 `src/styles/reader.css` 的 `.book-body` 作用域内不生效）。
+    修复后保留正文空格：`active-calculus-single` 27 个、`active-prelude` 23 个节点。
+12. **`<fillin>` 在数学环境内仍被丢弃** — 上游该元素多数写在 `<mrow>`/`<md>` 内
+    （`active-calculus-single/source/exercises/ez-8-1.xml:660`：`f'(x) \amp= <fillin characters="10"/>`），
+    而 `pretext.py:tex()` 的遍历只拼接节点文本，空元素无痕消失，练习的作答槽位缺失。
+    修复：`tex()` 内 `walk()` 为 `fillin` 生成 `\underline{\hspace{<N>ex}}` 并记 `fillin-math-blank`；
+    KaTeX 不支持 `ch` 单位，故取“N 个字符宽 = N ex”的换算，且已实测两种下划线空位写法均可排版。
+    修复后数学空位：`active-calculus-single` 279 处、`active-calculus-multi` 67 处（上游元素
+    208 / 49 个，其余位于未导入的动态/仅服务端内容或按 PreTeXt 的重复包含展开）。
+13. **阅读页中文标题不是节标题** — `scripts/book/translate.mjs` 的 `apply` 以“最深单元先应用”的顺序
+    取第一个 h1–h6 作为 `zhTitle`，命中的是节内预习活动或例题标题（§1.5 曾显示「人口增长」）。
+    改为收集全部标题（含 `depth`、`seq`）后取最浅者。修正后 §1.1–§1.5 与 `manifest.json`
+    英文标题逐一对应：我们如何度量速度？／极限的概念／函数在某一点处的导数／导函数／导数的解读、估计与使用。
+14. **转换项计数被样例截断误导** — `books/<id>/source-report.json` 的 `conversionNotes` 是
+    `sorted(set(...))[:40]`，按前缀统计会把 693 次 `dropped-dynamic` 记为 1 次。
+    修复：导入器另存出现次数 `conversionNoteCounts`，`scripts/book/status-report.py` 改以其为 `pending` 依据；
+    第 4 节表内数字现取自该字段。
+15. **未翻译册的待译工作量显示为 0** — `scripts/book/translate.mjs:status` 只读 `zh/index.json`，
+    未 `apply` 过的小节没有条目，单元数记为 0（`active-calculus-multi`、CLP 四册显示 `units=0/0`）。
+    改为在无登记时回退到 `drafts/<section>.json` 的单元数；复测七册单元合计 77,923，与
+    `docs/translation/TRANSLATION_STATUS.json` 一致。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -99,6 +128,9 @@ python3 -B scripts/book/status-report.py                                  # 重�
   `origin/main@5768307` 以 `git merge --no-ff` 并入分支（合并提交 `f2587eb`，零冲突；两侧改动文件交集为空，
   上游唯一代码改动是 `src/lib/book-render.ts` 的读者订正数组，与本分支的中文教材渲染路径无关），
   合并后 `git rev-list --left-right --count origin/main...HEAD` = 0 / 6，全部门禁重跑结果不变。
+  本阶段在此之上继续提交进度；因 `fillin` 修复合法改变了英文树，已用
+  `node scripts/book/verify-editions.mjs --pin` 重新盖章 `books/editions.lock.json`，
+  随后不带 `--pin` 复验通过；Git bundle 按该阶段最终 HEAD 重新导出并给出新 SHA-256。
 - **GitHub 凭据缺失**：本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在。
   因此 `git push`、Release 附件上传、Pages 部署、发行后匿名下载与 SHA-256 复验**均未执行**。
   分支对象改由带前置条件的 Git bundle 离线交付（见 `PROGRESS.md` 第 3.5 节、`NEXT_TASK.md` T7）。
@@ -115,6 +147,8 @@ python3 -B scripts/book/status-report.py                                  # 重�
   临界点 / critical point、临界数 / critical number、临界值 / critical value，并注明与“驻点 / stationary point”（仅导数为零）的区分；
   依据为上游原文：`active-calculus-single` 对临界数、临界点、临界值的定义，以及 `clp-3` 中
   “a critical point (or a stationary point)” 的并列用法。该词在已整节译毕的 §1.1–§1.4 中尚未出现，不影响既有译文。
-- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的四节（`active-calculus-single` §1.1–§1.4）`residual 0`、`blank 0`。
+- 已清除一次误操作引入的 128 条 `zh == en` 恒等占位译文（例：`Introduction → Introduction`），复核结果：已整节译毕的五节（`active-calculus-single` §1.1–§1.5）`residual 0`、`blank 0`。
 - 单元状态取值仍为 `PENDING / TRANSLATED / LANGUAGE_REVIEWED / MATH_REVIEWED / BUILT / VERIFIED / BLOCKED`；
-  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 1,324 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  截至本次统计 `LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0（已译 1,667 单元全部为 `TRANSLATED`），未虚构任何人工审校。
+  两个口径差 1：`books/active-calculus-single/TRANSLATION_STATUS.json` 记 1,668，多出的单元 `2.3.1`
+  原文即专有名词 `WeBWorK`，中英同形、不含中文字符，故不计入 `status-report.py` 的保守计数。

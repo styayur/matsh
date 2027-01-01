@@ -8,6 +8,8 @@ const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const mathCache=new Map<string,string>();
 // An online-only exercise leaves nothing to reproduce; the reader says so in its own language.
 const serverOnly={en:'In the original text this is an online exercise whose statement is served by the exercise system, so only its heading appears in this offline edition.',zh:'原题在英文版中为在线交互式习题，其题目文本由习题系统提供，未随源文件发布，因此本离线版仅保留其标题。'};
+// A fill-in blank from the source text: an underline the reader completes.
+const blankLabel={en:'fill in the blank',zh:'填空处'};
 export function typeset(tex:string,display:boolean,macros:Content['macros']){
  if(tex.length>16384||/\\(?:href|url|includegraphics|html\w+|def|gdef|newcommand|require|input)\b/.test(tex))throw Error('Unsafe or oversized math');
  const input=tex.replace(/_\\bs\s*(\{[^{}]*\}|[a-zA-Z])/g,'_{\\bs{$1}}').replace(/^\$(?=\d)/,'\\$');
@@ -33,6 +35,11 @@ export function renderEdition(book:Textbook,index:number,language:Language,lang:
    return '<span'+attributes+' class="formula'+(a.display?' display':'')+'" data-tex="'+escape(a.tex)+'">'+typeset(a.tex,!!a.display,doc.macros)+'</span>';
   }
   if(a.kind==='server-only')return '<p'+attributes+'>'+escape(serverOnly[language==='zh'?'zh':'en'])+'</p>';
+  if(tag==='fillin'){
+   const n=Math.min(200,Math.max(1,Number(a.characters)||20));
+   return '<span'+attributes+' class="fillin" style="width:'+n+'ch" role="textbox" aria-label="'
+     +escape(blankLabel[language==='zh'?'zh':'en'])+'">&nbsp;</span>';
+  }
   if(!tags.has(tag))throw Error('Unsupported tag '+tag);
   if(a.kind)attributes+=' data-kind="'+escape(a.kind)+'"';
   for(const k of ['start','colspan','rowspan','type','value'] as const){

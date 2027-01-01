@@ -9,12 +9,12 @@
    "brokenTargets": 0,
    "missingPages": 0
   },
-  "formulas": "formula-check.mjs: 9 books, failures=0, all formulas typeset cleanly (2027-01-01, after merging origin/main@5768307)",
-  "astroCheck": "astro check: 257 files, 0 errors, 0 warnings, 0 hints",
-  "contentValidation": "validate:content: OK, registry is consistent",
-  "unitTests": "vitest: 40 files, 544 passed",
-  "build": "npm run build: exit 0; 1976 pages; dist audit assets=3412 links=44838; verify-editions no drift",
-  "endToEnd": "playwright chromium-desktop+firefox-desktop+mobile-chromium: 219 passed, 6 skipped; webkit-desktop not run (missing system libraries)",
+  "formulas": "node --experimental-strip-types scripts/book/formula-check.mjs：9 册 failures=0（multi 22599/8094、single 67396/19200、prelude 27288/9524、clp-1 20299/8827、clp-2 23632/12362、clp-3 24257/10196、clp-4 19151/8825、ims 2353/1258、random 79172/27164），all formulas typeset cleanly；在合并 origin/main@5768307 并修复 fillin 空格（正文 27/23 节点、数学 279/67 处）后全量重导入复跑",
+  "astroCheck": "npm run check：astro check 257 files，0 errors / 0 warnings / 0 hints",
+  "contentValidation": "npm run validate:content：OK: registry is consistent.",
+  "unitTests": "npm run test：40 files / 546 tests passed",
+  "build": "npm run build：exit 0，1976 page(s) built，Book pages 222，broken local links 0，assets 3412，links 44851",
+  "endToEnd": "npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3：222 passed / 6 skipped；webkit-desktop 因沙箱缺 GTK/Graphene 等系统库无法运行",
   "cleanRoomRebuild": null,
   "humanCollation": null
  },
@@ -29,12 +29,13 @@
     "ratio": 0.0
    },
    "pending": {
-    "dropped-dynamic": 1,
-    "dropped-static": 1,
-    "server-only-answer": 1,
-    "server-only-hint": 1,
-    "server-only-solution": 1,
-    "statementless-exercise": 35
+    "dropped-dynamic": 29,
+    "dropped-static": 29,
+    "server-only-answer": 6,
+    "server-only-hint": 396,
+    "server-only-solution": 2,
+    "statementless-exercise": 140,
+    "statementless-exploration": 29
    },
    "corrections": 12
   },
@@ -43,18 +44,19 @@
    "sections": 52,
    "units": {
     "total": 16118,
-    "translated": 1324,
-    "pending": 14794,
-    "ratio": 0.082144
+    "translated": 1667,
+    "pending": 14451,
+    "ratio": 0.103425
    },
    "pending": {
-    "dropped-dynamic": 1,
-    "dropped-interactive": 1,
-    "dropped-static": 1,
+    "dropped-dynamic": 693,
+    "dropped-interactive": 3,
+    "dropped-static": 693,
     "server-only-answer": 1,
-    "server-only-hint": 1,
-    "server-only-solution": 1,
-    "statementless-exercise": 28
+    "server-only-hint": 372,
+    "server-only-solution": 2,
+    "statementless-exercise": 373,
+    "statementless-exploration": 89
    },
    "corrections": 208
   },
@@ -68,11 +70,12 @@
     "ratio": 0.0
    },
    "pending": {
-    "dropped-interactive": 1,
-    "dropped-program": 1,
-    "server-only-answer": 1,
-    "server-only-solution": 1,
-    "statementless-exercise": 36
+    "dropped-interactive": 3,
+    "dropped-program": 10,
+    "server-only-answer": 8,
+    "server-only-solution": 64,
+    "statementless-exercise": 815,
+    "unresolved-xref": 1
    },
    "corrections": 464
   },

@@ -4,6 +4,8 @@ import {assess,tasks} from '../src/universalia/assessment';
 import {executeProgram} from '../src/universalia/program';
 import {concepts,edges,paths,concept} from '../src/universalia/concepts';
 import {textbooks,chapter,elements} from '../src/library/editions';
+import {renderEdition} from '../src/library/render-edition';
+import type {Lang} from '../src/lib/types';
 import {fields} from '../src/universalia/books';
 import julia from '../books/julia/index.json';
 import {verifyRenderedFormulas} from '../scripts/universalia/formula-audit.mjs';
@@ -151,4 +153,36 @@ it('checks every path step and counts textbook concepts separately from applicat
  requireGraph({concepts,edges,paths});
  expect(()=>requireGraph({concepts,edges:[...edges,{...edges[0],from:edges[0].to,to:edges[0].from,sources:[...edges[0].sources].reverse()}],paths})).toThrow();
  expect(()=>requireGraph({concepts,edges,paths:paths.filter(p=>p.steps.some(c=>c.book.startsWith('fields/')))})).toThrow();
+});
+
+it('carries every fill-in blank of the imported calculus text into both reader editions',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-1-5-units');
+ const doc=chapter(book,index,'en');
+ const blanks=[...elements(doc.tree)].filter(([,a])=>a.kind==='fillin');
+ expect(blanks.length).toBeGreaterThan(0);
+ expect(blanks.every(([,a])=>/^\d+$/.test(a.characters||''))).toBe(true);
+ for(const [language,lang] of [['en','en'],['zh','zh-CN']] as const){
+  const {html}=renderEdition(book,index,language,lang as Lang,'/');
+  // One rendered blank per source blank, and no marker may leak into the page.
+  expect((html.match(/class="fillin"/g)||[]).length).toBe(blanks.length);
+  expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ }
+ const zh=chapter(book,book.sections.findIndex(s=>s.id==='sec-1-5-units'),'zh');
+ expect(zh.tree.length).toBe(doc.tree.length);
+});
+
+it('keeps a blank written inside a formula identical in both reader editions',()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-1-2-lim');
+ const blanks=(language:'en'|'zh')=>[...elements(chapter(book,index,language).tree)]
+  .filter(([tag,a])=>tag==='math'&&/\\underline\{\\hspace\{\d+ex\}\}/.test(a.tex||''));
+ const found=blanks('en');
+ // The upstream source asks the reader to fill a gap inside a displayed formula;
+ // losing it would silently shorten an exercise, so the TeX must survive both editions.
+ expect(found.length).toBeGreaterThan(0);
+ expect(blanks('zh').length).toBe(found.length);
+ expect(blanks('zh').map(([,a])=>a.tex)).toEqual(found.map(([,a])=>a.tex));
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect((html.match(/kaTeX-underline|munder/g)||[]).length).toBeGreaterThan(0);
 });

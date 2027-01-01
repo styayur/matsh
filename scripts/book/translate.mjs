@@ -255,6 +255,11 @@ if (mode === 'apply') {
     const original = load(section);
     const doc = JSON.parse(JSON.stringify(original));
     let filled = 0, skipped = 0, blank = 0, zhTitle = null;
+    // The reading title has to be the section's own heading.  Units are applied deepest
+    // first (so nested replacements survive), which is the wrong order for picking the
+    // *first* heading met — an example title inside the section would win.  Collect every
+    // heading with its marker depth and document order, then take the shallowest one.
+    const titles = [];
     const order = [...w.units].sort((a, b) =>
       b.i.split('.').length - a.i.split('.').length ||
       (+b.i.split('.').pop()) - (+a.i.split('.').pop()));
@@ -288,8 +293,15 @@ if (mode === 'apply') {
       assert(kids.length, 'empty rebuild: ' + u.i);
       node.length = 2;
       node.push(...kids);
-      if (!zhTitle && /^h[1-6]$/.test(u.t)) zhTitle = clean.replace(/\u27E[6789]\/?\d+\u27E[6789]/g, '').trim();
+      if (/^h[1-6]$/.test(u.t)) {
+        titles.push({ depth: u.i.split('.').length, seq: w.units.indexOf(u),
+          text: clean.replace(/\u27E[6789]\/?\d+\u27E[6789]/g, '').trim() });
+      }
       filled++;
+    }
+    if (titles.length) {
+      titles.sort((a, b) => a.depth - b.depth || a.seq - b.seq);
+      zhTitle = titles[0].text;
     }
     const tidy = (node) => {
       const kids = node.slice(2);
@@ -377,10 +389,17 @@ if (mode === 'apply') {
 if (mode === 'status') {
   const indexFile = root + '/zh/index.json';
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : {};
+  // A section never applied yet still has a worklist, and reporting it as zero
+  // units would hide the pending translation work from the progress record.
+  const drafted = (id) => {
+    const file = root + '/drafts/' + id + '.json';
+    if (!existsSync(file)) return 0;
+    return JSON.parse(readFileSync(file, 'utf8')).units.length;
+  };
   const rows = manifest.chapters.map((c) => {
     const t = index[c.id];
     return {id: c.id, words: c.words, formulas: c.formulas, anchors: c.anchors,
-      units: t?.units ?? 0, filled: t?.filled ?? 0,
+      units: t?.units ?? drafted(c.id), filled: t?.filled ?? 0,
       pct: t?.units ? +(100 * t.filled / t.units).toFixed(1) : 0,
       review: t?.review ?? 'PENDING', residual: t?.residual ?? 0};
   });

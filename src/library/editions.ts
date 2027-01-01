@@ -6,7 +6,7 @@ export type Language='zh'|'en';
 export type Node=string|[string,Attributes,...Node[]];
 type Attributes={
  id?:string;kind?:string;page?:string;target?:string;href?:string;src?:string;alt?:string;
- display?:boolean;tex?:string;number?:number;start?:string;colspan?:string;rowspan?:string;type?:string;value?:string;
+ display?:boolean;tex?:string;number?:number;start?:string;colspan?:string;rowspan?:string;type?:string;value?:string;characters?:string;
 };
 export type Content={tree:Node[];macros:Record<string,string>;changes:[string,string][];resources:string[]};
 type Source={id:string;file:string;upstream:string;title:string;digest:string;anchors:number};
