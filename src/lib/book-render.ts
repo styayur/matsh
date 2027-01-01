@@ -11,6 +11,15 @@ import type { BookPage } from './book';
 // Insert only after annotation, so source hashes, ordinal anchors and saved
 // student work stay tied to the upstream edition. Fail on stale corrections.
 const corrections=[
+ {slug:'integrals-mean-value-theorem',cell:'cell-6',match:'v_0 t + a',
+  zh:'第一项中，代入上下限前的原函数是 v₀u + au²/2。对 u 从 0 到 t 积分，位移为 v₀t + at²/2 = t(v₀ + vₜ)/2。速度始终非负时，这也是路程。',
+  en:'In the first choice the antiderivative is v₀u + au²/2. Evaluating it from 0 to t gives the displacement v₀t + at²/2 = t(v₀ + vₜ)/2. This also gives the distance traveled if the velocity stays nonnegative.'},
+ {slug:'integrals-partial-fractions',cell:'cell-7',match:'integrate(A*x/((a*x)^2 + 1)^4, x)',
+  zh:'上文配方时，平移不改变二次项系数。若 a ≠ 0，取 d = b/(2a)，则 a(x−d)² + b(x−d) + c = ax² + c − b²/(4a)。',
+  en:'In the preceding calculation, shifting the variable leaves the leading coefficient unchanged. For a ≠ 0, set d = b/(2a). Then a(x−d)² + b(x−d) + c = ax² + c − b²/(4a).'},
+ {slug:'integrals-partial-fractions',cell:'cell-27',match:'x - 2\\\\alpha x',
+  zh:'第一项漏写了首项的平方。实数 x、α、β 对应的两个共轭因子的积是 (x−α)² + β² = x² − 2αx + α² + β²。',
+  en:'The first choice drops the square on x. For real x, α and β the conjugate factors multiply to (x−α)² + β² = x² − 2αx + α² + β².'},
  {slug:'integrals-area-between-curves',cell:'cell-70',match:'ys = [0, 1.2, 2, 3]',
   zh:'题面第二个顶点是 (1, 1/2)，原代码写成 (1, 1.2)。沿竖直对角线分成两个三角形，高均为 1。按题面面积为 5/2，按代码为 1.8。',
   en:'The second vertex is (1, 1/2) in the question and (1, 1.2) in the code. The vertical diagonal divides the polygon into two triangles of height 1. The areas are 5/2 for the question and 1.8 for the code.'},
