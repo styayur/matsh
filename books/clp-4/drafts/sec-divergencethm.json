@@ -1,0 +1,5083 @@
+{
+ "section": "sec-divergencethm",
+ "source": "ee304005eed894d9d1a9c9c30d45490a3f6ce42948e60de536fdb8784c2dff0e",
+ "count": 846,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The Divergence Theorem",
+   "zh": null
+  },
+  {
+   "i": "1.0.5.0",
+   "t": "li",
+   "en": "For the divergence theorem, the integral on the left hand side is over a (three dimensional) volume and the right hand side is an integral over the boundary of the volume, which is a surface.",
+   "zh": null
+  },
+  {
+   "i": "1.0.5.1",
+   "t": "li",
+   "en": "For Green's and Stokes' theorems, the integral on the left hand side is over a (two dimensional) surface and the right hand side is an integral over the boundary of the surface, which is a curve.",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "The rest of this chapter concerns three theorems: the divergence theorem, Green's theorem and Stokes' theorem. Superficially, they look quite different from each other. But, in fact, they are all ⟨1⟩very⟨/1⟩ closely related and all three are generalizations of the fundamental theorem of calculus ⟦3⟧ The left hand side of the fundamental theorem of calculus is the integral of the derivative of a function. The right hand side involves only values of the function on the boundary of the domain of integration. The divergence theorem, Green's theorem and Stokes' theorem also have this form, but the integrals are in more than one dimension. So the derivatives are multidimensional, like the curl and divergence, and the integrands can involve vector fields. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "1.1",
+   "t": "p",
+   "en": "The divergence theorem is going to relate a volume integral over a solid ⟦1⟧ to a flux integral over the surface of ⟦3⟧. First we need a couple of definitions concerning the allowed surfaces. In many applications solids, for example cubes, have corners and edges where the normal vector is not defined. On the other hand, to be able to compute a flux integral over a surface, we certainly need that the set of points where the normal vector is not well-defined is small enough that the existence of the flux integral is not jeopardized. This is the case for ⟨5⟩piecewise smooth⟨/5⟩ surfaces, which we now define.",
+   "zh": null
+  },
+  {
+   "i": "1.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.2.1.1.0.0",
+   "t": "li",
+   "en": "A surface is ⟨1⟩smooth⟨/1⟩ if it has a parametrization ⟦3⟧ with continuous partial derivatives ⟦6⟧ and ⟦9⟧ and with ⟦12⟧ nonzero.",
+   "zh": null
+  },
+  {
+   "i": "1.2.1.1.0.1",
+   "t": "li",
+   "en": "A surface is ⟨1⟩piecewise smooth⟨/1⟩ if it consists of a finite number of smooth pieces that meet along sharp curves and at sharp corners.",
+   "zh": null
+  },
+  {
+   "i": "1.3.1.1.0",
+   "t": "p",
+   "en": "It is also known as Gauss's theorem. Johann Carl Friedrich Gauss (17771855) was a German mathematician. Throughout the 1990's Gauss's portrait appeared on the German ten-mark banknote. In addition to Gauss's theorem, the Gaussian distribution (the bell curve), degaussing and the CGS unit for the magnetic field, and the crater Gauss on the Moon are named in his honour.",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "Here are sketches of a smooth surface (a sausage) and a piecewise smooth surface (an ice-cream cone), followed by the divergence theorem⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "1.5.1",
+   "t": "h2",
+   "en": "Divergence Theorem",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.1.1.0.3.1.0",
+   "t": "p",
+   "en": "We are going to consistently use the notation ⟦1⟧(thing) to denote the boundary of (thing).",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ be a bounded solid with a piecewise smooth surface⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ be a vector field that has continuous first partial derivatives at every point of ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ Then ⟦3⟧ where ⟦5⟧ is the outward unit normal of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.6",
+   "t": "p",
+   "en": "Like the fundamental theorem of calculus, the divergence theorem expresses the integral of a derivative of a function (in this case a vector-valued function) over a region in terms of the values of the function on the boundary of the region.",
+   "zh": null
+  },
+  {
+   "i": "1.7.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "1.7.1",
+   "t": "p",
+   "en": "Note that in Theorem ⟨1⟩⟨/1⟩ we are assuming that the vector field ⟦3⟧ has continuous first partial derivatives at ⟨5⟩every⟨/5⟩ point of ⟦7⟧. If that is not the case, for example because ⟦9⟧ is not defined on all of ⟦11⟧, then the conclusion of the divergence theorem can fail. An example is ⟦13⟧, ⟦15⟧. See Example⟨17⟩⟨/17⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.8.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "1.8.1.26.1.0",
+   "t": "p",
+   "en": "Mutatis mutandis.",
+   "zh": null
+  },
+  {
+   "i": "1.8.1",
+   "t": "p",
+   "en": "We have to show that ⟦1⟧ Note that the left hand side is a sum of three terms one involving ⟦4⟧, one involving ⟦6⟧ and one involving ⟦8⟧ and the right hand side is a sum of three terms one involving ⟦12⟧, one involving ⟦14⟧ and one involving ⟦16⟧. We'll just show that the ⟦18⟧ terms on the left hand side and right hand side are equal, i.e. that ⟦20⟧ Showing that the ⟦22⟧ terms match and the ⟦24⟧ terms match is done in the same way⟨26⟩⟨26.0⟩Footnote⟨/26.0⟩⟦26.1⟧⟨/26⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.8.2",
+   "t": "p",
+   "en": "⟨0⟩Special Geometry⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "1.8.3",
+   "t": "p",
+   "en": "We'll first assume that the solid has the special form ⟦1⟧ where ⟦3⟧ is some subset of the ⟦5⟧-plane. We can further assume that, for each ⟦7⟧, we have ⟦9⟧. After we're finished with this special case, we'll handle the general case.",
+   "zh": null
+  },
+  {
+   "i": "1.8.4",
+   "t": "p",
+   "en": "Let's work on ⟦1⟧ first. As in the figure below,",
+   "zh": null
+  },
+  {
+   "i": "1.8.6.4.0",
+   "t": "li",
+   "en": "The top is ⟦1⟧ . By ⟨4⟩⟨/4⟩, on ⟦6⟧ ⟦9⟧ As ⟦12⟧ is to be the outward normal, it must point upwards on ⟦15⟧ . That's why we have chosen, and emphasised, the ⟨18⟩⟦18.0⟧⟨/18⟩ sign. So ⟦20⟧ and ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "1.8.6.4.1",
+   "t": "li",
+   "en": "The bottom is ⟦1⟧ . By ⟨4⟩⟨/4⟩, on ⟦6⟧ ⟦9⟧ As ⟦12⟧ is to be the outward normal, it must point downwards on ⟦15⟧ . That's why we have chosen the ⟨18⟩⟦18.0⟧⟨/18⟩ sign. So ⟦20⟧ and ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "1.8.6.4.2",
+   "t": "li",
+   "en": "The side is ⟦1⟧ . It runs vertically. Hence on ⟦4⟧ the normal vector to ⟦7⟧ is parallel to the ⟦10⟧ -plane so that ⟦13⟧ and ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "1.8.6",
+   "t": "p",
+   "en": "the surface ⟦1⟧ consists of three pieces the top, the bottom and the side. We'll consider each in turn. ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "1.8.7",
+   "t": "p",
+   "en": "So all together ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.8.8",
+   "t": "p",
+   "en": "Now let us examine ⟦1⟧ by the fundamental theorem of calculus. That's exactly what we had to show. The integrals (⟦3⟧) and (⟦5⟧) are equal.",
+   "zh": null
+  },
+  {
+   "i": "1.8.9",
+   "t": "p",
+   "en": "⟨0⟩General Geometry⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "1.8.10.5.1.0",
+   "t": "p",
+   "en": "We are assuming that ⟦1⟧ is ⟨3⟩reasonable⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.8.10",
+   "t": "p",
+   "en": "Now we'll drop the assumption on ⟦1⟧ that we imposed in the ⟨3⟩Special Geometry⟨/3⟩ section above. The key idea that makes the proof work is that we can cut up any⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ ⟦7⟧ into pieces, each of which does obey the special assumption that we just considered. Consider, for example, the sausage shaped solid in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "1.8.12.17.0",
+   "t": "li",
+   "en": "the boundary, ⟦1⟧ , of ⟦4⟧ is the union of ⟦7⟧ and the shaded disk ⟦10⟧ (the cut introduced by the cleaver). On the cut ⟦13⟧ , the outward pointing normal to ⟦16⟧ is ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.8.12.17.1",
+   "t": "li",
+   "en": "The boundary, ⟦1⟧ , of ⟦4⟧ is the union of ⟦7⟧ and the shaded disk ⟦10⟧ . On the cut ⟦13⟧ , the outward pointing normal to ⟦16⟧ is ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.8.12",
+   "t": "p",
+   "en": "Call the sausage ⟦1⟧. Cut it into two halves by running a cleaver horizontally through its centre. This splits the solid ⟦3⟧ into two halves, ⟦5⟧ and ⟦7⟧ as in the figure on the right above. It also splits the boundary ⟦9⟧ of ⟦11⟧ into two halves ⟦13⟧ and ⟦15⟧, also as in the figure on the right above. Note that ⟦17⟧ Now both ⟦19⟧ and ⟦21⟧ do satisfy the assumption of the ⟨23⟩Special Geometry⟨/23⟩ section above. So ⟦25⟧ Here ⟦27⟧ is the surface ⟦29⟧ with normal vector ⟦31⟧ and ⟦33⟧ is the surface ⟦35⟧ with normal vector ⟦37⟧. So the second and fourth integrals are identical except that ⟦39⟧ in the second integral and ⟦41⟧ in the fourth integral. So they cancel exactly and ⟦43⟧ as desired.",
+   "zh": null
+  },
+  {
+   "i": "1.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.9.1.1",
+   "t": "p",
+   "en": "Evaluate the flux integral ⟦1⟧ where ⟦3⟧ is the outward normal to ⟦5⟧, which is the surface of the hemispherical region",
+   "zh": null
+  },
+  {
+   "i": "1.9.1.3",
+   "t": "p",
+   "en": "and ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.9.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.9.2.1.5.1.0",
+   "t": "p",
+   "en": "It's almost as though someone rigged the example with this in mind.",
+   "zh": null
+  },
+  {
+   "i": "1.9.2.1",
+   "t": "p",
+   "en": "The ⟦1⟧ in ⟦3⟧ suggests that a direct evaluation of the integral is difficult. So we'll use a little trickery to to evaluate it. Not surprisingly, considering that we have just proven the divergence theorem, the trick is to apply the divergence theorem⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩. Since ⟦7⟧ The divergence theorem tell us that ⟦9⟧ Spherical coordinates are perfect for this integral. (See Appendix ⟨11⟩⟨/11⟩, if you need to refresh your memory.) ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "1.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.10.1.1",
+   "t": "p",
+   "en": "Evaluate the flux integral ⟦1⟧ where ⟦3⟧ is the outward normal to ⟦5⟧, which is the part of the surface ⟦7⟧ with ⟦9⟧, and where ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.1.5.1.0",
+   "t": "p",
+   "en": "In fact, it is possible to evaluate this integral directly, if one recognizes that the ugly part of the integrand is odd under ⟦1⟧ and integrates to exactly zero.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.1",
+   "t": "p",
+   "en": "Again the ⟦1⟧ in ⟦3⟧ suggests that a direct evaluation is difficult⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ and again we'll apply the divergence theorem. But this time ⟦7⟧ is not the boundary of a solid ⟦9⟧. It is the portion of the cone outlined in red in the figure on the left below and does not have a top or bottom ⟨11⟩cap⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.3.57.1.0",
+   "t": "p",
+   "en": "You can review in §1.6 of the CLP-2 text.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.3",
+   "t": "p",
+   "en": "Fortunately, there is a solid ⟦1⟧ whose boundary, while not being equal to ⟦3⟧, at least contains ⟦5⟧. It is (unsurprisingly) ⟦7⟧ and is sketched in the figure on the right above. The boundary, ⟦9⟧, is the union of ⟦11⟧ and the two disks ⟦13⟧ So the divergence theorem gives ⟦15⟧ which implies ⟦17⟧ The point of this exercise is that the left hand side, which is not easy to evaluate directly, is the integral we want, while the three integrals on the right hand side are all easy to evaluate. We do so now. The outward normal to (the horizontal disk) ⟦19⟧ is ⟦21⟧. So ⟦23⟧ As ⟦25⟧ on ⟦27⟧, and ⟦29⟧ is a disk of radius ⟦31⟧, ⟦33⟧ Similarly, the outward normal to (the horizontal disk) ⟦35⟧ is ⟦37⟧. So ⟦39⟧ As ⟦41⟧ on ⟦43⟧, and ⟦45⟧ is a disk of radius ⟦47⟧, ⟦49⟧ Finally, as ⟦51⟧ ⟦53⟧ The volume of ⟦55⟧ can be easily computed using the first year technique⟨57⟩⟨57.0⟩Footnote⟨/57.0⟩⟦57.1⟧⟨/57⟩ of slicing ⟦59⟧ into thin horizontal pancakes like that sketched in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.5.3.0",
+   "t": "li",
+   "en": "thickness ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.5.3.1",
+   "t": "li",
+   "en": "a circular cross-section of radius ⟦1⟧ (remember that the outer boundary of ⟦4⟧ has equation ⟦7⟧ ), and hence has",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.5.3.2",
+   "t": "li",
+   "en": "cross-sectional area ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.5.3.3",
+   "t": "li",
+   "en": "volume ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.10.2.5",
+   "t": "p",
+   "en": "The pancake at height ⟦1⟧ has ⟦3⟧ So ⟦5⟧ and, all together ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "1.11.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.11.1.1",
+   "t": "p",
+   "en": "Evaluate the flux integral ⟦1⟧ where ⟦3⟧ is the upward normal to ⟦5⟧, which is the part of ⟦7⟧ with ⟦9⟧, and ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "1.11.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.11.2.1",
+   "t": "p",
+   "en": "This integral can be evaluated in much the same way as we evaluated the integral of Example⟨1⟩⟨/1⟩. We first define a solid ⟦3⟧ whose boundary ⟦5⟧ contains ⟦7⟧. A good, and hopefully obvious, choice is ⟦9⟧ The boundary of ⟦11⟧ is the union of ⟦13⟧, with outward pointing normal ⟦15⟧ (recall that the problem specifies that the symbol ⟦17⟧ refers to the upward pointing normal) and the disk ⟦19⟧ with outward pointing normal ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "1.11.2.3",
+   "t": "p",
+   "en": "So the divergence theorem gives ⟦1⟧ which implies ⟦3⟧ ⟦5⟧ is a circular disk of radius ⟦7⟧, and so has area ⟦9⟧. To evaluate the volume integral we slice ⟦11⟧ into horizontal pancakes with the pancake at height ⟦13⟧ having a circular cross-section of radius ⟦15⟧. (Recall that the boundary of ⟦17⟧ has ⟦19⟧.) So ⟦21⟧ Again, you can see that the actual integration is quite easy. All of the work (or at least all of the thinking) happens in the setup.",
+   "zh": null
+  },
+  {
+   "i": "1.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.12.1",
+   "t": "p",
+   "en": "In Warning ⟨1⟩⟨/1⟩ we emphasised that the conclusion of the divergence Theorem ⟨3⟩⟨/3⟩ can fail if the vector field ⟦5⟧ is not defined at even a single point of ⟦7⟧. Here is an example. Set ⟦9⟧ and ⟦11⟧. Then, if ⟦13⟧, ⟦15⟧ On the other hand, the boundary of ⟦17⟧ is the unit sphere ⟦19⟧. The outward unit normal to ⟦21⟧ is ⟦23⟧ so that ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Optional An Application of the Divergence Theorem the Heat Equation",
+   "zh": null
+  },
+  {
+   "i": "2.1.0",
+   "t": "h4",
+   "en": "Derivation of the Heat Equation",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.9.1.0",
+   "t": "p",
+   "en": "The heat equation was formulated by the French mathematician and physicist Jean-Baptiste Joseph Fourier in 1807. He lived from 1768 to 1830, a period which included both the French revolution and the reign of Napoleon. Indeed Fourier served on his local Revolutionary Committee, was imprisoned briefly during the Terror, and was Napoleon Bonaparte's scientific advisor on his Egyptian expedition of 1798. Fourier series and the Fourier transform are named after him. Fourier is also credited with discovering the greenhouse effect.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.15.0.13.1.0",
+   "t": "p",
+   "en": "Heat is now understood to arise from the internal energy of the object. In an earlier theory, heat was viewed as measuring an invisible fluid, called the caloric. The amount of caloric that an object could hold was called its ⟨1⟩heat capacity⟨/1⟩ by the Scottish physician and chemist Joseph Black (17281799).",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.15.0",
+   "t": "li",
+   "en": "The amount of heat energy required to raise the temperature of an object by ⟦1⟧ degrees is ⟦4⟧ where, ⟦7⟧ is the mass of the object and ⟦10⟧ is a positive physical constant determined by the material contained in the object. It is called the specific heat, or specific heat capacity⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩, of the object.",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.15.1.0",
+   "t": "p",
+   "en": "Think of heat energy as a moving fluid. We will rig its velocity field so that heat flows in the direction opposite to the temperature gradient. Precisely, we choose its velocity field to be ⟦1⟧. Here ⟦3⟧ is another positive physical constant called the thermal conductivity of the object. So the rate at which heat is conducted across an element of surface area ⟦5⟧ at ⟦7⟧ in the direction of its unit normal ⟦9⟧ is given by ⟦11⟧ at time ⟦13⟧. (See Lemma ⟨15⟩⟨/15⟩.) For example, in the figure",
+   "zh": null
+  },
+  {
+   "i": "2.1.1.15.1.4",
+   "t": "p",
+   "en": "the temperature gradient, which points in the direction of increasing temperature, is opposite ⟦1⟧. Consequently the flow rate ⟦3⟧ is positive, indicating flow in the direction of ⟦5⟧. This is just what you would expect heat flows from hot regions to cold regions. Also the rate of flow increases as the magnitude of the temperature gradient increases. This also makes sense (and is reminiscent of Newton's law of cooling).",
+   "zh": null
+  },
+  {
+   "i": "2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the temperature at time ⟦3⟧ at the point ⟦5⟧ in some object ⟦7⟧. The heat equation⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ is the partial differential equation that describes the flow of heat energy and consequently the behaviour of ⟦11⟧. We now use the divergence theorem to derive the heat equation from two physical ⟨13⟩laws⟨/13⟩, that we assume are valid: ⟦15⟧ Let ⟦17⟧ be ⟨19⟩any⟨/19⟩ three dimensional region in the object and denote by ⟦21⟧ the surface of ⟦23⟧ and by ⟦25⟧ the outward normal to ⟦27⟧. The amount of heat that ⟨29⟩enters⟨/29⟩ ⟦31⟧ across an infinitesimal piece ⟦33⟧ of ⟦35⟧ in an infinitesimal time interval ⟦37⟧ is ⟦39⟧. The amount of heat that enters ⟦41⟧ across all of ⟦43⟧ in the time interval ⟦45⟧ is given by the integral",
+   "zh": null
+  },
+  {
+   "i": "2.1.3.27.1.0",
+   "t": "p",
+   "en": "The caloric theory of heat was itself destroyed by the cannon boring experiment of 1798. In this experiment the American/British physicist Benjamin Thompson (17531814) boiled water just using the heat generated by friction during the boring of a cannon.",
+   "zh": null
+  },
+  {
+   "i": "2.1.3",
+   "t": "p",
+   "en": "In this same time interval, the temperature at a point ⟦1⟧ in ⟦3⟧ changes by ⟦5⟧. If the density of the object at ⟦7⟧ is ⟦9⟧, the amount of heat energy required to increase the temperature of an infinitesimal volume ⟦11⟧ of the object centred at ⟦13⟧ by ⟦15⟧ is ⟦17⟧. The amount of heat energy required to increase the temperature by ⟦19⟧ at all points ⟦21⟧ in ⟦23⟧ is then ⟦25⟧ Assuming that the object is not generating or destroying⟨27⟩⟨27.0⟩Footnote⟨/27.0⟩⟦27.1⟧⟨/27⟩ heat itself, this must be same as the amount of heat that entered ⟦29⟧ in the time interval ⟦31⟧. That is ⟦33⟧ Now we cancel the common factor of ⟦35⟧. We can then rewrite the left hand side as an integral over ⟦37⟧ by applying the divergence theorem giving ⟦39⟧ As both integrals are over the same volume ⟦41⟧, we have ⟦43⟧ where ⟦45⟧ is the Laplacian. This must be true for all volumes ⟦47⟧ in the object and for all times ⟦49⟧. We claim that this forces ⟦51⟧ for all ⟦53⟧ in the object and all ⟦55⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.1.4",
+   "t": "p",
+   "en": "Suppose that to the contrary there was a point ⟦1⟧ in the object and a time ⟦3⟧ with, for example, ⟦5⟧. By continuity, which we are assuming, ⟦7⟧ must remain close to ⟦9⟧ when ⟦11⟧ is close to ⟦13⟧. So we would have ⟦15⟧ for all ⟦17⟧ in some small ball ⟦19⟧ centered on ⟦21⟧. Then, necessarily, ⟦23⟧ which violates (H) for ⟦25⟧. This completes our derivation of the heat equation, which is",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.1.5.1.1",
+   "t": "p",
+   "en": "⟦0⟧ where ⟦2⟧ is called the thermal diffusivity.",
+   "zh": null
+  },
+  {
+   "i": "2.2.0",
+   "t": "h4",
+   "en": "An Application of the Heat Equation",
+   "zh": null
+  },
+  {
+   "i": "2.2.1.1.1.0",
+   "t": "p",
+   "en": "Insert sarcastic footnote here.",
+   "zh": null
+  },
+  {
+   "i": "2.2.1",
+   "t": "p",
+   "en": "As an application, we look at the temperature a short distance below the surface of the Earth. For simplicity, we make the Earth flat⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ and we assume that the temperature, ⟦3⟧, depends only on time, ⟦5⟧, and the vertical coordinate, ⟦7⟧. Then the heat equation simplifies to ⟦9⟧ We choose a coordinate system having the surface of the Earth at ⟦11⟧ and having ⟦13⟧ increase downward. We also assume that the temperature ⟦15⟧ at the surface of the Earth is primarily determined by solar heating and is given by ⟦17⟧ Here ⟦19⟧ is the long term average of the temperature at the surface of the Earth, ⟦21⟧ gives seasonal temperature variations and ⟦23⟧ gives daily temperature variations.",
+   "zh": null
+  },
+  {
+   "i": "2.2.3",
+   "t": "p",
+   "en": "We measure time in days so that ⟦1⟧ and ⟦3⟧. Then ⟦5⟧ has period one year and ⟦7⟧ has period one day. The solution to the initial value problem (HE)+(BC) can be found by separation of variables, a standard topic in courses on partial differential equations. The solution is ⟦9⟧ Whether or not you can find this solution, you can, and should, check that (SLN) satisfies both (HE) and (BC).",
+   "zh": null
+  },
+  {
+   "i": "2.2.4",
+   "t": "p",
+   "en": "Now let's see what we can learn from the solution (SLN). For any fixed ⟦1⟧, the time average of ⟦3⟧ is ⟦5⟧ (just because the average value if cosine is zero), the same as the average temperature at the surface ⟦7⟧. That is, under the hypotheses that we have made, the long term average temperature at any depth ⟦9⟧ is is the same as the long term average temperature at the surface.",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.3.0",
+   "t": "li",
+   "en": "oscillates in time with a period of one year, just like ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.3.1",
+   "t": "li",
+   "en": "has an amplitude ⟦1⟧ which is ⟦4⟧ at the surface and decreases exponentially as ⟦7⟧ increases. Increasing the depth ⟦10⟧ by a distance ⟦13⟧ causes the amplitude of the oscillation to decrease by a factor of ⟦16⟧ . Both of these first two bullet points are probably very consistent with your intuition. But this term also has a third property that you may find less obvious. It has",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.3.2",
+   "t": "li",
+   "en": "has a time lag of ⟦1⟧ with respect to ⟦4⟧ . The surface term ⟦7⟧ takes its maximum value when ⟦10⟧ . At depth ⟦13⟧ , the corresponding term ⟦16⟧ takes its maximum value when ⟦19⟧ so that ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.7.0",
+   "t": "li",
+   "en": "oscillates in time with a period of one day, just like ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.7.1",
+   "t": "li",
+   "en": "has an amplitude which is ⟦1⟧ at the surface and decreases by a factor of ⟦4⟧ for each increase of ⟦7⟧ in depth.",
+   "zh": null
+  },
+  {
+   "i": "2.2.5.7.2",
+   "t": "li",
+   "en": "has a time lag of ⟦1⟧ with respect to ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.2.5",
+   "t": "p",
+   "en": "The term ⟦1⟧ ⟦3⟧ Similarly, the term ⟦5⟧ ⟦7⟧ For water ⟦9⟧ is approximately ⟦11⟧ m⟦13⟧/day. This ⟦15⟧ gives ⟦17⟧ for ⟦19⟧ measured in centimeters. So at a depth of a couple of meters, the temperature is pretty constant in time. What variation there is lags the surface variations by several months.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Variations of the Divergence Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Here are a couple useful variations of the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.2.1",
+   "t": "h3",
+   "en": "Variations on the divergence theorem",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a solid with surface ⟦3⟧, then ⟦5⟧ where ⟦7⟧ is the outward unit normal of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.0",
+   "t": "p",
+   "en": "Memory Aid.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "⟦0⟧ All three formulae can be combined into ⟦2⟧ where ⟦4⟧ can be either ⟦6⟧, ⟦8⟧ or nothing. When ⟦10⟧ or ⟦12⟧, then ⟦14⟧. When ⟦16⟧ is nothing, ⟦18⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "3.4.1",
+   "t": "p",
+   "en": "The first formula is exactly the divergence theorem and was proven in Theorem⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2",
+   "t": "p",
+   "en": "To prove the second formula, set ⟦1⟧, where ⟦3⟧ is any constant vector, and apply the divergence theorem. ⟦5⟧ To get the second line, we used the vector identity Theorem ⟨7⟩⟨/7⟩.c. To get the third line, we just used that ⟦9⟧ is a constant, so that all of its derivatives are zero. Rewrite ⟦11⟧ Since ⟦13⟧ is a constant, we can factor it out of both integrals, so ⟦15⟧ In particular, choosing ⟦17⟧, ⟦19⟧ and ⟦21⟧, we see that all three components of the vector ⟦23⟧ are zero. So ⟦25⟧ which is what we wanted show.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3",
+   "t": "p",
+   "en": "To prove the third formula, apply the divergence theorem, but with ⟦1⟧ replaced by ⟦3⟧, where ⟦5⟧ is any constant vector. ⟦7⟧ To get the second line, we used the vector identity Theorem ⟨9⟩⟨/9⟩.d. To get the third line, we again used that ⟦11⟧ is a constant, so that all of its derivatives are zero. For all vectors ⟦13⟧ (in case you don't remember this, it was Lemma ⟨15⟩⟨/15⟩.a) so that ⟦17⟧ and ⟦19⟧ In particular, choosing ⟦21⟧, ⟦23⟧ and ⟦25⟧, we see that all three components of the vector ⟦27⟧ are zero. So ⟦29⟧ which is what we wanted show.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "An Application of the Divergence Theorem Buoyancy",
+   "zh": null
+  },
+  {
+   "i": "4.1.1.1.0",
+   "t": "p",
+   "en": "The interested reader should do a net search for the story of Archimedes and the golden crown.",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In this section, we use the divergence theorem to show that when you immerse an object in a fluid the net effect of fluid pressure acting on the surface of the object is a vertical force (called the buoyant force) whose magnitude equals the weight of fluid displaced by the object. This is known as Archimedes' principle⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.3.1.0",
+   "t": "p",
+   "en": "The first design of a self-righting boat was entered by William Wouldhave in a lifeboat design competition organised by South Shield's Law House committee in 1789.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "We shall also show that the buoyant force acts through the ⟨1⟩centre of buoyancy⟨/1⟩ which is the centre of mass of the fluid displaced by the object. The design of self-righting⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ boats exploits the fact that the centre of buoyancy and the centre of gravity, where gravity acts, need not be the same.",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.0",
+   "t": "li",
+   "en": "is the force per unit surface area that the fluid exerts on the object",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.1",
+   "t": "li",
+   "en": "acts perpendicularly to the surface",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.2",
+   "t": "li",
+   "en": "pushes on the object",
+   "zh": null
+  },
+  {
+   "i": "4.3.23.1.0",
+   "t": "p",
+   "en": "A cup of tea in the galley doesn't count.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "We start by computing the total force due to the pressure of the fluid pushing on the object. Recall that pressure ⟦1⟧ Thus the force due to pressure that acts on an infinitesimal piece of the object's surface at ⟦3⟧ with surface area ⟦5⟧ and outward normal ⟦7⟧ is ⟦9⟧. The minus sign is there because pressure is directed into the object. If the object fills the volume ⟦11⟧ and has surface ⟦13⟧, then the total force on the object due to fluid pressure, called the buoyant force, is ⟦15⟧ We now wish to apply a variant of the divergence theorem to rewrite ⟦17⟧. But there is a problem with this: ⟦19⟧ is the fluid pressure at ⟦21⟧ and is only defined where there is fluid. In particular, there is no fluid⟨23⟩⟨23.0⟩Footnote⟨/23.0⟩⟦23.1⟧⟨/23⟩ inside the object, so ⟦25⟧ is not defined for any ⟦27⟧ in the interior of ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.13.0",
+   "t": "p",
+   "en": "\\vB=-\\dblInt_{\\partial V}p(\\vr)\\,\\hn\\,\\dee{S} =-\\dblInt_{\\partial V}P(\\vr)\\,\\hn\\,\\dee{S} =-\\tripInt_{V}\\vnabla P(\\vr)\\,\\dee{V}",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "So we pretend that we remove the object from the fluid and we call ⟦1⟧ the fluid pressure at ⟦3⟧ when there is no object in the fluid. We also make the assumption that at any point ⟦5⟧ outside of the object, the pressure at ⟦7⟧ does not depend on whether the object is in the fluid or not. In other words, we assume that ⟦9⟧ This assumption is only an approximation to reality, but, in practice, it is a very good approximation. So, by Theorem ⟨11⟩⟨/11⟩, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "Our next job is to compute ⟦1⟧. Concentrate on an infinitesimal cube of fluid whose edges are parallel to the coordinate axes. Call the lengths of the edges ⟦3⟧, ⟦5⟧ and ⟦7⟧ and the position of the centre of the cube ⟦9⟧. The forces applied to the various faces of the cube by the pressure of fluid outside the cube are illustrated in the figure",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "The total force due to the pressure acting on the cube is the sum ⟦1⟧ of the forces acting on the six faces. Consider the ⟦3⟧ component and rewrite it as ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "Doing this for the other components as well, we see that the total force due to the pressure acting on the cube is ⟦1⟧ We shall assume that the only other force acting on the cube is gravity and that the fluid is stationary (or at least not accelerating). Hence the total force acting on the cube is zero. If the fluid has density ⟦3⟧, then the cube has mass ⟦5⟧ so that the force of gravity is ⟦7⟧. The vanishing of the total force now tells us that ⟦9⟧ Subbing this into ⟨11⟩⟨/11⟩ gives ⟦13⟧ where ⟦15⟧ is the mass of the fluid displaced by the object ⟨18⟩not⟨/18⟩ the mass of the object itself. Thus the buoyant force acts straight up and has magnitude equal to ⟦20⟧, which is also the magnitude of the force of gravity acting on the fluid displaced by the object. In other words, it is the weight of the displaced fluid. This is exactly Archimedes' principle.",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.0",
+   "t": "li",
+   "en": "the mass ⟦1⟧ is replaced by a physical quantity, characteristic of the object, called the moment of inertia, and",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.1",
+   "t": "li",
+   "en": "the ordinary velocity ⟦1⟧ is replaced by the angular velocity, which is a vector whose length is the rate of rotation (i.e. angle rotated per unit time) and whose direction is parallel to the axis of rotation (with the sign determined by a right hand rule), and",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.2.13.1.0",
+   "t": "p",
+   "en": "This is what Archimedes was referring to when he said ⟨1⟩Give me a lever and a place to stand and I will move the earth.⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.2",
+   "t": "li",
+   "en": "the force ⟦1⟧ is replaced by a vector called the torque about ⟦4⟧ . A force ⟦7⟧ applied at ⟦10⟧ produces the torque⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩ ⟦15⟧ about ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "We next consider the rotational motion of our submerged object. The physical law that determines the rotational motion of a rigid body about a point ⟦1⟧ is analogous to the familiar Newton's law, ⟦3⟧, that determines the translational motion of the object. For the rotational law of motion, ⟦5⟧ This is derived in the optional §⟨7⟩⟨/7⟩, entitled ⟨9⟩Torque⟨/9⟩, and is all that we need to know about rotational motion of rigid bodies in this discussion.",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "Fix any point ⟦1⟧. The total torque about ⟦3⟧ produced by force of pressure acting on the surface of the submerged object is ⟦5⟧ Recall that in these integrals ⟦7⟧ is the position of the infinitesimal piece ⟦9⟧ of the surface ⟦11⟧. Applying the cross product variant of the divergence theorem in Theorem ⟨13⟩⟨/13⟩, followed by the vector identity Theorem ⟨15⟩⟨/15⟩.c, gives ⟦17⟧ since ⟦19⟧, because ⟦21⟧ is a constant, and ⟦23⟧ We have already found that ⟦25⟧. Substituting it in gives ⟦27⟧ So the torque generated at ⟦29⟧ by pressure over the entire surface is the same the torque generated at ⟦31⟧ by a force ⟦33⟧ applied at the single point ⟦35⟧ This point is called the centre of buoyancy. It is the centre of mass of the displaced fluid.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.0",
+   "t": "li",
+   "en": "acts straight upward,",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.1",
+   "t": "li",
+   "en": "has magnitude equal to the weight of the displaced fluid and",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.2",
+   "t": "li",
+   "en": "acts at the centre of buoyancy, which is the centre of mass of the displaced fluid.",
+   "zh": null
+  },
+  {
+   "i": "4.11.13.0",
+   "t": "li",
+   "en": "acts straight down,",
+   "zh": null
+  },
+  {
+   "i": "4.11.13.1",
+   "t": "li",
+   "en": "has magnitude equal to the weight ⟦1⟧ (where ⟦4⟧ is the density of the object) of the object and",
+   "zh": null
+  },
+  {
+   "i": "4.11.13.2",
+   "t": "li",
+   "en": "acts at the centre of mass, ⟦1⟧ , of the object.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "The moral of the above discussion is that the buoyant force, ⟦1⟧, on a rigid body ⟦3⟧ As above, denoting by ⟦5⟧ the density of the object, the torque about ⟦7⟧ due to gravity acting on the object is ⟦9⟧ So the gravitational force, ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "Because the mass distribution of the object need not be the same as the mass distribution of the displaced fluid, buoyancy and gravity may act at two different points. This is exploited in the design of self-righting boats.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "These boats are constructed with a heavy, often lead (which is cheap and dense), keel. As a result, the centre of gravity is lower in the boat than the center of buoyancy, which, because the displaced fluid has constant density, is at the geometric centre of the boat. As the figure below illustrates, a right side up configuration of such a boat is stable, while an upside down configuration is unstable. The boat rotates so as to keep the centre of gravity straight below the centre of buoyancy. To see this pretend that you are holding on to the boat with one hand holding the centre of buoyancy and the other hand holding the centre of gravity. Use your hands to apply forces in the directions of the arrows and think about how the boat will respond.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Optional Torque",
+   "zh": null
+  },
+  {
+   "i": "5.1.17.1.0",
+   "t": "p",
+   "en": "Just 12 grams of carbon contains about ⟦1⟧ atoms.",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "In this section, we derive the properties of torque that we used in the last section. Newton's law of motion says that the position ⟦1⟧ of a single particle moving under the influence of a force ⟦3⟧ obeys ⟦5⟧. Similarly, the positions ⟦7⟧, ⟦9⟧, of a set of particles moving under the influence of forces ⟦11⟧ obey ⟦13⟧, ⟦15⟧. Very often systems of interest consist of some small number of rigid bodies. Suppose that we are interested in the motion of a single rigid body, say a piece of wood. The piece of wood is made up of a huge number⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩ of atoms. So the system of equations determining the motion of all of the individual atoms in the piece of wood is huge. On the other hand, we shall see that because the piece of wood is rigid, its configuration is completely determined by the position of, for example, its centre of mass and its orientation (we won't get into what precisely is meant by ⟨19⟩orientation⟨/19⟩, but it is certainly determined by, for example, the positions of a few of the corners of the piece of wood). To be precise, we shall extract from the huge system of equations that determine the motion of all of the individual atoms, a small system of equations that determine the motion of the centre of mass and the orientation. We'll do so now.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Imagine a piece of wood moving in ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.1.0",
+   "t": "p",
+   "en": "Mathematicians and their idealizations! Really the rods just represent the atomic/chemical forces that hold the wood together.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.0",
+   "t": "li",
+   "en": "there are ⟦1⟧ particles, with particle number ⟦4⟧ having mass ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1",
+   "t": "li",
+   "en": "at time ⟦1⟧ , particle number ⟦4⟧ has position ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.2",
+   "t": "li",
+   "en": "at time ⟦1⟧ , the external force (gravity and the like) acting on particle number ⟦4⟧ is ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.3",
+   "t": "li",
+   "en": "at time ⟦1⟧ , the force acting on particle number ⟦4⟧ , due to the steel rod joining particle number ⟦7⟧ to particle number ⟦10⟧ is ⟦13⟧ . If there is no steel rod joining particles number ⟦16⟧ and ⟦19⟧ , just set ⟦22⟧ . In particular, ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.0.0",
+   "t": "h3",
+   "en": "(A1)",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.0.1",
+   "t": "p",
+   "en": "for each ⟦1⟧, ⟦3⟧. In words, the steel rod joining particles ⟦5⟧ and ⟦7⟧ applies equal and opposite forces to particles ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.1.0",
+   "t": "h3",
+   "en": "(A2)",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.1.1",
+   "t": "p",
+   "en": "for each ⟦1⟧, there is a function ⟦3⟧ such that ⟦5⟧. In words, the force due to the rod joining particles ⟦7⟧ and ⟦9⟧ acts parallel to the line joining particles ⟦11⟧ and ⟦13⟧. For (A1) to be true, that is to have ⟦15⟧, we need ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.39.1.0",
+   "t": "p",
+   "en": "Note that this is just the weighted average (no pun intended) of the positions of the particles.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Furthermore, imagine that the piece of wood consists of a huge number of particles joined by a huge number of weightless but very strong⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ steel rods. The steel rod joining particle number one to particle number two just represents a force acting between particles number one and two. Suppose that ⟦3⟧ The only assumptions that we shall make about the steel rod forces are ⟦5⟧ Newton's law of motion, applied to particle number ⟦7⟧, now tells us that ⟦9⟧ Adding up all of the equations (⟦11⟧), for ⟦13⟧ gives ⟦15⟧ The sum ⟦17⟧ contains ⟦19⟧ exactly once and it also contains ⟦21⟧ exactly once and these two terms cancel exactly, by assumption (A1). In this way, all terms in ⟦23⟧ with ⟦25⟧ exactly cancel. All terms with ⟦27⟧ are assumed to be zero. So ⟦29⟧ and the equation (⟦31⟧) simplifies to ⟦33⟧ Phew! Denote by ⟦35⟧ the total mass of the body, by ⟦37⟧ the centre of mass⟨39⟩⟨39.0⟩Footnote⟨/39.0⟩⟦39.1⟧⟨/39⟩ of the body and by ⟦41⟧ the total external force acting on the system. In this notation, equation (⟦43⟧) can be written as",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "The upshot is that the centre of mass of the system moves just like a single particle of mass ⟦1⟧ subject to the total external force. This is why we can often replace an extended object by a point mass at its centre of mass.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "Now take the cross product of ⟦1⟧ and equation (⟦3⟧) and sum over ⟦5⟧. This gives ⟦7⟧ By the assumption (A2) ⟦9⟧ because the cross product of any two parallel vectors is zero.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "The last equation says that the ⟦1⟧, ⟦3⟧ term in ⟦5⟧ exactly cancels the ⟦7⟧, ⟦9⟧ term. In this way all of the terms in ⟦11⟧ with ⟦13⟧ cancel. Each term with ⟦15⟧ is exactly zero because ⟦17⟧. So ⟦19⟧ and (⟦21⟧) simplifies to ⟦23⟧ At this point it makes sense to define vectors ⟦25⟧ because, in this notation, (⟦27⟧) becomes",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "Equation ⟨1⟩⟨/1⟩ plays the role of Newton's law of motion for rotational motion. ⟦3⟧ is called the torque and plays the role of ⟨5⟩rotational force⟨/5⟩. ⟦7⟧ is called the angular momentum (about the origin) and is a measure of the rate at which the piece of wood is rotating. For example, if a particle of mass ⟦9⟧ is travelling in a circle of radius ⟦11⟧ in the ⟦13⟧-plane at ⟦15⟧ radians per unit time, then ⟦17⟧ and ⟦19⟧ is proportional to ⟦21⟧, which is the rate of rotation about the origin and is in the direction ⟦23⟧, which is normal to the plane containing the circle.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "In any event, in order for the piece of wood to remain stationary, equations ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ force ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.12.1.1.0",
+   "t": "p",
+   "en": "Or teeter-totter for those who speak a different English dialect.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "Now suppose that the piece of wood is a seesaw⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ that is supported on a fulcrum at ⟦3⟧. The forces consist of gravity, ⟦5⟧, acting on particle number ⟦7⟧, for each ⟦9⟧, and the",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "force ⟦1⟧ imposed by the fulcrum that is pushing up on the particle at ⟦3⟧. The total external force is ⟦5⟧. If the seesaw is to remain stationary, this must be zero so that ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.15",
+   "t": "p",
+   "en": "The total torque (about the origin) is ⟦1⟧ If the seesaw is to remain stationary, this must also be zero. This will be the case if the fulcrum is placed at ⟦3⟧ which is just the centre of mass of the piece of wood.",
+   "zh": null
+  },
+  {
+   "i": "5.16",
+   "t": "p",
+   "en": "More generally, suppose that the external forces acting on the piece of wood consist of ⟦1⟧, acting on particle number ⟦3⟧, for each ⟦5⟧, and a ⟨7⟩fulcrum force⟨/7⟩ ⟦9⟧ acting on a particle at ⟦11⟧. The total external force is ⟦13⟧. If the piece of wood is to remain stationary, this must be zero so that ⟦15⟧. The total torque (about the origin) is ⟦17⟧ If the piece of wood is to remain stationary, this must also be zero. That is, the torque about point ⟦19⟧ due to all of the forces ⟦21⟧, ⟦23⟧, must be zero.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Optional Solving Poisson's Equation",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "In this section we shall use the divergence theorem to find a formula for the solution of Poisson's equation ⟦1⟧ Here ⟦3⟧ is a given (continuous) function and ⟦5⟧ is the unknown function that we wish to find. This equation arises, for example, in electrostatics, where ⟦7⟧ is the charge density and ⟦9⟧ is the electric potential.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.0",
+   "t": "li",
+   "en": "arbitrary (smooth) function ⟦1⟧ and an",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.1",
+   "t": "li",
+   "en": "arbitrary (smooth) region ⟦1⟧ in ⟦4⟧ and an",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.2",
+   "t": "li",
+   "en": "arbitrary point ⟦1⟧ in the interior of ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.0",
+   "t": "li",
+   "en": "⟦0⟧ , with ⟦3⟧ running over ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.1",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧ , with ⟦6⟧ running only over ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.2.17.1.0",
+   "t": "p",
+   "en": "Suppose, for example, that, for large ⟦1⟧, ⟦3⟧ is bounded by a constant times ⟦5⟧ and ⟦7⟧ is bounded by a constant times ⟦9⟧. Then, if ⟦11⟧ is the sphere of radius ⟦13⟧ centred on ⟦15⟧, ⟦17⟧ has surface area ⟦19⟧ and the two integrals over ⟦21⟧ are bounded by a constant times ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.39.1.0",
+   "t": "p",
+   "en": "Note that the theorem does not claim that the ⟦1⟧ defined in the theorem obeys ⟦3⟧. It does, but the proof is beyond our scope.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "The main step in finding this solution formula will be to consider an ⟦1⟧ and to find an auxiliary formula which expresses ⟦3⟧ in terms of ⟦5⟧ This auxiliary formula, which we shall derive below, is ⟦7⟧ When we take the limit as ⟦9⟧ expands to fill all of ⟦11⟧ then, assuming that ⟦13⟧ and ⟦15⟧ go to zero sufficiently quickly⟨17⟩⟨17.0⟩Footnote⟨/17.0⟩⟦17.1⟧⟨/17⟩ at ⟦19⟧, the two integrals over ⟦21⟧ will converge to zero and we will end up with the formula ⟦23⟧ This expresses ⟦25⟧ evaluated at an arbitrary point, ⟦27⟧, of ⟦29⟧ in terms of ⟦31⟧, with ⟦33⟧ running over ⟦35⟧, which is exactly what we want, since ⟦37⟧ for any solution of Poisson's equation. So once we have proven (V) we will have proven⟨39⟩⟨39.0⟩Footnote⟨/39.0⟩⟦39.1⟧⟨/39⟩",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is continuous and decays sufficiently quickly as ⟦3⟧. If ⟦5⟧ obeys ⟦7⟧ on ⟦9⟧, and ⟦11⟧ and ⟦13⟧ decay sufficiently quickly as ⟦15⟧, then ⟦17⟧ for all ⟦19⟧ in ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "Let ⟦1⟧ We shall exploit three properties of the function ⟦3⟧. The first two properties are ⟦5⟧ and are valid for all ⟦7⟧. Verification of the first property is a simple one line computation. Verification of the second property is a simple three line computation. (See the solution to Question 6 in Section 4.1.)",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "The other property of ⟦1⟧ that we shall use is the following. Let ⟦3⟧ be the sphere of radius ⟦5⟧ centered on ⟦7⟧. Then, for any continuous function ⟦9⟧, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "⟨0⟩Derivation of (V):⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "Here is the derivation of (⟦1⟧). Let ⟦3⟧ be the part of ⟦5⟧ outside of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.9",
+   "t": "p",
+   "en": "Note that the boundary ⟦1⟧ of ⟦3⟧ consists of two parts the boundary ⟦6⟧ of ⟦8⟧ and the sphere ⟦10⟧ and that the unit outward normal to ⟦13⟧ on ⟦15⟧ is ⟦17⟧, because it points towards ⟦19⟧ and hence outside of ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.10.13.0",
+   "t": "li",
+   "en": "by (P1), the first term on the right hand side of (M) is ⟦1⟧ which is ⟦4⟧ times the second and third terms on the right hand side of (V),",
+   "zh": null
+  },
+  {
+   "i": "6.10.13.1",
+   "t": "li",
+   "en": "and substituting in ⟦1⟧ , from (P1), and applying (P3) with ⟦4⟧ , the limit of the second term on the right hand side of (M) is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.10.15.1.0",
+   "t": "p",
+   "en": "You might worry about the singularity in ⟦1⟧ when applying ⟦3⟧ to ⟦5⟧. That this singularity is harmless may be seen using spherical coordinates centred on ⟦7⟧. Then ⟦9⟧ contains a factor of ⟦11⟧ (see §⟨13⟩⟨/13⟩), which completely eliminates the singularity.",
+   "zh": null
+  },
+  {
+   "i": "6.10",
+   "t": "p",
+   "en": "Recall the vector identity Theorem ⟨1⟩⟨/1⟩.d, which says ⟦3⟧ Applying this identity with ⟦5⟧ and ⟦7⟧ gives ⟦9⟧ which is the integrand of the first integral on the right hand side of (V). So, by the divergence theorem ⟦11⟧ To see the connection between (M) and the rest of (V), note that, ⟦13⟧ So applying⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ ⟦17⟧ to (M) and substituting in (R1) and (R2) gives ⟦19⟧ which is exactly equation (V).",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.1.1.11.0",
+   "t": "li",
+   "en": "Use the fundamental theorem of calculus to show that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.1.1.11.1",
+   "t": "li",
+   "en": "Use the divergence theorem to show that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the cube ⟦3⟧ and ⟦5⟧ be the square ⟦7⟧ and let ⟦9⟧ have continuous first partial derivatives. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.3.1",
+   "t": "p",
+   "en": "(a) Expressing the left hand side as an iterated integral, with ⟦1⟧ as the innermost integration variable, we have ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.3.2",
+   "t": "p",
+   "en": "(b) Define the vector field ⟦1⟧. Then the divergence of ⟦3⟧ is ⟦5⟧. The boundary of the cube ⟦7⟧ is the union of six faces ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.3.4",
+   "t": "p",
+   "en": "Observe that ⟦1⟧ So the divergence theorem gives ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.1.1.0.0",
+   "t": "li",
+   "en": "By applying the divergence theorem to ⟦1⟧ , where ⟦4⟧ is an arbitrary constant vector, show that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.1.1.0.1",
+   "t": "li",
+   "en": "Show that the centroid ⟦1⟧ of a solid ⟦4⟧ with volume ⟦7⟧ is given by ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.3.1",
+   "t": "p",
+   "en": "(a) The divergence of ⟦1⟧ is ⟦3⟧, since ⟦5⟧ is constant. So, by the divergence theorem, ⟦7⟧ This is true for all vectors ⟦9⟧. In particular, applying this with ⟦11⟧, we have that all three components of ⟦13⟧ are zero. So ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.3.2",
+   "t": "p",
+   "en": "(b) By part (a), with ⟦1⟧ and ⟦3⟧, ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.1.9.0",
+   "t": "li",
+   "en": "directly and",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.1.9.1",
+   "t": "li",
+   "en": "by applying the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the unit sphere centered at the origin and oriented by the outward pointing normal. If ⟦3⟧ evaluate the flux of ⟦5⟧ through ⟦7⟧ ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.2.1",
+   "t": "p",
+   "en": "(b) The integral can be trivially evaluated by exploiting oddness and the fact that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.3.1",
+   "t": "p",
+   "en": "(a), (b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.1",
+   "t": "p",
+   "en": "(a) We'll parametrize the sphere using the spherical coordinates ⟦1⟧ and ⟦3⟧. ⟦5⟧ with ⟦7⟧, ⟦9⟧. Since ⟦11⟧ (⟨13⟩⟨/13⟩) yields ⟦15⟧ To get an outward pointing normal we need the ⟦17⟧ sign, since then ⟦19⟧ is a positive multiple, namely ⟦21⟧, times ⟦23⟧. So, on ⟦25⟧, ⟦27⟧ and ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.2",
+   "t": "p",
+   "en": "(b) Let ⟦1⟧ be the interior of ⟦3⟧. Then, by the divergence theorem, ⟦5⟧ By oddness under ⟦7⟧, the ⟦9⟧ integral vanishes, so that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.1.13.0",
+   "t": "li",
+   "en": "First, by direct computation of the surface integral.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.1.13.1",
+   "t": "li",
+   "en": "Second, by using the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.1",
+   "t": "p",
+   "en": "Evaluate, by two methods, the integral ⟦1⟧, where ⟦3⟧, ⟦5⟧ is the surface ⟦7⟧ and ⟦9⟧ is the outward pointing unit normal to ⟦11⟧. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.1",
+   "t": "p",
+   "en": "For part (a), use spherical coordinates.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.1",
+   "t": "p",
+   "en": "(a), (b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.1",
+   "t": "p",
+   "en": "(a) Let's use spherical coordinates. As ⟦1⟧ is the sphere of radius ⟦3⟧ centred on the origin, we can parametrize it by ⟦5⟧ For the outward normal, we want the ⟦7⟧ sign, so ⟦9⟧ and ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.2",
+   "t": "p",
+   "en": "(b) Call the solid ⟦1⟧, ⟦3⟧. As ⟦5⟧ the divergence theorem gives ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ be the solid in 3-space defined by ⟦3⟧ and",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ be the bottom surface of ⟦3⟧ . Because ⟦6⟧ is positive for ⟦9⟧ and negative for ⟦12⟧ , the bottom surface is ⟦15⟧ , ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.1.3.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the curved portion of the boundary of ⟦3⟧. It is ⟦5⟧, ⟦7⟧. Here is a sketch of the first octant part of ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.9.0",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ pointing downward",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.9.2",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ pointing outward",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ Denote by ⟦3⟧ the volume of ⟦5⟧ and compute, in terms of ⟦7⟧, ⟦9⟧ Use the divergence theorem to answer at least one of parts (a), (b) and (c).",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.2.1",
+   "t": "p",
+   "en": "(a) The integral is easier in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.2.2",
+   "t": "p",
+   "en": "(b) Since ⟦1⟧ is odd, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.3.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1",
+   "t": "p",
+   "en": "(a) On ⟦1⟧, ⟦3⟧ and ⟦5⟧ so that ⟦7⟧ Switching to polar coordinates ⟦9⟧ For an efficient, sneaky, way to evaluate ⟦11⟧, see Example ⟨13⟩⟨/13⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.2",
+   "t": "p",
+   "en": "(b) Observe that ⟦1⟧. Since ⟦3⟧ is odd and ⟦5⟧ is invariant under ⟦7⟧, we have ⟦9⟧ (more details below) so that ⟦11⟧ Here are two more detailed arguments showing that ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.3",
+   "t": "p",
+   "en": "⟨0⟩Argument 1:⟨/0⟩ We may rewrite the equation ⟦2⟧ of the curved boundary of ⟦4⟧ as ⟦6⟧ This is the equation of the circle of radius ⟦8⟧ centred on ⟦10⟧. So ⟦12⟧ runs from ⟦14⟧ to ⟦16⟧, and for each fixed ⟦18⟧, ⟦20⟧ runs from ⟦22⟧ to ⟦24⟧ and, for each fixed ⟦26⟧ and ⟦28⟧, ⟦30⟧ runs from ⟦32⟧ to ⟦34⟧. So ⟦36⟧ since ⟦38⟧ for any ⟦40⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.4",
+   "t": "p",
+   "en": "⟨0⟩Argument 2:⟨/0⟩ As we have observed above, the curved boundary of ⟦2⟧ is ⟦4⟧ which is invariant under rotations about the ⟦6⟧--axis. By that symmetry, the centroid of ⟦8⟧ lies on the ⟦10⟧-axis. Recall that, for any solid ⟦12⟧, the centroid of ⟦14⟧ is ⟦16⟧ with ⟦18⟧ So ⟦20⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.5",
+   "t": "p",
+   "en": "(c) By the divergence theorem, ⟦1⟧ so that ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.1.13.0",
+   "t": "li",
+   "en": "First, by direct computation of the surface integral.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.1.13.1",
+   "t": "li",
+   "en": "Second, by using the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.1",
+   "t": "p",
+   "en": "Evaluate the integral ⟦1⟧, where ⟦3⟧, ⟦5⟧ is the surface ⟦7⟧ for ⟦9⟧, and ⟦11⟧ is the upward pointing normal, by two methods. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.2.1",
+   "t": "p",
+   "en": "(a) The integral is easy in polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.2.2",
+   "t": "p",
+   "en": "(b) The volume of the solid can be easily computed by decomposing the solid into thin horizontal pancakes. See Section 1.6 in the CLP-2 text.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.3.1",
+   "t": "p",
+   "en": "(a), (b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.1",
+   "t": "p",
+   "en": "(a) Let ⟦1⟧. Then the surface is ⟦3⟧ and ⟦5⟧ is upward pointing (i.e. the coefficient of ⟦7⟧ is positive) so that, by (⟨9⟩⟨/9⟩), ⟦11⟧ Switching to polar coordinates ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.2",
+   "t": "p",
+   "en": "(b) Call the solid ⟦1⟧, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.4",
+   "t": "p",
+   "en": "Let ⟦1⟧ denote the bottom surface of ⟦3⟧. The disk ⟦5⟧ has radius ⟦7⟧, area ⟦9⟧, ⟦11⟧ and outward normal ⟦13⟧, so that ⟦15⟧ As ⟦17⟧ the divergence theorem gives ⟦19⟧ To evaluate the volume ⟦21⟧, we slice the ⟦23⟧ into thin horizontal pancakes. Here is a sketch of the pancake at height ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.6",
+   "t": "p",
+   "en": "Its cross-section is a circular disk of radius ⟦1⟧, and hence of area ⟦3⟧. As the pancake has thickness ⟦5⟧, it has volume ⟦7⟧. So ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.0.0",
+   "t": "p",
+   "en": "M317 2012D",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.1.0.0",
+   "t": "li",
+   "en": "Find the divergence of the vector field ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.1.0.1",
+   "t": "li",
+   "en": "Find the flux of the vector field ⟦1⟧ of (a) outward through the sphere of radius ⟦4⟧ centred at the origin in ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.1",
+   "t": "p",
+   "en": "The divergence theorem, of course.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.5.1",
+   "t": "p",
+   "en": "(a) The divergence is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.5.2",
+   "t": "p",
+   "en": "(b) Let ⟦1⟧ By the divergence theorem (note that we are to find the ⟨3⟩outward⟨/3⟩ flux), ⟦5⟧ since ⟦7⟧ is odd.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.1",
+   "t": "p",
+   "en": "The sides of a grain silo are described by the portion of the cylinder ⟦1⟧ with ⟦3⟧. The top of the silo is given by the portion of the sphere ⟦5⟧ lying within the cylinder and above the ⟦7⟧-plane. Find the flux of the vector field ⟦9⟧ out of the silo.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.2.1",
+   "t": "p",
+   "en": "It's easier to use the divergence theorem. But don't forget the base of the silo.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.1",
+   "t": "p",
+   "en": "Call the silo ⟦1⟧. Call the sides and top of the silo ⟦3⟧. Call the base of the silo (namely, ⟦5⟧, ⟦7⟧) ⟦9⟧. By the divergence theorem, ⟦11⟧ By oddness under ⟦13⟧, ⟦15⟧, so ⟦17⟧ We can evaluate the volume integral by decomposing ⟦19⟧ into thin horizontal pancakes. See Section 1.6 in the CLP-2 text. For ⟦21⟧, the horizontal cross-section of the silo at height ⟦23⟧ is a circle of radius ⟦25⟧ and hence of area ⟦27⟧. For ⟦29⟧, the horizontal cross-section of the silo at height ⟦31⟧ is again a circle. Its radius is determined by the equation ⟦33⟧ of the top of the silo. The radius is ⟦35⟧, so the cross-section has area ⟦37⟧. The biggest that ⟦39⟧ can get is ⟦41⟧. Thus ⟦43⟧ For an efficient, sneaky, way to evaluate ⟦45⟧, see Example ⟨47⟩⟨/47⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the ball of volume ⟦3⟧ centered at the point ⟦5⟧, and let ⟦7⟧ be the sphere that is the boundary of ⟦9⟧. Find the flux of ⟦11⟧ outward (from ⟦13⟧) through ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.2.1",
+   "t": "p",
+   "en": "The divergence theorem, of course. The integral can be easily evaluated by using that, for any solid ⟦1⟧ in ⟦3⟧, ⟦5⟧ and ⟦7⟧ where ⟦9⟧ is the centroid of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.4.1",
+   "t": "p",
+   "en": "Apply the divergence theorem. The divergence of ⟦1⟧ is ⟦3⟧ So ⟦5⟧ To evaluate the integrals of ⟦7⟧ and ⟦9⟧ we use that, for any solid ⟦11⟧ in ⟦13⟧, ⟦15⟧ and ⟦17⟧ where ⟦19⟧ is the centroid of ⟦21⟧. Our ball has volume ⟦23⟧ and centroid ⟦25⟧. So ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.1.0.0",
+   "t": "p",
+   "en": "M317 2010D",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ Let ⟦3⟧ be the portion of the surface ⟦5⟧ which is above the ⟦7⟧-plane. What is the flux of ⟦9⟧ downward through ⟦11⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.3.1",
+   "t": "p",
+   "en": "The complexity of ⟦1⟧ is a hint that the flux should not be evaluated directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.5.1.7.0",
+   "t": "li",
+   "en": "the surface ⟦1⟧ , but with the upward pointing normal, and",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.5.1.7.1",
+   "t": "li",
+   "en": "the disk ⟦1⟧ , with normal ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ Then the boundary, ⟦3⟧, of ⟦5⟧, with the orientation that is used in the divergence theorem, consists of two parts ⟦7⟧ So the divergence theorem gives ⟦9⟧ As ⟦11⟧ and ⟦13⟧ ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.1.0.0",
+   "t": "p",
+   "en": "M317 2002A",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.2.1",
+   "t": "p",
+   "en": "Use the divergence theorem to find the flux of ⟦1⟧ through the part of the ellipsoid ⟦3⟧ with ⟦5⟧. [Note: the ellipsoid ⟦7⟧ has volume ⟦9⟧.]",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.3.1",
+   "t": "p",
+   "en": "The specified surface is not closed.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the solid ⟦3⟧, ⟦5⟧. The surface of ⟦7⟧ consists of the half-ellipsoid ⟦9⟧, on top with upward pointing normal, and the disk ⟦11⟧, on the bottom with normal ⟦13⟧. Call the vector field ⟦15⟧. By the divergence theorem ⟦17⟧ The ellipsoid has ⟦19⟧, ⟦21⟧, ⟦23⟧ and volume ⟦25⟧. So ⟦27⟧ On ⟦29⟧, ⟦31⟧ and ⟦33⟧ because ⟦35⟧ and ⟦37⟧ are odd. So ⟦39⟧ and the desired flux is ⟦41⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.1.0.0",
+   "t": "p",
+   "en": "M317 2010A",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1.7.0",
+   "t": "li",
+   "en": "Find ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1.7.1",
+   "t": "li",
+   "en": "Find the flux of ⟦1⟧ outwards through the spherical surface ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1.7.2",
+   "t": "li",
+   "en": "Do the results of (a) and (b) contradict the divergence theorem? Explain your answer.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1.7.3",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the solid region bounded by the surfaces ⟦4⟧ , ⟦7⟧ and ⟦10⟧ . Let ⟦13⟧ be the bounding surface of ⟦16⟧ . Determine the flux of ⟦19⟧ outwards through ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1.7.4",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the solid region bounded by the surfaces ⟦4⟧ , ⟦7⟧ and ⟦10⟧ . Let ⟦13⟧ be the bounding surface of ⟦16⟧ . Determine the flux of ⟦19⟧ outwards through ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ where ⟦3⟧ and ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.1",
+   "t": "p",
+   "en": "(a), (b), (c) Review warning ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.2",
+   "t": "p",
+   "en": "(d) The divergence theorem can be used with care.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.3",
+   "t": "p",
+   "en": "(e) The equation can be made more understandable by completing a square.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ except at ⟦3⟧, where ⟦5⟧ is not defined.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.3",
+   "t": "p",
+   "en": "(c) No.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.5",
+   "t": "p",
+   "en": "(e) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.1",
+   "t": "p",
+   "en": "(a) If ⟦1⟧, ⟦3⟧ If ⟦5⟧, ⟦7⟧ is not defined and hence ⟦9⟧ is also not defined.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.2",
+   "t": "p",
+   "en": "(b) Let ⟦1⟧. Write ⟦3⟧. The outward unit normal to ⟦5⟧ is ⟦7⟧ so that ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.3",
+   "t": "p",
+   "en": "(c) No, the results of (a) and (b) do not contradict the divergence theorem. One hypothesis of the divergence theorem is that ⟦1⟧ (in fact all first order derivatives of ⟦3⟧) be defined and continuous throughout the solid that ⟦5⟧ is to be integrated over. That hypothesis is violated in this case.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.4",
+   "t": "p",
+   "en": "(d) Let's first figure out what the surface ⟦1⟧, i.e. the surface ⟦3⟧, looks like. For each ⟦5⟧, the ⟦7⟧ cross-section of this surface is the circle ⟦9⟧. The radius of this circle is ⟦11⟧ when ⟦13⟧ and grows as ⟦15⟧ increases. So the solid region ⟦17⟧ looks like an hourglass drum, as sketched in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.6",
+   "t": "p",
+   "en": "We are going to use the divergence theorem to compute the flux of ⟦1⟧ out through the surface ⟦3⟧ of ⟦5⟧. However we cannot apply the divergence theorem using ⟦7⟧ as the solid, because ⟦9⟧ is not defined at the origin, ⟦11⟧, which is a point in ⟦13⟧. So we pick any ⟦15⟧, and define the auxiliary solid ⟦17⟧ The solid ⟦19⟧ is constructed from the solid ⟦21⟧ by removing the ball ⟦23⟧ from it. A side view of ⟦25⟧ is sketched in the figure on the right above. As in part (b), denote by ⟦27⟧ the surface ⟦29⟧ with ⟨31⟩outward⟨/31⟩ pointing normal. Then the boundary of ⟦33⟧ is ⟦35⟧, meaning that it consists of two parts. One part is the boundary, ⟦37⟧, of ⟦39⟧, with outward pointing normal. The other part is the surface ⟦41⟧, but with normal pointing into the sphere, opposite to the normals for ⟦43⟧. Consequently the divergence theorem gives ⟦45⟧ so that, by part (b) ⟦47⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.5.7",
+   "t": "p",
+   "en": "(e) The equation ⟦1⟧ can be rewritten as ⟦3⟧ As is part (d), for each ⟦5⟧, the ⟦7⟧ cross-section of this surface is a circle ⟦9⟧ of radius ⟦11⟧. But this circle is centred at ⟦13⟧, whereas the corresponding circle in part (d) was centred at ⟦15⟧. The solid ⟦17⟧ again has the shape of an hourglass drum. But while the origin ⟦19⟧ was in ⟦21⟧, it is ⟨23⟩not⟨/23⟩ in ⟦25⟧ So ⟦27⟧ ⟨29⟩throughout all⟨/29⟩ of ⟦31⟧ and the divergence theorem gives ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.1.0.0",
+   "t": "p",
+   "en": "M317 2009A",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.2.1",
+   "t": "p",
+   "en": "Consider the ellipsoid ⟦1⟧ given by ⟦3⟧ with the unit normal pointing outward.",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.2.2.0.0",
+   "t": "li",
+   "en": "Parameterize ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.2.2.0.1",
+   "t": "li",
+   "en": "Compute the flux ⟦1⟧ of the vector field ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.2.2.0.2",
+   "t": "li",
+   "en": "Verify your answer in (b) using the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.3.1",
+   "t": "p",
+   "en": "(a) Use a suitable modification of spherical coordinate. Do not forget to specify the range of the parameters.",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧, again",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.1",
+   "t": "p",
+   "en": "(a) If the surface were the sphere ⟦1⟧, we could parametrize it using the spherical coordinates ⟦3⟧ and ⟦5⟧ (with the radial spherical coordinate ⟦7⟧). ⟦9⟧ with ⟦11⟧, ⟦13⟧. Our surface is not a sphere, but the equation looks like the equation of the sphere with the units of the ⟦15⟧- and ⟦17⟧-coordinates changed. In particular, if we define ⟦19⟧ and ⟦21⟧, so that ⟦23⟧ and ⟦25⟧, then on our surface ⟦27⟧ and we can parametrize ⟦29⟧ and then ⟦31⟧ or ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.2",
+   "t": "p",
+   "en": "(b) Considering part (c) in this question, we are presumably to evaluate the flux integral directly. Since ⟦1⟧ (⟨3⟩⟨/3⟩) yields ⟦5⟧ To get an outward pointing normal we need the ⟦7⟧ sign. For example, with the ⟦9⟧ sign, the ⟦11⟧-component is ⟦13⟧ so that the normal is pointing upward when ⟦15⟧, i.e. in the northern hemisphere, and is pointing downward when ⟦17⟧, i.e. in the southern hemisphere. So ⟦19⟧ and the flux is ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.3",
+   "t": "p",
+   "en": "(c) Set ⟦1⟧ Since ⟦3⟧, the divergence theorem gives ⟦5⟧ The volume contained in the ellipsoid, ⟦7⟧, of semiaxes ⟦9⟧, ⟦11⟧ and ⟦13⟧ is ⟦15⟧. In our case ⟦17⟧, ⟦19⟧, so ⟦21⟧ which is exactly what we found in part (b).",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.4.5.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.4.5.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ , ⟦4⟧ runs over the disk ⟦7⟧ , which has area ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.10.5.4",
+   "t": "p",
+   "en": "The volume of the ellipsoid ⟦1⟧ can also be found by observing that, in ⟦3⟧, ⟦5⟧ That is ⟦7⟧ so that ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.1.0.0",
+   "t": "p",
+   "en": "M317 2009A",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.2.1",
+   "t": "p",
+   "en": "Evaluate the flux integral ⟦1⟧, where ⟦3⟧ and ⟦5⟧ is the surface of the solid region bounded by the cylinder ⟦7⟧ and the planes ⟦9⟧ and ⟦11⟧. The surface is positively oriented (its unit normal points outward).",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.3.1",
+   "t": "p",
+   "en": "Don't evaluate the flux directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.11.5.1",
+   "t": "p",
+   "en": "Set ⟦1⟧ Let's try the divergence theorem. Since ⟦3⟧ the divergence theorem (Theorem ⟨5⟩⟨/5⟩) gives ⟦7⟧ because ⟦9⟧, ⟦11⟧ and ⟦13⟧ are all odd under ⟦15⟧. To evaluate the final remaining integral, let's switch to polar coordinates. ⟦17⟧ Since ⟦19⟧ we finally have ⟦21⟧ For an efficient, sneaky, way to evaluate ⟦23⟧ and ⟦25⟧, see Example ⟨27⟩⟨/27⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.1.0.0",
+   "t": "p",
+   "en": "M317 2008D",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.2.1",
+   "t": "p",
+   "en": "Find the flux of the vector field ⟦1⟧ through the cylindrical surface whose equation is ⟦3⟧, and which extends from ⟦5⟧ to ⟦7⟧. (Only the curved part of the cylinder is included, not the two disks bounding it on the left and right.) The orientation of the surface is outward, i.e., pointing away from the ⟦9⟧-axis.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.3.1",
+   "t": "p",
+   "en": "For practice, try doing this question twice once using the divergence theorem and once using direct evaluation.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.1",
+   "t": "h2",
+   "en": "By divergence theorem",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.2",
+   "t": "p",
+   "en": "Set ⟦1⟧. Then ⟦3⟧. That's really simple. So let's try using the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.3.0.0.0",
+   "t": "p",
+   "en": "Set ⟦1⟧. We are to compute ⟦3⟧, with ⟦5⟧ denoting the outward normal to ⟦7⟧. ⟦9⟧ is ⟨11⟩not⟨/11⟩ the boundary of a solid, so we cannot compute ⟦13⟧ by applying the divergence theorem directly. The figure on the left below shows the part of ⟦15⟧ that is in the first octant.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.3.0.1",
+   "t": "li",
+   "en": "On the other hand ⟦1⟧ , is ⟨4⟩almost⟨/4⟩ the boundary of ⟦6⟧ The boundary, ⟦9⟧ of ⟦12⟧ consists of three pieces ⟦16⟧ and the two disks ⟦19⟧ The figure on the right above shows the parts of ⟦22⟧ , ⟦25⟧ , ⟦28⟧ and ⟦31⟧ that are in the first octant.",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.5.3",
+   "t": "p",
+   "en": "⟦0⟧ The outward normal to ⟦2⟧ is ⟦4⟧ and the outward normal to ⟦6⟧ is ⟦8⟧, to the divergence theorem gives ⟦10⟧ Since ⟦12⟧ and ⟦14⟧, ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.6.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.6.1",
+   "t": "h2",
+   "en": "By direct evaluation",
+   "zh": null
+  },
+  {
+   "i": "7.1.12.6.2",
+   "t": "p",
+   "en": "Let's parametrize the surface by ⟦1⟧ Then ⟦3⟧ To get the outward normal, we want the minus sign. So ⟦5⟧ and, since ⟦7⟧ the specified flux is ⟦9⟧ Since ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.1.0.0",
+   "t": "p",
+   "en": "M317 2008D",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.2.1",
+   "t": "p",
+   "en": "The surface ⟦1⟧ is the part above the ⟦3⟧-plane of the surface obtained by revolving the graph of ⟦5⟧ around the ⟦7⟧-axis. The surface ⟦9⟧ is oriented such that the normal vector has positive ⟦11⟧-component. The circle with radius ⟦13⟧ and centre at the origin in the ⟦15⟧-plane is the boundary of ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.2.2",
+   "t": "p",
+   "en": "Find the flux of the divergenceless vector field ⟦1⟧ through ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.3.1",
+   "t": "p",
+   "en": "The question highlights that the vector field has divergence ⟦1⟧. Thta's a big hint.",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.5.1",
+   "t": "p",
+   "en": "The question highlights that the vector field has divergence ⟦1⟧. That strongly suggests that we use the divergence theorem. Set",
+   "zh": null
+  },
+  {
+   "i": "7.1.13.5.3",
+   "t": "p",
+   "en": "Then the boundary, ⟦1⟧, of ⟦3⟧ consists of two parts, namely ⟦5⟧ (with normal pointing upwards) and the disk ⟦7⟧ (with normal pointing downwards). The divergence theorem (Theorem ⟨9⟩⟨/9⟩) gives ⟦11⟧ Switching to polar coordinates, the flux is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.1.0.0",
+   "t": "p",
+   "en": "M317 2008A",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the part of the paraboloid ⟦3⟧ contained in the cone ⟦5⟧ and oriented in the upward direction. Let ⟦7⟧ Evaluate the flux integral ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.3.1",
+   "t": "p",
+   "en": "As ⟦1⟧ looks complicated, it is probably wise not to try and evaluate the flux integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.5.1",
+   "t": "p",
+   "en": "As ⟦1⟧ looks complicated, we will probably want to avoid evaluating the flux integral directly. Let's first compute the divergence of ⟦3⟧, to see if it looks wise to use the divergence theorem instead. ⟦5⟧ Looks good! We cannot yet apply the divergence theorem, since ⟦7⟧ is not the boundary of a solid region ⟦9⟧. To help us choose a solid ⟦11⟧ whose boundary at least includes ⟦13⟧, here is a sketch. ⟦15⟧ is the top of the ⟨17⟩ice cream cone⟨/17⟩",
+   "zh": null
+  },
+  {
+   "i": "7.1.14.5.3",
+   "t": "p",
+   "en": "Note that the paraboloid ⟦1⟧ and the cone ⟦3⟧ intersect along the circle ⟦5⟧, ⟦7⟧. Probably the simplest solid whose boundary includes ⟦9⟧ is ⟦11⟧ The boundary ⟦13⟧ of ⟦15⟧ consists of ⟦17⟧ (with upward pointing normal) and the disk ⟦19⟧ with normal ⟦21⟧. So the divergence theorem gives ⟦23⟧ As ⟦25⟧ is a disk of radius 1, ⟦27⟧. To compute the volume of ⟦29⟧, we'll slice it into a stack of horizontal ⟨31⟩pancakes⟨/31⟩. Since ⟦33⟧ is equivalent to ⟦35⟧, the pancake at height ⟦37⟧ is a circular disk of radius ⟦39⟧ and hence of cross-sectional area ⟦41⟧. So the volume of ⟦43⟧ is ⟦45⟧ and the flux ⟦47⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.1.0.0",
+   "t": "p",
+   "en": "M317 2007A",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.2.1",
+   "t": "p",
+   "en": "Evaluate the surface integral ⟦1⟧ where ⟦3⟧ and ⟦5⟧ is the boundary of the solid region enclosed by the paraboloid ⟦7⟧ and the plane ⟦9⟧, with outward pointing normal.",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.3.1",
+   "t": "p",
+   "en": "As ⟦1⟧ looks complicated, it is probably wise not to try and evaluate the flux integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.5.1",
+   "t": "p",
+   "en": "As ⟦1⟧ looks complicated, we will probably want to avoid evaluating the flux integral directly. Let's first compute the divergence of ⟦3⟧, to see if it looks wise to use the divergence theorem instead. ⟦5⟧ Looks promising. Furthermore ⟦7⟧ is the boundary of the solid region",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.5.3",
+   "t": "p",
+   "en": "So the divergence theorem gives ⟦1⟧ To compute the triple integral, we'll use the cylindrical coordinates ⟦3⟧. The ⟦5⟧-coordinate runs from ⟦7⟧ to ⟦9⟧. For each fixed ⟦11⟧ (see the blue disk in the figure below which shows the part of ⟦14⟧ in the first octant),",
+   "zh": null
+  },
+  {
+   "i": "7.1.15.5.5",
+   "t": "p",
+   "en": "⟦0⟧ runs over ⟦2⟧, which in cylindrical coordinates is ⟦4⟧ or ⟦6⟧. So the flux and the triple integral are ⟦8⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.1.0.0",
+   "t": "p",
+   "en": "M317 2006D",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the part of the sphere ⟦3⟧ between the planes ⟦5⟧ and ⟦7⟧ oriented away from the origin. Let ⟦9⟧ Compute the flux integral ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.3.1",
+   "t": "p",
+   "en": "The vector field ⟦1⟧ looks complicated. Try to avoid a direct evaluation of the flux integral.",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.5.1",
+   "t": "p",
+   "en": "If we were to evaluate this integral directly using, for example, spherical coordinates, our integrand would contain ⟦1⟧ That's not very friendly looking. So let's consider using the divergence theorem instead. To start, ⟦3⟧ That's nice and simple. So let's move on to consideration of ⟦5⟧. The part of ⟦7⟧ in the first octant is outlined in red in the figure on the left below.",
+   "zh": null
+  },
+  {
+   "i": "7.1.16.5.3",
+   "t": "p",
+   "en": "The surface ⟦1⟧ is not closed, and so is not the boundary of a solid, so we cannot apply the divergence theorem directly. But we can easily come up with a solid whose boundary contains ⟦3⟧. Let ⟦5⟧ The boundary ⟦7⟧ of ⟦9⟧ consists of three parts ⟦12⟧, the bottom disk ⟦14⟧ and the top disk ⟦16⟧ The outward normal to ⟦18⟧ is ⟦20⟧ and the outward normal to ⟦22⟧ is ⟦24⟧. So the divergence theorem gives ⟦26⟧ On ⟦28⟧, ⟦30⟧ so that ⟦32⟧ and on ⟦34⟧, ⟦36⟧ so that ⟦38⟧. So ⟦40⟧ The constant ⟦42⟧ cross-section of ⟦44⟧ is a disk of radius ⟦46⟧ and hence of area ⟦48⟧ and ⟦50⟧ is a disk of radius ⟦52⟧ and hence of area ⟦54⟧. So ⟦56⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.1.0.0",
+   "t": "p",
+   "en": "M317 2006A",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the solid region lying between the planes ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧ and bounded below by the plane ⟦11⟧ and above by the plane ⟦13⟧. Let ⟦15⟧ be the surface of ⟦17⟧. Find the flux of the vector field ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.3.1",
+   "t": "p",
+   "en": "The divergence of ⟦1⟧ is a lot simpler than ⟦3⟧ itself. By default, we want the outward flux.",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.5.1.25.0",
+   "t": "li",
+   "en": "⟦0⟧ runs over the rectangle ⟦3⟧ , ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.5.1.25.1",
+   "t": "li",
+   "en": "for each fixed ⟦1⟧ , ⟦4⟧ runs over ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.17.5.1",
+   "t": "p",
+   "en": "The divergence of ⟦1⟧, namely, ⟦3⟧ is a lot simpler than ⟦5⟧ itself. So let's use the divergence theorem (Theorem ⟨7⟩⟨/7⟩). ⟦9⟧ As ⟦11⟧ is invariant under ⟦13⟧ while ⟦15⟧ is odd under ⟦17⟧, the integral ⟦19⟧ is zero. To help set up the limits of integration for ⟦21⟧, note that, in ⟦23⟧, ⟦25⟧ So ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.1.0.0",
+   "t": "p",
+   "en": "M317 2005D",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the hemisphere ⟦3⟧, ⟦5⟧, oriented with ⟦7⟧ pointing away from the origin. Evaluate the flux integral ⟦9⟧ where ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.3.1",
+   "t": "p",
+   "en": "The vector field ⟦1⟧ looks very complicated. That strongly suggests that we not evaluate the integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.5.1",
+   "t": "p",
+   "en": "The vector field ⟦1⟧ looks very complicated. That strongly suggests that we not evaluate the integral directly. So let's start by computing ⟦3⟧ That's really simple, which suggest that we use the divergence theorem. But the surface ⟦5⟧ is not closed, and so is not the boundary of a solid. So we cannot apply the divergence theorem directly. But we can easily come up with a solid whose boundary contains ⟦7⟧. Let ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.18.5.3",
+   "t": "p",
+   "en": "Then the boundary, ⟦1⟧, of ⟦3⟧ consists of two parts, namely ⟦5⟧ (with normal pointing upwards) and the disk ⟦7⟧ (with normal ⟦9⟧). The divergence theorem (Theorem ⟨11⟩⟨/11⟩) gives ⟦13⟧ Switching to polar coordinates, the flux is ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.1.1.9.0",
+   "t": "li",
+   "en": "Compute the flux of ⟦1⟧ outward through the boundary of ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.1.1.9.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the part of the paraboloid ⟦4⟧ lying below the ⟦7⟧ plane oriented with a normal vector ⟦10⟧ that has a positive ⟦13⟧ component. Compute the flux of ⟦16⟧ through ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the solid region between the plane ⟦3⟧ and the paraboloid ⟦5⟧. Let ⟦7⟧ ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.2.1",
+   "t": "p",
+   "en": "The divergence of ⟦1⟧ is a lot simpler than ⟦3⟧ itself.",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.4.1",
+   "t": "p",
+   "en": "(a) By the divergence theorem (Theorem ⟨1⟩⟨/1⟩), the outward flux of ⟦3⟧ through the boundary of ⟦5⟧ is ⟦7⟧ To evaluate this integral we switch to cylindrical coordinates. In cylindrical coordinates ⟦9⟧ So ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.4.2",
+   "t": "p",
+   "en": "(b) The boundary of ⟦1⟧ consists of two parts ⟦4⟧, but with downward pointing normal ⟦6⟧, on the bottom and the disk ⟦8⟧ with normal ⟦10⟧, on top.",
+   "zh": null
+  },
+  {
+   "i": "7.1.19.4.4",
+   "t": "p",
+   "en": "So, by part (a), ⟦1⟧ Since ⟦3⟧ on ⟦5⟧, and ⟦7⟧ is a disk of radius 2, ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.1.0.0",
+   "t": "p",
+   "en": "M317 2012J",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.1.3.0",
+   "t": "li",
+   "en": "Compute ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.1.3.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the sphere given by ⟦4⟧ oriented outwards. Compute ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.1.3.2",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the sphere given by ⟦4⟧ oriented outwards. Compute ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.1.3.3",
+   "t": "li",
+   "en": "Are your answers to (b) and (c) the same or different? Give a mathematical explanation of your answer.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.2.1",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.3.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧ is not defined at ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧ if ⟦3⟧ and is not defined if ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.4.4",
+   "t": "p",
+   "en": "(d) The flux integrals ⟦1⟧ and ⟦3⟧ are different, because the one point, ⟦5⟧, where ⟦7⟧ fails to be well-defined and zero, is contained inside ⟦9⟧ but is not contained inside ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.1",
+   "t": "p",
+   "en": "(a) Since ⟦1⟧ the specified divergence is ⟦3⟧ if ⟦5⟧ and is not defined if ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.2",
+   "t": "p",
+   "en": "(b), (c) Set ⟦1⟧ Here are side views of both ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.4.40.0",
+   "t": "li",
+   "en": "choosing a number ⟦1⟧ that is small enough that the sphere ⟦4⟧ is completely contained inside ⟦7⟧ (for example, ⟦10⟧ is fine)",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.4.40.1",
+   "t": "li",
+   "en": "and then removing the interior of ⟦1⟧ from ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.4",
+   "t": "p",
+   "en": "Both ⟦1⟧ and ⟦3⟧ are spherical balls centred on ⟦5⟧. The difference between them is that ⟦7⟧ has radius ⟦9⟧ while ⟦11⟧ has radius ⟦13⟧. In particular ⟦15⟧ is not in ⟦17⟧. So ⟦19⟧ is well-defined and zero throughout ⟦21⟧ and, by the divergence theorem (Theorem ⟨23⟩⟨/23⟩), ⟦25⟧ On the other hand, ⟦27⟧ is in ⟦29⟧. We cannot blindly apply the divergence theorem to ⟦31⟧ ⟦34⟧ is not defined at the point ⟦36⟧ in ⟦38⟧. We can work around this obstruction by ⟦40⟧ This produces ⟦42⟧ whose side view is sketched below.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.6.3.0",
+   "t": "li",
+   "en": "the sphere ⟦1⟧ , with outward normal and",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.6.3.1",
+   "t": "li",
+   "en": "the sphere ⟦1⟧ with ⟨4⟩inward⟨/4⟩ normal ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.6",
+   "t": "p",
+   "en": "The boundary of ⟦1⟧ consists of two parts ⟦3⟧ The divergence ⟦5⟧ is well-defined and zero throughout ⟦7⟧ so that, by the divergence theorem, ⟦9⟧ So ⟦11⟧ since ⟦13⟧ is a sphere of radius ⟦15⟧ and hence of surface area ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.20.5.7",
+   "t": "p",
+   "en": "(d) The flux integrals ⟦1⟧ and ⟦3⟧ are different, because the one point, ⟦5⟧, where ⟦7⟧ fails to be well-defined and zero, is contained inside ⟦9⟧ but is not contained inside ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.1.0.0",
+   "t": "p",
+   "en": "M317 2016D",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the vector field defined by ⟦3⟧ Calculate the flux integral ⟦5⟧ where ⟦7⟧ is the boundary surface of the solid region ⟦9⟧ with outer normal.",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.4.1",
+   "t": "p",
+   "en": "The vector field ⟦1⟧ looks pretty complicated. But its divergence ⟦3⟧ is very simple. So let's use the divergence theorem (Theorem ⟨5⟩⟨/5⟩). It says ⟦7⟧ For any fixed ⟦9⟧, the cross-section of ⟦11⟧ with ⟦13⟧ has side view",
+   "zh": null
+  },
+  {
+   "i": "7.1.21.4.3",
+   "t": "p",
+   "en": "That cross-section has area ⟦1⟧. Consequently the volume of ⟦3⟧ is ⟦5⟧ and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.1.0.0",
+   "t": "p",
+   "en": "M317 2017A",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.2.1.9.0",
+   "t": "li",
+   "en": "Find the divergence of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.2.1.9.1",
+   "t": "li",
+   "en": "Compute the flux integral ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.2.1",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧ Let the surface ⟦3⟧ be the part of the sphere ⟦5⟧ that lies above the plane ⟦7⟧ and be oriented downwards. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.3.1",
+   "t": "p",
+   "en": "The surface S is not a closed surface.",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.1",
+   "t": "p",
+   "en": "(a) The divergence is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.2",
+   "t": "p",
+   "en": "(b) The complexity of ⟦1⟧ and the simplicity of ⟦3⟧ strongly suggest that we use the divergence theorem to evaluate ⟦5⟧. However, ⟦7⟧ is ⟨9⟩not⟨/9⟩ a closed surface and is ⟨11⟩not⟨/11⟩ the boundary of a solid. The figure on the left below is a sketch of the part of ⟦13⟧ in the first octant.",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.4.7.0",
+   "t": "li",
+   "en": "the original surface ⟦1⟧ , but with upward, rather than downward, normal and",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.4.7.1",
+   "t": "li",
+   "en": "the disk ⟦1⟧ with normal ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.22.5.4",
+   "t": "p",
+   "en": "On the other hand ⟦1⟧ is part of the surface of the solid ⟦3⟧ which is sketched on the right above. The boundary of ⟦5⟧ consists of two parts: ⟦7⟧ So the divergence theorem (Theorem ⟨9⟩⟨/9⟩) gives ⟦11⟧ Thus ⟦13⟧ since ⟦15⟧ is a circular disk of radius ⟦17⟧. To compute the volume of ⟦19⟧, we slice ⟦21⟧ into thin horizontal pancakes each of thinkness ⟦23⟧. The pancake at height ⟦25⟧ has cross-section the circular disk ⟦27⟧. As this disk has area ⟦29⟧, the pancake has volume ⟦31⟧. All together ⟦33⟧ and ⟦35⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.1.0.0",
+   "t": "p",
+   "en": "M317 2017D",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the sphere ⟦3⟧ oriented inward. Compute the flux integral ⟦5⟧ where ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.23.4.1",
+   "t": "p",
+   "en": "Let's try the divergence theorem. Set ⟦1⟧ Then the boundary of ⟦3⟧ is ⟦5⟧, but with outward pointing normal. Since ⟦7⟧ and because ⟦9⟧ is oriented ⟨11⟩inward⟨/11⟩, the divergence theorem (Theorem ⟨13⟩⟨/13⟩) gives ⟦15⟧ Switching to spherical coordinates (see Appendix ⟨17⟩⟨/17⟩) ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.1.0.0",
+   "t": "p",
+   "en": "M317 2004A",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.2.1.3.0",
+   "t": "li",
+   "en": "Calculate ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.2.1.3.1",
+   "t": "li",
+   "en": "Find the flux of ⟦1⟧ through the surface ⟦4⟧ defined by ⟦7⟧ using the outward normal to ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.2.1",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.4.1",
+   "t": "p",
+   "en": "(a) The divergence of ⟦1⟧ is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.24.4.2",
+   "t": "p",
+   "en": "(b) Call the specified surface ⟦1⟧ and set ⟦3⟧ The boundary, ⟦5⟧, of ⟦7⟧ consists of two parts ⟦10⟧, with outward normal, and the disk ⟦12⟧ with normal ⟦14⟧. By the divergence theorem, the desired flux is ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.1.0.0",
+   "t": "p",
+   "en": "M317 2003A",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the portion of the hyperboloid ⟦3⟧ between ⟦5⟧ and ⟦7⟧. Find the flux of ⟦9⟧ out of ⟦11⟧ (away from the origin).",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.25.4.1",
+   "t": "p",
+   "en": "The boundary of the solid ⟦1⟧ enclosed by ⟦3⟧ and ⟦5⟧ consists of three pieces: ⟦7⟧, the top disk ⟦9⟧ and the bottom disk ⟦11⟧ On ⟦13⟧, ⟦15⟧ and ⟦17⟧ so that, denoting ⟦19⟧, ⟦21⟧ Here we have used that the integral ⟦23⟧ because ⟦25⟧ is odd under ⟦27⟧. On ⟦29⟧, ⟦31⟧ and ⟦33⟧ so that ⟦35⟧ By the divergence theorem (Theorem ⟨37⟩⟨/37⟩), ⟦39⟧ since ⟦41⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.1.0.0",
+   "t": "p",
+   "en": "M317 2002A",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the vector field ⟦3⟧. Evaluate ⟦5⟧ where ⟦7⟧ is the part of the ellipsoid ⟦9⟧ with ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.3.1",
+   "t": "p",
+   "en": "The complexity of ⟦1⟧ is a hint that the flux should not be evaluated directly.",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.5.1",
+   "t": "p",
+   "en": "⟨0⟩Direct Solution.⟨/0⟩ The surface is given by the implicit equation ⟦2⟧ with ⟦4⟧. Hence, by (⟨6⟩⟨/6⟩), ⟦8⟧ This ⟦10⟧ has positive ⟦12⟧ component. Assume that it is the desired ⟦14⟧, though this was not specified in the question. Since ⟦16⟧ we have ⟦18⟧ Since ⟦20⟧ is an odd function of ⟦22⟧ and ⟦24⟧ is an odd function of ⟦26⟧, they both integrate to zero. Hence ⟦28⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.26.5.2",
+   "t": "p",
+   "en": "⟨0⟩Tricky Solution.⟨/0⟩ Let ⟦2⟧ be the solid ⟦4⟧, ⟦6⟧. The surface of ⟦8⟧ consists of ⟦10⟧ with upward pointing normal and the disk ⟦12⟧ with normal ⟦14⟧. By the divergence theorem, Theorem ⟨16⟩⟨/16⟩, ⟦18⟧ Hence ⟦20⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.1.0.0",
+   "t": "p",
+   "en": "M317 2001A",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the portion of the sphere ⟦3⟧ that lies above the ⟦5⟧-plane. Find the flux of ⟦7⟧ outward across ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.27.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the disk ⟦3⟧ (with ⟦5⟧ the downward pointing normal) and let ⟦7⟧ be the portion of the ball ⟦9⟧ with ⟦11⟧. Then, by the divergence theorem, ⟦13⟧ Because ⟦15⟧ is odd under ⟦17⟧ and ⟦19⟧ is odd under ⟦21⟧, ⟦23⟧ so that ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.1.0.0",
+   "t": "p",
+   "en": "M317 1999A",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.2.1",
+   "t": "p",
+   "en": "Find the flux of ⟦1⟧ outward through the hemispherical surface ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.3.1",
+   "t": "p",
+   "en": "The flux can be calculated directly, but it is rather easier to calculate it using the Divergence Theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.28.5.1",
+   "t": "p",
+   "en": "Call the hemisphere ⟦1⟧, ⟦3⟧. Call the bottom surface of the hemisphere ⟦5⟧ and the top surface ⟦7⟧. The disk ⟦9⟧ has radius ⟦11⟧, area ⟦13⟧, ⟦15⟧ and the outward normal ⟦17⟧, so that ⟦19⟧ As ⟦21⟧ the divergence theorem (Theorem ⟨23⟩⟨/23⟩) gives ⟦25⟧ To evaluate the remaining integral, let's switch to the cylindrical coordinates ⟦27⟧. In cylindrical coordinates, the equation ⟦29⟧ becomes ⟦31⟧. So ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.1.0.0",
+   "t": "p",
+   "en": "M317 1998D",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the cylinder ⟦3⟧, ⟦5⟧. Calculate the flux of the vector field ⟦7⟧ outward through the curved part of the surface of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.3.1",
+   "t": "p",
+   "en": "Use that ⟦1⟧ is odd to easily evaluate some integrals.",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.29.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, ⟦3⟧ and ⟦5⟧ denote the top, bottom and curved surfaces of ⟦7⟧ respectively. On the top surface, ⟦9⟧ and the outward normal to ⟦11⟧ is ⟦13⟧, so that ⟦15⟧ The integral over ⟦17⟧ was zero because ⟦19⟧ is odd under ⟦21⟧. On the bottom surface, ⟦23⟧ and the outward normal to ⟦25⟧ is ⟦27⟧, so that ⟦29⟧ Again, the integral over ⟦31⟧ was zero because ⟦33⟧ is odd under ⟦35⟧. As ⟦37⟧ the divergence theorem gives ⟦39⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.1.1",
+   "t": "p",
+   "en": "Find the flux of ⟦1⟧ upward through the first octant part of the sphere ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.3.3.0",
+   "t": "li",
+   "en": "the ⟦1⟧ face ⟦4⟧ with normal ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.3.3.1",
+   "t": "li",
+   "en": "the ⟦1⟧ face ⟦4⟧ with normal ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.3.3.2",
+   "t": "li",
+   "en": "the ⟦1⟧ face ⟦4⟧ with normal ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.3.3.3",
+   "t": "li",
+   "en": "and the first octant part of the sphere. Call it ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.30.3.3",
+   "t": "p",
+   "en": "Then ⟦1⟧ consists of ⟦3⟧ Then ⟦5⟧ By the divergence theorem ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ be the portion of the cylinder ⟦3⟧ that lies inside the sphere ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ be the portion of the sphere ⟦3⟧ that lies outside the cylinder ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1.3.2",
+   "t": "li",
+   "en": "⟦0⟧ be the solid bounded by ⟦3⟧ and ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1.5.0",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ pointing inward",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1.5.2",
+   "t": "li",
+   "en": "⟦0⟧ with ⟦3⟧ pointing outward",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and let ⟦3⟧ Compute ⟦5⟧ Use the divergence theorem to answer at least one of parts (a), (b) and (c).",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.2.1",
+   "t": "p",
+   "en": "(a) Use cylindrical coordinates.",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.2.2",
+   "t": "p",
+   "en": "(b) The volume of the ⟦1⟧ can be easily computed by decomposing ⟦3⟧ into thin horizontal washers. See Section 1.6 in the CLP-2 text.",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.3.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.4.1",
+   "t": "p",
+   "en": "(a) On the cylindrical surface ⟦1⟧, use (surprise!) cylindrical coordinates. Since the cylinder has radius ⟦3⟧, we may parametrize it by ⟦5⟧ To get the inward pointing normal, choose the minus sign. So ⟦7⟧ On the intersection of the sphere and cylinder ⟦9⟧ so ⟦11⟧ runs from ⟦13⟧ to ⟦15⟧ (see the figure below) and ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.4.2",
+   "t": "p",
+   "en": "(b) Observe that ⟦1⟧. So ⟦3⟧ The horizontal cross-section of ⟦5⟧ at height ⟦7⟧ is a washer with outer radius ⟦9⟧ (determined by the equation of the sphere) and inner radius ⟦11⟧ (determined by the equation of the cylinder).",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.4.4",
+   "t": "p",
+   "en": "So the cross-section has area ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.31.4.5",
+   "t": "p",
+   "en": "(c) By the divergence theorem ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the electric field due to a charge configuration that has density ⟦3⟧. Gauss' law states that, if ⟦5⟧ is any solid in ⟦7⟧ with surface ⟦9⟧, then the electric flux ⟦11⟧ is the total charge in ⟦13⟧. Here, as usual, ⟦15⟧ is the outward pointing unit normal to ⟦17⟧. Show that ⟦19⟧ for all ⟦21⟧ in ⟦23⟧. This is one of Maxwell's equations. Assume that ⟦25⟧ and ⟦27⟧ are well--defined and continuous everywhere.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.2.1",
+   "t": "p",
+   "en": "Review the derivation of the heat equation in Section ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.4.1",
+   "t": "p",
+   "en": "By the divergence theorem ⟦1⟧ So by Gauss' law ⟦3⟧ This is true for all solids ⟦5⟧ for which the divergence theorem applies. If there were some point in ⟦7⟧ for which ⟦9⟧ were, say, strictly bigger than zero, then, by continuity, we could find a ball ⟦11⟧ centered on that point with ⟦13⟧ everywhere on ⟦15⟧. This would force ⟦17⟧, which violates ⟦19⟧ with ⟦21⟧ set equal to ⟦23⟧. Hence ⟦25⟧ must be zero everywhere.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a solid in ⟦3⟧ with surface ⟦5⟧. Show that ⟦7⟧ where ⟦9⟧ and, as usual, ⟦11⟧ is the outer normal to ⟦13⟧. See if you can explain this result geometrically.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.2.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.1",
+   "t": "p",
+   "en": "By the divergence theorem ⟦1⟧ Our geometric explanation starts with the observation that the volume of the cone with vertex ⟦3⟧ and base a tiny piece of surface ⟦5⟧ is ⟦7⟧ times the area of the base times the height of the cone. The height of the cone is ⟦9⟧, where ⟦11⟧ is a point in ⟦13⟧. So the volume of the cone is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.3.7.0",
+   "t": "li",
+   "en": "⟦0⟧ , and the volume is ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.3.7.1",
+   "t": "li",
+   "en": "the cone is contained in ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.3.7.2",
+   "t": "li",
+   "en": "⟦0⟧ is the union of all the tiny conical pieces with ⟦3⟧ running over ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.3",
+   "t": "p",
+   "en": "First assume that ⟦1⟧ is in ⟦3⟧ and ⟦5⟧ is convex. Then ⟦7⟧ So ⟦9⟧ To generalise to the case that ⟦11⟧ is not convex or ⟦13⟧ is not in ⟦15⟧, write ⟦17⟧ as the difference between a large convex solid and one or more smaller convex solids.",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.1.0.0",
+   "t": "p",
+   "en": "M317 2016A",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.1.7.0",
+   "t": "li",
+   "en": "Calculate (using the definition) the flux of ⟦1⟧ through ⟦4⟧ ⟦7⟧ That is, compute the flux by evaluating the surface integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.1.7.1",
+   "t": "li",
+   "en": "Calculate the same flux using the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the sphere of radius ⟦3⟧, centered at the origin and with outward orientation. Given the vector field ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.3.1",
+   "t": "p",
+   "en": "Make a judicious choice of parametrization.",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.4.1",
+   "t": "p",
+   "en": "(a), (b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.1",
+   "t": "p",
+   "en": "(a) We'll parametrize the sphere using the spherical coordinates ⟦1⟧ and ⟦3⟧. ⟦5⟧ with ⟦7⟧, ⟦9⟧. Since ⟦11⟧ (⟨13⟩⟨/13⟩) yields ⟦15⟧ To get an outward pointing normal we need the ⟦17⟧ sign. For example, with the ⟦19⟧ sign, the ⟦21⟧-component is ⟦23⟧ so that the normal is pointing upward when ⟦25⟧, i.e. in the northern hemisphere, and is pointing downward when ⟦27⟧, i.e. in the southern hemisphere. (As a further consistency check, note that ⟦29⟧ is parallel to ⟦31⟧.) So ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.2",
+   "t": "p",
+   "en": "(b) Set ⟦1⟧ Since ⟦3⟧ the divergence theorem (Theorem ⟨5⟩⟨/5⟩) gives ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.1.0.0",
+   "t": "p",
+   "en": "M317 2016A",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.2.1",
+   "t": "p",
+   "en": "Consider the cube of side length ⟦1⟧ that lies entirely in the first octant (⟦3⟧, ⟦5⟧, ⟦7⟧) with one corner at the origin and another corner at point ⟦9⟧. As such, one face lies in the plane ⟦11⟧, one lies in the plane ⟦13⟧, and another lies in the plane ⟦15⟧. The other three faces lie in the planes ⟦17⟧, ⟦19⟧, and ⟦21⟧. Denote ⟦23⟧ as the open surface that consists of the union of the ⟦25⟧ faces of the cube that do not lie in the plane ⟦27⟧. The surface ⟦29⟧ is oriented in such a way that the unit normal vectors point outwards (that is, the orientation of ⟦31⟧ is such that the unit normal vectors on the top face point towards positive ⟦33⟧-directions). Determine the value of ⟦35⟧ where ⟦37⟧ is the vector field given by ⟦39⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.3.1",
+   "t": "p",
+   "en": "Do not compute the integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.5.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the cube specified in the problem. Then ⟦3⟧ consists of ⟦5⟧ together with the face ⟦7⟧ in the plane ⟦9⟧, oriented with the normal being ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.5.3",
+   "t": "p",
+   "en": "As ⟦1⟧ the divergence theorem (Theorem ⟨3⟩⟨/3⟩) gives ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.1.0.0",
+   "t": "p",
+   "en": "M317 2013D",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.1.0.0",
+   "t": "li",
+   "en": "Find an upward pointing unit normal vector to the surface ⟦1⟧ at the point ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.1.0.1",
+   "t": "li",
+   "en": "Now consider the part of the surface ⟦1⟧ , which lies within the cylinder ⟦4⟧ and call it ⟦7⟧ . Compute the upward flux of ⟦10⟧ through ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.1.0.2",
+   "t": "li",
+   "en": "Find the flux of ⟦1⟧ through the cylindrical surface ⟦4⟧ in between ⟦7⟧ and ⟦10⟧ . The orientation is outward, away from the z-axis.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.3.1",
+   "t": "p",
+   "en": "Be careful about which normals to use in part (c). For practice, try to do part (c) in two different ways, with one being direct evaluation.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.1",
+   "t": "p",
+   "en": "(a) The equation of the surface is ⟦1⟧. So one normal to the surface at ⟦3⟧ is ⟦5⟧ and a unit upward pointing normal at ⟦7⟧ is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.2",
+   "t": "p",
+   "en": "(b) For the surface ⟦1⟧, so that, by (⟨3⟩⟨/3⟩), ⟦5⟧ The ⟨7⟩⟦7.0⟧⟨/7⟩ sign gives the upward normal, so the specified upward flux is ⟦9⟧ Switching to polar coordinates, the flux is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.3",
+   "t": "p",
+   "en": "(c) ⟨1⟩by direct evaluation:⟨/1⟩ Parametrize the specified surface using the cylindrical coordinates ⟦3⟧ and ⟦5⟧. ⟦7⟧ with ⟦9⟧ and ⟦11⟧. Then, using (⟨13⟩⟨/13⟩), ⟦15⟧ (We have taken the ⟦17⟧ sign in ⟦19⟧ to give the outward pointing normal.) So the specified flux is ⟦21⟧ For an efficient, sneaky, way to evaluate ⟦23⟧ see Example ⟨25⟩⟨/25⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.4.17.0",
+   "t": "li",
+   "en": "the side ⟦1⟧ , with outward pointing normal (which is the surface and the normal specified in part (c) of the question)",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.4.17.1",
+   "t": "li",
+   "en": "the bottom, which is the surface ⟦1⟧ of part (b), with downward pointing normal (which is opposite the normal specified in part (b)) and",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.4.17.2",
+   "t": "li",
+   "en": "the top, which is the surface ⟦1⟧ , with normal ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.4",
+   "t": "p",
+   "en": "(c) ⟨1⟩using the divergence theorem:⟨/1⟩ Note that if ⟦3⟧, then ⟦5⟧ and ⟦7⟧ so that ⟦9⟧. Set ⟦11⟧ Note that the boundary, ⟦13⟧, of ⟦15⟧ consists of three parts: ⟦17⟧ Here is a sketch of the part of ⟦19⟧ that is in the first octant.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.6",
+   "t": "p",
+   "en": "Note that ⟦1⟧. So the divergence theorem yields ⟦3⟧ This implies ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.1.0.0",
+   "t": "p",
+   "en": "M317 2013D",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.1.0.0",
+   "t": "li",
+   "en": "Find the divergence of the vector field ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.1.0.1",
+   "t": "li",
+   "en": "Find the flux of ⟦1⟧ through the upper hemisphere ⟦4⟧ , ⟦7⟧ , oriented in the positive ⟦10⟧ -direction.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.1.0.2",
+   "t": "li",
+   "en": "Specify an oriented closed surface ⟦1⟧ , such that the flux ⟦4⟧ is equal to ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.3.1",
+   "t": "p",
+   "en": "For part (b), do not evaluate the flux directly. In part (c), the flux can be related to the volume enclosed by the surface, and the centre of mass of the volume enclosed by the surface.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.4.3",
+   "t": "p",
+   "en": "(c) Let ⟦1⟧ be an oriented surface that encloses a solid ⟦3⟧ and has outward pointing normal. If ⟦5⟧, where ⟦7⟧ is the volume of ⟦9⟧ and ⟦11⟧ is the ⟦13⟧-component of the centroid (i.e. centre of mass with constant density) of ⟦15⟧, then ⟦17⟧. One surface which obeys this condition is the unit cube (with outward normal) centred on ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.1",
+   "t": "p",
+   "en": "(a) The divergence of ⟦1⟧ is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.2",
+   "t": "p",
+   "en": "(b) Set ⟦1⟧ Note that the boundary, ⟦3⟧, of ⟦5⟧ consists ot two parts ⟦8⟧ with upward normal, and ⟦10⟧ with normal ⟦12⟧. We are to find the flux through ⟦14⟧ with upward normal. By the divergence theorem, it is ⟦16⟧ since ⟦18⟧ on ⟦20⟧. We'll compute the volume integral by expressing it as an iterated integral, with the ⟦22⟧ integration on the outside. In ⟦24⟧, ⟦26⟧ ranges for ⟦28⟧ to ⟦30⟧. The set of points at exactly height ⟦32⟧ in ⟦34⟧ is ⟦36⟧. So ⟦38⟧ since ⟦40⟧ is the area of a disk of radius ⟦42⟧. Continuing, ⟦44⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.3.5.0",
+   "t": "li",
+   "en": "the outward pointing normal for ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.3.5.1",
+   "t": "li",
+   "en": "⟦0⟧ to denote the volume of ⟦3⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.3.5.2",
+   "t": "li",
+   "en": "⟦0⟧ to denote the ⟦3⟧ -component of the centroid (i.e. centre of mass with constant density) of ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.3",
+   "t": "p",
+   "en": "(c) To start, consider any closed surface ⟦1⟧ that is the boundary of a solid ⟦3⟧. Use ⟦5⟧ Then, by the divergence theorem ⟦7⟧ This takes the value ⟦9⟧ if and only if ⟦11⟧ One surface which obeys this condition is the unit cube (with outward normal) centred on ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.1.0.0",
+   "t": "p",
+   "en": "M317 2011D",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ , if ⟦3⟧ is the part of the cone ⟦6⟧ where ⟦9⟧ and ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ , if ⟦3⟧ and ⟦6⟧ is the rectangle with vertices ⟦9⟧ , ⟦12⟧ , ⟦15⟧ , ⟦18⟧ , oriented so that the normal vector points upward.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ , where ⟦3⟧ and ⟦6⟧ is the boundary surface of the box ⟦9⟧ , ⟦12⟧ , ⟦15⟧ , with the normal vector pointing outward.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.1",
+   "t": "p",
+   "en": "Evaluate the surface integrals. (Use any method you like.) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.1",
+   "t": "p",
+   "en": "(b) We have several different methods for evaluating flux integrals. Think about what would be involved in applying each of them before settling on which one to use.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.2",
+   "t": "p",
+   "en": "(c) Be sneaky don't evaluate this integral directly.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.1",
+   "t": "p",
+   "en": "(a) The constant ⟦1⟧ cross-section of the cone at height ⟦3⟧ is a circle of radius ⟦5⟧. So we may parametrize the cone by ⟦7⟧ Since ⟦9⟧ (⟨11⟩⟨/11⟩) yields that the element of surface area for this parametrization is ⟦13⟧ In our parametrization the condition ⟦15⟧ becomes ⟦17⟧, which, for ⟦19⟧, is equivalent to ⟦21⟧. So the specified integral is ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.2.1.0",
+   "t": "li",
+   "en": "The first uses Stokes' theorem. But the flux integral in Stokes' theorem is of the form ⟦1⟧ . So to be able to apply Stokes' theorem in the current problem, ⟦4⟧ has to be of the form ⟦7⟧ . That is, ⟦10⟧ has to have a vector potential. We know that in order for ⟦13⟧ to have a vector potential, it must pass the screening test ⟦16⟧ . Our ⟦19⟧ fails this screening test. So we can't use Stokes' theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.2.1.1",
+   "t": "li",
+   "en": "The second uses the divergence theorem. But the flux integral in the divergence theorem is over the boundary of a solid. That is not the case for our ⟦1⟧ . So in order to apply the divergence theorem in the current problem, we have to enlarge ⟦4⟧ to the boundary of a solid. There are many ways to do this. But they all appear fairly complicated. So it does not seem wise to use the divergence theorem.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.2",
+   "t": "p",
+   "en": "(b) Let's first do some strategizing. We have to compute a flux integral over a surface that is not closed. There are two potential sneaky attacks that come to mind. ⟦1⟧ So it looks like we have to evaluate the flux integral directly. To do so, we have to determine ⟦3⟧ for the specified rectangle. Look at the sketch of ⟦5⟧ below. It is part of a plane,",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.4",
+   "t": "p",
+   "en": "and that plane is invariant under translations parallel to the ⟦1⟧ axis. As the plane does not pass through the origin, the equation of the plane has to be of the form ⟦3⟧. For ⟦5⟧ to be on the plane, we need ⟦7⟧. For ⟦9⟧ to be on the plane, we need ⟦11⟧. So ⟦13⟧ is contained in the plane ⟦15⟧ and equation (⟨17⟩⟨/17⟩) gives that ⟦19⟧ The problem specifies that the normal is to be upward, i.e. is to have a positive ⟦21⟧-component. So ⟦23⟧ Again looking at the sketch of ⟦25⟧ above we see, as ⟦27⟧ runs over ⟦29⟧, ⟦31⟧ runs over ⟦33⟧ Thus our flux integral is ⟦35⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.5",
+   "t": "p",
+   "en": "(c) The divergence of the given vector field is ⟦1⟧, which is pretty simple. So let's use the divergence theorem. If ⟦3⟧, the divergence theorem says that ⟦5⟧ This integral would be easy enough to evaluate directly, but we don't need to. The average value of ⟦7⟧ (i.e. the ⟦9⟧-coordinate of the centre of mass with constant density) is ⟦11⟧, by symmetry. Since ⟦13⟧ has volume ⟦15⟧, that average value of ⟦17⟧ is also ⟦19⟧ So ⟦21⟧ ⟦23⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.1.0.0",
+   "t": "p",
+   "en": "M317 2010A",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.1.29.0",
+   "t": "li",
+   "en": "Find the flux of ⟦1⟧ upwards across ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.1.29.1",
+   "t": "li",
+   "en": "Find all values of the constants ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ so that the flux of ⟦13⟧ outwards across the closed surface ⟦16⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.1.29.2",
+   "t": "li",
+   "en": "Find all values of the constants ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ so that the flux of ⟦13⟧ outwards across the closed surface ⟦16⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the open surface given by ⟦3⟧, ⟦5⟧. Let ⟦7⟧ be the open surface given by ⟦9⟧, ⟦11⟧. Let ⟦13⟧ be the planar surface given by ⟦15⟧, ⟦17⟧. Let ⟦19⟧ where ⟦21⟧, ⟦23⟧, ⟦25⟧, and ⟦27⟧ are constants. ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.3.1",
+   "t": "p",
+   "en": "For parts (b) and (c), write out carefully the integral that the divergence theorem gives you.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ is zero if and only if ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧ is zero for all ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.5.1",
+   "t": "p",
+   "en": "(a) For the surface ⟦1⟧, with an upwards pointing normal, ⟦3⟧ by (⟨5⟩⟨/5⟩). So the specified upward flux is ⟦7⟧ Now ⟦9⟧ because the integrand is odd under ⟦11⟧ and ⟦13⟧ because the integrand is odd under ⟦15⟧. So that leaves ⟦17⟧ We'll switch to polar coordinates to evaluate the remaining integral. ⟦19⟧ Now ⟦21⟧ For an efficient, sneaky, way to evaluate ⟦23⟧ and ⟦25⟧, see Example ⟨27⟩⟨/27⟩. So, we finally have ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.5.2",
+   "t": "p",
+   "en": "(b), (c) Here is a side view of ⟦1⟧, ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.5.4",
+   "t": "p",
+   "en": "Set ⟦1⟧ Then ⟦3⟧ and ⟦5⟧, all with outward pointing normals. Since the divergence of ⟦7⟧ is ⟦9⟧ the divergence theorem gives ⟦11⟧ Now on ⟦13⟧, ⟦15⟧ and ⟦17⟧ except on ⟦19⟧. So ⟦21⟧ and ⟦23⟧ is zero if and only if ⟦25⟧. That's the answer to part (b).",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.5.5",
+   "t": "p",
+   "en": "On the other hand, ⟦1⟧ is even under ⟦3⟧ so that ⟦5⟧. Consequently ⟦7⟧ is zero for all ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧. That's the answer to part (c).",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.1.0.0",
+   "t": "p",
+   "en": "M317 2005A",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.1.7.0",
+   "t": "li",
+   "en": "Find ⟦1⟧ if ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.1.7.1",
+   "t": "li",
+   "en": "Find ⟦1⟧ if ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the ellipsoid ⟦3⟧ and ⟦5⟧ its outward unit normal. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.3.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧ so that ⟦3⟧ is inside ⟦5⟧, while ⟦7⟧ so that ⟦9⟧ is outside ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.5.1",
+   "t": "p",
+   "en": "We will be using the divergence theorem in both parts (a) and ⟦1⟧. So as a prelimary calculation, let's find the divergence of ⟦3⟧ for any ⟦5⟧. If ⟦7⟧, ⟦9⟧ If ⟦11⟧, ⟦13⟧ is not defined and hence ⟦15⟧ is also not defined.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.5.2",
+   "t": "p",
+   "en": "(b) By the above preliminary computation with ⟦1⟧, ⟦3⟧ is defined and zero for all ⟦5⟧, and, in particular for all ⟦7⟧ in ⟦9⟧ So, by the divergence theorem, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.5.3",
+   "t": "p",
+   "en": "(a) Because ⟦1⟧ is inside ⟦3⟧, we cannot use the argument of part (b), to conclude that the integral is zero. Let ⟦5⟧ be small enough that ⟦7⟧ is completely contained inside ⟦9⟧, as in the sketch below.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.5.5",
+   "t": "p",
+   "en": "Set ⟦1⟧ The boundary, ⟦3⟧, of ⟦5⟧ consists of two parts ⟦8⟧ and ⟦10⟧, with the normals as in the figure above. The divergence ⟦12⟧ of ⟦14⟧ is well-defined and zero throughout ⟦16⟧. Consequently, the divergence theorem gives ⟦18⟧ So ⟦20⟧ The unit normal to ⟦22⟧ at the point ⟦24⟧ on ⟦26⟧ is ⟦28⟧ (Recall that ⟦30⟧ on ⟦32⟧. So, on ⟦34⟧, ⟦36⟧ Hence ⟦38⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.1.0.0",
+   "t": "p",
+   "en": "M317 2005A",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a smoothly bounded domain, with boundary ⟦3⟧ and outer unit normal ⟦5⟧. Prove that for any vector field ⟦7⟧ which is continuously differentiable in ⟦9⟧, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.3.1",
+   "t": "p",
+   "en": "Review §⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.4.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.5.1",
+   "t": "p",
+   "en": "This was part of Theorem ⟨1⟩⟨/1⟩. To prove it apply the divergence theorem, but with ⟦3⟧ replaced by ⟦5⟧, where ⟦7⟧ is any constant vector. ⟦9⟧ To get the second line we used the vector identity Theorem ⟨11⟩⟨/11⟩.d. To get the third line, we used that ⟦13⟧ is a constant, so that all of its derivatives are zero. For all vectors ⟦15⟧ (in case you don't remember this, it was Lemma ⟨17⟩⟨/17⟩.a) so that ⟦19⟧ and ⟦21⟧ In particular, choosing ⟦23⟧, ⟦25⟧ and ⟦27⟧, we see that all three components of the vector ⟦29⟧ are zero. So ⟦31⟧ which is what we wanted show.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.1.0.0",
+   "t": "p",
+   "en": "M317 2004A",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.2.1",
+   "t": "p",
+   "en": "Recall that if ⟦1⟧ is a smooth closed surface with outer normal field ⟦3⟧, then for any smooth function ⟦5⟧ on ⟦7⟧, we have ⟦9⟧ where ⟦11⟧ is the solid bounded by ⟦13⟧. Show that as a consequence, the total force exerted on the surface of a solid body contained in a gas of constant pressure is zero. (Recall that the pressure acts in the direction normal to the surface.)",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.3.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.4.1",
+   "t": "p",
+   "en": "Pressure is force per unit surface area acting normally into a surface. So the force per unit surface area is ⟦1⟧. The total force acting on ⟦3⟧ is ⟦5⟧ We are assuming that ⟦7⟧ is a constant, so that ⟦9⟧ and the total force is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.1.0.0",
+   "t": "p",
+   "en": "M317 2002A",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a smooth 3-dimensional vector field such that the flux of ⟦3⟧ out of the sphere ⟦5⟧ is equal to ⟦7⟧ for every ⟦9⟧. Calculate ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.3.1",
+   "t": "p",
+   "en": "Consider very small ⟦1⟧'s.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ denote the sphere ⟦3⟧ and ⟦5⟧ denote the solid inside it, which is the ball ⟦7⟧. Then, by the divergence theorem, Theorem ⟨9⟩⟨/9⟩, ⟦11⟧ Now, for very small ⟦13⟧, ⟦15⟧ is almost equal to ⟦17⟧ on all of ⟦19⟧, and the integral ⟦21⟧ will be ⟦23⟧ Here ⟦25⟧ is an error term that is bounded by a constant times ⟦27⟧. This is consistent with the above equation if and only if ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.1.0.0",
+   "t": "p",
+   "en": "M317 2018A",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and let ⟦3⟧ be the part of the surface ⟦5⟧ having ⟦7⟧, oriented with normal pointing away from the origin. Here ⟦9⟧ is a constant. Compute the flux of ⟦11⟧ through ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.3.1",
+   "t": "p",
+   "en": "Carefully draw a side view of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.5.1",
+   "t": "p",
+   "en": "Note that, since ⟦1⟧, ⟦3⟧ Let ⟦5⟧ be the solid ⟦7⟧ It is the interior of the sphere of radius ⟦9⟧ centred on ⟦11⟧. The surface of ⟦13⟧ (with outward normal) is the union of ⟦15⟧ (with normal pointing away from the origin) and the disk ⟦17⟧ with normal ⟦19⟧. Hence, by the Divergence Theorem ⟦21⟧ Both ⟦23⟧ and ⟦25⟧ are invariant under ⟦27⟧ and under ⟦29⟧, so ⟦31⟧ and ⟦33⟧ To evaluate the integral over ⟦35⟧, we note that ⟦37⟧ runs from ⟦39⟧ to ⟦41⟧ and that the cross section of ⟦43⟧ with fixed ⟦45⟧ is the circular disk ⟦47⟧, which has area ⟦49⟧. So ⟦51⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.1.0.0",
+   "t": "p",
+   "en": "M317 2000D",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a solution of Laplace's Equation, ⟦3⟧ in ⟦5⟧. Let ⟦7⟧ be a smooth solid in ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.2.0.0",
+   "t": "li",
+   "en": "Prove that the total flux of ⟦1⟧ out through the boundary of ⟦4⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.2.0.1",
+   "t": "li",
+   "en": "Prove that the total flux of ⟦1⟧ out through the boundary of ⟦4⟧ equals ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.3.1",
+   "t": "p",
+   "en": "Both the divergence theorem and a vector identity in Theorem ⟨1⟩⟨/1⟩ are useful.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.4.1",
+   "t": "p",
+   "en": "See the solution.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.1",
+   "t": "p",
+   "en": "(a) Let ⟦1⟧ denote the boundary of ⟦3⟧. Then ⟨5⟩the total flux of ⟦5.1⟧ out through the boundary of ⟦5.4⟧⟨/5⟩ is given by the integral ⟦7⟧ Thanks to the divergence theorem, ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.2",
+   "t": "p",
+   "en": "(b) Similarly, ⟨1⟩the total flux of ⟦1.1⟧ out through the boundary of ⟦1.4⟧⟨/1⟩ equals ⟦3⟧ Here ⟦5⟧ (using the notation from part(a)), so by the vector identity of Theorem ⟨8⟩⟨/8⟩.c, ⟦10⟧ But ⟦12⟧, so ⟦14⟧ as in part(a), giving ⟦17⟧ In conclusion, ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.1.0.0",
+   "t": "p",
+   "en": "M317 2000D",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.1.13.0",
+   "t": "li",
+   "en": "Find the total flux of ⟦1⟧ outward through ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.1.13.1.0",
+   "t": "p",
+   "en": "Find the total flux of ⟦1⟧ outward through the (vertical) cylindrical sides of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.1.13.1.2",
+   "t": "p",
+   "en": "Hint: ⟦1⟧ for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the part of the solid cylinder ⟦3⟧ satisfying ⟦5⟧; let ⟦7⟧ be the boundary of ⟦9⟧. Given ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is an odd function.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.1",
+   "t": "p",
+   "en": "(a) This is a classic case for the divergence theorem. The flux we want equals ⟦1⟧ The solid ⟦3⟧ clearly has reflection symmetry across the plane ⟦5⟧. So the ⟦7⟧-coordinate of the centre of mass of ⟦9⟧, i.e. the average value of ⟦11⟧ over ⟦13⟧, i.e. ⟦15⟧ is zero. Hence ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.2",
+   "t": "p",
+   "en": "⟨0⟩Alternatively⟨/0⟩, here is a direct evaluation of ⟦2⟧. The base region ⟦4⟧ is the circular disk of radius ⟦6⟧ centred on ⟦8⟧. In polar coordinates it is ⟦10⟧ Because the disk is contained in the upper half plane, the polar angle ⟦12⟧ is restricted to ⟦14⟧. So, in cylindrical coordinates, the solid ⟦16⟧ is described by ⟦18⟧ Hence ⟦20⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.3",
+   "t": "p",
+   "en": "(b) ⟨1⟩using part (a):⟨/1⟩ We have ⟦3⟧ On ⟦5⟧, ⟦7⟧ and the outward unit normal is ⟦9⟧, so ⟦11⟧. Hence ⟦13⟧ On ⟦15⟧, ⟦17⟧, so ⟦19⟧ and, by (⟨21⟩⟨/21⟩), ⟦23⟧ Hence (by the Hint) ⟦25⟧ The conclusion is ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.4",
+   "t": "p",
+   "en": "(b) ⟨1⟩by direct evaluation:⟨/1⟩ Use the polar equation ⟦3⟧ to parametrize ⟦5⟧: ⟦7⟧ Then using (⟨9⟩⟨/9⟩), ⟦11⟧ so ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.5",
+   "t": "p",
+   "en": "(b) ⟨1⟩Offset polar alternative:⟨/1⟩ We can also parametrize ⟦3⟧ using cylindrical coordinates translated so that the centre of the base of the cylinder, namely ⟦5⟧, plays the role of the origin. Then, looking at the figure",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.7",
+   "t": "p",
+   "en": "we see that ⟦1⟧ In these coordinates, the base region, ⟦3⟧, ⟦5⟧, of the cylinder is ⟦7⟧, ⟦9⟧. So we can parametrize ⟦11⟧ by ⟦13⟧ By (⟨15⟩⟨/15⟩), ⟦17⟧ where we have chosen the sign to give the outward pointing normal. So ⟦19⟧ To get the third line, we used that the integral over ⟦21⟧ of any odd power of ⟦23⟧ or ⟦25⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.1.0.0",
+   "t": "p",
+   "en": "M317 2000A",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.1",
+   "t": "p",
+   "en": "A smooth surface ⟦1⟧ lies above the plane ⟦3⟧ and has as its boundary the circle ⟦5⟧ in the plane ⟦7⟧. This circle also bounds a disk ⟦9⟧ in that plane. The volume of the 3-dimensional region ⟦11⟧ bounded by ⟦13⟧ and ⟦15⟧ is 10 cubic units. Find the flux of ⟦17⟧ through ⟦19⟧ in the direction outward from ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.3.1",
+   "t": "p",
+   "en": "You should be able to guess the centre of mass, ⟦1⟧ of the disk ⟦3⟧. Then the integrals ⟦5⟧ and ⟦7⟧ can be found by using ⟦9⟧ and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.1",
+   "t": "p",
+   "en": "The circle ⟦1⟧, or equivalently, ⟦3⟧, has radius ⟦5⟧ and centre ⟦7⟧. On the bottom surface, ⟦9⟧ and the outward normal is ⟦11⟧, so that ⟦13⟧ By symmetry, the centre of mass, ⟦15⟧, of the circle is ⟦17⟧. Here ⟦19⟧ and ⟦21⟧ are the average values ⟦23⟧ of ⟦25⟧ and ⟦27⟧ over ⟦29⟧. As the disk ⟦31⟧ has area ⟦33⟧, ⟦35⟧ and ⟦37⟧ As ⟦39⟧ the divergence theorem gives ⟦41⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.1.0.0",
+   "t": "p",
+   "en": "M317 2015A",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.1.9.0",
+   "t": "li",
+   "en": "Compute the flux of ⟦1⟧ outward through the boundary of ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.1.9.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the part of the paraboloid ⟦4⟧ lying below the ⟦7⟧ plane oriented with a normal vector ⟦10⟧ that has a positive ⟦13⟧ component. Compute the flux of ⟦16⟧ through ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the solid region between the plane ⟦3⟧ and the paraboloid ⟦5⟧. Let ⟦7⟧ ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.3.1",
+   "t": "p",
+   "en": "The divergence of ⟦1⟧ is a lot simpler than ⟦3⟧ itself. But beware of the singularity in ⟦5⟧ at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.1",
+   "t": "p",
+   "en": "(a) This question is very similar to question ⟨1⟩⟨/1⟩ above. The only difference is that the term ⟦3⟧ in the ⟦5⟧ of question ⟨7⟩⟨/7⟩ has been replaced with ⟦9⟧ in this question. But that is a significant change, because ⟦11⟧ is singular (i.e. becomes infinite) at ⟦13⟧ and ⟦15⟧ includes many points with ⟦17⟧. Consequently, we may not simply apply the divergence theorem (Theorem ⟨19⟩⟨/19⟩) to ⟦21⟧. Instead we treat the integrals in this question as improper integrals. To be precise define, for each ⟦23⟧, ⟦25⟧ Here are sketches of the parts of ⟦27⟧ and ⟦29⟧ that lie in first octant.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3.21.0",
+   "t": "li",
+   "en": "a horizontal top disk ⟦1⟧ (which happens to be independent of ⟦4⟧ ) with outward normal ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3.21.1",
+   "t": "li",
+   "en": "a horizontal bottom disk ⟦1⟧ with outward normal ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3.21.2",
+   "t": "li",
+   "en": "the part ⟦1⟧ of the paraboloid ⟦4⟧ , with outward normal ⟦7⟧ , in terms of the ⟦10⟧ specified in part (b) of this question",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3.27.0",
+   "t": "li",
+   "en": "a horizontal top disk ⟦1⟧ with outward normal ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3.27.1",
+   "t": "li",
+   "en": "the part ⟦1⟧ of the paraboloid ⟦4⟧ , with outward normal ⟦7⟧ , in terms of the ⟦10⟧ specified in part (b) of this question.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.3",
+   "t": "p",
+   "en": "The union of ⟦1⟧ and ⟦3⟧ is exactly ⟦5⟧ with a thin disk (of width ⟦7⟧) removed. We are allowed to apply the divergence theorem (Theorem ⟨9⟩⟨/9⟩) to both ⟦11⟧ and ⟦13⟧. It gives ⟦15⟧ The boundary ⟦17⟧ of ⟦19⟧ consists of ⟦21⟧ and the boundary ⟦23⟧ of ⟦25⟧ consists of ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.5.7.0",
+   "t": "li",
+   "en": "the union of ⟦1⟧ and ⟦4⟧ becomes exactly ⟦7⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.5.7.1",
+   "t": "li",
+   "en": "the union of ⟦1⟧ and ⟦4⟧ becomes exactly ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.5.7.2",
+   "t": "li",
+   "en": "both ⟦1⟧ and ⟦4⟧ become ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.5",
+   "t": "p",
+   "en": "So the two divergence theorem equations above are ⟦1⟧ Adding these two equations together, ⟦3⟧ In the limit ⟦5⟧, ⟦7⟧ So ⟦9⟧ and taking the limit ⟦11⟧ of ⟦13⟧ gives ⟦15⟧ To evaluate the integral on the left hand side we switch to cylindrical coordinates. In cylindrical coordinates ⟦17⟧ So ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.6",
+   "t": "p",
+   "en": "(b) The boundary of ⟦1⟧ consists of two parts ⟦4⟧, but with downward pointing normal, on the bottom and the disk ⟦6⟧ with normal ⟦8⟧, on top.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.8",
+   "t": "p",
+   "en": "So, by part (a), ⟦1⟧ Since ⟦3⟧ on ⟦5⟧, and ⟦7⟧ is a disk of radius 2, ⟦9⟧",
+   "zh": null
+  }
+ ]
+}

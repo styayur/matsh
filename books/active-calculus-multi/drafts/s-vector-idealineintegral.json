@@ -1,0 +1,1351 @@
+{
+ "section": "s-vector-idealineintegral",
+ "source": "ea4636d4e181820aa76683bcd8cc24a4a3fd77efc46bdbeb2eae276ec325703e",
+ "count": 224,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The Idea of a Line Integral",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What is an oriented curve and how can we represent one algebraically?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is the meaning of the line integral of a vector-valued function along a curve and how can we estimate if its value is positive, negative, or zero?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "What are important properties of the line integral of a vector-valued functions along a curve?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies heavily on understanding vector fields from ⟨1⟩⟨/1⟩, understanding curves in space (from ⟨3⟩⟨/3⟩), and the work interpretation of the dot product from ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "A suggestion to check that students understand the material in ⟨1⟩⟨/1⟩ is to ask them to draw ⟦3⟧ and explain why ⟦5⟧ does not make sense in that example.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1.0",
+   "t": "h3",
+   "en": "Velocity versus Force",
+   "zh": null
+  },
+  {
+   "i": "3.1.1",
+   "t": "p",
+   "en": "Movement by things like air or water will exert a force on objects, so wind velocity vector fields are related to a force field but the relationship between a moving fluid and the force a fluid exerts on an object in the fluid can be complicated. Specifically, issues like drag/friction and cross sectional area are a critical part of this relationship but are not something that we will focus on in our discussion. In the exploration below, we will look at a simplified version of this situation.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "As we discussed in ⟨1⟩⟨/1⟩, vector fields are often used to represent forces such as gravity or electromagnetism, as well as the velocity of movement for things like wind or flowing water. We learned in ⟨3⟩⟨/3⟩ that the dot product of a force vector and a displacement vector tells us how much work the force did on the object as it moved from the start of its displacement vector to the end. However, this calculation assumes that the force is constant in the region of movement and that the object moves in a straight line along the displacement vector. The situation is more complicated than a dot product calculation when an object's movement is not in a straight line and when the force is not uniform throughout the area in which the object moves.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "The preview activity uses cardinal directions to specify the direction of displacement vectors. These directions can be described by a Copyright 2013-2026 . The Copyright 2013-2026 given in ⟨1⟩⟨/1⟩ is an example of a sixteen point rose. Note that directions like ESE are read as ⟨3⟩east-southeast⟨/3⟩ half way between east and southeast.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "figcaption",
+   "en": "An example of a sixteen point Copyright 2013-2026 (from ⟨1⟩By Brosen~commonswiki - Own work, CC BY 2.5⟨/1⟩)",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.0",
+   "t": "p",
+   "en": "Recall from ⟨1⟩⟨/1⟩ that the work done by a force ⟦3⟧ on an object that moves with displacement vector ⟦5⟧ is ⟦7⟧. In this Preview Activity, we consider the work done by wind on a helicopter at various stages of its journey.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1.1.0.0",
+   "t": "p",
+   "en": "30",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1.3.0.0",
+   "t": "p",
+   "en": "20",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1.5.0.0",
+   "t": "p",
+   "en": "100",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1",
+   "t": "p",
+   "en": "Our intrepid pilot flies for some time and finds that they are ⟦1⟧ from where they started at a heading of ⟦3⟧ degrees east of due north. During this portion of the trip, the wind is exerting a force of ⟦5⟧ on the helicopter in the due east direction. Find the work the wind has done on the helicopter during the flight.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.3.1",
+   "t": "p",
+   "en": "Here ⟦1⟧. The displacement vector of the helicopter is ⟦3⟧. Thus, the work done by the wind is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1.1.0.0",
+   "t": "p",
+   "en": "25",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1.3.0.0",
+   "t": "p",
+   "en": "100",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1",
+   "t": "p",
+   "en": "Our pilot sees a storm ahead and changes their direction. Some time later, the pilot determines that they are ⟦1⟧ due north of where they previously checked their position. The wind is still exerting a force on the helicopter of ⟦3⟧ in the due east direction. Find the work done by the wind on the helicopter during the second part of the flight.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.3.1",
+   "t": "p",
+   "en": "The displacement vector is ⟦1⟧. Thus, the work done by the wind is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.1",
+   "t": "p",
+   "en": "Find the helicopters's displacement from its original position after the first two parts of its flight and use that to find the work done by the wind on the helicopter during the first two parts of flight.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.3.1",
+   "t": "p",
+   "en": "The displacement is ⟦1⟧. The work done by the wind is thus ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.1.1",
+   "t": "p",
+   "en": "How does your answer to ⟨1⟩⟨/1⟩ connect to the answers to ⟨3⟩⟨/3⟩ and ⟨5⟩⟨/5⟩?",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.2.1",
+   "t": "p",
+   "en": "Sum.",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.5.3.1",
+   "t": "p",
+   "en": "It is the sum of the answers to the first two parts.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1.1.0.0",
+   "t": "p",
+   "en": "45",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1.3.0.0",
+   "t": "p",
+   "en": "50",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1.5.0.0",
+   "t": "p",
+   "en": "125",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.1.1",
+   "t": "p",
+   "en": "In order to get further away from the storm, the pilot turns and flies ⟦1⟧ west of due north for ⟦3⟧. The storm the pilot was avoiding has caused the wind to change as well. For this portion of the flight, the wind is exerting a force on the helicopter of ⟦5⟧ in the south direction. Find the work done by the wind on the helicopter during this part of the flight.",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.6.3.1",
+   "t": "p",
+   "en": "The displacement vector is ⟦1⟧. The work is therefore ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.1.1",
+   "t": "p",
+   "en": "Explain why you cannot take the total displacement of the three parts of the helicopter flight and calculate the total work done by the wind on the helicopter.",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.7.3.1",
+   "t": "p",
+   "en": "The vector field for the wind changes over time.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Orientations of Curves",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Given our motivation for calculating the work that a force field does on an object as it moves through the field, it is natural to concern ourselves with ⟨1⟩how⟨/1⟩ the object moves. In particular, in many circumstances it will be different if an object moves from the point ⟦3⟧ to the point ⟦5⟧ by first going up the ⟦7⟧-axis to ⟦9⟧ and then moving horizontally to ⟦11⟧ (illustrated by ⟦13⟧ in ⟨15⟩⟨/15⟩) than if the object moves along the line segment from ⟦17⟧ directly to ⟦19⟧(illustrated by ⟦21⟧ in ⟨23⟩⟨/23⟩). Similarly, given a fixed force field, we would expect the work done to be different (in fact, opposite) if the object moves from ⟦25⟧ to ⟦27⟧ directly along a line segment (⟦29⟧ in ⟨31⟩⟨/31⟩). We say that a curve in ⟦33⟧ or ⟦35⟧ is ⟨37⟩oriented⟨/37⟩ if we have specified the direction of travel along the curve. When a curve is given parametrically (including as a vector-valued function), our convention will be that the orientation follows from the smallest allowable value of the parameter to the largest.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "figcaption",
+   "en": "Curves ⟦1⟧, ⟦3⟧, and ⟦5⟧ demonstrating different paths and orientations between ⟦7⟧ and ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.0",
+   "t": "p",
+   "en": "For each curve below, find a parametrization of the curve. Ensure that each curve's orientation matches the one specified.",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.1.1",
+   "t": "p",
+   "en": "The line segment in ⟦1⟧ from ⟦3⟧ to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧ for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.2.3.1",
+   "t": "p",
+   "en": "The direction vector for the line segment is ⟦1⟧. The line segment starts at ⟦3⟧. Thus, the line segment given as the vector-valued function ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.1.1",
+   "t": "p",
+   "en": "The line segment in ⟦1⟧ from ⟦3⟧ to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.3.3.1",
+   "t": "p",
+   "en": "The direction vector for the line segment is ⟦1⟧. The line segment starts at ⟦3⟧. Thus, the line segment given as the vector-valued function ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.1.1",
+   "t": "p",
+   "en": "The circle of radius ⟦1⟧ (in ⟦3⟧) centered at the origin, beginning at the point ⟦5⟧ and proceeding clockwise around the circle.",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.4.3.1",
+   "t": "p",
+   "en": "We can parametrize the circle in question in a clockwise direction as ⟦1⟧. To get the correct starting point, we require ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.1.1",
+   "t": "p",
+   "en": "In ⟦1⟧, the portion of the parabola ⟦3⟧ from the point ⟦5⟧ to the point ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.3.5.3.1",
+   "t": "p",
+   "en": "Here we can let ⟦1⟧ and ⟦3⟧ for ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "In general, there are many ways to parametrize an oriented curve. With line segments, it is common to have the parameter range from ⟦1⟧ to ⟦3⟧, although there are sometimes good reasons to choose another method. For circles and ellipses, you may find it useful to interchange the placement of ⟦5⟧ and ⟦7⟧ to change the orientation, but then careful attention will need to be paid to the start and end points.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "We would like to remind you that Desmos, Geogebra, CalcPlot3D, and other software are able to plot parameteriztions of curves in two and three dimensions. You can use these online tools to check your work and make sense of some of the experimentation you will do throughout this chapter. Additionally, you can utilize ⟨1⟩⟨/1⟩ to plot two dimensional curves and examine the properties described in ⟨3⟩⟨/3⟩ dynamically.",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.0",
+   "t": "li",
+   "en": "Change the upper bound of the plot to ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.1",
+   "t": "li",
+   "en": "Exchange the sine and cosine functions in ⟦1⟧ and ⟦4⟧ (but do not change the coefficients)",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.2",
+   "t": "li",
+   "en": "Change the ⟦1⟧ in each of the component functions to ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.3",
+   "t": "li",
+   "en": "Change the ⟦1⟧ to ⟦4⟧ (you will need to use the exp(t) function in Sage)",
+   "zh": null
+  },
+  {
+   "i": "4.6.5.4",
+   "t": "li",
+   "en": "Change the upper and lower bounds to get the same curve plotted as in the earlier parts",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "You should take some time to refresh the ideas of a parameterization of a curve by graphing a basic curve, like a helix given by ⟦1⟧ with ⟦3⟧, using one of the tools mentioned above. You should also experiment with the graph and try to make sense of how changing different elements affects the graph shown. You should take time now to at least try the following: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ showed how we can break up the work done along a path into a sum of work done on each piece. This will be a very helpful idea, especially if we consider the work done by a vector field that is not constant.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "For example, let's consider how to measure the work done by ⟦1⟧, a vector field, along ⟦3⟧, the curve shown below that goes from ⟦5⟧ to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "figcaption",
+   "en": "A curve ⟦1⟧ oriented from the point ⟦3⟧ to the point ⟦5⟧ with the plot of a vector field ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "You can see that there will be parts of ⟦1⟧ such that the dot product of the direction of travel and the vector field will be positive and some parts where the dot product is negative. We don't need to consider the output of the vector field except at the points on the curve. Thus, we will look at the following plot of the output of ⟦3⟧ at a collection of points on the curve ⟦5⟧. Remember that when the vector field is plotted on the whole space, the lengths are rescaled to not be visually cluttered. In ⟨7⟩⟨/7⟩ the actual output vectors are plotted for some points on ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "figcaption",
+   "en": "A curve ⟦1⟧ oriented from the point ⟦3⟧ to the point ⟦5⟧ with the vector field, ⟦7⟧, plotted at points along the curve",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Since the output of ⟦1⟧ is changing as you move along the path, we will use a ⟨3⟩classic calculus approach⟨/3⟩. For step 1 of our CCA, we will break our region up into smaller pieces to approximate the work done on each piece. ⟨5⟩⟨/5⟩ shows how we can break ⟦7⟧ into ⟦9⟧ pieces, which we will call ⟦11⟧. Note that ⟦13⟧ goes from the point ⟦15⟧ to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "figcaption",
+   "en": "A curve ⟦1⟧ oriented from the point ⟦3⟧ to the point ⟦5⟧ broken into ⟦7⟧ pieces",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "If we look at one of these smaller pieces (as show in ⟨1⟩⟨/1⟩), we can see that vector field still changes at these points, but the output vectors are very similar. We can also see that the vector ⟦3⟧ is a good approximation of the curve piece ⟦5⟧. Therefore we can approximate the work done by the vector field ⟦7⟧ on the piece ⟦9⟧ by ⟦11⟧. Remember that this is the same idea as in ⟨13⟩⟨/13⟩; Namely, the work done is the dot product of the force and the displacement, but this is done on many small pieces instead of the whole path.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "figcaption",
+   "en": "A plot of the piece ⟦1⟧ with the output of our vector field plotted at six poins on ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "Our approximation with ⟦1⟧ pieces of ⟦3⟧ would be ⟦5⟧ which completes step 1 of the CCA.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "Note that as we increase ⟦1⟧, the number of pieces of ⟦3⟧ in our approximation, and make sure the length of each piece, ⟦5⟧, goes to zero, the vector field ⟦7⟧ will be nearly constant on each piece. Additionally, the displacement vector, ⟦9⟧, will be a better approximation of ⟦11⟧ as ⟦13⟧ increases. This all combines to ensure that as we increase ⟦15⟧, the number of smaller segments, our approximation will improve even more quickly.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "We can calculate the exact amount of work done by ⟦1⟧ over ⟦3⟧ by taking the limit of this approximation as the number of pieces increases, while ensuring the size of each piece goes to zero. This should be a familiar Riemann sum argument from earlier definitions involving integration.",
+   "zh": null
+  },
+  {
+   "i": "5.13.0",
+   "t": "figcaption",
+   "en": "A curve ⟦1⟧ oriented from the point ⟦3⟧ to the point ⟦5⟧ broken into ⟦7⟧ pieces with the output of ⟦9⟧ plotted at each intermediate point",
+   "zh": null
+  },
+  {
+   "i": "5.14.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "5.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.14.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be an oriented curve and ⟦3⟧ a vector field defined in a region containing ⟦5⟧. The ⟨7⟩line integral⟨/7⟩ of ⟦9⟧ along ⟦11⟧ is ⟦13⟧, provided the limit exists.",
+   "zh": null
+  },
+  {
+   "i": "5.15",
+   "t": "p",
+   "en": "Qualititatively, the line integral of a vector field measures how much of the vector field is in the same direction as the motion along the curve ⟦1⟧. Physically, we can think of the line integral as measuring the work done by the vector field on an object moving along ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.16",
+   "t": "p",
+   "en": "We are able to say a bit here about conditions that guarantee the limit in ⟨1⟩⟨/1⟩ exists. First, we require that ⟦3⟧ is a relatively ⟨5⟩nice⟨/5⟩ curve. We say that a curve is ⟨7⟩smooth⟨/7⟩ provided that it can be parameterized with functions that are infinitely differentiable. We do not require that ⟦9⟧ be smooth, but only that it be ⟨11⟩piecewise smooth⟨/11⟩, which means that ⟦13⟧ can be separated into a finite number of parts which are individually smooth. The other requirement is that ⟦15⟧ is a continuous vector field, by which we mean that each component function of ⟦17⟧ is continuous as a function of ⟦19⟧ or ⟦21⟧ variables (for a large enough region around our curve ⟦23⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.17",
+   "t": "p",
+   "en": "Because the dot products in the definition of the line integral ⟦1⟧ can each be viewed as the work done by ⟦3⟧ as an object moves along the (very small) vector ⟦5⟧, the line integral gives the total work done by the vector field on an object that moves along ⟦7⟧ (in the direction of its orientation).",
+   "zh": null
+  },
+  {
+   "i": "5.18.0",
+   "t": "h3",
+   "en": "Alternative notation for line integrals",
+   "zh": null
+  },
+  {
+   "i": "5.18.1",
+   "t": "p",
+   "en": "Our notation for line integrals is one of several common notations. This notation's strength is that it emphasizes the role of a vector field and dot product. Another common notation for the line integral of a vector field ⟦1⟧ along a curve ⟦3⟧ is ⟦5⟧. This notation is called the differential form of line integrals and is commonly used in physics and engineering. We will limit ourselves to the ⟦7⟧ notation in the body of the text, but some exercises may use alternative notation. You can find more info at ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.19.13.1.0",
+   "t": "p",
+   "en": "We are abusing notation here a tiny bit, since technically the domain of ⟦1⟧ is points in ⟦3⟧ or ⟦5⟧, and ⟦7⟧ is a vector. By ⟦9⟧, we mean ⟦11⟧, where ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.19",
+   "t": "p",
+   "en": "If we are trying to determine how much a wind current helps or hinders an aircraft flying along a path determined by the curve, then calculating the dot product ⟦1⟧ makes sense for the local amount of help or hindrance. Note here that our vector ⟦3⟧ is the displacement from ⟦5⟧ to ⟦7⟧. If the displacement vector, ⟦9⟧, and the force field vector, ⟦11⟧, point in directions with an acute angle between them, the dot product will be positive. ⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩ On the other hand, if the angle between them is obtuse, the dot product will be negative. In this case, we also note that the force field is hindering the aircraft's progress. This interpretation carries through with our limit argument above. Specifically, the line integral over a curve will be positive if more of the vector field is in the direction of travel than against the direction of travel. You will need to consider the value of the dot product and not just the sign when assessing whether a line integral will be positive/neagtive/zero.",
+   "zh": null
+  },
+  {
+   "i": "5.20.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.20.1.0",
+   "t": "p",
+   "en": "Shown in ⟨1⟩⟨/1⟩ are two vector fields, ⟦3⟧ and ⟦5⟧ and four oriented curves, as labeled in the plots. For each of the line integrals below, determine if its value should be positive, negative, or zero. Do this by thinking about if the vector field is helping or hindering a particle moving along the oriented curve, rather than by doing calculations.",
+   "zh": null
+  },
+  {
+   "i": "5.20.1.1.0",
+   "t": "figcaption",
+   "en": "Vector fields and oriented curves",
+   "zh": null
+  },
+  {
+   "i": "5.20.1.1.1.0.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with paths ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.20.1.1.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with paths ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.20.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.20.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.20.2.3.1",
+   "t": "p",
+   "en": "The portion of ⟦1⟧ that lies in the third quadrant is oriented in the opposite direction of the vector field. On the other hand, the portion of ⟦3⟧ in the first quadrant is oriented in the same direction as ⟦5⟧. By symmetry of the path and the vector field, this forces ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.2.1",
+   "t": "p",
+   "en": "Negative",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.20.3.3.1",
+   "t": "p",
+   "en": "The angle between the vectors of ⟦1⟧ and ⟦3⟧ are all obtuse. Thus, the line integral is negative.",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.2.1",
+   "t": "p",
+   "en": "Negative",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.20.4.3.1",
+   "t": "p",
+   "en": "The angle between the vectors of ⟦1⟧ and ⟦3⟧ are all obtuse (except for ⟦5⟧, where there is no angle), and thus the line integral is negative.",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.2.1",
+   "t": "p",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.20.5.3.1",
+   "t": "p",
+   "en": "The vector field ⟦1⟧ is always orthogonal to ⟦3⟧. Thus, the line integral is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.21",
+   "t": "p",
+   "en": "The next several sections will be devoted to determining ways to efficiently calculate line integrals. As with the limits in the definition of every other type of integral we've studied so far, the limit in the definition of the line integral is is cumbersome to work with in most cases. However, in the case where the oriented curve ⟦1⟧ is composed of horizontal and vertical line segments, we can make a rather quick reduction to a single-variable integral, as the following example shows.",
+   "zh": null
+  },
+  {
+   "i": "5.22.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.22.1",
+   "t": "p",
+   "en": "Consider the constant vector field ⟦1⟧. Let ⟦3⟧ be the curve that follows the horizontal line segment from ⟦5⟧ to ⟦7⟧ and then continues down the vertical line segment to ⟦9⟧. ⟨11⟩⟨/11⟩ shows ⟦13⟧ and ⟦15⟧, including the orientation. We will calculate ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.2.0",
+   "t": "figcaption",
+   "en": "An oriented curve from ⟦1⟧ to ⟦3⟧ in a vector field ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.3",
+   "t": "p",
+   "en": "To calculate ⟦1⟧, we start by working with the horizontal line segment. Along that part of ⟦3⟧, notice that ⟦5⟧. Thus, the Riemann sum that calculates the line integral along this portion of ⟦7⟧ consists of terms of the form ⟦9⟧. Along this part of ⟦11⟧, ⟦13⟧ ranges from ⟦15⟧ to ⟦17⟧, and thus we can turn the Riemann sum here into the definite integral ⟦19⟧. Since the vectors are generally pointing in a direction that agrees with the orientation of ⟦21⟧, we are not surprised to have a positive value here.",
+   "zh": null
+  },
+  {
+   "i": "5.22.4",
+   "t": "p",
+   "en": "Now we turn our attention to the vertical portion of ⟦1⟧. Here ⟦3⟧, which means that ⟦5⟧. Hence, our Riemann sum can be calculated by the definite integral ⟦7⟧. Notice that the limits of integration here were set up to match the orientation of ⟦9⟧. Also, the negative value should not be unexpected, since ⟦11⟧ is oriented in a direction for which the vectors of ⟦13⟧ point in a direction that would hinder motion along ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.22.5",
+   "t": "p",
+   "en": "Combining these two calculations, we find that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Properties of Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we implicitly made use of the idea that if ⟦3⟧ can be broken up into two curves ⟦5⟧ and ⟦7⟧ such that the terminal point of ⟦9⟧ is the initial point of ⟦11⟧, then the line integral of ⟦13⟧ along ⟦15⟧ is the sum of the line integrals of ⟦17⟧ along ⟦19⟧ and along ⟦21⟧. This is a generalization of the ⟨23⟩property for definite integrals⟨/23⟩ that tells us if ⟦25⟧, then ⟦27⟧. We next describe some common ways of breaking line integrals into pieces.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "h3",
+   "en": "Describing Paths in Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.2.1",
+   "t": "p",
+   "en": "Before stating some useful properties of line integrals, we will establish some convenient notation. If ⟦1⟧ and ⟦3⟧ are oriented curves, with ⟦5⟧ from a point ⟦7⟧ to a point ⟦9⟧ and ⟦11⟧ from ⟦13⟧ to a point ⟦15⟧, we denote by ⟦17⟧ the oriented curve from ⟦19⟧ to ⟦21⟧ that follows ⟦23⟧ to ⟦25⟧ and then continues along ⟦27⟧ to ⟦29⟧. Also, if ⟦31⟧ is an oriented curve, ⟦33⟧ denotes the same curve but with the opposite orientation. The list below summarizes some other properties of line integrals, each of which has a familiar analog amongst the properties of definite integrals.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.0",
+   "t": "figcaption",
+   "en": "Plots of two oriented curves as well has the combination of them and one with the opposite orientation",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "h3",
+   "en": "Properties of Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "p",
+   "en": "For a constant scalar ⟦1⟧, vector fields ⟦3⟧ and ⟦5⟧, and oriented curves ⟦7⟧, ⟦9⟧, and ⟦11⟧, the following properties hold: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows a vector field ⟦2⟧ as well as six oriented curves, as labeled in the plot.",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.0",
+   "t": "figcaption",
+   "en": "A vector field ⟦1⟧ and six oriented curves.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ positive, negative, or zero? Explain.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.1",
+   "t": "p",
+   "en": "Negative",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.3.1",
+   "t": "p",
+   "en": "The portion of the vector field that produces acute angles with ⟦1⟧ has smaller magnitude and smaller length than the portion that produces obtuse angles. Thus, the line integral must be negative.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Determine if ⟦3⟧ is positive, negative, or zero.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.1",
+   "t": "p",
+   "en": "Negative",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.3.1",
+   "t": "p",
+   "en": "Notice that ⟦1⟧ is orthogonal to ⟦3⟧ and ⟦5⟧. Thus, ⟦7⟧. Where the magnitude of the vectors in ⟦9⟧ is larger, ⟦11⟧ points in the opposite direction as the orientation of ⟦13⟧. Thus, ⟦15⟧ is negative.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.1",
+   "t": "p",
+   "en": "Order the line integrals below from smallest to largest. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.3.1",
+   "t": "p",
+   "en": "Notice that ⟦1⟧ is the only one of the six line integrals that is positive, so it is the largest. Since ⟦3⟧ is orthogonal to ⟦5⟧ and ⟦7⟧, ⟦9⟧. Note that while ⟦11⟧ is twice as long as ⟦13⟧, the vectors in the vector field that are hindering ⟦15⟧ are more than twice as long as those hindering ⟦17⟧ Thus, ⟦19⟧. Thus, the ordering is ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "The Circulation of a Vector Field",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "If an oriented curve ⟦1⟧ ends at the same point where it started, we say that ⟦3⟧ is ⟨5⟩closed⟨/5⟩. The line integral of a vector field ⟦8⟧ along a closed curve ⟦10⟧ is called the ⟨12⟩circulation⟨/12⟩ of ⟦14⟧ around ⟦16⟧. To emphasize the fact that ⟦18⟧ is closed, we sometimes write ⟦20⟧ for ⟦22⟧. Circulation serves as a measure of a vector field's tendency to rotate in a manner consistent with the orientation of the (closed) curve and is measured by looking at whether the vector field is working with or against the motion along the path.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.1",
+   "t": "p",
+   "en": "Determine if the circulation of the vector field around each of the closed curves shown in ⟨1⟩⟨/1⟩ is positive, negative, or zero.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.2.0",
+   "t": "figcaption",
+   "en": "Vector fields and closed curves",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.1",
+   "t": "p",
+   "en": "Circular curve has positive circulation. Larger rectangular curve has positive circulation. Smaller rectangular curve has negative circulation.",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.1",
+   "t": "p",
+   "en": "The circular curve is oriented consistently with the vector field. Thus, the circulation is positive. The larger rectangular curve is either orthogonal to the vector field or oriented consistently with the vector field. Thus, the circulation is positive. The smaller rectangular curve is orthogonal to the vector field or has the opposite orientation. Thus, its circulation is negative.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0.0",
+   "t": "p",
+   "en": "An oriented curve can be represented by a vector-valued function of one variable ⟦1⟧ where we interpret the initial and terminal values of the domain of ⟦3⟧ as giving an orientation to the curve. A curve that ends at the same point where it started is said to be closed.",
+   "zh": null
+  },
+  {
+   "i": "8.0.1.0",
+   "t": "p",
+   "en": "A line integral (of a vector field) measures the extent to which the vector field points in a direction consistent with the orientation of the curve.",
+   "zh": null
+  },
+  {
+   "i": "8.0.2.0",
+   "t": "p",
+   "en": "Line integrals have many properties that are analogous to those of definite integrals of functions of a single variable.",
+   "zh": null
+  },
+  {
+   "i": "8.0.3.0",
+   "t": "p",
+   "en": "The line integral of a vector field along a closed curve is called the circulation of the vector field along the curve.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the path given below from ⟦3⟧ to ⟦5⟧ with pieces ⟦7⟧, ⟦9⟧, and ⟦11⟧ as labeled. Let ⟦13⟧ be a vector field such that ⟦15⟧, ⟦17⟧,and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.2.0",
+   "t": "figcaption",
+   "en": "An oriented path broken into three pieces",
+   "zh": null
+  },
+  {
+   "i": "9.10.1.3",
+   "t": "p",
+   "en": "Find the following: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ because a change in direction will give the opposite sign for the dot product or line integral calculation.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ because the line integral of ⟦3⟧ is 9 but the line integrals of ⟦6⟧ and ⟦9⟧ sum to 13.",
+   "zh": null
+  },
+  {
+   "i": "9.10.3.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ because ⟦3⟧ and ⟦6⟧",
+   "zh": null
+  }
+ ]
+}

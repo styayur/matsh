@@ -1,0 +1,1501 @@
+{
+ "section": "s-vector-scalarlineintegral",
+ "source": "e9e29dce6a342442c1287ede783998c13a65d416951b33ef089d1c97ae6da4ee",
+ "count": 249,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Line Integrals of Scalar Functions",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can you measure the accumulation of a scalar function over a curve in space?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How can you efficiently calculate the scalar line integral over a curve in space?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "Need to fill this in",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, the idea of a line integral was introduced by looking at the work done by a vector field when traveling along ⟦3⟧, a path in space. In particular, the line integral measured the accumulated amount of the vector field that is along the path ⟦5⟧ (in the direction of travel.) ⟨7⟩⟨/7⟩ shows how to use a Riemann sum to measure the accumulation of the vector field in the direction of travel along the given curve. Additionally, ⟨9⟩⟨/9⟩ shows how the line integral ⟦11⟧ can be efficiently calculated in terms of the vector field and the derivative of ⟨13⟩any⟨/13⟩ parameterization of ⟦15⟧. Philosophically, the Riemann sum in ⟨17⟩⟨/17⟩ is adding up the scalar function given by the dot product of the vector field and the unit vector in the direction of travel (along the curve).",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "We will devote the rest of this section to answering these questions about generalizing the ideas of line integrals as fully as possible.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.0",
+   "t": "li",
+   "en": "How can we measure the accumulation of a scalar valued function along a curve in space?",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.1",
+   "t": "li",
+   "en": "What would that accumulation measure physically?",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.2",
+   "t": "li",
+   "en": "What is the most efficient way to calculate this accumulation?",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.0",
+   "t": "p",
+   "en": "In order to pay for tuition, you take a job driving a mining machine that collects a very valuable mineral called copium. Copium is only produced on the surface and is mined by scooping up the soil at the front of your machine, so the amount of copium ore collected depends on the density of the ore and the distance driven by the mining machine. The plot of land you are mining has been surveyed for the density of copium ore and is presented in the contour plot below.",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of land with density of copium deposits",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.1",
+   "t": "p",
+   "en": "Estimate the amount of copium that would be mined from driving along the left side of plot. You should write a few sentences about how you got your estimate based on the copium density and length of the path. (Did you use more than one piece?)",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1",
+   "t": "p",
+   "en": "Answers will vary but would likely be around 1200",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.3.1",
+   "t": "p",
+   "en": "Answers will vary but the calculation should be done by multiplying the density at some point(s) along the side by the length of the side. For instance, you might estimate the density to be about 2.5 on the left side of the plot and length to be about 500, so this would give an estimated 1250 units of Copium mined along the left side of the plot.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.1",
+   "t": "p",
+   "en": "Estimate the amount of copium that would be mined by driving along the entire outer edge of the plot. You should write a few sentences about how you got your estimate based on the copium density and length of the paths.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.1",
+   "t": "p",
+   "en": "Answers will vary but would likely be around 3000",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.3.1",
+   "t": "p",
+   "en": "Answers will vary but the calculation should be done by multiplying the density at some point(s) along the side by the length of the side. For instance, you might estimate the density to be about 2.5 on the left side of the plot and length to be about 500, so this would give an estimated 1250 in Copium mined along the left side of the plot. Doing this type of estimation around each side will give an estimate around 3000.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.1",
+   "t": "p",
+   "en": "Estimate the amount of copium that would be mined from the scraping the curved path shown in ⟨1⟩⟨/1⟩. You should use at least 3 segments in your estimate. You should write a few sentences about how you got your estimate based on the copium density and length of the paths.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of land with copium Density and a path plotted in blue",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.1",
+   "t": "p",
+   "en": "Answers will vary but likely to be around 600",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.3.1",
+   "t": "p",
+   "en": "Answers will vary but the calculation should be done by multiplying the density at some point(s) along the side by the length of the side. For instance, you might estimate the lengths and density using a linear approximation of the left side, the top, and the right side separately. You could estimate the left side to have a length of 150 and density of 2.5, the top to have a length of 100 and density of 1.5, and the right side to have a length of 100 and density of 1. This would give an estimate of 625 Copium mined.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.1",
+   "t": "p",
+   "en": "Estimate the amount of copium that would be mined from the scraping the curved path shown below. You should use at least 3 segments in your estimate. You should also explain how and why your answer to this question is different or similar to the previous task.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of land with copium density and a path plotted in blue",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.1",
+   "t": "p",
+   "en": "Answers will vary but likely to be around 600",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.3.1",
+   "t": "p",
+   "en": "Answers will vary but likely to be around 600. The difference with the last problem is the direction traveled, which would not change any of the estimations of length or density. In other words, the direction of travel does not affect the result of these estimates.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Defining line integrals of scalar functions",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you approximated the distance traveled for various paths and multiplied by the density of the copium on each piece of the path. In contrast to the line integral of a vector field, the calculations of the ore mined does not depend on what direction the path was traveled. We will now use these same ideas to give precise meaning to the measurement of the accumulation of a scalar function's output over a path in space. As you might guess, we will use a ⟨3⟩classic calculus approach⟨/3⟩ of 1) making an approximation, 2) describe how this approximation changes under smaller scales, and 3) use a limit to find the exact value. In the preceeding discussion, we will briefly cover this CCA and return to the details of step 2 later in this section.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a continuous function of ⟦3⟧, ⟦5⟧, and ⟦7⟧ for some open set around ⟦9⟧, a curve from a point ⟦11⟧ to a point ⟦13⟧. We will begin to approximate the accumulation of the output of ⟦15⟧ over ⟦17⟧ by breaking ⟦19⟧ into pieces with boundary points ⟦21⟧. The curve ⟦23⟧ is the part of ⟦25⟧ that goes from ⟦27⟧ to ⟦29⟧ and ⟦31⟧ is the displacement vector from ⟦33⟧ to ⟦35⟧",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "figcaption",
+   "en": "A curve in space with segments given by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "For Step 1 of the CCA, we can approximate the accumulation of ⟦1⟧ over ⟦3⟧ with the following sum ⟦5⟧, where ⟦7⟧ is the output of ⟦9⟧ for some ⟦11⟧. Similar to our work on line integrals of a vector field, as this sum uses more pieces and all of the lengths of the pieces goes to zero (i.e. ⟦13⟧), we would expect that the sum will approach the actual accumulation of ⟦15⟧ over ⟦17⟧. Notice that it won't matter how we select the point ⟦19⟧ that is used in each piece to evaluate the output of ⟦21⟧ since evaluating the limit as the length of ⟦23⟧ gets smaller will ensure that the output value chosen will be within a shrinking error from the average value on each piece. Evaluating the limit of the sum above as the size of all of the pieces goes to zero will transform our Riemann sum into an integral that will measure the accumulation of the output of ⟦25⟧ over ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.5.1",
+   "t": "h3",
+   "en": "The Line Integral of a Scalar Function",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a curve from a point ⟦3⟧ to a point ⟦5⟧ in space. Let ⟦7⟧ be a continuous function of ⟦9⟧, ⟦11⟧, and ⟦13⟧ for some open set around ⟦15⟧. The ⟨17⟩line integral of ⟦17.1⟧ over ⟦17.4⟧⟨/17⟩ is defined as ⟦19⟧ where ⟦21⟧ are points such that ⟦23⟧ and as ⟦25⟧ the distance between ⟦27⟧ and ⟦29⟧ goes to zero.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.2",
+   "t": "p",
+   "en": "The integral ⟦1⟧ is called the ⟨3⟩scalar line integral of ⟦3.1⟧ over the curve ⟦3.4⟧⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "The notation for a scalar line integral (⟦1⟧) may not immediately make sense. As with the other types of integration we have done (single variable integration, double integrals, line integrals of vector fields, etc.), the subscript of the integral symbol denotes the region of integration. In the case of a scalar line integral, the region of integration is a collection of points given by a curve in space. The function we are integrating is ⟦3⟧, a scalar-valued function of multiple variables. The differential ⟦5⟧ may seem unusual to you. If you remember from ⟨7⟩⟨/7⟩, ⟦9⟧ is the arc length of a curve in space. So the differential ⟦11⟧ in the scalar line integral notation means that we are adding up the output of ⟦13⟧ over steps in arc length. This should make sense in terms of how we set up our Riemann sums. We did not set up the pieces of our curve as steps in ⟦15⟧, ⟦17⟧, or ⟦19⟧, but rather as steps in arc length (estimated by ⟦21⟧). This may feel similar to situations such as double integrals, where we generically used ⟦23⟧ for the differential, but the different contexts called for different values of ⟦25⟧. For instance, in polar coordinates, we use ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.0",
+   "t": "p",
+   "en": "Before getting into the details of computing line integrals of scalar functions, we will first make arguments about when the line integral of a scalar function is positive, negative, or zero. For all of this example, we will use the curve ⟦1⟧ given by ⟦3⟧ for ⟦5⟧. We also will define the following three scalar-valued functions on ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.1.0",
+   "t": "figcaption",
+   "en": "The curve ⟦1⟧ used in the line integral for ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.1",
+   "t": "p",
+   "en": "For our first case, we will consider the line integral ⟦1⟧. Remember that the line integral of ⟦3⟧ over ⟦5⟧ will measure the accumulation of the output of ⟦7⟧ over the points on the curve ⟦9⟧. ⟨11⟩⟨/11⟩ shows that the blue branch of the curve ⟦13⟧ (for ⟦15⟧) will yield positive output values for ⟦17⟧, while the magenta part, which has ⟦19⟧, will produce negative output values for ⟦21⟧. Intuitively, there is more of the curve with positive ⟦23⟧ outputs than negative ⟦25⟧ outputs, so we would expect ⟦27⟧ to be positive. However, the magnitude of the ⟦29⟧-values produced must also be accounted for.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.2.0",
+   "t": "figcaption",
+   "en": "The curve ⟦1⟧ split into regions with positive (blue) and negative (magenta) outputs of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.3",
+   "t": "p",
+   "en": "If we break our curve ⟦1⟧ into three pieces by dividing at ⟦3⟧ and ⟦5⟧ as shown in ⟨7⟩⟨/7⟩, we can make a rigorous argument about why the result of ⟦9⟧ will be positive. We will call the magenta, green, and blue sections of ⟨11⟩⟨/11⟩ ⟦13⟧, ⟦15⟧, and ⟦17⟧, respectively. Using the notation of ⟨19⟩⟨/19⟩, we have ⟦21⟧. No matter how we break up the curve ⟦23⟧ to set up a Riemann sum used in ⟨25⟩⟨/25⟩ we can do the symmetric version on curve ⟦27⟧. The only difference between the Riemann sums and their associated line integrals for ⟦29⟧ and ⟦31⟧ will be the sign on the output of ⟦33⟧. This means that ⟦35⟧ and thus ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.4.0",
+   "t": "figcaption",
+   "en": "The curve ⟦1⟧ split into three regions with positive (blue and green) and negative (magenta) outputs of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.5",
+   "t": "p",
+   "en": "The argument for why ⟦1⟧ requires that both the points on the curves ⟦3⟧ and ⟦5⟧ and the output of ⟦7⟧ on those parts is symmetric. In ⟨9⟩⟨/9⟩ you will see examples where having only one part of this symmetry is not sufficient to make this type of argument.",
+   "zh": null
+  },
+  {
+   "i": "4.7.2.6",
+   "t": "p",
+   "en": "We have shown that ⟦1⟧ and want to demonstrate why ⟦3⟧ will be positive. Because the output of ⟦5⟧ is positive for all of the points on the curve ⟦7⟧, all elements of the associated Riemann sum in ⟨9⟩⟨/9⟩ will be positive (the length of the displacement vectors and corresponding arc lengths are always positive). Thus ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.7.3.1",
+   "t": "p",
+   "en": "We now want to consider whether ⟦1⟧ will be positive, negative, or zero. This is a simpler argument than in the previous case because the output of ⟦3⟧ will be negative for all points in ⟦5⟧ (except for the origin). Each term in the Riemann sum used to define the scalar line integral will be the product of a negative value (⟦7⟧) and a positive value (⟦9⟧). Therefore the Riemann sums will be negative and the limit as you take more terms in this sum will also be negative. Thus, ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.7.4.1.11.0",
+   "t": "p",
+   "en": "always",
+   "zh": null
+  },
+  {
+   "i": "4.7.4.1",
+   "t": "p",
+   "en": "Finally, we want to make an argument whether ⟦1⟧ will be positive, negative, or zero. While we cannot lean on the intuitive nature of the where coordinates are positive or negative, we can make a very precise argument about the output of ⟦3⟧ for the points on ⟦5⟧. While ⟦7⟧ will have a range that includes all real numbers, the output of ⟦9⟧ is ⟦11⟧ zero for the points on our curve ⟦13⟧ because for points on ⟦15⟧, the ⟦17⟧-coordinate is equal to the ⟦19⟧-coordinate squared. This means that no matter how we break up our segments for the Riemann sum, the ⟦21⟧ terms will always be zero. No matter how many terms are used the Riemann sum will be zero, and the limit of the Riemann sums will also be zero. Thus, ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "Before delving into the exact computation of line integrals of scalar-valued functions, here is an activity that allows you to practice arguments similar to ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.9.1.0",
+   "t": "p",
+   "en": "In this activity, we will be making sense of scalar line integrals by examining a few common functions and justifying whether the scalar line integrals given are positive, negative, or zero. Let the functions ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧ be defined as ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ is the part of the unit circle in the ⟦3⟧ -plane centered at the origin that is above the line ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ is the part of the curve at the intersection of the cylinder given by ⟦3⟧ and the plane ⟦6⟧ such that ⟦9⟧ ; You may want to consider the circle that is the intersection of ⟦12⟧ and ⟦15⟧ , then think about which half of this circle satisfies the inequality ⟦18⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ is the part of the helix given by ⟦3⟧ with ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.1.1",
+   "t": "p",
+   "en": "For each of the paths given below, sketch (in either 2D or 3D) the curve and label at least three points on the curve including the end points (if they exist). ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.1.1",
+   "t": "p",
+   "en": "For each of the functions ⟦1⟧, ⟦3⟧, and ⟦5⟧ defined above, state whether ⟦7⟧ is positive, negative, or zero. Be sure to justify your answer in terms of the function being integrated ⟨9⟩and⟨/9⟩ the particulars of the curve of integration.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.1",
+   "t": "p",
+   "en": "positive; zero; positive",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.3.1",
+   "t": "p",
+   "en": "The scalar line integral of ⟦1⟧ on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦3⟧ will be opposite in sign on the blue and magenta. This means that ⟦5⟧ will be the same as the line integral of ⟦7⟧ on the green path. Since the output of ⟦9⟧ is positive on the green path, our result for the scalar line integral should be positive.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.3.2",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be zero since the output of ⟦3⟧ will be zero for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.3.3",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be positive since the output of ⟦3⟧ will be positive for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.1.1",
+   "t": "p",
+   "en": "For each of the functions ⟦1⟧, ⟦3⟧, and ⟦5⟧, defined above, state whether ⟦7⟧ is positive, negative, or zero. Be sure to justify your answer in terms of the function being integrated ⟨9⟩and⟨/9⟩ the particulars of the curve of integration.",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.2.1",
+   "t": "p",
+   "en": "positive; positive; positive",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.3.1",
+   "t": "p",
+   "en": "The scalar line integal of ⟦1⟧ on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦3⟧ will be opposite in sign on the blue and magenta. This means that ⟦5⟧ will be the same as the line integral of ⟦7⟧ on the green path. Since the output of ⟦9⟧ is positive on the green path, our result for the scalar line integral should be positive.",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.3.2",
+   "t": "p",
+   "en": "The scalar line integal of ⟦1⟧ on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦3⟧ will be opposite in sign on the blue and magenta. This means that ⟦5⟧ will be the same as the line integral of ⟦7⟧ on the green path. Since the output of ⟦9⟧ is positive on the green path, our result for the scalar line integral should be positive.",
+   "zh": null
+  },
+  {
+   "i": "4.9.4.3.3",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be positive since the output of ⟦3⟧ will be positive for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.1.1",
+   "t": "p",
+   "en": "For each of the functions ⟦1⟧, ⟦3⟧, and ⟦5⟧, defined above, state whether ⟦7⟧ is positive, negative, or zero. Be sure to justify your answer in terms of the function being integrated ⟨9⟩and⟨/9⟩ the particulars of the curve of integration.",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.2.1",
+   "t": "p",
+   "en": "positive; positive; positive",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.3.1",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be positive since the output of ⟦3⟧ will be positive for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.3.2",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be positive since the output of ⟦3⟧ will be positive for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.5.3.3",
+   "t": "p",
+   "en": "The line integral ⟦1⟧ will be positive since the output of ⟦3⟧ will be positive for all points on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.1.1",
+   "t": "p",
+   "en": "For the function ⟦1⟧, defined above, state each of the following integrals is positive, negative, or zero. Be sure to justify your answer in terms of the function being integrated ⟨3⟩and⟨/3⟩ the particulars of the curve of integration. You should consider which parts of the curve being integrated will have positive/negative/zero output for the function ⟦5⟧. ⟦7⟧,",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.2.1",
+   "t": "p",
+   "en": "zero, zero, negative",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.1",
+   "t": "p",
+   "en": "An important idea to determining whether these line integrals will be positive/negative/zero, is understanding when the output of ⟦1⟧ will be positive/negative/zero. In the plot below. The points in red will correspond to the output of ⟦3⟧ being zero, the points in blue will correspond to the output of ⟦5⟧ being positive, and the points in green will correspond to the output of ⟦7⟧ being negative.",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.2",
+   "t": "p",
+   "en": "Now we will look at the individual line integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.3",
+   "t": "p",
+   "en": "The scalar line integal on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦1⟧ will be opposite in sign on the blue and magenta. Thus the line integral of ⟦3⟧ over ⟦5⟧ will be zero.",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.4",
+   "t": "p",
+   "en": "The scalar line integal on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦1⟧ will be opposite in sign on the blue and magenta. Thus the line integral of ⟦3⟧ over ⟦5⟧ will be zero.",
+   "zh": null
+  },
+  {
+   "i": "4.9.6.3.5",
+   "t": "p",
+   "en": "The scalar line integal of ⟦1⟧ on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦3⟧ will be opposite in sign on the blue and magenta. This means that ⟦5⟧ will be the same as the line integral of ⟦7⟧ on the green path. Since the output of ⟦9⟧ is positive on the green path, our result for the scalar line integral should be positive.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Using Parameterizations to Calculate Scalar Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ defined ⟦2⟧ in terms of a limit of a Riemann sum which is often useful for understanding what is being measured and not very useful when it comes to efficiently calculating the value of a given integral. A scalar line integral is presented algebraically in terms of three variables because the curve is given in terms of points in three coordinates and the function to be integrated is dependent on those same coordinate values. Geometrically, the scalar line integral is a one dimensional problem because we only have one dimension to travel; namely, we can travel along the curve in steps of arc length. Remember that a parameterization of a curve in space is a description of how to travel through the points (given as three coordinates) of the curve in terms of a parameter (usually given as ⟦4⟧.) Parameterizations are very useful converting the three-variable (⟦6⟧) algebra of a scalar line integral problem into a one dimensional integral. Once we have done that, we can use all of the tools of single-variable calculus to evaluate the scalar line integral. To understand this conversion, we will look at the details of the CCA using a parameterization.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Let's look at applying a parameterization for ⟦1⟧ given by a vector-valued function of one variable ⟦3⟧ for ⟦5⟧ in some interval ⟦7⟧ to ⟨9⟩⟨/9⟩. Instead of thinking in terms of pieces of the curve ⟦11⟧, the parameterization allows us to break the interval ⟦13⟧ into pieces ⟦15⟧ where ⟦17⟧ and ⟦19⟧. While these pieces will be equally spaced in terms of the parameter ⟦21⟧, the corresponding points on the curve ⟦23⟧ given by ⟦25⟧ may not be equally spaced.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "figcaption",
+   "en": "The curve ⟦1⟧ split into segments defined by equally spaced parameter values",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "To simplify the notation of our function evaluation, we will use the following: ⟦1⟧ where ⟦3⟧. Remember that the parameterization will allow us to write all parts of the scalar line integral as a function of ⟦5⟧, so we will simplify ⟦7⟧ as ⟦9⟧ Applying our parameterization and corresponding points to ⟨11⟩⟨/11⟩ gives ⟦13⟧. This Riemann sum corresponds to the definite integral of a scalar function of ⟦15⟧, specifically ⟦17⟧ where ⟦19⟧. We may think of ⟦21⟧ as the speed of the parameterization ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.5.1",
+   "t": "h3",
+   "en": "Calculating Scalar Line Integrals with Parameterizations",
+   "zh": null
+  },
+  {
+   "i": "5.5.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a curve in space parameterized by ⟦3⟧ for ⟦5⟧. If ⟦7⟧ is a multivariable function that is continuous for a region around ⟦9⟧, then ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "With ⟨1⟩⟨/1⟩ established, we now consider a couple of examples that allow us to find the exact value of line integrals of scalar functions considered in ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.7.1",
+   "t": "p",
+   "en": "Let us return to some of the problems from ⟨1⟩⟨/1⟩. Specifically, let ⟦3⟧ be part of the unit circle on the ⟦5⟧-plane that is centered at the origin and is above the line given by ⟦7⟧. We will also consider ⟦9⟧. We can parameterize ⟦11⟧ by ⟦13⟧ with ⟦15⟧. Note here that ⟦17⟧. We can rewrite the value of ⟦19⟧ along ⟦21⟧ using the parameterization as ⟦23⟧. Applying ⟨25⟩⟨/25⟩, we have ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2",
+   "t": "p",
+   "en": "This result should make sense from your earlier work in ⟨1⟩⟨/1⟩. Specifically, we can break the line integral of ⟦3⟧ along ⟦5⟧ into three parts according to the plot shown in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.0",
+   "t": "figcaption",
+   "en": "A subdivided plot of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.4",
+   "t": "p",
+   "en": "The scalar line integral on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric about ⟦1⟧-axis and the output of ⟦3⟧ will be opposite in sign on the blue and magenta portions. This means that ⟦5⟧ will be the same as the line integral of ⟦7⟧ on the green path. Since the output of ⟦9⟧ is positive on the green path, our result for the scalar line integral should be positive.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "When working through ⟨1⟩⟨/1⟩, you may have found the line integrals involving ⟦3⟧ to be more challenging to reason through without computational tools. We next work through the details of evaluating the line integral of this function along the same curve as in the previous example.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.9.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be part of the unit circle on the ⟦3⟧-plane that is centered at the origin and is above the line given by ⟦5⟧. We will also consider ⟦7⟧. We can parameterize ⟦9⟧ by ⟦11⟧ with ⟦13⟧. Note here that ⟦15⟧. We can write the value of ⟦17⟧ along ⟦19⟧ using the parameterization as ⟦21⟧. Applying ⟨23⟩⟨/23⟩, we have ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2",
+   "t": "p",
+   "en": "This result should make sense from your earlier work in ⟨1⟩part⟨/1⟩. Specifically, we can break the line integral of ⟦3⟧ into two parts according to the plot in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.0",
+   "t": "figcaption",
+   "en": "A subdivided plot of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.4",
+   "t": "p",
+   "en": "The scalar line integral on the blue and the magenta paths will cancel each other out exactly since the paths are symmetric and the output of ⟦1⟧ will be opposite in sign on the blue and magenta. Thus the line integral of ⟦3⟧ over ⟦5⟧ will be zero.",
+   "zh": null
+  },
+  {
+   "i": "5.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.0",
+   "t": "p",
+   "en": "In this activity, we will examine why we must be careful when using symmetry to make arguments about scalar line integral. Let ⟦1⟧ and ⟦3⟧ be the paths shown in ⟨5⟩⟨/5⟩. We will consider the function ⟦7⟧ for this activity.",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of paths ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.1.1",
+   "t": "p",
+   "en": "Parameterize ⟦1⟧ and ⟦3⟧ as ⟦5⟧ and ⟦7⟧. (It is fine to have ⟦9⟧ for both of your parameterizations.)",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.3.1",
+   "t": "p",
+   "en": "We parameterize ⟦1⟧ with ⟦3⟧ and parameterize ⟦5⟧ with ⟦7⟧. Both parameterizations use parameter values in the interval ⟦9⟧. These are not the only ways to parameterize these segments.",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩⟨/1⟩ to compute ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.3.1",
+   "t": "p",
+   "en": "We can calculate ⟦1⟧ and ⟦3⟧. Thus we can evaluate our scalar line integral as ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.1.1",
+   "t": "p",
+   "en": "As with line integrals of vector fields, we have that ⟦1⟧. Use this property to compute ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.10.4.3.1",
+   "t": "p",
+   "en": "We can evaluate our scalar line integral as ⟦1⟧ In the calculation above, you can see how the difference in displacements manifests differently in the two integrals (as ⟦3⟧ and ⟦5⟧) which makes the final result not quite cancel out to zero.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, it may have been tempting to note that output of the function being integrated is simply the ⟦3⟧-coordinate of the points on the curve to try to make an argument by symmetry. Since we are adding up the ⟦5⟧-values of the points on ⟦7⟧ and ⟦9⟧ and the ⟦11⟧-coordinates on ⟦13⟧ go from ⟦15⟧ to ⟦17⟧ and the ⟦19⟧-coordinates on ⟦21⟧ go from ⟦23⟧ to ⟦25⟧, you may have wanted to argue that the values of ⟦27⟧ and ⟦29⟧ will cancel out to zero. However, as you found, this is not correct because the scalar line integrals are not just adding up the output of our scalar function. The Riemann sum used in the scalar line integral is adding up the product of the scalar function's output with the displacement of the segment used. Because the displacement used in ⟦31⟧ and ⟦33⟧ will not be symmetric, we cannot make the geometric cancellation argument as in ⟨35⟩part⟨/35⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Properties of Scalar Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Before stating some useful properties of scalar line integrals, we will recall some convenient notation from ⟨1⟩⟨/1⟩. If ⟦3⟧ and ⟦5⟧ are oriented curves, with ⟦7⟧ from a point ⟦9⟧ to a point ⟦11⟧ and ⟦13⟧ from ⟦15⟧ to a point ⟦17⟧, we denote by ⟦19⟧ the oriented curve from ⟦21⟧ to ⟦23⟧ that follows ⟦25⟧ to ⟦27⟧ and then continues along ⟦29⟧ to ⟦31⟧. Also, if ⟦33⟧ is an oriented curve, ⟦35⟧ denotes the same curve but with the opposite orientation. The list below summarizes some other properties of line integrals, each of which has a familiar in definite integrals.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "h3",
+   "en": "Properties of Scalar Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.2.1",
+   "t": "p",
+   "en": "For a constant scalar ⟦1⟧, scalar valued functions⟦3⟧ and ⟦5⟧, and oriented curves ⟦7⟧, ⟦9⟧, and ⟦11⟧, the following properties hold: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "The biggest difference between ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ is ⟨5⟩part⟨/5⟩. The orientation of the curve does not change the value of the scalar line integral. ⟨7⟩⟨/7⟩ will have you make sense of these properties for scalar line integrals.",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.4.1",
+   "t": "h3",
+   "en": "Explaining Properties of Scalar Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "In this activity, we will be explaining each of the Properties from ⟨1⟩⟨/1⟩ in the context of our copium mining analogy from ⟨3⟩⟨/3⟩. Remember that the curve in our scalar line integral corresponds to the path the mining rig will take and the function in the scalar line integral measures the density of copium at that point on the surface.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the copium analogy and what exactly would be measured by this scalar line integral.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.1",
+   "t": "p",
+   "en": "The scalar line integral ⟦1⟧ would calculate the accumulation of copium mined along the path given by ⟦3⟧ where ⟦5⟧ gives the density of copium at each location in the area. In particular, ⟦7⟧ measures the total copium mined along the path ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.3.1",
+   "t": "p",
+   "en": "The scalar line integral ⟦1⟧ would calculate the accumulation of copium mined along the path given by ⟦3⟧ where ⟦5⟧ gives the density of copium at each location in the area. In particular, ⟦7⟧ measures the total copium mined along the path ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the copium analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.1",
+   "t": "p",
+   "en": "The scalar line integral ⟦1⟧ would calculate the accumulation of copium mined along the path given by ⟦3⟧ where ⟦5⟧ gives the density of copium at each location in the area. If we have ⟦7⟧-times the density of copium as before (the left side of our equation), the total amount of mined Copium will be ⟦9⟧-times as much (the right side of the equation).",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.3.1",
+   "t": "p",
+   "en": "The scalar line integral ⟦1⟧ would calculate the accumulation of copium mined along the path given by ⟦3⟧ where ⟦5⟧ gives the density of copium at each location in the area. If we have ⟦7⟧-times the density of copium as before (the left side of our equation), the total amount of mined Copium will be ⟦9⟧-times as much (the right side of the equation).",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the copium analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy. You may also find it helpful to consider ⟦3⟧ and ⟦5⟧ to measure density of different materials.",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is the density of mineral 1 and ⟦3⟧ is the density of mineral 2, then the total amount of minerals that is harvested (the left side of the equation) will be the sum of the amount harvested for minearl 1 and mineral 2 (the right side of the equation).",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.5.3.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is the density of mineral 1 and ⟦3⟧ is the density of mineral 2, then the total amount of minerals that is harvested (the left side of the equation) will be the sum of the amount harvested for minearl 1 and mineral 2 (the right side of the equation).",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the copium analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.2.1",
+   "t": "p",
+   "en": "The amount of Copium that is harvested does not depend on the direction of the path taken. The amount of Copium harvested would be the same if you drove a path from point A to point B as if you took the same path from point B to point A.",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.6.3.1",
+   "t": "p",
+   "en": "The amount of Copium that is harvested does not depend on the direction of the path taken. The amount of Copium harvested would be the same if you drove a path from point A to point B as if you took the same path from point B to point A.",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the copium analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.2.1",
+   "t": "p",
+   "en": "The amount of Copium mined from taking the path given by ⟦1⟧ then ⟦3⟧ will be the same as the amount of Copium mined on ⟦5⟧ plus the amount of Copium mined on the path ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.7.3.1",
+   "t": "p",
+   "en": "The amount of Copium mined from taking the path given by ⟦1⟧ then ⟦3⟧ will be the same as the amount of Copium mined on ⟦5⟧ plus the amount of Copium mined on the path ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Visualizations of Scalar Line Integrals as Area Under a Curve",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "We will spend the last part of this section talking about a way to try to visualize the scalar line integral as an area under a curve, much as we visualized integrals when we first encountered them. Let's return to our copium analogy from ⟨1⟩⟨/1⟩. In particular, we can look the left side of the mining area.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "figcaption",
+   "en": "A plot of land with density of copium deposits",
+   "zh": null
+  },
+  {
+   "i": "7.3",
+   "t": "p",
+   "en": "We could visualize the linear density of copium along the left side of the area using a plot like ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "figcaption",
+   "en": "A plot of the copium density on the left side of the mine shown above",
+   "zh": null
+  },
+  {
+   "i": "7.5",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, the horizontal axis gives the distance traveled along the left side of ⟨3⟩⟨/3⟩. Because this is a stright path, we could plot the density above the path of the copium mining plot. In fact, we could plot the density above the plot for all of the sides of the mining plot.",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "figcaption",
+   "en": "A three-dimensional plot of the copium Density plotted for the edges of the mining area",
+   "zh": null
+  },
+  {
+   "i": "7.7",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows the copium mine plot (in gray) and the paths that are the boundary of the plot in magenta. The curve in green shows the copium Density at each point on the boundary of the mine plot. The area in yellow would be the scalar line integral for the path that is the boundary of the mine plot. In particular, the area in yellow would give the total copium mined from driving our mining machine around the boundary of the mine plot.",
+   "zh": null
+  },
+  {
+   "i": "7.8",
+   "t": "p",
+   "en": "Because the curve we are looking at in ⟨1⟩⟨/1⟩ involves straight lines and simple heights, there is no confusion when looking at this plot and using an area under the curve analogy. However, what if we looked at the scalar line integral of a function like ⟦3⟧ along the helix given below?",
+   "zh": null
+  },
+  {
+   "i": "7.9.0",
+   "t": "figcaption",
+   "en": "A three-dimensional plot of a helix",
+   "zh": null
+  },
+  {
+   "i": "7.10",
+   "t": "p",
+   "en": "Suppose now that above the points of our green helix we try to plot a second blue curve where the position of the point on the blue curve is ⟦1⟧ units above or below the position of the point on the helix. This would be the analogous idea to what we did in ⟨3⟩⟨/3⟩, but for a three-dimensional curve. Here we run into issues, however, as our area might intersect other parts of the curve. The plot below shows the confusing plot we would have if we looked at as the height above our curve in blue.",
+   "zh": null
+  },
+  {
+   "i": "7.11.0",
+   "t": "figcaption",
+   "en": "A three-dimensional plot of a helix with height given by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0.0.0",
+   "t": "p",
+   "en": "The scalar line integral, denoted by ⟦1⟧, measures the accumulation of the output of ⟦3⟧ over the points on the curve ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.1.0",
+   "t": "p",
+   "en": "Parameterizing the curve used in a scalar line integral allows you to compute the scalar line integral as a definite integral of one variable.",
+   "zh": null
+  },
+  {
+   "i": "8.0.2.0",
+   "t": "p",
+   "en": "Scalar line integrals can be split into pieces of the curve or along linear combinations of the scalar valued function being integrated.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.12.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧ where ⟦3⟧ and ⟦5⟧ is the curve given by ⟦7⟧ for ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.13.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the path given below from ⟦3⟧ to ⟦5⟧ with pieces ⟦7⟧, ⟦9⟧, and ⟦11⟧ as labeled. Let ⟦13⟧ be a scalar-valued function such that ⟦15⟧, ⟦17⟧,and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.13.1.2.0",
+   "t": "figcaption",
+   "en": "An oriented path broken into three parts",
+   "zh": null
+  },
+  {
+   "i": "9.13.1.3",
+   "t": "p",
+   "en": "Find the following: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.13.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.13.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.13.3.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ because the direction that a path is traveled does not change the value of a scalar line integral.",
+   "zh": null
+  },
+  {
+   "i": "9.13.3.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ because the line integral over ⟦3⟧ and ⟦6⟧ is 14 and the line integral over ⟦9⟧ is 13. Since ⟦12⟧ is the difference between the two paths, ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "9.13.3.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ because the direction that a path is traveled does not change the value of a scalar line integral.",
+   "zh": null
+  },
+  {
+   "i": "9.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.14.1.1",
+   "t": "p",
+   "en": "Calculate the following line integral where ⟦1⟧ is the path on ⟦3⟧ with ⟦5⟧: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "9.14.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.14.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.14.3.1",
+   "t": "p",
+   "en": "We parameterize ⟦1⟧ with ⟦3⟧ with ⟦5⟧. Thus ⟦7⟧",
+   "zh": null
+  }
+ ]
+}

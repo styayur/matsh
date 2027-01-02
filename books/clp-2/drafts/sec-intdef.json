@@ -1,0 +1,5179 @@
+{
+ "section": "sec-intdef",
+ "source": "45d38fe0a77d17ed94331f53ed4ca17d6ab3c1e50c9719792654e57ea016647f",
+ "count": 862,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Definition of the Integral",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "Arguably the easiest way to introduce integration is by considering the area between the graph of a given function and the ⟦1⟧-axis, between two specific vertical lines such as is shown in the figure above. We'll follow this route by starting with a motivating example.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "A Motivating Example",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Let us find the area under the curve ⟦1⟧ (and above the ⟦3⟧-axis) for ⟦5⟧. That is, the area of ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "This area is equal to the ⟨1⟩definite integral⟨/1⟩ ⟦3⟧ Do not worry about this notation or terminology just yet. We discuss it at length below. In different applications this quantity will have different interpretations not just area. For example, if ⟦6⟧ is time and ⟦8⟧ is your velocity at time ⟦10⟧, then we'll see later (in Example⟨12⟩⟨/12⟩) that the specified area is the net distance travelled between time ⟦14⟧ and time ⟦16⟧. After we finish with the example, we'll mimic it to give a general definition of the integral ⟦18⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.4.1",
+   "t": "h3",
+   "en": "Computing an area with vertical strips",
+   "zh": null
+  },
+  {
+   "i": "2.4.2",
+   "t": "p",
+   "en": "We wish to compute the area of ⟦1⟧, ⟦3⟧. We know, from our experience with ⟦5⟧ in differential calculus, that the curve ⟦7⟧ is not easily written in terms of other simpler functions, so it is very unlikely that we would be able to write the area as a combination of simpler geometric objects such as triangles, rectangles or circles.",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.1.1.0",
+   "t": "p",
+   "en": "This should remind the reader of the approach taken to compute the slope of a tangent line way way back at the start of differential calculus.",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.3.1.0",
+   "t": "p",
+   "en": "Approximating the area in this way leads to a definition of integration that is called Riemann integration. This is the most commonly used approach to integration. However we could also approximate the area by using long thin horizontal strips. This leads to a definition of integration that is called Lebesgue integration. We will not be covering Lebesgue integration in these notes.",
+   "zh": null
+  },
+  {
+   "i": "2.4.3.5.1.0",
+   "t": "p",
+   "en": "If we want to be more careful here, we should construct two approximations, one that is always a little smaller than the desired area and one that is a little larger. We can then take a limit using the Squeeze Theorem and arrive at the exact area. More on this later.",
+   "zh": null
+  },
+  {
+   "i": "2.4.3",
+   "t": "p",
+   "en": "So rather than trying to write down the area exactly, our strategy is to approximate the area and then make our approximation more and more precise ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. We choose ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ to approximate the area as a union of a large number of tall thin (vertical) rectangles. As we take more and more rectangles we get better and better approximations. Taking the limit as the number of rectangles goes to infinity gives the exact area ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.3.0",
+   "t": "li",
+   "en": "subdivide the interval ⟦1⟧ into ⟦4⟧ equal subintervals each of width ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "2.4.4.3.1",
+   "t": "li",
+   "en": "subdivide the area of interest into four corresponding vertical strips, as in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "2.4.4",
+   "t": "p",
+   "en": "As a warm up exercise, we'll now just use four rectangles. In Example ⟨1⟩⟨/1⟩, below, we'll consider an arbitrary number of rectangles and then take the limit as the number of rectangles goes to infinity. So ⟦3⟧ The area we want is exactly the sum of the areas of all four strips.",
+   "zh": null
+  },
+  {
+   "i": "2.4.6",
+   "t": "p",
+   "en": "Each of these strips is almost, but not quite, a rectangle. While the bottom and sides are fine (the sides are at right-angles to the base), the top of the strip is not horizontal. This is where we must start to approximate. We can replace each strip by a rectangle by just levelling off the top. But now we have to make a choice at what height do we level off the top?",
+   "zh": null
+  },
+  {
+   "i": "2.4.7",
+   "t": "p",
+   "en": "Consider, for example, the leftmost strip. On this strip, ⟦1⟧ runs from ⟦3⟧ to ⟦5⟧. As ⟦7⟧ runs from ⟦9⟧ to ⟦11⟧, the height ⟦13⟧ runs from ⟦15⟧ to ⟦17⟧. It would be reasonable to choose the height of the approximating rectangle to be somewhere between ⟦19⟧ and ⟦21⟧. Which",
+   "zh": null
+  },
+  {
+   "i": "2.4.9",
+   "t": "p",
+   "en": "height should we choose? Well, actually it doesn't matter. When we eventually take the limit of infinitely many approximating rectangles all of those different choices give exactly the same final answer. We'll say more about this later.",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.0",
+   "t": "li",
+   "en": "On the first slice, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ , and the height ⟦10⟧ runs from ⟦13⟧ , on the left hand side, to ⟦16⟧ , on the right hand side.",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.1",
+   "t": "li",
+   "en": "So we approximate the first slice by the rectangle of height ⟦1⟧ and width ⟦4⟧ , and hence of area ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.2",
+   "t": "li",
+   "en": "On the second slice, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ , and the height ⟦10⟧ runs from ⟦13⟧ and ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.3",
+   "t": "li",
+   "en": "So we approximate the second slice by the rectangle of height ⟦1⟧ and width ⟦4⟧ , and hence of area ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.4",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.5",
+   "t": "li",
+   "en": "All together, we approximate the area of interest by the sum of the areas of the four approximating rectangles, which is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.6",
+   "t": "li",
+   "en": "This particular approximation is called the ⟨1⟩left Riemann sum approximation to ⟦1.1⟧ with ⟦1.4⟧ subintervals⟨/1⟩. We'll explain this terminology later.",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0.3.7",
+   "t": "li",
+   "en": "This particular approximation represents the shaded area in the figure on the left below. Note that, because ⟦1⟧ ⟨4⟩increases⟨/4⟩ as ⟦6⟧ increases, this approximation is definitely smaller than the true area.",
+   "zh": null
+  },
+  {
+   "i": "2.4.10.1.0.0",
+   "t": "p",
+   "en": "For the first computation we approximate each slice by a rectangle whose height is the height of the ⟨1⟩left⟨/1⟩ hand side of the slice. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.4.10",
+   "t": "p",
+   "en": "In this example we'll do two sample computations. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.0",
+   "t": "li",
+   "en": "On the first slice, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ , and the height ⟦10⟧ runs from ⟦13⟧ , on the left hand side, to ⟦16⟧ , on the right hand side.",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.1",
+   "t": "li",
+   "en": "So we approximate the first slice by the rectangle of height ⟦1⟧ and width ⟦4⟧ , and hence of area ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.2",
+   "t": "li",
+   "en": "On the second slice, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ , and the height ⟦10⟧ runs from ⟦13⟧ and ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.3",
+   "t": "li",
+   "en": "So we approximate the second slice by the rectangle of height ⟦1⟧ and width ⟦4⟧ , and hence of area ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.4",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.5",
+   "t": "li",
+   "en": "All together, we approximate the area of interest by the sum of the areas of the four approximating rectangles, which is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.6",
+   "t": "li",
+   "en": "This particular approximation is called the ⟨1⟩right Riemann sum approximation to ⟦1.1⟧ with ⟦1.4⟧ subintervals⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0.3.7",
+   "t": "li",
+   "en": "This particular approximation represents the shaded area in the figure on the right above. Note that, because ⟦1⟧ ⟨4⟩increases⟨/4⟩ as ⟦6⟧ increases, this approximation is definitely larger than the true area.",
+   "zh": null
+  },
+  {
+   "i": "2.4.12.0.0.0",
+   "t": "p",
+   "en": "For the second computation we approximate each slice by a rectangle whose height is the height of the ⟨1⟩right⟨/1⟩ hand side of the slice. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Now for the full computation that gives the exact area.",
+   "zh": null
+  },
+  {
+   "i": "2.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.6.1.11.0",
+   "t": "h3",
+   "en": "Geometric sum",
+   "zh": null
+  },
+  {
+   "i": "2.6.1.11.1.9.0",
+   "t": "li",
+   "en": "the right hand side, which starts with ⟨1⟩⟦1.0⟧⟨/1⟩, is missing the ⟨3⟩⟦3.0⟧⟨/3⟩ that ⟦5⟧ starts with, and",
+   "zh": null
+  },
+  {
+   "i": "2.6.1.11.1.9.1",
+   "t": "li",
+   "en": "the right hand side has an extra ⟨1⟩⟦1.0⟧⟨/1⟩ at the end that does not appear in ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.6.1.11.1",
+   "t": "p",
+   "en": "Denote the sum as ⟦1⟧ Notice that if we multiply the whole sum by ⟦3⟧ we get back almost the same thing: ⟦5⟧ This right hand side differs from the original sum ⟦7⟧ only in that ⟦9⟧ That is ⟦11⟧ as required. Notice that the last step in the manipulations only works providing ⟦13⟧ (otherwise we are dividing by zero).",
+   "zh": null
+  },
+  {
+   "i": "2.6.2",
+   "t": "h3",
+   "en": "Computing an area exactly",
+   "zh": null
+  },
+  {
+   "i": "2.6.3.9.0",
+   "t": "li",
+   "en": "pick a natural number ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.6.3.9.1",
+   "t": "li",
+   "en": "subdivide the interval ⟦1⟧ into ⟦4⟧ equal subintervals each of width ⟦7⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "2.6.3.9.2",
+   "t": "li",
+   "en": "subdivide the area of interest into corresponding thin strips, as in the figure below.",
+   "zh": null
+  },
+  {
+   "i": "2.6.3",
+   "t": "p",
+   "en": "Recall that we wish to compute the area of ⟦1⟧ and that our strategy is to approximate this area by the area of a union of a large number of very thin rectangles, and then take the limit as the number of rectangles goes to infinity. In Example⟨3⟩⟨/3⟩, we used just four rectangles. Now we'll consider a general number of rectangles, that we'll call ⟦5⟧. Then we'll take the limit ⟦7⟧. So ⟦9⟧ The area we want is exactly the sum of the areas of all of the thin strips.",
+   "zh": null
+  },
+  {
+   "i": "2.6.5",
+   "t": "p",
+   "en": "Each of these strips is almost, but not quite, a rectangle. As in Example ⟨1⟩⟨/1⟩, the only problem is that the top is not horizontal. So we approximate each strip by a rectangle, just by levelling off the top. Again, we have to make a choice at what height do we level off the top?",
+   "zh": null
+  },
+  {
+   "i": "2.6.6",
+   "t": "p",
+   "en": "Consider, for example, the leftmost strip. On this strip, ⟦1⟧ runs from ⟦3⟧ to ⟦5⟧. As ⟦7⟧ runs from ⟦9⟧ to ⟦11⟧, the height ⟦13⟧ runs from ⟦15⟧ to ⟦17⟧. It would be reasonable to choose the height of the approximating rectangle to be somewhere between ⟦19⟧ and ⟦21⟧. Which height should we choose?",
+   "zh": null
+  },
+  {
+   "i": "2.6.7.9.1.0",
+   "t": "p",
+   "en": "Notice that since ⟦1⟧ is an increasing function, this choice of heights means that each of our rectangles is smaller than the strip it came from.",
+   "zh": null
+  },
+  {
+   "i": "2.6.7",
+   "t": "p",
+   "en": "Well, as we said in Example ⟨1⟩⟨/1⟩, it doesn't matter. We shall shortly take the limit ⟦3⟧ and, in that limit, all of those different choices give exactly the same final answer. We won't justify that statement in this example, but there will be an (optional) section shortly that provides the justification. For this example we just, arbitrarily, choose the height of each rectangle to be the height of the graph ⟦5⟧ at the smallest value of ⟦7⟧ in the corresponding strip ⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩. The figure on the left below shows the approximating rectangles when ⟦11⟧ and the figure on the right shows the approximating rectangles when ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.6.9.3.0",
+   "t": "li",
+   "en": "We approximate the leftmost strip by a rectangle of height ⟦1⟧ . All of the rectangles have width ⟦4⟧ . So the leftmost rectangle has area ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.6.9.3.1",
+   "t": "li",
+   "en": "On strip number ⟦1⟧ , ⟦4⟧ runs from ⟦7⟧ to ⟦10⟧ . So the smallest value of ⟦13⟧ on strip number ⟦16⟧ is ⟦19⟧ , and we approximate strip number ⟦22⟧ by a rectangle of height ⟦25⟧ and hence of area ⟦28⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.6.9.3.2",
+   "t": "li",
+   "en": "And so on.",
+   "zh": null
+  },
+  {
+   "i": "2.6.9.3.3",
+   "t": "li",
+   "en": "On the last strip, ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ . So the smallest value of ⟦10⟧ on the last strip is ⟦13⟧ , and we approximate the last strip by a rectangle of height ⟦16⟧ and hence of area ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.6.9",
+   "t": "p",
+   "en": "Now we compute the approximating area when there are ⟦1⟧ strips. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.0",
+   "t": "li",
+   "en": "the first term is 1 = ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.1",
+   "t": "li",
+   "en": "the second term is ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.2",
+   "t": "li",
+   "en": "the third term is ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.3",
+   "t": "li",
+   "en": "the fourth term is ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.4",
+   "t": "li",
+   "en": "and so on and",
+   "zh": null
+  },
+  {
+   "i": "2.6.10.5.5",
+   "t": "li",
+   "en": "the last term is ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.6.10",
+   "t": "p",
+   "en": "The total area of all of the approximating rectangles is ⟦1⟧ Now the sum in the brackets might look a little intimidating because of all the exponentials, but it actually has a pretty simple structure that can be easily seen if we rename ⟦3⟧. Then ⟦5⟧ So ⟦7⟧ The sum in brackets is known as a geometric sum and satisfies a nice simple formula:",
+   "zh": null
+  },
+  {
+   "i": "2.6.11.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.6.11.1",
+   "t": "h3",
+   "en": "Geometric sum",
+   "zh": null
+  },
+  {
+   "i": "2.6.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.6.12",
+   "t": "p",
+   "en": "The derivation of the above formula is not too difficult. So let's derive it in a little aside.",
+   "zh": null
+  },
+  {
+   "i": "2.6.13",
+   "t": "p",
+   "en": "Now we can go back to our area approximation armed with the above result about geometric sums. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.1.1.0",
+   "t": "p",
+   "en": "We haven't proved that this will give us the exact area, but it should be clear that taking this limit will give us a lower bound on the area. To complete things rigorously we also need an upper bound and the squeeze theorem. We do this in the next optional subsection.",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.19.0.1.1.0",
+   "t": "p",
+   "en": "If you do not recall L'Hôpital's rule and indeterminate forms then we recommend you skim over your differential calculus notes on the topic.",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.19.0",
+   "t": "li",
+   "en": "Perhaps the easiest way to compute the limit is by using l'Hôpital's rule ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. Since both numerator and denominator go to zero, this is a ⟦3⟧ indeterminate form. Thus ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.19.1.1.1.0",
+   "t": "p",
+   "en": "Say if you don't recall l'Hôpital's rule and have not had time to revise it.",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.19.1.6.1.0",
+   "t": "p",
+   "en": "To hyphenate or not to hypenate: ⟨1⟩non-zero⟨/1⟩ or ⟨3⟩nonzero⟨/3⟩? The authors took our lead from ⟨5⟩here⟨/5⟩ and also ⟨7⟩here⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.6.14.19.1",
+   "t": "li",
+   "en": "Another way ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ to evaluate the same limit is to observe that it can be massaged into the form of the limit definition of the derivative. First notice that ⟦3⟧ provided this second limit exists and is nonzero ⟨6⟩⟨6.0⟩Footnote⟨/6.0⟩⟦6.1⟧⟨/6⟩. This second limit should look a little familiar: ⟦8⟧ which is just the definition of the derivative of ⟦11⟧ at ⟦14⟧ . Hence we have ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "2.6.14",
+   "t": "p",
+   "en": "To get the exact area ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ all we need to do is make the approximation better and better by taking the limit ⟦3⟧. The limit will look more familiar if we rename ⟦5⟧ to ⟦7⟧. As ⟦9⟧ tends to infinity, ⟦11⟧ tends to ⟦13⟧, so ⟦15⟧ Examining this limit we see that both numerator and denominator tend to zero as ⟦17⟧, and so we cannot evaluate this limit by computing the limits of the numerator and denominator separately and then dividing the results. Despite this, the limit is not too hard to evaluate; here we give two ways: ⟦19⟧ So, after this short aside into limits, we may now conclude that ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Optional A more rigorous area computation",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In Example⟨1⟩⟨/1⟩ above we considered the area of the region ⟦3⟧, ⟦5⟧. We approximated that area by the area of a union of ⟦7⟧ thin rectangles. We then claimed that upon taking the number of rectangles to infinity, the approximation of the area became the exact area. However we did not justify the claim. The purpose of this optional section is to make that calculation rigorous.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.0",
+   "t": "p",
+   "en": "Recall that if we have 3 functions ⟦1⟧ that satisfy ⟦3⟧ and we know that ⟦5⟧ exists and is finite, then the squeeze theorem tells us that ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "The broad set-up is the same. We divide the region up into ⟦1⟧ vertical strips, each of width ⟦3⟧ and we then approximate those strips by rectangles. However rather than an uncontrolled approximation, we construct two sets of rectangles one set always smaller than the original area and one always larger. This then gives us lower and upper bounds on the area of the region. Finally we make use of the squeeze theorem ⟨6⟩⟨6.0⟩Footnote⟨/6.0⟩⟦6.1⟧⟨/6⟩ to establish the result.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.0",
+   "t": "li",
+   "en": "To find our upper and lower bounds we make use of the fact that ⟦1⟧ is an increasing function. We know this because the derivative ⟦4⟧ is always positive. Consequently, the smallest and largest values of ⟦7⟧ on the interval ⟦10⟧ are ⟦13⟧ and ⟦16⟧ , respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.1.0.11.0",
+   "t": "li",
+   "en": "contains the rectangle of ⟦1⟧ , ⟦4⟧ (the lighter rectangle in the figure on the left below) and",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.1.0.11.1",
+   "t": "li",
+   "en": "is contained in the rectangle ⟦1⟧ , ⟦4⟧ (the largest rectangle in the figure on the left below).",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.1.0",
+   "t": "p",
+   "en": "In particular, for ⟦1⟧, ⟦3⟧ takes values only between ⟦5⟧ and ⟦7⟧. As a result, the first strip ⟦9⟧ ⟦11⟧ Hence ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.2.0",
+   "t": "p",
+   "en": "Similarly, for the second, third, , last strips, as in the figure on the right above, ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.3.0",
+   "t": "p",
+   "en": "Adding these ⟦1⟧ inequalities together gives ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.4",
+   "t": "li",
+   "en": "We can then recycle equation⟨1⟩⟨/1⟩ with ⟦3⟧ , so that ⟦6⟧ . Thus we have ⟦9⟧ where we have used the fact that the upper bound is a simple multiple of the lower bound: ⟦12⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.0.5.0",
+   "t": "p",
+   "en": "We now apply the squeeze theorem to the above inequalities. In particular, the limits of the lower and upper bounds are ⟦1⟧ and ⟦3⟧, respectively. As we did near the end of Example ⟨5⟩⟨/5⟩, we make these limits look more familiar by renaming ⟦7⟧ to ⟦9⟧. As ⟦11⟧ tends to infinity, ⟦13⟧ tends to ⟦15⟧, so the limits of the lower and upper bounds are ⟦17⟧ (by l'Hôpital's rule) and ⟦19⟧ Thus, since the exact area is trapped between the lower and upper bounds, the squeeze theorem then implies that ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Summation notation",
+   "zh": null
+  },
+  {
+   "i": "4.1.0",
+   "t": "p",
+   "en": "As you can see from the above example (and the more careful rigorous computation), our discussion of integration will involve a fair bit of work with sums of quantities. To this end, we make a quick aside into summation notation. While one can work through the material below without this notation, proper summation notation is well worth learning, so we advise the reader to persevere.",
+   "zh": null
+  },
+  {
+   "i": "4.1.1",
+   "t": "p",
+   "en": "Writing out the summands explicitly can become quite impractical for example, say we need the sum of the first 11 squares: ⟦2⟧ This becomes tedious. Where the pattern is clear, we will often skip the middle few terms and instead write ⟦4⟧ A far more precise way to write this is using ⟦6⟧ (capital-sigma) notation. For example, we can write the above sum as ⟦8⟧ This is read as",
+   "zh": null
+  },
+  {
+   "i": "4.1.2",
+   "t": "p",
+   "en": "The sum from ⟦1⟧ equals 1 to 11 of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.3",
+   "t": "p",
+   "en": "More generally",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be integers and let ⟦3⟧ be a function defined on the integers. Then we write ⟦5⟧ to mean the sum of ⟦7⟧ for ⟦9⟧ from ⟦11⟧ to ⟦13⟧: ⟦15⟧ Similarly we write ⟦17⟧ to mean ⟦19⟧ for some set of coefficients ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5.3.1.0",
+   "t": "p",
+   "en": "Some careful addition shows it is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.5",
+   "t": "p",
+   "en": "Consider the example ⟦1⟧ It is important to note that the right hand side of this expression evaluates to a number ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩; it does not contain ⟨5⟩⟦5.0⟧⟨/5⟩. The summation index ⟦7⟧ is just a ⟨9⟩dummy⟨/9⟩ variable and it does not have to be called ⟦11⟧. For example ⟦13⟧ Also the summation index has no meaning outside the sum. For example ⟦15⟧ has no mathematical meaning; it is gibberish.",
+   "zh": null
+  },
+  {
+   "i": "4.1.6",
+   "t": "p",
+   "en": "A sum can be represented using summation notation in many different ways. If you are unsure as to whether or not two summation notations represent the same sum, just write out the first few terms and the last couple of terms. For example, ⟦1⟧ are equal.",
+   "zh": null
+  },
+  {
+   "i": "4.1.7",
+   "t": "p",
+   "en": "Here is a theorem that gives a few rules for manipulating summation notation.",
+   "zh": null
+  },
+  {
+   "i": "4.1.8.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.1.8.1",
+   "t": "h3",
+   "en": "Arithmetic of Summation Notation",
+   "zh": null
+  },
+  {
+   "i": "4.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.8.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be integers. Then for all real numbers ⟦3⟧ and ⟦5⟧, ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.1.1.1.0",
+   "t": "p",
+   "en": "Since all the sums are finite, this isn't too hard. More care must be taken when the sums involve an infinite number of terms. We will examine this in Chapter⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.1.9.1",
+   "t": "p",
+   "en": "We can prove this theorem by just writing out both sides of each equation, and observing that they are equal, by the usual laws of arithmetic ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. For example, for the first equation, the left and right hand sides are ⟦3⟧ They are equal by the usual distributive law. The ⟨5⟩distributive law⟨/5⟩ is the fancy name for ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.1.10.1.1.0",
+   "t": "p",
+   "en": "Of course, any finite sum can be computed exactly just sum together the terms. What we mean by ⟨2⟩computed exactly⟨/2⟩ in this context, is that we can rewrite the sum as a simple, and easily evaluated, formula involving the terminals of the sum. For example ⟦4⟧ provided ⟦6⟧. No matter what finite integers we choose for ⟦8⟧ and ⟦10⟧, we can quickly compute the sum in just a few arithmetic operations. On the other hand, the sums, ⟦12⟧ and ⟦14⟧, cannot be expressed in such clean formulas (though you can rewrite them quite cleanly using integrals). To explain more clearly we would need to go into a more detailed and careful discussion that is beyond the scope of this course.",
+   "zh": null
+  },
+  {
+   "i": "4.1.10",
+   "t": "p",
+   "en": "Not many sums can be computed exactly ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. Here are some that can. The first few are used a lot.",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ , for all real numbers ⟦3⟧ and ⟦6⟧ and all integers ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ , for all integers ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ , for all integers ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.1.0.3",
+   "t": "li",
+   "en": "⟦0⟧ , for all integers ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.1.11.1.1.0.4",
+   "t": "li",
+   "en": "⟦0⟧ , for all integers ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "h4",
+   "en": "Proof of Theorem ⟨1⟩⟨/1⟩ (Optional)",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.0",
+   "t": "li",
+   "en": "The first sum is ⟦1⟧ which is just the left hand side of equation⟨4⟩⟨/4⟩, with ⟦6⟧ replaced by ⟦9⟧ and then multiplied by ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.1",
+   "t": "li",
+   "en": "The second sum is just ⟦1⟧ copies of ⟦4⟧ added together, so of course the sum is ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.2",
+   "t": "li",
+   "en": "The third and fourth sums are discussed in the appendix of the CLP-1 text. In that discussion certain ⟨1⟩tricks⟨/1⟩ are used to compute the sums with only simple arithmetic. Those tricks do not easily generalise to the fifth sum.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.0.1.1.0",
+   "t": "p",
+   "en": "Generating functions are frequently used in mathematics to analyse sequences and series, but are beyond the scope of the course. The interested reader should take a look at ⟨1⟩Generatingfunctionology⟨/1⟩ by Herb Wilf. It is an excellent book and is also free to download.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.0",
+   "t": "p",
+   "en": "Instead of repeating that appendix, we'll derive the third sum using a trick that generalises to the fourth and fifth sums (and also to higher powers). The trick uses the generating function ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ ⟦3⟧:",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.2.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.2.1",
+   "t": "h4",
+   "en": "Finite geometric sum",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.4",
+   "t": "p",
+   "en": "Notice that this is just the geometric sum given by equation⟨1⟩⟨/1⟩ with ⟦3⟧ replaced by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.3.6",
+   "t": "p",
+   "en": "Now, consider the limit ⟦1⟧ This is not so hard (or useful). But now consider the derivative of ⟦3⟧: ⟦5⟧ Hence if we take the limit of the above expression as ⟦7⟧ we recover ⟦9⟧ as required. This computation can be done without l'Hôpital's rule, but the manipulations required are a fair bit messier.",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1.0.4.0",
+   "t": "p",
+   "en": "The derivation of the fourth and fifth sums is similar to, but even more tedious than, that of the third sum. One takes two or three derivatives of the generating function.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Definition of the Definite Integral",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "In this section we give a definition of the definite integral ⟦1⟧ generalising the machinery we used in Example⟨3⟩⟨/3⟩. But first some terminology and a couple of remarks to better motivate the definition.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.15.1.0",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ are also called the bounds of integration.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1",
+   "t": "p",
+   "en": "We are here just going to introduce some notation and terminology. The definition of the definite integral will come later, in Definition⟨1⟩⟨/1⟩. The symbol ⟦3⟧ is read ⟨5⟩the definite integral of the function ⟦5.1⟧ from ⟦5.4⟧ to ⟦5.7⟧⟨/5⟩. The function ⟦7⟧ is called the integrand of ⟦9⟧ and ⟦11⟧ and ⟦13⟧ are called ⟨15⟩⟨15.0⟩Footnote⟨/15.0⟩⟦15.1⟧⟨/15⟩ the limits of integration. The interval ⟦17⟧ is called the interval of integration and is also called the domain of integration.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.0",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧, one interpretation of the symbol ⟦5⟧ is ⟨7⟩the area of the region ⟦7.1⟧⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.4",
+   "t": "p",
+   "en": "In this way we can rewrite the area in Example⟨1⟩⟨/1⟩ as the definite integral ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1",
+   "t": "li",
+   "en": "This interpretation breaks down when either ⟦1⟧ or ⟦4⟧ is not always positive, but it can be repaired by considering ⟨7⟩signed areas⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.2.0",
+   "t": "p",
+   "en": "If ⟦1⟧, but ⟦3⟧ is not always positive, one interpretation of ⟦5⟧ is ⟨7⟩the signed area between ⟦7.1⟧ and the ⟦7.4⟧ -axis for ⟦7.7⟧⟨/7⟩. For ⟨9⟩signed area⟨/9⟩ (which is also called the ⟨11⟩net area⟨/11⟩), areas above the ⟦13⟧-axis count as positive while areas below the ⟦15⟧-axis count as negative. In the example below, we have the graph of the function ⟦17⟧ The ⟦19⟧ shaded square above the ⟦21⟧-axis has signed area ⟦23⟧. The ⟦25⟧ shaded square below the ⟦27⟧-axis has signed area ⟦29⟧. So, for this ⟦31⟧, ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.3",
+   "t": "li",
+   "en": "We'll come back to the case ⟦1⟧ later.",
+   "zh": null
+  },
+  {
+   "i": "5.3.16.1.0",
+   "t": "p",
+   "en": "We'll eventually allow ⟦1⟧ and ⟦3⟧ to be any two real numbers, not even requiring ⟦5⟧. But it is easier to start off assuming ⟦7⟧, and that's what we'll do.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.0",
+   "t": "li",
+   "en": "We start by selecting any natural number ⟦1⟧ and subdividing the interval from ⟦4⟧ to ⟦7⟧ into ⟦10⟧ equal subintervals. Each subinterval has width ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.1",
+   "t": "li",
+   "en": "Just as was the case in Example⟨1⟩⟨/1⟩ we will eventually take the limit as ⟦3⟧ , which squeezes the width of each subinterval down to zero.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.2",
+   "t": "li",
+   "en": "For each integer ⟦1⟧ , define ⟦4⟧ . Note that this means that ⟦7⟧ and ⟦10⟧ . It is worth keeping in mind that these numbers ⟦13⟧ do depend on ⟦16⟧ even though our choice of notation hides this dependence.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.3.0",
+   "t": "p",
+   "en": "Subinterval number ⟦1⟧ is ⟦3⟧. In particular, on the first subinterval, ⟦5⟧ runs from ⟦7⟧ to ⟦9⟧. On the second subinterval, ⟦11⟧ runs from ⟦13⟧ to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.4.0",
+   "t": "p",
+   "en": "On each subinterval we now pick ⟦1⟧ between ⟦3⟧ and ⟦5⟧. We then approximate ⟦7⟧ on the ⟦9⟧ subinterval by the constant function ⟦11⟧. We include ⟦13⟧ in the subscript to remind ourselves that these numbers depend on ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.4.2",
+   "t": "p",
+   "en": "Geometrically, we're approximating the region ⟦1⟧ by the rectangle ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.4.6",
+   "t": "p",
+   "en": "In Example⟨1⟩⟨/1⟩ we chose ⟦3⟧ and so we approximated the function ⟦5⟧ on each subinterval by the value it took at the leftmost point in that subinterval.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.5",
+   "t": "li",
+   "en": "So, when there are ⟦1⟧ subintervals our approximation to the signed area between the curve ⟦4⟧ and the ⟦7⟧ -axis, with ⟦10⟧ running from ⟦13⟧ to ⟦16⟧ , is ⟦19⟧ We interpret this as the signed area since the summands ⟦22⟧ need not be positive.",
+   "zh": null
+  },
+  {
+   "i": "5.3.22.6",
+   "t": "li",
+   "en": "Finally we define the definite integral by taking the limit of this sum as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "Before we explain more precisely what the definite integral actually is, a few remarks (actually a few interpretations) are in order. ⟦2⟧ We're now ready to define ⟦4⟧. The definition is a little involved, but essentially mimics what we did in Example⟨6⟩⟨/6⟩ (which is why we did the example before the definition). The main differences are that we replace the function ⟦8⟧ by a generic function ⟦10⟧ and we replace the interval from ⟦12⟧ to ⟦14⟧ by the generic interval ⟨16⟩⟨16.0⟩Footnote⟨/16.0⟩⟦16.1⟧⟨/16⟩ from ⟦18⟧ to ⟦20⟧. ⟦22⟧ Oof! This is quite an involved process, but we can now write down the definition we need.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ be two real numbers and let ⟦5⟧ be a function that is defined for all ⟦7⟧ between ⟦9⟧ and ⟦11⟧. Then we define ⟦13⟧ when the limit exists and takes the same value for all choices of the ⟦15⟧'s. In this case, we say that ⟦17⟧ is integrable on the interval from ⟦19⟧ to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "Of course, it is not immediately obvious when this limit should exist. Thankfully it is easier for a function to be ⟨1⟩integrable⟨/1⟩ than it is for it to be ⟨3⟩differentiable⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.1.5.0",
+   "t": "li",
+   "en": "⟦0⟧ is continuous on ⟦3⟧ , or",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.1.5.1",
+   "t": "li",
+   "en": "⟦0⟧ has a finite number of jump discontinuities on ⟦3⟧ (and is otherwise continuous)",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function on the interval ⟦3⟧. If ⟦5⟧ then ⟦7⟧ is integrable on ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "We will not justify this theorem. But a slightly weaker statement is proved in (the optional) Section⟨1⟩⟨/1⟩. Of course this does not tell us how to actually evaluate any definite integrals but we will get to that in time.",
+   "zh": null
+  },
+  {
+   "i": "5.8.1.0",
+   "t": "li",
+   "en": "Note that, in Definition ⟨1⟩⟨/1⟩, we allow ⟦3⟧ and ⟦6⟧ to be any two real numbers. We do not require that ⟦9⟧ . That is, even when ⟦12⟧ , the symbol ⟦15⟧ is still defined by the formula of Definition ⟨18⟩⟨/18⟩. We'll get an interpretation for ⟦20⟧ , when ⟦23⟧ , later.",
+   "zh": null
+  },
+  {
+   "i": "5.8.1.1",
+   "t": "li",
+   "en": "It is important to note that the definite integral ⟦1⟧ represents a number, not a function of ⟦4⟧ . The integration variable ⟦7⟧ is another ⟨10⟩dummy⟨/10⟩ variable, just like the summation index ⟦12⟧ in ⟦15⟧ (see Section⟨18⟩⟨/18⟩). The integration variable does not have to be called ⟦20⟧ . For example ⟦23⟧ Just as with summation variables, the integration variable ⟦26⟧ has no meaning outside of ⟦29⟧ . For example ⟦32⟧ are both gibberish.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "Some comments: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.0",
+   "t": "p",
+   "en": "Bernhard Riemann was a 19th century German mathematician who made extremely important contributions to many different areas of mathematics far too many to list here. Arguably two of the most important (after Riemann sums) are now called Riemann surfaces and the Riemann hypothesis (he didn't name them after himself).",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "The sum inside definition⟨1⟩⟨/1⟩ is named after Bernhard Riemann ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ who made the first rigorous definition of the definite integral and so placed integral calculus on rigorous footings.",
+   "zh": null
+  },
+  {
+   "i": "5.10.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1.11.0",
+   "t": "li",
+   "en": "If we choose each ⟦1⟧ to be the left hand end point of the ⟦4⟧ interval, ⟦7⟧ , we get the approximation ⟦10⟧ which is called the ⟨13⟩left Riemann sum approximation to ⟦13.1⟧ with ⟦13.4⟧ subintervals⟨/13⟩. This is the approximation used in Example⟨15⟩⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1.11.1",
+   "t": "li",
+   "en": "In the same way, if we choose ⟦1⟧ we obtain the approximation ⟦4⟧ which is called the ⟨7⟩right Riemann sum approximation to ⟦7.1⟧ with ⟦7.4⟧ subintervals⟨/7⟩. The word ⟨9⟩right⟨/9⟩ signifies that, on each subinterval ⟦11⟧ we approximate ⟦14⟧ by its value at the right-hand end-point, ⟦17⟧ , of the subinterval.",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1.11.2",
+   "t": "li",
+   "en": "A third commonly used approximation is ⟦1⟧ which is called the ⟨4⟩midpoint Riemann sum approximation to ⟦4.1⟧ with ⟦4.4⟧ subintervals⟨/4⟩. The word ⟨6⟩midpoint⟨/6⟩ signifies that, on each subinterval ⟦8⟧ we approximate ⟦11⟧ by its value at the midpoint, ⟦14⟧ , of the subinterval.",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1",
+   "t": "p",
+   "en": "The sum ⟦1⟧ inside definition⟨3⟩⟨/3⟩ ⟦5⟧ is called a Riemann sum. It is also often written as ⟦7⟧ where ⟦9⟧. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "In order to compute a definite integral using Riemann sums we need to be able to compute the limit of the sum as the number of summands goes to infinity. This approach is not always feasible and we will soon arrive at other means of computing definite integrals based on antiderivatives. However, Riemann sums also provide us with a good means of approximating definite integrals if we take ⟦2⟧ to be a large, but finite, integer, then the corresponding Riemann sum can be a good approximation of the definite integral. Under certain circumstances this can be strengthened to give rigorous bounds on the integral. Let us revisit Example⟨4⟩⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.12.1",
+   "t": "h3",
+   "en": "Upper and lower bounds on area",
+   "zh": null
+  },
+  {
+   "i": "5.12.2",
+   "t": "p",
+   "en": "Let's say we are again interested in the integral ⟦1⟧. We can follow the same procedure as we used previously to construct Riemann sum approximations. However since the integrand ⟦3⟧ is an increasing function, we can make our approximations into upper and lower bounds without much extra work.",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.5.0",
+   "t": "li",
+   "en": "by its smallest value on the subinterval, namely ⟦1⟧ , when we compute the left Riemann sum approximation and",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.5.1",
+   "t": "li",
+   "en": "by its largest value on the subinterval, namely ⟦1⟧ , when we compute the right Riemann sum approximation.",
+   "zh": null
+  },
+  {
+   "i": "5.12.3",
+   "t": "p",
+   "en": "More precisely, we approximate ⟦1⟧ on each subinterval ⟦3⟧ ⟦5⟧ This is illustrated in the two figures below. The shaded region in the left hand figure is the left Riemann sum approximation and the shaded region in the right hand figure is the right Riemann sum approximation.",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.3.1.0",
+   "t": "p",
+   "en": "When a function is decreasing the situation is reversed the left Riemann sum is always larger than the integral while the right Riemann sum is smaller than the integral. For more general functions that both increase and decrease it is perhaps easiest to study each increasing (or decreasing) interval separately.",
+   "zh": null
+  },
+  {
+   "i": "5.12.5",
+   "t": "p",
+   "en": "We can see that exactly because ⟦1⟧ is increasing, the left Riemann sum describes an area smaller than the definite integral while the right Riemann sum gives an area larger ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ than the integral.",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.7.0",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ to ⟦6⟧ and",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.7.1",
+   "t": "li",
+   "en": "⟦0⟧ runs from ⟦3⟧ , when ⟦6⟧ is at the left hand end point of the interval, to ⟦9⟧ , when ⟦12⟧ is at the right hand end point of the interval.",
+   "zh": null
+  },
+  {
+   "i": "5.12.6",
+   "t": "p",
+   "en": "When we approximate the integral ⟦1⟧ using ⟦3⟧ subintervals, then, on interval number⟦5⟧, ⟦7⟧ Consequently, the left Riemann sum approximation to ⟦9⟧ is ⟦11⟧ and the right Riemann sum approximation is ⟦13⟧. So ⟦15⟧ Thus ⟦17⟧, which for any ⟦19⟧ can be evaluated by computer, is a lower bound on the exact value of ⟦21⟧ and ⟦23⟧, which for any ⟦25⟧ can also be evaluated by computer, is an upper bound on the exact value of ⟦27⟧. For example, when ⟦29⟧, ⟦31⟧ and ⟦33⟧ (both to four decimal places) so that, again to four decimal places, ⟦35⟧ Recall that the exact value is ⟦37⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Using Known Areas to Evaluate Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "One of the main aims of this course is to build up general machinery for computing definite integrals (as well as interpreting and applying them). We shall start on this soon, but not quite yet. We have already seen one concrete, if laborious, method for computing definite integrals taking limits of Riemann sums as we did in Example⟨2⟩⟨/2⟩. A second method, which will work for some special integrands, works by interpreting the definite integral as ⟨4⟩signed area⟨/4⟩. This approach will work nicely when the area under the curve decomposes into simple geometric shapes like triangles, rectangles and circles. Here are some examples of this second method.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.2.1",
+   "t": "h3",
+   "en": "A very simple integral and a very simple area",
+   "zh": null
+  },
+  {
+   "i": "6.2.2",
+   "t": "p",
+   "en": "The integral ⟦1⟧ (which is also written as just ⟦3⟧) is the area of the shaded rectangle (of width ⟦5⟧ and height ⟦7⟧) in the figure on the right below. So",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.3.1",
+   "t": "h3",
+   "en": "Another simple integral",
+   "zh": null
+  },
+  {
+   "i": "6.3.2",
+   "t": "p",
+   "en": "Let ⟦1⟧. The integral ⟦3⟧ is the area of the shaded triangle (of base ⟦5⟧ and of height ⟦7⟧) in the figure on the right below. So",
+   "zh": null
+  },
+  {
+   "i": "6.3.4",
+   "t": "p",
+   "en": "The integral ⟦1⟧ is the signed area of the shaded triangle (again of base ⟦3⟧ and of height ⟦5⟧) in the figure on the right below. So",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "Notice that it is very easy to extend this example to the integral ⟦1⟧ for any real numbers ⟦3⟧ and find ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "h3",
+   "en": "Evaluating ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.7.0",
+   "t": "li",
+   "en": "at the left hand end of the domain of integration ⟦1⟧ and the integrand ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.7.1",
+   "t": "li",
+   "en": "as ⟦1⟧ increases from ⟦4⟧ towards ⟦7⟧ , the integrand ⟦10⟧ increases linearly, until",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.7.2",
+   "t": "li",
+   "en": "when ⟦1⟧ hits ⟦4⟧ the integrand hits ⟦7⟧ and then",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.7.3",
+   "t": "li",
+   "en": "as ⟦1⟧ increases from ⟦4⟧ , the integrand ⟦7⟧ decreases linearly, until",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.7.4",
+   "t": "li",
+   "en": "when ⟦1⟧ hits ⟦4⟧ , the right hand end of the domain of integration, the integrand hits ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.5.2",
+   "t": "p",
+   "en": "In this example, we shall evaluate ⟦1⟧. Recall that ⟦3⟧ so that ⟦5⟧ To picture the geometric figure whose area the integral represents observe that ⟦7⟧ So the integral ⟦9⟧ is the area of the shaded triangle (of base ⟦11⟧ and of height ⟦13⟧) in the figure on the right below and",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.6.1",
+   "t": "h3",
+   "en": "Evaluating ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.6.2",
+   "t": "p",
+   "en": "The integral ⟦1⟧ has integrand ⟦3⟧. So it represents the area under ⟦5⟧ with ⟦7⟧ running from ⟦9⟧ to ⟦11⟧. But we may rewrite ⟦13⟧ But this is the (implicit) equation for a circle the extra condition that ⟦16⟧ makes it the equation for the semi-circle centred at the origin with radius 1 lying on and above the ⟦18⟧-axis. Thus the integral represents the area of the quarter circle of radius ⟦20⟧, as shown in the figure on the right below. So",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "This next one is a little trickier and relies on us knowing the symmetries of the sine function.",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.8.1",
+   "t": "h3",
+   "en": "Integrating sine",
+   "zh": null
+  },
+  {
+   "i": "6.8.2",
+   "t": "p",
+   "en": "The integral ⟦1⟧ is the signed area of the shaded region in the figure on the right below. It naturally splits into two regions, one on either side of the ⟦3⟧-axis. We don't know the formula for the area of either of these regions (yet), however the two regions are very nearly the same. In fact, the part of the shaded region below the ⟦5⟧-axis is exactly the reflection, in the ⟦7⟧-axis, of the part of the shaded region above the ⟦9⟧-axis. So the signed area of part of the shaded region below the ⟦11⟧-axis is the negative of the signed area of part of the shaded region above the ⟦13⟧-axis and",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Another Interpretation for Definite Integrals",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0",
+   "t": "p",
+   "en": "If this were the only interpretation then integrals would be a nice mathematical curiousity and unlikely to be the core topic of a large first year mathematics course.",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "So far, we have only a single interpretation ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ for definite integrals namely areas under graphs. In the following example, we develop a second interpretation.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "7.2.1",
+   "t": "h3",
+   "en": "A moving particle",
+   "zh": null
+  },
+  {
+   "i": "7.2.2",
+   "t": "p",
+   "en": "Suppose that a particle is moving along the ⟦1⟧-axis and suppose that at time ⟦3⟧ its velocity is ⟦5⟧ (with ⟦7⟧ indicating rightward motion and ⟦9⟧ indicating leftward motion). What is the change in its ⟦11⟧-coordinate between time ⟦13⟧ and time ⟦15⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.13.0",
+   "t": "li",
+   "en": "The first time interval runs from ⟦1⟧ to ⟦4⟧ . If we think of ⟦7⟧ as some large number, the width of this interval, ⟦10⟧ is very small and over this time interval, the velocity does not change very much. Hence we can approximate the velocity over the first subinterval as being essentially constant at its value at the start of the time interval ⟦14⟧ . Over the subinterval the ⟦17⟧ -coordinate changes by velocity times time, namely ⟦20⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.13.1",
+   "t": "li",
+   "en": "Similarly, the second interval runs from time ⟦1⟧ to time ⟦4⟧ . Again, we can assume that the velocity does not change very much and so we can approximate the velocity as being essentially constant at its value at the start of the subinterval namely ⟦8⟧ . So during the second subinterval the particle's ⟦11⟧ -coordinate changes by approximately ⟦14⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.13.2",
+   "t": "li",
+   "en": "In general, time subinterval number ⟦1⟧ runs from ⟦4⟧ to ⟦7⟧ and during this subinterval the particle's ⟦10⟧ -coordinate changes, essentially, by ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.3",
+   "t": "p",
+   "en": "We'll work this out using a procedure similar to our definition of the integral. First pick a natural number ⟦1⟧ and divide the time interval from ⟦3⟧ to ⟦5⟧ into ⟦7⟧ equal subintervals, each of width ⟦9⟧. We are working our way towards a Riemann sum (as we have done several times above) and so we will eventually take the limit ⟦11⟧. ⟦13⟧ So the net change in ⟦15⟧-coordinate from time ⟦17⟧ to time ⟦19⟧ is approximately ⟦21⟧ This is exactly the left Riemann sum approximation to the integral of ⟦23⟧ from ⟦25⟧ to ⟦27⟧ with ⟦29⟧ subintervals. The limit as ⟦31⟧ is exactly the definite integral ⟦33⟧. Following tradition, we have called the (dummy) integration variable ⟦35⟧ rather than ⟦37⟧ to remind us that it is time that is running from ⟦39⟧ to ⟦41⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4",
+   "t": "p",
+   "en": "The conclusion of the above discussion is that if a particle is moving along the ⟦1⟧-axis and its ⟦3⟧-coordinate and velocity at time ⟦5⟧ are ⟦7⟧ and ⟦9⟧, respectively, then, for all ⟦11⟧, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "Optional careful definition of the integral",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "In this optional section we give a more mathematically rigorous definition of the definite integral ⟦1⟧. Some textbooks use a sneakier, but equivalent, definition. The integral will be defined as the limit of a family of approximations to the area between the graph of ⟦3⟧ and the ⟦5⟧-axis, with ⟦7⟧ running from ⟦9⟧ to ⟦11⟧. We will then show conditions under which this limit is guaranteed to exist. We should state up front that these conditions are more restrictive than is strictly necessary this is done so as to keep the proof accessible.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.0",
+   "t": "li",
+   "en": "We start by selecting a positive integer ⟦1⟧ . As was the case previously, this will be the number of subintervals used in the approximation and eventually we will take the limit as ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.1",
+   "t": "li",
+   "en": "Now subdivide the interval from ⟦1⟧ to ⟦4⟧ into ⟦7⟧ subintervals by selecting ⟦10⟧ values of ⟦13⟧ that obey ⟦16⟧ The subinterval number ⟦19⟧ runs from ⟦22⟧ to ⟦25⟧ . This formulation does not require the subintervals to have the same size. However we will eventually require that the widths of the subintervals shrink towards zero as ⟦28⟧ .",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.2",
+   "t": "li",
+   "en": "Then for each subinterval we select a value of ⟦1⟧ in that interval. That is, for ⟦4⟧ , choose ⟦7⟧ satisfying ⟦10⟧ . We will use these values of ⟦13⟧ to help approximate ⟦16⟧ on each subinterval.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.3.0",
+   "t": "p",
+   "en": "The area between the graph of ⟦1⟧ and the ⟦3⟧-axis, with ⟦5⟧ running",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.3.4",
+   "t": "p",
+   "en": "from ⟦1⟧ to ⟦3⟧, i.e. the contribution, ⟦5⟧, from interval number ⟦7⟧ to the integral, is approximated by the area of a rectangle. The rectangle has width ⟦9⟧ and height ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.4",
+   "t": "li",
+   "en": "Thus the approximation to the integral, using all ⟦1⟧ subintervals, is ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.5",
+   "t": "li",
+   "en": "Of course every different choice of ⟦1⟧ and ⟦4⟧ and ⟦7⟧ gives a different approximation. So to simplify the discussion that follows, let us denote a particular choice of all these numbers by ⟦10⟧ : ⟦13⟧ Similarly let us denote the resulting approximation by ⟦16⟧ : ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.6.1.1.0",
+   "t": "p",
+   "en": "We'll be more precise about what ⟨1⟩reasonable⟨/1⟩ means shortly.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.6.6.1.0",
+   "t": "p",
+   "en": "Again, we'll explain this ⟨1⟩reasonable⟨/1⟩ shortly",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.6",
+   "t": "li",
+   "en": "We claim that, for any reasonable ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ function ⟦3⟧ , if you take any reasonable ⟨6⟩⟨6.0⟩Footnote⟨/6.0⟩⟦6.1⟧⟨/6⟩ sequence of these approximations you always get the exactly the same limiting value. We define ⟦8⟧ to be this limiting value.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.7",
+   "t": "li",
+   "en": "Let's be more precise. We can take the limit of these approximations in two equivalent ways. Above we did this by taking the number of subintervals ⟦1⟧ to infinity. When we did this, the width of all the subintervals went to zero. With the formulation we are now using, simply taking the number of subintervals to be very large does not imply that they will all shrink in size. We could have one very large subinterval and a large number of tiny ones. Thus we take the limit we need by taking the width of the subintervals to zero. So for any choice ⟦4⟧ , we define ⟦7⟧ that is the maximum width of the subintervals used in the approximation determined by ⟦10⟧ . By forcing the maximum width to go to zero, the widths of all the subintervals go to zero.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.8",
+   "t": "li",
+   "en": "We then define the definite integral as the limit ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.2",
+   "t": "p",
+   "en": "The family of approximations needed is slightly more general than that used to define Riemann sums in the previous sections, though it is quite similar. The main difference is that we do not require that all the subintervals have the same size. ⟦1⟧ Of course, one is now left with the question of determining when the above limit exists. A proof of the very general conditions which guarantee existence of this limit is beyond the scope of this course, so we instead give a weaker result (with stronger conditions) which is far easier to prove.",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.0",
+   "t": "li",
+   "en": "that ⟦1⟧ is continuous for ⟦4⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.1",
+   "t": "li",
+   "en": "that ⟦1⟧ is differentiable for ⟦4⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "8.3.1.2",
+   "t": "li",
+   "en": "that ⟦1⟧ is bounded ie ⟦5⟧ for some constant ⟦8⟧ .",
+   "zh": null
+  },
+  {
+   "i": "8.3",
+   "t": "p",
+   "en": "For the rest of this section, assume ⟦1⟧ We will now show that, under these hypotheses, as ⟦3⟧ approaches zero, ⟦5⟧ always approaches the area, ⟦7⟧, between the graph of ⟦9⟧ and the ⟦11⟧-axis, with ⟦13⟧ running from ⟦15⟧ to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.0.0",
+   "t": "p",
+   "en": "Consider ⟦1⟧, the part of the area coming from ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.0.4",
+   "t": "p",
+   "en": "We have approximated this area by ⟦1⟧ (see figure left).",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1.7.1.0",
+   "t": "p",
+   "en": "Here we are using the extreme value theorem its proof is beyond the scope of this course. The theorem says that any continuous function on a closed interval must attain a minimum and maximum at least once. In this situation this implies that for any continuous function ⟦2⟧, there are ⟦4⟧ such that ⟦6⟧ for all ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ and ⟦4⟧ be the largest and smallest values ⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ of ⟦9⟧ for ⟦12⟧ . Then the true area is bounded by ⟦15⟧ (see figure right).",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.2",
+   "t": "li",
+   "en": "Now since ⟦1⟧ , we also know that ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.3",
+   "t": "li",
+   "en": "So both the true area, ⟦1⟧ , and our approximation of that area ⟦4⟧ have to lie between ⟦7⟧ and ⟦10⟧ . Combining these bounds we have that the difference between the true area and our approximation of that area is bounded by ⟦13⟧ (To see this think about the smallest the true area can be and the largest our approximation can be and vice versa.)",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.4.5.1.0",
+   "t": "p",
+   "en": "Recall that the mean value theorem states that for a function continuous on ⟦1⟧ and differentiable on ⟦3⟧, there exists a number ⟦5⟧ between ⟦7⟧ and ⟦9⟧ so that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.4",
+   "t": "li",
+   "en": "Now since our function, ⟦1⟧ is differentiable we can apply one of the main theorems we learned in CLP-1 the Mean Value Theorem ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩. The MVT implies that there exists a ⟦7⟧ between ⟦10⟧ and ⟦13⟧ such that ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.5",
+   "t": "li",
+   "en": "By the assumption that ⟦1⟧ for all ⟦4⟧ and the fact that ⟦7⟧ and ⟦10⟧ must both be between ⟦13⟧ and ⟦16⟧ ⟦19⟧ Hence the error in this part of our approximation obeys ⟦22⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.6",
+   "t": "li",
+   "en": "That was just the error in approximating ⟦1⟧ . Now we bound the total error by combining the errors from approximating on all the subintervals. This gives ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "8.4.3.7",
+   "t": "li",
+   "en": "Since ⟦1⟧ , ⟦4⟧ and ⟦7⟧ are fixed, this tends to zero as the maximum rectangle width ⟦10⟧ tends to zero.",
+   "zh": null
+  },
+  {
+   "i": "8.4",
+   "t": "p",
+   "en": "These assumptions are chosen to make the argument particularly transparent. With a little more work one can weaken the hypotheses considerably. We are cheating a little by implicitly assuming that the area ⟦1⟧ exists. In fact, one can adjust the argument below to remove this implicit assumption. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "8.5",
+   "t": "p",
+   "en": "Thus, we have proven",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.6.1.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is continuous for ⟦3⟧, and is differentiable for all ⟦5⟧ with ⟦7⟧, for some constant ⟦9⟧. Then, as the maximum rectangle width ⟦11⟧ tends to zero, ⟦13⟧ always converges to ⟦15⟧, the area between the graph of ⟦17⟧ and the ⟦19⟧-axis, with ⟦21⟧ running from ⟦23⟧ to ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0.0",
+   "t": "p",
+   "en": "For Questions⟨1⟩⟨/1⟩ through ⟨3⟩⟨/3⟩, we want you to develop an understanding of the model we are using to define an integral: we approximate the area under a curve by bounding it between rectangles. Later, we will learn more sophisticated methods of integration, but they are all based on this simple concept.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.1.1",
+   "t": "p",
+   "en": "Give a range of possible values for the shaded area in the picture below.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.2.1",
+   "t": "p",
+   "en": "Draw a rectangle that ⟨1⟩encompasses⟨/1⟩ the entire shaded area, and one that is ⟨3⟩encompassed by⟨/3⟩ the shaded area. The shaded area is no more than the area of the bigger rectangle, and no less than the area of the smaller rectangle.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.3.1",
+   "t": "p",
+   "en": "The area is between ⟦1⟧ and ⟦3⟧ square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.4.3",
+   "t": "p",
+   "en": "The diagram on the left shows a rectangle with area ⟦1⟧ square units. Since the blue-shaded region is entirely inside this rectangle, the area of the blue-shaded region is no more than 2.5 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.4.4",
+   "t": "p",
+   "en": "The diagram on the right shows a rectangle with area ⟦1⟧ square units. Since the blue-shaded region contains this entire rectangle, the area of the blue region is no less than 1.5 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.4.5",
+   "t": "p",
+   "en": "So, the area of the blue-shaded region is between 1.5 and 2.5 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.4.6",
+   "t": "p",
+   "en": "Remark: we could also give an obvious range, like ⟨1⟩the shaded area is between zero and one million square units.⟨/1⟩ This would be true, but not very useful or interesting.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.1.1",
+   "t": "p",
+   "en": "Give a range of possible values for the shaded area in the picture below.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.2.1",
+   "t": "p",
+   "en": "We can improve on the method of Question⟨1⟩⟨/1⟩ by using three rectangles that together encompass the shaded region, and three rectangles that together are encompassed by the shaded region.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.3.1",
+   "t": "p",
+   "en": "The shaded area is between 2.75 and 4.25 square units. (Other estimates are possible, but this is a reasonable estimate, using methods from this chapter.)",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.1.0.0.0",
+   "t": "p",
+   "en": "Solution 1: One naive way to solve this is to simply use the same method as Question⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.1.0.0.5",
+   "t": "p",
+   "en": "The rectangle on the left has area ⟦1⟧ square units, and encompasses the entire shaded region. The rectangle on the right has area ⟦3⟧ square units, and is entirely contained inside the blue-shaded region. So, the area of the blue-shaded region is between 0.75 and 6.75 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.1.0.0.7",
+   "t": "p",
+   "en": "This is a legitimate approximation, but we can easily do much better. The shape of this graph suggests that using the areas of ⟨1⟩three⟨/1⟩ rectangles would be a natural way to improve our estimate.",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.1.0.1.0",
+   "t": "p",
+   "en": "Solution 2: Let's use these rectangles instead:",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.4.1.0.1.2",
+   "t": "p",
+   "en": "In the left picture, the red area is ⟦1⟧ square units. In the right picture, the red area is ⟦3⟧ square units. So, the blue shaded area is between 2.75 and 4.25 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.1.1",
+   "t": "p",
+   "en": "Using rectangles, find a lower and upper bound for ⟦1⟧ that differ by at most 0.2 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.2.1",
+   "t": "p",
+   "en": "Four rectangles suffice.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.3.1",
+   "t": "p",
+   "en": "The area under the curve is a number in the interval ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.0.0",
+   "t": "p",
+   "en": "Try 1: First, we can try by using a single rectangle as an overestimate, and a single rectangle as an underestimate.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.0.3",
+   "t": "p",
+   "en": "The area under the curve is less than the area of the rectangle on the left (⟦1⟧) and greater than the area of the rectangle on the right (⟦3⟧). So, the area is in the range ⟦5⟧. Unfortunately, this range is too big--we need our range to have length at most 0.2. So, we refine our approximation by using more rectangles.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.1.0",
+   "t": "p",
+   "en": "Try 2: Let's try using two rectangles each for the upper and lower bounds.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.1.3",
+   "t": "p",
+   "en": "The rectangles in the left picture have area ⟦1⟧, and the rectangles in the right picture have area ⟦3⟧. So, the area under the curve is in the interval ⟦5⟧. The length of this interval is ⟦7⟧, and ⟦9⟧. (Indeed, ⟦11⟧.) Since the length of our interval is still bigger than 0.2, we need even more rectangles.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.2.0",
+   "t": "p",
+   "en": "Try 3: Let's go ahead and try four rectangles each for the upper and lower estimates.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.2.3",
+   "t": "p",
+   "en": "The area of the rectangles on the left is: ⟦1⟧ and the area of the rectangles on the right is: ⟦3⟧ So, the area under the curve is in the interval ⟦5⟧. The length of this interval is ⟦7⟧, and ⟦9⟧, as desired. (Indeed, ⟦11⟧.)",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1.3.2.5",
+   "t": "p",
+   "en": "Note, if we choose any value in the interval ⟦1⟧ as an approximation for the area under the curve, our error is no more than 0.2.",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.4.1",
+   "t": "p",
+   "en": "Remark: in the solution below, we find the appropriate approximation using trial and error. In Question⟨1⟩⟨/1⟩, we take a more systematic approach. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function that is ⟨3⟩decreasing⟨/3⟩ from ⟦5⟧ to ⟦7⟧. Which Riemann sum approximation of ⟦9⟧ is the largest--left, right, or midpoint?",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.2.1",
+   "t": "p",
+   "en": "Try drawing a picture.",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.3.1",
+   "t": "p",
+   "en": "left",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is decreasing, it is larger on the left endpoint of an interval than on the right endpoint of an interval. So, a ⟨3⟩left⟨/3⟩ Riemann sum gives a larger approximation. Notice this does not depend on ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.4.4.2",
+   "t": "p",
+   "en": "Furthermore, the actual area ⟦1⟧ is larger than its right Riemann sum, and smaller than its left Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.1.1",
+   "t": "p",
+   "en": "Give an example of a function ⟦1⟧, an interval ⟦3⟧, and a number ⟦5⟧ such that the midpoint Riemann sum of ⟦7⟧ over ⟦9⟧ using ⟦11⟧ intervals is ⟨13⟩larger than⟨/13⟩ both the left and right Riemann sums of ⟦15⟧ over ⟦17⟧ using ⟦19⟧ intervals.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.2.1",
+   "t": "p",
+   "en": "Try an oscillating function.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.3.1",
+   "t": "p",
+   "en": "Many answers are possible. One example is ⟦1⟧, ⟦3⟧, ⟦5⟧. Another example is ⟦7⟧, ⟦9⟧, ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.4.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is always increasing or always decreasing, then the midpoint Riemann sum will be between the left and right Riemann sums. So, we need a function that goes up and down. Many examples are possible, but let's work with a familiar one: ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.4.2",
+   "t": "p",
+   "en": "If our intervals have endpoints that are integer multiples of ⟦1⟧, then the left and right Riemann sums will be 0, since ⟦3⟧. The midpoints of these intervals will give ⟦5⟧-values of 1 and -1. So, for example, we can let ⟦7⟧, ⟦9⟧, and ⟦11⟧. Then the right and left Riemann sums are 0, while the midpoint Riemann sum is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.5.4.3",
+   "t": "p",
+   "en": "We can extend the example of ⟦1⟧ to have more intervals. As long as we have more positive terms than negative, the midpoint approximation will be a positive number, and so it will be larger than both the left and right Riemann sums. So, for example, we can let ⟦3⟧, ⟦5⟧, and ⟦7⟧. Then the midpoint Riemann sum is ⟦9⟧, which is strictly larger than 0 and so it is larger than both the left and right Riemann sums.",
+   "zh": null
+  },
+  {
+   "i": "9.0.6.0",
+   "t": "p",
+   "en": "In Questions⟨1⟩⟨/1⟩ through ⟨3⟩⟨/3⟩, we practice using sigma notation. There are many ways to write a given sum in sigma notation. You can practice finding several, and deciding which looks the clearest.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.1.1",
+   "t": "p",
+   "en": "Express the following sums in sigma notation: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.2.1",
+   "t": "p",
+   "en": "The ordering of the parts is intentional: each sum can be written by changing some small part of the sum before it.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.3.1",
+   "t": "p",
+   "en": "Some of the possible answers are given, but more exist. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.0",
+   "t": "li",
+   "en": "Two possible answers are ⟦1⟧ and ⟦4⟧ . The first has simpler terms (⟦7⟧ versus ⟦10⟧ ), while the second has simpler indices (we often like to start at ⟦13⟧ ). Neither is objectively better than the other, but depending on your purposes you might find one more useful.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.1",
+   "t": "li",
+   "en": "The terms of this sum are each double the terms of the sum from part (a), so two possible answers are ⟦1⟧ and ⟦4⟧ . We often want to write a sum that involves even numbers: it will be useful for you to remember that the term ⟦7⟧ (with index ⟦10⟧ ) generates evens.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.2.0",
+   "t": "p",
+   "en": "The terms of this sum are each one more than the terms of the sum from part (b), so two possible answers are ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.2.2",
+   "t": "p",
+   "en": "In the last part, we used the expression ⟦1⟧ to generate even numbers; ⟦3⟧ will generate odds. So will the index ⟦5⟧, and indeed, ⟦7⟧ for any odd number ⟦9⟧. The choice of what you add will depend on the limits of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.3.0",
+   "t": "p",
+   "en": "This sum adds up the odd numbers from 1 to 15. From Part(⟨2⟩⟨/2⟩), we know that the formula ⟦4⟧ is a simple way of generating odd numbers. Since our first term should be 1 and our last term should be 15, if we use ⟦6⟧, then ⟦8⟧ should run from ⟦10⟧ to ⟦12⟧. So, one way of expressing our sum in sigma notation is ⟦14⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.7.4.1.0.3.2",
+   "t": "p",
+   "en": "Sometimes we like our sum to start at ⟦1⟧ instead of ⟦3⟧. If this is our desire, we can use ⟦5⟧ as our terms, and let ⟦7⟧ run from 1 to 8. This gives us another way of expressing our sum: ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.1.1",
+   "t": "p",
+   "en": "Express the following sums in sigma notation: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.2.1",
+   "t": "p",
+   "en": "If we raise ⟦1⟧ to an even power, we get ⟦3⟧, and if we raise it to an odd power, we get ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.1.1.3",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.3.1",
+   "t": "p",
+   "en": "Some answers are below, but others are possible. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.1.0.0",
+   "t": "li",
+   "en": "The denominators are successive powers of three, so one way of writing this is ⟦1⟧ . Equivalently, the terms we're adding are powers of ⟦4⟧ , so we can also write ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.1.0.1",
+   "t": "li",
+   "en": "This sum is obtained from the sum in (a) by multiplying each term by two, so we can write ⟦1⟧ or ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.1.0.2",
+   "t": "li",
+   "en": "The difference between this sum and the previous sum is its alternating sign, minus-plus-minus-plus. This behaviour appears when we raise a negative number to successive powers. We can multiply each term by ⟦1⟧ , or we can slip a negative into the number that is already raised to the power ⟦4⟧ : ⟦7⟧ or ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.1.0.3.0",
+   "t": "p",
+   "en": "This sum is the negative of the sum in part (c), so we can simply multiply each term by negative one: ⟦1⟧ or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.8.4.1.0.3.2",
+   "t": "p",
+   "en": "Be careful with the second form: a common mistake is to think that ⟦1⟧, but these are not the same.",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.1.1",
+   "t": "p",
+   "en": "Express the following sums in sigma notation: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.2.1.1.0",
+   "t": "li",
+   "en": "Re-write as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.2.1.1.1",
+   "t": "li",
+   "en": "Compare to the sum in the hint for (a).",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.2.1.1.2",
+   "t": "li",
+   "en": "Re-write as ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.2.1",
+   "t": "p",
+   "en": "Sometimes a little anti-simplification can make the pattern more clear. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.3.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.1.0.0.0",
+   "t": "p",
+   "en": "If we re-write the second term as ⟦1⟧ instead of ⟦3⟧, our sum becomes: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.1.0.0.2",
+   "t": "p",
+   "en": "The numerators are the first five odd numbers, and the denominators are the first five positive powers of 3. We learned how to generate odd numbers in Question⟨1⟩⟨/1⟩, and we learned how to generate powers of three in Question⟨3⟩⟨/3⟩. Combining these, we can write our sum as ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.1.0.1",
+   "t": "li",
+   "en": "The denominators of these terms differ from the denominators of part (a) by precisely two, while the numerators are simply 1. So, we can modify our previous answer: ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.1.0.2",
+   "t": "li",
+   "en": "Let's re-write the sum to make the pattern clearer.",
+   "zh": null
+  },
+  {
+   "i": "9.0.9.4.2",
+   "t": "p",
+   "en": "If we let the red numbers be our index ⟦1⟧, this gives us the expression ⟦3⟧ Equivalently, we can write ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.1.1.5.3",
+   "t": "li",
+   "en": "⟦0⟧ , where ⟦3⟧ is some integer greater than 1.",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.1.1",
+   "t": "p",
+   "en": "Evaluate the following sums. You might want to use the formulas from Theorems ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.2.1.0.0",
+   "t": "li",
+   "en": "(a), (b) These are geometric sums.",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.2.1.0.1",
+   "t": "li",
+   "en": "(c) You can write this as three separate sums.",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.2.1.0.2",
+   "t": "li",
+   "en": "(d) You can write this as two separate sums. Remember that ⟦1⟧ is a constant. Don't be thrown off by the index being ⟦4⟧ instead of ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.0",
+   "t": "li",
+   "en": "Using Theorem⟨1⟩⟨/1⟩, part (a) with ⟦3⟧ , ⟦6⟧ and ⟦9⟧ : ⟦12⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.1.0.5.0.0",
+   "t": "p",
+   "en": "Solution 1: In this solution, we'll make our sum start at 1 by factoring out the leading term. We wrote our work out the long way (expanding the sigma into ⟨1⟩dot-dot-dot⟨/1⟩ notation) for clarity, but it's faster to do the algebra in sigma notation all the way through. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.1.0.5.1.0",
+   "t": "p",
+   "en": "Solution 2: In this solution, we write our given expression as the difference of two sums, both starting at ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.1.0",
+   "t": "p",
+   "en": "We want to use Theorem⟨1⟩⟨/1⟩, part (a) again, but our sum doesn't start at ⟦3⟧. We have two options: factor out the leading term, or use the difference of two sums that start where we want them to. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.2",
+   "t": "li",
+   "en": "Before we can use the equations in Theorem⟨1⟩⟨/1⟩, we'll need to do a little simplification. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.10.4.1.0.3",
+   "t": "li",
+   "en": "As in part (c), we'll simplify first. The first part (shown here in red) is a geometric sum, but it does not start at ⟦1⟧ . ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.1.1",
+   "t": "p",
+   "en": "Evaluate the following sums. You might want to use the formulas from Theorem⟨1⟩⟨/1⟩. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.2.1.0.0",
+   "t": "li",
+   "en": "Write out the terms of the two sums.",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.2.1.0.1",
+   "t": "li",
+   "en": "A change of index is an easier option than expanding the cubic.",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.2.1.0.2",
+   "t": "li",
+   "en": "Which terms cancel?",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.2.1.0.3",
+   "t": "li",
+   "en": "Remember ⟦1⟧ is odd for every integer ⟦4⟧ . The index starts at ⟦7⟧ , not ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.1.0.0",
+   "t": "li",
+   "en": "The two pieces are very similar, which we can see by changing the index, or expanding them out: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.1.0.1",
+   "t": "li",
+   "en": "If we expand ⟦1⟧ , we can break the sum into four parts, and evaluate each separately. However, it is much simpler to change the index and make the term ⟦4⟧ into ⟦7⟧ . ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.1.0.2.0",
+   "t": "p",
+   "en": "Notice every two terms cancel with each other, since the sum is ⟦1⟧, etc. Then the terms ⟦3⟧ through ⟦5⟧ cancel, and we're left only with the final term, ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.1.0.2.2",
+   "t": "p",
+   "en": "Written out more explicitly: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.11.4.1.0.3",
+   "t": "li",
+   "en": "For every integer ⟦1⟧ , ⟦4⟧ is odd, so ⟦7⟧ . Then ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.12.0",
+   "t": "p",
+   "en": "Questions⟨1⟩⟨/1⟩ through ⟨3⟩⟨/3⟩ are meant to give you practice interpreting the formulas in Definition⟨5⟩⟨/5⟩. The formulas might look complicated at first, but if you understand what each piece means, they are easy to learn.",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.1.1",
+   "t": "p",
+   "en": "In the picture below, draw in the rectangles whose (signed) area is being computed by the midpoint Riemann sum ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.2.1",
+   "t": "p",
+   "en": "Since the sum adds four pieces, there will be four rectangles. However, one might be extremely small.",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.4.1",
+   "t": "p",
+   "en": "The index of the sum runs from 1 to 4: the first, second, third, and fourth rectangles. So, we have four rectangles in our Riemann sum. Let's start by drawing in the intervals along the ⟦1⟧-axis taken up by these four rectangles. Note each has the same width: ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.4.3",
+   "t": "p",
+   "en": "Since this is a midpoint Riemann sum, the height of each rectangle is given by the ⟦1⟧-value of the function in the midpoint of the interval. So, now let's find the height of the function at the midpoints of each of the four intervals.",
+   "zh": null
+  },
+  {
+   "i": "9.0.13.4.5",
+   "t": "p",
+   "en": "The left-most interval has a height of about 0, so it gives a ⟨1⟩trivial⟨/1⟩ rectangle with no height and no area. The middle two intervals have rectangles of about the same height, and the right-most interval has the highest rectangle.",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.1.0.0",
+   "t": "p",
+   "en": "M105 2015A",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.2.1",
+   "t": "p",
+   "en": "⟦0⟧ is a left Riemann sum for a function ⟦2⟧ on the interval ⟦4⟧ with ⟦6⟧ subintervals. Find the values of ⟦8⟧, ⟦10⟧ and ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.3.1",
+   "t": "p",
+   "en": "Write out the general formula for the left Riemann sum from Definition⟨1⟩⟨/1⟩ and choose ⟦3⟧, ⟦5⟧ and ⟦7⟧ to make it match the given sum.",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.4.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.5.1",
+   "t": "p",
+   "en": "In general, the {left} Riemann sum for the integral ⟦1⟧ is of the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.5.2.0.0",
+   "t": "li",
+   "en": "To get the limits of summation to match the given sum, we need ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.5.2.0.1",
+   "t": "li",
+   "en": "Then to get the factor multiplying ⟦1⟧ to match that in the given sum, we need ⟦4⟧ , so ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.14.5.2.0.2",
+   "t": "li",
+   "en": "Finally, to get the argument of ⟦1⟧ to match that in the given sum, we need ⟦4⟧ Subbing in ⟦7⟧ and ⟦10⟧ gives ⟦13⟧ , so ⟦16⟧ and ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.1.1",
+   "t": "p",
+   "en": "Draw a picture illustrating the area given by the following Riemann sum. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.2.1",
+   "t": "p",
+   "en": "Since the sum runs from 1 to 3, there are three intervals. Suppose ⟦1⟧. You may assume the sum given is a right Riemann sum (as opposed to left or midpoint).",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.3.1",
+   "t": "p",
+   "en": "One answer is below, but other interpretations exist.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.1",
+   "t": "p",
+   "en": "The general form of a Riemann sum is ⟦1⟧, where ⟦3⟧ is the width of each rectangle, and ⟦5⟧ is the height.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.2",
+   "t": "p",
+   "en": "There are different ways to interpret the given sum as a Riemann sum. The most obvious is given in Solution 1. You may notice that we make some convenient assumptions in this solution about values for ⟦1⟧ and ⟦3⟧, and we assume the sum is a right Riemann sum. Other visualizations of the sum arise from making more exotic choices. Some of these are explored in Solutions 2-4.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.3",
+   "t": "p",
+   "en": "All cases have three rectangles, and the three rectangles will have the same areas: 98, 162, and 242 square units, respectively. This is because the terms of the given sum simplify to ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.0.1.0",
+   "t": "li",
+   "en": "Because the index runs from ⟦1⟧ to ⟦4⟧ , there are three intervals: ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.0.1.1",
+   "t": "li",
+   "en": "Looking at our sum, it seems reasonable to interpret ⟦1⟧ . Then, since ⟦4⟧ , we conclude ⟦7⟧ , hence ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.0.1.2",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ . Recall that ⟦7⟧ is the ⟦10⟧ -coordinate we use to decide the height of the ⟦13⟧ th rectangle. In a right Riemann sum, ⟦16⟧ . So, using ⟦19⟧ , we can let ⟦22⟧ . This fits with the function ⟦25⟧ , and ⟦28⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.0.1.3",
+   "t": "li",
+   "en": "Since ⟦1⟧ , and ⟦4⟧ , this tells us ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.0",
+   "t": "p",
+   "en": "Solution 1: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.0.2",
+   "t": "p",
+   "en": "To sum up, we can interpret the Riemann sum as a right Riemann sum, with three intervals, of the function ⟦1⟧ from ⟦3⟧ to ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.0",
+   "t": "li",
+   "en": "The index of the sum runs from 1 to 3, so we have ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.1",
+   "t": "li",
+   "en": "We didn't have to interpret ⟦1⟧ as 2--that was just the path of least resistance. We could have chosen it to be any other number--for the sake of argument, let's say ⟦4⟧ . (Positive numbers are easiest to interpret, but negatives are technically allowed as well.)",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.2",
+   "t": "li",
+   "en": "Then ⟦1⟧ , so ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.3",
+   "t": "li",
+   "en": "Let's use the paradigm of a right Riemann sum, and match up the terms of the sum given in the problem to the terms in the definition: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.4",
+   "t": "li",
+   "en": "The easiest value of ⟦1⟧ in this case is ⟦4⟧ . Then ⟦7⟧ , so ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.5",
+   "t": "li",
+   "en": "If ⟦1⟧ and ⟦4⟧ , then ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.6.0",
+   "t": "p",
+   "en": "To sum up: ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0.3.6.3",
+   "t": "p",
+   "en": "By changing ⟦1⟧, we changed the ⟨3⟩widths⟨/3⟩ of the rectangles. The rectangles in this picture are wider and shorter than the rectangles in Solution 1. Their ⟨5⟩areas⟨/5⟩ are the same: 98, 162, and 242.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.1.0",
+   "t": "p",
+   "en": "Solution 2: We could have chosen a different value for ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.0",
+   "t": "li",
+   "en": "Suppose ⟦1⟧ , and we interpret our sum as a right Riemann sum, but we didn't assume ⟦4⟧ . We could have chosen ⟦7⟧ to be any number--say, ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.1",
+   "t": "li",
+   "en": "Let's match up what we're given in the problem to what we're given as a definition: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.2",
+   "t": "li",
+   "en": "Since ⟦1⟧ , we have ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.3",
+   "t": "li",
+   "en": "Since ⟦1⟧ and ⟦4⟧ , in this case ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.4.0",
+   "t": "p",
+   "en": "To sum up: ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0.3.4.2",
+   "t": "p",
+   "en": "This picture is a lot like the picture in Solution 1, but shifted to the left. By changing ⟦1⟧, we changed the ⟨3⟩left endpoint⟨/3⟩ of our region.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.2.0",
+   "t": "p",
+   "en": "Solution 3: We could have chosen a different value of ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.0",
+   "t": "li",
+   "en": "We didn't have to assume that we were dealing with a ⟨1⟩right⟨/1⟩ Riemann sum. Suppose ⟦3⟧ , and we have a ⟨6⟩midpoint⟨/6⟩ Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.1",
+   "t": "li",
+   "en": "Let's match up what we're given in the problem with what we're given in the definition: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.2",
+   "t": "li",
+   "en": "It is now convenient to set ⟦1⟧ , hence ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.3",
+   "t": "li",
+   "en": "Then ⟦1⟧ , so ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.4",
+   "t": "li",
+   "en": "Since ⟦1⟧ and ⟦4⟧ , we see ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.5.0",
+   "t": "p",
+   "en": "To sum up: ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0.1.5.2",
+   "t": "p",
+   "en": "By choosing to interpret our sum as a midpoint Riemann sum instead of a right Riemann sum, we changed where our rectangles intersect the graph ⟦1⟧: instead of the graph hitting the right corner of the rectangle, it hits in the middle.",
+   "zh": null
+  },
+  {
+   "i": "9.0.15.4.4.0.3.0",
+   "t": "p",
+   "en": "Solution 4: We could have chosen a different kind of Riemann sum. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.1.1",
+   "t": "p",
+   "en": "Draw a picture illustrating the area given by the following Riemann sum. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then what is ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.3.1",
+   "t": "p",
+   "en": "Many interpretations are possible--see the solution to Question⟨1⟩⟨/1⟩ for a more thorough discussion--but the most obvious is given below.",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.1",
+   "t": "p",
+   "en": "Many interpretations are possible--see the solution to Question⟨1⟩⟨/1⟩ for a more thorough discussion--but the most obvious is given below. Recall the definition of a left Riemann sum: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2.7.0",
+   "t": "li",
+   "en": "Since the sum has five terms (⟦1⟧ runs from 1 to 5), there are 5 rectangles. That is, ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2.7.1",
+   "t": "li",
+   "en": "In the definition of the Riemann sum, note that the term ⟦1⟧ appears twice: once multiplied by the entire term, and once multiplied by ⟦4⟧ . So, a convenient choice for ⟦7⟧ is ⟦10⟧ , because this is the constant that is both multiplied at the start of the term, and multiplied by ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2.7.2",
+   "t": "li",
+   "en": "Since ⟦1⟧ , we see ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2.7.3",
+   "t": "li",
+   "en": "We match the terms in the definition with the terms in the problem: ⟦1⟧ So, we choose ⟦4⟧ and ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2.7.4",
+   "t": "li",
+   "en": "Since ⟦1⟧ and ⟦4⟧ , we see ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.2",
+   "t": "p",
+   "en": "We chose a left Riemann sum instead of right or midpoint because our given sum has ⟦1⟧ in it, rather than ⟦3⟧ or simply ⟦5⟧. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.16.4.4",
+   "t": "p",
+   "en": "We note that the first rectangle of the five is a ⟨1⟩trivial⟨/1⟩ rectangle, with height (and area) 0.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.1.0.0",
+   "t": "p",
+   "en": "M105 2013A",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.2.1",
+   "t": "p",
+   "en": "Fill in the blanks with right, left, or midpoint; an interval; and a value of n.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.2.2.0.0",
+   "t": "li",
+   "en": "⟦0⟧ is a ⟦3⟧ Riemann sum for ⟦6⟧ on the interval ⟦9⟧ with ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.3.1",
+   "t": "p",
+   "en": "Notice that the index starts at ⟦1⟧, instead of ⟦3⟧. Write out the given sum explicitly without using summation notation, and sketch where the rectangles would fall on a graph of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.3.2",
+   "t": "p",
+   "en": "Then try to identify ⟦1⟧, and ⟦3⟧, followed by ⟨5⟩right⟨/5⟩, ⟨7⟩left⟨/7⟩, or ⟨9⟩midpoint⟨/9⟩, and finally ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.4.1",
+   "t": "p",
+   "en": "Three answers are possible. It is a midpoint Riemann sum for ⟦1⟧ on the interval ⟦3⟧ with ⟦5⟧. It is also a left Riemann sum for ⟦7⟧ on the interval ⟦9⟧ with ⟦11⟧. It is also a right Riemann sum for ⟦13⟧ on the interval ⟦15⟧ with ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.1",
+   "t": "p",
+   "en": "Since there are four terms in the sum, ⟦1⟧. (Note the sum starts at ⟦3⟧, instead of ⟦5⟧.) Since the function is multiplied by 1, ⟦7⟧, hence ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.2",
+   "t": "p",
+   "en": "We can choose to view the given sum as a left, right, or midpoint Riemann sum. The choice we make determines the interval. Note that the heights of the rectangles are determined when ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.0.0",
+   "t": "p",
+   "en": "Option 1: right Riemann sum. If our sum is a right Riemann sum, then we take the heights of the rectangles from the right endpoint of each interval.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.0.2",
+   "t": "p",
+   "en": "Then ⟦1⟧ and ⟦3⟧. Therefore: ⟦5⟧ is a right Riemann sum on the interval ⟦7⟧ with ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.1.0",
+   "t": "p",
+   "en": "Option 2: left Riemann sum. If our sum is a left Riemann sum, then we take the heights of the rectangles from the left endpoint of each interval.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.1.3",
+   "t": "p",
+   "en": "Then ⟦1⟧ and ⟦3⟧. Therefore: ⟦5⟧ is a left Riemann sum on the interval ⟦7⟧ with ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.2.0",
+   "t": "p",
+   "en": "Option 3: midpoint Riemann sum. If our sum is a midpoint Riemann sum, then we take the heights of the rectangles from the midpoint of each interval.",
+   "zh": null
+  },
+  {
+   "i": "9.0.17.5.4.0.2.3",
+   "t": "p",
+   "en": "Then ⟦1⟧ and ⟦3⟧. Therefore: ⟦5⟧ is a midpoint Riemann sum on the interval ⟦7⟧ with ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.2.1",
+   "t": "p",
+   "en": "The area is a triangle.",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.18.4.1",
+   "t": "p",
+   "en": "The area in question is a triangle with base 5 and height 5, so its area is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.2.1",
+   "t": "p",
+   "en": "There is one triangle of positive area, and one of negative area.",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.0.19.4.1",
+   "t": "p",
+   "en": "There is a positive and a negative portion of this area. The positive area is a triangle with base 5 and height 5, so area ⟦1⟧ square units. The negative area is a triangle with base ⟦3⟧ and height ⟦5⟧, so negative area ⟦7⟧ square units. So, the net area is ⟦9⟧ square units.",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.1.0.0",
+   "t": "p",
+   "en": "M105 2014A",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.2.1",
+   "t": "p",
+   "en": "Use sigma notation to write the midpoint Riemann sum for ⟦1⟧ on ⟦3⟧ with ⟦5⟧. Do not evaluate the Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.3.1",
+   "t": "p",
+   "en": "Review Definition ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.0.5.1",
+   "t": "p",
+   "en": "In general, the midpoint Riemann sum is given by ⟦1⟧ In this problem we are told that ⟦3⟧, ⟦5⟧, ⟦7⟧ and ⟦9⟧, so that ⟦11⟧ and the desired Riemann sum is: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.2.1",
+   "t": "p",
+   "en": "Estimate ⟦1⟧ using three approximating rectangles and left hand end points.",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.1.4.1",
+   "t": "p",
+   "en": "The given integral has interval of integration going from ⟦1⟧ to ⟦3⟧. So when we use three approximating rectangles, all of the same width, the common width is ⟦5⟧. The first rectangle has left endpoint ⟦7⟧, the second has left hand endpoint ⟦9⟧, and the third has left hand end point ⟦11⟧. So ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function on the whole real line. Express ⟦3⟧ as a limit of Riemann sums, using the right endpoints.",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.3.1",
+   "t": "p",
+   "en": "You'll want the limit as ⟦1⟧ goes to infinity of a sum with ⟦3⟧ terms. If you're having a hard time coming up with the sum in terms of ⟦5⟧, try writing a sum with a finite number of terms of your choosing. Then, think about how that sum would change if it had ⟦7⟧ terms.",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.2.5.1",
+   "t": "p",
+   "en": "In the given integral, the domain of integration runs from ⟦1⟧ to ⟦3⟧. So, we have ⟦5⟧. The left-hand end of the first subinterval is at ⟦7⟧. So, the right-hand end of the ⟦9⟧ interval is at ⟦11⟧. So: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.2.1",
+   "t": "p",
+   "en": "The value of the following limit is equal to the area below a graph of ⟦1⟧, integrated over the interval ⟦3⟧: ⟦5⟧ Find ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.3.1",
+   "t": "p",
+   "en": "The main step is to express the given sum as the right Riemann sum, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.3.2",
+   "t": "p",
+   "en": "Don't be afraid to guess ⟦1⟧ and ⟦3⟧) (review Definition ⟨5⟩⟨/5⟩). Then write out explicitly ⟦7⟧ with your guess substituted in, and compare the result with the given sum. Adjust your guess if they don't match.",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.4.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.3.5.1",
+   "t": "p",
+   "en": "We identify the given sum as the right Riemann sum ⟦1⟧, with ⟦3⟧ (that's specified in the statement of the question). Since ⟦5⟧ is multiplied in every term, and is also multiplied by ⟦7⟧, we let ⟦9⟧. Then ⟦11⟧ and ⟦13⟧. So, ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.1.0.0",
+   "t": "p",
+   "en": "M105 2102A",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.2.1",
+   "t": "p",
+   "en": "For a certain function ⟦1⟧, the following equation holds: ⟦3⟧ Find ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.3.1",
+   "t": "p",
+   "en": "The main step is to express the given sum as the right Riemann sum ⟦1⟧. Don't be afraid to guess ⟦3⟧ and ⟦5⟧) (review Definition ⟨7⟩⟨/7⟩). Then write out explicitly ⟦9⟧ with your guess substituted in, and compare the result with the given sum. Adjust your guess if they don't match.",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.4.5.1",
+   "t": "p",
+   "en": "The given sum is of the form ⟦1⟧ with ⟦3⟧, ⟦5⟧, ⟦7⟧ and ⟦9⟧. Since ⟦11⟧ and ⟦13⟧, the right hand side is the definition (using the right Riemann sum) of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.2.1",
+   "t": "p",
+   "en": "Express ⟦1⟧ as a definite integral.",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.3.1",
+   "t": "p",
+   "en": "The main step is to express the given sum in the form ⟦1⟧. Don't be afraid to guess ⟦3⟧, ⟦5⟧ (for either a left or a right or a midpoint sum review Definition ⟨8⟩⟨/8⟩) and ⟦10⟧). Then write out explicitly ⟦12⟧ with your guess substituted in, and compare the result with the given sum. Adjust your guess if they don't match.",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.5.5.1",
+   "t": "p",
+   "en": "As ⟦1⟧ ranges from ⟦3⟧ to ⟦5⟧, ⟦7⟧ range from ⟦9⟧ to ⟦11⟧ with jumps of ⟦13⟧, so this is ⟦15⟧ where ⟦17⟧, ⟦19⟧, ⟦21⟧ and ⟦23⟧. Thus ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.1.0.0",
+   "t": "p",
+   "en": "2012A, 2014D",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Express ⟦3⟧ as a definite integral. ⟨5⟩Do not evaluate this integral.⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.3.1",
+   "t": "p",
+   "en": "The main step is to express the given sum in the form ⟦1⟧. Don't be afraid to guess ⟦3⟧, ⟦5⟧ (probably, based on the symbol ⟦7⟧, assuming we have a right Riemann sum review Definition ⟨10⟩⟨/10⟩) and ⟦12⟧). Then write out explicitly ⟦14⟧ with your guess substituted in, and compare the result with the given sum. Adjust your guess if they don't match.",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.6.5.1",
+   "t": "p",
+   "en": "As ⟦1⟧ ranges from ⟦3⟧ to ⟦5⟧, the exponent ⟦7⟧ ranges from ⟦9⟧ to ⟦11⟧ with jumps of ⟦13⟧. So let's try ⟦15⟧, ⟦17⟧. Then: ⟦19⟧ with ⟦21⟧, and the limit ⟦23⟧ Since we chose ⟦25⟧, we let ⟦27⟧. Then ⟦29⟧ tells us ⟦31⟧. Thus, ⟦33⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.1.0.0",
+   "t": "p",
+   "en": "2016A",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.2.1",
+   "t": "p",
+   "en": "Express ⟦1⟧ as an integral in three different ways.",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.3.1",
+   "t": "p",
+   "en": "Try several different choices of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.4.1",
+   "t": "p",
+   "en": "Possible answers include: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.5.1.0.0",
+   "t": "li",
+   "en": "Choice #1: If we set ⟦1⟧ and ⟦4⟧ , i.e. ⟦7⟧ with ⟦10⟧ , then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.5.1.0.1",
+   "t": "li",
+   "en": "Choice #2: If we set ⟦1⟧ and ⟦4⟧ , i.e. ⟦7⟧ with ⟦10⟧ , then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.5.1.0.2",
+   "t": "li",
+   "en": "Choice #3: If we set ⟦1⟧ and ⟦4⟧ , i.e. ⟦7⟧ with ⟦10⟧ , then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.7.5.1.0.3",
+   "t": "li",
+   "en": "Choice #4: If we set ⟦1⟧ and ⟦4⟧ , i.e. ⟦7⟧ with ⟦10⟧ , then ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.8.0",
+   "t": "p",
+   "en": "Questions⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ use the formula for a geometric sum, Equation⟨5⟩⟨/5⟩",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.1.1",
+   "t": "p",
+   "en": "Evaluate the sum ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧, and re--write the sum in terms of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.4.1",
+   "t": "p",
+   "en": "This is similar to the familiar form of a geometric sum, but the powers go up by threes. So, we make a subsitution. If ⟦1⟧, then: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.4.2",
+   "t": "p",
+   "en": "Now, using Equation⟨1⟩⟨/1⟩, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.9.4.3",
+   "t": "p",
+   "en": "Substituting back in ⟦1⟧, we find our sum is equal to ⟦3⟧, or ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.1.1",
+   "t": "p",
+   "en": "Evaluate the sum ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.2.1",
+   "t": "p",
+   "en": "Note the sum does not start at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.4.1.3.0",
+   "t": "li",
+   "en": "Solution 1: If we factor out ⟦1⟧ , then what's left fits the form of Equation⟨4⟩⟨/4⟩: ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.4.1.3.1",
+   "t": "li",
+   "en": "Solution 2: We know how to evaluate sums of this form if they start at 1, so we re-write our sum as follows: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.10.4.1",
+   "t": "p",
+   "en": "The sum does not start at ⟦1⟧, so we need to do some algebra. We can either factor out the first term, or subtract off the initial terms that are missing. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.11.0",
+   "t": "p",
+   "en": "Remember that a definite integral is a signed area between a curve and the ⟦1⟧-axis. We'll spend a lot of time learning strategies for evaluating definite integrals, but we already know lots of ways to find area of geometric shapes. In Questions⟨3⟩⟨/3⟩ through ⟨5⟩⟨/5⟩, use your knowledge of geometry to find the signed areas described by the integrals given.",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.1.0.0",
+   "t": "p",
+   "en": "M105 2013A",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.2.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.3.1",
+   "t": "p",
+   "en": "Draw a picture. See Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1.5.0",
+   "t": "li",
+   "en": "at the left hand end of the domain of integration ⟦1⟧ and the integrand ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1.5.1",
+   "t": "li",
+   "en": "as ⟦1⟧ increases from ⟦4⟧ towards ⟦7⟧ , the integrand ⟦10⟧ decreases linearly, until",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1.5.2",
+   "t": "li",
+   "en": "when ⟦1⟧ hits ⟦4⟧ the integrand hits ⟦7⟧ and then",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1.5.3",
+   "t": "li",
+   "en": "as ⟦1⟧ increases from ⟦4⟧ , the integrand ⟦7⟧ increases linearly, until",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1.5.4",
+   "t": "li",
+   "en": "when ⟦1⟧ hits ⟦4⟧ , the right hand end of the domain of integration, the integrand hits ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.1.12.5.1",
+   "t": "p",
+   "en": "Recall that ⟦1⟧ so that ⟦3⟧ To picture the geometric figure whose area the integral represents observe that ⟦5⟧ So the integral ⟦7⟧ is the area of the union of the two shaded triangles (one of base ⟦9⟧ and of height ⟦11⟧ and the other of base ⟦13⟧ and height ⟦15⟧) in the figure on the right below and ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.2.1",
+   "t": "p",
+   "en": "Draw a picture. Remember ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.3.1",
+   "t": "p",
+   "en": "16",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.4.1",
+   "t": "p",
+   "en": "The area we want is two triangles, both above the ⟦1⟧-axis. Each triangle has base ⟦3⟧ and height ⟦5⟧, so the total area is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.13.4.3",
+   "t": "p",
+   "en": "If you had a hard time sketching the function, recall that the absolute value of a number leaves it unchanged if it is positive or zero, and flips the sign if it is negative. So, when ⟦1⟧ (that is, when ⟦3⟧), our function is simply ⟦5⟧. On the other hand, when ⟦7⟧ is negative (that is, when ⟦9⟧), the absolute value changes the sign, so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.1.2",
+   "t": "p",
+   "en": "where ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.2.1",
+   "t": "p",
+   "en": "Draw a picture: the area we want is a trapezoid. If you don't remember a formula for the area of a trapezoid, think of it as the difference of two triangles.",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.4.1",
+   "t": "p",
+   "en": "The area we want is a trapezoid with base ⟦1⟧ and heights ⟦3⟧ and ⟦5⟧, so its area is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.14.4.3",
+   "t": "p",
+   "en": "Instead of using a formula for the area of a trapezoid, you can find the blue area as the area of a triangle with base and height ⟦1⟧, minus the area of a triangle with base and height ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.1.2",
+   "t": "p",
+   "en": "where ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.2.1",
+   "t": "p",
+   "en": "You can draw a very similar picture to Question⟨1⟩⟨/1⟩, but remember the areas are negative.",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.4.1",
+   "t": "p",
+   "en": "The area is negative. The shape is a trapezoid with base length ⟦1⟧ and heights ⟦3⟧ and ⟦5⟧ (note: those are nonnegative numbers), so its area is ⟦7⟧. Since the shape is below the ⟦9⟧-axis, we change its sign. Thus, the integral evaluates to ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.4.3",
+   "t": "p",
+   "en": "The signs can be a little hard to keep track of. The base of our trapezoid is ⟦1⟧; since ⟦3⟧, this is ⟦5⟧. The heights of the trapezoid are ⟦7⟧ and ⟦9⟧; since these are both negative, ⟦11⟧ and ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.15.4.4",
+   "t": "p",
+   "en": "We note that this is the same result as in Question⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.1.1",
+   "t": "p",
+   "en": "Evaluate the following integral by interpreting it as a signed area, and using geometry: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ is nonnegative, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.16.4.1",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ is nonnegative, and ⟦5⟧. So, the graph ⟦7⟧ is the upper half of a circle of radius 4. Since ⟦9⟧ only runs from 0 to 4, we have a quarter of a circle of radius 4. Then the area under the curve is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.2.1",
+   "t": "p",
+   "en": "Use elementary geometry to calculate ⟦1⟧, where ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.3.1",
+   "t": "p",
+   "en": "Sketch the graph of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.5.1",
+   "t": "p",
+   "en": "Here is a sketch the graph of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.5.3.17.0",
+   "t": "li",
+   "en": "⟦0⟧ : a right-angled triangle of height ⟦3⟧ and base ⟦6⟧ and hence area ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.5.3.17.1",
+   "t": "li",
+   "en": "⟦0⟧ : a rectangle of height ⟦3⟧ and base ⟦6⟧ and hence area ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.1.17.5.3",
+   "t": "p",
+   "en": "There is a linear increase from ⟦1⟧ to ⟦3⟧, followed by a constant. Using the interpretation of ⟦5⟧ as the area between ⟦7⟧ and the ⟦9⟧--axis with ⟦11⟧ between ⟦13⟧ and ⟦15⟧, we can break this area into: ⟦17⟧ Summing up: ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.1.5.0",
+   "t": "p",
+   "en": "upper",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.1",
+   "t": "p",
+   "en": "A car's gas pedal is applied at ⟦1⟧ seconds and the car accelerates continuously until ⟦3⟧ seconds. The car's speed at half-second intervals is given in the table below. Find the best possible ⟦5⟧ estimate for the distance that the car traveled during these two seconds.",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.0.0",
+   "t": "td",
+   "en": "⟦0⟧ (s)",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.0",
+   "t": "td",
+   "en": "⟦0⟧ (m/s)",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.2",
+   "t": "td",
+   "en": "14",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.3",
+   "t": "td",
+   "en": "22",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.4",
+   "t": "td",
+   "en": "30",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.2.2.0.0.1.5",
+   "t": "td",
+   "en": "40",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.3.1",
+   "t": "p",
+   "en": "At which time in the interval, for example, ⟦1⟧, is the car moving the fastest?",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.4.1",
+   "t": "p",
+   "en": "53 m",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.18.5.1",
+   "t": "p",
+   "en": "The car's speed increases with time. So its highest speed on any time interval occurs at the right hand end of the interval and the best possible upper estimate for the distance traveled is given by the ⟨1⟩right⟨/1⟩ Riemann sum with ⟦3⟧, which is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.1.1",
+   "t": "p",
+   "en": "True or false: the answer you gave for Question⟨1⟩⟨/1⟩ is definitely greater than or equal to the distance the car travelled during the two seconds in question.",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.2.1",
+   "t": "p",
+   "en": "What are the possible speeds the car could have reached at time ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.3.1",
+   "t": "p",
+   "en": "true",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.4.1",
+   "t": "p",
+   "en": "There is a key detail in the statement of Question⟨1⟩⟨/1⟩: namely, that the car is continuously accelerating. So, although we don't know exactly what's going on in between our brief snippets of information, we know that the car is not going any faster during an interval than at the end of that interval. Therefore, the car certainly travelled no farther than our estimation.",
+   "zh": null
+  },
+  {
+   "i": "9.1.19.4.2",
+   "t": "p",
+   "en": "We ask this question in order to point out an important detail. If we did not have the information that the car was continuously accelerating, we would not be able to give a certain upper bound on its distance travelled. It would be possible that, when the car is not being observed (for example, when ⟦1⟧), it is going much faster than when it is being observed.",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.1",
+   "t": "p",
+   "en": "An airplane's speed at one-hour intervals is given in the table below. Approximate the distance travelled by the airplane from noon to 4pm using a midpoint Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.0",
+   "t": "td",
+   "en": "time",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.1",
+   "t": "td",
+   "en": "12:00 pm",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.2",
+   "t": "td",
+   "en": "1:00 pm",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.3",
+   "t": "td",
+   "en": "2:00 pm",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.4",
+   "t": "td",
+   "en": "3:00 pm",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.0.5",
+   "t": "td",
+   "en": "4:00 pm",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.0",
+   "t": "td",
+   "en": "speed (km/hr)",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.1",
+   "t": "td",
+   "en": "800",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.2",
+   "t": "td",
+   "en": "700",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.3",
+   "t": "td",
+   "en": "850",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.4",
+   "t": "td",
+   "en": "900",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.1.2.0.0.1.5",
+   "t": "td",
+   "en": "750",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.2.1",
+   "t": "p",
+   "en": "You need to know the speed of the plane at the midpoints of your intervals, so (for example) noon to 1pm ⟨1⟩is not⟨/1⟩ one of your intervals.",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.3.1",
+   "t": "p",
+   "en": "3200 km",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.4.1",
+   "t": "p",
+   "en": "First, note that the distance travelled by the plane is equal to the area under the graph of its speed.",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.4.2",
+   "t": "p",
+   "en": "We need to know the speed of the plane at the midpoints of our intervals. So (for example) noon to 1pm ⟨1⟩is not⟨/1⟩ one of your intervals--we don't know the speed at 12:30. (A common idea is to average the two end values, 700 and 800. This is a fine approximation, but it is not a Riemann sum.) So, we use the two intervals 12:00 to 2:00, and 2:00 to 4:00. Then our intervals have length 2 hours, and at the midpoints of the intervals the speed of the plane is 700 kph and 900 kph, respectively. So, our midpoint Riemann sum gives us: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.4.3",
+   "t": "p",
+   "en": "an approximation of 3200 km travelled by the plane from noon to 4:00 pm.",
+   "zh": null
+  },
+  {
+   "i": "9.1.20.4.4",
+   "t": "p",
+   "en": "Remark: if we had been asked to approximate the distance travelled from 11:30 am to 4:30 pm, then we could have used the midpoint rule with five intervals and made use of every entry in the data table. With the question as stated, however, we ignore three out of five entries in the table because they are not the midpoints of our intervals.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.2.1",
+   "t": "p",
+   "en": "(a) Express ⟦1⟧ as a definite integal.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.2.2",
+   "t": "p",
+   "en": "(b) Evaluate the integral of part (a).",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.3.1",
+   "t": "p",
+   "en": "Sure looks like a Riemann sum.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.4.1",
+   "t": "p",
+   "en": "(a) There are many possible answers. Two are ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.5.1.0.0.0",
+   "t": "p",
+   "en": "Solution #1: Set ⟦1⟧. Then ⟦3⟧ and ⟦5⟧ and ⟦7⟧. So ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.5.1.0.0.2",
+   "t": "p",
+   "en": "For the integral ⟦1⟧, ⟦3⟧ is equivalent to ⟦5⟧, ⟦7⟧. So the integral represents the area between the upper half of the circle ⟦9⟧ (which has radius ⟦11⟧) and the ⟦13⟧-axis with ⟦15⟧, which is a quarter circle with area ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.5.1.0.1.0",
+   "t": "p",
+   "en": "Solution #2: Set ⟦1⟧. Then ⟦3⟧ and ⟦5⟧ and ⟦7⟧. So ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.0.5.1.0.1.2",
+   "t": "p",
+   "en": "For the integral ⟦1⟧ is equivalent to ⟦3⟧, ⟦5⟧. So the integral represents the area between the upper half of the circle ⟦7⟧ (which is centered at ⟦9⟧ and has radius ⟦11⟧) and the ⟦13⟧-axis with ⟦15⟧, which is a quarter circle with area ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.2.1.3.0",
+   "t": "li",
+   "en": "Approximate this integral using the left Riemann sum with ⟦1⟧ intervals.",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.2.1.3.1",
+   "t": "li",
+   "en": "Write down the expression for the right Riemann sum with ⟦1⟧ intervals and calculate the sum. Now take the limit ⟦4⟧ in your expression for the Riemann sum, to evaluate the integral (⟦7⟧ ) exactly.",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.2.1",
+   "t": "p",
+   "en": "Consider the integral: ⟦1⟧ ⟦3⟧ You may use the identity ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.3.1",
+   "t": "p",
+   "en": "For part (b): don't panic! Just take it one step at a time. The first step is to write down the Riemann sum. The second step is to evaluate the sum, using the given identity. The third step is to evaluate the limit ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.5.1",
+   "t": "p",
+   "en": "(a) The left Riemann sum is defined as ⟦1⟧ We subdivide into ⟦3⟧ intervals, so that ⟦5⟧, ⟦7⟧, ⟦9⟧ and ⟦11⟧. The function ⟦13⟧ has the values ⟦15⟧, ⟦17⟧, and ⟦19⟧, from which we evaluate ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.1.5.2",
+   "t": "p",
+   "en": "(b) We divide into ⟦1⟧ intervals so that ⟦3⟧ and ⟦5⟧. The right Riemann sum is therefore: ⟦7⟧ To calculate the sum: ⟦9⟧ To evaluate the limit exactly, we take ⟦11⟧. The expressions involving ⟦13⟧ vanish leaving: ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.1.0.0",
+   "t": "p",
+   "en": "2013A",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.2.1",
+   "t": "p",
+   "en": "Using a limit of right--endpoint Riemann sums, evaluate ⟦1⟧. You may use the formulas ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.3.1",
+   "t": "p",
+   "en": "The first step is to write down the Riemann sum. The second step is to evaluate the sum, using the given formulas. The third step is to evaluate the limit as ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.2.5.1",
+   "t": "p",
+   "en": "In general, the right-endpoint Riemann sum approximation to the integral ⟦1⟧ using ⟦3⟧ rectangles is ⟦5⟧ where ⟦7⟧. In this problem, ⟦9⟧, ⟦11⟧, and ⟦13⟧, so that ⟦15⟧ and the right--endpoint Riemann sum approximation becomes ⟦17⟧ So ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.1.0.0",
+   "t": "p",
+   "en": "2016Q1",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.2.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ using the definition of the definite integral. You may use the summation formulas ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.3.1",
+   "t": "p",
+   "en": "The first step is to write down the Riemann sum. The second step is to evaluate the sum, using the given formulas. The third step is to evaluate the limit ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.3.5.1",
+   "t": "p",
+   "en": "We'll use right Riemann sums with ⟦1⟧ and ⟦3⟧. When there are ⟦5⟧ rectangles, ⟦7⟧ and ⟦9⟧. So we need to evaluate ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.1.0.0",
+   "t": "p",
+   "en": "2014D",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.2.1.3.1.0",
+   "t": "p",
+   "en": "You'll learn about this method starting in Section⟨1⟩⟨/1⟩. You can also check this answer using geometry.",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.2.1",
+   "t": "p",
+   "en": "Using a limit of right-endpoint Riemann sums, evaluate ⟦1⟧. Do not use anti-differentiation, except to check your answer. ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ You may use the formula ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.3.1",
+   "t": "p",
+   "en": "You've probably seen this hint before. It is worth repeating. Don't panic! Just take it one step at a time. The first step is to write down the Riemann sum. The second step is to evaluate the sum, using the given formula. The third step is to evaluate the limit ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.4.5.1",
+   "t": "p",
+   "en": "We'll use right Riemann sums with ⟦1⟧, ⟦3⟧ and ⟦5⟧. When there are ⟦7⟧ rectangles, ⟦9⟧ and ⟦11⟧. So we need to evaluate ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.1.1",
+   "t": "p",
+   "en": "Give a function ⟦1⟧ that has the following expression as a right Riemann sum when ⟦3⟧, ⟦5⟧ and ⟦7⟧: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.2.1",
+   "t": "p",
+   "en": "Using the definition of a right Riemann sum, we can come up with an expression for ⟦1⟧. In order to find ⟦3⟧, set ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.5.4.1",
+   "t": "p",
+   "en": "Using the definition of a right Riemann sum, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.1.1",
+   "t": "p",
+   "en": "Using the method of Example⟨1⟩⟨/1⟩, evaluate ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.2.1",
+   "t": "p",
+   "en": "Recall that for a positive constant ⟦1⟧, ⟦3⟧, where ⟦5⟧ is the natural logarithm (base ⟦7⟧) of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.6.4.1",
+   "t": "p",
+   "en": "As in the text, we'll set up a Riemann sum for the given integral. Right Riemann sums have the simplest form, so we use a right Riemann sum, but we could equally well use left or midpoint. ⟦1⟧ Using a calculator, we see this is about 1.44 square units.",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.1.1.0.0",
+   "t": "li",
+   "en": "Using the method of Example⟨1⟩⟨/1⟩, evaluate ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.1.1",
+   "t": "p",
+   "en": "⟦0⟧ Using your answer from above, make a guess for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.1.2",
+   "t": "p",
+   "en": "where ⟦1⟧ is a positive constant. Does this agree with Question⟨3⟩⟨/3⟩?",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.2.1",
+   "t": "p",
+   "en": "Part (a) follows the same pattern as Question⟨1⟩⟨/1⟩--there's just a little more algebra involved, since our lower limit of integration is not 0.",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧; yes, it agrees.",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.1",
+   "t": "p",
+   "en": "As in the text, we'll set up a Riemann sum for the given integral. Right Riemann sums have the simplest form: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.2",
+   "t": "p",
+   "en": "For part (b), we can guess that if 10 were changed to ⟦1⟧, our answer would be ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.3",
+   "t": "p",
+   "en": "In Question⟨1⟩⟨/1⟩, we had ⟦3⟧, ⟦5⟧, and ⟦7⟧. In this case, the formula we guessed above gives ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.4",
+   "t": "p",
+   "en": "This does indeed match the answer we calculated.",
+   "zh": null
+  },
+  {
+   "i": "9.2.7.4.5",
+   "t": "p",
+   "en": "(In fact, we can directly show ⟦1⟧ using the method of this problem.)",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.1.1",
+   "t": "p",
+   "en": "Evaluate ⟦1⟧ using geometry, if ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.2.1",
+   "t": "p",
+   "en": "Your area can be divided into a section of a circle and a triangle. Then you can use geometry to find the area of each piece.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.1",
+   "t": "p",
+   "en": "First, we note ⟦1⟧ is the upper half of a circle of radius 1, centred at the origin. We're taking the area under the curve from 0 to ⟦3⟧, so the area in question is as shown in the picture below.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.3",
+   "t": "p",
+   "en": "In order to use geometry to find this area, we break it up into two pieces: a sector of a circle, and a triangle, shown below.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.5.0.0.0",
+   "t": "p",
+   "en": "Area of sector: The sector is a portion of a circle with radius 1, with inner angle ⟦1⟧. So, its area is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.5.0.0.2",
+   "t": "p",
+   "en": "Our job now is to find ⟦1⟧ in terms of ⟦3⟧. Note ⟦5⟧ is the inner angle of the red triangle, which lies in the unit circle. So, ⟦7⟧. Then ⟦9⟧, and so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.5.0.0.4",
+   "t": "p",
+   "en": "Then the area of the sector is ⟦1⟧ square units.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.5.0.1.0",
+   "t": "p",
+   "en": "Area of triangle: The triangle has base ⟦1⟧. Its height is the ⟦3⟧-value of the function when ⟦5⟧, so its height is ⟦7⟧. Then the area of the triangle is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.8.4.5",
+   "t": "p",
+   "en": "⟦0⟧ We conclude ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.1.1",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ is a positive, decreasing function from ⟦3⟧ to ⟦5⟧. You give an upper and lower bound on the area under the curve ⟦7⟧ using ⟦9⟧ rectangles and a left and right Riemann sum, respectively, as in the picture below.",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.1.3.0.0",
+   "t": "li",
+   "en": "What is the difference between the lower bound and the upper bound? (That is, if we subtract the smaller estimate from the larger estimate, what do we get?) Give your answer in terms of ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.1.3.0.1",
+   "t": "li",
+   "en": "If you want to approximate the area under the curve to within 0.01 square units using this method, how many rectangles should you use? That is, what should ⟦1⟧ be?",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.2.1.0.0",
+   "t": "li",
+   "en": "The difference between the upper and lower bounds is the area that is outside of the smaller rectangles but inside the larger rectangles. Drawing both sets of rectangles on one picture might make things clearer. Look for an easy way to compute the area you want.",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.2.1.0.1",
+   "t": "li",
+   "en": "Use your answer from Part(⟨2⟩⟨/2⟩). Your answer will depend on ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.3.1.0.1",
+   "t": "li",
+   "en": "Choose ⟦1⟧ to be an integer that is greater than or equal to ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.1.0.0.0",
+   "t": "p",
+   "en": "The difference between our upper and lower bounds is the difference in areas between the larger set of rectangles and the smaller set of rectangles. Drawing them on a single picture makes this a little clearer.",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.1.0.0.2",
+   "t": "p",
+   "en": "Each of the rectangles has width ⟦1⟧, since we took a segment of the ⟦3⟧-axis with length ⟦5⟧ and chopped it into ⟦7⟧ pieces. We could calculate the height of each rectangle, but it would be a little complicated, since it differs for each of them. An easier method is to notice that the area we want to calculate can be imagined as a single rectangle:",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.1.0.0.5",
+   "t": "p",
+   "en": "The rectangle has base ⟦1⟧. Its highest coordinate is ⟦3⟧, and its lowest is ⟦5⟧, so its height is ⟦7⟧. Therefore, the difference in area between our lower bound and our upper bound is: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.1.0.1.0",
+   "t": "p",
+   "en": "We want to give a range with length at most 0.01, and guarantee that the area under the curve ⟦1⟧ is inside that range. In the previous part, we figured out that when we use ⟦3⟧ rectangles, the length of our range is ⟦5⟧. So, all we have to do is set this to be less than or equal to 0.01, and solve for ⟦7⟧: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.1.0.1.2",
+   "t": "p",
+   "en": "We can choose ⟦1⟧ to be an integer that is greater than or equal to ⟦3⟧. Using that many rectangles, we find an upper and lower bound for the area under the curve. If we choose any number between our upper and lower bound as an approximation for the area under the curve, our error is no more than 0.01.",
+   "zh": null
+  },
+  {
+   "i": "9.2.9.4.2",
+   "t": "p",
+   "en": "Remark: this question depends on the fact that ⟦1⟧ is decreasing and positive from ⟦3⟧ to ⟦5⟧. In general, bounding errors on approximations like this is not so straightforward.",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a linear function, let ⟦3⟧ be integers, and let ⟦5⟧ be a whole number. True or false: if we average the left and right Riemann sums for ⟦7⟧ using ⟦9⟧ rectangles, we get the same value as the midpoint Riemann sum using ⟦11⟧ rectangles.",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is linear, there exist real numbers ⟦3⟧ and ⟦5⟧ such that ⟦7⟧. It's a little easier to first look at a single triangle from each sum, rather than the sums in their entirety.",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.3.1",
+   "t": "p",
+   "en": "true (but note, for a non-linear function, it is possible that the midpoint Riemann sum is ⟨1⟩not⟨/1⟩ the average of the other two)",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.1.11.0",
+   "t": "li",
+   "en": "If we are using a left Riemann sum, our rectangle has height ⟦1⟧ . Then it has area ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.1.11.1",
+   "t": "li",
+   "en": "If we are using a right Riemann sum, our rectangle has height ⟦1⟧ . Then it has area ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.1.11.2",
+   "t": "li",
+   "en": "If we are using a midpoint Riemann sum, our rectangle has height ⟦1⟧ . Then it has area ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is linear, there exist real numbers ⟦3⟧ and ⟦5⟧ such that ⟦7⟧. Now we can do some calculations. Suppose we have a rectangle in our Riemann sum that takes up the interval ⟦9⟧. ⟦11⟧ So, for each rectangle in our sums, the midpoint rectangle has the same area as the average of the left and right rectangles: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.2",
+   "t": "p",
+   "en": "It follows that the midpoint Riemann sum has a value equal to the average of the values of the left and right Riemann sums. To see this, let the rectangles in the midpoint Riemann sum have areas ⟦1⟧, let the rectangles in the left Riemann sum have areas ⟦3⟧, and let the rectangles in the right Riemann sum have areas ⟦5⟧. Then the midpoint Riemann sum evaluates to ⟦7⟧, and: ⟦9⟧ So, the statement is true.",
+   "zh": null
+  },
+  {
+   "i": "9.2.10.4.3",
+   "t": "p",
+   "en": "(Note, however, it is false for many non-linear functions ⟦1⟧.)",
+   "zh": null
+  }
+ ]
+}

@@ -1,0 +1,1063 @@
+{
+ "section": "s-vector-scalarsurfaceintegral",
+ "source": "33c8d62da9111675d57e4b220698492a97593033e9f3deb3d89a546aaf32b65a",
+ "count": 176,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Surface Integrals of Scalar Valued Functions",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can we measure the accumulation of a scalar-valued function along a surface in space?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What does that accumulation measure?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How can we efficiently calculate scalar surface integrals?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies parameterized surfaces, which was first introduced in ⟨1⟩⟨/1⟩. While some of the motivation for this section came from our treatment of flux integrals, it is not necessary to cover flux integrals first.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩ we looked at flux integrals measure how much of a vector field flows through a given surface. In other words we calculated the accumulation of of the component of the vector field that is normal to the surface over all the points on the surface. In this section, we will generalize this ideas to calculate the accumluation of other scalar functions over a region given by a curved surface. The Preview Activity below will use our mining example that motivated several of our ideas related to line integrals to understand a few key ideas.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩ we looked at how to understand line integrals of scalar functions through the analogy of running a mining machine along a given path. In short, the amount of copium mined depended on the density of copium at points on the path and the length of the path driven by the mining rig.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of land with density of copium deposits and the edges of the plot drawn in yellow",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.2",
+   "t": "p",
+   "en": "The opening tasks of ⟨1⟩⟨/1⟩ had you estimating the amount of copium mined by driving along the edge of a plot of land (drawn in yellow on ⟨3⟩⟨/3⟩). This interpretation meant that the scalar function we were using measured the linear density of copium. Thus, the Riemann sum we computed was the product of linear density of copium with the distance traveled.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "In this task, we will interpret ⟨1⟩⟨/1⟩ as a contour graph of the density of copium per unit area. This will allow us to compute the total amount of copium in our mining area by setting up a double integral. To approximate the total amount of copium available in our mine, do the following:",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.1.1",
+   "t": "p",
+   "en": "Break the mining plot (the area inside the yellow segments of ⟨1⟩⟨/1⟩) into three pieces. Estimate the area of the three pieces you are using. Write a few sentences explaining your methods of estimating the areas.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.2.1",
+   "t": "p",
+   "en": "This can be done in many ways, but it is likely that students will break this region into a couple of triangles and a parallelogram.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1.1",
+   "t": "p",
+   "en": "For each of the three pieces you used in ⟨1⟩part⟨/1⟩, estimate the average density of copium on the piece. Write a few sentences explaining your methods of estimating the average density on each piece.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.1.1",
+   "t": "p",
+   "en": "Give an estimate for the total amount of copium on the mining plot and explain your computation.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.1.1.0",
+   "t": "li",
+   "en": "The lower left triangle will have area of around 30,000 square meters and have a density of around 3.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.1.1.1",
+   "t": "li",
+   "en": "The middle figure will have area of around 30,000 square meters and have a density of around 1.5.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.1.1.2",
+   "t": "li",
+   "en": "The upper right triangle will have area of around 60,000 square meters and have a density of around 2.5.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.4.3.1",
+   "t": "p",
+   "en": "Cutting the region up into three pieces as shown with the plot above, we can estimate the areas and copium densities for each piece as follows: ⟦1⟧ Summing these area estimates times the densities will give a total estimate of 285,000. Your estimates will vary.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1.7.0",
+   "t": "li",
+   "en": "the total amount of copium available on ⟨1⟩⟨/1⟩ is greater than on ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1.7.1",
+   "t": "li",
+   "en": "the total amount of copium available on ⟨1⟩⟨/1⟩ is lesser than on ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1.7.2",
+   "t": "li",
+   "en": "the total amount of copium available on ⟨1⟩⟨/1⟩ is the same as on ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "What if instead of your mining plot being on a flat piece of land as represented in ⟨1⟩⟨/1⟩, your mining plot was on a hill as represented in ⟨3⟩⟨/3⟩. If we had the same copium density plot as a function of the ⟦5⟧ coordinates, which of the following would you expect to be true? ⟦7⟧ Explain your reasoning for your choice.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.2.0",
+   "t": "figcaption",
+   "en": "A 3D plot of the region including our mining area (shown with boundary in red)",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1",
+   "t": "p",
+   "en": "The total amount of copium available on ⟨1⟩⟨/1⟩ is greater than on ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.1",
+   "t": "p",
+   "en": "The total amount of copium available on ⟨1⟩⟨/1⟩ is greater than on ⟨3⟩⟨/3⟩ because the surface area of the region on the hill (⟨5⟩⟨/5⟩) will be greater than the area of the corresponding flat parts of ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, the idea of a flux integral was introduced by looking at how much of a vector field flows through a given section of a surface in space. In particular, the flux integral measured the accumulated amount of the vector field that is orthogonal to the surface, which changes at different points on the surface. ⟨3⟩⟨/3⟩ gives an efficient way to calculate a flux integral in terms of a parameterization of the surface. This was an extension of the method for computing the surface area given in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "Just as we generalized line integrals of vector fields into scalar line integrals in ⟨1⟩⟨/1⟩, we will spend this section examining questions related to the accumulation of scalar-valued functions along surfaces in space as a means of generalizing flux integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Defining surface integrals of scalar functions",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "As you might expect, we can set a ⟨1⟩classic calculus approach⟨/1⟩ to calculate the accumulation of our scalar valued function over the points on a curved surface. This process is given in more detail in the proof of ⟨3⟩⟨/3⟩ but proceeds like in our work for calculating surface areas and flux integrals. Namely, we will split our curved surface into smaller piecese, then we will utilize a parameterization to measure the area of the piece and convert the ⟦5⟧-coordinates of our point and the associated scalar function to a double integral in our parameters, usually ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "Let a smooth surface ⟦1⟧ be parametrized by ⟦3⟧ over a region ⟦5⟧, and let ⟦7⟧ be a continuous function on a neighborhood around ⟦9⟧. The accumulation of ⟦11⟧ over ⟦13⟧ is denoted by ⟦15⟧ and is called the ⟨17⟩scalar surface integral of ⟦17.1⟧ over ⟦17.4⟧⟨/17⟩. The scalar surface integral of ⟦19⟧ over ⟦21⟧ is computed as ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.1",
+   "t": "p",
+   "en": "In order to create a Riemann sum that will measure the accumulation of ⟦1⟧, a scalar valued function, over ⟦3⟧, a smooth, bounded surface in space, we will break our surface into smaller pieces where we can approximate the value of ⟦5⟧ and the surface area of each piece. Recall that in ⟨7⟩⟨/7⟩ and ⟨9⟩⟨/9⟩, we developed a way to measure surface area given a parameterization for the surface.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.2",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is parameterized by ⟦3⟧ with ⟦5⟧ and ⟦7⟧. In our classic calculus style, we slice our region of interest into smaller pieces. Specifically, we slice ⟦9⟧ into ⟦11⟧ equally-sized subintervals with endpoints ⟦13⟧ and we slice ⟦15⟧ into ⟦17⟧ equally-sized subintervals with endpoints ⟦19⟧. This divides ⟦21⟧ into ⟦23⟧ rectangles of size ⟦25⟧ by ⟦27⟧. We index these rectangles as ⟦29⟧. Every ⟦31⟧ has area (in the ⟦33⟧-plane) of ⟦35⟧. The partition of ⟦37⟧ into the rectangles ⟦39⟧ also partitions ⟦41⟧ into ⟦43⟧ corresponding pieces which we call ⟦45⟧. From ⟨47⟩⟨/47⟩ (specifically equation ⟨49⟩⟨/49⟩) the surface area of ⟦51⟧ is approximated by ⟦53⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.3",
+   "t": "p",
+   "en": "We illustrate this approximation of ⟦1⟧ by rectangular patches of tangent planes, each with area ⟦3⟧ in ⟨5⟩⟨/5⟩, where you can adjust the slider to control the number of rectangles. (For simplicity, the figure takes ⟦7⟧.)",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.4.0",
+   "t": "figcaption",
+   "en": "Pieces of the tangent planes used to approximate surface area",
+   "zh": null
+  },
+  {
+   "i": "4.2.2.5",
+   "t": "p",
+   "en": "To measure the accumulation ⟦1⟧ of the output of ⟦3⟧ over ⟦5⟧, we use the following Riemann sum: ⟦7⟧. as ⟦9⟧ and ⟦11⟧, a double Riemann sum of this form represents the double integral (over the variables ⟦13⟧ and ⟦15⟧) of the function ⟦17⟧. This leads to the following theorem.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "In the following example, we both reason about the value of a scalar surface integral without working through computations and apply ⟨1⟩⟨/1⟩ to compute values of scalar surface integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.0",
+   "t": "p",
+   "en": "For this example, we will consider the surface ⟦1⟧ given by ⟦3⟧ such that ⟦5⟧. This is the same part of the cone used in ⟨7⟩⟨/7⟩. We also let ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.1.7.0",
+   "t": "p",
+   "en": "and",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.1",
+   "t": "p",
+   "en": "For our first part of our example, we use symmetry to reason about ⟦1⟧. Without using any calculations or parameterizations, we can reason that this scalar surface integral will be zero. In a scalar surface integral, we are calculating the accumulation of the scalar output over a surface area in space. In ⟨3⟩⟨/3⟩, you can see that we can symmetrically break our surface ⟦5⟧ into two regions that have exactly the same surface area properties ⟦7⟧ symmetric output values for our scalar function, ⟦9⟧. Here we denote by ⟦11⟧ the portion of ⟦13⟧ with ⟦15⟧ (colored green), while ⟦17⟧ is the magenta portion of the surface, which has ⟦19⟧. The only difference between the green and magenta portions of ⟨21⟩⟨/21⟩ that is relevant to our surface integral is that the values of ⟦23⟧ will be positive on the green surface ⟦25⟧ and negative on the magenta surface ⟦27⟧ No matter how we break up the Riemann sum or the corresponding scalar surface integral for the green side of our surface, applying the same pattern to the magenta side will give the same result but with an opposite sign. In other words, ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.2.0",
+   "t": "figcaption",
+   "en": "The surface ⟦1⟧ divided into regions ⟦3⟧ with positive ⟦5⟧-coordinate in green and ⟦7⟧ with negative ⟦9⟧-coordinate in red",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.3",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.1.1",
+   "t": "p",
+   "en": "From a calculation standpoint, we can verify this result using our parameterization from ⟨1⟩⟨/1⟩ in ⟨3⟩⟨/3⟩. Specifically, we will use the parameterization of ⟦5⟧ given by ⟦7⟧ with bounds ⟦9⟧ and ⟦11⟧. We also know from ⟨13⟩⟨/13⟩ that ⟦15⟧. Hence, we have ⟦17⟧. Thus, ⟨19⟩⟨/19⟩ gives ⟦21⟧. Notice that we can evaluate this integral quickly because the inside integral is ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.4.1.1",
+   "t": "p",
+   "en": "If we want to calculate the integral of ⟦1⟧ over ⟦3⟧, then we have very little extra work to do. Only the bounds on the integral will change since we are using the same parameterization and function from the previous part. We can use the parameterization given by ⟦5⟧ with ⟦7⟧ and ⟦9⟧. As before, ⟦11⟧. Thus, ⟨13⟩⟨/13⟩ gives ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.4.1.2",
+   "t": "p",
+   "en": "It makes sense that the result of ⟦1⟧ is positive because the output of our function is non-negative for all points on ⟦3⟧. Remember that the Riemann sum used in calculating surface integrals of scalar functions is the product of the function's value on each piece times the estimate of the surface area. Thus, if the function's value is positive for all points on the surface, then the scalar surface integral will also be positive.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "Before moving on to an activity that gives you a chance to practice reasoning about scalar surface integrals, we consider an additional example that will highlight why our algebraic calcultions are vital in cases where there is not a simple geometric argument.",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.6.1",
+   "t": "p",
+   "en": "For this example, we will consider the same surface ⟦1⟧ as in ⟨3⟩⟨/3⟩, but we will change the scalar function we are integrating to something more complicated. Our goal is to calculate ⟦5⟧. We can reuse the parameterization and calculations from above for ⟦7⟧ here and move directly to setting up the iterated integral. We will take a moment here to note that converting our scalar function ⟦9⟧ to a function of ⟦11⟧ and ⟦13⟧ will give ⟦15⟧. Therefore, we have the following iterated integral, which we evaluate: ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.2",
+   "t": "p",
+   "en": "This result is a bit more difficult to to make sense of as being negative. In ⟨1⟩⟨/1⟩, we have a plot of the surface ⟦3⟧ in blue and the parabolic cylinder surface given by ⟦5⟧ is plotted in yellow. The points on the yellow surface correspond to where our scalar function (⟦7⟧) gives an output of zero. The points inside the parabolic cylinder have a ⟦9⟧-coordinate greater than ⟦11⟧, which means that ⟦13⟧ will have a positive output for these points. The points outside of the parabolic cylinder have a ⟦15⟧-coordinate less than ⟦17⟧, which means that ⟦19⟧ will have a negative output for these points. In order to make an argument about whether ⟦21⟧ is positive, negative, or zero, we will need to assess whether there is more surface area where ⟦23⟧ takes on positive values, more with negative values, or an equal amount of positive-negative values. Actually, our problem is even harder than this! Because the Riemann sum is the product of the output for each piece of our surface times the surface area estimate, we will need to think about which points/pieces have larger or smaller outputs for ⟦25⟧. This is ⟨27⟩very⟨/27⟩ difficult in general, because we need a systematic way of estimating both the output of ⟦29⟧ and the surface area of different pieces of the surface.",
+   "zh": null
+  },
+  {
+   "i": "4.6.3.0",
+   "t": "figcaption",
+   "en": "The surface ⟦1⟧ is plotted with the surface given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6.4",
+   "t": "p",
+   "en": "In our case, there is more surface area of ⟦1⟧ inside the parabolic cylinder than outside. For points that are far away from the yellow surface, the magnitude of the value of ⟦3⟧ for that point will be large. For points that are close to the yellow surface, the ⟦5⟧-coordinates are close to ⟦7⟧, and thus values of ⟦9⟧ are close to zero. This means that in order to properly estimate the scalar surface integral, we must assess whether there is a greater weighted surface area inside the parabolic cylinder than outside, where the weight of each surface area piece is given by how far the piece is from the yellow parabolic cylinder. This is not an easy argument to make, and is not easy to verify visually for this example. For some examples, you may be able to make a nice geometric argument about the size of scalar surface integrals, but the algebraic calculation given by ⟨11⟩⟨/11⟩ gives an exact value.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "In the next activity, we consider some situations where we can reason about the sign of a surface integral of a scalar function.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.8.1.0",
+   "t": "p",
+   "en": "In this activity, we will try to understand the scalar surface integral by looking at whether the value of the scalar surface integral will be positive, negative, or zero over common surfaces. In each part below, you are given a function and a surface. For each surface, first draw a plot of the surface and make sure you have labeled a proper scale for each coordinate direction. Then reason if the given surface integral is positive, negative, or zero. Be sure to justify your answers in terms of the function being integrated ⟨1⟩and⟨/1⟩ the particulars of the surface of integration.",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.1.1",
+   "t": "p",
+   "en": "For ⟦1⟧ defined as the top half (⟦3⟧) of the sphere of radius one centered at the origin, consider the surface integral ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.2.1",
+   "t": "p",
+   "en": "zero",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.2.3.1",
+   "t": "p",
+   "en": "The scalar output of our function is given by the x-coordinate of the points on the hemisphere. Since the hemisphere is symmetric across the yz-plane, there will be exactly as much contribution from the side with positive x-coordinates as from the negative x-coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.1.1",
+   "t": "p",
+   "en": "For ⟦1⟧ defined as the bottom half (⟦3⟧) of the sphere of radius one centered at the origin, consider the surface integral ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.2.1",
+   "t": "p",
+   "en": "negative",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.3.1",
+   "t": "p",
+   "en": "For points on the bottom half of the sphere, the z-coordinate will be non-positive. So we will be accumulating negative (or zero) values over that hemisphere, which will cause our Riemann sum and corresponding scalar surface integral to be negative.",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.1.1",
+   "t": "p",
+   "en": "For ⟦1⟧ defined as the disc of radius one centered at ⟦3⟧ on the plane ⟦5⟧, consider the surface integral ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.2.1",
+   "t": "p",
+   "en": "positive",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.3.1",
+   "t": "p",
+   "en": "We would separate ⟦1⟧ into ⟦3⟧. Because we have x-coordinate of 1 for all points on ⟦5⟧, ⟦7⟧ will be positive. Since the disc in ⟦9⟧ will be symmetric across the xy-plane, ⟦11⟧ will be zero because the accumulation of the z-coordinates will cancel out exactly in the Riemann sum. Thus the sum ⟦13⟧ will be positive.",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.1.1",
+   "t": "p",
+   "en": "For ⟦1⟧ as defined above, consider the surface integral ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.2.1",
+   "t": "p",
+   "en": "positive",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.5.3.1",
+   "t": "p",
+   "en": "We would separate ⟦1⟧ into ⟦3⟧. Because we have z-coordinate non-negative for all points on ⟦5⟧, ⟦7⟧ will be positive. Since ⟦9⟧ will be symmetric across the yz-plane, ⟦11⟧ will be zero because the accumulation of the x-coordinates will cancel out exactly in the Riemann sum. Thus the sum ⟦13⟧ will be positive.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Properties of Scalar Surface Integrals",
+   "zh": null
+  },
+  {
+   "i": "5.1.5.1.0",
+   "t": "p",
+   "en": "Technically, the surfaces may intersect, but there are restrictions on the manner in which they can intersect, and we will not go into the details here.",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "Before stating some useful properties of scalar line integrals, we will recall some convenient notation. If ⟦1⟧ and ⟦3⟧ are disjoint surfaces⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩, we denote by ⟦7⟧ the surface containing every point that is in ⟦9⟧ or ⟦11⟧. Also, if ⟦13⟧ is a surface, then ⟦15⟧ denotes the same surface but parameterized in such a way that the normal vector points in the opposite direction. The list below summarizes some other properties of scalar surface integrals, each of which has a familiar analogue amongst the properties of other integrals we have studied.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "h3",
+   "en": "Properties of Scalar Line Integrals",
+   "zh": null
+  },
+  {
+   "i": "5.2.1",
+   "t": "p",
+   "en": "For a constant scalar ⟦1⟧, scalar valued functions⟦3⟧ and ⟦5⟧, and oriented surfaces ⟦7⟧and ⟦9⟧, the following properties hold: ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.3.1",
+   "t": "h3",
+   "en": "Explaining Properties of Scalar Surface Integrals",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0",
+   "t": "p",
+   "en": "In this activity, we will be explaining each of the properties from ⟨1⟩⟨/1⟩ in the context of a new analogy. We have just purchased a plot of land that spans two mountains, Sugar Mountain and Spice Mountain. We will label the plot of land on Sugar Mountain ⟦3⟧ and the plot of land on Spice Mountain ⟦5⟧. Unfortunately there are two types of toxic organisms on the surface of your new land, which may explain why you paid so little for the land. Let ⟦7⟧ be the density of the toxic fungus on your new plot of land and let ⟦9⟧ be the density of toxic bacteria on the new plot.",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the above analogy and what exactly would be measured by this scalar surface integral.",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.2.1",
+   "t": "p",
+   "en": "Total amount of toxic fungus on Sugar Mountain.",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.3.3.1",
+   "t": "p",
+   "en": "The scalar surface integral ⟦1⟧ would calculate the accumulation of toxic fungus on the Sugar Mountain part of your plot. In particular, ⟦3⟧ measures the total amount of toxic fungus on your Sugar Mountain land.",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the new analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.2.1",
+   "t": "p",
+   "en": "doubling density will double the total amount",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.4.3.1",
+   "t": "p",
+   "en": "If the density of toxic fungus on Sugar Mountain was to double, that would also double the total amount of toxic fungus on Sugar Mountain.",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the new analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.2.1",
+   "t": "p",
+   "en": "Adding densities will correspond to adding total amounts",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.5.3.1",
+   "t": "p",
+   "en": "The total amount of toxic material on Spice Mountain can be calculated as the amount of toxic fungus on Spice Mountain plus the amount of toxic bacteria on Spice Mountain.",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the new analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.2.1",
+   "t": "p",
+   "en": "Orientation does not change scalar surface integrals",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.6.3.1",
+   "t": "p",
+   "en": "The scalar surface integral ⟦1⟧ will measure the amount of toxic fungus on Spice mountain when changing the orientation of the surface ⟦3⟧. The total amount of toxic fungus on a plot does not change if we change if we change what we define as the in/out direction of the surface.",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.1.1",
+   "t": "p",
+   "en": "Explain in your own words what ⟦1⟧ means in the new analogy. It may be helpful to describe each side of the equation separately and say why they are equal in the analogy.",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.2.1",
+   "t": "p",
+   "en": "Total amount of toxic fungus on the mountains is the sum on the individual mountains",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.7.3.1",
+   "t": "p",
+   "en": "The total amount of toxic fungus on Sugar Mountain and Spice Mountain is the sum of the amount of toxic fungus on Sugar Mountain plus the amount of toxic fungus on Spice Mountain.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "We will conclude this section with one more example of computing a scalar surface integral and then an activity that asks you to compute one for yourself using a parameterization of a surface.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.5.1",
+   "t": "p",
+   "en": "Let us return to one of the problems from ⟨1⟩⟨/1⟩. Specifically, we will compute the answer to ⟨3⟩part⟨/3⟩ of that activity. We will compute ⟦5⟧ where ⟦7⟧ is the top half (⟦9⟧) of the sphere of radius one centered at the origin. Thinking in terms of spherical coordinates is helpful for determining a parameterization of ⟦11⟧. Here we can use ⟦13⟧ where ⟦15⟧ and ⟦17⟧, which comes from thinking of ⟦19⟧ and ⟦21⟧ in spherical coordinates (and ⟦23⟧). Using ⟨25⟩⟨/25⟩, we need to compute the partial derivatives of ⟦27⟧ with respect to ⟦29⟧ and ⟦31⟧, then compute ⟦33⟧. For our parameterization, we get ⟦35⟧ The form given for ⟦37⟧ is simplified. Before simplifying, we have ⟦39⟧. Note that ⟦41⟧, which means that ⟦43⟧ because ⟦45⟧ for any ⟦47⟧ or ⟦49⟧ and ⟦51⟧ for ⟦53⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.2",
+   "t": "p",
+   "en": "We can now use ⟨1⟩⟨/1⟩ to compute the scalar surface integral as ⟦3⟧. This result should match your answer for ⟨5⟩⟨/5⟩ since the values of the function ⟦7⟧ are symmetric but opposite in sign for the parts of the surface in the octants with ⟦9⟧ as compared to the octants with ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.6.1.1",
+   "t": "p",
+   "en": "Compute the value of the scalar surface integral in ⟨1⟩⟨/1⟩. That is, compute ⟦3⟧ where ⟦5⟧ is the disc of radius one centered at ⟦7⟧ on the plane ⟦9⟧. Explain why your answer makes sense geometrically.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.6.3.1",
+   "t": "p",
+   "en": "The surface ⟦1⟧ can be parameterized by ⟦3⟧ where ⟦5⟧ and ⟦7⟧. Using ⟨9⟩⟨/9⟩, we need to compute the partial derivatives of ⟦11⟧ with respect to ⟦13⟧ and ⟦15⟧, then compute ⟦17⟧. For this parameterization, we have ⟦19⟧. Simplifying ⟦21⟧ we have ⟦23⟧ and thus ⟦25⟧, with no absolute values required here ⟦27⟧. This may be a familiar result from a change of coordinates between rectangular coordinates and polar coordinates, ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.3.2",
+   "t": "p",
+   "en": "We can now use ⟨1⟩⟨/1⟩ to compute the scalar surface integral as ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.3.3",
+   "t": "p",
+   "en": "This result should match your answer for ⟨1⟩part⟨/1⟩ of ⟨3⟩⟨/3⟩ since the output of the function ⟦5⟧ equals ⟦7⟧. The values of ⟦9⟧ will be symmetric but opposite in sign for the parts of the surface above and below the ⟦11⟧-plane. Thus the scalar surface integral will be one times the area of ⟦13⟧ which gives the value ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.0",
+   "t": "p",
+   "en": "Scalar surface integrals are defined in terms of double Riemann sums of the product of the value of a scalar-valued function at a point on the surface and the area patch of the tangent plane to the surface at that point.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.0",
+   "t": "p",
+   "en": "A scalar surface integral measures the total accumulation of a scalar-valued function on the surface.",
+   "zh": null
+  },
+  {
+   "i": "6.0.2.0",
+   "t": "p",
+   "en": "Scalar surface integrals can be efficiently computed by parameterizing the surface of integration as ⟦1⟧ and then integrating ⟦3⟧, where ⟦5⟧ is the domain of the parameterization.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "This WebWork problem uses a slightly different notation which you might see in other sources. In this problem, the parameters used are ⟦1⟧ and ⟦3⟧ and the parameterization is given by ⟦5⟧. The tangent vectors created by taking partial derivatives are notated by ⟦7⟧ and ⟦9⟧, and the normal vector to the surface is given by ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  }
+ ]
+}

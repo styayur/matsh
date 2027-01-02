@@ -1,0 +1,4171 @@
+{
+ "section": "sec-optimise",
+ "source": "2349cb133160e81c18ae883a8f8b1bae74cc20b795d8fd1a910299d29da2c70c",
+ "count": 694,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Optimisation",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "One important application of differential calculus is to find the maximum (or minimum) value of a function. This often finds real world applications in problems such as the following.",
+   "zh": null
+  },
+  {
+   "i": "1.1.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "1.1.1",
+   "t": "h2",
+   "en": "Enclosing a paddock",
+   "zh": null
+  },
+  {
+   "i": "1.1.2",
+   "t": "p",
+   "en": "A farmer has 400m of fencing materials. What is the largest rectangular paddock that can be enclosed?",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.6.0",
+   "t": "li",
+   "en": "Begin by defining variables and their units (more generally we might draw a picture too); let the dimensions of the paddock be ⟦1⟧ by ⟦4⟧ metres.",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.6.1",
+   "t": "li",
+   "en": "The area enclosed is then ⟦1⟧ where ⟦4⟧ At this stage we cannot apply the calculus we have developed since the area is a function of two variables and we only know how to work with functions of a single variable. We need to eliminate one variable.",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.6.2",
+   "t": "li",
+   "en": "We know that the perimeter of the rectangle (and hence the dimensions ⟦1⟧ and ⟦4⟧ ) are constrained by the amount of fencing materials the farmer has to hand: ⟦7⟧ Clearly the area of the paddock is maximised when we use all the fencing possible, so ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.6.3",
+   "t": "li",
+   "en": "Now substitute this back into our expression for the area ⟦1⟧ Since the area cannot be negative (and our lengths ⟦4⟧ cannot be negative either), we must also have ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "1.1.3.6.4",
+   "t": "li",
+   "en": "Thus the question of the largest paddock enclosed becomes the problem of finding the maximum value of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.1.3",
+   "t": "p",
+   "en": "⟦0⟧ We will describe a general approach to these sorts of problems in Sections⟨2⟩⟨/2⟩ and⟨4⟩⟨/4⟩ below, but here we can take a stab at starting the problem. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "The above example is sufficiently simple that we can likely determine the answer by several different methods. In general, we will need more systematic methods for solving problems of the form",
+   "zh": null
+  },
+  {
+   "i": "1.3",
+   "t": "p",
+   "en": "Find the maximum value of ⟦1⟧ subject to ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.4",
+   "t": "p",
+   "en": "To do this we need to examine what a function looks like near its maximum and minimum values.",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Local and Global Maxima and Minima",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "We start by asking:",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "Suppose that the maximum (or minimum) value of ⟦1⟧ is ⟦3⟧ then what does that tell us about ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "2.3",
+   "t": "p",
+   "en": "Notice that we have not yet made the ideas of maximum and minimum very precise. For the moment think of maximum as ⟨1⟩the biggest value⟨/1⟩ and minimum as ⟨3⟩the smallest value⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.4.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "2.4.1",
+   "t": "p",
+   "en": "It is important to distinguish between ⟨1⟩the smallest value⟨/1⟩ and ⟨3⟩the smallest magnitude⟨/3⟩. For example, because ⟦5⟧ the number ⟦7⟧ is smaller than ⟦9⟧. But the magnitude of ⟦11⟧, which is ⟦13⟧, is smaller than the magnitude of ⟦15⟧, which is ⟦17⟧. Thus the smallest number in the set ⟦19⟧ is ⟦21⟧, while the number in the set ⟦23⟧ that has the smallest magnitude is ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Now back to thinking about what happens around a maximum. Suppose that the maximum value of ⟦1⟧ is ⟦3⟧, then for all ⟨5⟩nearby⟨/5⟩ points, the function should be smaller.",
+   "zh": null
+  },
+  {
+   "i": "2.7.5.0",
+   "t": "li",
+   "en": "Consider points to the right of ⟦1⟧ , For all ⟦4⟧ , ⟦7⟧ But now if we squeeze ⟦10⟧ we get ⟦13⟧ (provided the limit exists).",
+   "zh": null
+  },
+  {
+   "i": "2.7.5.1",
+   "t": "li",
+   "en": "Consider points to the left of ⟦1⟧ . For all ⟦4⟧ , ⟦7⟧ But now if we squeeze ⟦10⟧ we get ⟦13⟧ (provided the limit exists).",
+   "zh": null
+  },
+  {
+   "i": "2.7.5.2",
+   "t": "li",
+   "en": "So if the derivative ⟦1⟧ exists, then the above right- and left-hand limits must agree, which forces ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.7",
+   "t": "p",
+   "en": "Consider the derivative of ⟦1⟧: ⟦3⟧ Split the above limit into the left and right limits: ⟦5⟧ Thus we can conclude that",
+   "zh": null
+  },
+  {
+   "i": "2.8",
+   "t": "p",
+   "en": "If the maximum value of ⟦1⟧ is ⟦3⟧ and ⟦5⟧ exists, then ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.9",
+   "t": "p",
+   "en": "Using similar reasoning one can also see that",
+   "zh": null
+  },
+  {
+   "i": "2.10",
+   "t": "p",
+   "en": "If the minimum value of ⟦1⟧ is ⟦3⟧ and ⟦5⟧ exists, then ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.11.1.0",
+   "t": "li",
+   "en": "Firstly, in order for the argument to work we only need that ⟦1⟧ for ⟦4⟧ close to ⟦7⟧ it does not matter what happens for ⟦11⟧ values far from ⟦14⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.11.1.1",
+   "t": "li",
+   "en": "Secondly, in the above argument we needed to consider ⟦1⟧ for ⟦4⟧ both to the left of and to the right of ⟦7⟧ . If the function ⟦10⟧ is defined on a closed interval ⟦13⟧ , then the above argument only applies when ⟦16⟧ not when ⟦20⟧ is either of the endpoints ⟦23⟧ and ⟦26⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.11",
+   "t": "p",
+   "en": "Notice two things about the above reasoning: ⟦1⟧ Consider the function below",
+   "zh": null
+  },
+  {
+   "i": "2.13",
+   "t": "p",
+   "en": "This function has only 1 maximum value (the middle green point in the graph) and 1 minimum value (the rightmost blue point), however it has 4 points at which the derivative is zero. In the small intervals around those points where the derivative is zero, we can see that function is ⟨1⟩locally⟨/1⟩ a maximum or minimum, even if it is not the ⟨3⟩global⟨/3⟩ maximum or minimum. We clearly need to be more careful distinguishing between these cases.",
+   "zh": null
+  },
+  {
+   "i": "2.14.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1.13.0",
+   "t": "li",
+   "en": "we say that ⟦1⟧ has a ⟨4⟩global (or absolute) minimum on the interval ⟦4.1⟧⟨/4⟩ at the point ⟦6⟧ if ⟦9⟧ for all ⟦12⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1.13.1",
+   "t": "li",
+   "en": "Similarly, we say that ⟨1⟩⟦1.0⟧ has a global (or absolute) maximum on ⟦1.3⟧⟨/1⟩ at ⟦3⟧ if ⟦6⟧ for all ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1.13.2.4.1.1.0",
+   "t": "p",
+   "en": "Beware that, while many textbooks use these definitions of local minimum and maximum, some textbooks exclude the endpoints ⟦1⟧, ⟦3⟧ of the interval ⟦5⟧ from their definitions. Our definitions allow the endpoints ⟦7⟧ and ⟦9⟧ to be local minima and maxima. Note that, under our definitions, every global minimum (maximum) is also a local minimum (maximum).",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1.13.2",
+   "t": "li",
+   "en": "We say that ⟦1⟧ has a ⟨4⟩local⟨4.1⟩⟨4.1.0⟩Footnote⟨/4.1.0⟩⟦4.1.1⟧⟨/4.1⟩ minimum on ⟦4.3⟧⟨/4⟩ at ⟦6⟧ if ⟦9⟧ for all ⟦12⟧ that are near ⟦15⟧ . Precisely, if there is a ⟦18⟧ such that ⟦21⟧ for all ⟦24⟧ that are within a distance ⟦27⟧ of ⟦30⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1.13.3",
+   "t": "li",
+   "en": "Similarly, we say that ⟦1⟧ has a ⟨4⟩local maximum on ⟦4.1⟧⟨/4⟩ at ⟦6⟧ if ⟦9⟧ for all ⟦12⟧ that are near ⟦15⟧ . Precisely, if there is a ⟦18⟧ such that ⟦21⟧ for all ⟦24⟧ that are within a distance ⟦27⟧ of ⟦30⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.14.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be an interval, like ⟦3⟧ or ⟦5⟧ for example, and let the function ⟦7⟧ be defined for all ⟦9⟧. Now let ⟦11⟧. Then ⟦13⟧ The global maxima and minima of a function are called the global extrema of the function, while the local maxima and minima are called the local extrema.",
+   "zh": null
+  },
+  {
+   "i": "2.15",
+   "t": "p",
+   "en": "Consider again the function we showed in the figure above",
+   "zh": null
+  },
+  {
+   "i": "2.17",
+   "t": "p",
+   "en": "It has 3 local maxima and 3 local minima on the interval ⟦1⟧. The global maximum occurs at the middle green point (which is also a local maximum), and the global minimum occurs at the rightmost blue point (which is also a local minimum).",
+   "zh": null
+  },
+  {
+   "i": "2.18.1.1.0",
+   "t": "p",
+   "en": "This is one of several important mathematical contributions made by Pierre de Fermat, a French government lawyer and amateur mathematician, who lived in the first half of the seventeenth century.",
+   "zh": null
+  },
+  {
+   "i": "2.18",
+   "t": "p",
+   "en": "Using the above definition we can summarise what we have learned above as the following theorem ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩:",
+   "zh": null
+  },
+  {
+   "i": "2.19.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "2.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.19.1.1",
+   "t": "p",
+   "en": "Let the function ⟦1⟧ be defined on the interval ⟦3⟧ and let ⟦5⟧, ⟦7⟧, ⟦9⟧ be points in ⟦11⟧ with ⟦13⟧. If ⟦15⟧ has a local maximum or local minimum at ⟦17⟧ and if ⟦19⟧ exists, then ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.20.0.0",
+   "t": "li",
+   "en": "It is often (but not always) the case that, when ⟦1⟧ has a local maximum at ⟦4⟧ , the function ⟦7⟧ increases strictly as ⟦10⟧ approaches ⟦13⟧ from the left and decreases strictly as ⟦16⟧ leaves ⟦19⟧ to the right. That is, ⟦22⟧ for ⟦25⟧ just to the left of ⟦28⟧ and ⟦31⟧ for ⟦34⟧ just to the right of ⟦37⟧ . Then, it is often the case, because ⟦40⟧ is decreasing as ⟦43⟧ increases through ⟦46⟧ , that ⟦49⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.20.0.1",
+   "t": "li",
+   "en": "Conversely, if ⟦1⟧ and ⟦4⟧ , then, just to the right of ⟦7⟧ , ⟦10⟧ must be negative, so that ⟦13⟧ is decreasing, and just to the left of ⟦16⟧ , ⟦19⟧ must be positive, so that ⟦22⟧ is increasing. So ⟦25⟧ has a local maximum at ⟦28⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.20.0.2",
+   "t": "li",
+   "en": "Similarly, it is often the case that, when ⟦1⟧ has a local minimum at ⟦4⟧ , ⟦7⟧ for ⟦10⟧ just to the left of ⟦13⟧ and ⟦16⟧ for ⟦19⟧ just to the right of ⟦22⟧ and ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.20.0.3",
+   "t": "li",
+   "en": "Conversely, if ⟦1⟧ and ⟦4⟧ , then, just to the right of ⟦7⟧ , ⟦10⟧ must be positive, so that ⟦13⟧ is increasing, and, just to the left of ⟦16⟧ , ⟦19⟧ must be negative, so that ⟦22⟧ is decreasing. So ⟦25⟧ has a local minimum at ⟦28⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.21.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be defined on the interval ⟦3⟧ and let ⟦5⟧ with ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.2",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧, then ⟦5⟧ has a local maximum at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.3",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧, then ⟦5⟧ has a local minimum at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.21.1.4",
+   "t": "p",
+   "en": "⟨0⟩Note the strict inequalities⟨/0⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.22.7.0.0",
+   "t": "p",
+   "en": "The derivative ⟦1⟧. This case is illustrated in the following figure.",
+   "zh": null
+  },
+  {
+   "i": "2.22.7.0.4",
+   "t": "p",
+   "en": "Observe that, in this example, ⟦1⟧ changes continuously from negative to positive at the local minimum, taking the value zero at the local minimum (the red dot).",
+   "zh": null
+  },
+  {
+   "i": "2.22.7.1.0",
+   "t": "p",
+   "en": "The derivative ⟦1⟧ does not exist. This case is illustrated in the following figure.",
+   "zh": null
+  },
+  {
+   "i": "2.22.7.1.4",
+   "t": "p",
+   "en": "Observe that, in this example, ⟦1⟧ changes discontinuously from negative to positive at the local minimum (⟦3⟧) and ⟦5⟧ does not exist.",
+   "zh": null
+  },
+  {
+   "i": "2.22.7.2",
+   "t": "li",
+   "en": "The point ⟦1⟧ is an endpoint of the interval ⟦4⟧ . This case is also illustrated in the above figure. The endpoints ⟦7⟧ and ⟦10⟧ are both local maxima. But ⟦13⟧ and ⟦16⟧ are not zero.",
+   "zh": null
+  },
+  {
+   "i": "2.22",
+   "t": "p",
+   "en": "Theorem⟨1⟩⟨/1⟩ says that, when ⟦3⟧ has a local maximum or minimum at ⟦5⟧, there are three possibilities. ⟦7⟧ This theorem demonstrates that the points at which the derivative is zero or does not exist are very important. It simplifies the discussion that follows if we give these points names.",
+   "zh": null
+  },
+  {
+   "i": "2.23.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.23.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.23.1.1.7.0",
+   "t": "li",
+   "en": "if ⟦1⟧ exists and is zero we call ⟦4⟧ a critical point of the function, and",
+   "zh": null
+  },
+  {
+   "i": "2.23.1.1.7.1.7.1.0",
+   "t": "p",
+   "en": "For ⟦1⟧ to be a local maximum or minimum of ⟦3⟧, the function ⟦5⟧ must obviously be defined at ⟦7⟧. So here we are considering only points ⟦9⟧ in the domain of ⟦11⟧. We will later, in §⟨13⟩⟨/13⟩, extend the definition of singular points of ⟦15⟧ to points that are not in the domain of ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.23.1.1.7.1",
+   "t": "li",
+   "en": "if ⟦1⟧ does not exist then we call ⟦4⟧ a singular point⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ of the function.",
+   "zh": null
+  },
+  {
+   "i": "2.23.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function that is defined on the interval ⟦3⟧ and let ⟦5⟧. Then ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "2.24.0",
+   "t": "p",
+   "en": "Warning",
+   "zh": null
+  },
+  {
+   "i": "2.24.1.3.1.0",
+   "t": "p",
+   "en": "No pun intended.",
+   "zh": null
+  },
+  {
+   "i": "2.24.1",
+   "t": "p",
+   "en": "Note that some people (and texts) will combine both of these cases and call ⟦1⟧ a critical point when either the derivative is zero or does not exist. The reader should be aware of the lack of convention on this point ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ and should be careful to understand whether the more inclusive definition of critical point is being used, or if the text is using the more precise definition that distinguishes critical and singular points.",
+   "zh": null
+  },
+  {
+   "i": "2.25",
+   "t": "p",
+   "en": "We'll now look at a few simple examples involving local maxima and minima, critical points and singular points. Then we will move on to global maxima and minima.",
+   "zh": null
+  },
+  {
+   "i": "2.26.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.26.1",
+   "t": "h3",
+   "en": "Local max and min of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.0",
+   "t": "li",
+   "en": "First compute the derivative ⟦1⟧ Since this is a polynomial it is defined everywhere on the domain and so there will not be any singular points. So we now look for critical points.",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.0",
+   "t": "p",
+   "en": "To do so we look for zeroes of the derivative ⟦1⟧ This derivative takes the value ⟦3⟧ at two different values of ⟦5⟧. Namely ⟦7⟧ and ⟦9⟧. Here is a sketch of the graph of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.0",
+   "t": "li",
+   "en": "⟦0⟧ has a local minimum at the endpoint ⟦3⟧ (i.e. we have ⟦6⟧ whenever ⟦9⟧ is close to ⟦12⟧ ) and",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.1",
+   "t": "li",
+   "en": "⟦0⟧ has a local minimum at ⟦3⟧ (i.e. we have ⟦6⟧ whenever ⟦9⟧ is close to ⟦12⟧ ) and",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.2",
+   "t": "li",
+   "en": "⟦0⟧ has a local maximum at ⟦3⟧ (i.e. we have ⟦6⟧ whenever ⟦9⟧ is close to ⟦12⟧ ) and",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.3",
+   "t": "li",
+   "en": "⟦0⟧ has a local maximum at the endpoint ⟦3⟧ (i.e. we have ⟦6⟧ whenever ⟦9⟧ is close to ⟦12⟧ ) and",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.4",
+   "t": "li",
+   "en": "the global minimum of ⟦1⟧ , for ⟦4⟧ in the interval ⟦7⟧ , is at ⟦10⟧ (i.e. we have ⟦13⟧ whenever ⟦16⟧ ) and",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4.1.5",
+   "t": "li",
+   "en": "the global maximum of ⟦1⟧ , for ⟦4⟧ in the interval ⟦7⟧ , is at ⟦10⟧ (i.e. we have ⟦13⟧ whenever ⟦16⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.1.4",
+   "t": "p",
+   "en": "From the figure we see that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.26.2.5.2",
+   "t": "li",
+   "en": "Note that we have carefully constructed this example to illustrate that the global maximum (or minimum) of a function on an interval may or may not also be a critical point of the function.",
+   "zh": null
+  },
+  {
+   "i": "2.26.2",
+   "t": "p",
+   "en": "In this example, we'll look for local maxima and minima of the function ⟦1⟧ on the interval ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.27.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.27.1",
+   "t": "h3",
+   "en": "Local max and min of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.0",
+   "t": "li",
+   "en": "First compute the derivative: ⟦1⟧ Again, this is a polynomial and so defined on all of the domain. The function will not have singular points, but may have critical points.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.1",
+   "t": "li",
+   "en": "The derivative is zero only when ⟦1⟧ , so ⟦4⟧ is the only critical point of the function.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.2.0",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ is sketched below. From that sketch we see that ⟦3⟧ has ⟨5⟩neither⟨/5⟩ a local maximum ⟨7⟩nor⟨/7⟩ a local minimum at ⟦9⟧ despite the fact that ⟦11⟧ we have ⟦14⟧ for all ⟦16⟧ and ⟦18⟧ for all ⟦20⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.3",
+   "t": "li",
+   "en": "Note that this example has been constructed to illustrate that a critical point (or singular point) of a function ⟨1⟩need not be a local maximum or minimum⟨/1⟩ for the function.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.4.3.1.0",
+   "t": "p",
+   "en": "A very common error of logic that people make is ⟨1⟩Affirming the consequent⟨/1⟩. When the statement ⟨3⟩if P then Q⟨/3⟩ is true, observing Q does ⟨5⟩not⟨/5⟩ imply P. (⟨7⟩Affirming the consequent⟨/7⟩ eliminates ⟨9⟩not⟨/9⟩ from the previous sentence.) For example, ⟨11⟩If he is Shakespeare then he is dead.⟨/11⟩ and ⟨13⟩That man is dead.⟨/13⟩ does not imply ⟨15⟩He must be Shakespeare.⟨/15⟩. Or you may have also seen someone use this reasoning: ⟨17⟩If a person is a genius before their time then they are misunderstood.⟨/17⟩ ⟨19⟩I am misunderstood.⟨/19⟩ ⟨21⟩So I must be a genius before my time.⟨/21⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.4.7.0",
+   "t": "p",
+   "en": "does not say",
+   "zh": null
+  },
+  {
+   "i": "2.27.2.5.4",
+   "t": "li",
+   "en": "Reread Theorem ⟨1⟩⟨/1⟩. It says⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ ⟨5⟩Let ⟦5.1⟧ . If ⟦5.4⟧ has a local maximum/minimum at ⟦5.7⟧ and if ⟦5.10⟧ exists, then ⟦5.13⟧⟨/5⟩. It ⟦7⟧ that ⟨9⟩if ⟦9.1⟧ then ⟦9.4⟧ has a local maximum/minimum at ⟦9.7⟧⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.27.2",
+   "t": "p",
+   "en": "In this example, we'll look for local maxima and minima of the function ⟦1⟧ on the interval ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.28.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.28.1",
+   "t": "h3",
+   "en": "Local max and min of ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.0",
+   "t": "li",
+   "en": "Again, start by computing the derivatives (reread Example⟨1⟩⟨/1⟩): ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.1",
+   "t": "li",
+   "en": "These derivatives ⟨1⟩never⟨/1⟩ take the value ⟦3⟧ , so the functions ⟦6⟧ and ⟦9⟧ do not have any critical points. However both derivatives do not exist at the point ⟦12⟧ , so that point is a singular point for both ⟦15⟧ and ⟦18⟧ .",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.2.0",
+   "t": "p",
+   "en": "Here is a sketch of the graph of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.2.4",
+   "t": "p",
+   "en": "and a sketch of the graph of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.2.8",
+   "t": "p",
+   "en": "From the figures we see that both ⟦1⟧ and ⟦3⟧ have a local (and in fact global) minimum at ⟦5⟧ despite the fact that ⟦7⟧ is not a critical point.",
+   "zh": null
+  },
+  {
+   "i": "2.28.2.9.3",
+   "t": "li",
+   "en": "Reread Theorem ⟨1⟩⟨/1⟩ yet again. It says ⟨3⟩Let ⟦3.1⟧ . If ⟦3.4⟧ has a local maximum or local minimum at ⟦3.7⟧ ⟨3.10⟩and if ⟦3.10.1⟧ is differentiable at ⟦3.10.4⟧⟨/3.10⟩, then ⟦3.12⟧⟨/3⟩. It says nothing about what happens at points where the derivative does not exist. Indeed that is why we have to consider both critical points and singular points when we look for maxima and minima.",
+   "zh": null
+  },
+  {
+   "i": "2.28.2",
+   "t": "p",
+   "en": "In this example, we'll look for local maxima and minima of the function ⟦1⟧ on the interval ⟦3⟧ and we'll also look for local maxima and minima of the function ⟦5⟧ on the interval ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Finding Global Maxima and Minima",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "We now have a technique for finding local maxima and minima just look at endpoints of the interval of interest and for values of ⟦2⟧ for which either ⟦4⟧ or ⟦6⟧ does not exist. What about finding global maxima and minima? We'll start by stating explicitly that, under appropriate hypotheses, global maxima and minima are guaranteed to exist.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1.3.1.0",
+   "t": "p",
+   "en": "The hypotheses that ⟦1⟧ be continuous and that the interval be finite and closed are all essential. We suggest that you find three functions ⟦3⟧, ⟦5⟧ and ⟦7⟧ with ⟦9⟧ defined but not continuous on ⟦11⟧, ⟦13⟧ defined and continuous on ⟦15⟧, and ⟦17⟧ defined and continuous on ⟦19⟧, and with none of ⟦21⟧, ⟦23⟧ and ⟦25⟧ attaining either a global maximum or a global minimum.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1",
+   "t": "p",
+   "en": "Let the function ⟦1⟧ be defined and continuous on the closed, finite interval ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.2",
+   "t": "p",
+   "en": "⟦0⟧. Then ⟦2⟧ attains a maximum and a minimum at least once. That is, there exist numbers ⟦4⟧ such that ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "So let's again consider the question",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "Suppose that the maximum (or minimum) value of ⟦1⟧, for ⟦3⟧, is ⟦5⟧. What does that tell us about ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "If ⟦1⟧ obeys ⟦3⟧ (note the strict inequalities), then ⟦5⟧ has a local maximum (or minimum) at ⟦7⟧ and Theorem ⟨9⟩⟨/9⟩ tells us that either ⟦11⟧ or ⟦13⟧ does not exist. The only other place that a maximum or minimum can occur are at the ends of the interval. We can summarise this as:",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.1.7.0",
+   "t": "li",
+   "en": "⟦0⟧ , or",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.1.7.1",
+   "t": "li",
+   "en": "⟦0⟧ does not exist, or",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.1.7.2",
+   "t": "li",
+   "en": "⟦0⟧ or ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.6.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧ has a global maximum or global minimum, for ⟦3⟧, at ⟦5⟧ then there are 3 possibilities. Either ⟦7⟧ That is, a global maximum or minimum must occur either at a critical point, a singular point or at the endpoints of the interval.",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "This theorem provides the basis for a method to find the maximum and minimum values of ⟦1⟧ for ⟦3⟧:",
+   "zh": null
+  },
+  {
+   "i": "3.8.0",
+   "t": "p",
+   "en": "Corollary",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.5.0.0.5.0",
+   "t": "li",
+   "en": "⟦0⟧ , or",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.5.0.0.5.1",
+   "t": "li",
+   "en": "⟦0⟧ does not exist, or",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.5.0.0.5.2",
+   "t": "li",
+   "en": "⟦0⟧ or ⟦3⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.5.0.0",
+   "t": "p",
+   "en": "Make a list of all values of ⟦1⟧, with ⟦3⟧, for which ⟦5⟧ That is compute the function at all the critical points, singular points, and endpoints.",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1.5.1",
+   "t": "li",
+   "en": "Evaluate ⟦1⟧ for each ⟦4⟧ in that list. The largest (or smallest) of those values is the largest (or smallest) value of ⟦7⟧ for ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function on the interval ⟦3⟧. Then to find the global maximum and minimum of the function: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.9",
+   "t": "p",
+   "en": "Let's now demonstrate how to use this strategy. The function in this first example is not too simple but it is a good example of a function that contains both a singular point and a critical point.",
+   "zh": null
+  },
+  {
+   "i": "3.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.10.1",
+   "t": "h3",
+   "en": "Find max and min of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.2",
+   "t": "p",
+   "en": "Find the largest and smallest values of the function ⟦1⟧ for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.0",
+   "t": "li",
+   "en": "Before we get into things, notice that we can rewrite the function by factoring it: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.1",
+   "t": "li",
+   "en": "Let's compute the function at the endpoints of the interval: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.2",
+   "t": "li",
+   "en": "To compute the function at the critical and singular points we first need to find the derivative: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.3",
+   "t": "li",
+   "en": "Notice that the numerator and denominator are defined for all ⟦1⟧ . The only place the derivative is undefined is when the denominator is zero. Hence the only singular point is at ⟦4⟧ . The corresponding function value is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.4",
+   "t": "li",
+   "en": "To find the critical points we need to solve ⟦1⟧ : ⟦4⟧ Hence we must have ⟦7⟧ or ⟦10⟧ . The corresponding function value is ⟦13⟧ Note that if we do not want to approximate the root (if, for example, we do not have a calculator handy), then we can also write ⟦16⟧ Since ⟦19⟧ , we know that ⟦22⟧ , and hence ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.0",
+   "t": "p",
+   "en": "We summarise our work in this table",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.2.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.2.0.0.1.1",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.2.0.0.1.2",
+   "t": "td",
+   "en": "singular point",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.2.0.0.1.3",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.5.2.0.0.1.4",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.6",
+   "t": "li",
+   "en": "The largest value of ⟦1⟧ in the table is ⟦4⟧ and the smallest value of ⟦7⟧ in the table is ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.7",
+   "t": "li",
+   "en": "Thus on the interval ⟦1⟧ the global maximum of ⟦4⟧ is ⟦7⟧ , and is taken at ⟦10⟧ , while the global minimum value of ⟦13⟧ is ⟦16⟧ , and is taken at ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.8.0",
+   "t": "p",
+   "en": "For completeness we also sketch the graph of this function on the same interval.",
+   "zh": null
+  },
+  {
+   "i": "3.10.3.4.8.4",
+   "t": "p",
+   "en": "Later (in Section⟨1⟩⟨/1⟩) we will see how to construct such a sketch without using a calculator or computer.",
+   "zh": null
+  },
+  {
+   "i": "3.10.3",
+   "t": "p",
+   "en": "⟦0⟧ We will apply the method in Corollary⟨2⟩⟨/2⟩. It is perhaps easiest to find the values at the endpoints of the intervals and then move on to the values at any critical or singular points. ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Max/Min Examples",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "As noted at the beginning of this section, the problem of finding maxima and minima is a very important application of differential calculus in the real world. We now turn to a number of examples of this process. But to guide the reader we will describe a general procedure to follow for these problems.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.0",
+   "t": "li",
+   "en": "Read read the problem carefully. Work out what information is given in the statement of the problem and what we are being asked to compute.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.1",
+   "t": "li",
+   "en": "Diagram draw a diagram. This will typically help you to identify what you know about the problem and what quantities you need to work out.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.2",
+   "t": "li",
+   "en": "Variables assign variables to the quantities in the problem along with their units. It is typically a good idea to make sensible choices of variable names: ⟦2⟧ for area, ⟦5⟧ for height, ⟦8⟧ for time etc.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.3",
+   "t": "li",
+   "en": "Relations find relations between the variables. By now you should know the quantity we are interested in (the one we want to maximise or minimise) and we need to establish a relation between it and the other variables.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.4",
+   "t": "li",
+   "en": "Reduce the relation down to a function of one variable. In order to apply the calculus we know, we must have a function of a single variable. To do this we need to use all the information we have to eliminate variables. We should also work out the domain of the resulting function.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.5",
+   "t": "li",
+   "en": "Maximise or minimise we can now apply the methods of Corollary⟨2⟩⟨/2⟩ to find the maximum or minimum of the quantity we need (as the problem dictates).",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.6",
+   "t": "li",
+   "en": "Be careful make sure your answer makes sense. Make sure quantities are physical. For example, lengths and areas cannot be negative.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0.7",
+   "t": "li",
+   "en": "Answer the question be sure your answer really answers the question asked in the problem.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Let us start with a relatively simple problem:",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.4.1",
+   "t": "h3",
+   "en": "Constructing a container of maximal volume",
+   "zh": null
+  },
+  {
+   "i": "4.4.2",
+   "t": "p",
+   "en": "A closed rectangular container with a square base is to be made from two different materials. The material for the base costs $5 per square meter, while the material for the other five sides costs $1 per square meter. Find the dimensions of the container which has the largest possible volume if the total cost of materials is $72.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.0",
+   "t": "li",
+   "en": "We need to determine the area of the two types of materials used and the corresponding total cost.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.1.0",
+   "t": "p",
+   "en": "Draw a picture of the box.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.1.4",
+   "t": "p",
+   "en": "The more useful picture is the unfolded box on the right.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.2",
+   "t": "li",
+   "en": "In the picture we have already introduced two variables. The square base has side-length ⟦1⟧ metres and it has height ⟦4⟧ metres. Let the area of the base be ⟦7⟧ and the area of the other fives sides be ⟦10⟧ (both in ⟦13⟧ ), and the total cost be ⟦16⟧ (in dollars). Finally let the volume enclosed be ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.3",
+   "t": "li",
+   "en": "Some simple geometry tells us that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.4",
+   "t": "li",
+   "en": "To eliminate one of the variables we use the fact that the total cost is $72. ⟦1⟧ Substituting this into the volume gives ⟦4⟧ Now note that since ⟦7⟧ is a length it cannot be negative, so ⟦10⟧ . Further since volume cannot be negative, we must also have ⟦13⟧ and so ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.5",
+   "t": "li",
+   "en": "Now we can apply Corollary⟨1⟩⟨/1⟩ on the above expression for the volume with ⟦3⟧ . The endpoints give: ⟦6⟧ The derivative is ⟦9⟧ Since this is a polynomial there are no singular points. However we can solve ⟦12⟧ to find critical points: ⟦15⟧ Hence ⟦18⟧ . Thus the only critical point in the domain is ⟦21⟧ . The corresponding volume is ⟦24⟧ So by Corollary⟨27⟩⟨/27⟩, the maximum volume is 24 when ⟦29⟧ and ⟦32⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.6",
+   "t": "li",
+   "en": "All our quantities make sense; lengths, areas and volumes are all non-negative.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.7.0",
+   "t": "p",
+   "en": "Checking the question again, we see that we are asked for the dimensions of the container (rather than its volume) so we can answer with",
+   "zh": null
+  },
+  {
+   "i": "4.4.3.2.7.2",
+   "t": "p",
+   "en": "The container with dimensions ⟦1⟧ will be the largest possible.",
+   "zh": null
+  },
+  {
+   "i": "4.4.3",
+   "t": "p",
+   "en": "⟦0⟧ We can follow the steps we outlined above to find the solution. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.5.1",
+   "t": "h3",
+   "en": "Constructing another box",
+   "zh": null
+  },
+  {
+   "i": "4.5.2",
+   "t": "p",
+   "en": "A rectangular sheet of cardboard is 6 inches by 9 inches. Four identical squares are cut from the corners of the cardboard, as shown in the figure below, and the remaining piece is folded into an open rectangular box. What should the size of the cut out squares be in order to maximize the volume of the box?",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.0.0",
+   "t": "p",
+   "en": "After reading carefully we produce the following picture:",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1",
+   "t": "li",
+   "en": "Let the height of the box be ⟦1⟧ inches, and the base be ⟦4⟧ inches. The volume of the box is then ⟦7⟧ cubic inches.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.2",
+   "t": "li",
+   "en": "Some simple geometry tells us that ⟦1⟧ and so ⟦4⟧ Notice that since all lengths must be non-negative, we must have ⟦7⟧ and so ⟦10⟧ (if ⟦13⟧ then ⟦16⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.3.0",
+   "t": "p",
+   "en": "We can now apply Corollary⟨1⟩⟨/1⟩. First the endpoints of the interval give ⟦3⟧ The derivative is ⟦5⟧ Since this is a polynomial there are no singular points. To find critical points we solve ⟦7⟧ to get ⟦9⟧ We can then use a calculator to approximate ⟦11⟧ So ⟦13⟧ is inside the domain, while ⟦15⟧ lies outside.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.3.2.1.1.0",
+   "t": "p",
+   "en": "Say if we do not have a calculator to hand, or your instructor insists that the problem be done without one.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.3.2",
+   "t": "p",
+   "en": "Alternatively ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ , we can bound ⟦3⟧ by first noting that ⟦5⟧. From this we know that ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.4",
+   "t": "li",
+   "en": "Since the volume is zero when ⟦1⟧ , it must be the case that the volume is maximised when ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.5",
+   "t": "li",
+   "en": "Notice that since ⟦1⟧ we know that the other lengths are positive, so our answer makes sense. Further, the question only asks for the length ⟦4⟧ and not the resulting volume so we have answered the question.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3",
+   "t": "p",
+   "en": "⟦0⟧ This one is quite similar to the previous one, so we perhaps don't need to go into so much detail. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "There is a new wrinkle in the next two examples. Each involves finding the minimum value of a function ⟦1⟧ with ⟦3⟧ running over all real numbers, rather than just over a finite interval as in Corollary⟨5⟩⟨/5⟩. Both in Example⟨7⟩⟨/7⟩ and in Example⟨9⟩⟨/9⟩ the function ⟦11⟧ tends to ⟦13⟧ as ⟦15⟧ tends to either ⟦17⟧ or ⟦19⟧. So the minimum value of ⟦21⟧ will be achieved for some finite value of ⟦23⟧, which will be a local minimum as well as a global minimum.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be defined and continuous for all ⟦3⟧. Let ⟦5⟧ be a finite real number.",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.0.0.9.0",
+   "t": "li",
+   "en": "⟦0⟧ , or",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.0.0.9.1",
+   "t": "li",
+   "en": "⟦0⟧ does not exist",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.0.0",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ and if ⟦5⟧ has a global minimum at ⟦7⟧, then there are 2 possibilities. Either ⟦9⟧ That is, a global minimum must occur either at a critical point or at a singular point.",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.1.0.9.0",
+   "t": "li",
+   "en": "⟦0⟧ , or",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.1.0.9.1",
+   "t": "li",
+   "en": "⟦0⟧ does not exist",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.2.0.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ and if ⟦5⟧ has a global maximum at ⟦7⟧, then there are 2 possibilities. Either ⟦9⟧ That is, a global maximum must occur either at a critical point or at a singular point.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.8.1",
+   "t": "h3",
+   "en": "How far from a point to a line",
+   "zh": null
+  },
+  {
+   "i": "4.8.2",
+   "t": "p",
+   "en": "Find the point on the line ⟦1⟧ that is closest to the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.8.3",
+   "t": "p",
+   "en": "⟦0⟧ In this problem",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.0.0",
+   "t": "p",
+   "en": "A simple picture",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.1",
+   "t": "li",
+   "en": "Some notation is already given to us. Let a point on the line have coordinates ⟦1⟧ , and we do not need units. And let ⟦4⟧ be the distance from the point ⟦7⟧ to the point⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.2",
+   "t": "li",
+   "en": "Since the points are on the line the coordinates ⟦1⟧ must obey ⟦4⟧ Notice that ⟦7⟧ and ⟦10⟧ have no further constraints. The distance ⟦13⟧ is given by ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.3",
+   "t": "li",
+   "en": "We can now eliminate the variable ⟦1⟧ : ⟦4⟧ Notice that as ⟦7⟧ the distance ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.4.0.3.0",
+   "t": "li",
+   "en": "Since the distance is defined for all real ⟦1⟧ , we do not have to check the endpoints of the domain there are none.",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.4.0.3.1",
+   "t": "li",
+   "en": "Form the derivative: ⟦1⟧ It is zero when ⟦4⟧ , and undefined if ⟦7⟧ . However, since ⟦10⟧ we know that ⟦13⟧ . Thus the function has no singular points and the only critical point occurs at ⟦16⟧ . The corresponding function value is then ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.4.0.3.2",
+   "t": "li",
+   "en": "Thus the minimum value of the distance is ⟦1⟧ and occurs at ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.4.0",
+   "t": "p",
+   "en": "We can now apply Theorem⟨1⟩⟨/1⟩ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.5",
+   "t": "li",
+   "en": "This answer makes sense the distance is not negative.",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.6.0",
+   "t": "p",
+   "en": "The question asks for the point that minimises the distance, not that minimum distance. Hence the answer is ⟦1⟧. I.e.",
+   "zh": null
+  },
+  {
+   "i": "4.8.4.0.6.2",
+   "t": "p",
+   "en": "The point that minimises the distance is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8.5",
+   "t": "p",
+   "en": "Notice that we can make the analysis easier by observing that the point that minimises the distance also minimises the squared-distance. So that instead of minimising the function ⟦1⟧, we can just minimise ⟦3⟧: ⟦5⟧ The resulting algebra is a bit easier and we don't have to hunt for singular points.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.9.1",
+   "t": "h3",
+   "en": "How far from a point to a curve",
+   "zh": null
+  },
+  {
+   "i": "4.9.2",
+   "t": "p",
+   "en": "Find the minimum distance from ⟦1⟧ to the curve ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.0.0",
+   "t": "p",
+   "en": "After reading the problem carefully we can draw a picture",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.1",
+   "t": "li",
+   "en": "In this problem we do not need units and the variables ⟦1⟧ are supplied. We define the distance to be ⟦4⟧ and it is given by ⟦7⟧ As noted in the previous problem, we will minimise the squared-distance since that also minimises the distance.",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.2",
+   "t": "li",
+   "en": "Since ⟦1⟧ satisfy ⟦4⟧ , we can write the distance as a function of ⟦7⟧ : ⟦10⟧ Notice that as ⟦13⟧ the squared-distance ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.3",
+   "t": "li",
+   "en": "Since the squared-distance is a polynomial it will not have any singular points, only critical points. The derivative is ⟦1⟧ so the only critical point occurs at ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3.2.4",
+   "t": "li",
+   "en": "When ⟦1⟧ and the distance is ⟦4⟧ and thus the minimum distance from the curve to ⟦7⟧ is ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.9.3",
+   "t": "p",
+   "en": "⟦0⟧ This is very much like the previous question. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.10.1",
+   "t": "h3",
+   "en": "Constructing a trough",
+   "zh": null
+  },
+  {
+   "i": "4.10.2",
+   "t": "p",
+   "en": "A water trough is to be constructed from a metal sheet of width ⟦1⟧ cm by bending up one third of the sheet on each side through an angle ⟦3⟧. Which ⟦5⟧ will allow the trough to carry the maximum amount of water?",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.4.1.0",
+   "t": "p",
+   "en": "Again, no pun intended.",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.8.0.0",
+   "t": "p",
+   "en": "After reading the problem carefully we should realise that it is really asking us to maximise the cross-sectional area. A figure really helps.",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.8.1",
+   "t": "li",
+   "en": "From this we are led to define the height ⟦1⟧ ⟦4⟧ and cross-sectional area ⟦7⟧ ⟦10⟧ . Both are functions of ⟦13⟧ . ⟦16⟧ while the area can be computed as the sum of the central ⟦19⟧ rectangle, plus two triangles. Each triangle has height ⟦22⟧ and base ⟦25⟧ . Hence ⟦28⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.8.2",
+   "t": "li",
+   "en": "Since ⟦1⟧ we can rewrite the area as a function of just ⟦4⟧ : ⟦7⟧ where ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.8.3",
+   "t": "li",
+   "en": "Now we use Corollary⟨1⟩⟨/1⟩. The ends of the interval give ⟦3⟧ The derivative is ⟦6⟧ This is a continuous function, so there are no singular points. However we can still hunt for critical points by solving ⟦9⟧ . That is ⟦12⟧ Hence we must have ⟦15⟧ or ⟦18⟧ . On the domain ⟦21⟧ , this means ⟦24⟧ or ⟦27⟧ . ⟦30⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.8.4",
+   "t": "li",
+   "en": "Thus the cross-sectional area is maximised when ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.10.3",
+   "t": "p",
+   "en": "⟦0⟧ Clearly ⟦2⟧, so we are back in the domain ⟨4⟩⟨4.0⟩Footnote⟨/4.0⟩⟦4.1⟧⟨/4⟩ of Corollary⟨6⟩⟨/6⟩. ⟦8⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.11.1",
+   "t": "h3",
+   "en": "Closest and farthest points on a curve to a given point",
+   "zh": null
+  },
+  {
+   "i": "4.11.2",
+   "t": "p",
+   "en": "Find the points on the ellipse ⟦1⟧ that are nearest to and farthest from the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.0.0",
+   "t": "p",
+   "en": "We start by drawing a picture:",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.1",
+   "t": "li",
+   "en": "Let ⟦1⟧ be the distance from the point ⟦4⟧ on the ellipse to the point ⟦7⟧ . As was the case above, we will maximise the squared-distance. ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.2.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ lies on the ellipse we have ⟦3⟧ Note that this also shows that ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.2.2",
+   "t": "p",
+   "en": "Isolating ⟦1⟧ and substituting this into our expression for ⟦3⟧ gives ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.3",
+   "t": "li",
+   "en": "Now we can apply Corollary⟨1⟩⟨/1⟩. The endpoints of the domain give ⟦3⟧ The derivative is ⟦6⟧ Thus there are no singular points, but there is a critical point at ⟦9⟧ . The corresponding squared-distance is ⟦12⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.4.0",
+   "t": "p",
+   "en": "To summarise (and giving distances and coordinates of points):",
+   "zh": null
+  },
+  {
+   "i": "4.11.3.8.4.4",
+   "t": "p",
+   "en": "The point of maximum distance is ⟦1⟧, and the point of minimum distance is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.3",
+   "t": "p",
+   "en": "⟦0⟧ While this is another distance problem, the possible values of ⟦2⟧ are bounded, so we need Corollary⟨4⟩⟨/4⟩ rather than Theorem⟨6⟩⟨/6⟩. ⟦8⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.12.1",
+   "t": "h3",
+   "en": "Largest rectangle inside a triangle",
+   "zh": null
+  },
+  {
+   "i": "4.12.2",
+   "t": "p",
+   "en": "Find the dimensions of the rectangle of largest area that can be inscribed in an equilateral triangle of side ⟦1⟧ if one side of the rectangle lies on the base of the triangle.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.0.0",
+   "t": "p",
+   "en": "Carefully draw a picture:",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.0.4",
+   "t": "p",
+   "en": "We have drawn (on the left) the triangle in the ⟦1⟧-plane with its base on the ⟦3⟧-axis. The base has been drawn running from ⟦5⟧ to ⟦7⟧ so its centre lies at the origin. A little Pythagoras (or a little trigonometry) tells us that the height of the triangle is ⟦9⟧ Thus the vertex at the top of the triangle lies at ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.1",
+   "t": "li",
+   "en": "If we construct a rectangle that does not touch the sides of the triangle, then we can increase the dimensions of the rectangle until it touches the triangle and so make its area larger. Thus we can assume that the two top corners of the rectangle touch the triangle as drawn in the right-hand figure above.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.2",
+   "t": "li",
+   "en": "Now let the rectangle be ⟦1⟧ wide and ⟦4⟧ high. And let ⟦7⟧ denote its area. Clearly ⟦10⟧ where ⟦13⟧ and ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.3",
+   "t": "li",
+   "en": "Our construction means that the top-right corner of the rectangle will have coordinates ⟦1⟧ and lie on the line joining the top vertex of the triangle at ⟦4⟧ to the bottom-right vertex at ⟦7⟧ . In order to write the area as a function of ⟦10⟧ alone, we need the equation for this line since it will tell us how to write ⟦13⟧ as a function of ⟦16⟧ . The line has slope ⟦19⟧ and passes through the point ⟦22⟧ , so any point ⟦25⟧ on that line satisfies: ⟦28⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.4",
+   "t": "li",
+   "en": "We can now write the area as a function of ⟦1⟧ alone ⟦4⟧ with ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.5",
+   "t": "li",
+   "en": "The ends of the domain give: ⟦1⟧ The derivative is ⟦4⟧ Since this is a polynomial there are no singular points, but there is a critical point at ⟦7⟧ . There ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.6.0",
+   "t": "p",
+   "en": "Checking the question again, we see that we are asked for the dimensions rather than the area, so the answer is ⟦1⟧:",
+   "zh": null
+  },
+  {
+   "i": "4.12.3.4.6.2",
+   "t": "p",
+   "en": "The largest such rectangle has dimensions ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.12.3",
+   "t": "p",
+   "en": "⟦0⟧ Since the rectangle must sit inside the triangle, its dimensions are bounded and we will end up using Corollary⟨2⟩⟨/2⟩. ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13.1.1.0",
+   "t": "p",
+   "en": "Snell's law is named after the Dutch astronomer Willebrord Snellius who derived it in around 1621, though it was first stated accurately in 984 by Ibn Sahl.",
+   "zh": null
+  },
+  {
+   "i": "4.13.3.1.0",
+   "t": "p",
+   "en": "Named after Pierre de Fermat who described it in a letter in 1662. The beginnings of the idea, however, go back as far as Hero of Alexandria in around 60CE. Hero is credited with many inventions including the first vending machine, and a precursor of the steam engine called an aeolipile.",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "This next one is a good physics example. In it we will derive Snell's Law ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ from Fermat's principle ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ .",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.14.1",
+   "t": "h3",
+   "en": "Snell's law",
+   "zh": null
+  },
+  {
+   "i": "4.14.2",
+   "t": "p",
+   "en": "Consider the figure below which shows the trajectory of a ray of light as it passes through two different mediums (say air and water).",
+   "zh": null
+  },
+  {
+   "i": "4.14.4",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the speed of light in air and ⟦3⟧ be the speed of light in water. Fermat's principle states that a ray of light will always travel along a path that minimises the time taken. So if a ray of light travels from ⟦5⟧ (in air) to ⟦7⟧ (in water) then it will ⟨9⟩choose⟨/9⟩ the point ⟦11⟧ (on the interface) so as to minimise the total time taken. Use this idea to show Snell's law, ⟦13⟧ where ⟦15⟧ is the angle of incidence and ⟦17⟧ is the angle of refraction (as illustrated in the figure above).",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.4.0.0",
+   "t": "p",
+   "en": "We are given a figure in the statement of the problem and it contains all the relevant points and angles. However it will simplify things if we decide on a coordinate system. Let's assume that the point ⟦1⟧ lies on the ⟦3⟧-axis, at coordinates ⟦5⟧. The point ⟦7⟧ then lies above the axis at ⟦9⟧, while ⟦11⟧ lies below the axis at ⟦13⟧. This is drawn below.",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.4.1",
+   "t": "li",
+   "en": "The statement of Snell's law contains terms ⟦1⟧ and ⟦4⟧ , so it is a good idea for us to see how to express these in terms of the coordinates we have just introduced: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.4.2",
+   "t": "li",
+   "en": "Let ⟦1⟧ denote the distance ⟦4⟧ , and ⟦7⟧ denote the distance ⟦10⟧ . Then we have ⟦13⟧ If we then denote the total time taken by ⟦16⟧ , then ⟦19⟧ which is written as a function of ⟦22⟧ since all the other terms are constants.",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.4.3",
+   "t": "li",
+   "en": "Notice that as ⟦1⟧ or ⟦4⟧ the total time ⟦7⟧ and so we can apply Theorem⟨10⟩⟨/10⟩. The derivative is ⟦12⟧ Notice that the terms inside the square-roots cannot be zero or negative since they are both sums of squares and ⟦15⟧ . So there are no singular points, but there is a critical point when ⟦18⟧ , namely when ⟦21⟧ Rearrange this to get ⟦24⟧ which is exactly Snell's law.",
+   "zh": null
+  },
+  {
+   "i": "4.14.5",
+   "t": "p",
+   "en": "⟦0⟧ This problem is a little more abstract than the others we have examined, but we can still apply Theorem⟨2⟩⟨/2⟩. ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "4.15.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.15.1",
+   "t": "h3",
+   "en": "Finding the best viewing angle",
+   "zh": null
+  },
+  {
+   "i": "4.15.2",
+   "t": "p",
+   "en": "The Statue of Liberty has height ⟦1⟧m and stands on a ⟦3⟧m tall pedestal. How far from the statue should an observer stand to maximize the angle subtended by the statue at the observer's eye, which is ⟦5⟧m above the base of the pedestal?",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0.0.1.1.0",
+   "t": "p",
+   "en": "And make some healthy use of public domain clip art.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0.0",
+   "t": "p",
+   "en": "Draw a careful picture ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.0.4",
+   "t": "p",
+   "en": "and we can put in the relevant lengths and angles.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.1",
+   "t": "li",
+   "en": "The height of the statue is ⟦1⟧ m, and the height of the pedestal (above the eye) is ⟦4⟧ m. The horizontal distance from the statue to the eye is ⟦7⟧ . There are two relevant angles. First ⟦10⟧ is the angle subtended by the statue, while ⟦13⟧ is the angle subtended by the portion of the pedestal above the eye.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.2",
+   "t": "li",
+   "en": "Some trigonometry gives us ⟦1⟧ Thus ⟦4⟧ and so ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.3.0",
+   "t": "p",
+   "en": "If we allow the viewer to stand at any point in front of the statue, then ⟦1⟧. Further observe that as ⟦3⟧ or ⟦5⟧ the angle ⟦7⟧, since ⟦9⟧ and ⟦11⟧ Clearly the largest value of ⟦13⟧ will be strictly positive and so has to be taken for some ⟦15⟧. (Note the strict inequalities.) This ⟦17⟧ will be a local maximum as well as a global maximum. As ⟦19⟧ is not singular at any ⟦21⟧, we need only search for critical points.",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.3.2",
+   "t": "p",
+   "en": "A careful application of the chain rule shows that the derivative is ⟦1⟧ So a critical point occurs when ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.15.3.2.4",
+   "t": "li",
+   "en": "Thus the best place to stand approximately ⟦1⟧ m in front or behind the statue. At that point ⟦4⟧ radians or ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.15.3",
+   "t": "p",
+   "en": "⟦0⟧ Obviously if we stand too close then all the observer sees is the pedestal, while if they stand too far then everything is tiny. The best spot for taking a photograph is somewhere in between. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "4.16.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.16.1",
+   "t": "h3",
+   "en": "Moving objects around corners",
+   "zh": null
+  },
+  {
+   "i": "4.16.2",
+   "t": "p",
+   "en": "Find the length of the longest rod that can be carried horizontally (no tilting allowed) from a corridor ⟦1⟧m wide into a corridor ⟦3⟧m wide. The two corridors are perpendicular to each other.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.0.0",
+   "t": "p",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.0.0",
+   "t": "p",
+   "en": "Suppose that we are carrying the rod around the corner, then if the rod is as long as possible it must touch the corner and the outside walls of both corridors. A picture of this is show below.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.0.4",
+   "t": "p",
+   "en": "You can see that this gives rise to two similar triangles, one inside each corridor. Also the maximum length of the rod changes with the angle it makes with the walls of the corridor.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.1",
+   "t": "li",
+   "en": "Suppose that the angle between the rod and the inner wall of the ⟦1⟧ m corridor is ⟦4⟧ , as illustrated in the figure above. At the same time it will make an angle of ⟦7⟧ with the outer wall of the 3m corridor. Denote by ⟦10⟧ the length of the part of the rod forming the hypotenuse of the upper triangle in the figure above. Similarly, denote by ⟦13⟧ the length of the part of the rod forming the hypotenuse of the lower triangle in the figure above. Then ⟦16⟧ and the total length is ⟦19⟧ where ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.2.0",
+   "t": "p",
+   "en": "The length of the longest rod we can move through the corridor in this way is the minimum of ⟦1⟧. Notice that ⟦3⟧ is not defined at ⟦5⟧. Indeed we find that as ⟦7⟧ or ⟦9⟧, the length ⟦11⟧. (You should be able to picture what happens to our rod in those two limits). Clearly the minimum allowed ⟦13⟧ is going to be finite and will be achieved for some ⟦15⟧ (note the strict inequalities) and so will be a local minimum as well as a global minimum. So we only need to find zeroes of ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.2.2",
+   "t": "p",
+   "en": "Differentiating ⟦1⟧ gives ⟦3⟧ This does not exist at ⟦5⟧ (which we have already analysed) but does exist at every ⟦7⟧ and is equal to zero when the numerator is zero. Namely when ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.3.0",
+   "t": "p",
+   "en": "From this we can recover ⟦1⟧ and ⟦3⟧, without having to compute ⟦5⟧ itself. We can, for example, construct a right-angle triangle with adjacent length ⟦7⟧ and opposite length ⟦9⟧ (so that ⟦11⟧):",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.3.4",
+   "t": "p",
+   "en": "It has hypotenuse ⟦1⟧, and so ⟦3⟧ Alternatively could use the identities: ⟦5⟧ to obtain expressions for ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.16.3.2.4",
+   "t": "li",
+   "en": "Using the above expressions for ⟦1⟧ we find the minimum of ⟦4⟧ (which is the longest rod that we can move): ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Exercises",
+   "zh": null
+  },
+  {
+   "i": "5.1.0",
+   "t": "h3",
+   "en": "Exercises for ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.1.1",
+   "t": "p",
+   "en": "Identify every critical point and every singular point of ⟦1⟧ shown on the graph below. Which correspond to local extrema?",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.2.1",
+   "t": "p",
+   "en": "Estimate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.3.2",
+   "t": "p",
+   "en": "There is a critical point at ⟦1⟧. The ⟦3⟧-value of the red dot is a singular point, and a local maximum occurs there.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.4.2",
+   "t": "p",
+   "en": "When ⟦1⟧, the curve ⟦3⟧ appears to have a flat tangent line, so the ⟦5⟧ is a critical point. However, it is not a local extremum: it is not true that ⟦7⟧ for all ⟦9⟧ near 0, and it is not true that ⟦11⟧ for all ⟦13⟧ near 0.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.0.4.3",
+   "t": "p",
+   "en": "To the right of the ⟦1⟧-axis, there is a spike where the derivative of ⟦3⟧ does not exist. The ⟦5⟧-value corresponding to this spike (call it ⟦7⟧) is a singular point, and ⟦9⟧ has a local maximum at ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.1.1",
+   "t": "p",
+   "en": "Identify every critical point and every singular point of ⟦1⟧ on the graph below. Which correspond to local extrema? Which correspond to global extrema over the interval shown?",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.2.1",
+   "t": "p",
+   "en": "If the graph is discontinuous at a point, it is not differentiable at that point.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.3.2",
+   "t": "p",
+   "en": "The ⟦1⟧-coordinate corresponding to the blue dot (let's call it ⟦3⟧) is a critical point, and ⟦5⟧ has a local and global minimum at ⟦7⟧. The ⟦9⟧-coordinate corresponding to the discontinuity (let's call it ⟦11⟧) is a singular point, but there is not a global or local extremum at ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.4.2",
+   "t": "p",
+   "en": "The ⟦1⟧-coordinate corresponding to the blue dot (let's call it ⟦3⟧) is a critical point, because the tangent line to ⟦5⟧ at ⟦7⟧ is horizontal. There is no lower point nearby, and actually no lower point on the whole interval shown, so ⟦9⟧ has both a local minimum and a global minimum at ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.4.3",
+   "t": "p",
+   "en": "If a function is not continuous at a point, then it is not differentiable at that point. So, the ⟦1⟧-coordinate corresponding to the discontinuity (let's call it ⟦3⟧) is a singular point. Values of ⟦5⟧ immediately to the right of ⟦7⟧ are lower, and values immediately to the left of ⟦9⟧ are higher, so ⟦11⟧ has no local (or global) extremum at ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.1.1",
+   "t": "p",
+   "en": "Draw a graph ⟦1⟧ where ⟦3⟧ is a local maximum, but it is not a global maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.2.1",
+   "t": "p",
+   "en": "Try making a little bump at ⟦1⟧, the letting the function get quite large somewhere else.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.3.1",
+   "t": "p",
+   "en": "One possible answer is shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.4.1",
+   "t": "p",
+   "en": "One possible answer is shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.2.4.3",
+   "t": "p",
+   "en": "For every ⟦1⟧ in the red interval shown below, ⟦3⟧, so ⟦5⟧ is a local maximum. However, the point marked with a blue dot shows that ⟦7⟧ for some ⟦9⟧, so ⟦11⟧ is not a global maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.1.1.3.0",
+   "t": "li",
+   "en": "Find all critical points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.1.1.3.1",
+   "t": "li",
+   "en": "Find all singular points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.1.1.3.2",
+   "t": "li",
+   "en": "What are the possible points where local extrema of ⟦1⟧ may exist?",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.1.1",
+   "t": "p",
+   "en": "Suppose ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.2.1",
+   "t": "p",
+   "en": "Critical points are those values of ⟦1⟧ for which ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.2.2",
+   "t": "p",
+   "en": "Singular points are those values of ⟦1⟧ for which ⟦3⟧ is not differentiable.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.3.1",
+   "t": "p",
+   "en": "The critical points are ⟦1⟧ and ⟦3⟧. These two points are the only places where local extrema might exist. There are no singular points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.4.1",
+   "t": "p",
+   "en": "Critical points are those values of ⟦1⟧ for which ⟦3⟧, and singular points are those values of ⟦5⟧ for which ⟦7⟧ is not differentiable. So, we ought to find ⟦9⟧. Using the quotient rule, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.4.2",
+   "t": "p",
+   "en": "(a) The derivative ⟦1⟧ is zero when ⟦3⟧ and when ⟦5⟧, so those are the critical points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.4.3",
+   "t": "p",
+   "en": "(b) The denominator of ⟦1⟧ is never zero, so the derivative ⟦3⟧ exists for all ⟦5⟧ and ⟦7⟧ has no singular points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.2.0.4.4",
+   "t": "p",
+   "en": "(c) Theorem⟨1⟩⟨/1⟩ tells us that local extrema of ⟦3⟧ can only occur at critical points and singular points. So, the possible points where extrema of ⟦5⟧ may exist are ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.1.1",
+   "t": "p",
+   "en": "Below are a number of curves, all of which have a singular point at ⟦1⟧. For each, label whether ⟦3⟧ is a local maximum, a local minimum, or neither.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.2.1",
+   "t": "p",
+   "en": "We're only after local extrema, not global. Let ⟦1⟧ be our function. If there is some interval around ⟦3⟧ where nothing is bigger than ⟦5⟧, then ⟦7⟧ is a local maximum, whether or not it is a maximum overall.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.4.2",
+   "t": "p",
+   "en": "For the first curve, the function's value at ⟦1⟧ (that is, the ⟦3⟧-value of the solid dot) is higher than anything around it. So, it's a local maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.4.3",
+   "t": "p",
+   "en": "For the second curve, the function's value at ⟦1⟧ (that is, the ⟦3⟧-value of the solid dot) is higher than everything to the left, but lower than values immediately to the right. (On the graph reproduced below, ⟦5⟧ is higher than everything in the red section, and lower than everything in the blue section.) So, it is neither a local max nor a local min.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.4.5",
+   "t": "p",
+   "en": "Similarly, for the third curve, ⟦1⟧ is lower than the values to the right of it, and higher than values to the left of it, so it is neither a local minimum nor a local maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0.4.6",
+   "t": "p",
+   "en": "In the final curve, ⟦1⟧ (remember--this is the ⟦3⟧-value of the solid dot) is higher than everything immediately to the left or right of it (for instance, over the interval marked in red below), so it is a local maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.1.1",
+   "t": "p",
+   "en": "Draw a graph ⟦1⟧ where ⟦3⟧ is a local maximum, but ⟦5⟧ is not a critical point or an endpoint.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.2.1",
+   "t": "p",
+   "en": "By Theorem⟨1⟩⟨/1⟩, if ⟦3⟧ not a critical point, then it must be a singular point.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.3.1",
+   "t": "p",
+   "en": "There are many possible answers. Every answer must have ⟦1⟧ as a singular point strictly inside the domain of ⟦3⟧. Two possibilities are shown below.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1.4.1",
+   "t": "p",
+   "en": "The question specifies that ⟦1⟧ must not be an endpoint. By Theorem⟨3⟩⟨/3⟩, if ⟦5⟧ not a critical point, then it must be a singular point. That is, ⟦7⟧ is not differentiable at ⟦9⟧. Two possibilities are shown below, but there are infinitely many possible answers.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.1.2",
+   "t": "p",
+   "en": "Find all critical points and all singular points of ⟦1⟧. You do not have to specify whether a point is critical or singular.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.2.1",
+   "t": "p",
+   "en": "You should be able to figure out the global minima of ⟦1⟧ in your head.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.2.2",
+   "t": "p",
+   "en": "Remember with absolute values, ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.1",
+   "t": "p",
+   "en": "Critical points are those values of ⟦1⟧ for which ⟦3⟧, and singular points are those values of ⟦5⟧ for which ⟦7⟧ is not differentiable. So, we ought to find ⟦9⟧. Since ⟦11⟧ has an absolute value sign, let's re-write it in a version that is friendlier to differentiation. Remember that ⟦13⟧ when ⟦15⟧, and ⟦17⟧ when ⟦19⟧. ⟦21⟧ We are tempted to say that the derivative doesn't exist when ⟦23⟧ and ⟦25⟧, but be careful-- we don't actually know that yet. The formulas we have for the ⟦27⟧ are only good when ⟦29⟧ is ⟨31⟩not⟨/31⟩ ⟦33⟧ or ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.2",
+   "t": "p",
+   "en": "The middle formula ⟦1⟧ tells us ⟦3⟧ is a critical point: when ⟦5⟧, ⟦7⟧ is given by the middle line, and it is 0. Note that ⟦9⟧ also makes the top formula 0, but ⟦11⟧ is not given by the top formula, so that doesn't matter.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.3",
+   "t": "p",
+   "en": "What we've concluded so far is that ⟦1⟧ is a critical point of ⟦3⟧, and ⟦5⟧ has no other critical points or singular points when ⟦7⟧. It remains to figure out what's going on at ⟦9⟧ and ⟦11⟧. One way to do this is to use the definition of the derivative to figure out what ⟦13⟧ and ⟦15⟧ are, if they exist. This is somewhat laborious. Let's look for a better way.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.0",
+   "t": "li",
+   "en": "First, let's notice that ⟦1⟧ is defined for all values of ⟦4⟧ , thanks to that handy absolute value sign.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.1",
+   "t": "li",
+   "en": "Next, notice ⟦1⟧ for all ⟦4⟧ , since square roots never give a negative value.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.2",
+   "t": "li",
+   "en": "Then if there is some value of ⟦1⟧ that gives ⟦4⟧ , that ⟦7⟧ gives a global minimum, and therefore a local minimum.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.3",
+   "t": "li",
+   "en": "⟦0⟧ exactly when ⟦3⟧ , which occurs at ⟦6⟧ and ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.4",
+   "t": "li",
+   "en": "Therefore, ⟦1⟧ has global and local minima at ⟦4⟧ and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.4.0.5",
+   "t": "li",
+   "en": "So, ⟦1⟧ and ⟦4⟧ are critical points or singular points by Theorem⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.5",
+   "t": "p",
+   "en": "So, all together:",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.6",
+   "t": "p",
+   "en": "⟦0⟧ is a critical point, and ⟦2⟧ and ⟦4⟧ are critical points or singular points (but we don't know which).",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.7",
+   "t": "p",
+   "en": "Remark: if you would like a review of how to use the definition of the derivative, below we show that ⟦1⟧ is not differentiable at ⟦3⟧. (In fact, ⟦5⟧ and ⟦7⟧ are both singular points.)",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2.4.8",
+   "t": "p",
+   "en": "⟦0⟧ so ⟦2⟧ is not differentiable at ⟦4⟧. Therefore, ⟦6⟧ is a singular point.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.1.1",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ is the constant function ⟦3⟧. What are the critical points and singular points of ⟦5⟧? What are its local and global maxima and minima?",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.2.1",
+   "t": "p",
+   "en": "Review the definitions of critical points and extrema: Definition⟨1⟩⟨/1⟩ and Definition⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.3.1",
+   "t": "p",
+   "en": "Every real number ⟦1⟧ is a critical point of ⟦3⟧, and ⟦5⟧ has a local and global maximum and minimum at ⟦7⟧. There are no singular points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.4.1",
+   "t": "p",
+   "en": "For any real number ⟦1⟧, ⟦3⟧ is in the domain of ⟦5⟧ and ⟦7⟧ exists and is equal to zero. So, following Definition⟨9⟩⟨/9⟩, every real number is a critical point of ⟦11⟧, and ⟦13⟧ has no singular points.",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.3.4.2",
+   "t": "p",
+   "en": "For every number ⟦1⟧, let ⟦3⟧ and ⟦5⟧, so ⟦7⟧. Then ⟦9⟧ is defined for every ⟦11⟧ in the interval ⟦13⟧, and ⟦15⟧ for every ⟦17⟧. That means ⟦19⟧ and ⟦21⟧. So, comparing with Definition⟨23⟩⟨/23⟩, we see that ⟦25⟧ has a global and local maximum AND minimum at every real number ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "h3",
+   "en": "Exercises for ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.1.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ is defined over all real numbers",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.1.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ has a global max but no global min.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.1.1",
+   "t": "p",
+   "en": "Sketch a function ⟦1⟧ such that: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.2.1",
+   "t": "p",
+   "en": "One way to avoid a global minimum is to have ⟦1⟧. Since ⟦3⟧ keeps getting lower and lower, there is no one value that is the lowest.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.3.1",
+   "t": "p",
+   "en": "Two examples are given below, but many are possible.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.4.1",
+   "t": "p",
+   "en": "Two examples are given below, but many are possible.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.0.4.3",
+   "t": "p",
+   "en": "If ⟦1⟧ or ⟦3⟧, then ⟦5⟧ has a global maximum at ⟦7⟧. Since ⟦9⟧ keeps getting more and more strongly negative as ⟦11⟧ gets farther and farther from 0, ⟦13⟧ has no global minimum.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.1.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ is defined over all real numbers",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.1.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ is always positive",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.1.1.3.2",
+   "t": "li",
+   "en": "⟦0⟧ has no global max and no global min.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.1.1",
+   "t": "p",
+   "en": "Sketch a function ⟦1⟧ such that: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.2.1",
+   "t": "p",
+   "en": "Try allowing the function to approach the ⟦1⟧-axis without ever touching it.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.3.1",
+   "t": "p",
+   "en": "Two examples are given below, but many are possible.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.1",
+   "t": "p",
+   "en": "Two examples are given below, but many are possible.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.3",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ for all ⟦5⟧. As we move left along the ⟦7⟧-axis, ⟦9⟧ gets smaller and smaller, approaching 0 but never reaching it. Since ⟦11⟧ gets smaller and smaller as we move left, there is no global minimum. Likewise, ⟦13⟧ increases more and more as we move right, so there is no maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.5",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ for all ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.6",
+   "t": "p",
+   "en": "As we move left along the ⟦1⟧-axis, ⟦3⟧ gets smaller and smaller, approaching ⟦5⟧ but never reaching it. Since ⟦7⟧ gets smaller and smaller as we move left, there is no global minimum.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.1.4.7",
+   "t": "p",
+   "en": "Likewise, as we move right along the ⟦1⟧-axis, ⟦3⟧ gets bigger and bigger, approaching ⟦5⟧ but never reaching it. Since ⟦7⟧ gets bigger and bigger as we move right, there is no global maximum.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.1.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ is defined over all real numbers",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.1.1.3.1",
+   "t": "li",
+   "en": "⟦0⟧ has a global minimum at ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.1.1.3.2",
+   "t": "li",
+   "en": "⟦0⟧ has a global minimum at ⟦3⟧ , too.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.1.1",
+   "t": "p",
+   "en": "Sketch a function ⟦1⟧ such that: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.2.1",
+   "t": "p",
+   "en": "Since the global minimum value occurs at ⟦1⟧ and ⟦3⟧, it must be true that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.3.1",
+   "t": "p",
+   "en": "One possible answer:",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is a global minimum, ⟦3⟧ for all ⟦5⟧, and so in particular ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.4.2",
+   "t": "p",
+   "en": "Similarly, ⟦1⟧ for all ⟦3⟧, so in particular ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.4.3",
+   "t": "p",
+   "en": "Since ⟦1⟧ AND ⟦3⟧, it must be true that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.1.2.4.4",
+   "t": "p",
+   "en": "A sketch of one such graph is below.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.1.1",
+   "t": "p",
+   "en": "⟦0⟧. Find all global extrema on the interval ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.2.1",
+   "t": "p",
+   "en": "Global extrema will either occur at critical points in the interval ⟦1⟧ or at the endpoints ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.3.1",
+   "t": "p",
+   "en": "The global maximum is 45 at ⟦1⟧ and the global minimum is ⟦3⟧ at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.1",
+   "t": "p",
+   "en": "Global extrema will occur at critical or singular points in the interval ⟦1⟧ or at the endpoints ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.2",
+   "t": "p",
+   "en": "⟦0⟧. Since this is defined for all real numbers, there are no singular points. The only time ⟦2⟧ is when ⟦4⟧. This is inside the interval ⟦6⟧. So, our points to check are ⟦8⟧ and ⟦10⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.3.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.3.0.0.1.1",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.3.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.3.0.0.1.3",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0.4.4",
+   "t": "p",
+   "en": "The global maximum is 45 at ⟦1⟧ and the global minimum is ⟦3⟧ at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.1.1",
+   "t": "p",
+   "en": "⟦0⟧. Find all global extrema on the interval ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.2.1",
+   "t": "p",
+   "en": "You only need to consider critical points that are in the interval ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.3.1",
+   "t": "p",
+   "en": "The global maximum over the interval is ⟦1⟧ at ⟦3⟧, and the global minimum is ⟦5⟧ at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.1",
+   "t": "p",
+   "en": "Global extrema will occur at the endpoints of the interval, ⟦1⟧ and ⟦3⟧, or at singular or critical points inside the interval. Since ⟦5⟧ is a polynomial, it is differentiable everywhere, so there are no singular points. To find the critical points, we set the derivative equal to zero. ⟦7⟧ The only critical point inside the interval is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.2.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.2.0.0.1.1",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.2.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.2.0.0.1.3",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1.4.3",
+   "t": "p",
+   "en": "The global maximum over the interval is ⟦1⟧ at ⟦3⟧, and the global minimum is ⟦5⟧ at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "h3",
+   "en": "Exercises for ⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.0.0",
+   "t": "p",
+   "en": "For Questions ⟨2⟩⟨/2⟩ through ⟨4⟩⟨/4⟩, the quantity to optimize is already given to you as a function of a single variable.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.1.0.0",
+   "t": "p",
+   "en": "2015Q",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.2.1",
+   "t": "p",
+   "en": "Find the global maximum and the global minimum for ⟦1⟧ on the interval ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.3.1",
+   "t": "p",
+   "en": "Factor the derivative.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.4.1",
+   "t": "p",
+   "en": "The global maximum is ⟦1⟧, the global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.1",
+   "t": "p",
+   "en": "We compute ⟦1⟧, which means that ⟦3⟧ has no singular points (i.e., it is differentiable for all values of ⟦5⟧), but it has two critical points: ⟦7⟧ Note, however, that ⟦9⟧ is not in the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.2",
+   "t": "p",
+   "en": "The global maximum and the global minimum for ⟦1⟧ on the interval ⟦3⟧ will occur at ⟦5⟧, ⟦7⟧, or ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.3.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.3.0.0.1.1",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.3.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.3.0.0.1.3",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.1.5.4",
+   "t": "p",
+   "en": "So, the global maximum is ⟦1⟧ while the global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.1.0.0",
+   "t": "p",
+   "en": "2015Q",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.2.1",
+   "t": "p",
+   "en": "Find the global maximum and the global minimum for ⟦1⟧ on the interval ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.3.1",
+   "t": "p",
+   "en": "Remember to test endpoints.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.4.1",
+   "t": "p",
+   "en": "Global maximum is ⟦1⟧, global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.1",
+   "t": "p",
+   "en": "We compute ⟦1⟧, which means that ⟦3⟧ has no singular points (i.e., it is differentiable for all values of ⟦5⟧), but it has two critical points: ⟦7⟧ Note, however, that ⟦9⟧ is not in the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.2",
+   "t": "p",
+   "en": "The global maximum and the global minimum for ⟦1⟧ on the interval ⟦3⟧ will occur at ⟦5⟧, ⟦7⟧, or ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.3.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.3.0.0.1.1",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.3.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.3.0.0.1.3",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.2.5.4",
+   "t": "p",
+   "en": "So, the global maximum is ⟦1⟧ while the global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.1.0.0",
+   "t": "p",
+   "en": "2015Q",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.2.1",
+   "t": "p",
+   "en": "Find the global maximum and the global minimum for ⟦1⟧ on the interval ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.3.1",
+   "t": "p",
+   "en": "Global maximum is ⟦1⟧, global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.1",
+   "t": "p",
+   "en": "We compute ⟦1⟧, which means that ⟦3⟧ has no singular points (i.e., it is differentiable for all values of ⟦5⟧), but it has the two critical points: ⟦7⟧ and ⟦9⟧. Note, however, ⟦11⟧ is not in the interval ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.2.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.2.0.0.1.1",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.2.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.2.0.0.1.3",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.3.4.3",
+   "t": "p",
+   "en": "So, the global maximum is ⟦1⟧ while the global minimum is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.4.0",
+   "t": "p",
+   "en": "For Questions⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩, you can decide whether a critical point is a local extremum by considering the derivative of the function.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.1.0.0",
+   "t": "p",
+   "en": "2015Q",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.2.1",
+   "t": "p",
+   "en": "Consider the function ⟦1⟧. What are the coordinates of the local maximum of ⟦3⟧? What are the coordinates of the local minimum of ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.3.1",
+   "t": "p",
+   "en": "One way to decide whether a critical point ⟦1⟧ is a local extremum is to consider the first derivative. For example: if ⟦3⟧ is negative for all ⟦5⟧ just to the left of ⟦7⟧, and positive for all ⟦9⟧ just to the right of ⟦11⟧, then ⟦13⟧ decreases up till ⟦15⟧, then increases after ⟦17⟧, so ⟦19⟧ has a local minimum at ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.4.1",
+   "t": "p",
+   "en": "Local max at ⟦1⟧, local min at ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is a polynomial, it has no singular points. We compute its critical points: ⟦3⟧ Notice as ⟦5⟧, ⟦7⟧, and as ⟦9⟧ ⟦11⟧. So Theorem⟨13⟩⟨/13⟩ doesn't exactly apply. Instead, let's consider the signs of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.2.0.0.2.1",
+   "t": "td",
+   "en": "increasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.2.0.0.2.2",
+   "t": "td",
+   "en": "decreasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.2.0.0.2.3",
+   "t": "td",
+   "en": "increasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.5.5.3",
+   "t": "p",
+   "en": "So, ⟦1⟧ increases until ⟦3⟧, then decreases. That means ⟦5⟧ has a local maximum at ⟦7⟧. The function decreases from ⟦9⟧ until ⟦11⟧, after which is increases, so ⟦13⟧ has a local minimum at ⟦15⟧. We compute ⟦17⟧ and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.1.0.0",
+   "t": "p",
+   "en": "2015Q",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.2.1",
+   "t": "p",
+   "en": "Consider the function ⟦1⟧. What are the coordinates of the local maximum of ⟦3⟧? What are the coordinates of the local minimum of ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.3.1",
+   "t": "p",
+   "en": "One way to decide whether a critical point ⟦1⟧ is a local extremum is to consider the first derivative. For example: if ⟦3⟧ is negative for all ⟦5⟧ just to the left of ⟦7⟧, and positive for all ⟦9⟧ just to the right of ⟦11⟧, then ⟦13⟧ decreases up till ⟦15⟧, then increases after ⟦17⟧, so ⟦19⟧ has a local minimum at ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.4.1",
+   "t": "p",
+   "en": "⟦0⟧ max, and ⟦2⟧ min",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is a polynomial, it has no singular points. We compute its critical points: ⟦3⟧ Notice as ⟦5⟧, ⟦7⟧, and as ⟦9⟧ ⟦11⟧. So Theorem⟨13⟩⟨/13⟩ doesn't exactly apply. Instead, let's consider the signs of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.2.0.0.2.1",
+   "t": "td",
+   "en": "increasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.2.0.0.2.2",
+   "t": "td",
+   "en": "decreasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.2.0.0.2.3",
+   "t": "td",
+   "en": "increasing",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.3",
+   "t": "p",
+   "en": "So, ⟦1⟧ increases until ⟦3⟧, then decreases. That means ⟦5⟧ has a local maximum at ⟦7⟧. The function decreases from ⟦9⟧ until ⟦11⟧, after which is increases, so ⟦13⟧ has a local minimum at ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.6.5.4",
+   "t": "p",
+   "en": "We compute ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.7.0",
+   "t": "p",
+   "en": "For Questions ⟨1⟩⟨/1⟩ through ⟨3⟩⟨/3⟩, you will have to find an expression for the quantity you want to optimize as a function of a single variable.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.1.0.0",
+   "t": "p",
+   "en": "1999H, 2012H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.2.1",
+   "t": "p",
+   "en": "You are in a dune buggy at a point ⟦1⟧ in the desert, 12 km due south of the nearest point ⟦3⟧ on a straight east-west road. You want to get to a town ⟦5⟧ on the road ⟦7⟧ km east of ⟦9⟧. If your dune buggy can travel at an average speed of 15 km/hr through the desert and 30 km/hr along the road, towards what point ⟦11⟧ on the road should you head to minimize your travel time from ⟦13⟧ to ⟦15⟧?",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.3.1",
+   "t": "p",
+   "en": "Start with a formula for travel time from ⟦1⟧ to ⟦3⟧. You might want to assign a variable to the distance from ⟦5⟧ where your buggy first reaches the road.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.4.1",
+   "t": "p",
+   "en": "⟦0⟧ should be ⟦2⟧ kilometres from ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.5.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is a distance of ⟦3⟧ from ⟦5⟧. Then it is a distance of ⟦7⟧ from ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.5.3",
+   "t": "p",
+   "en": "Using the Pythagorean Theorem, the distance from ⟦1⟧ to ⟦3⟧ is ⟦5⟧ kilometres, and the buggy travels 15 kph over this off-road stretch. The travel time from ⟦7⟧ to ⟦9⟧ is ⟦11⟧ hours.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.8.5.4",
+   "t": "p",
+   "en": "The distance from ⟦1⟧ to ⟦3⟧ is ⟦5⟧ kilometres, and the dune buggy travels ⟦7⟧ kph along this road. The travel time from ⟦9⟧ to ⟦11⟧ is ⟦13⟧ hours. So, the total travel time is ⟦15⟧ We wish to minimize this for ⟦17⟧. We will test all singular points, critical points, and endpoints to find which yields the smallest value of ⟦19⟧. Since there are no singular points, we begin by locating the critical points. ⟦21⟧ So the minimum travel times must be one of ⟦23⟧, ⟦25⟧, and ⟦27⟧. ⟦29⟧ So ⟦31⟧ should be ⟦33⟧ km from ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.1.0.0",
+   "t": "p",
+   "en": "1997D",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.2.1",
+   "t": "p",
+   "en": "A closed three dimensional box is to be constructed in such a way that its volume is 4500 cm⟦1⟧. It is also specified that the length of the base is 3 times the width of the base. Find the dimensions of the box that satisfies these conditions and has the minimum possible surface area. Justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.3.1",
+   "t": "p",
+   "en": "A box has three dimensions; make variables for them, and write the relations given in the problem in terms of these variables.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and ⟦3⟧ denote the length, width and height of the box respectively. We are told that ⟦5⟧ and that ⟦7⟧. Hence ⟦9⟧. The surface area of the box is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.9.5.3",
+   "t": "p",
+   "en": "As ⟦1⟧ tends to zero or to infinity, the surface area approaches infinity. By Theorem⟨3⟩⟨/3⟩ the minimum surface area must occur at a critical point of ⟦5⟧. ⟦7⟧ The dimensions of the box with minimum surface area are ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.1.0.0",
+   "t": "p",
+   "en": "1996D",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.2.1",
+   "t": "p",
+   "en": "A closed rectangular container with a square base is to be made from two different materials. The material for the base costs $5 per square metre, while the material for the other five sides costs $1 per square metre. Find the dimensions of the container which has the largest possible volume if the total cost of materials is $72.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.3.1",
+   "t": "p",
+   "en": "Find a formula for the cost of the base, and another formula for the cost of the other sides. The total cost is the sum of these two formulas.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.5.1",
+   "t": "p",
+   "en": "Let the length of the sides of the square base be ⟦1⟧ metres and let the height be ⟦3⟧ metres. The area of the base is ⟦5⟧, the area of the top is ⟦7⟧ and the area of each of the remaining four sides is ⟦9⟧ so the total cost is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.10.5.2",
+   "t": "p",
+   "en": "Solving for ⟦1⟧ ⟦3⟧ The volume is ⟦5⟧ This is the function we want to maximize. Since volume is never negative, the endpoints of the functions are the values of ⟦7⟧ that make the volume 0. So, the maximum volume will not occur at an endpoint, it will occur at a critical point. The only critical point is ⟦9⟧: ⟦11⟧ The desired dimensions are ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.1.0.0",
+   "t": "p",
+   "en": "1998H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.2.1.11.0",
+   "t": "li",
+   "en": "The triangle ⟦1⟧ contains the first quadrant portion of the unit circle ⟦4⟧ and",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.2.1.11.1",
+   "t": "li",
+   "en": "the area of the triangle ⟦1⟧ is as small as possible.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.2.1",
+   "t": "p",
+   "en": "Find a point ⟦1⟧ on the positive ⟦3⟧--axis and a point ⟦5⟧ on the positive ⟦7⟧--axis such that (taking ⟦9⟧) ⟦11⟧ A complete and careful mathematical justification of property ⟨13⟩⟨/13⟩ is required.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.3.1",
+   "t": "p",
+   "en": "The setup is this:",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.5.1",
+   "t": "p",
+   "en": "It suffices to consider ⟦1⟧ and ⟦3⟧ such that the line ⟦5⟧ is tangent to the circle. Otherwise we could reduce the area of the triangle by, for example, holding ⟦7⟧ fixed and reducing ⟦9⟧. So let ⟦11⟧ and ⟦13⟧ be the ⟦15⟧-- and ⟦17⟧--intercepts of the line tangent to the circle at ⟦19⟧. Then ⟦21⟧ and ⟦23⟧. The area of the triangle is ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.11.5.3",
+   "t": "p",
+   "en": "This is a minimum when ⟦1⟧ is a maximum. That is when ⟦3⟧. Hence ⟦5⟧ and ⟦7⟧. That is, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.1.0.0",
+   "t": "p",
+   "en": "2006H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.2.1",
+   "t": "p",
+   "en": "A rectangle is inscribed in a semicircle of radius ⟦1⟧ so that one side of the rectangle lies along a diameter of the semicircle. Find the largest possible perimeter of such a rectangle, if it exists, or explain why it does not. Do the same for the smallest possible perimeter.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.3.1",
+   "t": "p",
+   "en": "Put the whole system on ⟦1⟧-axes, so that you can easily describe the pieces using ⟦3⟧-coordinates.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.4.1",
+   "t": "p",
+   "en": "The largest possible perimeter is ⟦1⟧ and the smallest possible perimeter is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.1",
+   "t": "p",
+   "en": "For ease of notation, we place the semicircle on a Cartesian plane with diameter along the ⟦1⟧-axis and centre at the origin.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.3",
+   "t": "p",
+   "en": "If ⟦1⟧ is the point where the rectangle touches the diameter to the right of the ⟦3⟧-axis, then ⟦5⟧ is the width of the rectangle. The origin and the two right corners of the rectangle form a right triangle with hypotenuse ⟦7⟧, so by the Pythagorean Theorem, the upper right hand corner of the rectangle is at ⟦9⟧. The perimeter of the rectangle is given by the function: ⟦11⟧ Note that since our perimeter formula was defined to work only for ⟦13⟧ in ⟦15⟧, we neglect the negative square root, ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.4",
+   "t": "p",
+   "en": "Now, we find the size of the perimeter at the critical point and the endpoints:",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.5.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.5.0.0.1.1",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.5.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.5.0.0.1.3",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.6",
+   "t": "p",
+   "en": "So, the largest possible perimeter is ⟦1⟧ and the smallest possible perimeter is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.12.5.7",
+   "t": "p",
+   "en": "Remark: as a check on the correctness of our formula for ⟦1⟧, when ⟦3⟧ the rectangle degenerates to the line segment from ⟦5⟧ to ⟦7⟧. The perimeter of this ⟨9⟩width zero rectangle⟨/9⟩ is ⟦11⟧, agreeing with ⟦13⟧. Similarly, when ⟦15⟧ the rectangle degenerates to the line segment from ⟦17⟧ to ⟦19⟧. The perimeter of this ⟨21⟩width zero rectangle⟨/21⟩ is ⟦23⟧, agreeing with ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.1.0.0",
+   "t": "p",
+   "en": "2009H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.2.1.3.1.0",
+   "t": "p",
+   "en": "Food is often packaged in cylinders, and companies wouldn't want to waste the metal they are made out of. So, you might expect the dimensions you find in this problem to describe a tin of, say, cat food. ⟨1⟩Read here⟨/1⟩ about why this ⟨3⟩isn't⟨/3⟩ the case.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.2.1",
+   "t": "p",
+   "en": "Find the maximal possible volume of a cylinder with surface area ⟦1⟧. ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.3.1",
+   "t": "p",
+   "en": "The surface area consists of two discs and a strip. Find the areas of these pieces.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.3.2",
+   "t": "p",
+   "en": "The volume of a cylinder with radius ⟦1⟧ and height ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.5.1",
+   "t": "p",
+   "en": "Let the cylinder have radius ⟦1⟧ and height ⟦3⟧. If we imagine popping off the ends, they are two circular disks, each with surface area ⟦5⟧. Then we imagine unrolling the remaining tube. It has height ⟦7⟧, and its other dimension is given by the circumference of the disks, which is ⟦9⟧. Then the area of the ⟨11⟩unrolled tube⟨/11⟩ is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.5.3",
+   "t": "p",
+   "en": "So, the surface area is ⟦1⟧. Since the area is given as ⟦3⟧, we can solve for ⟦5⟧: ⟦7⟧ Then we can write the volume as a function of the variable ⟦9⟧ and the constant ⟦11⟧: ⟦13⟧ We should also check the volume of the cylinder at the endpoints of the function. Since ⟦15⟧, one endpoint is ⟦17⟧. Since ⟦19⟧, and ⟦21⟧ grows as ⟦23⟧ shrinks, the other endpoint is whatever value of ⟦25⟧ causes ⟦27⟧ to be 0. We could find this value of ⟦29⟧, but it's not strictly necessary: when ⟦31⟧, the volume of the cylinder is zero, and when ⟦33⟧, the volume of the cylinder is still zero. So, the maximum volume does not occur at the endpoints.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.5.4",
+   "t": "p",
+   "en": "Therefore, the maximum volume is achieved at the critical point, where ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.13.5.5",
+   "t": "p",
+   "en": "Remark: as a check, ⟦1⟧ has units ⟦3⟧ and, because of the ⟦5⟧, our answer has units ⟦7⟧, which are the correct units for a volume.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.1.0.0",
+   "t": "p",
+   "en": "2007H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.2.1",
+   "t": "p",
+   "en": "What is the largest possible area of a window, with perimeter ⟦1⟧, in the shape of a rectangle with a semicircle on top (so the diameter of the semicircle equals the width of the rectangle)?",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.3.1",
+   "t": "p",
+   "en": "If the circle has radius ⟦1⟧, and the entire window has perimeter ⟦3⟧, what is the height of the rectangle?",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.5.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the radius of the semicircle, and let ⟦3⟧ be the height of the recangle.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.5.3",
+   "t": "p",
+   "en": "Since the perimeter is required to be ⟦1⟧, the height, ⟦3⟧, of the rectangle must obey ⟦5⟧ So the area is ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.5.4",
+   "t": "p",
+   "en": "Now we want to know what radius yields the maximum area. We notice that ⟦1⟧ for ⟦3⟧ and ⟦5⟧ for ⟦7⟧. So, ⟦9⟧ is increasing until the critical point, then decreasing after it. That means ⟨11⟩the global maximum occurs at the critical point,⟨/11⟩ ⟦13⟧. The maximum area is ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.14.5.5",
+   "t": "p",
+   "en": "Remark: another way to see that the global maximum occurs at the critical point is to compare the area at the critical point to the areas at the endpoints of the function. The smallest value of ⟦1⟧ is 0, while the biggest is ⟦3⟧ (when the shape is simply a half-circle). Comparing ⟦5⟧, ⟦7⟧, and ⟦9⟧ is somewhat laborious, but certainly possible.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.1.0.0",
+   "t": "p",
+   "en": "2010H",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.2.1.13.0",
+   "t": "li",
+   "en": "Find the dimensions of the baking pan with the maximum capacity (i.e., maximum volume). Prove that your answer yields the baking pan with maximum capacity. Your answer will depend on the value of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.2.1.13.1",
+   "t": "li",
+   "en": "Find the value of the constant ⟦1⟧ that yields the baking pan with maximum capacity and give the dimensions of the resulting baking pan. Prove that your answer yields the baking pan with maximum capacity.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.2.1",
+   "t": "p",
+   "en": "Consider an open-top rectangular baking pan with base dimensions ⟦1⟧ centimetres by ⟦3⟧ centimetres and height ⟦5⟧ centimetres that is made from ⟦7⟧ square centimetres of tin plate. Suppose ⟦9⟧ for some fixed constant ⟦11⟧. ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧, ⟦3⟧, and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.3.3",
+   "t": "p",
+   "en": "(The dimensions of the resulting baking pan are ⟦1⟧ and ⟦3⟧.)",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.4.2.0.0.0",
+   "t": "p",
+   "en": "The surface area of the pan is ⟦1⟧ and the volume of the pan is ⟦3⟧. Assuming that all ⟦5⟧ is used, we have the constraint ⟦7⟧ So ⟦9⟧ The derivative ⟦11⟧ is 0 when ⟦13⟧. The derivative is positive (i.e. ⟦15⟧ is increasing) for ⟦17⟧ and is negative (i.e. ⟦19⟧ is decreasing) for ⟦21⟧. So the pan of maximum volume has dimensions ⟦23⟧, ⟦25⟧ and ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.1.15.4.2.0.1.0",
+   "t": "p",
+   "en": "The volume of the pan from part (a) is ⟦1⟧ Since ⟦3⟧ the volume is increasing with ⟦5⟧ for ⟦7⟧ and decreasing with ⟦9⟧ for ⟦11⟧. So the maximum volume is achieved for ⟦13⟧ (a square base).",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.1.0.0",
+   "t": "p",
+   "en": "1999H",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.2.1.5.0",
+   "t": "li",
+   "en": "Find ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.2.1.5.1",
+   "t": "li",
+   "en": "At what value of ⟦1⟧ does the curve ⟦4⟧ have a horizontal tangent line?",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.2.1.5.2",
+   "t": "li",
+   "en": "Does the function ⟦1⟧ have a local maximum, a local minimum, or neither of these at the point ⟦4⟧ found in part ⟨7⟩⟨/7⟩?",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ for ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.3.1",
+   "t": "p",
+   "en": "Use logarithmic differentiation to find ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.4.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.4.2",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.4.3",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ local minimum",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.5.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ We use logarithmic differentiation. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.5.2",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ Since ⟦2⟧, ⟦4⟧. Therefore, ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.5.3",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ Since ⟦2⟧, ⟦4⟧. So, the sign of ⟦6⟧ is the same as the sign of ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0.5.4",
+   "t": "p",
+   "en": "For ⟦1⟧, ⟦3⟧ and ⟦5⟧. That is, ⟦7⟧ decreases as ⟦9⟧ increases, when ⟦11⟧. For ⟦13⟧, ⟦15⟧ and ⟦17⟧. That is, ⟦19⟧ increases as ⟦21⟧ increases, when ⟦23⟧. Hence ⟦25⟧ is a {local minimum} at ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.1.0.0",
+   "t": "p",
+   "en": "2011H",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.2.1",
+   "t": "p",
+   "en": "A length of wire is cut into two pieces, one of which is bent to form a circle, the other to form a square. How should the wire be cut if the area enclosed by the two curves is maximized? How should the wire be cut if the area enclosed by the two curves is minimized? Justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.3.1",
+   "t": "p",
+   "en": "When you are finding the global extrema of a function, remember to check endpoints as well as critical points.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.4.1",
+   "t": "p",
+   "en": "Maximum area: do not cut, make a circle and no square.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.4.2",
+   "t": "p",
+   "en": "Minimum area: make a square out of a piece that is ⟦1⟧ of the total length of the wire.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.1",
+   "t": "p",
+   "en": "Call the length of the wire ⟦1⟧ units and suppose that it is cut ⟦3⟧ units from one end. Make the square from the piece of length ⟦5⟧, and make the circle from the remaining piece of length ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.2",
+   "t": "p",
+   "en": "The square has perimeter ⟦1⟧, so its side length is ⟦3⟧ and its area is ⟦5⟧. The circle has circumference ⟦7⟧, so its radius is ⟦9⟧ and its area is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.3",
+   "t": "p",
+   "en": "The area enclosed by the shapes, when the square is made from a length of size ⟦1⟧, is ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.4.0.0.1.0",
+   "t": "td",
+   "en": "type",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.4.0.0.1.1",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.4.0.0.1.2",
+   "t": "td",
+   "en": "endpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.4.0.0.1.3",
+   "t": "td",
+   "en": "critical point",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.5",
+   "t": "p",
+   "en": "It seems obnoxious to evaluate ⟦1⟧, and the problem doesn't ask for it--but we still have to figure out whether it is a global max or min.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.6",
+   "t": "p",
+   "en": "When ⟦1⟧, ⟦3⟧, and when ⟦5⟧, ⟦7⟧. So, ⟦9⟧ is decreasing until ⟦11⟧, then increasing. That means our critical point ⟦13⟧ is a local minimum.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.7",
+   "t": "p",
+   "en": "So, the minimum occurs at the only critical point, which is ⟦1⟧. This corresponds to ⟦3⟧: the proportion of the wire that is cut is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1.5.8",
+   "t": "p",
+   "en": "The maximum has to be either at ⟦1⟧ or at ⟦3⟧. As ⟦5⟧, the maximum has ⟦7⟧ (that is, no square).",
+   "zh": null
+  }
+ ]
+}

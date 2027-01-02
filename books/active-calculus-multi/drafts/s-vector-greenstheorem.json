@@ -1,0 +1,1297 @@
+{
+ "section": "s-vector-greenstheorem",
+ "source": "ecc336c4c10b8c438a5eae8d8afaf91063c3a5908cf5d64934c0fd2dddcdfee8",
+ "count": 215,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Green's Theorem",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can we calculate the circulation of a two-dimensional vector field ⟦1⟧ around a closed curve when ⟦3⟧ is not path-independent?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is the meaning of the double integral of the circulation density of a smooth two-dimensional vector field on a region ⟦1⟧ bounded by a closed curve that does not intersect itself?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies on the calculation of circulation around a closed curve from ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ as well as the idea of circulation density that was described in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "We know from ⟨1⟩⟨/1⟩ that a vector field is path-independent if and only if the circulation around every closed curve in its domain is ⟦3⟧. It is probably not surprising that, given the multitude of names we have for path-independent vector fields, they are important vector fields that arise frequently. However, not every vector field is path-independent, and many times we will want to calculate the circulation around a closed curve in a vector field that is not path-independent. This section explores a connection between line integrals and double integrals that you may find surprising. It will be the first of three major theorems that connect types of integrals that seem very different on the surface.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "We will consider the vector field ⟦1⟧, which is defined on the entire ⟦3⟧-plane. Suppose that we want to calculate the circulation of ⟦5⟧ around the circle ⟦7⟧ of radius ⟦9⟧, centered at ⟦11⟧, and oriented counterclockwise.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1.0.0.0",
+   "t": "p",
+   "en": "var('r,t,x,y') F = vector([2*y,3*x^2*y]) #Supply a parametrization of C on the next line inside the [ ] C = vector([ , ]) integral(F(x=C[0],y=C[1]).dot_product(derivative(C,t)),t,0,2*pi)",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.2",
+   "t": "p",
+   "en": "Verify that ⟦1⟧ is not path-independent by calculating the circulation of ⟦3⟧ around the circle ⟦5⟧ (Use ⟨7⟩⟨/7⟩). The SageMath cell below is set up to assist you with this, but you will need to supply a parametrization of ⟦9⟧ on line 4.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.3.1",
+   "t": "p",
+   "en": "If we parametrize ⟦1⟧ as ⟦3⟧, then ⟦5⟧. To use the SageMath cell to do this, make line 3 read ⟦7⟧ and execute. Because the circulation around ⟦9⟧ is not ⟦11⟧, we know that ⟦13⟧ is not path-independent.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "Recall from ⟨1⟩⟨/1⟩ that if ⟦3⟧ is a vector field, then the circulation density (in 2D) is given by ⟦5⟧ What is the circulation density of ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1",
+   "t": "p",
+   "en": "No; ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.3.1",
+   "t": "p",
+   "en": "Here we have that ⟦1⟧ and ⟦3⟧, so we have that ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "Sketch the curve ⟦1⟧ and shade the region it bounds. Describe the region bounded by ⟦3⟧ in both rectangular and polar coordinates.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "Polar: ⟦1⟧, ⟦3⟧. Rectangular: ⟦5⟧, ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.1",
+   "t": "p",
+   "en": "Since we know the radius of ⟦1⟧ is ⟦3⟧, the region the circle bounds is covered by all values of ⟦5⟧ with ⟦7⟧. For ⟦9⟧, since we have the full disk, the bounds are ⟦11⟧. In rectangular coordinates, the circle is ⟦13⟧. The range for ⟦15⟧ is ⟦17⟧, and solving the equation of the circle for ⟦19⟧ gives us ⟦21⟧ as the bounds for ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.1.0.0.0",
+   "t": "p",
+   "en": "integral(integral( FUNCTION HERE , var1, start, stop), var2, start, stop)",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.2",
+   "t": "p",
+   "en": "Calculate the double integral of ⟦1⟧ over the region inside the circle ⟦3⟧. This integral is not the most fun to do by hand, so a SageMath cell has been provided to assist you.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.1",
+   "t": "p",
+   "en": "If you choose polar coordinates, use ⟦1⟧ for the first variable and ⟦3⟧ for the second variable.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.4.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the region inside the circle ⟦3⟧. We can describe ⟦5⟧ readily in polar coordinates with the inequalities ⟦7⟧ and ⟦9⟧. Thus, we need to calculate ⟦11⟧. Using SageMath to calculate this, we obtain ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.1",
+   "t": "p",
+   "en": "What do you notice about your results to parts (a) and (d)? Do you think this will happen in general? Write a sentence or two about what you think is happening here.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.1",
+   "t": "p",
+   "en": "The answers to parts (a) and (d) should be the same but this is not obvious. As will be discussed later, the accumulation of the circulation density over small regions will sum to be the circulation on the boundary.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "A natural question after completing the Preview Activity is if there is something special about the vector field ⟦1⟧ or the curve ⟦3⟧ that led to the results you obtained, and investigating this will be our principal task in this section.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Circulation",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you integrated the circulation density of a smooth vector field over a disk and found the result was equal to the circulation of the vector field along the region's circular boundary. This relationship is the theme of this section. To see why this would make sense, consider the region ⟦3⟧ bounded by the curve ⟦5⟧ shown in ⟨7⟩⟨/7⟩. We have placed a square grid inside ⟦9⟧ to suggest the idea of breaking ⟦11⟧ up into many smaller regions, most of which are square. This idea should make you think of the methods we have already seen of breaking up a region into smaller and smaller regions for Riemann sums.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "figcaption",
+   "en": "A region bounded by a curve",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "The critical idea here is that if we integrate the circulation ⟨1⟩density⟨/1⟩ over each of the small regions and add those up, this is the same as integrating the circulation density over the entirety of the region ⟦3⟧ because of the fundamental properties of integrals. Also, integrating circulation ⟨5⟩per unit area⟨/5⟩ over a two-dimensional region should be related to the total circulation on that region. Now look at ⟨7⟩⟨/7⟩ and think of these two square regions as being two of the square regions inside ⟦9⟧ in ⟨11⟩⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "figcaption",
+   "en": "A square region divided into two smaller squares",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "We orient the boundary ⟦1⟧ of square region ⟦3⟧ in the manner suggested by the circular arrows. This means that the vertical boundary in common between ⟦5⟧ and ⟦7⟧ is oriented ⟨9⟩up⟨/9⟩ when we calculate the line integral ⟦11⟧ and oriented ⟨13⟩down⟨/13⟩ when we evaluate ⟦15⟧. Thus, this line segment does not contribute to the sum ⟦17⟧. Therefore, ⟦19⟧ is equal to the line integral of ⟦21⟧ along the boundary of the large rectangle.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Returning to ⟨1⟩⟨/1⟩, if we find the circulation along the boundary of each of the smaller regions, the line integrals along the boundaries that lie inside the region ⟦3⟧ will all offset. Thus the value should equal ⟦5⟧. If we make our grid fine enough, all of the smaller regions into which ⟦7⟧ is divided will be very close to rectangular.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "The calculation of circulation around a nice closed curve will be the sum of the circulation over pieces that enclose the same area, regardless of the size or number of the pieces used. In other words, ⟦1⟧ where ⟦3⟧ is a bounding curve for subregion ⟦5⟧. We defined our circulation density as the ratio of circulation to area, so we can also substitute the circulation around a region for the circulation density times the area of that region. Additionally, we can take the limit as our regions get smaller, since size and the number of regions does not affect the sum. Letting ⟦7⟧ represent the area of region ⟦9⟧ with boundary curve ⟦11⟧, we have ⟦13⟧. This expression should look familiar as the Riemann sum definition for the double integral of ⟦15⟧ over the region ⟦17⟧. For ⟨19⟩nice⟨/19⟩ closed curves we can equate the circulation around the boundary (computed as a line integral) with a double integral of the circulation density over the region enclosed (computed with a double integral).",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Green's Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "So far in this section, we have restricted ourselves to relatively nice closed curves when thinking about circulation. While the main theorem of this section will not allow us to consider arbitrary closed curves, it does cover more varied curves than we have discussed so far. A ⟨1⟩simple closed curve⟨/1⟩ is a closed curve that does not cross itself, and these are the curves to which our next theorem applies.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "h3",
+   "en": "A closed curve that is not simple",
+   "zh": null
+  },
+  {
+   "i": "5.2.1",
+   "t": "p",
+   "en": "The restriction that the curve in ⟨1⟩⟨/1⟩ prohibits curves such as the one below, which crosses itself.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.3.1",
+   "t": "h3",
+   "en": "Green's Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.3.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a simple closed curve in the plane that bounds a region ⟦3⟧ with ⟦5⟧ oriented in such a way that when walking along ⟦7⟧ in the direction of its orientation, the region ⟦9⟧ is on our left. Suppose that ⟦11⟧ is vector field with continuous partial derivatives on the region ⟦13⟧ and its boundary ⟦15⟧. The circulation of ⟦17⟧ along ⟦19⟧ may be calculated as ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "At first glance, it may seem that ⟨1⟩⟨/1⟩ is of purely intellectual interest. However, we have already encountered situations where parameterizing a curve can be complicated. This is particularly true when the curve has ⟨3⟩corners⟨/3⟩ that require us to give separate parameterizations for several pieces of the curve, such as with the rectangular curve pictured in ⟨5⟩⟨/5⟩. However, as with this rectangle, is often the case that a curve that is difficult to parametrize bounds a region that is not too complex to describe using rectangular or polar coordinates. For instance, the rectangular region in ⟨7⟩⟨/7⟩ can be described as ⟦9⟧ and ⟦11⟧, which is a simpler description than needing to parameterize each of the four sides of the rectangle separately. Additionally, the integrand of the double integral in ⟨13⟩⟨/13⟩ involves partial derivatives that can sometimes result in an integrand that is easy to work with. The purpose of ⟨15⟩⟨/15⟩ is, at its core, to allow you to exchange one type of integration problem (a line integral) for another type of integration problem (a double integral). This will be a recurring theme as this chapter continues.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "figcaption",
+   "en": "A rectangular curve",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.6.1",
+   "t": "p",
+   "en": "We will verify Green's Theorem by computing both sides of the equation separately when ⟦1⟧ and ⟦3⟧ is the bounding curve given in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2",
+   "t": "p",
+   "en": "First, we calculate the double integral (the right hand side of the equation in Green's Theorem). The circulation density of ⟦1⟧ will be ⟦3⟧, which is continuous everywhere in the region ⟦5⟧. Our iterated integral becomes ⟦7⟧ Note how easy it is to set up and evaluate this double integral.",
+   "zh": null
+  },
+  {
+   "i": "5.6.3",
+   "t": "p",
+   "en": "We will need to compute the line integral of ⟦1⟧ over the four segments of the bounding rectangle. We will use the following parameterizations: ⟦3⟧ where each parameterization uses ⟦5⟧. These parameterizations will yield the following line integrals: ⟦7⟧ Note that the sum of these line integrals is 3, and thus Green's Theorem is verified for our case since ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.0",
+   "t": "p",
+   "en": "For each of the curves described below, find the circulation of the given vector field around the curve. Do this both by calculating the line integral directly as well as by calculating the double integral from ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.1",
+   "t": "p",
+   "en": "The curve ⟦1⟧ is the circle of radius ⟦3⟧ centered at the point ⟦5⟧ (oriented counterclockwise) and the vector field is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.3.1",
+   "t": "p",
+   "en": "Here we find that ⟦1⟧. Therefore, the integrand in ⟨3⟩⟨/3⟩ is the constant ⟦5⟧. Thus, the circulation of ⟦7⟧ around ⟦9⟧ is ⟦11⟧ times the area of the region inside ⟦13⟧. That area is ⟦15⟧, which means that the circulation is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.1",
+   "t": "p",
+   "en": "The curve ⟦1⟧ is the triangle with vertices ⟦3⟧, ⟦5⟧, and ⟦7⟧ (oriented counterclockwise) and the vector field is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.3.1",
+   "t": "p",
+   "en": "Here we find that ⟦1⟧. The region inside ⟦3⟧ can be described by ⟦5⟧ and ⟦7⟧. Therefore, by ⟨9⟩⟨/9⟩, we have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "Generally, ⟨1⟩⟨/1⟩ is useful for allowing us to calculate line integrals by instead calculating a double integral. Going the other direction is harder, since finding a vector field ⟦3⟧ so that ⟦5⟧ is equal to the integrand in the double integral can be difficult. However, the exercises will explore some situations where calculating a suitable line integral is a viable alternative to the double integral.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "What happens when vector fields are not smooth?",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "Notice that the assumptions in ⟨1⟩⟨/1⟩ require that the region ⟦3⟧ be bounded by a simple closed curve ⟦5⟧ and that the vector field have continuous partial derivatives on ⟦7⟧ and ⟦9⟧. In ⟨11⟩⟨/11⟩, we will explore what happens when the region ⟦13⟧ cannot be bounded by a simple closed curve, as sometimes multiple applications of ⟨15⟩⟨/15⟩ can be used in those circumstances. Now, however, we will take a look at what happens in some cases where the vector field ⟦17⟧ is not smooth.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.0",
+   "t": "p",
+   "en": "Consider the vector field ⟦1⟧. Notice that ⟦3⟧ is smooth everywhere in the plane other than at the point ⟦5⟧. This vector field is plotted in ⟨7⟩⟨/7⟩, but we have not plotted the vectors close to the origin as their magnitudes get so large that they make it hard to interpret the figure. Here ⟨9⟩⟨/9⟩ applies to any simple closed curve ⟦11⟧ that neither passes through ⟦13⟧ nor bounds a region containing ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.1.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.1.1",
+   "t": "p",
+   "en": "Find the circulation density of ⟦1⟧ (i.e., the integrand of the double integral in ⟨3⟩⟨/3⟩).",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.2.1",
+   "t": "p",
+   "en": "Make sure to note any exceptional points at which your formula is not valid.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.1",
+   "t": "p",
+   "en": "⟦0⟧ for ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.4.1",
+   "t": "p",
+   "en": "For ⟦1⟧, we have ⟦3⟧. Thus, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is the unit circle centered at the origin. Without doing any calculations, what can you say about ⟦3⟧? What does this tell you about if ⟦5⟧ is path-independent?",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.2.1",
+   "t": "p",
+   "en": "Positive; ⟦1⟧ is not path-independent",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.3.1",
+   "t": "p",
+   "en": "Notice that ⟦1⟧ is tangent to ⟦3⟧. Thus, ⟦5⟧ must be positive. (In fact, the circulation of ⟦7⟧ along ⟦9⟧ is the length of ⟦11⟧ or ⟦13⟧ because ⟦15⟧ consists of unit vectors and the vector field is is tangent to ⟦17⟧.) Since there is a closed curve with nonzero circulation, ⟦19⟧ is not path independent.",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.1.1",
+   "t": "p",
+   "en": "What would you get if you integrated the circulation density of ⟦1⟧ over the region bounded by ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.4.3.1",
+   "t": "p",
+   "en": "The circulation density is ⟦1⟧ everywhere inside ⟦3⟧ except at the origin, where it is undefined. That single point does not impact the value of the double integral of the circulation density, which is thus ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.1.1",
+   "t": "p",
+   "en": "Do the previous two parts contradict ⟨1⟩⟨/1⟩? Explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.2.1",
+   "t": "p",
+   "en": "No.",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.5.3.1",
+   "t": "p",
+   "en": "There is no contradiction because ⟨1⟩⟨/1⟩ does not apply here. The region ⟦3⟧ inside the curve ⟦5⟧ includes the point ⟦7⟧, and ⟦9⟧ is not defined at that point. Green's Theorem requires that the vector field be smooth at every point of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.1.1",
+   "t": "p",
+   "en": "Is the vector field ⟦1⟧, which is shown in ⟨3⟩⟨/3⟩, path-independent? Why or why not?",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.1.2.0",
+   "t": "figcaption",
+   "en": "The vector field ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.2.1",
+   "t": "p",
+   "en": "Yes",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.6.3.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Note that ⟦3⟧, and the domain of ⟦5⟧ is the same as the domain of ⟦7⟧ (all of ⟦9⟧ except ⟦11⟧). Thus, ⟦13⟧ is a gradient vector field and is therefore path-independent.",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is the unit circle centered at the origin. Find ⟦3⟧. Can you do this using ⟨5⟩⟨/5⟩?",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.2.1",
+   "t": "p",
+   "en": "⟦0⟧; No",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.2.7.3.1",
+   "t": "p",
+   "en": "We have already shown that ⟦1⟧ is path-independent, and therefore ⟦3⟧ since ⟦5⟧ is a closed curve. Because ⟦7⟧ is not defined at the origin, ⟨9⟩⟨/9⟩ does not apply to this line integral.",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "We can now see that ⟨1⟩⟨/1⟩ is a powerful tool. However it cannot be used for all line integrals. In particular, the restriction that the vector field be smooth on the entire region bounded by a simple closed curve ⟦3⟧ creates limitations. This can occur even in cases where holes in the vector field's domain or points where the vector field is not continuously differentiable lie away from ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ tells us that we can calculate the circulation of a smooth vector field along a simple closed curve that bounds a region in the plane on which the vector field is also smooth by calculating the double integral of the circulation density instead of the line integral.",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "Integrating the circulation density of a smooth vector field on a region bounded by a simple closed curve gives the same value as calculating the circulation of the vector field around the boundary of the region with suitable orientation.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.1.0",
+   "t": "p",
+   "en": "Sometimes, the value in ⟨1⟩⟨/1⟩ is in converting a double integral into a line integral. Recall that the area of a region ⟦3⟧ in the plane can be found by calculating ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.1.1",
+   "t": "p",
+   "en": "Find a smooth vector field ⟦1⟧ such that the circulation density of ⟦3⟧ is ⟦5⟧ everywhere.",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.2.1",
+   "t": "p",
+   "en": "There are several ways to choose ⟦1⟧ so that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.2.4.1",
+   "t": "p",
+   "en": "⟦0⟧ is one possible example, but any vector field that satisfies ⟦2⟧ will work.",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.1.1",
+   "t": "p",
+   "en": "Write out both integrals in ⟨1⟩⟨/1⟩ for the vector field you selected in ⟨3⟩part⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.11.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.4.1.1",
+   "t": "p",
+   "en": "For positive real numbers ⟦1⟧, the ellipse ⟦3⟧ can be parametrized as ⟦5⟧ with ⟦7⟧. Find the area of this ellipse by calculating a line integral.",
+   "zh": null
+  },
+  {
+   "i": "8.11.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.1.1",
+   "t": "p",
+   "en": "Find another vector field ⟦1⟧ (different from the one you found in ⟨3⟩part⟨/3⟩) that has circulation density ⟦5⟧ everywhere, and calculate the area of the ellipse in ⟨7⟩part⟨/7⟩ by calculating the circulation of ⟦9⟧ along the ellipse.",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.5.3.1",
+   "t": "p",
+   "en": "We will use the vector field ⟦1⟧ in this part. Thus we get the line integral ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.1.1",
+   "t": "p",
+   "en": "How many possible vector fields are there with circulation density ⟦1⟧ everywhere? Why?",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.2.1",
+   "t": "p",
+   "en": "Infinitely many",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.11.6.3.1",
+   "t": "p",
+   "en": "Any vector field that satisfies ⟦1⟧ will work.",
+   "zh": null
+  },
+  {
+   "i": "8.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.12.1.0",
+   "t": "p",
+   "en": "The types of regions in ⟦1⟧ to which ⟨3⟩⟨/3⟩ applies are formally called ⟨5⟩simply connected regions⟨/5⟩. To be precise, a simply connected region ⟦7⟧ in ⟦9⟧ is a set so that there is a path between every pair of points in ⟦11⟧ that stays inside ⟦13⟧ and any simple closed curve in ⟦15⟧ can be shrunk to a point while remaining inside ⟦17⟧. We can think of a simply connected region as being a region that does not have any ⟨19⟩holes⟨/19⟩. There are many instances where we can find a way to apply ⟨21⟩⟨/21⟩ multiple times to work with regions that are not simply connected, however.",
+   "zh": null
+  },
+  {
+   "i": "8.12.1.1.0.0",
+   "t": "figcaption",
+   "en": "A region that is not simply connected",
+   "zh": null
+  },
+  {
+   "i": "8.12.1.1.1.0",
+   "t": "figcaption",
+   "en": "Breaking up a region",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.1.1",
+   "t": "p",
+   "en": "Explain why the region ⟦1⟧ in ⟨3⟩⟨/3⟩ is not simply connected.",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.2.1",
+   "t": "p",
+   "en": "A curve enclosing ⟦1⟧ cannot be contracted to a point.",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.12.2.3.1",
+   "t": "p",
+   "en": "A simple closed curve lying in the region ⟦1⟧ that encloses the curve ⟦3⟧ cannot be contracted to a point while remaining in the region ⟦5⟧, so this region is not simply connected.",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.1.1",
+   "t": "p",
+   "en": "If we let ⟦1⟧, then the orientation of ⟦3⟧ is as required by ⟨5⟩⟨/5⟩when walking along the pieces of ⟦7⟧, the region ⟦9⟧ is always on the left-hand side. Assume that ⟦11⟧ is a vector field that is smooth on ⟦13⟧ and ⟦15⟧. Using ⟨17⟩⟨/17⟩ as a guide, write ⟦19⟧ as a sum of double integrals, one over ⟦21⟧ and the other over ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.12.3.3.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ and ⟦3⟧ are oriented from bottom to top. Then ⟦5⟧. The curve in the first set of parentheses in ⟨7⟩⟨/7⟩ bounds the region ⟦9⟧, and the curve in the second set of parentheses bounds the region ⟦11⟧. Since ⟦13⟧ is smooth on ⟦15⟧ and ⟦17⟧, ⟨19⟩⟨/19⟩ applies and we have ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we considered the vector field ⟦3⟧ and found that the circulation of ⟦5⟧ around the unit circle centered at the origin (oriented counterclockwise) was ⟦7⟧. Show that for every simple closed curve ⟦9⟧ in the plane that bounds a region containing the origin, ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.2.1",
+   "t": "p",
+   "en": "For ⟨1⟩part⟨/1⟩, create a region ⟦3⟧ as in ⟨5⟩⟨/5⟩ using the curve ⟦7⟧ in place of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.3.1",
+   "t": "p",
+   "en": "Work as in the previous part with ⟦1⟧ and ⟦3⟧ being the clockwise-oriented circle of radius ⟦5⟧ centered at the origin with ⟦7⟧ small enough that ⟦9⟧ lies entirely inside ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.12.4.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the circle of radius ⟦3⟧, centered at the origin and oriented ⟨5⟩clockwise⟨/5⟩, with ⟦7⟧ chosen to be small enough that ⟦9⟧ lies entirely within ⟦11⟧. Then ⟦13⟧ is exactly the type of curve considered in the previous part, as ⟦15⟧ is smooth on the curves and the region they bound. Here ⟦17⟧ for all points in ⟦19⟧ and ⟦21⟧, so the double integrals from ⟨23⟩⟨/23⟩ are ⟦25⟧. Thus, we have that ⟦27⟧. Since ⟦29⟧ is tangent to ⟦31⟧ everywhere, we know that] ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.13.1.1.3.0.0",
+   "t": "p",
+   "en": "Recall from ⟨1⟩⟨/1⟩ that the centroid of a lamina ⟦3⟧ of area ⟦5⟧ is given by ⟦7⟧. Find vector fields ⟦9⟧ and ⟦11⟧ so that ⟦13⟧, where ⟦15⟧ is the boundary of the lamina ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.13.1.1.3.1.0",
+   "t": "p",
+   "en": "Find the centroid of the triangle with vertices ⟦1⟧, ⟦3⟧, and ⟦5⟧ for real numbers ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.13.1.1",
+   "t": "p",
+   "en": "This exercise presents another occasion where ⟨1⟩⟨/1⟩ can be used to convert a double integral into a line integral. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "8.13.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.13.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ (other answers are possible)",
+   "zh": null
+  },
+  {
+   "i": "8.13.2.1.0.1.0",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "8.13.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.13.3.1.0.0.0",
+   "t": "p",
+   "en": "For ⟦1⟧, we need ⟦3⟧. It works nicely to let ⟦5⟧, in which case taking ⟦7⟧ gives what we need. For ⟦9⟧, we need ⟦11⟧. It works nicely to let ⟦13⟧, in which case taking ⟦15⟧ gives what we need.",
+   "zh": null
+  },
+  {
+   "i": "8.13.3.1.0.1.0",
+   "t": "p",
+   "en": "Using the vector fields from above, note that the line integrals along the legs of the triangle are ⟦1⟧ for both ⟦3⟧ and ⟦5⟧. Thus, we parametrize the hypotenuse as ⟦7⟧ with ⟦9⟧. The area of the triangle is ⟦11⟧, so we find ⟦13⟧.",
+   "zh": null
+  }
+ ]
+}

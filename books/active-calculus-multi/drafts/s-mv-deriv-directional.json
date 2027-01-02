@@ -1,0 +1,2791 @@
+{
+ "section": "s-mv-deriv-directional",
+ "source": "879216d0e649ac2d0b7be0455584d4a503b4106b4aac201ca3afd66c05f53299",
+ "count": 464,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Directional Derivatives and the Gradient",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "The partial derivatives of a function ⟦1⟧ tell us the rate of change of ⟦3⟧ in the direction of the coordinate axes. How can we measure the rate of change of ⟦5⟧ in other directions?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is the gradient of a multivariable function and what does it tell us about the rate of change in different directions?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies on many of the tools we have developed throughout ⟨1⟩⟨/1⟩, most importantly we will use the linearization from ⟨3⟩⟨/3⟩. The chain rule introduced in ⟨5⟩⟨/5⟩ is used to define an efficient calculation of the directional derivative but is not critical for this section.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "You will likely want to cover this section over several classes since these ideas are important to many other partner fields. The gradient is defined after the development of the directional derivative because the interpretations of the gradient are dependent on the directional derivative. This presentation emphasizes the geometric measurement of the directional derivative more than the algebraic form of the gradient.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "The partial derivatives of a multivariable function tell us the instantaneous rate at which the function's output changes as we hold all but one input variable constant (allowing the remaining input variable to change). It is natural to wonder how we can measure the rate at which a function changes in a direction other than parallel to a coordinate axis. In this section, we investigate this question and will connect the rates of change in other directions to the rates of change given by the partial derivatives. The Preview Activity investigates these concepts in terms of a contour map representing elevation in terms of location.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "We can use cardinal directions to specify the direction of displacement vectors. These directions can be described by a compass rose. The compass rose given in ⟨1⟩⟨/1⟩ is an example of a sixteen point compass rose. Directions of the form ESE are read as ⟨3⟩east-southeast⟨/3⟩ and point in the direction halfway between east and southeast.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "figcaption",
+   "en": "An example of a sixteen-point compass rose (from ⟨1⟩By Brosen~commonswiki - Own work, CC BY 2.5⟨/1⟩)",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.0",
+   "t": "p",
+   "en": "Below is a contour plot showing the elevations for a region of a nearby park. We will be referring to ⟦1⟧ as the function of two variables that gives the elevation as a function of ⟦3⟧-coordinate (location in the east-west or horizontal direction) and ⟦5⟧-coordinates (location in the north-south or vertical direction).",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.1",
+   "t": "p",
+   "en": "Using the contour plot and treating the elevation as a multivariable function ⟦1⟧, state whether each of the following is positive, negative, or zero. Write a sentence to justify your reasoning. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ is positive",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ is negative",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ is zero (or very close to it)",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.3",
+   "t": "li",
+   "en": "⟦0⟧ is positive",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.4",
+   "t": "li",
+   "en": "⟦0⟧ is positive",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1.0.5",
+   "t": "li",
+   "en": "⟦0⟧ is positive",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. Do you expect the elevation to increase, decrease, or remain constant if you take a step in the northeast direction? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.1",
+   "t": "p",
+   "en": "We expect the elevation to increase because the contours in that direction have larger values than at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. Do you expect the elevation to increase, decrease, or remain constant if you take a step in the southeast direction? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.1",
+   "t": "p",
+   "en": "We expect the elevation to decrease because the contours in that direction have smaller values than at ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. Do you expect the elevation to increase, decrease, or remain constant if you take a step in the southwest direction? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.1",
+   "t": "p",
+   "en": "We expect the elevation to decrease slightly in the southwest direction from ⟦1⟧ because the contours in that direction are slightly less than at ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.6.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. In what direction would you take a step to move in the steepest downhill direction? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.4.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.6.2.1",
+   "t": "p",
+   "en": "We would expect the steepest downhill direction at ⟦1⟧ to be in the southwest (or more specifically, south-southwest).",
+   "zh": null
+  },
+  {
+   "i": "3.4.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.7.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. In what direction would you take a step to move in the steepest uphill direction? Write a sentence to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "3.4.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.7.2.1",
+   "t": "p",
+   "en": "We would expect the steepest uphill direction at ⟦1⟧ to be south-southeast.",
+   "zh": null
+  },
+  {
+   "i": "3.4.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.8.1.1",
+   "t": "p",
+   "en": "Suppose you are standing at point ⟦1⟧. Rank the following directions in order of steepness (from most steep and uphill to level to most steep downhill): northeast, north, east, west, south",
+   "zh": null
+  },
+  {
+   "i": "3.4.8.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.8.2.1",
+   "t": "p",
+   "en": "The ranking from steepest uphill to steepest downhill will be northeast, north, east, west, south.",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "The Preview Activity demonstrates how visual information such as a contour plot or a surface plot can be helpful in determining information about how quickly the output of a function changes as its inputs change in different directions. In this section, we will focus on how to calculate this kind of directional derivative using algebraic or numerical representations of functions and relate this calculation to other ways we have described change for a function.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Directional Derivatives",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "We begin by determining how to measure the rate of change for a function of two variables in a direction that is not parallel to one of the coordinate directions. We use the ⟨1⟩classic calculus approach⟨/1⟩ to set up this measurement: approximate the measurement, quantify how the approximation changes on a smaller scale, and finally use a limit to find the value. To measure the rate of change in the output of a function, we use a difference quotient: ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function of the variables ⟦3⟧ and ⟦5⟧. We wish to measure the rate of change of ⟦7⟧ at the base point ⟦9⟧ in the direction of the vector ⟦11⟧. To do this, we write the difference quotient using the points ⟦13⟧ and ⟦15⟧): ⟦17⟧. The denominator comes from using the distance formula to measure the change in the input as distance in the ⟦19⟧-plane. ⟨21⟩⟨/21⟩ shows the plot of a surface given by ⟦23⟧ with the points used in the difference quotient labeled.",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with the measurements of change in input and output labeled for a change of inputs given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "The difference quotient completes is the first step in the classic calculus approach and provides a good start to approximating the rate of change for the output of ⟦1⟧ in the direction ⟦3⟧. However, it is not clear how this approximation changes when we look at smaller scales. Specifically, we need to look at what happens to this approximation as we shrink the step size ⟦5⟧ to ⟦7⟧ while maintaining the same direction of change. In order to maintain our direction ⟨9⟩and⟨/9⟩ look at smaller step sizes, we must separate the length of the vector ⟦11⟧ from its direction. To do this, we use the unit vector in the direction of ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the unit vector in the same direction as ⟦3⟧. Vectors in the same direction as ⟦5⟧ can be written in the form ⟦7⟧, where ⟦9⟧ is the step size and ⟦11⟧ is the unit vector. Taking a step of length ⟦13⟧ in the direction ⟦15⟧, the difference quotient can be written as ⟦17⟧. We will look at how this difference quotient changes at smaller scales, i.e., when the step size ⟦19⟧ gets smaller. This accomplishes the second step of the classic calculus approach because it quantifies how the approximation works on smaller scales. We can now take the limit as ⟦21⟧ to define the directional derivative.",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.6.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function of two variables. The ⟨3⟩derivative of ⟦3.1⟧ at the point ⟦3.4⟧ in the direction of the unit vector ⟦3.7⟧⟨/3⟩ is denoted ⟦5⟧ and is given by ⟦7⟧ for those values of ⟦9⟧ and ⟦11⟧ for which the limit exists.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "The notation ⟦1⟧ can also be read as ⟨3⟩the directional derivative of ⟦3.1⟧ in the direction ⟦3.4⟧ at the point ⟦3.7⟧ .⟨/3⟩ While this may seem like a mouthful, each piece of this phrase is necessary to specify a directional derivative: we must specify the function, the location at which to measure the rate of change, ⟨5⟩and⟨/5⟩ the direction in which the inputs change. When we evaluate the directional derivative ⟦7⟧ at a point ⟦9⟧, the result ⟦11⟧ tells us the instantaneous rate at which ⟦13⟧ changes at ⟦15⟧ per unit increase in the direction of the vector ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "We can connect ⟨1⟩equation⟨/1⟩ to our work on traces earlier in this chapter. When initially exploring surface plots, we simplified our approach by looking at slices that were parallel to one of the coordinate axes, obtained by holding the other input variable constant. This allowed us to use ideas from single-variable calculus to understand more about the surface and to motivate the definitions of partial derivatives. Similarly, we can cut the surface in the ⟦3⟧ direction through the base point and then think about the directional derivative as a single-variable calculus problem. In particular, we can parameterize the trace along the surface by noticing our inputs correspond to the line in the xy-plane given by ⟦5⟧, which is shown in red on ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with a trace shown from the point ⟦3⟧ in the direction ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "When ⟦1⟧, the location is ⟦3⟧. The trace along the surface is given by ⟦5⟧. This trace is shown in blue in ⟨7⟩⟨/7⟩. We can also plot the trace of this surface in the direction of ⟦9⟧ as a function of ⟦11⟧ using a two-dimensional plot. This plot is shown in ⟨13⟩⟨/13⟩. We can visualize the directional derivative as the slope of a tangent line at the base point. This tangent line is drawn in black on ⟨15⟩⟨/15⟩. The scalar ⟦17⟧ tells us the slope of the line tangent to the surface in the direction of ⟦19⟧ at the point ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11.0",
+   "t": "figcaption",
+   "en": "A plot of the trace of ⟦1⟧ along the direction ⟦3⟧ with tangent line drawn at point corresponding to ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Efficiently Computing the Directional Derivative",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "We want to find a way to evaluate directional derivatives without resorting to evaluating the limit definition in ⟨1⟩Equation⟨/1⟩ every time. We will look at this algebraic approach from two perspectives. First, we will use the chain rule from ⟨3⟩⟨/3⟩ to define a simple algebraic rule which will allow us to efficiently calculate directional derivatives. Second, we will use the linearization of a locally linear/differentiable function to compute directional derivatives.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "We are interested in the instantaneous rate of change of ⟦1⟧ at a point ⟦3⟧ in the direction of a unit vector ⟦5⟧. In particular, the input variables ⟦7⟧ and ⟦9⟧ are changing according to ⟦11⟧. A trace along the surface in the direction of ⟦13⟧ is given by ⟦15⟧. Observe that ⟦17⟧ and ⟦19⟧ for all values of ⟦21⟧. Since ⟦23⟧ is a unit vector in the ⟦25⟧-plane, a unit change in the parameter ⟦27⟧ corresponds to moving one unit in the ⟦29⟧ direction. This allows us to use the multivariable chain rule to calculate the directional derivative as a measure of the instantaneous rate of change of ⟦31⟧ in the direction ⟦33⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "The output of ⟦1⟧ along the given direction can be written as a composition of functions, ⟦3⟧, which means we can apply the multivariable chain rule: ⟦5⟧ This allows us to compute the directional derivative at an arbitrary point according to the following formula.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.4.1",
+   "t": "h3",
+   "en": "Calculating Directional Derivatives",
+   "zh": null
+  },
+  {
+   "i": "5.4.2",
+   "t": "p",
+   "en": "Given a differentiable function ⟦1⟧ and a unit vector ⟦3⟧, the directional derivative ⟦5⟧ can be computed by ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "To use ⟨1⟩equation⟨/1⟩, we must have a ⟨3⟩unit⟨/3⟩ vector ⟦5⟧ in the direction of motion. In the event that we have a direction prescribed by a non-unit vector, we must first rescale the vector to have length 1.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.6.1",
+   "t": "p",
+   "en": "We will look at an example that is algebraically and geometrically simple but allows us to use ⟨1⟩⟨/1⟩. We will consider the rate of change for the function ⟦3⟧ at the input point ⟦5⟧ in several directions. Because ⟦7⟧, this point lies on the level curve with value ⟦9⟧ as shown in ⟨11⟩⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.6.2.0",
+   "t": "figcaption",
+   "en": "A contour plot of ⟦1⟧ with the point ⟦3⟧ highlighted",
+   "zh": null
+  },
+  {
+   "i": "5.6.3",
+   "t": "p",
+   "en": "We will compute the directional derivative of ⟦1⟧ at the point ⟦3⟧ in the direction of ⟦5⟧. Since ⟦7⟧ is not a unit vector, we use ⟦9⟧ as the unit vector in this direction. To use ⟨11⟩equation⟨/11⟩, we will need the partial derivatives of ⟦13⟧: ⟦15⟧ At ⟦17⟧, we have ⟦19⟧ and ⟦21⟧. By ⟨23⟩equation⟨/23⟩, the directional derivative of ⟦25⟧ at ⟦27⟧ in the direction ⟦29⟧ is ⟦31⟧. We can interpret this as saying that for a small step in the direction of ⟦33⟧ at ⟦35⟧, we would expect the output of ⟦37⟧ to increase by ⟦39⟧ times the step size.",
+   "zh": null
+  },
+  {
+   "i": "5.6.4",
+   "t": "p",
+   "en": "This may be a bit difficult to see based on the contour plot in ⟨1⟩⟨/1⟩. However, the surface plot combined with a plot of the path of inputs in the direction ⟦3⟧ gives a better visualization. ⟨5⟩⟨/5⟩ shows a surface plot of ⟦7⟧ with the trace in the ⟦9⟧-direction shown in blue and the direction vector ⟦11⟧ shown in red on the ⟦13⟧-plane. The black line segment shows how ⟦15⟧ is positive because the ⟦17⟧-coordinate of this tangent line increases as we move away from ⟦19⟧ in the ⟦21⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "5.6.5.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with trace in the direction ⟦3⟧ through ⟦5⟧ shown including the tangent line",
+   "zh": null
+  },
+  {
+   "i": "5.6.6",
+   "t": "p",
+   "en": "Remember that the directional derivative is a local measurement and only applies in a small neighborhood of a point and only in the direction ⟦1⟧. In other words, ⟦3⟧ does not describe the rate of change at other points along the blue curve, only the rate of change along the blue curve for a small step away from our base point in the red direction. With plots like ⟨5⟩⟨/5⟩, you may be tempted to use information far away from the point of interest to try to figure out the rate of change. However, like most calculus measurements, we must only use plots to provide information on what is happening near a specific point.",
+   "zh": null
+  },
+  {
+   "i": "5.6.7",
+   "t": "p",
+   "en": "If we compute ⟦1⟧, the rate of change for the output of ⟦3⟧ in the direction ⟦5⟧ at ⟦7⟧, using ⟨9⟩equation⟨/9⟩, then we have ⟦11⟧. This corresponds to the partial derivative of ⟦13⟧ with respect to ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.8",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ allows you to adjust the direction of the trace shown. By default, it shows the direction vector ⟦2⟧, the cooresponding trace, and tangent line to the surface in the ⟦4⟧ direction. Use the slider at the top of ⟨6⟩⟨/6⟩ to change the direction in which you want to evaluate the directional derivative. As you do so, examine how the steepness of the black tangent segment varies depending on the direction.",
+   "zh": null
+  },
+  {
+   "i": "5.6.9.0",
+   "t": "figcaption",
+   "en": "An interactive plot of ⟦1⟧ with trace in the direction ⟦3⟧ through (2,2,1) shown including the tangent line",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "In the following activity, we use algebraic techniques to calculate and interpret the of directional derivative of a function.",
+   "zh": null
+  },
+  {
+   "i": "5.8.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.8.1.0",
+   "t": "p",
+   "en": "In this activity, we will use ⟨1⟩equation⟨/1⟩ to calculate and interpret directional derivatives for the function ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.8.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩equation⟨/1⟩ to determine ⟦3⟧ and ⟦5⟧. Write a couple of sentences to describe what familiar functions ⟦7⟧ and ⟦9⟧ are.",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.2.1",
+   "t": "p",
+   "en": "Remember that ⟦1⟧ is the unit vector in the positive ⟦3⟧-direction and ⟦5⟧ is the unit vector in the positive ⟦7⟧-direction.",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8.3.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we have ⟦3⟧. So the derivative of ⟦5⟧ in the direction of the vector ⟦7⟧ is just the partial derivative of ⟦9⟧ with respect to ⟦11⟧. Similarly, ⟦13⟧. So the derivative of ⟦15⟧ in the direction of the vector ⟦17⟧ is just the partial derivative of ⟦19⟧ with respect to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩equation⟨/1⟩ to find the derivative of ⟦3⟧ in the direction of the vector ⟦5⟧ at the point ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.2.1",
+   "t": "p",
+   "en": "Remember that a ⟨1⟩unit⟨/1⟩ direction vector is needed.",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8.4.4.1",
+   "t": "p",
+   "en": "At the point ⟦1⟧ we have ⟦3⟧. So the derivative of ⟦5⟧ in the direction of the unit vector ⟦7⟧ at the point ⟦9⟧ is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.1.1",
+   "t": "p",
+   "en": "Find the derivative of ⟦1⟧ in the direction of the vector ⟦3⟧ at the point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8.5.3.1",
+   "t": "p",
+   "en": "At the point ⟦1⟧ we have ⟦3⟧. So the derivative of ⟦5⟧ in the direction of the unit vector ⟦7⟧ at the point ⟦9⟧ is ⟦11⟧ The result is the same as the previous task because the unit vector in the given direction is the same.",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩equation⟨/1⟩ to find the derivative of ⟦3⟧ in the direction of the vector ⟦5⟧ at the point ⟦7⟧. Write a couple of sentences to explain why this result is different from your answer to the previous two tasks, even though the direction vectors are parallel.",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8.6.3.1",
+   "t": "p",
+   "en": "At the point ⟦1⟧ we have ⟦3⟧. So the derivative of ⟦5⟧ in the direction of the unit vector ⟦7⟧ at the point ⟦9⟧ is ⟦11⟧ Because our direction vector is in the opposite direction, we ended up with a directional derivative having the same magnitude but a positive value. This makes sense because if we were going down the surface in the direction ⟦13⟧, then the surface is going up in exactly the same way in the direction ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "⟨0⟩Equation⟨/0⟩ arose through consideration of the ⟨2⟩definition for the directional derivative⟨/2⟩ as a composition of functions and application of the chain rule. When considering multivariable functions that are locally linear, recall that we can evaluate the limit of such a function near a point by analyzing the linearization or tangent plane. On a small scale, there is virtually no difference between the locally linear function and the linearization as demonstrated by ⟨4⟩⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "The equation of the plane tangent to the graph of ⟦1⟧ at the point ⟦3⟧ is ⟦5⟧. If ⟦7⟧ is a locally linear function, then the directional derivative ⟦9⟧ is the same as the rate of change along the tangent plane in the direction of ⟦11⟧. This is convenient because on the tangent plane, the rate of change is the same regardless of step size, a fact that is ⟨13⟩not⟨/13⟩ true on the original surface ⟦15⟧. We now consider the difference quotient along the tangent plane. We use the notation of the linearization below because the linearization, ⟦17⟧ is the functional form of the tangent plane at ⟦19⟧. ⟦21⟧, which is exactly the result in ⟨23⟩Equation⟨/23⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "The Gradient",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "We have used the chain rule and linearization to see see that the instantaneous rate of change a function ⟦1⟧ in the direction of a unit vector ⟦3⟧ is given by ⟦5⟧. You may recognize the form of ⟨7⟩⟨/7⟩ as being similar to a dot product. We can also view this equation as stating that the rate of change along the linearization in a given direction can be expressed as a linear combination of the rates of change in the coordinate directions by using partial derivatives with the weight of each partial derivative specified by the components of the unit vector ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "We can think about ⟨1⟩Equation⟨/1⟩ in a way that will have geometric meaning related to the dot product. The directional derivative ⟦3⟧ is the dot product of ⟦5⟧ and ⟦7⟧. Notice that the vector ⟦9⟧ comes from simple calculations that tell us how the function ⟦11⟧ is changing near the input ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩gradient⟨/1⟩ of ⟦3⟧ is vector formed by partial derivatives of ⟦5⟧. The gradient of ⟦7⟧ is denoted ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.9.1.0",
+   "t": "p",
+   "en": "The symbol ⟦1⟧ is called ⟨3⟩nabla⟨/3⟩, which comes from a Greek word for a certain type of harp that has a similar shape.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "We read ⟦1⟧ as ⟨3⟩the gradient of ⟦3.1⟧ ,⟨/3⟩ ⟨5⟩grad ⟦5.1⟧⟨/5⟩ or ⟨7⟩del ⟦7.1⟧⟨/7⟩.⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ Notice that ⟦11⟧ varies from point to point, and also provides an alternate formulation of the directional derivative.",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "6.5.1",
+   "t": "h3",
+   "en": "The Directional Derivative and the Gradient",
+   "zh": null
+  },
+  {
+   "i": "6.5.2",
+   "t": "p",
+   "en": "Given a differentiable function ⟦1⟧ and a unit vector ⟦3⟧, we may compute ⟦5⟧ by ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "In the following activity, we investigate some of what the gradient tells us about the behavior of a function ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.7.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧. Some contours for this function are shown in ⟨3⟩Figure⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.7.1.1.0",
+   "t": "figcaption",
+   "en": "A contour plot of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.1.1",
+   "t": "p",
+   "en": "Find the gradient ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.2.3.1",
+   "t": "p",
+   "en": "By definition, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.1.1",
+   "t": "p",
+   "en": "For each of the following points ⟦1⟧, evaluate the gradient ⟦3⟧ and sketch the gradient vector with its tail at ⟦5⟧. Some of the vectors are too long to fit onto the plot. To draw them to scale, you should scale each vector by a factor of ⟦7⟧. ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.2.2",
+   "t": "p",
+   "en": "⟦0⟧ A picture of the scaled gradients are shown here.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.3.2",
+   "t": "p",
+   "en": "⟦0⟧ A picture of the scaled gradients are shown here.",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.1.1",
+   "t": "p",
+   "en": "Write a few sentences about how the direction of the gradient at each of these points is related to the contour passing through that point.",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.2.1",
+   "t": "p",
+   "en": "It appears that each gradient is orthogonal to the contour containing its tail.",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.4.3.1",
+   "t": "p",
+   "en": "It appears that each gradient is orthogonal to the contour containing its tail.",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.1.1",
+   "t": "p",
+   "en": "Does the output of ⟦1⟧ increase or decrease in the direction of ⟦3⟧? Use examples from the points above to write a couple of sentences that justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.2.1",
+   "t": "p",
+   "en": "You may wish to think about the contour plot as a topographical map and whether your elevation would increase or decrease if you took a step in the direction of the gradient.",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.3.1",
+   "t": "p",
+   "en": "The gradient points in the direction of increase for ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.7.5.4.1",
+   "t": "p",
+   "en": "In the first quadrant, as ⟦1⟧ increases so does ⟦3⟧. So these gradients all point in a direction of increase of ⟦5⟧. In the second quadrant, as ⟦7⟧ decreases ⟦9⟧ increases. So these gradients all point in a direction of increase of ⟦11⟧. In the third quadrant, as ⟦13⟧ increases so does ⟦15⟧. So these gradients all point in a direction of increase of ⟦17⟧. Finally, at the point ⟦19⟧, ⟦21⟧ increases as ⟦23⟧ decreases. So every gradient points in a direction of increase of ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "Because ⟦1⟧ is a vector, we can consider its direction and length separately. The next subsection discusses the information conveyed by these geometric aspects about the behavior of ⟦3⟧ near ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Vector Properties of the Gradient",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows how we can separate the directional derivative of a function of two variables into two separate parts: the gradient vector evaluated at the point of interest and the unit vector in the direction we want to change the inputs of the function. Recall from ⟨2⟩equation⟨/2⟩ that the dot product of two vectors depends on the lengths of the vectors and the angle between the vectors. If ⟦4⟧ is the angle between ⟦6⟧ and ⟦8⟧ (where ⟦10⟧ is a unit vector), then combining ⟨12⟩⟨/12⟩ and ⟨14⟩⟨/14⟩ gives ⟦16⟧. Remember that ⟦18⟧ because ⟦20⟧ is a unit vector. Hence, the directional derivative is the length of the gradient vector times the cosine of the angle between ⟦22⟧ and ⟦24⟧: ⟦26⟧ ⟨28⟩Equation⟨/28⟩ will be ⟨30⟩extremely⟨/30⟩ useful in interpreting the gradient geometrically.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "figcaption",
+   "en": "The sign of ⟦1⟧ is determined by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.0",
+   "t": "li",
+   "en": "If the angle between the gradient and ⟦1⟧ is a right angle, then the directional derivative is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1",
+   "t": "li",
+   "en": "If the angle between the gradient and ⟦1⟧ is acute, then the directional derivative is positive.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.2",
+   "t": "li",
+   "en": "If the angle between the gradient and ⟦1⟧ is obtuse, then the directional derivative is negative.",
+   "zh": null
+  },
+  {
+   "i": "7.3",
+   "t": "p",
+   "en": "Because the magnitude of a vector is always non-negative, the sign of a directional derivative depends on ⟦1⟧. ⟨3⟩⟨/3⟩ graphically shows examples of the following statements (from left to right): ⟦5⟧ The first statement explains why the gradient is perpendicular to the level curve through the point of interest. Because a level curve is the set of points for which the function has a particular output value, the output will not change along the level curve. Thus, the directional derivative in a direction tangent to the level curve must be zero. We can expand this explanation to the other statements as well. The output of ⟦7⟧ increases in any direction that makes an acute angle with the gradient vector and the output of ⟦9⟧ decreases in any direction that makes an obtuse angle with the gradient.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.0",
+   "t": "p",
+   "en": "For this activity, we will look at the value of the directional derivative for temperature as a function of location. When looking at a plot of thermoclines (locations with the same temperature), you notice that your town is exactly on the thermocline labeled as 70 degrees, shown as the point ⟦1⟧ on ⟨3⟩⟨/3⟩",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of the thermocline corresponding to 70 degrees going through the point ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1.1",
+   "t": "p",
+   "en": "Write a few sentences about why the gradient at ⟦1⟧ goes in the southeast direction and not the northwest (which is also perpendicular to the thermocline/ level curve at ⟦3⟧).",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.2.1",
+   "t": "p",
+   "en": "The gradient should point in the direction of increase since we want the dot product with the direction vector to be positive. Moving from ⟦1⟧ in the direction south and east will increase the temperature into the 70s.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.1",
+   "t": "p",
+   "en": "Draw a vector in each of the following directions starting at ⟦1⟧ and state whether the directional derivative will be positive/negative/0 in each of these directions. You should write a couple of sentences for each direction vector about how the sign of the directional derivative is related to the angle between the direction and the gradient vectors.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.2.0.0.0",
+   "t": "p",
+   "en": "West",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.2.0.1.0",
+   "t": "p",
+   "en": "South",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.2.0.2.0",
+   "t": "p",
+   "en": "Northeast",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.1.0.0.0",
+   "t": "p",
+   "en": "West will point to the left and the directional derivative will be negative in that direction.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.1.0.1.0",
+   "t": "p",
+   "en": "South will point down on the map and the directional derivative will be positive in that direction.",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.1.0.2.0",
+   "t": "p",
+   "en": "Northeast will point to the right and up. The directional derivative in that direction will be zero.",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.1.1",
+   "t": "p",
+   "en": "Write a few sentences about why any direction moving up and left will have negative rate of change for the temperature in the direction given.",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.2.1",
+   "t": "p",
+   "en": "Going up and to the left will correspond to moving from a temperature of 70 to temperatures in the 60s, thus the rate of change in temperature will be negative.",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.1.1",
+   "t": "p",
+   "en": "Explain what direction you would need to move in to have the greatest positive rate of change for the temperature. Write a couple of sentences to relate your answer to the gradient using ⟨1⟩Equation⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.2.1",
+   "t": "p",
+   "en": "The direction vector that is in the same direction as the gradient will give the greatest rate of change for the directional derivative. A direction going down or to the right will correspond to an increase from 70 into the 70s, but the greatest possible change would move perpendicularly away from the contour (constant temperature) at ⟦1⟧. ⟨3⟩Equation⟨/3⟩ shows that the directional derivative will be greatest when the angle ⟦5⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "li",
+   "en": "What direction corresponds to the ⟨1⟩largest⟨/1⟩ value for the directional derivative?",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.1",
+   "t": "li",
+   "en": "What is the largest value possible for the directional derivative at ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2",
+   "t": "li",
+   "en": "What direction corresponds to the ⟨1⟩smallest⟨/1⟩ (or most negative) value for the directional derivative?",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.3",
+   "t": "li",
+   "en": "What is the smallest value possible for the directional derivative at ⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.5",
+   "t": "p",
+   "en": "Here are some questions about how the directional derivative changes at a point that we will address: ⟦1⟧ All of these questions can be answered by considering ⟨3⟩equation⟨/3⟩. Because the length of the gradient vector does not change when changing direction, the ⟦5⟧ factor tells us when we have the maximum and minimum values. Because of how we define the angle between vectors, we only need to consider values of ⟦7⟧ between 0 and ⟦9⟧. Therefore, the largest value of the directional derivative occurs when ⟦11⟧ and ⟦13⟧ attains its maximum value of ⟦15⟧. This means that when the direction vector ⟦17⟧ is in the same direction as the gradient, the directional derivative is maximized. Furthermore, the largest value of the directional derivative is the length of the gradient. In equation form, we can express that if ⟦19⟧ is in the same direction as ⟦21⟧, then ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6",
+   "t": "p",
+   "en": "By a parallel argument, the smallest (or most negative) value the directional derivative can take is when ⟦1⟧. In this case, the direction vector is in the ⟨3⟩opposite⟨/3⟩ direction of the gradient vector. Thus if ⟦5⟧, then ⟦7⟧ because ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.7",
+   "t": "p",
+   "en": "We summarize our most recent work by stating important facts about the gradient.",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "h3",
+   "en": "The Meaning of the Gradient as a Vector",
+   "zh": null
+  },
+  {
+   "i": "7.8.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a differentiable function and ⟦3⟧ a point for which ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0.0",
+   "t": "li",
+   "en": "The gradient points in a direction perpendicular to the level curve ⟦1⟧ where ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0.1",
+   "t": "li",
+   "en": "The gradient ⟦1⟧ points in the direction of greatest rate of increase for ⟦4⟧ at ⟦7⟧ , and the instantaneous rate of change of ⟦10⟧ in that direction is the length of the gradient vector.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0.2",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ is a unit vector in the direction of greatest increase of ⟦7⟧ at ⟦10⟧ , and ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0.3",
+   "t": "li",
+   "en": "The gradient ⟦1⟧ points in the opposite direction of greatest rate of decrease for ⟦4⟧ at ⟦7⟧ , and the instantaneous rate of change of ⟦10⟧ in that direction is the length of the gradient vector times ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0.4",
+   "t": "li",
+   "en": "If ⟦1⟧ , then ⟦4⟧ is a unit vector in the direction of greatest decrease of ⟦7⟧ at ⟦10⟧ , and ⟦13⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.9",
+   "t": "p",
+   "en": "Note that the third and fifth bullets above are algebraic statements of the second and fourth bullets, respectively.",
+   "zh": null
+  },
+  {
+   "i": "7.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.10.1.0",
+   "t": "p",
+   "en": "We will look algebraically calculating and explaining the vector properties of the gradient using the function ⟦1⟧ at the input ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.10.2.1.1",
+   "t": "p",
+   "en": "Calculate the gradient of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.10.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.10.3.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.10.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.10.4.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧ for each of the following vectors: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.10.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.10.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.10.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.10.5.1.1",
+   "t": "p",
+   "en": "What direction will correspond to the greatest rate of increase for ⟦1⟧ at the input ⟦3⟧? Find the value of the directional derivative in this direction.",
+   "zh": null
+  },
+  {
+   "i": "7.11",
+   "t": "p",
+   "en": "⟨0⟩Exercises⟨/0⟩ look at how the directional derivative changes as a function of the direction used or of the point where the directional derivative is being evaluated.",
+   "zh": null
+  },
+  {
+   "i": "8.0",
+   "t": "h3",
+   "en": "Applications",
+   "zh": null
+  },
+  {
+   "i": "8.1",
+   "t": "p",
+   "en": "The gradient has many natural applications. For example, situations often arise where we are interested in knowing the direction in which a function is increasing or decreasing most rapidly. This type of question is natural when constructing a road through the mountains or planning the flow of water across a landscape. In the next activity, we examine how the gradient can help with navigation to the top of a mountain in foggy conditions.",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.0",
+   "t": "p",
+   "en": "This activity considers directional derivatives and gradients for a function that measures elevation. Suppose you are hiking in a foggy park and can only see a few feet in front of you. There is nothing blocking you from walking in any particular direction, but because of the fog you cannot see where the highest point on the mountain is. You want to try to find the top of the mountain, but you don't have a map, trail, or line of sight to other landmarks. You do have a compass, which works in the fog. This allows you to identify the cardinal directions.",
+   "zh": null
+  },
+  {
+   "i": "8.2.1.1",
+   "t": "p",
+   "en": "In order to use calculational tools from multivariable calculus, you overlay an ⟦1⟧-coordinate system on the park. The ⟦3⟧-coordinate measures east/west location, with eastward movement associated with increasing ⟦5⟧-values. The ⟦7⟧-coordinate measures north/south location, with northward movement associated with increasing ⟦9⟧-values. The elevation in meters above sea level of the park's terrain at the location ⟦11⟧ is given by a function ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be your current location in the foggy park. You use your compass to find the east and north directions. At ⟦3⟧, you find that the ground rises 1 meter per 50 meters traveled to the east and the ground rises 2.5 meters per 50 meters traveled to the north.",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.1.2",
+   "t": "p",
+   "en": "Use this information to find ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.1.1",
+   "t": "p",
+   "en": "Use your answer to the previous part to say what direction is ⟨1⟩uphill⟨/1⟩ at ⟦3⟧ and state the rate of elevation increase in this direction.",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.3.2.1",
+   "t": "p",
+   "en": "The uphill direction corresponds to the direction that moves 5 units north for every 2 units moved east.",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.1.1",
+   "t": "p",
+   "en": "You decide to walk uphill from your location ⟦1⟧ in order to try to find the top of the mountain. After walking in the same direction for a while, you are at a point ⟦3⟧ and notice that you are no longer walking in the steepest direction. You again locate east and north and measure the steepness of the mountain in these directions. You find that the ground rises 1.5 meters per 75 meters traveled to the east and the ground goes down 0.5 meters per 100 meters traveled to the north.",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.1.2",
+   "t": "p",
+   "en": "Use this new information to calculate ⟦1⟧, find the uphill direction, and find how steep the mountain is in the uphill direction at ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧ which is the same as ⟦2⟧. The uphill direction at ⟦4⟧ corresponds to the direction moving 4 units east for each unit south.",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.1.1",
+   "t": "p",
+   "en": "Suppose you continue this method of walking in the uphill direction for a while, finding the new uphill direction, and walking in the new uphill direction. Do you think you must eventually find the top of the mountain? How you will know that you have reached the top of the mountain? Remember that you can't see very far in front of you. Write a few sentences to explain your reasoning.",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.2.5.2.1",
+   "t": "p",
+   "en": "We should be able to find the top of a hill if we continue to move in the uphill direction. You will need to be careful that you do not travel too far before reevaluating the uphill direction. In particular, you should reevaluate uphill before stepping in with a decrease in elevation. You will know you are at the top of a the hill when every direction corresponds to a step down in elevation. It is exceedingly unlikely to end up at a saddle like point with the ground being locally flat. at any point around this saddle point the direction with greatest increase in elevation is NOT in the direction of the saddle point.",
+   "zh": null
+  },
+  {
+   "i": "8.3",
+   "t": "p",
+   "en": "The technique described in the previous activity has many applications related to maximizing or minimizing functions. For example, consider a two-dimensional version of how a heat-seeking missile might work. (This application is borrowed from United States Air Force Academy Department of Mathematical Sciences.) Suppose that the temperature surrounding a fighter jet can be modeled by the function ⟦1⟧ defined by ⟦3⟧ where ⟦5⟧ is a point in the plane of the fighter jet and ⟦7⟧ is measured in degrees Celsius. Some contours and gradients ⟦9⟧ are shown on the left in ⟨11⟩Figure⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "figcaption",
+   "en": "Contours and gradient for ⟦1⟧ and the missile's path.",
+   "zh": null
+  },
+  {
+   "i": "8.5",
+   "t": "p",
+   "en": "A heat-seeking missile will always travel in the direction in which the temperature increases most rapidly; that is, it will always travel in the direction of the gradient ⟦1⟧. If a missile is fired from the point ⟦3⟧, then its path will be that shown on the right in ⟨5⟩Figure⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.6",
+   "t": "p",
+   "en": "This type of strategy is sometimes called ⟨1⟩gradient ascent⟨/1⟩. The gradient decent method is used to find relative minimums for functions by taking steps in the direction opposite the gradient. Gradient decent methods are used extensively in economics and machine learning to find where the difference between predictions from a model and data are as small as possible (minimize error).",
+   "zh": null
+  },
+  {
+   "i": "9.0.0.0",
+   "t": "p",
+   "en": "The directional derivative of ⟦1⟧ at the point ⟦3⟧ in the direction of the unit vector ⟦5⟧ is ⟦7⟧ for those values of ⟦9⟧ and ⟦11⟧ for which the limit exists. In addition, ⟦13⟧ measures the slope of the graph of ⟦15⟧ when we move in the direction ⟦17⟧. Alternatively, ⟦19⟧ measures the instantaneous rate of change of ⟦21⟧ in the direction ⟦23⟧ at ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.0.1.0",
+   "t": "p",
+   "en": "The gradient of a function ⟦1⟧ at a point ⟦3⟧ is the vector ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.2.0",
+   "t": "p",
+   "en": "The directional derivative in the direction ⟦1⟧ may be computed by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.0.3.0",
+   "t": "p",
+   "en": "At any point where the gradient is nonzero, the gradient is orthogonal to the contour through that point and points in the direction in which ⟦1⟧ increases most rapidly; moreover, the slope of ⟦3⟧ in this direction equals the length of the gradient ⟦5⟧. Similarly, the direction opposite of the gradient is the direction of greatest decrease, and that rate of decrease is the negative length of the gradient.",
+   "zh": null
+  },
+  {
+   "i": "10.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.20.0",
+   "t": "h2",
+   "en": "Directional Derivative Sense-Making",
+   "zh": null
+  },
+  {
+   "i": "10.20.1.0",
+   "t": "p",
+   "en": "The next three exercises consider how the directional derivative changes as a function of the direction used or of the point where the directional derivative is computed. The goal of these exercises is to understand the directional derivative as a geometric measurement using visually-based sense-making prompts in terms of the location and directions being used. In particular, ⟨1⟩⟨/1⟩ asks students to visually assess whether the directional derivative is positive/negative/zero at a few locations and directions. ⟨3⟩⟨/3⟩ fixes the location on a surface and steps students about how to construct a function that gives value of the directional derivative as a function of the direction. ⟨5⟩⟨/5⟩ examines the relationships between the value of the directional derivative and ideas like the slope of a secant line or dependence on the length of the direction vector. These exercises are adapted from materials developed by Rafael Martinez-Planell.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.1.0",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows a graph of ⟦2⟧ that you should use for the following tasks.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with the measurements of change in input and output labeled for a change of inputs given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.2.1.1",
+   "t": "p",
+   "en": "On the ⟦1⟧-plane of the figure below, draw the direction vector ⟦3⟧ starting at the point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.1.1",
+   "t": "p",
+   "en": "Draw a piece of the tangent line to the graph of ⟦1⟧ at the point ⟦3⟧ which is in the direction ⟦5⟧. The slope of the tangent line in the ⟦7⟧ direction is called the directional derivative of ⟦9⟧ at ⟦11⟧ in the ⟦13⟧ direction and is denoted ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.3.2.1",
+   "t": "p",
+   "en": "The tangent line should be tangent to the surface through the blue point which means that the line will need to increase in the z coordinate as we move in the same direction as the red vector, thus the direction derivative ⟦1⟧ will be positive.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.4.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ positive, negative, or zero? Justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.4.2.1",
+   "t": "p",
+   "en": "The direction derivative ⟦1⟧ will be positive.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.5.1.1",
+   "t": "p",
+   "en": "On the ⟦1⟧-plane of (a new plot of) the figure below, draw the direction vector ⟦3⟧ starting at the point ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.6.1.1",
+   "t": "p",
+   "en": "Draw a piece of the tangent line to the graph of ⟦1⟧ at the point ⟦3⟧ which is in the direction ⟦5⟧. The slope of the tangent line in the ⟦7⟧ direction is called the directional derivative of ⟦9⟧ at ⟦11⟧ in the ⟦13⟧ direction and is denoted ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.6.2.1",
+   "t": "p",
+   "en": "The tangent line will need to increase in the z coordinate as you move from the blue point in the direction of the red vector.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.7.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ positive, negative, or zero? Justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.2.7.2.1",
+   "t": "p",
+   "en": "The directional derivative ⟦1⟧ will be positive.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the function whose graph appears in ⟨3⟩⟨/3⟩. For each value of ⟦5⟧ the vector ⟦7⟧ is a direction vector. The value of ⟦9⟧ a scalar.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with the measurements of change in input and output labeled for a change of inputs given by ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.1.1",
+   "t": "p",
+   "en": "What direction is the vector ⟦1⟧ in for ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ is in the positive x direction",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ is in the positive y direction",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ is in the negative y direction",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.1.1.3",
+   "t": "li",
+   "en": "⟦0⟧ is in the negative x direction",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.2.2.1",
+   "t": "p",
+   "en": "All of these vectors are in the xy-plane only. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.1.1",
+   "t": "p",
+   "en": "Is the value of ⟦1⟧ positive, negative, or zero for: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.1.3.0",
+   "t": "li",
+   "en": "positive if ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.1.3.1",
+   "t": "li",
+   "en": "positive if ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.1.3.2",
+   "t": "li",
+   "en": "negative if ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.1.3.3",
+   "t": "li",
+   "en": "negative if ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.3.2.1",
+   "t": "p",
+   "en": "The value of ⟦1⟧ is: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.4.1.1",
+   "t": "p",
+   "en": "Draw the graph of ⟦1⟧ for values of ⟦3⟧ in the interval ⟦5⟧. You should think about how the value of ⟦7⟧ changes between the values you considered above to help you draw the graph of ⟦9⟧. Your graph doesn't have to have exact values but should correctly identify where ⟦11⟧ is positive, negative, and zero.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.4.2.1",
+   "t": "p",
+   "en": "The vertical values are not critical but the shape shown below should be correct. We have labeled a few key points at each of the values discussed earlier. Note that the max and min do not occur at any of the previously discussed t values.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.5.1.1",
+   "t": "p",
+   "en": "Draw the graph of ⟦1⟧ for values of ⟦3⟧ in the interval ⟦5⟧. You should probably go through the same process you did above of looking at what ⟦7⟧ will be for a few values of ⟦9⟧ between 0 and 2, then think about how ⟦11⟧ will vary for values in between. The function ⟦13⟧ is different than ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.3.5.2.1",
+   "t": "p",
+   "en": "The function ⟦1⟧ looks at how the directional derivative changes as the locations change along a particular line but we fix the direction of interest. Again, the values should not be emphasized but the shape should be captured.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.1.0",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ is as given below. In this problem, use geometric arguments to justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.2.1.1",
+   "t": "p",
+   "en": "Draw the line segment that goes from ⟦1⟧ to ⟦3⟧. How does the slope of this line segment in that direction compare (smaller, equal, larger) with the value of ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.2.2.1",
+   "t": "p",
+   "en": "The line segment goes from the middle of the sheet up to the ridge. You can see that the line segment will go through the surface meaning that the directional derivative at (1,-1) will be greater than the slope of the line segment from ⟦1⟧ to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.3.1.1",
+   "t": "p",
+   "en": "How does ⟦1⟧ compare with ⟦3⟧? Justify your answer.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.3.2.1",
+   "t": "p",
+   "en": "These two vectors are in the same direction and would have the exact same unit vector associated with them. Thus the directional derivatives would be identical. Remember that the directional derivative depends on the unit vector in the given direction only.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.4.1.1",
+   "t": "p",
+   "en": "Which is closer to ⟦1⟧, the slope of the line segment that goes from ⟦3⟧ to ⟦5⟧ or the slope of the line segment that goes from ⟦7⟧ to ⟦9⟧? Explain your answer.",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.20.4.4.2.1",
+   "t": "p",
+   "en": "We would expect that will a smaller step size, the approximating secant line segment will be a better approximation of the directional derivative (the slope of a tangential line segment), so the slope of the line segment from ⟦1⟧ to ⟦3⟧ would be a better approximation to ⟦5⟧ than the slope of the line segment that goes from ⟦7⟧ to ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.21.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the elevation on a land mass at location ⟦3⟧. Suppose that ⟦5⟧, ⟦7⟧, and ⟦9⟧ are all measured in meters.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.2.3.1",
+   "t": "p",
+   "en": "For this function ⟦1⟧ we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a unit vector in the direction of ⟦3⟧. Determine ⟦5⟧. What is the practical meaning of ⟦7⟧ and what are its units?",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ For every one meter change in the direction of ⟦2⟧ from the point ⟦4⟧, the elevation decreases by ⟦6⟧ meters.",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.3.3.1",
+   "t": "p",
+   "en": "A unit vector in the direction of ⟦1⟧ is ⟦3⟧. Since ⟦5⟧, we have ⟦7⟧. For every one meter change in the direction of ⟦9⟧ from the point ⟦11⟧, the elevation decreases by ⟦13⟧ meters.",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.1.1",
+   "t": "p",
+   "en": "Find the direction of greatest increase in ⟦1⟧ at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.4.3.1",
+   "t": "p",
+   "en": "The direction of greatest increase of ⟦1⟧ at the point ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.1.1",
+   "t": "p",
+   "en": "Find the instantaneous rate of change of ⟦1⟧ in the direction of greatest decrease at the point ⟦3⟧. Include units on your answer.",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.5.3.1",
+   "t": "p",
+   "en": "The direction of greatest decrease of ⟦1⟧ at ⟦3⟧ is ⟦5⟧. The instantaneous rate of change of ⟦7⟧ in the direction of greatest decrease at the point ⟦9⟧ is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.1.1",
+   "t": "p",
+   "en": "At the point ⟦1⟧, find a direction ⟦3⟧ in which the instantaneous rate of change of ⟦5⟧ is 0.",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.2.1",
+   "t": "p",
+   "en": "one possible answer: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.21.6.3.1",
+   "t": "p",
+   "en": "We want a direction vector ⟦1⟧ so that ⟦3⟧. So the vector ⟦5⟧ is a direction in which ⟦7⟧ does not change at the point ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.22.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.22.1.1",
+   "t": "p",
+   "en": "Find all directions in which the directional derivative of ⟦1⟧ is 1 at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.22.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.22.2.1",
+   "t": "p",
+   "en": "Any positive scalar multiple of ⟦1⟧ or ⟦3⟧ will give a direction in which the directional derivative is 1.",
+   "zh": null
+  },
+  {
+   "i": "10.22.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.22.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧ and ⟦3⟧, so ⟦5⟧ and ⟦7⟧. For a unit vector ⟦9⟧, ⟦11⟧. We want ⟦13⟧, so we want a unit direction vector ⟦15⟧ with ⟦17⟧. Note that since ⟦19⟧ is a unit vector we have ⟦21⟧. Solving these equations simultaneously yields ⟦23⟧ or ⟦25⟧. Thus any positive scalar multiple of ⟦27⟧ or ⟦29⟧ will give a direction in which the directional derivative is 1.",
+   "zh": null
+  },
+  {
+   "i": "10.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.23.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.23.1.1",
+   "t": "p",
+   "en": "Find, if possible, a function ⟦1⟧ such that ⟦3⟧. If not possible, explain why.",
+   "zh": null
+  },
+  {
+   "i": "10.23.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.23.2.1",
+   "t": "p",
+   "en": "⟦0⟧, where ⟦2⟧ is a constant (and ⟦4⟧)",
+   "zh": null
+  },
+  {
+   "i": "10.23.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.23.3.1",
+   "t": "p",
+   "en": "Recall ⟦1⟧. If ⟦3⟧, we must have ⟦5⟧, where ⟦7⟧ is a function of ⟦9⟧ and ⟦11⟧ only. If ⟦13⟧, we must have ⟦15⟧, where ⟦17⟧ is a function of ⟦19⟧ and ⟦21⟧ only. Finally, if ⟦23⟧, we must have ⟦25⟧, where ⟦27⟧ is a function of ⟦29⟧ and ⟦31⟧ only. A function that satisfies all three of these possibilities is ⟦33⟧, where ⟦35⟧ is a constant (and ⟦37⟧).",
+   "zh": null
+  },
+  {
+   "i": "10.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.24.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.24.2.3.1",
+   "t": "p",
+   "en": "In this case we have ⟦1⟧. Evaluating ⟦3⟧ at ⟦5⟧ gives us ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.1.1",
+   "t": "p",
+   "en": "Find the direction of greatest increase in ⟦1⟧ at the point ⟦3⟧. Explain. A graph of the surface defined by ⟦5⟧ is shown at left in ⟨7⟩Figure⟨/7⟩. Illustrate this direction on the surface.",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.2.2",
+   "t": "p",
+   "en": "The gradient shows the direction of greatest increase of ⟦1⟧ at a point. An illustration of this direction at the point ⟦3⟧ is shown in the figure below, with the gradient vector scaled appropriately to make it easier to plot.",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.24.3.3.2",
+   "t": "p",
+   "en": "The gradient shows the direction of greatest increase of ⟦1⟧ at a point. An illustration of this direction at the point ⟦3⟧ is shown in the figure below, with the gradient vector scaled appropriately to make it easier to plot.",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.1.1",
+   "t": "p",
+   "en": "A contour diagram of ⟦1⟧ is shown at right in ⟨3⟩Figure⟨/3⟩. Illustrate your calculation from (b) on this contour diagram.",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.1.2.0",
+   "t": "figcaption",
+   "en": "Left: Graph of ⟦1⟧. Right: Contours.",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.2.2",
+   "t": "p",
+   "en": "The gradient shows the direction of greatest increase of ⟦1⟧ at a point. The gradient is perpendicular to the level curves, and a picture of the unit vector in the direction of the gradient at ⟦3⟧ is shown in the figure below, with the gradient vector scaled appropriately to make it easier to plot.",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.24.4.3.2",
+   "t": "p",
+   "en": "The gradient shows the direction of greatest increase of ⟦1⟧ at a point. The gradient is perpendicular to the level curves, and a picture of the unit vector in the direction of the gradient at ⟦3⟧ is shown in the figure below, with the gradient vector scaled appropriately to make it easier to plot.",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.1.1",
+   "t": "p",
+   "en": "Find a direction ⟦1⟧ for which the derivative of ⟦3⟧ in the direction of ⟦5⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.2.1",
+   "t": "p",
+   "en": "one possible answer: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.24.5.3.1",
+   "t": "p",
+   "en": "We need to find a direction ⟦1⟧ so that ⟦3⟧. Since ⟦5⟧, we need ⟦7⟧ and ⟦9⟧ to satisfy ⟦11⟧. So ⟦13⟧ and a direction for which the slope of the tangent line to the surface generated by ⟦15⟧ at the point ⟦17⟧ is zero in the direction ⟦19⟧ is ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "10.25.1.0",
+   "t": "p",
+   "en": "⟨0⟩Figure⟨/0⟩ shows a plot of the gradient ⟦2⟧ at several points for some function ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.25.1.1.0",
+   "t": "figcaption",
+   "en": "The gradient ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.1.1",
+   "t": "p",
+   "en": "Consider each of the three indicated points, and draw, as best as you can, the contour through that point.",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.2.2",
+   "t": "p",
+   "en": "Since the gradient at a point is orthogonal to the contour at that point, the contours through the indicated points are drawn orthogonal to the gradients. This is illustrated in the figures below.",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.25.2.3.2",
+   "t": "p",
+   "en": "Since the gradient at a point is orthogonal to the contour at that point, the contours through the indicated points are drawn orthogonal to the gradients. This is illustrated in the figures below.",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.1.1",
+   "t": "p",
+   "en": "Beginning at each point, draw a curve on which ⟦1⟧ is continually decreasing.",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.2.2",
+   "t": "p",
+   "en": "The gradient points in the direction of the greatest increase of the function, so a curve that moves in the direction opposite the gradient is a curve on which ⟦1⟧ is decreasing. This is illustrated in the figures below.",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "10.25.3.3.2",
+   "t": "p",
+   "en": "The gradient points in the direction of the greatest increase of the function, so a curve that moves in the direction opposite the gradient is a curve on which ⟦1⟧ is decreasing. This is illustrated in the figures below.",
+   "zh": null
+  }
+ ]
+}

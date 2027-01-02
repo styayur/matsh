@@ -1,0 +1,1915 @@
+{
+ "section": "s-vvf-calculus",
+ "source": "8a9704925d594599ac06ac181bc00b75844e63da907bd9648394ae5a6eb506fe",
+ "count": 318,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Calculus of Vector-Valued Functions of One Variable",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What do we mean by the derivative of a vector-valued function and how do we efficiently calculate it?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What does the derivative of a vector-valued function measure?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "What do we mean by the integral of a vector-valued function and how do we efficiently calculate it?",
+   "zh": null
+  },
+  {
+   "i": "1.0.3.0",
+   "t": "p",
+   "en": "How do we describe the motion of a projectile if the only force acting on the object is acceleration due to gravity?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "The material in this section requires students to understand the graph of a vector-valued function of one variable (from ⟨1⟩⟨/1⟩) and vector operations, like addition and scalar multiplication, from ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "We again remind you to read through the ⟨1⟩introduction to this chapter⟨/1⟩, which introduces the Classic Calculus Approach and reviews important concepts from single variable calculus. You may want to have students read this review of single variable calculus so they can recall the various uses of limits, derivatives, and integrals before we start working with these concepts in more general settings.",
+   "zh": null
+  },
+  {
+   "i": "2.0.3",
+   "t": "p",
+   "en": "For the calculus concepts in this section, we will not utilize the ⟨1⟩⟨/1⟩; we will generalize our intuition and ideas from earlier calculus courses to see how to apply limits, derivatives, and integrals to vector valued functions of one variable. This section continues the use of our self driving car company ⟨3⟩Steer Clear⟨/3⟩ in our motivation and Preview Activities.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In this book, we will use the structure of the ⟨1⟩⟨/1⟩ to investigate properties of new kinds of functions, equations, and graphs. In this section, we will investigate the meaning of limits, derivatives, and integrals of vector-valued functions of one variable by generalizing the intuition and concepts from single variable calculus. Additionally, we will connect these measurements to properties of curves in space as the graphs of these vector-valued functions.",
+   "zh": null
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.0",
+   "t": "p",
+   "en": "As the only employee of ⟨1⟩Steer Clear⟨/1⟩, you have decided that you need to understand how the timing of position measurements will change different properties related to your self-driving car. You decide to drive in a figure eight path described by ⟦3⟧ for ⟦5⟧. A plot of this path is given in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2.1.1.0",
+   "t": "figcaption",
+   "en": "A plot of the figure eight curve given by ⟦1⟧ for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.2.1.1",
+   "t": "p",
+   "en": "In order to understand how often your software should collect location data, you decide to look at your position for a few different times. Calculate the following, rounding the component values to three decimal places. Draw the output vectors of ⟦1⟧ on ⟨3⟩⟨/3⟩ in standard position. ⟦5⟧ The tips of these vectors correspond to the locations that would be sampled if you wanted to know the location of your car at ⟦7⟧ but collected data every second, every tenth of a second, and every hundredth of a second, respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.1.1",
+   "t": "p",
+   "en": "Write a couple of sentences to describe both geometrically and algebraically what happens to the output of ⟦1⟧ as ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.3.2.1",
+   "t": "p",
+   "en": "As the input ⟦1⟧ gets closer to ⟦3⟧, the output of ⟦5⟧ will approach the vector ⟦7⟧ where the y-component approaches from below (less than 0) and the x component approaches from above (greater than -1).",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧ and ⟦3⟧. Sketch ⟦5⟧ and ⟦7⟧ in standard position in ⟨9⟩⟨/9⟩. Also plot ⟦11⟧, positioned in such a way to illustrate that it is difference of these two position vectors.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.2.1",
+   "t": "p",
+   "en": "Remember that ⟦1⟧, ⟦3⟧, and ⟦5⟧ will form a triangle as in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.2.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧ and explain how this calculation is different than the result of the previous step.",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.5.2.1",
+   "t": "p",
+   "en": "⟦0⟧ which is parallel to the difference vector form the previous part, but about seven times longer.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.1.1",
+   "t": "p",
+   "en": "How would you expect ⟦1⟧ to be different than ⟦3⟧? Use this idea write about what is measured by ⟦5⟧ if we look at smaller and smaller values of ⟦7⟧. Remember to be specific about what aspects of our curve or drive are being measured.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.1",
+   "t": "p",
+   "en": "We would expect ⟦1⟧ to be slightly more vertical and slightly longer.",
+   "zh": null
+  },
+  {
+   "i": "3.2.6.2.2",
+   "t": "p",
+   "en": "With an input of 3.1 rather than 3, we would expect the difference between the position vectors to be smaller, but the denominator of the given expression will also be much smaller, so the result will appear about the same length but slightly more vertical (because of the smaller different in the first components)",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩ of the Preview Activity, we examined what the limit of a vector-valued function will look like. Specifically, the limit of a vector-valued function of one variable has the same meaning as in your first calculus course. The limit of a function is a measure of what the ⟨3⟩output⟨/3⟩ approaches as the inputs get closer to a particular value. We will not state the formal version of limits of vector-valued functions of one variable, but rather will appeal to the important idea that limits can be defined and calculated componentwise. If ⟦5⟧, then the limit of ⟦7⟧ as ⟦9⟧ exists if all of the limits of ⟦11⟧ exist as ⟦13⟧. In other words, the limit of a vector-valued function of one variable is the same as the limits of the ⟦15⟧ component functions organized as a vector. In ⟦17⟧, we can express this algebraically as ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "The Derivative",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "In single variable calculus, we define the derivative, ⟦1⟧, of a given function ⟦3⟧ by ⟦5⟧ provided the limit exists. At a given value of ⟦7⟧, ⟦9⟧ measures the instantaneous rate of change of ⟦11⟧, and also tells us the slope of the tangent line to the curve ⟦13⟧ at the point ⟦15⟧. The definition of the derivative extends naturally to vector-valued functions and curves in space.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩derivative⟨/1⟩ of a vector-valued function ⟦3⟧ is defined to be ⟦5⟧ for those values of ⟦7⟧ at which the limit exists. We also use the notation ⟦9⟧ and ⟦11⟧ for ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "We will take a moment here to note that both the single variable calculus definition of derivative and ⟨1⟩⟨/1⟩ have the form of the classic calculus approach described above. In particular, both definitions are of the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the vector-valued function whose graph is shown in ⟨3⟩Figure⟨/3⟩, and let ⟦5⟧ be a scalar that represents a small change in time. The vector ⟦7⟧ is the blue vector in ⟨9⟩Figure⟨/9⟩ and ⟦11⟧ is the green vector.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "figcaption",
+   "en": "The difference of a vector-valued function output",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "If ⟦1⟧ determines the ⟨3⟩position⟨/3⟩ of an object at time ⟦5⟧, then ⟦7⟧ represents the average rate of change in the position of the object over the interval ⟦9⟧. We also call this the ⟨11⟩average velocity⟨/11⟩ of the object on the interval⟦13⟧. It may feel a bit surprising to think of a rate of change as a vector quantity. However, describing how the vector quantity position changes with respect to time requires knowing both about the direction in which position changes and the magnitude of that change. Furthermore, when computing the difference quotient, the vector subtraction in the numerator is done componentwise. The factor of ⟦15⟧ is also multiplied into each component, so we can view the difference quotient's components as each being the average rate of change for that particular component.",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "The derivative ⟦1⟧ is the instantaneous rate of change of ⟦3⟧ at time ⟦5⟧ for those values of ⟦7⟧ for which the limit exists. Therefore, the ⟨9⟩instantaneous velocity⟨/9⟩ of the object at time ⟦11⟧ is ⟦13⟧. ⟨15⟩⟨/15⟩ allows you to reduce the step size in the difference quotient to approach ⟦17⟧. In doing so, you should notice that ⟦19⟧ is tangent to the graph of ⟦21⟧ at time ⟦23⟧. We will return to this important characteristic later in the section.",
+   "zh": null
+  },
+  {
+   "i": "4.8.0",
+   "t": "figcaption",
+   "en": "A plot of a curve in space with a difference in position vectors shown",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "Similarly, ⟦1⟧ is the instantaneous rate of change of the velocity of the object at time ⟦3⟧, for those values of ⟦5⟧ for which the limit exists. Therefore, the ⟨7⟩acceleration⟨/7⟩ of the moving object is given by ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "Both the velocity and acceleration are ⟨1⟩vector quantities⟨/1⟩: they have magnitude and direction. In single-variable calculus, we distinguish the velocity of an object, which can be positive, negative, or zero, from its speed, which must be nonnegative. The speed of an object in the single-variable case is the absolute value of its velocity. The analogous idea for an object having movement described by a vector-valued function is that the ⟨3⟩magnitude⟨/3⟩ of the object's velocity vector is the ⟨5⟩speed⟨/5⟩ of the object. This allows the speed ⟦7⟧ to again be a nonnegative scalar quantity.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Computing Derivatives",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0",
+   "t": "li",
+   "en": "vector subtraction (⟦1⟧ ),",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1",
+   "t": "li",
+   "en": "scalar multiplication (multiply by ⟦1⟧ ),",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.2",
+   "t": "li",
+   "en": "evaluate limit as ⟦1⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "As we learned in single variable calculus, computing derivatives using the definition is often difficult because the limit involved is an indeterminate form. Fortunately, properties of limits and vectors make it straightforward to calculate the derivative of a vector-valued function. This will be similar to how we developed shortcut differentiation rules in single-variable calculus. If we analyze the steps in ⟨1⟩⟨/1⟩, we identify three steps ⟦3⟧ each of these is all evaluated ⟨5⟩componentwise⟨/5⟩ on a vector-valued function. Therefore, familiar differentiation rules from single-variable calculus can be applied to each component of ⟦7⟧ to compute the derivative ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.2.1",
+   "t": "h3",
+   "en": "Efficient calculation of the derivative of a vector-valued function",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.2.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ for those values of ⟦5⟧ at which ⟦7⟧, ⟦9⟧, and ⟦11⟧ are differentiable.",
+   "zh": null
+  },
+  {
+   "i": "5.2.3.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.2.3.1",
+   "t": "p",
+   "en": "To see why, recall that the limit of a sum is the sum of the limits, and that we can remove constant factors from limits. Thus, as we observed after ⟨1⟩Preview Activity⟨/1⟩, if ⟦3⟧, it follows that ⟦5⟧ Thus, we can calculate the derivative of a vector-valued function by differentiating each of its components.",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "Our next activity gives you a chance to practice with componentwise differentiation and also asks you to think about when limits of vector-valued functions do not exist.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "p",
+   "en": "For each of the following vector-valued functions, state any values of ⟦1⟧ for which ⟦3⟧ will ⟨5⟩not⟨/5⟩ exist and find ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.2.1",
+   "t": "p",
+   "en": "The third component of this function will is only defined when ⟦1⟧. The limit as ⟦3⟧ of this function will exist if ⟦5⟧. Differentiating componentwise gives ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.2.1",
+   "t": "p",
+   "en": "Each component of this function will have limits that exist for every input. Differentiating componentwise gives ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.4.2.1",
+   "t": "p",
+   "en": "The limit as ⟦1⟧ of the first component of this function does not exist for values of ⟦3⟧ of the form ⟦5⟧ with ⟦7⟧. Differentiating componentwise gives ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.4.5.2.1",
+   "t": "p",
+   "en": "Each component of this function will have limits that exist for every input. Differentiating componentwise gives ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "In first-semester calculus, we developed several important differentiation rules, including the constant multiple, product, quotient, and chain rules. For instance, we can formally state the product rule as ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "There are several analogous rules for vector-valued functions, including a product rule for each of the products we have defined involving vectors. These rules, which are easily verified by componentwise application of the familiar single-variable calculus rules, are summarized below.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "h3",
+   "en": "Properties of Derivatives of Vector-Valued Functions",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.11.0.0",
+   "t": "h3",
+   "en": "Sum Rule",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.11.1.0",
+   "t": "h3",
+   "en": "Scalar Multiplication Product Rule",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.11.2.0",
+   "t": "h3",
+   "en": "Dot Product Rule",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.11.3.0",
+   "t": "h3",
+   "en": "Cross Product Rule",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.11.4.0",
+   "t": "h3",
+   "en": "Chain Rule",
+   "zh": null
+  },
+  {
+   "i": "5.7.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a differentiable real-valued function of a real variable ⟦3⟧. Let ⟦5⟧ and ⟦7⟧ be differentiable vector-valued functions of the real variable ⟦9⟧. Then ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "When applying these properties, pay attention to whether the quantities involved are either scalars or vectors. For example, ⟦1⟧ defines a scalar function because we have taken the dot product of two vector-valued functions. However, ⟦3⟧ defines a vector-valued function since we have taken the cross product of two vector-valued functions. Also notice that while we have ⟨5⟩three⟨/5⟩ product rules for the differentiation of vector-valued functions, we have only one chain rule and no quotient rule. The lack of a quotient rule should make sense, since we have not defined what it would mean to divide a vector by another. That we have a single chain rule arises because so far, we have only discussed how to have a single input to a vector-valued function. Thus, we cannot compose one vector-valued function with another vector-valued function. You might also notice that the order in which the factors in the Chain Rule are written is a bit different to what you would write for single-variable functions. This is because ⟦7⟧ is a ⟨9⟩scalar⟨/9⟩, and convention says we should write scalar-vector multiplication with the scalar first.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "In the next several sections of this chapter, we will examine how to use calculus tools and vector measurements to calculate different properties of curves in space and the associated velocity and acceleration vectors that come from their parameterizations. ⟨1⟩⟨/1⟩ offers practice on using calculus tools on vector-valued functions and previews some ideas that will be used in later sections of this chapter.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Tangent Lines",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "One of the most important ideas in first-semester calculus is that a differentiable function is ⟨1⟩locally linear⟨/1⟩: that is, when viewed up close, the graph of a differentiable function looks like a line. Indeed, when we zoom in sufficiently close to a particular point, the curve is indistinguishable from its tangent line. You can look at ⟨3⟩⟨/3⟩ for an interactive visualization of this important idea.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "In the same way, we expect that a smooth curve in three-dimensional space will be locally linear if the graph of the curve looks like a line when you zoom in sufficiently far. In ⟨1⟩⟨/1⟩, we investigate how to find the tangent line to such a curve. Recall from our work in ⟨3⟩Section⟨/3⟩ that the vector equation of a line that passes through the point at the tip of the vector ⟦5⟧ in the direction of the vector ⟦7⟧ can be written as ⟦9⟧. The line described by ⟦11⟧ can also be written in parametric form as ⟦13⟧. ⟨15⟩⟨/15⟩ shows a plot of a curve, a point on that curve, and the line tangent to the curve at that point. You can change the point at which the tangent line is shown by using the slider or animation controls at the top of the figure. You can zoom in around the highlighted point to see that the tangent line approximates the curve very well on sufficiently small neighborhoods of the point, regardless of the location along the curve.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "figcaption",
+   "en": "A plot of a curve in space with the tangent line at a point drawn in red",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ Sketch the curve using some appropriate tool and make a drawing by hand that labels the point at the terminal point of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, the point on the curve traced out by ⟦3⟧ when ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1",
+   "t": "p",
+   "en": "Recall that we discussed earlier that the vector ⟦1⟧ is tangent to the graph of ⟦3⟧ at the point where ⟦5⟧. Find a direction vector for the line tangent to the graph of ⟦7⟧ at the point where ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.2.1",
+   "t": "p",
+   "en": "The derivative ⟦1⟧ is a direction vector for the line tangent to the graph of ⟦3⟧ at the point where ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.1.1",
+   "t": "p",
+   "en": "Find the parametric equations of the line tangent to the graph of ⟦1⟧ when ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.3.2.1",
+   "t": "p",
+   "en": "Using the point and the direction vector found in (a) and (b), the parametric equations of the line tangent to the graph of ⟦1⟧ when ⟦3⟧ are ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.1.1",
+   "t": "p",
+   "en": "On your plot of the curve ⟦1⟧, sketch the tangent line corresponding to ⟦3⟧ and highlight the role of ⟦5⟧ on your plot.",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.4.4.2.2",
+   "t": "p",
+   "en": "The sketch below shows the curve ⟦1⟧ and a direction vector ⟦3⟧ for the tangent line to the curve at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "Our work in ⟨1⟩Activity⟨/1⟩ can be generalized to give a method for finding an equation of the line tangent to a curve described by a vector-valued function.",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "h3",
+   "en": "Tangent Line to Curve Described by a Vector-Valued Function",
+   "zh": null
+  },
+  {
+   "i": "6.6.1",
+   "t": "p",
+   "en": "Given a differentiable vector-valued function ⟦1⟧, the tangent line to the curve at the input value ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "The tangent line is determined entirely by a given point (provided by the function ⟦1⟧) and a direction vector (provided by the derivative, ⟦3⟧), with both the function and its derivative evaluated at ⟦5⟧. Note how analogous the formula for ⟦7⟧ is to the tangent line approximation from single-variable calculus: in that context, for a given function ⟦9⟧ at a value ⟦11⟧, we found that the tangent line can be expressed by the linear function ⟦13⟧ whose formula is ⟦15⟧. Equation⟨17⟩⟨/17⟩ for the tangent line ⟦19⟧ to the vector-valued function ⟦21⟧ is nearly identical. Indeed, because there are multiple parameterizations for a single line, it is even possible to write the parameterization as ⟦23⟧ For example, in Equation⟨25⟩⟨/25⟩, ⟦27⟧, so the line's parameterization ⟨29⟩starts⟨/29⟩ at ⟦31⟧. When we write the parameterization in the form of Equation⟨33⟩⟨/33⟩, ⟦35⟧, so the line's parameterization ⟨37⟩starts⟨/37⟩ at ⟦39⟧. Both of these ways of parameterizing the line tangent to the graph of a vector-valued function will be useful in our future work.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Integrating a Vector-Valued Function",
+   "zh": null
+  },
+  {
+   "i": "7.1",
+   "t": "p",
+   "en": "In single-variable calculus, you learned that the definite integral of a (scalar-valued) function ⟦1⟧ on the interval ⟦3⟧ is defined as ⟦5⟧, where ⟦7⟧ is the width of the interval from ⟦9⟧ and ⟦11⟧ is a point in ⟦13⟧. The definite integral measures the net signed area between the graph of ⟦15⟧ and the ⟦17⟧-axis on the interval from ⟦19⟧ to ⟦21⟧. The definite integral uses our ⟨23⟩classic calculus approach⟨/23⟩ to measure the accumulation of the output of ⟦25⟧ over the interval ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2",
+   "t": "p",
+   "en": "In practice, you probably did not use this Riemann sum definition to calculate any definite integrals, since the Fundamental Theorem of Calculus allowed you to use associated antiderivatives to efficiently calculate the value of a definite integral. ⟨1⟩The Fundamental Theorem of Integral Calculus⟨/1⟩ states that if ⟦3⟧ is a continuous function on ⟦5⟧ and ⟦7⟧ is an antiderivative of ⟦9⟧ (that is, ⟦11⟧), then ⟦13⟧. The family of functions that are antiderivatives of ⟦15⟧ is also called the ⟨17⟩indefinite integral⟨/17⟩ of ⟦19⟧ and is denoted ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3",
+   "t": "p",
+   "en": "We can apply all of the ideas above related to definite and indefinite integrals to vector-valued functions of one variable by performing each operation separately on each component.",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "h3",
+   "en": "Integrating a Vector-Valued Function",
+   "zh": null
+  },
+  {
+   "i": "7.4.1",
+   "t": "p",
+   "en": "If ⟦1⟧ with ⟦3⟧, then ⟦5⟧, provided that all three of the integrals on the right-hand side exist. An ⟨7⟩antiderivative⟨/7⟩ of a vector-valued function ⟦9⟧ is a vector-valued function ⟦11⟧ such that ⟦13⟧. The ⟨15⟩indefinite integral⟨/15⟩ ⟦17⟧ of a vector-valued function ⟦19⟧ is the most general antiderivative of ⟦21⟧ and represents the family of all antiderivatives of ⟦23⟧. The indefinite integral of ⟦25⟧ is denoted by ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "p",
+   "en": "not",
+   "zh": null
+  },
+  {
+   "i": "7.5",
+   "t": "p",
+   "en": "The area under the curve idea does ⟦1⟧ generalize when we think about the integral of ⟦3⟧. One way to understand this is that the integral of ⟦5⟧ is with respect to the input variable ⟦7⟧ and there is not a ⟦9⟧-axis on the graph of ⟦11⟧. However, as described in the introduction to this section, the concept that ⟨13⟩will⟨/13⟩ generalize to vector-valued functions is the definite integral as a measurement of the accumulation of the output of a function. Specifically, in ⟨15⟩⟨/15⟩, we stated how we can recover the position function by integrating the velocity function. This is a way of viewing position as the accumulation of the rate of change of position. If we apply our argument for the accumulation of rates of change to each component separately, then we can integrate the velocity componentwise to obtain the components of the position vector separately. Additionally, we can integrate acceleration to get the velocity as a function of ⟦17⟧. Whether we are integrating velocity to get position or acceleration to get velocity, it will be necessary to have a particular point (in position or velocity) that will allow us to solve for the particular integration constant (the ⟨19⟩⟦19.0⟧⟨/19⟩ from single-variable calculus).",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "7.6.1",
+   "t": "p",
+   "en": "For this example, we consider the motion of a projectile in two dimensions where the only force on the projectile is gravity. This type of problem applies to sports like archery or shotput as well as to military applications like mortar or artillery placements. It also has applications to firefighting or fireworks construction. This kind of simplified physics problem is common in introductory courses because there is only one force involved, the force is constant (does not change based on location, speed, or time), and the force is in only one coordinate direction. Even this description is a greatly simplified version of how gravity acts in a greater sense.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.5.0",
+   "t": "li",
+   "en": "The sum of forces is given by ⟦1⟧ (the only force is gravity pulling down with a constant force).",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.5.1",
+   "t": "li",
+   "en": "The acceleration is given by ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.5.2",
+   "t": "li",
+   "en": "The initial position is ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.5.3",
+   "t": "li",
+   "en": "The initial velocity is ⟦1⟧ , where ⟦4⟧ is the initial speed.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.5.4",
+   "t": "li",
+   "en": "We want to find position as a function of time, ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.6.2",
+   "t": "p",
+   "en": "Newton's second law of motion says that that sum of the forces acting on an object is equal to the mass of the object times the acceleration vector. In our problem, the only force is gravity pulling the object in the negative ⟦1⟧-direction. We want to completely determine the path traveled by an object that is launched from a fixed position at a given angle from the horizontal with a given initial velocity. This information can be stated as follows with the initial values shown in ⟨3⟩⟨/3⟩: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.0",
+   "t": "figcaption",
+   "en": "Projectile motion",
+   "zh": null
+  },
+  {
+   "i": "7.6.4",
+   "t": "p",
+   "en": "We can simplify ⟦1⟧ to find ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.5",
+   "t": "p",
+   "en": "Next, we integrate the acceleration to find the velocity as a function of ⟦1⟧. The indefinite integral of ⟦3⟧ with respect to ⟦5⟧ will be ⟦7⟧, where ⟦9⟧ is a constant vector. We need to pick the constant such that the initial velocity is ⟦11⟧. This will ensure that the initial speed is ⟦13⟧ and that the initial velocity has an angle of ⟦15⟧ above the horizontal. Because ⟦17⟧, we find the following for the velocity as a function of time: ⟦19⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.6",
+   "t": "p",
+   "en": "Now we can integrate our velocity function to get the position as a function of ⟦1⟧. The indefinite integral of ⟦3⟧ will be ⟦5⟧. Again we need to find the integration constant ⟦7⟧ that satisfies the initial position ⟦9⟧. This gives the following vector-valued function for the position of the object as a function of time. ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.7",
+   "t": "p",
+   "en": "In the next activity, we look at relationships between position, velocity, and acceleration in a situation that is more complicated than the constant acceleration of ⟨1⟩⟨/1⟩. The process of using integration and differentiation will remain the same, but the results will not be nearly as simple.",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "7.8.1.0",
+   "t": "p",
+   "en": "Suppose a moving object in space has its velocity given by ⟦1⟧. A graph of the position of the object for times ⟦3⟧ in ⟦5⟧ is shown in ⟨7⟩Figure⟨/7⟩. Suppose further that the object is at the point ⟦9⟧ at time ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.1.1",
+   "t": "p",
+   "en": "Determine ⟦1⟧, the acceleration of the object at time ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.2.1",
+   "t": "p",
+   "en": "Since acceleration is the derivative of the velocity we have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.1.1",
+   "t": "p",
+   "en": "Determine ⟦1⟧, position of the object at time ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.2.1",
+   "t": "p",
+   "en": "The position of the object is an antiderivative of the velocity, so ⟦1⟧ for some constant ⟦3⟧. Since ⟦5⟧, we have ⟦7⟧ and so ⟦9⟧. Therefore, ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.1.1",
+   "t": "p",
+   "en": "Compute the position, velocity, and acceleration vectors of the object at time ⟦1⟧ and plot these vectors using ⟨3⟩Figure⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.1.2.0",
+   "t": "figcaption",
+   "en": "The position graph for the function in ⟨1⟩Activity⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.2.2",
+   "t": "p",
+   "en": "The position ⟦1⟧, velocity ⟦3⟧, and acceleration vector ⟦5⟧ of the object at time ⟦7⟧ are shown below.",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.1.1",
+   "t": "p",
+   "en": "Give the vector equation for the tangent line, ⟦1⟧, that is tangent to the graph of ⟦3⟧ at ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.2.1",
+   "t": "p",
+   "en": "The vector ⟦1⟧ is a direction vector for ⟦3⟧ and so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9",
+   "t": "p",
+   "en": "The previous activity shows a case where the motion of our object is driven by forces that either turn the object or change the speed of the object in the ⟦1⟧-coordinate direction. We will spend the rest of this chapter looking at measurements related to motion along curves like this. Key to these measurements will be the combined use of our new calculus for vector-valued functions with the vector tools from the previous chapter.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is a vector-valued function, then the derivative of ⟦3⟧ is defined by ⟦5⟧ for those values of ⟦7⟧ at which the limit exists, and is computed componentwise by the formula ⟦9⟧ for those values of ⟦11⟧ at which ⟦13⟧, ⟦15⟧, and ⟦17⟧ are differentiable, where ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.1.0",
+   "t": "p",
+   "en": "The derivative ⟦1⟧ of the vector-valued function ⟦3⟧ tells us the instantaneous rate of change of ⟦5⟧ with respect to time, ⟦7⟧, which can be interpreted as a direction vector for the line tangent to the graph of ⟦9⟧ at the point ⟦11⟧, or also as the instantaneous velocity of an object traveling along the graph defined by ⟦13⟧ at time ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.2.0",
+   "t": "p",
+   "en": "An antiderivative of ⟦1⟧ is a vector-valued function ⟦3⟧ such that ⟦5⟧. The indefinite integral ⟦7⟧ of a vector-valued function ⟦9⟧ is the general antiderivative of ⟦11⟧ (which is a collection of all of the antiderivatives of ⟦13⟧, with any two antiderivatives differing by at most a constant vector). Moreover, if ⟦15⟧, then ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "8.0.3.0",
+   "t": "p",
+   "en": "If an object is launched from a point ⟦1⟧ with initial velocity ⟦3⟧ at an angle ⟦5⟧ with the horizontal, then the position of the object at time ⟦7⟧ is given by ⟦9⟧ provided that that the only force acting on the object is the acceleration ⟦11⟧ due to gravity.",
+   "zh": null
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "The WeBWorK problems are written by many different authors. Some authors use parentheses when writing vectors, e.g., ⟦1⟧ instead of angle brackets ⟦3⟧. Please keep this in mind when working WeBWorK exercises.",
+   "zh": null
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.29.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.30.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.31.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.32.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.33.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.34.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.35.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.35.1.0",
+   "t": "p",
+   "en": "Compute the derivative of each of the following functions in two different ways: (1) use the rules provided in the theorem stated just after ⟨1⟩Activity⟨/1⟩, and (2) rewrite each given function so that it is stated as a single function (either a scalar function or a vector-valued function with three components), and differentiate component-wise. Compare your answers to ensure that they are the same.",
+   "zh": null
+  },
+  {
+   "i": "9.35.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.35.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.35.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.35.2.2.1",
+   "t": "p",
+   "en": "First we use part 2 of the theorem to find that ⟦1⟧. Next we write ⟦3⟧ as a vector-valued function with three components: ⟦5⟧. Then we differentiate component-wise to obtain ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.35.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.35.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.35.3.1.1",
+   "t": "p",
+   "en": "⟦0⟧, where ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "9.35.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.35.3.2.1",
+   "t": "p",
+   "en": "First we use part 5 of the theorem to calculate ⟦1⟧. Next we write ⟦3⟧ as a vector-valued function with three components and differentiate component-wise to obtain ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.35.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.35.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.35.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.35.4.2.1",
+   "t": "p",
+   "en": "First we use part 3 of the theorem to calculate ⟦1⟧. Next we write ⟦3⟧ as a vector-valued function with three components and differentiate component-wise to obtain ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.35.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.35.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.35.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.35.5.2.1",
+   "t": "p",
+   "en": "First we use part 4 of the theorem and see that ⟦1⟧. Next we write ⟦3⟧ as a vector-valued function with three components and differentiate component-wise to obtain ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.36.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.36.1.0",
+   "t": "p",
+   "en": "The left side of ⟨1⟩Figure⟨/1⟩ shows the curve described by the vector-valued function ⟦3⟧ defined by ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.36.1.1.0",
+   "t": "figcaption",
+   "en": "The curve ⟦1⟧ and its speed.",
+   "zh": null
+  },
+  {
+   "i": "9.36.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.2.1.1",
+   "t": "p",
+   "en": "Find the object's velocity ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.36.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.2.2.1",
+   "t": "p",
+   "en": "Velocity is the derivative of position, so ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.36.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.3.1.1",
+   "t": "p",
+   "en": "Find the object's acceleration ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.36.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.3.2.1",
+   "t": "p",
+   "en": "Acceleration is the derivative of velocity, so ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.36.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.4.1.1",
+   "t": "p",
+   "en": "Indicate on the left of ⟨1⟩Figure⟨/1⟩ the object's position, velocity and acceleration at the times ⟦3⟧. Draw the velocity and acceleration vectors with their tails placed at the object's position.",
+   "zh": null
+  },
+  {
+   "i": "9.36.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.4.2.1",
+   "t": "p",
+   "en": "Notice that ⟦1⟧, ⟦3⟧, and ⟦5⟧. The vectors at each point are shown in the figure below at left.",
+   "zh": null
+  },
+  {
+   "i": "9.36.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.5.1.1",
+   "t": "p",
+   "en": "Recall that the speed is ⟦1⟧. Find the object's speed and graph it as a function of time ⟦3⟧ on the right of ⟨5⟩Figure⟨/5⟩. When is the object's speed the slowest? When is the speed increasing? When is it decreasing?",
+   "zh": null
+  },
+  {
+   "i": "9.36.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.5.2.1",
+   "t": "p",
+   "en": "Speed is the magnitude of the velocity, so the speed of the object at time ⟦1⟧ is ⟦3⟧ The speed of the object is at its least when ⟦5⟧. The speed is increasing on the interval ⟦7⟧ and decreasing on the interval ⟦9⟧. ⟦11⟧ ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "9.36.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.6.1.1",
+   "t": "p",
+   "en": "What seems to be true about the angle between ⟦1⟧ and ⟦3⟧ when the speed is at a minimum? What is the angle between ⟦5⟧ and ⟦7⟧ when the speed is increasing? when the speed is decreasing?",
+   "zh": null
+  },
+  {
+   "i": "9.36.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.6.2.1",
+   "t": "p",
+   "en": "When ⟦1⟧ in the position graph, the angle between ⟦3⟧ and ⟦5⟧ is larger than ⟦7⟧. When ⟦9⟧ in the position graph, the angle between ⟦11⟧ and ⟦13⟧ is less than ⟦15⟧. Note that at the point when ⟦17⟧, the vectors ⟦19⟧ and ⟦21⟧ are orthogonal.",
+   "zh": null
+  },
+  {
+   "i": "9.36.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.7.1.1",
+   "t": "p",
+   "en": "Since the square root is an increasing function, we see that the speed increases precisely when ⟦1⟧ is increasing. Use the product rule for the dot product to express ⟦3⟧ in terms of the velocity ⟦5⟧ and acceleration ⟦7⟧. Use this to explain why the speed is increasing when ⟦9⟧ and decreasing when ⟦11⟧. Compare this to part d.",
+   "zh": null
+  },
+  {
+   "i": "9.36.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.7.2.1",
+   "t": "p",
+   "en": "Using derivative properties we have ⟦1⟧. So the derivative of the speed is positive when ⟦3⟧ is positive and negative when ⟦5⟧ is negative. In other words, speed is increasing when ⟦7⟧ is positive and decreasing when ⟦9⟧ is negative. When ⟦11⟧ in the position graph, the angle between ⟦13⟧ and ⟦15⟧ is larger than ⟦17⟧ and so ⟦19⟧. When ⟦21⟧ in the position graph, the angle between ⟦23⟧ and ⟦25⟧ is less than ⟦27⟧ and so ⟦29⟧. Note that at the point when ⟦31⟧, the vectors ⟦33⟧ and ⟦35⟧ are orthogonal.",
+   "zh": null
+  },
+  {
+   "i": "9.36.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.36.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.36.8.1.1",
+   "t": "p",
+   "en": "Show that the speed's rate of change is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "9.36.8.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.36.8.2.1",
+   "t": "p",
+   "en": "In general, if ⟦1⟧, then ⟦3⟧, ⟦5⟧, and the speed is ⟦7⟧. Recall that ⟦9⟧, so ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "9.37.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.37.1.0",
+   "t": "p",
+   "en": "Consider the two vector-valued functions given by ⟦1⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "9.37.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.37.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.37.2.1.1",
+   "t": "p",
+   "en": "Determine the point of intersection of the curves generated by ⟦1⟧ and ⟦3⟧. To do so, you will have to find values of ⟦5⟧ and ⟦7⟧ that result in ⟦9⟧ and ⟦11⟧ being the same vector.",
+   "zh": null
+  },
+  {
+   "i": "9.37.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.37.2.2.1",
+   "t": "p",
+   "en": "We will need to find values of ⟦1⟧ and ⟦3⟧ so that ⟦5⟧, ⟦7⟧, and ⟦9⟧. The first equation tells us that ⟦11⟧. Substituting into the third equation results in ⟦13⟧. This equation is satisfied when ⟦15⟧ or when ⟦17⟧. This makes ⟦19⟧. Note that the second equation is also satisfied when ⟦21⟧ and ⟦23⟧. So the point of intersection of the curves occurs when ⟦25⟧ and ⟦27⟧, which produces the point ⟦29⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.37.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.37.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.37.3.1.1",
+   "t": "p",
+   "en": "Use the value of ⟦1⟧ you determined in (a) to find a vector form of the tangent line to ⟦3⟧ at the point where ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.37.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.37.3.2.1",
+   "t": "p",
+   "en": "A direction vector for this tangent line will be ⟦1⟧. So a vector form of the tangent line to ⟦3⟧ at the point where ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.37.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.37.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.37.4.1.1",
+   "t": "p",
+   "en": "Use the value of ⟦1⟧ you determined in (a) to find a vector form of the tangent line to ⟦3⟧ at the point where ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.37.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.37.4.2.1",
+   "t": "p",
+   "en": "A direction vector for this tangent line will be ⟦1⟧. So a vector form of the tangent line to ⟦3⟧ at the point where ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.37.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.37.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.37.5.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is a function that generates a surface in three-dimensional space, and that the curves generated by ⟦3⟧ and ⟦5⟧ both lie on this surface. Note particularly that the point of intersection you found in (a) lies on this surface. In addition, observe that the two tangent lines found in (b) and (c) both lie in the tangent plane to the surface at the point of intersection. Use your preceding work to determine the equation of this tangent plane.",
+   "zh": null
+  },
+  {
+   "i": "9.37.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.37.5.2.1",
+   "t": "p",
+   "en": "A normal vector for this tangent plane will be perpendicular to the direction vectors for the two tangent lines. So a normal vector for this tangent plane is ⟦1⟧. So the equation of the tangent plane to the surface at ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.38.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.38.1.0",
+   "t": "p",
+   "en": "For each given function ⟦1⟧, determine ⟦3⟧. In addition, recalling the Fundamental Theorem of Calculus for functions of a single variable, also evaluate ⟦5⟧ for each given function ⟦7⟧. For each of your calculations, you should write a sentence that states whether your result is a vector or a scalar and describes what is being measured.",
+   "zh": null
+  },
+  {
+   "i": "9.38.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.38.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.38.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.38.2.2.1",
+   "t": "p",
+   "en": "We integrate component-wise to obtain ⟦1⟧. So ⟦3⟧. If ⟦5⟧ represents the velocity of an object at time ⟦7⟧, then ⟦9⟧ is the total change in position of the object from time ⟦11⟧ to time ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.38.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.38.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.38.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.38.3.2.1",
+   "t": "p",
+   "en": "We integrate component-wise to obtain ⟦1⟧. So ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.38.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.38.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.38.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.38.4.2.1",
+   "t": "p",
+   "en": "We integrate component-wise to obtain ⟦1⟧. So ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.39.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "9.39.1.0",
+   "t": "p",
+   "en": "A ⟨1⟩central force⟨/1⟩ is one that acts on an object so that the force ⟦3⟧ is parallel to the object's position ⟦5⟧. Since Newton's Second Law says that an object's acceleration is proportional to the force exerted on it, the acceleration ⟦7⟧ of an object moving under a central force will be parallel to its position ⟦9⟧. For instance, the Earth's acceleration due to the gravitational force that the sun exerts on the Earth is parallel to the Earth's position vector as shown in ⟨11⟩Figure⟨/11⟩.",
+   "zh": null
+  },
+  {
+   "i": "9.39.1.1.0",
+   "t": "figcaption",
+   "en": "A central force.",
+   "zh": null
+  },
+  {
+   "i": "9.39.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.39.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.39.2.1.1",
+   "t": "p",
+   "en": "If an object of mass ⟦1⟧ is moving under a central force, the angular momentum vector is defined to be ⟦3⟧. Assuming the mass is constant, show that the angular momentum is constant by showing that ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "9.39.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.39.2.2.1",
+   "t": "p",
+   "en": "Since the acceleration is parallel to the position under a central force, it follows that ⟦1⟧. By the product rule we have that ⟦3⟧. Since the derivative of ⟦5⟧ is ⟦7⟧, it follows that ⟦9⟧ is constant.",
+   "zh": null
+  },
+  {
+   "i": "9.39.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.39.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.39.3.1.1",
+   "t": "p",
+   "en": "Explain why ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.39.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.39.3.2.1",
+   "t": "p",
+   "en": "Recall that the cross product of two vectors is perpendicular to both vectors, so ⟦1⟧ is perpendicular to ⟦3⟧. Thus, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.39.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "9.39.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "9.39.4.1.1",
+   "t": "p",
+   "en": "Explain why we may conclude that the object is constrained to lie in the plane passing through the origin and perpendicular to ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "9.39.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "9.39.4.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is constant, the position and velocity vectors lie in a single plane perpendicular to ⟦3⟧. To the objects position and motion are constrained to lie in the plane passing through the origin and perpendicular to ⟦5⟧.",
+   "zh": null
+  }
+ ]
+}

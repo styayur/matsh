@@ -1,0 +1,1741 @@
+{
+ "section": "s-vvf-splitting-acceleration",
+ "source": "2f26370ea9004691cd9e403fde286b4aec0fedf0bff065168ecbc6f2cbe71f83",
+ "count": 289,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Splitting the Acceleration Vector",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can we split the acceleration vector into parts in the direction of travel and the direction of turning?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section contains materials that some instructors would skip in a traditional text, but we suggest spending a bit of time on this even if you typically steer away from physics applications. In particular, this section shows students the full extent of how to use their vector tools to efficiently calculate many useful quantities. While this is framed around understanding acceleration, this section helps to reinforce how measurements of a vectors direction and magnitude can be split and analyzed separately. This culminates with an ⟨1⟩efficient calculation of ⟦1.1⟧⟨/1⟩ and ⟨3⟩⟨/3⟩ that wrap up our discussion of properties of the driver and properties of the road. ⟨5⟩⟨/5⟩ offers a visual summary of the various vector quantities from this chapter.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Position is the central measurement of the study of motion, which is known as kinematics. Velocity and acceleration are the first and second derivatives of position, respectively, and are frequently important properties in the study of physics and mechanics. To better understand velocity as a vector-valued function of time, we examined how the magnitude and direction of position change separately. We separated velocity into its critical parts: speed (magnitude of velocity) and direction of travel (unit tangent vector). Speed is a scalar measurement for how fast the position of an object is changing as a function of time, while ⟦1⟧ is a unit vector that measures the direction in which position is changing.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "As a vector quantity, acceleration is related to many important physical laws and descriptions. For example, Newton's Second Law of Motion relates the forces acting on an object to its acceleration through the formula ⟦1⟧. This is often summarized as the sum of the forces acting on an object is the mass times the acceleration of the object. This description relates a combination of forces on a object to its position and velocity through integration of ⟦3⟧. For an example of these calculations, refer back to ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "To understand acceleration better as a vector quantity, we will examine acceleration as a change in the magnitude and direction of the velocity vector. In this section, we will use our knowledge of calculus and vector measurements to split the acceleration vector into parts related to the changes in the magnitude and direction of the velocity vector. We will also consider how these measurements relate to physical contexts.",
+   "zh": null
+  },
+  {
+   "i": "3.4.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.4.1.0",
+   "t": "p",
+   "en": "All your good work as CEO and lead engineer at ⟨1⟩Steer Clear⟨/1⟩ has started to pay off, literally. When you showed your work on using the location tracking system (LTS) to develop navigation and telemetry tools to an investment group (your grandparents), they were impressed and decided to give you money to further develop your self-driving car. You decided to use this infusion of cash to buy a gyroscopic accelerometer which will measure acceleration as a vector with magnitude and direction. In order to use your new instrument for information on the ⟨3⟩driving⟨/3⟩ part of your self-driving car, you need to understand how your accelerometer readings will relate to the operations needed to drive a car.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.1.1",
+   "t": "p",
+   "en": "The image below shows the path you drove on a test drive along with points ⟦1⟧ and ⟦3⟧ and the direction of travel. At the points ⟦5⟧ and ⟦7⟧, we have drawn three vectors. The acceleration vector ⟦9⟧ provided by your new gyroscopic accelerometer is shown in magenta. The two blue vectors are the unit tangent vector ⟦11⟧ and unit normal vector ⟦13⟧ at that point. Label each of the blue vectors as being ⟦15⟧ or ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.2.2.1",
+   "t": "p",
+   "en": "At each point on the figure, the vector in the direction of travel is ⟦1⟧, the vector pointing perpendicular to ⟦3⟧ and in the direction of the turning is ⟦5⟧, and the other vector is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.1.1",
+   "t": "p",
+   "en": "Draw the projection of ⟦1⟧ on ⟦3⟧ and the projection of ⟦5⟧ on ⟦7⟧ at point ⟦9⟧ and at point ⟦11⟧ in the graph above.",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.3.2.1",
+   "t": "p",
+   "en": "In the plot above, the green vectors are the projections of ⟦1⟧ onto the ⟦3⟧ direction and the purple vectors are the projection of ⟦5⟧ onto the ⟦7⟧ direction.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ positive, negative, or zero at ⟦3⟧? What about at ⟦5⟧? Write a sentence or two to justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.4.2.1",
+   "t": "p",
+   "en": "The dot product ⟦1⟧ is positive at P because the angle between ⟦3⟧ and ⟦5⟧ is acute. The dot product ⟦7⟧ is negative at Q because the angle between ⟦9⟧ and ⟦11⟧ is obtuse.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.1.1",
+   "t": "p",
+   "en": "Is ⟦1⟧ is positive, negative, or zero at ⟦3⟧? What about at ⟦5⟧? Write a sentence or two to justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4.5.2.1",
+   "t": "p",
+   "en": "The dot product ⟦1⟧ is positive at P because the angle between ⟦3⟧ and ⟦5⟧ is acute. The dot product ⟦7⟧ is positive at Q because the angle between ⟦9⟧ and ⟦11⟧ is acute.",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "The preview activity shows how you can graphically separate the acceleration vector into parts in the direction of travel and direction of turning. In this section, we will look at how to calculate these separate parts algebraically, understand what is being measured by these quantities, and show how these tools will give us important physical measurements as well as an efficient tool for calculating ⟦1⟧, the unit normal vector to a curve.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Splitting Acceleration",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Recall that by ⟨1⟩the definition of ⟦1.1⟧⟨/1⟩, ⟦3⟧ is parallel to ⟦5⟧ when ⟦7⟧ exists and is nonzero. Additionally, ⟨9⟩⟨/9⟩ states that ⟦11⟧. In other words, ⟨13⟩all⟨/13⟩ of the velocity is in a direction parallel to the unit tangent vector and the unit normal vector is ⟨15⟩always⟨/15⟩ orthogonal to the unit tangent vector to a curve, when they exist. In this subsection, we will look at splitting the acceleration vector into parts in the direction of travel and the direction of turning.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "Suppose ⟦1⟧ is the acceleration vector for the motion along a curve in ⟦3⟧. From ⟨5⟩⟨/5⟩, we have the TNB frame as a way of describing key directions related to motion along a curve in space. We would like to split the acceleration vector into a part in each of directions corresponding to ⟦7⟧, ⟦9⟧, and ⟦11⟧. Algebraically, we want to find scalars ⟦13⟧, ⟦15⟧, and ⟦17⟧ such that ⟦19⟧. To do so, we will make use of several key facts from ⟨21⟩⟨/21⟩: ⟦23⟧. If we compute the dot product of each of ⟦25⟧, ⟦27⟧, and ⟦29⟧ with the expression for ⟦31⟧, we find ⟦33⟧ These computations demonstrate that because the TNB frame directions are all unit vectors that are orthogonal to each other, we can compute the amount of acceleration in each of these directions with a dot product!",
+   "zh": null
+  },
+  {
+   "i": "4.3.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.3.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩tangential component of acceleration⟨/1⟩ is ⟦3⟧ and the ⟨5⟩normal component of acceleration⟨/5⟩ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Our use of the word ⟨1⟩component⟨/1⟩ in ⟨3⟩⟨/3⟩ is consistent with our use in ⟨5⟩⟨/5⟩ because ⟦7⟧ and ⟦9⟧ are both unit vectors. Furthermore, because the unit tangent and unit normal vectors are also orthogonal to each other, ⟦11⟧ and ⟦13⟧ give the amount of acceleration in the direction of travel and the direction of turning, respectively. You may notice that we only gave names for acceleration in the tangential and normal directions above. The acceleration vector for motion along a curve can ⟨15⟩only⟨/15⟩ have components in the tangential and normal directions to the curve. It is not possible for the acceleration vector of parameterized curve to have any component in a direction, such as ⟦17⟧, that does not lie in the plane defined by ⟦19⟧ and ⟦21⟧, which we state formally and justify below.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is the acceleration vector for a parameterization of a curve in ⟦3⟧, then ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.1",
+   "t": "p",
+   "en": "We claim that the scalar ⟦1⟧ measures the acceleration due to change in the direction of ⟦3⟧ and the scalar ⟦5⟧ measures the acceleration due to the change in magnitude of ⟦7⟧. This interpretation of ⟦9⟧ and ⟦11⟧ follows from a product rule argument based on how we split the velocity vector into speed (magnitude) and ⟦13⟧ (direction). We start by splitting velocity into its direction and magnitude: ⟦15⟧ Taking the derivative of the velocity using a product rule, we get the following formula for acceleration: ⟦17⟧ We can rearrange the terms in our definition for ⟦19⟧ to solve for ⟦21⟧, which gives ⟦23⟧. Applying this to our acceleration equation above, we get ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.2",
+   "t": "p",
+   "en": "This algebraic splitting of acceleration gives a nice way to interpret ⟦1⟧. Specifically, ⟦3⟧ is the rate of change of speed!",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.3",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ is harder to interpret right now because our algebraic splitting shows that ⟦3⟧. Since ⟦5⟧ and ⟦7⟧ are as hard to calculate directly as ⟦9⟧ is, we do not yet have an intuitive interpretation for the meaning of ⟦11⟧. We will return to the meaning of ⟦13⟧ later in this section, but for now you should think of ⟦15⟧ as the acceleration due to a change in the direction of the velocity vector. In other words, ⟦17⟧ is the amount of acceleration due to turning.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Note that nothing in the argument for ⟨1⟩⟨/1⟩ depended on being in three dimensions, and all of the calculus tools used in the argument work for any ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.7.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.7.1.1",
+   "t": "p",
+   "en": "The ⟨1⟩splitting of the acceleration (vector)⟨/1⟩ refers to finding scalars ⟦3⟧ and ⟦5⟧ such that ⟦7⟧. This allows us to describe the amount of the acceleration that is in the unit tangent direction and the amount that is in the unit normal direction, relative to the motion on the curve.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows the splitting of the acceleration vector graphically. Move the slider to change the location on the curve where the splitting of the acceleration is shown. Examine different points along the curve to see how each of ⟦2⟧, ⟦4⟧, ⟦6⟧, and ⟦8⟧ change at different locations. The vector ⟦10⟧ is drawn twice to demonstrate its relationship to ⟦12⟧ and how ⟦14⟧ is a vector sum of ⟦16⟧ and ⟦18⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.9.0",
+   "t": "figcaption",
+   "en": "A two-dimensional curve with the splitting of the acceleration vector shown graphically",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.10.1.0",
+   "t": "p",
+   "en": "In this activity, we will work to understand the sign of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1.1",
+   "t": "p",
+   "en": "The tangential component of acceleration is defined as ⟦1⟧, while equation ⟨3⟩⟨/3⟩ establishes that ⟦5⟧ is also true. Use these formulas to determine whether ⟦7⟧ can be zero. Either explain why ⟦9⟧ is always nonzero or describe scenarios in which ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ can be zero if the speed is not changing.",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.1.1",
+   "t": "p",
+   "en": "Determine whether ⟦1⟧ can be negative. Either explain ⟦3⟧ is never negative or describe scenarios in which ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.3.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ can be negative and would correspond to when the speed of the parameterization is decreasing.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.1.1",
+   "t": "p",
+   "en": "The normal component of acceleration is defined as ⟦1⟧, while equation ⟨3⟩⟨/3⟩ establishes that ⟦5⟧ is also true. Use these formulas to determine whether ⟦7⟧ can be negative. Either explain why ⟦9⟧ is negative or describe scenarios in which ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.4.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ cannot be negative. Algebraically from the equation ⟦3⟧, we see that ⟦5⟧ is the product of two quantities that cannot be negative (because they are both magnitudes of vector quantities). Conceptually, a negative value of ⟦7⟧ would mean that the acceleration due to turning was in the opposite direction of turning, but that can't happen because that would mean you were actually turning the opposite direction (which contradicts the direction of ⟦9⟧).",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.1.1",
+   "t": "p",
+   "en": "Determine whether ⟦1⟧ can be zero. Either explain why ⟦3⟧ is always nonzero or describe scenarios in which ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.10.5.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ can be zero and corresponds to instants where there is no turning. This could happen with straight line travel or for instants where a vehicle is transitioning from turning left to turning right, for examples.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ and ⟨2⟩⟨/2⟩ relate the scalar and vector measurements involved in the splitting of acceleration to different modes of transportation and looks at how different actions when riding a bike or driving a car change these vector calculus quantities. ⟨4⟩⟨/4⟩ considers how to visually identify the different measurements involved the splitting of the acceleration vector.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Efficient Calculations for the Splitting of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "You saw in ⟨1⟩⟨/1⟩ that calculating ⟦3⟧ for even a curve with a very ⟨5⟩nice⟨/5⟩ parameterization algebraically using the definition requires extensive algebraic manipulation. Before going into an exampmle of the computations involved in splitting the acceleration vector, we will identify a relationship of the vectors involved in splitting the acceleration vector that yields another way of approaching ⟦7⟧. To do this, we consider the right triangle of vectors in ⟨9⟩⟨/9⟩. If we apply the Pythagorean Theorem to this right triangle, we can then use that the unit tangent vector and unit normal vector both have length one to conclude that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2.0",
+   "t": "figcaption",
+   "en": "A plot of the right triangle of vectors made by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.3",
+   "t": "p",
+   "en": "Now we can solve for ⟦1⟧ and find ⟦3⟧. Notice that since ⟦5⟧ is ⟨7⟩always⟨/7⟩ nonnegative, we know that we can take the positive square root when solving here. We will soon use this formula to help find ⟦9⟧. Since ⟦11⟧, we can also solve for ⟦13⟧ and have ⟦15⟧ which we will use to help find ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "p",
+   "en": "In this example we find the splitting of acceleration for a curve parameterized by ⟦1⟧ with ⟦3⟧. While this curve's parameterization is simple algebraically, we will find that the formulas involved in the splitting of acceleration become more complex fairly quickly. To get started, we will find the splitting of the acceleration vector for a single parameter value. In the second step, we will look at finding general formulas for ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.1",
+   "t": "p",
+   "en": "In many circumstances, we need to compute the splitting of acceleration for only one parameter value. For this example, we will look at how clean the computations can be if we want to look only at ⟦1⟧. The first steps for calculating ⟦3⟧ and ⟦5⟧ are to use the definitions and substitute ⟦7⟧ ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.2",
+   "t": "p",
+   "en": "The next quantity to calculate is ⟦1⟧. Note that ⟦3⟧ here. Thus, ⟦5⟧. This allows us to calculate ⟦7⟧ from the definition ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.2.1.3",
+   "t": "p",
+   "en": "We now use ⟦1⟧ to efficiently calculate the normal component of the acceleration and have ⟦3⟧. We can now compute how much acceleration there is due to turning and use that to explicitly compute ⟦5⟧. We have ⟦7⟧. Thus, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.1",
+   "t": "p",
+   "en": "We now consider splitting the acceleration vector for the same curve, but we do so for an arbitrary parameter value ⟦1⟧. That is, we will calculate ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, and ⟦13⟧ as functions of ⟦15⟧. Along the way, we will omit a number of straightforward steps in simplifying. Since we already calculated ⟦17⟧, ⟦19⟧, and ⟦21⟧ in the previous part, we can move on to calculate ⟦23⟧. Since ⟦25⟧, we have ⟦27⟧ here. Thus, ⟦29⟧. The definition ⟦31⟧ allows us to calculate ⟦33⟧: ⟦35⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.2",
+   "t": "p",
+   "en": "For this parameterization, ⟦1⟧. We can now also calculate ⟦3⟧ as a function of ⟦5⟧ without having to go through the complex algebra required to compute ⟦7⟧. We have ⟦9⟧, so we can write ⟦11⟧ as ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.3",
+   "t": "p",
+   "en": "While this process is still algebraically tedious, these steps are less difficult than finding ⟦1⟧ directly (as in ⟨3⟩⟨/3⟩). We also now have insight into how the acceleration is split in the direction of travel and direction of turning. Graphically, we can represent this splitting with ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.4.3.1.4.0",
+   "t": "figcaption",
+   "en": "The curve given by ⟦1⟧ with the splitting of acceleration shown graphically",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "The method used in the previous example can be applied broadly and shows how to calculate all parts of ⟨1⟩⟨/1⟩ in terms of ⟦3⟧ and ⟦5⟧ (for both an interval or a single value of ⟦7⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "h3",
+   "en": "Efficient Calculation of ⟦1⟧ in terms of ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1",
+   "t": "p",
+   "en": "Compute the splitting of the acceleration for the curve given by ⟦1⟧ at ⟦3⟧. You should calculate ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧. Additionally, you should verify ⟦13⟧ and that ⟦15⟧ is orthogonal to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩, ⟨2⟩⟨/2⟩, and ⟨4⟩⟨/4⟩ offer conceptual and physical meaning to the different measurements involved in the splitting of acceleration. We will take a moment now to relate ⟦6⟧, the acceleration due to a change in the direction of travel, and ⟦8⟧, the curvature, which measures rate of change for the direction of travel on a curve.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "The previous statement may seem a bit like we said the same thing twice, but ⟦1⟧ and ⟦3⟧ are ⟨5⟩not⟨/5⟩ the same. ⟨7⟩⟨/7⟩ shows that ⟦9⟧. We can solve for ⟦11⟧ in terms of ⟦13⟧ to get ⟦15⟧. We saw earlier in this section that ⟦17⟧ Thus, we can write ⟦19⟧ in terms of speed and curvature as ⟦21⟧. Equation ⟨23⟩⟨/23⟩ helps demonstrate the difference between ⟦25⟧ and ⟦27⟧. Specifically, ⟦29⟧ measures how fast the path is curving and ⟦31⟧, the normal component of acceleration, measures the acceleration felt due to turning. Equation ⟨33⟩⟨/33⟩ shows that if two drivers are driving along the same road but the first driver is going twice as fast as the second driver is going, then the first driver feels ⟨35⟩four times⟨/35⟩ as much acceleration due to turning as the second driver does, even though both drivers are following the exact same road. Curvature is how fast the ⟨37⟩road⟨/37⟩ is turning and ⟦39⟧ is how fast it feels like the driver is turning based on speed, which is determined by the parameterization.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "Before do our last activities we present an interactive plotting tool to examine the various curves and paramterizations we have examined in this chapter. ⟨1⟩⟨/1⟩ is an adaptation of an excellent interactive originally created by Jon Rogness. In ⟨3⟩⟨/3⟩ you can select from the examples listed or put in your own parameterization. You can also select to display elements like ⟦5⟧, ⟦7⟧, curvature, or the osculating circle. Additionally, you can animate these quantities and how they change as you move along the curve. This is an adaptation of the demonstration done by Jon Rogness on ⟨9⟩Doenet Community Demonstrations⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.11.0",
+   "t": "figcaption",
+   "en": "An interactive plotter for parametric curves and important quantities",
+   "zh": null
+  },
+  {
+   "i": "5.12.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.12.1",
+   "t": "h3",
+   "en": "The Driver or the Road?",
+   "zh": null
+  },
+  {
+   "i": "5.12.2.0.3.0",
+   "t": "p",
+   "en": "can",
+   "zh": null
+  },
+  {
+   "i": "5.12.2.0.5.0",
+   "t": "p",
+   "en": "must",
+   "zh": null
+  },
+  {
+   "i": "5.12.2.0",
+   "t": "p",
+   "en": "In this activity, you will determine if the measurements related to the splitting of acceleration are properties of the driver or properties of the road. This is a continuation of ⟨1⟩⟨/1⟩. As a reminder, a measurement is a property of the driver if the value of that measurement ⟦3⟧ be different for different drivers when measured at the same location on the racetrack. A measurement is a property of the road when different drivers ⟦5⟧ have the same value(s) when measured at the same location on the racetrack.",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.1.1.7.0",
+   "t": "li",
+   "en": "⟦0⟧ if the gas pedal is being used",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.1.1.7.1",
+   "t": "li",
+   "en": "⟦0⟧ if the brake pedal is being used",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.1.1.7.2",
+   "t": "li",
+   "en": "⟦0⟧ if no pedal is being used",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.1.1",
+   "t": "p",
+   "en": "Pedal Usage: We measure the pedal usage as ⟦1⟧, ⟦3⟧, or ⟦5⟧ in the following way: ⟦7⟧ Since our drivers are safety minded, they do not use more than one pedal at a time. Note that this measurement is a sign rather than a numerical value. Which vector calculus quantity's sign corresponds to the pedal usage? Write a sentence to explain your answer.",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.2.1",
+   "t": "p",
+   "en": "The vector calculus quantities related to the motion along a curve we have covered are time, position, velocity, acceleration, speed, arc length, unit tangent vector, unit normal vector, binormal vector, tangential acceleration component, normal acceleration component, curvature, and osculating circle.",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.12.3.3.1",
+   "t": "p",
+   "en": "The pedal usage gives the sign of ⟦1⟧. A + for pedal usage would correspond to an increase in speed and would be controlled by the gas pedal. A - for pedal usage would correspond to a decrease in speed an would be controlled by the brake pedal.",
+   "zh": null
+  },
+  {
+   "i": "5.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.12.4.1.1",
+   "t": "p",
+   "en": "Describe how the value of ⟦1⟧ would be felt by the driver in our analogy.",
+   "zh": null
+  },
+  {
+   "i": "5.12.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.12.4.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ would be felt by the driver getting pushed left or right by the car seat (depending on the direction of turning).",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.1.1",
+   "t": "p",
+   "en": "In terms of the race car analogy, explain why ⟦1⟧ can't be negative.",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.12.5.2.1",
+   "t": "p",
+   "en": "As was discussed earlier, ⟦1⟧ cannot be negative because that would mean the acceleration due to turning was in the opposite direction of ⟦3⟧. Since ⟦5⟧ is the direction of turning, the associated acceleration must be in the same direction to turn the car and driver to stay on the path.",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.1.1",
+   "t": "p",
+   "en": "Write a few sentences about whether ⟦1⟧ is a property of the driver or a property of the road.",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.12.6.3.1",
+   "t": "p",
+   "en": "Because different drivers can be going at different speeds (when measured at the same location on the track), then the rate of change of the speed can be different for different drivers as well. Thus, ⟦1⟧ is a property of the driver.",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.1.1",
+   "t": "p",
+   "en": "Write a few sentences about whether ⟦1⟧ is a property of the driver or a property of the road.",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.12.7.3.1",
+   "t": "p",
+   "en": "Because different drivers can be going at different speeds (when measured at the same location on the track), then the product of the speed squared and the curvature can be different for different drivers as well. Thus, ⟦1⟧ is a property of the driver. As stated eariler, the curvature is a property of the road but the variability of the speed will make it possible for different drivers to have different ⟦3⟧ when measured at a fixed location on the track.",
+   "zh": null
+  },
+  {
+   "i": "6.0.0.0",
+   "t": "p",
+   "en": "The acceleration vector for a parameterization of a curve, ⟦1⟧, can be split into parts in the direction of travel and direction of turning ⟦3⟧ where ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.0.1.0",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ measures the rate of change of the speed. The scalar ⟦3⟧ measure the acceleration due to change in direction and can be calculated by ⟦5⟧ where ⟦7⟧ is the curvature.",
+   "zh": null
+  },
+  {
+   "i": "7.0",
+   "t": "p",
+   "en": "The WeBWorK problems are written by many different authors. Some authors use parentheses when writing vectors, e.g., ⟦1⟧ instead of angle brackets ⟦3⟧. Please keep this in mind when working WeBWorK exercises.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.4.1.0",
+   "t": "p",
+   "en": "In this exercise, we will compute and compare elements of the splitting of acceleration for three different people (Nick, Jane, and Tony) as they drive around the same racetrack.",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.1.1",
+   "t": "p",
+   "en": "Suppose that at time ⟦1⟧, Jane is at a location which we will denote ⟦3⟧ in her race car. The velocity and acceleration vectors for Jane are ⟦5⟧ and ⟦7⟧. Calculate the following: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.2.1.1.2",
+   "t": "li",
+   "en": "⟦0⟧ because ⟦3⟧ and ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.2.2.1",
+   "t": "p",
+   "en": "For Jane, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.1.1",
+   "t": "p",
+   "en": "Suppose that at time ⟦1⟧, Nick is at a location ⟦3⟧ in his race car. Without any calculation at all, answer the following: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.3.2.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ and ⟦3⟧ are properties of the road, then Nick's values must be the same as Jane's, so ⟦5⟧ and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.1.1",
+   "t": "p",
+   "en": "The velocity and acceleration vectors for Nick (at time ⟦1⟧) are ⟦3⟧ and ⟦5⟧. Calculate the following: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.4.2.1",
+   "t": "p",
+   "en": "For Nick's values of ⟦1⟧ and ⟦3⟧, you get the following: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.1.1",
+   "t": "p",
+   "en": "Is Jane using the gas pedal or the brake pedal when she is at ⟦1⟧? Explain how you know this based on your calculations above.",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.5.2.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ is positive at ⟦3⟧ for Jane, then she is using the gas pedal to increase speed.",
+   "zh": null
+  },
+  {
+   "i": "7.4.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.6.1.1",
+   "t": "p",
+   "en": "Is Nick using the gas pedal or the brake pedal when he is at ⟦1⟧? Explain how you know this based on your calculations above.",
+   "zh": null
+  },
+  {
+   "i": "7.4.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.6.2.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ is negative for Nick at ⟦3⟧, then he is using the brake pedal to decrease speed.",
+   "zh": null
+  },
+  {
+   "i": "7.4.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.4.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.4.7.1.1",
+   "t": "p",
+   "en": "Nick and Jane talk to their friend Tony who claims that his velocity and acceleration vectors at position ⟦1⟧ are ⟦3⟧ and ⟦5⟧. Explain how Jane and Nick know he is lying.",
+   "zh": null
+  },
+  {
+   "i": "7.4.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.4.7.2.1",
+   "t": "p",
+   "en": "The ⟦1⟧ and ⟦3⟧ vectors corresponding to Tony's measurements at ⟦5⟧ are not the same as Nick and Jane's. Since ⟦7⟧ and ⟦9⟧ are properties of the road, all drivers should have the same measurements at ⟦11⟧, so this means that Tony is lying.",
+   "zh": null
+  },
+  {
+   "i": "7.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.1.1",
+   "t": "p",
+   "en": "Compute the splitting of the acceleration for the curve given by ⟦1⟧ at ⟦3⟧. You should calculate ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧, then verify ⟦13⟧ and that ⟦15⟧ is orthogonal to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.1.2.1",
+   "t": "p",
+   "en": "Using the given parameterization, you get the following calculations: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.1.1",
+   "t": "p",
+   "en": "Compute the splitting of the acceleration for the curve given by ⟦1⟧ at ⟦3⟧. You should calculate ⟦5⟧, ⟦7⟧, ⟦9⟧, and ⟦11⟧, then verify ⟦13⟧ and that ⟦15⟧ is orthogonal to ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.1.1.0",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.1.1.1",
+   "t": "li",
+   "en": "⟦0⟧ and ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.1.1.3",
+   "t": "li",
+   "en": "⟦0⟧ which give ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.5.2.2.1",
+   "t": "p",
+   "en": "Using the given parameterization, you get the following calculations: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.6.1.0",
+   "t": "p",
+   "en": "Given a curve with a parameterization such that ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.4.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.5.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.6.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.6.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.6.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.6.7.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.6.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.6.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.7.1.0",
+   "t": "p",
+   "en": "In this exercise we want to relate the scalar and vector measurements involved in the splitting of acceleration to different modes of transportation. While everyone has different experiences with piloting different modes of transportation, we will phrase this question in terms of driving a car. Feel free to substitute another mode of transportation like riding a bike, riding a scooter, driving a boat, rowing a boat, flying a plane, or flying a spaceship.",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.1.1",
+   "t": "p",
+   "en": "In the context of driving a car (or substitute your mode of transportation), write a couple sentences about what vector calculus quantity is controlled by the brake pedal. Be specific which vector calculus quantity is involved and how the brake pedal changes this measurement.",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.2.1",
+   "t": "p",
+   "en": "The vector calculus quantities we have covered are time, position, velocity, acceleration, speed, arc length, unit tangent, unit normal, binormal, tangential acceleration component, and normal acceleration component.",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.7.2.3.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ is controlled by the brake pedal. Specifically, using the brake pedal will make ⟦3⟧ negative.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.1.1",
+   "t": "p",
+   "en": "In the context of driving a car (or substitute your mode of transportation), write a couple sentences about what vector calculus quantity is controlled by the accelerator pedal. Be specific which vector calculus quantity is involved and how the accelerator pedal changes this measurement.",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.7.3.2.1",
+   "t": "p",
+   "en": "The scalar ⟦1⟧ is controlled by the accelerator pedal. Specifically, using the accelerator pedal will make ⟦3⟧ positive.",
+   "zh": null
+  },
+  {
+   "i": "7.7.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.7.4.1.1",
+   "t": "p",
+   "en": "In the context of driving a car (or substitute your mode of transportation), write a couple sentences about what vector calculus quantity is controlled by the direction of the steering wheel (consider this to be either left, right, or straight). Be specific which vector calculus quantity is involved and how the direction of the steering wheel changes this measurement.",
+   "zh": null
+  },
+  {
+   "i": "7.7.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.7.4.2.1",
+   "t": "p",
+   "en": "The vector ⟦1⟧ is controlled by the steering wheel. The steering wheel can be right or left which would correspond to selecting the direction of turning (in the plane of motion/acceleration).",
+   "zh": null
+  },
+  {
+   "i": "7.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.8.1.0",
+   "t": "p",
+   "en": "In this exercise we want to relate the scalar and vector measurements involved in the splitting of acceleration to different modes of transportation. While everyone has different experiences with piloting different modes of transportation, we will phrase this question in terms of riding a bike. Feel free to substitute another mode of transportation like driving a car, riding a scooter, driving a boat, rowing a boat, flying a plane, or flying a spaceship.",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, what does the unit tangent vector, ⟦1⟧, measure?",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.2.2.1",
+   "t": "p",
+   "en": "The unit tangent vector measures the direction of travel of the bike at that instant.",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, what does the unit normal vector, ⟦1⟧, measure?",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.3.2.1",
+   "t": "p",
+   "en": "The unit normal vector measures the direction of turning for the bike at that instant.",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, how would you increase ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.4.2.1",
+   "t": "p",
+   "en": "In order to increase ⟦1⟧, you would need to increase speed by either reduced brake usage or pedalling harder.",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, how would you decrease ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.5.2.1",
+   "t": "p",
+   "en": "In order to decrease ⟦1⟧, you would need to decrease speed by either increase brake usage or pedalling slower.",
+   "zh": null
+  },
+  {
+   "i": "7.8.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.6.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, how would you decrease ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.8.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.6.2.1",
+   "t": "p",
+   "en": "In order to decrease ⟦1⟧, you will need to reduce the acceleration due to turning by either slowing down or steering less sharply. Remember that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.8.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.8.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.8.7.1.1",
+   "t": "p",
+   "en": "In the context of riding a bike, how would you increase ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.8.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.8.7.2.1",
+   "t": "p",
+   "en": "In order to increase ⟦1⟧, you will need to increase the acceleration due to turning by either speeding up or steering more sharply. Remember that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.9.1.0",
+   "t": "p",
+   "en": "In this exercise, we will look at how to visually identify the different measurements involved the splitting of the acceleration vector. While each of ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ are drawn, the colors have been randomized so you will need to look at how each element is related to the motion along the curve.",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.1.1",
+   "t": "p",
+   "en": "The vectors ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ are drawn in different colors in ⟨11⟩⟨/11⟩. Match each color with proper vector.",
+   "zh": null
+  },
+  {
+   "i": "7.9.2.1.2.0",
+   "t": "figcaption",
+   "en": "A 2D curve with splitting of acceleration shown using randomized colors",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.1.1",
+   "t": "p",
+   "en": "The vectors ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ are drawn in different colors in ⟨11⟩⟨/11⟩. Match each color with proper vector.",
+   "zh": null
+  },
+  {
+   "i": "7.9.3.1.2.0",
+   "t": "figcaption",
+   "en": "A 2D curve with splitting of acceleration shown using randomized colors",
+   "zh": null
+  },
+  {
+   "i": "7.9.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "7.9.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.9.4.1.1",
+   "t": "p",
+   "en": "The vectors ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ are drawn in different colors in ⟨11⟩⟨/11⟩. Match each color with proper vector.",
+   "zh": null
+  },
+  {
+   "i": "7.9.4.1.2.0",
+   "t": "figcaption",
+   "en": "A 2D curve with splitting of acceleration shown using randomized colors",
+   "zh": null
+  }
+ ]
+}

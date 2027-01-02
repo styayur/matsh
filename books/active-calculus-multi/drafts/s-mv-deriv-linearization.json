@@ -1,0 +1,2341 @@
+{
+ "section": "s-mv-deriv-linearization",
+ "source": "7e438cdb7b314db97de9167ca4ff4128d872d92499db601d9c96bdebc311f625",
+ "count": 389,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Linearization: Tangent Planes and Differentials",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "What does it mean for a function of two variables to be locally linear at a point?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "How do we find the equation of the plane tangent to a locally linear function at a point?",
+   "zh": null
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "How can a linearization be used to approximate the output of a multivariable function?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section relies on the ideas of planes from ⟨1⟩⟨/1⟩ and first partial derivatives as measuring the tilt of a surface plot at a particular location from ⟨3⟩⟨/3⟩. Some instructors will only cover a subset of the linearization tools covered here (tangent plane, total differential, linearization for approximation, differentiability, locally linear) but these tools are introduced and defined in such a way that each conceptually flows from the idea of locally linear functions. To cover all the topics in this section will likely take a couple of class meetings.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "We have moved examples of functions that are not differentiable to the later subsection, ⟨1⟩⟨/1⟩. This subsection does not have activities because we feel that the deeper ideas involved in showing a function is not differentiable are not usually suitable for students at this level. There is an extension of the example function to ⟨3⟩⟨/3⟩ to show that a function that has partial derivatives existing is NOT the same as the function being differentiable. There are several exercises that work through a more complete definition of differentiability including ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Throughout single-variable calculus, the tangent line serves as a geometric and conceptual tool to understand the derivative at a point. While the value of a derivative at a point measures the instantaneous rate of change, we visualize the value of the derivative as the slope of the line tangent to the function's graph. This allowed us to ⟨1⟩see⟨/1⟩ the derivative's value in terms of an important behavior of the function's graph.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we saw that a curve in space, given as the graph of a vector-valued function of one variable, is locally linear and approximated well by a tangent line provided that the function is differentiable. So the vector-valued function of one variable that describes a curve in space will be differentiable if the curve looks like a line on a small scale.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.1.0",
+   "t": "p",
+   "en": "For graphs in the cartesian plane, there was only one type of flat graph: a line. When we generalized to higher dimensions, we saw how both lines and planes can be considered ⟨1⟩flat⟨/1⟩ graphs in three dimensions. However, we noted that lines are 1-dimensional flat graphs because there is only direction to move along the graph. On the other hand, planes are 2-dimensional flat graphs.",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "In this section, we will explore the various ways in which we can extend to functions of two variables the related ideas of differentiability and local linearity. Geometrically, this means we will use a tangent plane as a ⟨1⟩flat⟨/1⟩ analog for surfaces of the form ⟦3⟧.⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ We will also introduce a couple of new tools to help us algebraically and numerically describe the change in the output of ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "To start our investigation, let's consider the graph of a ⟨1⟩nice⟨/1⟩ two-variable function on a small scale. We will look at ⟦3⟧ whose graph is shown in ⟨5⟩Figure⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.5",
+   "t": "p",
+   "en": "You should examine the behavior of ⟦1⟧ near the input ⟦3⟧, which has output of ⟦5⟧. You can change how closely ⟨7⟩Figure⟨/7⟩ shows the graph of ⟦9⟧ on smaller and smaller scales around the point ⟦11⟧. On plots like ⟨13⟩Figure⟨/13⟩, you should pay attention to the scale on the edge of the plot to see how much you have zoomed in around the highlighted point. Once you are fairly close to the point of tangency, the difference between the surface and the tangent plane is almost not noticeable.",
+   "zh": null
+  },
+  {
+   "i": "3.6.0",
+   "t": "figcaption",
+   "en": "Plots of ⟦1⟧ with the point ⟦3⟧ highlighted and a tangent plane (drawn in pink) shown at three different scales.",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "Just as the graph of a differentiable single-variable function or a differentiable vector-valued function of one variable looks like a line when viewed on a small scale, the graph of this two-variable function looks like a plane when viewed on a small scale. We will call functions that have this property ⟨1⟩locally linear⟨/1⟩. The Preview Activity guides you through finding an equation for this plane, but we first state a key idea that will be a helpful algebraic form to use when thinking about tangent planes to surfaces of the form ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.8.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.1.1",
+   "t": "p",
+   "en": "A non-vertical plane that goes through the point ⟦1⟧ can be expressed in the form ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are constants.",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.1",
+   "t": "p",
+   "en": "As we saw in ⟨1⟩Section⟨/1⟩, the equation of a plane passing through the point ⟦3⟧ may be written in the form ⟦5⟧. If the plane is not vertical, then ⟦7⟧, and we can rearrange this equation and write ⟦9⟧ and thus ⟦11⟧ where ⟦13⟧ and ⟦15⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.2",
+   "t": "p",
+   "en": "After our work in the Preview Activity, we will look at how to obtain this equation in terms of the normal vector of this plane that best describes the surface at a particular point.",
+   "zh": null
+  },
+  {
+   "i": "3.9.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.9.1.0",
+   "t": "p",
+   "en": "We want to find the equation of the plane, using the form given in ⟨1⟩⟨/1⟩, that best describes the surface given by ⟦3⟧ for input values around ⟦5⟧. In particular, we will need to find how the values of ⟦7⟧, ⟦9⟧, and ⟦11⟧ are related to ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.9.2.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧ we have ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.1.1",
+   "t": "p",
+   "en": "We want our plane to match the height of the surface at ⟦1⟧. For this to happen, the value ⟦3⟧ from ⟨5⟩⟨/5⟩ must be the ⟦7⟧-coordinate value where the plane intersects the surface. What is the ⟦9⟧-coordinate of the point where the tangent plane and the surface intersect?",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.2.1",
+   "t": "p",
+   "en": "4.5",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.9.3.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ we must have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.1.1",
+   "t": "p",
+   "en": "For the plane to have the same behavior as the surface ⟦1⟧ near ⟦3⟧, the plane must match the behavior of the traces given by ⟦5⟧ and ⟦7⟧ near this point.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.1.2",
+   "t": "p",
+   "en": "Sketch the traces of ⟦1⟧ for ⟦3⟧ and ⟦5⟧ below. Draw the tangent lines to the each of the traces when the appropriate input is 1.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.2.1",
+   "t": "p",
+   "en": "The slope of the tangent line to the trace of ⟦1⟧ with ⟦3⟧ (in the ⟦5⟧ direction) at ⟦7⟧ is ⟦9⟧. So the equation of this tangent line is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.2.2",
+   "t": "p",
+   "en": "The slope of the tangent line to the trace of ⟦1⟧ with ⟦3⟧ (in the ⟦5⟧ direction) at ⟦7⟧ is ⟦9⟧. So the equation of this tangent line is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.3.1",
+   "t": "p",
+   "en": "The slope of the tangent line to the trace of ⟦1⟧ with ⟦3⟧ (in the ⟦5⟧ direction) at ⟦7⟧ is ⟦9⟧. So the equation of this tangent line is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.4.3.2",
+   "t": "p",
+   "en": "The slope of the tangent line to the trace of ⟦1⟧ with ⟦3⟧ (in the ⟦5⟧ direction) at ⟦7⟧ is ⟦9⟧. So the equation of this tangent line is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.1.1",
+   "t": "p",
+   "en": "What are the slopes of the tangent lines to the traces that you drew in the previous part? Write a couple of sentences to explain why the tilt of the tangent plane in the ⟦1⟧-direction is given by the partial derivative ⟦3⟧ and the tilt of the tangent plane in the ⟦5⟧-direction is given by the partial derivative ⟦7⟧. Your answer should discuss how each of these slopes/partial derivatives relates to the traces of the surface and the plane illustrated below. You should identify whether the red/orange traces along the plane and the black/blue traces along the surface correspond to constant values of ⟦9⟧ or ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.2.1",
+   "t": "p",
+   "en": "The tangent line of the trace on the surface in the ⟦1⟧ direction at the point ⟦3⟧ is the same as the tangent line found in the last part of this activity with ⟦5⟧ constant at ⟦7⟧. The slope of this line tells us how ⟦9⟧ changes as we change only the ⟦11⟧ coordinate at this point. So that slope, ⟦13⟧, should be the value of ⟦15⟧ in the equation ⟦17⟧ of the tangent plane. In other words, ⟦19⟧ should be equal to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.2.2",
+   "t": "p",
+   "en": "The tangent line of the trace on the surface in the ⟦1⟧ direction at the point ⟦3⟧ is the same as the tangent line ⟦5⟧ just found with ⟦7⟧ constant at ⟦9⟧. The slope of this line tells us how ⟦11⟧ changes as we change only the ⟦13⟧ coordinate at this point. So that slope, ⟦15⟧, should be the value of ⟦17⟧ in the equation ⟦19⟧ of the tangent plane. In other words, ⟦21⟧ should be equal to ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.3.1",
+   "t": "p",
+   "en": "The tangent line of the trace on the surface in the ⟦1⟧ direction at the point ⟦3⟧ is the same as the tangent line found in the last part of this activity with ⟦5⟧ constant at ⟦7⟧. The slope of this line tells us how ⟦9⟧ changes as we change only the ⟦11⟧ coordinate at this point. So that slope, ⟦13⟧, should be the value of ⟦15⟧ in the equation ⟦17⟧ of the tangent plane. In other words, ⟦19⟧ should be equal to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.5.3.2",
+   "t": "p",
+   "en": "The tangent line of the trace on the surface in the ⟦1⟧ direction at the point ⟦3⟧ is the same as the tangent line ⟦5⟧ just found with ⟦7⟧ constant at ⟦9⟧. The slope of this line tells us how ⟦11⟧ changes as we change only the ⟦13⟧ coordinate at this point. So that slope, ⟦15⟧, should be the value of ⟦17⟧ in the equation ⟦19⟧ of the tangent plane. In other words, ⟦21⟧ should be equal to ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.1.1",
+   "t": "p",
+   "en": "Fill in the blanks below with the proper values to give the tangent plane to the graph of ⟦1⟧ at the point ⟦3⟧. ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.2.1",
+   "t": "p",
+   "en": "The equation of the tangent plane to the graph of ⟦1⟧ at the point ⟦3⟧ is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.9.6.3.1",
+   "t": "p",
+   "en": "The equation of the tangent plane to the graph of ⟦1⟧ at the point ⟦3⟧ is ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "The Tangent Plane",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "As the preview activity suggests, the graph of most functions we have encountered will be approximated well by a plane tangent to the graph at a point of interest. In ⟨1⟩⟨/1⟩, we will talk more about the technical conditions for the tangent plane to be a good approximation to the surface, but for now we will use the following general formula for the tangent plane from our final result of ⟨3⟩Preview Activity⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.2.0",
+   "t": "h3",
+   "en": "The Tangent Plane",
+   "zh": null
+  },
+  {
+   "i": "4.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a function of ⟦3⟧ and ⟦5⟧ for which both ⟦7⟧ and ⟦9⟧ exist and are continuous in an open disk containing the point ⟦11⟧, then the equation of the plane tangent to the graph of ⟦13⟧ at the point ⟦15⟧ is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3.11.1.0",
+   "t": "p",
+   "en": "⟦0⟧ is the slope of the trace to both ⟦2⟧ and the tangent plane in the ⟦4⟧-direction at ⟦6⟧, and",
+   "zh": null
+  },
+  {
+   "i": "4.3.11.2.0",
+   "t": "p",
+   "en": "⟦0⟧ is the slope of the trace of both ⟦2⟧ and the tangent plane in the ⟦4⟧-direction at ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Having the equation for a tangent plane in the form given by ⟦1⟧ allows us to quickly identify important information about the function ⟦3⟧ at the point ⟦5⟧. For example, if a function ⟦7⟧ has a tangent plane given by ⟦9⟧, then we can immediately read the following information from the given form of the tangent plane equation: ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.1.1",
+   "t": "p",
+   "en": "Find the equation of the tangent plane to ⟦1⟧ at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧ we have ⟦5⟧ and ⟦7⟧. So the equation of the plane tangent to ⟦9⟧ at ⟦11⟧ is ⟦13⟧ or ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.4.1.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧ we have ⟦5⟧ and ⟦7⟧. So the equation of the plane tangent to ⟦9⟧ at ⟦11⟧ is ⟦13⟧ or ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.1.1",
+   "t": "p",
+   "en": "Suppose that the tangent plane to the graph of a continuously differentiable function ⟦1⟧ is given in the form ⟦3⟧. Use the equation of the tangent plane to identify a point on the graph as well as a value of ⟦5⟧ and a value of ⟦7⟧. Be sure to identify at what point(s) you have found the values of the partial derivatives.",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.4.2.3.1",
+   "t": "p",
+   "en": "The point of tangency is ⟦1⟧, which we obtain by reading the values of ⟦3⟧, ⟦5⟧, and ⟦7⟧ from the tangent plane equation. The coefficient on the term involving ⟦9⟧ gives that ⟦11⟧, while the coefficient on the term involving ⟦13⟧ tells us that ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "In single-variable calculus, an important use of the tangent line is to approximate a differentiable function. Near the point ⟦1⟧, the tangent line to the graph of ⟦3⟧ at ⟦5⟧ is close to the graph of ⟦7⟧ for input values close to ⟦9⟧, as shown in ⟨11⟩Figure⟨/11⟩. Adjust the Zoom slider to examine a small region around the highlighted point to see how the tangent line is a good approximation for a small region around that point. In fact, the smaller the scale around the point, the better the approximation is.",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "figcaption",
+   "en": "A plot of a locally linear function ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "In a similar way, we say that a two-variable function ⟨1⟩⟦1.0⟧ is locally linear near ⟦1.4⟧⟨/1⟩ provided that the graph of ⟦3⟧ looks like a plane (its ⟨5⟩tangent plane⟨/5⟩) when viewed on a small scale near ⟦7⟧. Determining when a function of two variables is locally linear at a point involves more nuance than in the single-variable setting. In ⟨9⟩⟨/9⟩, we discuss the technical details and present examples of functions that are not locally linear.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "The tangent plane is a geometric way of visualizing and approximating a surface of the form ⟦1⟧ near the point of tangency. In the next subsection, we will discuss the linearization, a functional form of the tangent plane that facilitates approximations near the point of tangency.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Linearization",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "In ⟨1⟩single-variable calculus⟨/1⟩, we let ⟦3⟧ denote the function whose graph is the tangent line, and thus ⟦5⟧. Furthermore, ⟦7⟧ near ⟦9⟧. We call ⟦11⟧ the ⟨13⟩linearization⟨/13⟩ of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Similarly, the tangent plane to the graph of ⟦1⟧, a locally linear function of two variables, at a point ⟦3⟧ provides a good approximation near ⟦5⟧. We define the ⟨7⟩linearization⟨/7⟩, ⟦9⟧, to be the two-variable function whose graph is the tangent plane. Thus, ⟦11⟧ is the linearization of ⟦13⟧ at ⟦15⟧. Note that ⟦17⟧ for points near ⟦19⟧, as illustrated in ⟨21⟩Figure⟨/21⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "figcaption",
+   "en": "A plot of a locally linear function ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Using a function's linearization when you already have an algebraic expression for the function provides little added value. In many applications the function of interest does not have a known algebraic formula. For instance, if you were working for a mining company and were trying to map a pocket of some resource underground, it would be ⟨1⟩very⟨/1⟩ expensive to drill a bunch of samples to make a chart with amounts of the resource at a comprehensive grid of locations. Instead, you could be more selective in obtaining data via other sampling techniques and then use linearization to make estimates for intermediate locations. Linearization is a valuable ⟨3⟩first⟨/3⟩ step in estimating values between different input locations. In later math courses, you may encounter more sophisticated ways to estimate between data points and discuss the advantages and drawbacks of these ideas.",
+   "zh": null
+  },
+  {
+   "i": "5.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.5.1",
+   "t": "p",
+   "en": "In this example, we will give the equation of the tangent plane to ⟦1⟧ at the point ⟦3⟧, state the associated linearization, and use this linearization to estimate the output of ⟦5⟧ for a nearby input.",
+   "zh": null
+  },
+  {
+   "i": "5.5.2",
+   "t": "p",
+   "en": "The partial derivatives of ⟦1⟧ are ⟦3⟧ and ⟦5⟧. This gives the values ⟦7⟧ and ⟦9⟧. Using ⟦11⟧, the tangent plane to ⟦13⟧ at the point ⟦15⟧ is ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.5.3",
+   "t": "p",
+   "en": "The linearization of ⟦1⟧ at ⟦3⟧ is ⟦5⟧. Notice that the same information is used to find the tangent plane and the linearization. Generally speaking, we consider the tangent plane to be a geometric tool, while the linearization is a function or algebraic tool. However, both describe ⟦7⟧ near ⟦9⟧. We can use the linearization to estimate ⟦11⟧: ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Because we had an algebraic expression for ⟦1⟧ in the previous example, we could have evaluated ⟦3⟧ directly. However, as the next activity shows, many applications of multivariable functions use tables or graphs where it is not possible to have the function's output at every possible input.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.0",
+   "t": "p",
+   "en": "In this activity, we will find the linearization of several different functions that are given in algebraic, tabular, or graphical form.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.1.1",
+   "t": "p",
+   "en": "Find the linearization ⟦1⟧ for the function ⟦3⟧ defined by ⟦5⟧ at the point ⟦7⟧. Use the linearization to estimate the value of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.2.3.1",
+   "t": "p",
+   "en": "To find the linearization of ⟦1⟧ we need the first-order partials. Now ⟦3⟧. So the linearization of ⟦5⟧ at the point (1,2) is ⟦7⟧. It follows that ⟦9⟧. Since ⟦11⟧, we have a fair approximation. This should be expected since the step sizes of 0.2 and 0.3 are not that small.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.1",
+   "t": "p",
+   "en": "The table below provides a collection of values of the wind chill ⟦1⟧, in degrees Fahrenheit, as a function of wind speed, in miles per hour, and temperature, also in degrees Fahrenheit.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.2.0.0.0",
+   "t": "p",
+   "en": "Use the data to estimate the appropriate partial derivatives of ⟦1⟧ at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.2.0.1.0",
+   "t": "p",
+   "en": "Then find the linearization ⟦1⟧ at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.2.0.2.0",
+   "t": "p",
+   "en": "Use the linearization to estimate ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.1.2.0.3.0",
+   "t": "p",
+   "en": "Compare your results to what you obtained in ⟨1⟩Activity⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.3.3.1",
+   "t": "p",
+   "en": "We need ⟦1⟧ and ⟦3⟧ to find the linearization. Using the symmetric difference quotients gives us ⟦5⟧. So the linearization of ⟦7⟧ at ⟦9⟧ is ⟦11⟧. Thus, ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.1.2",
+   "t": "p",
+   "en": "The image below gives a contour plot of a continuously differentiable function ⟦1⟧. After estimating appropriate partial derivatives, determine the linearization ⟦3⟧ at the point ⟦5⟧, and use it to estimate ⟦7⟧, ⟦9⟧, and ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧. Thus, ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.7.4.3.1",
+   "t": "p",
+   "en": "We need ⟦1⟧ and ⟦3⟧ to find the linearization. Using the symmetric difference quotients gives us ⟦5⟧. So the linearization of ⟦7⟧ at ⟦9⟧ is ⟦11⟧. Thus, ⟦13⟧. The last two should be poor approximations since we are approximating quite far from the base point of ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.8.1",
+   "t": "p",
+   "en": "Suppose we have a machine that cuts rectangles of width ⟦1⟧ cm and height ⟦3⟧ cm. However, the machine isn't perfect, and therefore the width could be off by ⟦5⟧ cm and the height could be off by ⟦7⟧ cm.",
+   "zh": null
+  },
+  {
+   "i": "5.8.2",
+   "t": "p",
+   "en": "The area of the rectangle is ⟦1⟧ which means that the area of a perfectly-manufactured rectangle is ⟦3⟧ square centimeters. Since the machine isn't perfect, we would like to know how much the area of a given rectangle could differ from the perfect rectangle. We will estimate the uncertainty in the area using steps in each variable along the linearization to estimate the change in the area. In particular, this looks like ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.8.3",
+   "t": "p",
+   "en": "By computing partial derivatives, we find that ⟦1⟧ and ⟦3⟧. This implies that ⟦5⟧. That is, we estimate that the area in our rectangles could be off by as much as 10 square centimeters.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.1.1",
+   "t": "p",
+   "en": "Suppose that the elevation of a plot of land is given by the function ⟦1⟧, where we additionally know that ⟦3⟧, ⟦5⟧, and ⟦7⟧. Assume that ⟦9⟧ and ⟦11⟧ are measured in miles in the east and north directions, respectively, from ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.1.2",
+   "t": "p",
+   "en": "Your GPS device says that you are currently at the point ⟦1⟧. However, you know that the coordinates are only accurate to within ⟦3⟧ miles; that is, ⟦5⟧ and ⟦7⟧. Estimate the uncertainty in your elevation using the linearization of ⟦9⟧ for the input (3,1).",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.3.1",
+   "t": "p",
+   "en": "The error is approximated by the linearization ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1.1",
+   "t": "p",
+   "en": "The pressure, volume, and temperature of an ideal gas are related by the equation ⟦1⟧ where ⟦3⟧ is measured in kilopascals, ⟦5⟧ in liters, and ⟦7⟧ in kelvin. Find the pressure when the volume is 12 liters and the temperature is 310 K. Use the linearization of ⟦9⟧ at the point ⟦11⟧ to estimate the change in the pressure when the volume increases to 12.3 liters and the temperature decreases to 305 K.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧. Therefore, the pressure decreases by about 8.82938 kilopascals.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.1",
+   "t": "p",
+   "en": "First note that ⟦1⟧. To find the differential, we need both ⟦3⟧ and ⟦5⟧. Our differentiation rules give us ⟦7⟧. So ⟦9⟧ and ⟦11⟧. We have ⟦13⟧ and ⟦15⟧, and the change in pressure is ⟦17⟧. Therefore, the pressure decreases by about 8.82938 kilopascals.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.1.5.1.0",
+   "t": "p",
+   "en": "An instrument for measuring wind speed.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.1.9.1.0",
+   "t": "p",
+   "en": "An instrument for measuring the temperature.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.1",
+   "t": "p",
+   "en": "Use the table of values for the wind chill ⟦1⟧, in degrees Fahrenheit, as a function of temperature, also in degrees Fahrenheit, and wind speed, in miles per hour provided in ⟨3⟩⟨/3⟩ for this part. Suppose your anemometer⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ says the wind is blowing at ⟦7⟧ miles per hour and your thermometer⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ shows a reading of ⟦11⟧ degrees. However, you know your thermometer is only accurate to within ⟦13⟧ degrees and your anemometer is only accurate to within ⟦15⟧ miles per hour. What is the wind chill based on your measurements? Estimate the uncertainty in your measurement of the wind chill.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.3.1",
+   "t": "p",
+   "en": "First note that ⟦1⟧. The wind chill is ⟦3⟧. But since ⟦5⟧ and ⟦7⟧, our wind chill measurement has an error of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we see how the same form is being used to approximate the change in the output of a multivariable function across very different input values. The total differential is an abstraction of this form, namely that the change in the output of a function of two variables is a linear combination of the changes in the inputs with the coefficients being the values of the partial derivatives.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "The change in the output of our function can be approximated at a particular input point ⟦1⟧ using ⟦3⟧ We can use the following abstraction of the linearization idea to express the form used to measure changes in output of a multivariable function based on small changes in the input ⟦5⟧ We call the quantities ⟦7⟧, ⟦9⟧, and ⟦11⟧ ⟨13⟩differentials⟨/13⟩, and we think of them as measuring small changes in the quantities ⟦15⟧, ⟦17⟧, and ⟦19⟧. In fact, ⟨21⟩Equation⟨/21⟩ is called the total differential of ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "The linearization of a function approximates the function's output around a particular point, but a total differential, ⟦1⟧, shows the algebraic form corresponding to a change in the output of ⟦3⟧ in terms of linear combinations of the changes in inputs (not just the values at a particular point).",
+   "zh": null
+  },
+  {
+   "i": "5.13",
+   "t": "p",
+   "en": "For example, we can apply our differential idea to the example of cutting boxes (⟨1⟩⟨/1⟩) and estimate the area estimate error of a box of a different size as well. If we wanted to make rectangles that are 63 cm wide and 25 cm high and our machines had the same tolerances (⟦3⟧ cm and ⟦5⟧ cm), then our target rectangle would have area 1,575 square centimeters but the uncertainty in the area would be ⟦7⟧: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "We close this subsection by highlighting an idea that will be used time and again in this chapter. For a ⟨1⟩nice⟨/1⟩ function (e.g., locally linear, differentiable, or continuously differentiable), the rate of change in the output of the function near a specific point is the same as the rate of change along the linearization. In other words, we can approximate change near a point on a surface by looking at the change on the linearization. We can also evaluate the rates of change along our surface by evaluating the corresponding rate of change on the linearization. Regardless of the direction, these rates of change will be the same at the specified point.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Differentiability and Local Linearity",
+   "zh": null
+  },
+  {
+   "i": "6.1.5.0",
+   "t": "p",
+   "en": "not",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "In our ⟨1⟩equation for a tangent plane⟨/1⟩, we gave the general formula for the equation of the tangent plane at a particular point on the graph of ⟦3⟧, but we had a condition involving partial derivatives that we needed to satisfy in order for the tangent plane to make sense. We will briefly discuss some ways in which a function can fail to be locally linear; in other words, we will look at several examples of functions of two variables where the tangent plane is either not defined or is ⟦5⟧ a good approximation of the surface near a particular point.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "In single-variable calculus, one of the first functions you studied that was continuous but had a point where the graph was not locally linear was the absolute value function ⟦1⟧. When zooming in on the graph of ⟦3⟧ near the point ⟦5⟧, the graph maintains a sharp corner, and thus ⟦7⟧ is not locally linear at the point on its graph with ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "Remember that a two-variable function ⟨1⟩⟦1.0⟧ is locally linear near ⟦1.4⟧⟨/1⟩ provided that the graph of ⟦3⟧ looks like a plane (its ⟨5⟩tangent plane⟨/5⟩) when viewed on a small scale near ⟦7⟧. Determining when a function of two variables is locally linear at a point involves more nuance than in the single-variable setting, as the next example illustrates.",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.1",
+   "t": "p",
+   "en": "The function ⟦1⟧ is graphed in ⟨3⟩⟨/3⟩. No matter how much you zoom in around the origin, the surface will not look like a plane. You can also see this if you zoom in near any point on the surface with either ⟦5⟧ or ⟦7⟧. While this function is continuous at every point, neither partial derivative will be defined when either ⟦9⟧ or ⟦11⟧ is zero.",
+   "zh": null
+  },
+  {
+   "i": "6.4.1.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1.11.0",
+   "t": "p",
+   "en": "This is not sufficient for multivariable functions, however.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.1",
+   "t": "p",
+   "en": "Your experience from single-variable calculus may lead you to reasonably expect that if ⟦1⟧ and ⟦3⟧ both exist at a point ⟦5⟧, then ⟦7⟧ is locally linear at ⟦9⟧. ⟦11⟧ To illustrate this, consider the function defined by ⟦13⟧. You can see from the figures below that as you zoom in around the origin (the plot on the right), the graph does not flatten out and look like a plane. ⟨15⟩⟨/15⟩ guides you through using the limit definition of the partial derivative to show that ⟦17⟧ and ⟦19⟧ both exist, but that ⟦21⟧ is not locally linear at ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4.2.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "A precise discussion of differentiability of functions of more than one variable is beyond the scope of this text, but if you are interested in exploring these ideas a bit more, see ⟨1⟩⟨/1⟩. We will be content to define a stronger, but more easily verified, set of conditions called continuous differentiability that ensure local linearity. For our purposes in this text, continuous differentiability is the only condition we will need to use. All of the results we encounter will apply to differentiable functions, and so also apply to continuously differentiable functions.",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "h3",
+   "en": "Differentiability",
+   "zh": null
+  },
+  {
+   "i": "6.6.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a function of ⟦3⟧ and ⟦5⟧ for which both ⟦7⟧ and ⟦9⟧ exist and are continuous in an open disk containing the point ⟦11⟧, then ⟦13⟧ is ⟨15⟩continuously differentiable⟨/15⟩ at ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "If a function ⟦1⟧ of two variables is continuously differentiable at a point ⟦3⟧, then ⟦5⟧ has a tangent plane at ⟦7⟧. This means that when viewed up close, the tangent plane and the graph of the function are virtually indistinguishable. You can see this illustrated in ⟨9⟩⟨/9⟩ if you enable the Show Tangent Plane check box.",
+   "zh": null
+  },
+  {
+   "i": "6.8.0.0",
+   "t": "p",
+   "en": "Important Note:",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "⟦0⟧ As discussed before, the function ⟦2⟧, which we saw in ⟨4⟩⟨/4⟩, is not locally linear as we zoom in near the point ⟦6⟧. However, as ⟨8⟩⟨/8⟩ demonstrates, both ⟦10⟧ and ⟦12⟧ exist for this function. Thus, we can define the plane ⟦14⟧. However, this plane is ⟨16⟩not⟨/16⟩ ⟨18⟩tangent⟨/18⟩ to the graph in any reasonable sense. This is why we have specified that we require that ⟦20⟧ be continuously differentiable at a point in order to discuss the tangent plane at that point. The function ⟦22⟧ is not continuously differentiable (or differentiable) at ⟦24⟧! Differentiability for a function of two variables implies the existence of a tangent plane. However, the existence of the two first-order partial derivatives of a function at a point does ⟨26⟩not⟨/26⟩ imply differentiability. This is quite different from single-variable calculus, where the derivative existing at a point is equivalent to the function being locally linear at that point.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0",
+   "t": "p",
+   "en": "A function ⟦1⟧ of two independent variables is locally linear at a point ⟦3⟧ if the graph of ⟦5⟧ looks like a plane as we zoom in on the graph (around the point ⟦7⟧). In this case, the equation of the tangent plane is given by ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "The function ⟦1⟧ is called the linearization of a differentiable function ⟦3⟧ at ⟦5⟧ and may be used to estimate values of ⟦7⟧; that is, ⟦9⟧ for points ⟦11⟧ near ⟦13⟧. The graph of the linearization function is the tangent plane.",
+   "zh": null
+  },
+  {
+   "i": "7.0.2.0",
+   "t": "p",
+   "en": "A function ⟦1⟧ of two independent variables is (continuously) differentiable at ⟦3⟧ provided that both ⟦5⟧ and ⟦7⟧ exist and are continuous in an open disk containing the point ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.3.0",
+   "t": "p",
+   "en": "The differential ⟦1⟧ of a function ⟦3⟧ is related to the differentials ⟦5⟧ and ⟦7⟧ by ⟦9⟧ We can use this relationship to approximate small changes in the output of ⟦11⟧ that result from small changes in ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.1",
+   "t": "p",
+   "en": "⟨0⟩WeBWorK⟨/0⟩",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.22.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the function defined by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.1.1",
+   "t": "p",
+   "en": "Find the equation of the tangent plane to ⟦1⟧ at the point ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ and ⟦3⟧ we have ⟦5⟧ and ⟦7⟧. Note that ⟦9⟧. So the equation of the plane tangent to ⟦11⟧ at ⟦13⟧ is ⟦15⟧ or ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.1.1",
+   "t": "p",
+   "en": "Use the linearization to approximate the values of ⟦1⟧ at the points ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.3.1",
+   "t": "p",
+   "en": "The linearization, as given by the tangent plane, is ⟦1⟧. Thus ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.1.1",
+   "t": "p",
+   "en": "Compare the approximations form part (b) to the exact values of ⟦1⟧ and ⟦3⟧. Which approximation is more accurate. Explain why this should be expected.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧. Since ⟦3⟧, our approximation differs by 0.065375. For our second value we have ⟦5⟧. Our approximation was ⟦7⟧, so this time the difference between the approximate value and the actual value is 0.924.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.2.2",
+   "t": "p",
+   "en": "Notice that our approximation for ⟦1⟧ was closer to the actual value. This is to be expected because we found the linearization using the tangent plane to ⟦3⟧ at ⟦5⟧, and the point ⟦7⟧ is closer to ⟦9⟧ than ⟦11⟧ is.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧. Since ⟦3⟧, our approximation differs by 0.065375. For our second value we have ⟦5⟧. Our approximation was ⟦7⟧, so this time the difference between the approximate value and the actual value is 0.924.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.3.2",
+   "t": "p",
+   "en": "Notice that our approximation for ⟦1⟧ was closer to the actual value. This is to be expected because we found the linearization using the tangent plane to ⟦3⟧ at ⟦5⟧, and the point ⟦7⟧ is closer to ⟦9⟧ than ⟦11⟧ is.",
+   "zh": null
+  },
+  {
+   "i": "8.23.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.23.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the function defined by ⟦3⟧, whose graph is shown in ⟨5⟩Figure⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.23.1.1.0",
+   "t": "figcaption",
+   "en": "The surface for ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.1.1",
+   "t": "p",
+   "en": "Determine ⟦1⟧ What does this limit tell us about ⟦3⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.23.2.3.1",
+   "t": "p",
+   "en": "With ⟦1⟧ we have ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.1.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧, and this symmetry implies that ⟦3⟧. So both partial derivatives of ⟦5⟧ exist at ⟦7⟧. A picture of the surface defined by ⟦9⟧ near ⟦11⟧ is shown in ⟨13⟩Figure⟨/13⟩. Based on this picture, do you think ⟦15⟧ is locally linear at ⟦17⟧? Why?",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.2.1",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ seems to indicate some kind of sharp fold in the surface around the point ⟦3⟧, so it appears that ⟦5⟧ is not locally linear at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.23.3.3.1",
+   "t": "p",
+   "en": "The graph of ⟦1⟧ seems to indicate some kind of sharp fold in the surface around the point ⟦3⟧, so it appears that ⟦5⟧ is not locally linear at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.1.1",
+   "t": "p",
+   "en": "Show that the curve where ⟦1⟧ on the surface defined by ⟦3⟧ is not differentiable at 0. What does this tell us about the local linearity of ⟦5⟧ at ⟦7⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.2.1",
+   "t": "p",
+   "en": "When ⟦1⟧, ⟦3⟧ has the form ⟦5⟧. Now ⟦7⟧ is undefined. Since ⟦9⟧ does not have a derivative at ⟦11⟧ along the path ⟦13⟧, it follows that ⟦15⟧ defined by ⟦17⟧ is not locally linear at ⟦19⟧. Note that neither ⟦21⟧ nor ⟦23⟧ is continuous at ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.23.4.3.1",
+   "t": "p",
+   "en": "When ⟦1⟧ ⟦3⟧ has the form ⟦5⟧. Now ⟦7⟧ is undefined. Since ⟦9⟧ does not have a derivative at ⟦11⟧ along the path ⟦13⟧, it follows that ⟦15⟧ defined by ⟦17⟧ is not locally linear at ⟦19⟧. Note that neither ⟦21⟧ nor ⟦23⟧ is continuous at ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.1.1",
+   "t": "p",
+   "en": "Is the function ⟦1⟧ defined by ⟦3⟧ locally linear at ⟦5⟧? Why or why not?",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.2.1",
+   "t": "p",
+   "en": "For ⟦1⟧ we have ⟦3⟧, both of which are continuous around ⟦5⟧. So ⟦7⟧ is locally linear at ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.23.5.3.1",
+   "t": "p",
+   "en": "For ⟦1⟧ we have ⟦3⟧, both of which are continuous around ⟦5⟧. So ⟦7⟧ is locally linear at ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.24.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function that is differentiable at ⟦3⟧ and suppose that its tangent plane at this point is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.1.1",
+   "t": "p",
+   "en": "Determine the values of ⟦1⟧, ⟦3⟧, and ⟦5⟧. Write one sentence to explain your thinking.",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.24.2.3.1",
+   "t": "p",
+   "en": "Since the equation of the plane tangent to ⟦1⟧ at ⟦3⟧ is ⟦5⟧ we see that ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.1.1",
+   "t": "p",
+   "en": "Estimate the value of ⟦1⟧. Clearly show your work and thinking.",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.2.1",
+   "t": "p",
+   "en": "The tangent plane approximates the graph of the surface near the point of tangency, so ⟦1⟧ when ⟦3⟧ is close to ⟦5⟧. Thus, ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.24.3.3.1",
+   "t": "p",
+   "en": "The tangent plane approximates the graph of the surface near the point of tangency, so ⟦1⟧ when ⟦3⟧ is close to ⟦5⟧. Thus, ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.1.1",
+   "t": "p",
+   "en": "Given changes of ⟦1⟧ and ⟦3⟧, estimate the corresponding change in ⟦5⟧ that is given by its differential, ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.2.1",
+   "t": "p",
+   "en": "The differential ⟦1⟧ has the form ⟦3⟧. In this case, ⟦5⟧, ⟦7⟧, and ⟦9⟧, so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.24.4.3.1",
+   "t": "p",
+   "en": "The differential ⟦1⟧ has the form ⟦3⟧. In this case, ⟦5⟧, ⟦7⟧, and ⟦9⟧, so ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.1.1",
+   "t": "p",
+   "en": "Suppose that another function ⟦1⟧ is also differentiable at ⟦3⟧, but that its tangent plane at ⟦5⟧ is given by ⟦7⟧ Determine the values of ⟦9⟧, ⟦11⟧, and ⟦13⟧, and then estimate the value of ⟦15⟧. Clearly show your work and thinking.",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.2.1",
+   "t": "p",
+   "en": "Since the tangent plane ⟦1⟧ to ⟦3⟧ at ⟦5⟧ intersects the graph of ⟦7⟧ at ⟦9⟧, it follows that ⟦11⟧. We also have ⟦13⟧ and ⟦15⟧. Then ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.24.5.3.1",
+   "t": "p",
+   "en": "Since the tangent plane ⟦1⟧ to ⟦3⟧ at ⟦5⟧ intersects the graph of ⟦7⟧ at ⟦9⟧, it follows that ⟦11⟧. We also have ⟦13⟧ and ⟦15⟧. Then ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.25.1.0",
+   "t": "p",
+   "en": "In the following questions, we determine and apply the linearization for several different functions.",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.1.1",
+   "t": "p",
+   "en": "Find the linearization ⟦1⟧ for the function ⟦3⟧ defined by ⟦5⟧ at the point ⟦7⟧. Use the linearization to estimate the value of ⟦9⟧. Compare your estimate to the actual value of ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧, so ⟦3⟧. By calculator, the value of ⟦5⟧ is approximately ⟦7⟧, so our approximation with the linearization is off by about ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.25.2.3.1",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧. So ⟦5⟧. So the linearization of ⟦7⟧ at ⟦9⟧ is ⟦11⟧. Then ⟦13⟧. By calculator, the value of ⟦15⟧ is approximately ⟦17⟧, so our approximation with the linearization is off by about ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.1.1.0.0",
+   "t": "caption",
+   "en": "Heat index.",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.1.1.0.1.0.0",
+   "t": "td",
+   "en": "⟨0⟩T⟨/0⟩ ⟦2⟧ ⟨4⟩H⟨/4⟩ ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.1.2",
+   "t": "p",
+   "en": "The Heat Index, ⟦1⟧, (measured in apparent degrees F) is a function of the actual temperature ⟦3⟧ outside (in degrees F) and the relative humidity ⟦5⟧ (measured as a percentage). A portion of the table which gives values for this function, ⟦7⟧, is provided in ⟨9⟩Table⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.1.3",
+   "t": "p",
+   "en": "Suppose you are given that ⟦1⟧ and ⟦3⟧. Use this given information and one other value from the table to estimate the value of ⟦5⟧ using the linearization at ⟦7⟧. Using proper terminology and notation, explain your work and thinking.",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, the linearization of ⟦3⟧ at ⟦5⟧ is ⟦7⟧. Thus, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.25.3.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, the linearization of ⟦3⟧ at ⟦5⟧ is ⟦7⟧. Thus, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.1.1",
+   "t": "p",
+   "en": "Just as we can find a local linearization for a differentiable function of two variables, we can do so for functions of three or more variables. By extending the concept of the local linearization from two to three variables, find the linearization of the function ⟦1⟧ at the point ⟦3⟧. Then, use the linearization to estimate the value of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.2.1",
+   "t": "p",
+   "en": "The linearization of ⟦1⟧ at ⟦3⟧ will be ⟦5⟧. For our function ⟦7⟧ we have ⟦9⟧. So ⟦11⟧ and the linearization of ⟦13⟧ at ⟦15⟧ is ⟦17⟧. Thus, ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.25.4.3.1",
+   "t": "p",
+   "en": "The linearization of ⟦1⟧ at ⟦3⟧ will be ⟦5⟧. For our function ⟦7⟧ we have ⟦9⟧. So ⟦11⟧ and the linearization of ⟦13⟧ at ⟦15⟧ is ⟦17⟧. Thus, ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.26.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.26.1.0",
+   "t": "p",
+   "en": "In the following questions, we investigate two different applied settings using the differential.",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ represent the vertical displacement in centimeters from the rest position of a string (like a guitar string) as a function of the distance ⟦3⟧ in centimeters from the fixed left end of the string and ⟦5⟧ the time in seconds after the string has been plucked. (An interesting video of this can be seen at ⟨7⟩⟦7.0⟧⟨/7⟩.) A simple model for ⟦9⟧ could be ⟦11⟧ Use the differential to approximate how much more this vibrating string is vertically displaced from its position at ⟦13⟧ if we decrease ⟦15⟧ by ⟦17⟧ cm and increase the time by ⟦19⟧ seconds. Compare to the value of ⟦21⟧ at the point ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧, so the string is vertically displaced approximately ⟦3⟧ centimeters from its position at ⟦5⟧. Comparing to the exact displacement ⟦7⟧, we see that our approximation is off by about ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.26.2.3.1",
+   "t": "p",
+   "en": "First note that ⟦1⟧ and ⟦3⟧. So with ⟦5⟧ and ⟦7⟧ we have ⟦9⟧. So the string is vertically displaced approximately ⟦11⟧ centimeters from its position at ⟦13⟧. Comparing to the exact displacement ⟦15⟧, we see that our approximation is off by about ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.1.1",
+   "t": "p",
+   "en": "Resistors used in electrical circuits have colored bands painted on them to indicate the amount of resistance and the possible error in the resistance. When three resistors, whose resistances are ⟦1⟧, ⟦3⟧, and ⟦5⟧, are connected in parallel, the total resistance ⟦7⟧ is given by ⟦9⟧ Suppose that the resistances are ⟦11⟧, ⟦13⟧, and ⟦15⟧. Find the total resistance ⟦17⟧. If you know each of ⟦19⟧, ⟦21⟧, and ⟦23⟧ with a possible error of ⟦25⟧%, estimate the maximum error in your calculation of ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧. The maximum error in our calculation is about 0.18%.",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.26.3.3.1",
+   "t": "p",
+   "en": "The total resistance ⟦1⟧ satisfies ⟦3⟧, so ⟦5⟧. We can write ⟦7⟧ as ⟦9⟧. Then ⟦11⟧. This gives us ⟦13⟧. If ⟦15⟧, then ⟦17⟧. So the maximum error in our calculation is about 0.18%.",
+   "zh": null
+  },
+  {
+   "i": "8.27.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.27.1.0",
+   "t": "p",
+   "en": "In this section we argued that if ⟦1⟧ is a function of two variables and if ⟦3⟧ and ⟦5⟧ both exist and are continuous in an open disk containing the point ⟦7⟧, then ⟦9⟧ is differentiable at ⟦11⟧. This condition ensures that ⟦13⟧ is differentiable at ⟦15⟧, but it does not define what it means for ⟦17⟧ to be differentiable at ⟦19⟧. In this exercise we explore the definition of differentiability of a function of two variables in more detail. Throughout, let ⟦21⟧ be the function defined by ⟦23⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.1.1",
+   "t": "p",
+   "en": "Use appropriate technology to plot the graph of ⟦1⟧ on the domain ⟦3⟧. Explain why ⟦5⟧ is not locally linear at ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.2.1",
+   "t": "p",
+   "en": "From the graph, it appears that the surface comes to a sharp point at ⟦1⟧ and thus is not locally linear - no matter how much we zoom in, the surface will have a sharp corner and will not look like a plane.",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.27.2.3.1",
+   "t": "p",
+   "en": "From the graph, it appears that the surface comes to a sharp point at ⟦1⟧ and thus is not locally linear - no matter how much we zoom in, the surface will have a sharp corner and will not look like a plane.",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.1.1",
+   "t": "p",
+   "en": "Show that both ⟦1⟧ and ⟦3⟧ exist. If ⟦5⟧ is locally linear at ⟦7⟧, what must be the equation of the tangent plane ⟦9⟧ to ⟦11⟧ at ⟦13⟧?",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧. Similarly, ⟦3⟧. Furthermore, ⟦5⟧, so if ⟦7⟧ is locally linear at ⟦9⟧ we must have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.27.3.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧. Similarly, ⟦3⟧. Furthermore, ⟦5⟧, so if ⟦7⟧ is locally linear at ⟦9⟧ we must have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.1.1",
+   "t": "p",
+   "en": "Recall that if a function ⟦1⟧ of a single variable is differentiable at ⟦3⟧, then ⟦5⟧ exists. We saw in single variable calculus that the existence of ⟦7⟧ means that the graph of ⟦9⟧ is locally linear at ⟦11⟧. In other words, the graph of ⟦13⟧ looks like its linearization ⟦15⟧ for ⟦17⟧ close to ⟦19⟧. That is, the values of ⟦21⟧ can be closely approximated by ⟦23⟧ as long as ⟦25⟧ is close to ⟦27⟧. We can measure how good the approximation of ⟦29⟧ is to ⟦31⟧ with the error function ⟦33⟧ As ⟦35⟧ approaches ⟦37⟧, ⟦39⟧ approaches ⟦41⟧, and so ⟦43⟧ provides increasingly better approximations to ⟦45⟧ as ⟦47⟧ gets closer to ⟦49⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.1.2",
+   "t": "p",
+   "en": "Show that, even though ⟦1⟧ is not locally linear at ⟦3⟧, its error term ⟦5⟧ at ⟦7⟧ has a limit of ⟦9⟧ as ⟦11⟧ approaches ⟦13⟧. (Use the linearization you found in part (b).) This shows that just because an error term goes to ⟦15⟧ as ⟦17⟧ approaches ⟦19⟧, we cannot conclude that a function is locally linear at ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧ since ⟦3⟧ goes to 0 as ⟦5⟧ goes to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.27.4.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧ since ⟦3⟧ goes to 0 as ⟦5⟧ goes to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.1.1",
+   "t": "p",
+   "en": "As the previous part illustrates, having the error term go to ⟦1⟧ does not ensure that a function of two variables is locally linear. Instead, we need a notation of a relative error. To see how this works, let us return to the single variable case for a moment and consider ⟦3⟧ as a function of one variable. If we let ⟦5⟧, where ⟦7⟧ is the distance from ⟦9⟧ to ⟦11⟧, then the relative error in approximating ⟦13⟧ with ⟦15⟧ is ⟦17⟧ Show that, for a function ⟦19⟧ of a single variable, the limit of the relative error is ⟦21⟧ as ⟦23⟧ approaches ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.27.5.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.1",
+   "t": "p",
+   "en": "Even though the error term for a function of two variables might have a limit of ⟦1⟧ at a point, our example shows that the function may not be locally linear at that point. So we use the concept of relative error to define differentiability of a function of two variables. When we consider differentiability of a function ⟦3⟧ at a point ⟦5⟧, then if ⟦7⟧ and ⟦9⟧, the distance from ⟦11⟧ to ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.2.1.1",
+   "t": "p",
+   "en": "A function ⟦1⟧ is ⟨3⟩differentiable at a point ⟦3.1⟧⟨/3⟩ if there is a linear function ⟦5⟧ such that the relative error ⟦7⟧ has at limit of ⟦9⟧ at ⟦11⟧, where ⟦13⟧, ⟦15⟧, and ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.1.3",
+   "t": "p",
+   "en": "A function ⟦1⟧ is differentiable if it is differentiable at every point in its domain. The function ⟦3⟧ in the definition is the linearization of ⟦5⟧ at ⟦7⟧. Verify that ⟦9⟧ is not differentiable at ⟦11⟧ by showing that the relative error at ⟦13⟧ does not have a limit at ⟦15⟧. Conclude that the existence of partial derivatives at a point is not enough to ensure differentiability at that point. (Hint: Consider the limit along different paths.)",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.2.1",
+   "t": "p",
+   "en": "We want to verify that the limit of ⟦1⟧ does not exist at ⟦3⟧. Note that ⟦5⟧, so ⟦7⟧. Taking the limit along the path ⟦9⟧ yields ⟦11⟧. However, taking the limit along the path ⟦13⟧ yields ⟦15⟧. Since the limits along different paths are not equal, the limit does not exist. Note that more generally, we could consider the limit along the linear path ⟦17⟧ for some constant ⟦19⟧. Then we have ⟦21⟧. This limit has different values for different values of ⟦23⟧, so again we see that the limit does not exist.",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.27.6.3.1",
+   "t": "p",
+   "en": "We want to verify that the limit of ⟦1⟧ does not exist at ⟦3⟧. Note that ⟦5⟧, so ⟦7⟧. Taking the limit along the path ⟦9⟧ yields ⟦11⟧. However, taking the limit along the path ⟦13⟧ yields ⟦15⟧. Since the limits along different paths are not equal, the limit does not exist. Note that more generally, we could consider the limit along the linear path ⟦17⟧ for some constant ⟦19⟧. Then we have ⟦21⟧. This limit has different values for different values of ⟦23⟧, so again we see that the limit does not exist.",
+   "zh": null
+  },
+  {
+   "i": "8.28.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.28.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.28.1.1",
+   "t": "p",
+   "en": "Suppose that a function ⟦1⟧ is differentiable at a point ⟦3⟧. Let ⟦5⟧ as in the conditions of ⟨7⟩Definition⟨/7⟩. Show that ⟦9⟧ and ⟦11⟧. (Hint: Calculate the limits of the relative errors when ⟦13⟧ and ⟦15⟧.)",
+   "zh": null
+  },
+  {
+   "i": "8.28.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.28.2.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is differentiable at a point ⟦3⟧. Then by definition there exists a linear function ⟦5⟧ such that the relative error ⟦7⟧ goes to ⟦9⟧ as ⟦11⟧ goes to ⟦13⟧, where ⟦15⟧. Since we know that this limit exists and is equal to ⟦17⟧ we know that the limit must be ⟦19⟧ along any path to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.28.2.2",
+   "t": "p",
+   "en": "Consider the relative error. Along the path ⟦1⟧ we have ⟦3⟧. Recall that ⟦5⟧. Since the limit of the relative error is ⟦7⟧ we must have ⟦9⟧. From here we can show that ⟦11⟧ which implies ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.28.2.3",
+   "t": "p",
+   "en": "Similiarly, by taking the limit along the path ⟦1⟧ we can show that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.28.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.28.3.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ is differentiable at a point ⟦3⟧. Then by definition there exists a linear function ⟦5⟧ such that the relative error ⟦7⟧ goes to ⟦9⟧ as ⟦11⟧ goes to ⟦13⟧, where ⟦15⟧. Since we know that this limit exists and is equal to ⟦17⟧ we know that the limit must be ⟦19⟧ along any path to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.28.3.2",
+   "t": "p",
+   "en": "Consider the relative error. Along the path ⟦1⟧ we have ⟦3⟧. Recall that ⟦5⟧. Since the limit of the relative error is ⟦7⟧ we must have ⟦9⟧. From here we can show that ⟦11⟧ which implies ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.28.3.3",
+   "t": "p",
+   "en": "Similiarly, by taking the limit along the path ⟦1⟧ we can show that ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.29.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.29.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.29.1.1",
+   "t": "p",
+   "en": "We know that if a function of a single variable is differentiable at a point, then that function is also continuous at that point. In this exercise we determine that the same property holds for functions of two variables. A function ⟦1⟧ of the two variables ⟦3⟧ and ⟦5⟧ is continuous at a point ⟦7⟧ in its domain if ⟦9⟧ or (letting ⟦11⟧ and ⟦13⟧, ⟦15⟧ Show that if ⟦17⟧ is differentiable at ⟦19⟧, then ⟦21⟧ is continuous at ⟦23⟧. (Hint: Multiply both sides of the equality that comes from differentiability by ⟦25⟧.)",
+   "zh": null
+  },
+  {
+   "i": "8.29.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.29.2.1",
+   "t": "p",
+   "en": "Assume ⟦1⟧ is differentiable at ⟦3⟧. Then by definition ⟦5⟧, so we have ⟦7⟧. Multiply both sides by ⟦9⟧ to get ⟦11⟧. We know ⟦13⟧, so we have ⟦15⟧. Thus ⟦17⟧ and so ⟦19⟧ is continuous at ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.29.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.29.3.1",
+   "t": "p",
+   "en": "Assume ⟦1⟧ is differentiable at ⟦3⟧. Then by definition ⟦5⟧, so we have ⟦7⟧. Multiply both sides by ⟦9⟧ to get ⟦11⟧. We know ⟦13⟧, so we have ⟦15⟧. Thus ⟦17⟧ and so ⟦19⟧ is continuous at ⟦21⟧.",
+   "zh": null
+  }
+ ]
+}

@@ -1,0 +1,2341 @@
+{
+ "section": "sec-1-6-second-d",
+ "source": "6cb428123e44ca127f86c42c76449f34192c20eb99c7f99f43d11caf9f5ccf68",
+ "count": 389,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "The second derivative",
+   "zh": "二阶导数"
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How does the derivative of a function tell us whether the function is increasing or decreasing on an interval?",
+   "zh": "函数的导数如何告诉我们该函数在某个区间上是递增的还是递减的？"
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What can we learn by taking the derivative of the derivative (the ⟨1⟩second⟨/1⟩ derivative) of a function ⟦3⟧?",
+   "zh": "对函数求导之后再对导数求导（即求 ⟨1⟩二⟨/1⟩ 阶导数），我们能从中了解到什么 ⟦3⟧？"
+  },
+  {
+   "i": "1.0.2.0",
+   "t": "p",
+   "en": "What does it mean to say that a function is concave up or concave down? How are these characteristics connected to certain properties of the derivative of the function?",
+   "zh": "说一个函数上凹或下凹是什么意思？这些特征与函数导数的某些性质有什么联系？"
+  },
+  {
+   "i": "1.0.3.0",
+   "t": "p",
+   "en": "What are the units of the second derivative? How do they help us understand the rate of change of the rate of change?",
+   "zh": "二阶导数的单位是什么？它如何帮助我们理解“变化率的变化率”？"
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": "引言"
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "Given a differentiable function ⟦1⟧, we know that its derivative, ⟦3⟧, is a related function whose output at ⟦5⟧ tells us the slope of the tangent line to ⟦7⟧ at the point ⟦9⟧. That is, heights on the derivative graph tell us the values of slopes on the original function's graph.",
+   "zh": "给定一个可导函数 ⟦1⟧，我们知道它的导数 ⟦3⟧ 是一个与之相关的函数，它在 ⟦5⟧ 处的输出给出的是 ⟦7⟧ 的图像在点 ⟦9⟧ 处切线的斜率。也就是说，导数图像上的高度对应原函数图像上斜率的取值。"
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "At a point where ⟦1⟧ is positive, the slope of the tangent line to ⟦3⟧ is positive. Therefore, on an interval where ⟦5⟧ is positive, the function ⟦7⟧ is increasing (or rising). Similarly, if ⟦10⟧ is negative on an interval, the graph of ⟦12⟧ is decreasing (or falling).",
+   "zh": "在 ⟦1⟧ 取正值的点处，⟦3⟧ 的图像在该点切线的斜率为正。因此，在 ⟦5⟧ 取正值的区间上，函数 ⟦7⟧ 是递增的（上升的）。同样，若 ⟦10⟧ 在某个区间上取负值，则 ⟦12⟧ 的图像是递减的（下降的）。"
+  },
+  {
+   "i": "2.3.0",
+   "t": "figcaption",
+   "en": "Two tangent lines on a graph.",
+   "zh": "图像上的两条切线。"
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "The derivative of ⟦1⟧ tells us not only ⟨3⟩whether⟨/3⟩ the function ⟦5⟧ is increasing or decreasing on an interval, but also ⟨7⟩how⟨/7⟩ the function ⟦9⟧ is increasing or decreasing. Look at the two tangent lines shown in ⟨11⟩Figure⟨/11⟩. We see that near point ⟦13⟧ the value of ⟦15⟧ is positive and relatively close to zero, so near that point the graph is rising slowly. By contrast, near point ⟦17⟧, the derivative is negative and relatively large in absolute value, so ⟦19⟧ is decreasing rapidly near ⟦21⟧.",
+   "zh": "函数 ⟦1⟧ 的导数不仅告诉我们该函数 ⟦5⟧ 在某个区间上 ⟨3⟩是否⟨/3⟩ 递增或递减，还告诉我们它 ⟨7⟩以怎样⟨/7⟩ 的方式使函数 ⟦9⟧ 递增或递减。观察 ⟨11⟩图⟨/11⟩ 中给出的两条切线：在点 ⟦13⟧ 附近，⟦15⟧ 的值为正且比较接近零，因此图像在该点附近上升得较慢；与之相反，在点 ⟦17⟧ 附近，导数为负且绝对值较大，因此 ⟦19⟧ 在 ⟦21⟧ 附近递减得很快。"
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Besides asking whether the value of the derivative function is positive or negative and whether it is large or small, we can also ask ⟨1⟩how is the derivative changing?⟨/1⟩",
+   "zh": "除了询问导函数的值是正还是负、是大还是小之外，我们还可以问 ⟨1⟩导数本身又是如何变化的？⟨/1⟩"
+  },
+  {
+   "i": "2.6",
+   "t": "p",
+   "en": "Because the derivative, ⟦1⟧, is itself a function, we can consider taking its derivative — the derivative of the derivative — and ask ⟨7⟩what does the derivative of the derivative tell us about how the original function behaves?⟨/7⟩ We start with an investigation of a moving object.",
+   "zh": "由于导数 ⟦1⟧ 本身就是一个函数，我们可以考虑再对它求导——即导数的导数——并发出追问：⟨7⟩导数的导数能告诉我们原函数的性态如何变化？⟨/7⟩我们先从一个关于运动物体的探究开始。"
+  },
+  {
+   "i": "2.7.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": "探究"
+  },
+  {
+   "i": "2.8.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": "探究"
+  },
+  {
+   "i": "2.9.0.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": "探究"
+  },
+  {
+   "i": "2.9.0.1.0",
+   "t": "p",
+   "en": "The position of a car driving along a straight road at time ⟦1⟧ in minutes is given by the function ⟦3⟧ whose graph is provided. The car's position function has units measured in thousands of feet. For instance, the point ⟦5⟧ on the graph indicates that after 2 minutes, the car has traveled 4000 feet.",
+   "zh": "一辆汽车沿笔直公路行驶，它在时刻 ⟦1⟧（单位：分钟）的位置由函数 ⟦3⟧ 给出，其图像如图所示。位置函数的输出以千英尺为单位。例如，图像上的点 ⟦5⟧ 表示汽车行驶 2 分钟后已走过 4000 英尺。"
+  },
+  {
+   "i": "2.9.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "2.9.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "2.9.0.2.1.1",
+   "t": "p",
+   "en": "In everyday language, describe the behavior of the car over the provided time interval. In particular, you should carefully discuss what is happening on each of the time intervals ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧, plus provide commentary overall on what the car is doing on the interval ⟦11⟧.",
+   "zh": "用日常语言描述汽车在所给时间段内的行为。特别地，你应当逐一仔细讨论时间区间 ⟦1⟧、⟦3⟧、⟦5⟧、⟦7⟧ 与 ⟦9⟧ 上各自发生了什么，并整体说明汽车在区间 ⟦11⟧ 上正在做什么。"
+  },
+  {
+   "i": "2.9.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "2.9.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "2.9.0.3.1.2",
+   "t": "p",
+   "en": "On the lefthand axes provided, sketch a careful, accurate graph of ⟦1⟧.",
+   "zh": "在左边给出的坐标纸上，画出 ⟦1⟧ 的准确而细致的图像。"
+  },
+  {
+   "i": "2.9.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "2.9.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "2.9.0.4.1.1",
+   "t": "p",
+   "en": "What is the meaning of the function ⟦1⟧ in the context of the given problem? What can we say about the car's behavior when ⟦3⟧ is positive? when ⟦5⟧ is zero? when ⟦7⟧ is negative?",
+   "zh": "在本题的实际背景下，函数 ⟦1⟧ 的含义是什么？当 ⟦3⟧ 取正值时，汽车的行为如何？当 ⟦5⟧ 为零时呢？当 ⟦7⟧ 取负值时呢？"
+  },
+  {
+   "i": "2.9.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "2.9.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "2.9.0.5.1.1",
+   "t": "p",
+   "en": "Rename the function you graphed in (b) to be called ⟦1⟧. Describe the behavior of ⟦3⟧ in words, using phrases like ⟨5⟩⟦5.0⟧ is increasing on the interval ⟦5.3⟧⟨/5⟩ and ⟨7⟩⟦7.0⟧ is constant on the interval ⟦7.3⟧ .⟨/7⟩",
+   "zh": "把你在 (b) 中所画的函数改名为 ⟦1⟧。用文字描述 ⟦3⟧ 的性态，可使用形如 ⟨5⟩⟦5.0⟧ 在区间 ⟦5.3⟧ 上递增⟨/5⟩ 与 ⟨7⟩⟦7.0⟧ 在区间 ⟦7.3⟧ 上保持不变⟨/7⟩ 的表述。"
+  },
+  {
+   "i": "2.9.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "2.9.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "2.9.0.6.1.1",
+   "t": "p",
+   "en": "Sketch a graph of the function ⟦1⟧ on the righthand axes provide in (b). Write at least one sentence to explain how the behavior of ⟦3⟧ is connected to the graph of ⟦5⟧.",
+   "zh": "在 (b) 中右边给出的坐标纸上画出函数 ⟦1⟧ 的图像。至少写一句话说明 ⟦3⟧ 的性态与 ⟦5⟧ 的图像之间有何联系。"
+  },
+  {
+   "i": "3.0",
+   "t": "h2",
+   "en": "PROTEUS exercises",
+   "zh": "PROTEUS 练习"
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "As noted in the introduction to ⟨1⟩⟨/1⟩, we are interested in learning more about how the the second derivative of a function and the behavior of the graph of the function are related.",
+   "zh": "正如在 ⟨1⟩⟨/1⟩ 的引言中所说，我们关心的是二阶导数与函数图像性态之间的关系。"
+  },
+  {
+   "i": "3.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "3.2.1.0.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ is increasing",
+   "zh": "⟦0⟧ 递增"
+  },
+  {
+   "i": "3.2.1.0.0.1.0",
+   "t": "p",
+   "en": "the tangent line lies below the graph near the point P",
+   "zh": "在点 P 附近，切线位于图像的下方"
+  },
+  {
+   "i": "3.2.1.0.0.2.0",
+   "t": "p",
+   "en": "the graph opens up (is shaped like a bowl that could hold water)",
+   "zh": "图像向上开口（形状像一个可以盛水的碗）"
+  },
+  {
+   "i": "3.2.1.0.1.0.0",
+   "t": "p",
+   "en": "⟦0⟧ switches between increasing and decreasing",
+   "zh": "⟦0⟧ 在递增与递减之间切换"
+  },
+  {
+   "i": "3.2.1.0.1.1.0",
+   "t": "p",
+   "en": "the tangent line lies both above and below the graph near the point P",
+   "zh": "在点 P 附近，切线既位于图像的上方，也位于图像的下方"
+  },
+  {
+   "i": "3.2.1.0.1.2.0",
+   "t": "p",
+   "en": "the graph switches from opening up to opening down",
+   "zh": "图像由向上开口转为向下开口"
+  },
+  {
+   "i": "3.2.1.0.2.0.0",
+   "t": "p",
+   "en": "⟦0⟧ is decreasing",
+   "zh": "⟦0⟧ 递减"
+  },
+  {
+   "i": "3.2.1.0.2.1.0",
+   "t": "p",
+   "en": "the tangent line lies above the graph near the point P",
+   "zh": "在点 P 附近，切线位于图像的上方"
+  },
+  {
+   "i": "3.2.1.0.2.2.0",
+   "t": "p",
+   "en": "the graph opens down (is shaped like an upside down bowl)",
+   "zh": "图像向下开口（形状像一个倒扣的碗）"
+  },
+  {
+   "i": "3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "3.2.2.1",
+   "t": "p",
+   "en": "In the ⟨1⟩Desmos⟨/1⟩ window below, you will find a graph of a function that you can experiment with by clicking on the point ⟦3⟧ on the graph, and moving it along the graph of ⟦5⟧. You will also see a green point representing the value of the second derivative of graph of ⟦7⟧ corresponding to the point ⟦9⟧. As you move the point ⟦11⟧, note that the tangent line to the graph moves along with the point. Then, do the following:",
+   "zh": "在下面的 ⟨1⟩Desmos⟨/1⟩ 窗口中，你可以看到一个函数的图像。点击图像上的点 ⟦3⟧ 并沿 ⟦5⟧ 的图像移动它即可进行试验。你还会看到一个绿色点，它表示在点 ⟦9⟧ 处对应的 ⟦7⟧ 的二阶导数的取值。移动点 ⟦11⟧ 时请注意切线随点一起移动。然后完成下列各步："
+  },
+  {
+   "i": "3.2.2.2.0.0.0",
+   "t": "p",
+   "en": "Carefully observe the shape of the graph and where it opens up versus down.",
+   "zh": "仔细观察图像的形状，判断它在哪些地方开口向上、哪些地方开口向下。"
+  },
+  {
+   "i": "3.2.2.2.0.1.0",
+   "t": "p",
+   "en": "Investigate the relationship of the tangent line to the graph as you move the point. For example, at what points is the tangent line above or below the graph?",
+   "zh": "在移动点的过程中考察切线与图像的关系。例如，在哪些点处切线位于图像上方或下方？"
+  },
+  {
+   "i": "3.2.2.2.0.2.0",
+   "t": "p",
+   "en": "Notice the sign of the second derivative at various points, by observing the green dot corresponding to ⟦1⟧.",
+   "zh": "通过观察对应于 ⟦1⟧ 的绿色点，注意二阶导数在各点处的符号。"
+  },
+  {
+   "i": "3.2.2.2.0.3.0",
+   "t": "p",
+   "en": "In the ⟨1⟩Desmos⟨/1⟩ command line, toggle on the graph of the derivative function and repeat the steps above, paying attention to where the derivative is increasing and decreasing.",
+   "zh": "在 ⟨1⟩Desmos⟨/1⟩ 的命令栏中打开导函数图像，重复上面的各步，并注意导数在哪些地方递增、在哪些地方递减。"
+  },
+  {
+   "i": "3.2.2.2",
+   "t": "p",
+   "en": "⟦0⟧ It will be useful to make a list of your observations as you experiment.",
+   "zh": "⟦0⟧ 在试验过程中把你的观察结果列成一张清单会有帮助。"
+  },
+  {
+   "i": "3.2.2.3",
+   "t": "p",
+   "en": "Drag each of the statements on the left onto the corresponding equivalent statement on the right. More than one statement on the left can correspond to a single statement on the right.",
+   "zh": "把左边的每一条陈述拖到右边与之等价的陈述上。左边的多条陈述可以对应右边的同一条陈述。"
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "3.3.1.1",
+   "t": "p",
+   "en": "Finally, write a summary of your findings that will help you to understand how the sign of the second derivative relates to the shape of the graph.",
+   "zh": "最后，写下你的结论摘要，帮助你理解二阶导数的符号与图像形状之间的关系。"
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Increasing or decreasing",
+   "zh": "递增还是递减"
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "So far, we have used the words ⟨1⟩increasing⟨/1⟩ and ⟨3⟩decreasing⟨/3⟩ intuitively to describe a function's graph. Here we define these terms more formally.",
+   "zh": "到目前为止，我们只是凭直观使用 ⟨1⟩递增⟨/1⟩ 与 ⟨3⟩递减⟨/3⟩ 这两个词来描述函数的图像。这里我们给出更正式的定义。"
+  },
+  {
+   "i": "4.2.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": "定义"
+  },
+  {
+   "i": "4.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "4.2.1.1",
+   "t": "p",
+   "en": "Given a function ⟦1⟧ defined on the interval ⟦3⟧, we say that ⟨5⟩⟦5.0⟧ is increasing on ⟦5.3⟧⟨/5⟩ provided that for all ⟦7⟧, ⟦9⟧ in the interval ⟦11⟧, if ⟦13⟧, then ⟦15⟧. Similarly, we say that ⟨17⟩⟦17.0⟧ is decreasing on ⟦17.3⟧⟨/17⟩ provided that for all ⟦19⟧, ⟦21⟧ in the interval ⟦23⟧, if ⟦25⟧, then ⟦27⟧.",
+   "zh": "设 ⟦1⟧ 是定义在区间 ⟦3⟧ 上的函数。若对区间 ⟦11⟧ 内任意 ⟦7⟧、⟦9⟧，只要 ⟦13⟧ 就有 ⟦15⟧，则称 ⟨5⟩⟦5.0⟧ 在 ⟦5.3⟧ 上递增⟨/5⟩。类似地，若对区间 ⟦23⟧ 内任意 ⟦19⟧、⟦21⟧，只要 ⟦25⟧ 就有 ⟦27⟧，则称 ⟨17⟩⟦17.0⟧ 在 ⟦17.3⟧ 上递减⟨/17⟩。"
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Simply put, an increasing function is one that is rising as we move from left to right along the graph, and a decreasing function is one that falls as the value of the input increases. If the function has a derivative, the sign of the derivative tells us whether the function is increasing or decreasing.",
+   "zh": "简单地说，递增函数就是沿图像从左向右看时上升的函数，递减函数则是随着自变量增大而下降的函数。若函数可导，导数的符号就告诉我们函数是递增还是递减。"
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function that is differentiable on an interval ⟦3⟧. It is possible to show that if ⟦5⟧ for every ⟦7⟧ such that ⟦9⟧, then ⟦11⟧ is increasing on ⟦13⟧; similarly, if ⟦15⟧ on ⟦17⟧, then ⟦19⟧ is decreasing on ⟦21⟧.",
+   "zh": "设 ⟦1⟧ 是在区间 ⟦3⟧ 上可导的函数。可以证明：若对每个满足 ⟦9⟧ 的 ⟦7⟧ 都有 ⟦5⟧，则 ⟦11⟧ 在 ⟦13⟧ 上递增；类似地，若 ⟦15⟧ 在 ⟦17⟧ 上成立，则 ⟦19⟧ 在 ⟦21⟧ 上递减。"
+  },
+  {
+   "i": "4.5.0",
+   "t": "figcaption",
+   "en": "A function that is decreasing on the intervals ⟦1⟧ and ⟦3⟧ and increasing on ⟦5⟧ and ⟦7⟧.",
+   "zh": "一个在区间 ⟦1⟧ 与 ⟦3⟧ 上递减、在 ⟦5⟧ 与 ⟦7⟧ 上递增的函数。"
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "For example, the function pictured in ⟨1⟩Figure⟨/1⟩ is increasing on the entire interval ⟦3⟧, and decreasing on the interval ⟦5⟧. Note that the value ⟦7⟧ is not included in either interval since at this location, the function is changing from increasing to decreasing.",
+   "zh": "例如，⟨1⟩图⟨/1⟩ 中的函数在整个区间 ⟦3⟧ 上递增，在区间 ⟦5⟧ 上递减。注意数值 ⟦7⟧ 不属于其中任何一个区间，因为在该处函数正从递增转为递减。"
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "The Second Derivative",
+   "zh": "二阶导数"
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "We are now accustomed to investigating the behavior of a function by examining its derivative. The derivative of a function ⟦1⟧ is a new function given by the rule ⟦3⟧.",
+   "zh": "如今我们已经习惯通过考察导数来研究函数的性态。函数 ⟦1⟧ 的导数是一个新的函数，由法则 ⟦3⟧ 给出。"
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "Because ⟦1⟧ is itself a function, it is perfectly feasible for us to consider the derivative of the derivative, which is the new function ⟦3⟧. We call this resulting function ⟨5⟩the second derivative⟨/5⟩ of ⟦8⟧, and denote the second derivative by ⟦10⟧. Consequently, we will sometimes call ⟦12⟧ ⟨14⟩the first derivative⟨/14⟩ of ⟦16⟧, rather than simply ⟨18⟩the derivative⟨/18⟩ of ⟦20⟧.",
+   "zh": "由于 ⟦1⟧ 本身也是一个函数，我们完全可以考虑对导数再求导，由此得到新函数 ⟦3⟧。我们把所得的函数称为 ⟦8⟧ 的 ⟨5⟩二阶导数⟨/5⟩，记作 ⟦10⟧。因此，有时我们把 ⟦12⟧ 称为 ⟦16⟧ 的 ⟨14⟩一阶导数⟨/14⟩，而不只是 ⟦20⟧ 的 ⟨18⟩导数⟨/18⟩。"
+  },
+  {
+   "i": "5.3.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": "定义"
+  },
+  {
+   "i": "5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "5.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function and ⟦3⟧ an input value in the function's domain. We define the ⟨5⟩second derivative of ⟦5.1⟧⟨/5⟩, a new function called ⟦7⟧, by the formula ⟦9⟧, provided this limit exists. That is, ⟦11⟧ is given by limit definition of the derivative of the first derivative.",
+   "zh": "设 ⟦1⟧ 是一个函数，⟦3⟧ 是函数定义域内的一个自变量取值。我们把 ⟨5⟩⟦5.1⟧ 的二阶导数⟨/5⟩ 定义为一个新函数，记作 ⟦7⟧，由公式 ⟦9⟧ 给出，前提是该极限存在。也就是说，⟦11⟧ 由一阶导数的导数的极限定义给出。"
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "The meaning of the derivative function still holds, so when we compute ⟦1⟧, this new function measures slopes of tangent lines to the curve ⟦3⟧, as well as the instantaneous rate of change of ⟦5⟧. In other words, just as the first derivative measures the rate at which the original function changes, the second derivative measures the rate at which the first derivative changes. The second derivative will help us understand how the rate of change of the original function is itself changing.",
+   "zh": "导函数的意义仍然成立，因此当我们求出 ⟦1⟧ 时，这个新函数度量的是曲线 ⟦3⟧ 上切线的斜率，同时也是 ⟦5⟧ 的瞬时变化率。换言之，正如一阶导数度量原函数的变化快慢，二阶导数度量一阶导数的变化快慢。二阶导数将帮助我们理解原函数的变化率本身是如何变化的。"
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Concavity",
+   "zh": "凹凸性"
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "In addition to asking ⟨1⟩whether⟨/1⟩ a function is increasing or decreasing, it is also natural to inquire ⟨3⟩how⟨/3⟩ a function is increasing or decreasing. There are three basic behaviors that an increasing function can demonstrate on an interval, as pictured in ⟨5⟩Figure⟨/5⟩: the function can increase more and more rapidly, it can increase at the same rate, or it can increase in a way that is slowing down. Fundamentally, we are beginning to think about how a particular curve bends, with the natural comparison being made to lines, which don't bend at all. More than this, we want to understand how the bend in a function's graph is tied to behavior characterized by the first derivative of the function.",
+   "zh": "除了追问一个函数 ⟨1⟩是否⟨/1⟩ 递增或递减之外，我们自然还会关心它是 ⟨3⟩怎样⟨/3⟩ 递增或递减的。递增函数在区间上可能表现出三种基本性态，如 ⟨5⟩图⟨/5⟩ 所示：可以增加得越来越快，可以匀速增加，也可以以增加得越来越慢的方式增加。从根本上说，我们开始思考一条曲线如何弯曲，自然的比较对象是直线——它完全不弯曲。不仅如此，我们还希望理解函数图像的弯曲方式与一阶导数所刻画的性态之间有何联系。"
+  },
+  {
+   "i": "6.2.0",
+   "t": "figcaption",
+   "en": "Three functions that are all increasing, but doing so in different ways.",
+   "zh": "三个函数都递增，但递增的方式各不相同。"
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "On the leftmost curve in ⟨1⟩Figure⟨/1⟩, imagine drawing a sequence of tangent lines to the curve. As we move from left to right, the slopes of those tangent lines will increase. Therefore, the rate of change of the pictured function is increasing, and this explains why we sometimes say this function is ⟨3⟩increasing at an increasing rate⟨/3⟩. For the rightmost graph in ⟨5⟩Figure⟨/5⟩, observe that as ⟦7⟧ increases, the function increases, but the slopes of the tangent lines decrease. This function is ⟨9⟩increasing at a decreasing rate⟨/9⟩.",
+   "zh": "在 ⟨1⟩图⟨/1⟩ 最左边的曲线上，想象依次画出曲线的若干条切线。当我们从左向右移动时，这些切线的斜率会不断增大。因此图中函数的变化率在增大，这也正是我们有时说该函数 ⟨3⟩以递增的速率递增⟨/3⟩ 的原因。再看 ⟨5⟩图⟨/5⟩ 最右边的图像：随着 ⟦7⟧ 增大，函数值增大，但切线的斜率减小。这个函数 ⟨9⟩以递减的速率递增⟨/9⟩。"
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "Similar options hold for how a function can decrease. Here we must be extra careful with our language, because decreasing functions involve negative slopes. Negative numbers present an interesting tension between common language and mathematical language. For example, it can be tempting to say that ⟨1⟩⟦1.0⟧ is bigger than ⟦1.3⟧ .⟨/1⟩ But we must remember that ⟨3⟩greater than⟨/3⟩ describes how numbers lie on a number line: ⟦5⟧ provided that ⟦7⟧ lies to the right of ⟦9⟧. So of course, ⟦11⟧ is less than ⟦13⟧. Informally, it can be helpful to say that ⟨15⟩⟦15.0⟧ is more negative than ⟦15.3⟧ .⟨/15⟩ When a function's values are negative, and those values get more negative as the input increases, the function must be decreasing. The situation gets a bit more complicated when we think about how the slope of the tangent line to a decreasing function changes as we move from left to right.",
+   "zh": "函数递减的情形也有类似的几种选择。这里我们必须格外注意措辞，因为递减函数涉及负的斜率，负数在日常语言与数学语言之间会造成一种有趣的张力。例如，人们很容易说 ⟨1⟩⟦1.0⟧ 比 ⟦1.3⟧ 大。⟨/1⟩ 但我们必须记住，⟨3⟩大于⟨/3⟩ 描述的是数在数轴上的位置：⟦5⟧ 当且仅当 ⟦7⟧ 位于 ⟦9⟧ 的右侧。所以当然有 ⟦11⟧ 小于 ⟦13⟧。在非正式的场合，说 ⟨15⟩⟦15.0⟧ 比 ⟦15.3⟧ 更负⟨/15⟩ 反而更有帮助。当函数的取值为负、并且随着自变量增大这些取值变得更负时，函数必定是递减的。当我们进一步考虑递减函数图像上切线的斜率从左向右如何变化时，情形就略为复杂了。"
+  },
+  {
+   "i": "6.5.0",
+   "t": "figcaption",
+   "en": "From left to right, three functions that are all decreasing, but doing so in different ways.",
+   "zh": "从左到右，三个函数都递减，但递减的方式各不相同。"
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "The three graphs shown in ⟨1⟩Figure⟨/1⟩ show three possibilities for how a function can decrease in a consistent way. The middle graph depicts a function decreasing at a constant rate. If we imagine a sequence of tangent lines on the leftmost graph, the slopes of the tangent lines get less and less negative as we move from left to right. That means that the values of the first derivative of the leftmost function, while all negative, are increasing. In the rightmost curve in ⟨3⟩Figure⟨/3⟩, observe that as ⟦5⟧ increases, the function value decreases, and the slopes of the tangent lines decrease (because they become more and more negative). That means that the values of the first derivative of the rightmost function are all negative and decreasing.",
+   "zh": "⟨1⟩图⟨/1⟩ 中的三个图像给出了函数以一致方式递减的三种可能。中间的图像表示函数以恒定速率递减。若想象在最左边的图像上依次画出切线，会发现切线的斜率从左向右负得越来越少，也就是说最左边那个函数的一阶导数值虽然全为负，却在递增。再看 ⟨3⟩图⟨/3⟩ 最右边的曲线：随着 ⟦5⟧ 增大，函数值减小，切线的斜率也减小（因为它们负得越来越多）。也就是说，最右边函数的一阶导数值全为负且递减。"
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "In calculus, we describe these possible behaviors through the language of ⟨1⟩concavity⟨/1⟩. When a curve opens upward on a given interval, such as the parabola ⟦4⟧ or the natural exponential function ⟦6⟧, we say that the curve is ⟨8⟩concave up⟨/8⟩ on that interval. Likewise, when a curve opens down, such as the parabola ⟦10⟧ or the opposite of the exponential function ⟦12⟧, we say that the function is ⟨14⟩concave down⟨/14⟩. Concavity is linked to both the first and second derivatives of the function.",
+   "zh": "在微积分中，我们用 ⟨1⟩凹凸性⟨/1⟩ 的语言来描述这些性态。当一条曲线在给定区间上开口向上时，例如抛物线 ⟦4⟧ 或自然指数函数 ⟦6⟧，我们说该曲线在该区间上 ⟨8⟩上凹⟨/8⟩（concave up）。类似地，当曲线开口向下时，例如抛物线 ⟦10⟧ 或指数函数的相反数 ⟦12⟧，我们说该函数 ⟨14⟩下凹⟨/14⟩（concave down）。凹凸性与函数的一阶导数和二阶导数都有关。"
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "In ⟨1⟩Figure⟨/1⟩, we see two functions and a sequence of tangent lines to each. On the lefthand plot, where the function is concave up, observe that the tangent lines always lie below the curve itself, and the slopes of the tangent lines are increasing as we move from left to right. In other words, the function ⟦3⟧ is concave up on the interval shown because its derivative, ⟦5⟧, is increasing on that interval. Similarly, on the righthand plot in ⟨7⟩Figure⟨/7⟩, where the function shown is concave down, we see that the tangent lines always lie above the curve, and the slopes of the tangent lines are decreasing as we move from left to right. The fact that its derivative, ⟦9⟧, is decreasing makes ⟦11⟧ concave down on the interval.",
+   "zh": "在 ⟨1⟩图⟨/1⟩ 中我们看到两个函数以及各自的若干条切线。左边的图中函数是上凹的，请注意切线总是位于曲线的下方，并且切线的斜率从左向右不断增大。换句话说，函数 ⟦3⟧ 在所示区间上上凹，是因为它的导数 ⟦5⟧ 在该区间上递增。同样，在 ⟨7⟩图⟨/7⟩ 右边的图中函数是下凹的，我们看到切线总是位于曲线的上方，并且切线的斜率从左向右不断减小。由于它的导数 ⟦9⟧ 递减，⟦11⟧ 在该区间上下凹。"
+  },
+  {
+   "i": "6.9.0",
+   "t": "figcaption",
+   "en": "At left, a function that is concave up; at right, one that is concave down.",
+   "zh": "左边是一个上凹的函数，右边是一个下凹的函数。"
+  },
+  {
+   "i": "6.10",
+   "t": "p",
+   "en": "We state these most recent observations formally as the definitions of the terms ⟨1⟩concave up⟨/1⟩ and ⟨3⟩concave down⟨/3⟩.",
+   "zh": "我们把刚才的这些观察正式写成 ⟨1⟩上凹⟨/1⟩（concave up）与 ⟨3⟩下凹⟨/3⟩（concave down）这两个术语的定义。"
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": "定义"
+  },
+  {
+   "i": "6.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.11.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a differentiable function on an interval ⟦3⟧. Then ⟦5⟧ is ⟨7⟩concave up⟨/7⟩ on ⟦10⟧ if and only if ⟦12⟧ is increasing on ⟦14⟧; ⟦16⟧ is ⟨18⟩concave down⟨/18⟩ on ⟦21⟧ if and only if ⟦23⟧ is decreasing on ⟦25⟧.",
+   "zh": "设 ⟦1⟧ 是区间 ⟦3⟧ 上的可导函数。则 ⟦5⟧ 在 ⟦10⟧ 上 ⟨7⟩上凹⟨/7⟩ 当且仅当 ⟦12⟧ 在 ⟦14⟧ 上递增；⟦16⟧ 在 ⟦21⟧ 上 ⟨18⟩下凹⟨/18⟩ 当且仅当 ⟦23⟧ 在 ⟦25⟧ 上递减。"
+  },
+  {
+   "i": "6.12",
+   "t": "p",
+   "en": "Returning to ⟨1⟩Figure⟨/1⟩ with the three decreasing functions, we can now say that the leftmost function is ⟨3⟩decreasing and concave up⟨/3⟩, while the function on the right is ⟨5⟩decreasing and concave down⟨/5⟩. Applying the language of concavity to the options for increasing functions shown in ⟨7⟩Figure⟨/7⟩, the leftmost function is ⟨9⟩increasing and concave up⟨/9⟩, while the function on the right is ⟨11⟩increasing and concave down⟨/11⟩.",
+   "zh": "回到 ⟨1⟩图⟨/1⟩ 中的三个递减函数，我们现在可以说最左边的函数 ⟨3⟩递减且上凹⟨/3⟩，而右边的函数 ⟨5⟩递减且下凹⟨/5⟩。把凹凸性的语言用于 ⟨7⟩图⟨/7⟩ 中递增函数的几种情形：最左边的函数 ⟨9⟩递增且上凹⟨/9⟩，右边的函数 ⟨11⟩递增且下凹⟨/11⟩。"
+  },
+  {
+   "i": "6.13",
+   "t": "p",
+   "en": "In ⟨1⟩Activity⟨/1⟩, we revisit ⟨3⟩Preview Activity⟨/3⟩ to use these latest ideas involving the second derivative and the concavity of a function.",
+   "zh": "在 ⟨1⟩活动⟨/1⟩ 中，我们将重访 ⟨3⟩预习活动⟨/3⟩，用这些关于二阶导数与函数凹凸性的最新结论。"
+  },
+  {
+   "i": "6.14.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": "活动"
+  },
+  {
+   "i": "6.14.0.1.0",
+   "t": "p",
+   "en": "The position of a car driving along a straight road at time ⟦1⟧ in minutes is given by the function ⟦3⟧ that is pictured in the following graph. The car's position function has units measured in thousands of feet. Remember that you worked with this function and sketched graphs of ⟦5⟧ and ⟦7⟧ in ⟨9⟩Preview Activity⟨/9⟩.",
+   "zh": "一辆汽车沿笔直公路行驶，它在时刻 ⟦1⟧（单位：分钟）的位置由函数 ⟦3⟧ 给出，图像如下图所示。位置函数的输出以千英尺为单位。请记住，你已经研究过这个函数，并在 ⟨9⟩预习活动⟨/9⟩ 中画出过 ⟦5⟧ 与 ⟦7⟧ 的图像。"
+  },
+  {
+   "i": "6.14.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.14.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.14.0.2.1.1",
+   "t": "p",
+   "en": "On what intervals is the position function ⟦1⟧ increasing? decreasing? Why?",
+   "zh": "位置函数 ⟦1⟧ 在哪些区间上递增？在哪些区间上递减？为什么？"
+  },
+  {
+   "i": "6.14.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.14.0.2.2.1",
+   "t": "p",
+   "en": "Remember that a function is increasing on an interval if and only if its first derivative is positive on the interval.",
+   "zh": "请记住：函数在某个区间上递增，当且仅当它的一阶导数在该区间上取正值。"
+  },
+  {
+   "i": "6.14.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.14.0.2.3.1",
+   "t": "p",
+   "en": "Increasing: ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧. Decreasing: never.",
+   "zh": "递增：⟦1⟧、⟦3⟧、⟦5⟧ 与 ⟦7⟧。递减：从不。"
+  },
+  {
+   "i": "6.14.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.14.0.2.4.1",
+   "t": "p",
+   "en": "The position function ⟦1⟧ increasing on the intervals ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧, because at every point in such intervals, ⟦11⟧ is positive. For the provided function, ⟦13⟧ is never decreasing because its derivative is never negative.",
+   "zh": "位置函数 ⟦1⟧ 在区间 ⟦3⟧、⟦5⟧、⟦7⟧ 与 ⟦9⟧ 上递增，因为在这些区间内的每一点处 ⟦11⟧ 都取正值。对所给的函数而言，⟦13⟧ 从不递减，因为它的导数从不取负值。"
+  },
+  {
+   "i": "6.14.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.14.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.14.0.3.1.1",
+   "t": "p",
+   "en": "On which intervals is the velocity function ⟦1⟧ increasing? decreasing? neither? Why?",
+   "zh": "速度函数 ⟦1⟧ 在哪些区间上递增？在哪些区间上递减？在哪些区间上两者都不是？为什么？"
+  },
+  {
+   "i": "6.14.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.14.0.3.2.1",
+   "t": "p",
+   "en": "See (a).",
+   "zh": "见 (a)。"
+  },
+  {
+   "i": "6.14.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.14.0.3.3.1",
+   "t": "p",
+   "en": "Velocity is increasing on ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧; ⟦9⟧ is decreasing on ⟦11⟧, ⟦13⟧, ⟦15⟧, and ⟦17⟧. Velocity is constant on ⟦19⟧, ⟦21⟧, and ⟦23⟧.",
+   "zh": "速度在 ⟦1⟧、⟦3⟧、⟦5⟧ 与 ⟦7⟧ 上递增；⟦9⟧ 在 ⟦11⟧、⟦13⟧、⟦15⟧ 与 ⟦17⟧ 上递减。速度在 ⟦19⟧、⟦21⟧ 与 ⟦23⟧ 上保持不变。"
+  },
+  {
+   "i": "6.14.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.14.0.3.4.1",
+   "t": "p",
+   "en": "The velocity function ⟦1⟧ appears to be increasing on the intervals ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ because the curve ⟦11⟧ is concave up which corresponds to an increasing first derivative ⟦13⟧. Similarly, ⟦15⟧ appears to be decreasing on the intervals ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧ because the curve ⟦25⟧ is concave down which corresponds to a decreasing first derivative ⟦27⟧. On the intervals ⟦29⟧, ⟦31⟧, and ⟦33⟧, the position function ⟦35⟧ is constant, and thus linear, so neither concave up nor concave down. This also corresponds to the velocity being constant (since ⟦37⟧) on these intervals.",
+   "zh": "速度函数 ⟦1⟧ 似乎在区间 ⟦3⟧、⟦5⟧、⟦7⟧ 与 ⟦9⟧ 上递增，因为曲线 ⟦11⟧ 上凹，对应一阶导数 ⟦13⟧ 递增。类似地，⟦15⟧ 似乎在区间 ⟦17⟧、⟦19⟧、⟦21⟧ 与 ⟦23⟧ 上递减，因为曲线 ⟦25⟧ 下凹，对应一阶导数 ⟦27⟧ 递减。在区间 ⟦29⟧、⟦31⟧ 与 ⟦33⟧ 上，位置函数 ⟦35⟧ 保持不变，因而图像是直线，既不上凹也不下凹。这也对应于速度在这些区间上保持不变（因为 ⟦37⟧）。"
+  },
+  {
+   "i": "6.14.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.14.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.14.0.4.1.1",
+   "t": "p",
+   "en": "⟨0⟩Acceleration⟨/0⟩ is defined to be the instantaneous rate of change of velocity, as the acceleration of an object measures the rate at which the velocity of the object is changing. Say that the car's acceleration function is named ⟦2⟧. How is ⟦4⟧ computed from ⟦6⟧? How is ⟦8⟧ computed from ⟦10⟧? Explain.",
+   "zh": "⟨0⟩加速度⟨/0⟩（acceleration）定义为速度的瞬时变化率，因为物体的加速度度量的是物体速度变化的快慢。设汽车的加速度函数记为 ⟦2⟧。⟦4⟧ 如何由 ⟦6⟧ 算出？⟦8⟧ 如何由 ⟦10⟧ 算出？请说明理由。"
+  },
+  {
+   "i": "6.14.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.14.0.4.2.1",
+   "t": "p",
+   "en": "Remember that the first derivative of a function measures its instantaneous rate of change.",
+   "zh": "请记住：函数的导数度量它的瞬时变化率。"
+  },
+  {
+   "i": "6.14.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.14.0.4.3.1",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧.",
+   "zh": "⟦0⟧ 与 ⟦2⟧。"
+  },
+  {
+   "i": "6.14.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.14.0.4.4.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is the instantaneous rate of change of ⟦3⟧, ⟦5⟧. And because ⟦7⟧, it follows that ⟦9⟧, so acceleration is the second derivative of position.",
+   "zh": "由于 ⟦1⟧ 是 ⟦3⟧ 的瞬时变化率，故 ⟦5⟧。又因为 ⟦7⟧，于是 ⟦9⟧，所以加速度是位置的二阶导数。"
+  },
+  {
+   "i": "6.14.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.14.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.14.0.5.1.1",
+   "t": "p",
+   "en": "What can you say about ⟦1⟧ whenever ⟦3⟧ is increasing? Why?",
+   "zh": "当 ⟦3⟧ 递增时，关于 ⟦1⟧ 你能说什么？为什么？"
+  },
+  {
+   "i": "6.14.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.14.0.5.2.1",
+   "t": "p",
+   "en": "Think about how ⟦1⟧.",
+   "zh": "想一想 ⟦1⟧ 的情形是怎样的。"
+  },
+  {
+   "i": "6.14.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.14.0.5.3.1",
+   "t": "p",
+   "en": "⟦0⟧ is positive since ⟦2⟧ is increasing.",
+   "zh": "⟦0⟧ 取正值，因为 ⟦2⟧ 递增。"
+  },
+  {
+   "i": "6.14.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.14.0.5.4.1",
+   "t": "p",
+   "en": "Because ⟦1⟧ is the first derivative of ⟦3⟧, when ⟦5⟧ is increasing, ⟦7⟧ must be positive.",
+   "zh": "由于 ⟦1⟧ 是 ⟦3⟧ 的一阶导数，当 ⟦5⟧ 递增时 ⟦7⟧ 必取正值。"
+  },
+  {
+   "i": "6.14.0.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.14.0.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.0.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.1.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.2.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.3.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.4.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.5.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.6.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.7.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1.19.8.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟦5⟧.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.1.1",
+   "t": "p",
+   "en": "Using only the words ⟨1⟩increasing⟨/1⟩, ⟨3⟩decreasing⟨/3⟩, ⟨5⟩constant⟨/5⟩, ⟨7⟩concave up⟨/7⟩, ⟨9⟩concave down⟨/9⟩, and ⟨11⟩linear⟨/11⟩, complete the following sentences. For the position function ⟦13⟧ with velocity ⟦15⟧ and acceleration ⟦17⟧, ⟦19⟧",
+   "zh": "只使用 ⟨1⟩递增⟨/1⟩、⟨3⟩递减⟨/3⟩、⟨5⟩保持不变⟨/5⟩、⟨7⟩上凹⟨/7⟩、⟨9⟩下凹⟨/9⟩ 与 ⟨11⟩线性⟨/11⟩ 这几个词，把下面的句子填完整。对于位置函数 ⟦13⟧、速度 ⟦15⟧ 与加速度 ⟦17⟧，⟦19⟧"
+  },
+  {
+   "i": "6.14.0.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.14.0.6.2.1",
+   "t": "p",
+   "en": "Be very careful with your letters: ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": "字母务必看得仔细：⟦1⟧、⟦3⟧ 与 ⟦5⟧。"
+  },
+  {
+   "i": "6.14.0.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.0.0",
+   "t": "p",
+   "en": "⟨0⟩increasing⟨/0⟩.",
+   "zh": "⟨0⟩递增⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.1.0",
+   "t": "p",
+   "en": "⟨0⟩decreasing⟨/0⟩.",
+   "zh": "⟨0⟩递减⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.2.0",
+   "t": "p",
+   "en": "⟨0⟩constant⟨/0⟩.",
+   "zh": "⟨0⟩保持不变⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.3.0",
+   "t": "p",
+   "en": "⟨0⟩increasing⟨/0⟩.",
+   "zh": "⟨0⟩递增⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.4.0",
+   "t": "p",
+   "en": "⟨0⟩decreasing⟨/0⟩.",
+   "zh": "⟨0⟩递减⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.5.0",
+   "t": "p",
+   "en": "⟨0⟩constant⟨/0⟩.",
+   "zh": "⟨0⟩保持不变⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.6.0",
+   "t": "p",
+   "en": "⟨0⟩concave up⟨/0⟩.",
+   "zh": "⟨0⟩上凹⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.7.0",
+   "t": "p",
+   "en": "⟨0⟩concave down⟨/0⟩.",
+   "zh": "⟨0⟩下凹⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.3.1.0.8.0",
+   "t": "p",
+   "en": "⟨0⟩linear⟨/0⟩.",
+   "zh": "⟨0⟩线性⟨/0⟩。"
+  },
+  {
+   "i": "6.14.0.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.0.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟨5⟩increasing⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟨5⟩递增⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.1.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟨5⟩decreasing⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟨5⟩递减⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.2.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟨5⟩constant⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟨5⟩保持不变⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.3.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟨5⟩increasing⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟨5⟩递增⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.4.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟨5⟩decreasing⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟨5⟩递减⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.5.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟨5⟩constant⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟨5⟩保持不变⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.6.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is positive, ⟦3⟧ is ⟨5⟩concave up⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取正值的区间上，⟦3⟧ 是 ⟨5⟩上凹⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.7.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is negative, ⟦3⟧ is ⟨5⟩concave down⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 取负值的区间上，⟦3⟧ 是 ⟨5⟩下凹⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1.7.8.0",
+   "t": "p",
+   "en": "on an interval where ⟦1⟧ is zero, ⟦3⟧ is ⟨5⟩linear⟨/5⟩.",
+   "zh": "在 ⟦1⟧ 为零的区间上，⟦3⟧ 是 ⟨5⟩线性⟨/5⟩ 的。"
+  },
+  {
+   "i": "6.14.0.6.4.1",
+   "t": "p",
+   "en": "For the position function ⟦1⟧ with velocity ⟦3⟧ and acceleration ⟦5⟧, ⟦7⟧",
+   "zh": "对于位置函数 ⟦1⟧、速度 ⟦3⟧ 与加速度 ⟦5⟧，⟦7⟧"
+  },
+  {
+   "i": "6.15",
+   "t": "p",
+   "en": "Exploring the context of position, velocity, and acceleration is a good way to understand how a function, its first derivative, and its second derivative are related to one another. In ⟨1⟩Activity⟨/1⟩, we can replace ⟦3⟧, ⟦5⟧, and ⟦7⟧ with an arbitrary function ⟦9⟧ and its derivatives ⟦11⟧ and ⟦13⟧, and essentially all the same observations hold. In particular, note that the following are equivalent: on an interval where the graph of ⟦15⟧ is concave up, ⟦17⟧ is increasing and ⟦19⟧ is positive; and where the graph of ⟦21⟧ is concave down, ⟦23⟧ is decreasing and ⟦25⟧ is negative.",
+   "zh": "通过考察位置、速度与加速度这一具体背景，是理解一个函数、它的一阶导数与二阶导数之间相互关系的好办法。在 ⟨1⟩活动⟨/1⟩ 中，我们可以把 ⟦3⟧、⟦5⟧ 与 ⟦7⟧ 换成任意一个函数 ⟦9⟧ 及其导数 ⟦11⟧、⟦13⟧，上面几乎所有的结论仍然成立。特别请注意，下面几条是等价的：在 ⟦15⟧ 的图像上凹的区间上，⟦17⟧ 递增且 ⟦19⟧ 取正值；在 ⟦21⟧ 的图像下凹的区间上，⟦23⟧ 递减且 ⟦25⟧ 取负值。"
+  },
+  {
+   "i": "6.16.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": "活动"
+  },
+  {
+   "i": "6.16.0.1.0.7.1.0",
+   "t": "p",
+   "en": "Thanks to Nick Owad of Hood College for conducting experiments with actual potatoes in his oven in order to generate the data for this activity.",
+   "zh": "感谢胡德学院的 Nick Owad，他用自己的烤箱和真正的土豆做实验，生成了本活动的数据。"
+  },
+  {
+   "i": "6.16.0.1.0",
+   "t": "p",
+   "en": "A potato is placed in an oven whose temperature is 350 degrees Fahrenheit, and the potato's temperature ⟦1⟧ (in degrees Fahrenheit) is recorded in ⟨3⟩Table⟨/3⟩. Time ⟦5⟧ is measured in minutes.⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩",
+   "zh": "把一个土豆放入温度为 350 华氏度的烤箱中，土豆的温度 ⟦1⟧（单位：华氏度）记录在 ⟨3⟩表⟨/3⟩ 里。时间 ⟦5⟧ 以分钟为单位。⟨7⟩⟨7.0⟩脚注⟨/7.0⟩⟦7.1⟧⟨/7⟩"
+  },
+  {
+   "i": "6.16.0.1.1.0",
+   "t": "caption",
+   "en": "Select values of ⟦1⟧.",
+   "zh": "选出 ⟦1⟧ 的各取值。"
+  },
+  {
+   "i": "6.16.0.1.2.0",
+   "t": "caption",
+   "en": "Select approximate values of ⟦1⟧.",
+   "zh": "选出 ⟦1⟧ 的近似取值。"
+  },
+  {
+   "i": "6.16.0.1.2.1.1.1",
+   "t": "td",
+   "en": "NA",
+   "zh": "不适用"
+  },
+  {
+   "i": "6.16.0.1.2.1.1.7",
+   "t": "td",
+   "en": "NA",
+   "zh": "不适用"
+  },
+  {
+   "i": "6.16.0.1.3",
+   "t": "p",
+   "en": "In ⟨1⟩Activity⟨/1⟩, we used this data to compute approximations to ⟦3⟧ and ⟦5⟧ using central differences. Those values are provided in ⟨7⟩Table⟨/7⟩, along with several others computed in the same way.",
+   "zh": "在 ⟨1⟩活动⟨/1⟩ 中，我们用这组数据以中心差商求出了 ⟦3⟧ 与 ⟦5⟧ 的近似值。这些数值连同用同样方法算出的若干其他数值一起列在 ⟨7⟩表⟨/7⟩ 中。"
+  },
+  {
+   "i": "6.16.0.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.16.0.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.16.0.2.1.1",
+   "t": "p",
+   "en": "What are the units on ⟦1⟧? What is the precise meaning of the value ⟦3⟧?",
+   "zh": "⟦1⟧ 的单位是什么？数值 ⟦3⟧ 的确切含义是什么？"
+  },
+  {
+   "i": "6.16.0.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.16.0.2.2.1",
+   "t": "p",
+   "en": "Remember that the derivative's units are ⟨1⟩units of output per unit of input.⟨/1⟩",
+   "zh": "请记住，导数的单位是 ⟨1⟩每单位自变量对应的输出单位数。⟨/1⟩"
+  },
+  {
+   "i": "6.16.0.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.16.0.2.3.1",
+   "t": "p",
+   "en": "Degrees Fahrenheit per minute.",
+   "zh": "华氏度每分钟。"
+  },
+  {
+   "i": "6.16.0.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.16.0.2.4.1",
+   "t": "p",
+   "en": "⟦0⟧ has units measured in degrees Fahrenheit per minute.",
+   "zh": "⟦0⟧ 的单位是华氏度每分钟。"
+  },
+  {
+   "i": "6.16.0.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.16.0.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.16.0.3.1.1",
+   "t": "p",
+   "en": "Use a central difference to estimate the value of ⟦1⟧.",
+   "zh": "用中心差商估计 ⟦1⟧ 的值。"
+  },
+  {
+   "i": "6.16.0.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.16.0.3.2.1",
+   "t": "p",
+   "en": "To estimate ⟦1⟧, we can use ⟦3⟧ for an appropriate choice of ⟦5⟧.",
+   "zh": "要估计 ⟦1⟧，可以对合适的 ⟦5⟧ 使用 ⟦3⟧。"
+  },
+  {
+   "i": "6.16.0.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.16.0.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.16.0.3.4.1",
+   "t": "p",
+   "en": "Using a central difference, ⟦1⟧.",
+   "zh": "用中心差商，⟦1⟧。"
+  },
+  {
+   "i": "6.16.0.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.16.0.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.16.0.4.1.1",
+   "t": "p",
+   "en": "What is the meaning of the value of ⟦1⟧ that you have computed in (b) in terms of the potato's temperature? Write several careful sentences that describe the overall behavior of the potato's temperature at this point in time. In particular, you should cite the values of ⟦3⟧, ⟦5⟧, and ⟦7⟧, each with appropriate units. Be sure to explicitly discuss what you expect to happen in the minute that transpires from ⟦9⟧ to ⟦11⟧.",
+   "zh": "就土豆的温度而言，你在 (b) 中算出的 ⟦1⟧ 有什么含义？请写几句严谨的话，描述在这一时刻土豆温度的整体性态。特别要引用 ⟦3⟧、⟦5⟧ 与 ⟦7⟧ 各自的值，并附上合适的单位。还要明确说明从 ⟦9⟧ 到 ⟦11⟧ 这一分钟内你预计会发生什么。"
+  },
+  {
+   "i": "6.16.0.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.16.0.4.2.1",
+   "t": "p",
+   "en": "For each of the values ⟦1⟧ and ⟦3⟧, think about what they tell you about expected upcoming behavior in ⟦5⟧ and ⟦7⟧, respectively.",
+   "zh": "对 ⟦1⟧ 与 ⟦3⟧ 这两个值，分别想一想它们关于 ⟦5⟧ 与 ⟦7⟧ 中接下来可能出现的行为告诉你什么。"
+  },
+  {
+   "i": "6.16.0.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.16.0.4.3.1",
+   "t": "p",
+   "en": "At the moment ⟦1⟧, the temperature of the potato is ⟦3⟧ degrees; its temperature is rising at an instantaneous rate of ⟦5⟧ degrees Fahrenheit per minute; and the rate at which the temperature is rising is ⟨7⟩falling⟨/7⟩ at a rate of ⟦9⟧ degrees Fahrenheit per minute per minute. Over the minute from ⟦11⟧ to ⟦13⟧, we expect the temperature of the potato to rise about ⟦15⟧ degrees Fahrenheit and for the rate at which its temperature is increasing to drop by about ⟦17⟧ degrees Fahrenheit per minute. We expect that ⟦19⟧ degrees Fahrenheit, and ⟦21⟧ degrees Fahrenheit per minute.",
+   "zh": "在时刻 ⟦1⟧，土豆的温度为 ⟦3⟧ 度；温度正以 ⟦5⟧ 华氏度每分钟的瞬时速率上升；而上升的速率本身又 ⟨7⟩正在下降⟨/7⟩，下降的速率为 ⟦9⟧ 华氏度每分钟每分钟。从 ⟦11⟧ 到 ⟦13⟧ 的这一分钟内，我们预计土豆的温度大约上升 ⟦15⟧ 华氏度，而温度上升的速率大约下降 ⟦17⟧ 华氏度每分钟。我们预计 ⟦19⟧ 华氏度，且 ⟦21⟧ 华氏度每分钟。"
+  },
+  {
+   "i": "6.16.0.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.16.0.4.4.1",
+   "t": "p",
+   "en": "The value ⟦1⟧, which is measured in degrees Fahrenheit per minute per minute. Along with the other data, this tells us that at the moment ⟦3⟧, the temperature of the potato is ⟦5⟧ degrees, that its temperature is rising at a rate of ⟦7⟧ degrees Fahrenheit per minute, and that the rate at which the temperature is rising is ⟨9⟩falling⟨/9⟩ at a rate of ⟦11⟧ degrees Fahrenheit per minute per minute. That is, while the temperature is rising, it is rising at a slower and slower rate. At ⟦13⟧, we expect that ⟦15⟧ degrees Fahrenheit, and ⟦17⟧ degrees Fahrenheit per minute.",
+   "zh": "数值 ⟦1⟧ 的单位是华氏度每分钟每分钟。结合其他数据，它告诉我们：在时刻 ⟦3⟧，土豆的温度为 ⟦5⟧ 度，温度正以 ⟦7⟧ 华氏度每分钟的速率上升，而上升的速率本身又 ⟨9⟩正在下降⟨/9⟩，下降的速率为 ⟦11⟧ 华氏度每分钟每分钟。也就是说，温度虽在上升，但上升得越来越慢。在 ⟦13⟧，我们预计 ⟦15⟧ 华氏度，且 ⟦17⟧ 华氏度每分钟。"
+  },
+  {
+   "i": "6.16.0.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": "任务"
+  },
+  {
+   "i": "6.16.0.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.16.0.5.1.1",
+   "t": "p",
+   "en": "On the interval from ⟦1⟧ to ⟦3⟧, is the potato's temperature increasing at an increasing rate, increasing at a constant rate, or increasing at a decreasing rate? Why?",
+   "zh": "在从 ⟦1⟧ 到 ⟦3⟧ 的区间上，土豆的温度是以越来越快的速率上升、以恒定的速率上升，还是以越来越慢的速率上升？为什么？"
+  },
+  {
+   "i": "6.16.0.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.16.0.5.2.1",
+   "t": "p",
+   "en": "Think concavity.",
+   "zh": "从凹凸性去想。"
+  },
+  {
+   "i": "6.16.0.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.16.0.5.3.1",
+   "t": "p",
+   "en": "Increasing at a decreasing rate.",
+   "zh": "以越来越慢的速率上升。"
+  },
+  {
+   "i": "6.16.0.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.16.0.5.4.1",
+   "t": "p",
+   "en": "On the interval ⟦1⟧, the potato's temperature increasing at a decreasing rate because the values of the first derivative of ⟦3⟧ are falling. Equivalently, this is because the value of ⟦5⟧ is negative throughout the given time interval.",
+   "zh": "在区间 ⟦1⟧ 上，土豆的温度以越来越慢的速率上升，因为 ⟦3⟧ 的一阶导数值在下降。等价地说，这是因为 ⟦5⟧ 在所给时间段内始终取负值。"
+  },
+  {
+   "i": "6.17.0",
+   "t": "p",
+   "en": "In ⟨1⟩Subsection⟨/1⟩, we learned that for a given function ⟦3⟧, the units on the first derivative function, ⟦5⟧ are ⟨7⟩units of ⟦7.1⟧ per unit of ⟦7.4⟧⟨/7⟩. Because ⟦9⟧, it follows that the units on ⟦11⟧ are ⟨13⟩units of ⟦13.1⟧ per unit of ⟦13.4⟧⟨/13⟩. In other words, the units on ⟦15⟧ are:",
+   "zh": "在 ⟨1⟩小节⟨/1⟩ 中我们知道，对给定函数 ⟦3⟧，一阶导函数 ⟦5⟧ 的单位是 ⟨7⟩每单位 ⟦7.4⟧ 对应的 ⟦7.1⟧ 单位数⟨/7⟩。由于 ⟦9⟧，可得 ⟦11⟧ 的单位是 ⟨13⟩每单位 ⟦13.4⟧ 对应的 ⟦13.1⟧ 单位数⟨/13⟩。换句话说，⟦15⟧ 的单位是："
+  },
+  {
+   "i": "6.17.1",
+   "t": "p",
+   "en": "(units of ⟦1⟧ per unit of ⟦3⟧) per unit of ⟦5⟧.",
+   "zh": "（每单位 ⟦3⟧ 对应的 ⟦1⟧ 单位数）再每单位 ⟦5⟧。"
+  },
+  {
+   "i": "6.17.2",
+   "t": "p",
+   "en": "As we observed in ⟨1⟩Note⟨/1⟩, it's best ⟨3⟩not⟨/3⟩ to simplify the units. For example, in ⟨5⟩Activity⟨/5⟩, where ⟦7⟧ represents the position of a car driving on a straight road, with ⟦9⟧ measured in minutes and ⟦11⟧ in thousands of feet, the units on ⟦13⟧ are thousands of feet per minute, which represents the car's instantaneous velocity at time ⟦15⟧. In addition, the units on ⟦17⟧ are thousands of feet per minute per minute, which represents the car's acceleration at time ⟦19⟧. Notice that a ⟨21⟩square minute⟨/21⟩ is not a meaningful quantity when thinking about motion, so it's much better to use ⟨23⟩per minute per minute⟨/23⟩. A similar observation holds from ⟨25⟩Activity⟨/25⟩, where ⟦27⟧ represents the temperature of a potato in degrees Fahrenheit at time ⟦29⟧ in minutes; in that setting, the units on ⟦31⟧ are ⟨33⟩degrees Fahrenheit per minute per minute⟨/33⟩, as the second derivative measures the instantaneous rate of change of the first derivative.",
+   "zh": "正如我们在 ⟨1⟩注记⟨/1⟩ 中所见，最好 ⟨3⟩不要⟨/3⟩ 化简这些单位。例如在 ⟨5⟩活动⟨/5⟩ 中，⟦7⟧ 表示汽车在笔直公路上行驶的位置，⟦9⟧ 以分钟计、⟦11⟧ 以千英尺计，则 ⟦13⟧ 的单位是千英尺每分钟，它表示汽车在时刻 ⟦15⟧ 的瞬时速度。此外 ⟦17⟧ 的单位是千英尺每分钟每分钟，它表示汽车在时刻 ⟦19⟧ 的加速度。请注意，在考虑运动问题时，⟨21⟩平方分钟⟨/21⟩ 并不是一个有意义的量，因此用 ⟨23⟩每分钟每分钟⟨/23⟩ 要好得多。类似的说法也适用于 ⟨25⟩活动⟨/25⟩，其中 ⟦27⟧ 表示土豆在时刻 ⟦29⟧（分钟）的温度（华氏度）；在该背景下，⟦31⟧ 的单位是 ⟨33⟩华氏度每分钟每分钟⟨/33⟩，因为二阶导数衡量的是一阶导数的瞬时变化率。"
+  },
+  {
+   "i": "6.18.0.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": "活动"
+  },
+  {
+   "i": "6.18.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "6.18.0.1.2",
+   "t": "p",
+   "en": "This activity builds on our experience and understanding of how to sketch the graph of ⟦1⟧ given the graph of ⟦3⟧.",
+   "zh": "本活动建立在我们已有的经验与理解之上：由 ⟦3⟧ 的图像画出 ⟦1⟧ 的图像。"
+  },
+  {
+   "i": "6.18.0.1.3",
+   "t": "p",
+   "en": "In the provided figure, we given the respective graphs of two different functions ⟦1⟧, sketch the corresponding graph of ⟦3⟧ on the first axes below, and then sketch ⟦5⟧ on the second set of axes. In addition, for each, write several careful sentences in the spirit of those in ⟨7⟩Activity⟨/7⟩ that connect the behaviors of ⟦9⟧, ⟦11⟧, and ⟦13⟧. For instance, write something such as",
+   "zh": "在所给图中，我们画出了两个不同函数 ⟦1⟧ 的图像。请在下面第一组坐标纸上画出与之对应的 ⟦3⟧ 的图像，再在第二组坐标纸上画出 ⟦5⟧。此外，对每一组，请仿照 ⟨7⟩活动⟨/7⟩ 中的写法，用几句严谨的话把 ⟦9⟧、⟦11⟧ 与 ⟦13⟧ 的性态联系起来，例如写下这样的话："
+  },
+  {
+   "i": "6.18.0.1.4",
+   "t": "p",
+   "en": "⟦0⟧ is ⟦2⟧ on the interval ⟦4⟧, which is connected to the fact that ⟦6⟧ is ⟦8⟧ on the same interval ⟦10⟧, and ⟦12⟧ is ⟦14⟧ on the interval.",
+   "zh": "⟦0⟧ 在区间 ⟦4⟧ 上 ⟦2⟧，这与 ⟦6⟧ 在同一区间 ⟦10⟧ 上 ⟦8⟧ 以及 ⟦12⟧ 在该区间上 ⟦14⟧ 相联系。"
+  },
+  {
+   "i": "6.18.0.1.5",
+   "t": "p",
+   "en": "but of course with the blanks filled in. Throughout, view the scale of the grid for the graph of ⟦1⟧ as being ⟦3⟧, and assume the horizontal scale of the grid for the graph of ⟦5⟧ is identical to that for ⟦7⟧. If you need to adjust the vertical scale on the axes for the graph of ⟦9⟧ or ⟦11⟧, you should label that accordingly.",
+   "zh": "当然，要把空格填上。全过程中，请把 ⟦1⟧ 图像的网格尺度看作 ⟦3⟧，并假定 ⟦5⟧ 图像网格的横向尺度与 ⟦7⟧ 相同。若你需要调整 ⟦9⟧ 或 ⟦11⟧ 图像坐标轴的纵向尺度，应相应作出标注。"
+  },
+  {
+   "i": "6.18.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": "提示"
+  },
+  {
+   "i": "6.18.0.2.1",
+   "t": "p",
+   "en": "Remember that to plot ⟦1⟧, it is helpful to first identify where ⟦3⟧.",
+   "zh": "请记住，要描出 ⟦1⟧，先找出 ⟦3⟧ 在哪些地方为零会有帮助。"
+  },
+  {
+   "i": "6.18.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "6.18.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "6.18.0.4.1",
+   "t": "p",
+   "en": "The graphs of ⟦1⟧ and ⟦3⟧ are plotted below.",
+   "zh": "⟦1⟧ 与 ⟦3⟧ 的图像画在下面。"
+  },
+  {
+   "i": "7.0",
+   "t": "h3",
+   "en": "Summary",
+   "zh": "小结"
+  },
+  {
+   "i": "7.1.0.0.0",
+   "t": "p",
+   "en": "A differentiable function ⟦1⟧ is increasing on an interval whenever its first derivative is positive, and decreasing whenever its first derivative is negative.",
+   "zh": "可导函数 ⟦1⟧ 只要一阶导数取正值，就在该区间上递增；只要一阶导数取负值，就在该区间上递减。"
+  },
+  {
+   "i": "7.1.0.1.0",
+   "t": "p",
+   "en": "By taking the derivative of the derivative of a function ⟦1⟧, we arrive at the second derivative, ⟦3⟧. The second derivative measures the instantaneous rate of change of the first derivative. The sign of the second derivative tells us whether the slope of the tangent line to ⟦5⟧ is increasing or decreasing.",
+   "zh": "对函数 ⟦1⟧ 的导数再求导，就得到二阶导数 ⟦3⟧。二阶导数衡量的是一阶导数的瞬时变化率。二阶导数的符号告诉我们 ⟦5⟧ 的切线斜率是在增大还是在减小。"
+  },
+  {
+   "i": "7.1.0.2.0",
+   "t": "p",
+   "en": "A differentiable function is concave up whenever its first derivative is increasing (or equivalently whenever its second derivative is positive), and concave down whenever its first derivative is decreasing (or equivalently whenever its second derivative is negative). When a differentiable function is concave up on an interval, its tangent line always lies below the curve; when a differentiable function is concave down on an interval, its tangent line always lies above the curve. Examples of functions that are everywhere concave up are ⟦1⟧ and ⟦3⟧; examples of functions that are everywhere concave down are ⟦5⟧ and ⟦7⟧.",
+   "zh": "可导函数只要一阶导数递增（等价地，只要二阶导数取正值）就是上凹的；只要一阶导数递减（等价地，只要二阶导数取负值）就是下凹的。当可导函数在某个区间上上凹时，它的切线总位于曲线下方；当可导函数在某个区间上下凹时，它的切线总位于曲线上方。处处上凹的函数例子有 ⟦1⟧ 与 ⟦3⟧；处处下凹的函数例子有 ⟦5⟧ 与 ⟦7⟧。"
+  },
+  {
+   "i": "7.1.0.3.0",
+   "t": "p",
+   "en": "The units on the second derivative are ⟨1⟩units of output per unit of input per unit of input.⟨/1⟩ Is is best not to try to simplify these units, as the second derivative's units and value tell us how the value of the derivative function is changing in response to changes in the input. In other words, the second derivative tells us the rate of change of the rate of change of the original function.",
+   "zh": "二阶导数的单位是 ⟨1⟩每单位自变量对应的输出单位数，再每单位自变量。⟨/1⟩ 最好不要试图化简这些单位，因为二阶导数的单位与数值告诉我们的是：当自变量变化时，导函数的值如何随之变化。换句话说，二阶导数给出的是原函数变化率的变化率。"
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.9.1",
+   "t": "h2",
+   "en": "Interpreting the sign of the second derivative via a graph",
+   "zh": "借助图像解读二阶导数的符号"
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.10.1",
+   "t": "h2",
+   "en": "Interpreting the sign of the second derivative via a graph",
+   "zh": "借助图像解读二阶导数的符号"
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.11.1",
+   "t": "h2",
+   "en": "Interpreting signs of three functions and their first two derivatives at different points using a graph",
+   "zh": "借助图像在若干点处解读三个函数及其前两阶导数的符号"
+  },
+  {
+   "i": "8.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.12.1",
+   "t": "h2",
+   "en": "Interpreting signs of two functions and their first two derivatives at different points using a graph",
+   "zh": "借助图像在若干点处解读两个函数及其前两阶导数的符号"
+  },
+  {
+   "i": "8.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.13.1",
+   "t": "h2",
+   "en": "Graphing the first and second derivatives of a cubic function",
+   "zh": "画出三次函数的一阶与二阶导数图像"
+  },
+  {
+   "i": "8.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.14.1",
+   "t": "h2",
+   "en": "Identifying the first and second derivatives of a given graph",
+   "zh": "由给定图像辨认其一阶与二阶导数"
+  },
+  {
+   "i": "8.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.15.1",
+   "t": "h2",
+   "en": "Interpreting information about the value of a car based on function and derivative data",
+   "zh": "依据函数与导数数据解读有关汽车的信息"
+  },
+  {
+   "i": "8.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.16.1",
+   "t": "h2",
+   "en": "Interpreting information about the amount of water in a tank based on function and derivative data",
+   "zh": "依据函数与导数数据解读有关水箱中水量的信息"
+  },
+  {
+   "i": "8.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.17.1",
+   "t": "h2",
+   "en": "Estimating and interpreting first and second derivative values of a temperature function",
+   "zh": "估计并解读温度函数的一阶与二阶导数值"
+  },
+  {
+   "i": "8.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.18.1",
+   "t": "h2",
+   "en": "Studying the second derivative of the position of a falling object",
+   "zh": "研究自由下落物体位置的二阶导数"
+  },
+  {
+   "i": "8.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.19.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "8.19.1.1.11.0.0",
+   "t": "p",
+   "en": "Is ⟦1⟧ increasing or decreasing near ⟦3⟧? Is ⟦5⟧ concave up or concave down near ⟦7⟧?",
+   "zh": "⟦1⟧ 在 ⟦3⟧ 附近是递增还是递减？⟦5⟧ 在 ⟦7⟧ 附近是上凹还是下凹？"
+  },
+  {
+   "i": "8.19.1.1.11.1.0",
+   "t": "p",
+   "en": "Do you expect ⟦1⟧ to be greater than ⟦3⟧, equal to ⟦5⟧, or less than ⟦7⟧? Why?",
+   "zh": "你预计 ⟦1⟧ 大于 ⟦3⟧、等于 ⟦5⟧ 还是小于 ⟦7⟧？为什么？"
+  },
+  {
+   "i": "8.19.1.1.11.2.0",
+   "t": "p",
+   "en": "Do you expect ⟦1⟧ to be greater than ⟦3⟧, equal to ⟦5⟧, or less than ⟦7⟧? Why?",
+   "zh": "你预计 ⟦1⟧ 大于 ⟦3⟧、等于 ⟦5⟧ 还是小于 ⟦7⟧？为什么？"
+  },
+  {
+   "i": "8.19.1.1.11.3.0",
+   "t": "p",
+   "en": "Sketch a graph of ⟦1⟧ near ⟦3⟧ and include a graph of the tangent line.",
+   "zh": "在 ⟦3⟧ 附近画出 ⟦1⟧ 的一个图像，并画出切线。"
+  },
+  {
+   "i": "8.19.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is a twice-differentiable function such that ⟦3⟧ is continuous for which the following information is known: ⟦5⟧, ⟦7⟧, ⟦9⟧. ⟦11⟧",
+   "zh": "设 ⟦1⟧ 是二阶可导函数，⟦3⟧ 连续，且已知以下信息：⟦5⟧、⟦7⟧、⟦9⟧。⟦11⟧"
+  },
+  {
+   "i": "8.19.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "8.19.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ is increasing and concave down near ⟦2⟧.",
+   "zh": "⟦0⟧ 在 ⟦2⟧ 附近递增且下凹。"
+  },
+  {
+   "i": "8.19.2.1.0.1.0",
+   "t": "p",
+   "en": "Greater.",
+   "zh": "更大。"
+  },
+  {
+   "i": "8.19.2.1.0.2.0",
+   "t": "p",
+   "en": "Less.",
+   "zh": "更小。"
+  },
+  {
+   "i": "8.19.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "8.19.3.1.0.0.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is positive, ⟦3⟧ is increasing near ⟦5⟧, and since ⟦7⟧ is negative, ⟦9⟧ is concave down near ⟦11⟧.",
+   "zh": "由于 ⟦1⟧ 取正值，⟦3⟧ 在 ⟦5⟧ 附近递增；由于 ⟦7⟧ 取负值，⟦9⟧ 在 ⟦11⟧ 附近下凹。"
+  },
+  {
+   "i": "8.19.3.1.0.1.0",
+   "t": "p",
+   "en": "We are given that ⟦1⟧. Since ⟦3⟧ is increasing at ⟦5⟧, we expect ⟦7⟧ to be greater than ⟦9⟧.",
+   "zh": "已知 ⟦1⟧。由于 ⟦3⟧ 在 ⟦5⟧ 处递增，我们预计 ⟦7⟧ 大于 ⟦9⟧。"
+  },
+  {
+   "i": "8.19.3.1.0.2.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is negative, we also know that ⟦3⟧ is decreasing near ⟦5⟧. Thus, we expect that ⟦7⟧ will be less than ⟦9⟧.",
+   "zh": "由于 ⟦1⟧ 取负值，我们也知道 ⟦3⟧ 在 ⟦5⟧ 附近递减。因此我们预计 ⟦7⟧ 小于 ⟦9⟧。"
+  },
+  {
+   "i": "8.19.3.1.0.3.0",
+   "t": "p",
+   "en": "In the following figure, we see a possible graph of a function ⟦1⟧ that passes through the point ⟦3⟧ at an instantaneous rate of ⟦5⟧ and in such a way that its second derivative at ⟦7⟧ is negative.",
+   "zh": "在下面的图中，我们看到了函数 ⟦1⟧ 的一个可能的图像：它经过点 ⟦3⟧，在该处的瞬时变化率为 ⟦5⟧，并且它在 ⟦7⟧ 处的二阶导数为负。"
+  },
+  {
+   "i": "8.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.20.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "8.20.1.1",
+   "t": "p",
+   "en": "For a certain function ⟦1⟧, its derivative is given by the function pictured in ⟨3⟩Figure⟨/3⟩.",
+   "zh": "对某个函数 ⟦1⟧，它的导数由 ⟨3⟩图⟨/3⟩ 中所画的函数给出。"
+  },
+  {
+   "i": "8.20.1.2.0",
+   "t": "figcaption",
+   "en": "The graph of ⟦1⟧.",
+   "zh": "⟦1⟧ 的图像。"
+  },
+  {
+   "i": "8.20.1.3.0.0.0",
+   "t": "p",
+   "en": "What is the approximate slope of the tangent line to ⟦1⟧ at the point ⟦3⟧?",
+   "zh": "在点 ⟦3⟧ 处，⟦1⟧ 的切线斜率大约是多少？"
+  },
+  {
+   "i": "8.20.1.3.0.1.0",
+   "t": "p",
+   "en": "How many real number solutions can there be to the equation ⟦1⟧? Justify your conclusion fully and carefully by explaining what you know about how the graph of ⟦3⟧ must behave based on the given graph of ⟦5⟧.",
+   "zh": "方程 ⟦1⟧ 可能有多少个实数解？请根据 ⟦5⟧ 的图像所揭示的 ⟦3⟧ 的必然性态，充分而严谨地说明你的结论。"
+  },
+  {
+   "i": "8.20.1.3.0.2.0",
+   "t": "p",
+   "en": "On the interval ⟦1⟧, how many times does the concavity of ⟦3⟧ change? Why?",
+   "zh": "在区间 ⟦1⟧ 上，⟦3⟧ 的凹凸性改变了多少次？为什么？"
+  },
+  {
+   "i": "8.20.1.3.0.3.0",
+   "t": "p",
+   "en": "Use the provided graph to estimate the value of ⟦1⟧.",
+   "zh": "利用所给图像估计 ⟦1⟧ 的值。"
+  },
+  {
+   "i": "8.20.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "8.20.2.1.0.1.0",
+   "t": "p",
+   "en": "At most one.",
+   "zh": "至多一个。"
+  },
+  {
+   "i": "8.20.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "8.20.3.1.0.0.0",
+   "t": "p",
+   "en": "From the given graph of ⟦1⟧, we may estimate that ⟦3⟧.",
+   "zh": "由所给的 ⟦1⟧ 图像，我们可以估计 ⟦3⟧。"
+  },
+  {
+   "i": "8.20.3.1.0.1.0",
+   "t": "p",
+   "en": "Observe that ⟦1⟧ is always positive. This tells us that ⟦3⟧ must be always increasing. Therefore, it follows that ⟦5⟧ may cross the ⟦7⟧-axis at most one time, and hence there can be at most one solution to ⟦9⟧.",
+   "zh": "注意到 ⟦1⟧ 恒为正值。这说明 ⟦3⟧ 必定处处递增。因此 ⟦5⟧ 至多与 ⟦7⟧ 轴相交一次，从而方程 ⟦9⟧ 至多有一个解。"
+  },
+  {
+   "i": "8.20.3.1.0.2.0",
+   "t": "p",
+   "en": "On ⟦1⟧, ⟦3⟧ changes concavity ⟦5⟧ times, since ⟦7⟧ changes from increasing to decreasing or from decreasing to increasing ⟦9⟧ times. Whenever ⟦11⟧ is increasing, ⟦13⟧ is positive, and whenever ⟦15⟧ is decreasing, ⟦17⟧ is negative. Hence, whenever ⟦19⟧ changes from increasing to decreasing or vice versa, it follows that ⟦21⟧ changes sign, and this causes a change in the concavity of ⟦23⟧. We therefore see that while ⟦25⟧ is always increasing, ⟦27⟧ changes concavity many times.",
+   "zh": "在 ⟦1⟧ 上，⟦3⟧ 的凹凸性改变 ⟦5⟧ 次，因为 ⟦7⟧ 由递增转为递减或由递减转为递增共 ⟦9⟧ 次。每当 ⟦11⟧ 递增时 ⟦13⟧ 取正值，每当 ⟦15⟧ 递减时 ⟦17⟧ 取负值。因此每当 ⟦19⟧ 由增转减或由减转增时，⟦21⟧ 就改变符号，从而引起 ⟦23⟧ 凹凸性的改变。由此可见，尽管 ⟦25⟧ 始终递增，⟦27⟧ 的凹凸性却改变了许多次。"
+  },
+  {
+   "i": "8.20.3.1.0.3.0",
+   "t": "p",
+   "en": "From the given graph of ⟦1⟧, we can see that ⟦3⟧ and ⟦5⟧. Using a central difference, it follows that ⟦7⟧.",
+   "zh": "由所给的 ⟦1⟧ 图像可见 ⟦3⟧ 且 ⟦5⟧。用中心差商可得 ⟦7⟧。"
+  },
+  {
+   "i": "8.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.21.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "8.21.1.1",
+   "t": "p",
+   "en": "A bungee jumper's height ⟦1⟧ (in feet ) at time ⟦3⟧ (in seconds) is given in part by the table:",
+   "zh": "一名蹦极者的身高 ⟦1⟧（单位：英尺）在时刻 ⟦3⟧（单位：秒）部分由下表给出："
+  },
+  {
+   "i": "8.21.1.4.0.0.0",
+   "t": "p",
+   "en": "Use the given data to estimate ⟦1⟧, ⟦3⟧, and ⟦5⟧. At which of these times is the bungee jumper rising most rapidly?",
+   "zh": "利用所给数据估计 ⟦1⟧、⟦3⟧ 与 ⟦5⟧。在这些时刻中，蹦极者在哪个时刻上升得最快？"
+  },
+  {
+   "i": "8.21.1.4.0.1.0",
+   "t": "p",
+   "en": "Use the given data and your work in (a) to estimate ⟦1⟧.",
+   "zh": "利用所给数据与你在 (a) 中的结果估计 ⟦1⟧。"
+  },
+  {
+   "i": "8.21.1.4.0.2.0",
+   "t": "p",
+   "en": "What physical property of the bungee jumper does the value of ⟦1⟧ measure? What are its units?",
+   "zh": "⟦1⟧ 的值度量蹦极者的哪一个物理量？它的单位是什么？"
+  },
+  {
+   "i": "8.21.1.4.0.3.0",
+   "t": "p",
+   "en": "Based on the data, on what approximate time intervals is the function ⟦1⟧ concave down? What is happening to the velocity of the bungee jumper on these time intervals?",
+   "zh": "根据数据，函数 ⟦1⟧ 大致在哪些时间区间上下凹？在这些时间区间上蹦极者的速度发生了什么？"
+  },
+  {
+   "i": "8.21.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "8.21.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧; ⟦4⟧; rising most rapidly at ⟦6⟧.",
+   "zh": "⟦0⟧；⟦2⟧；⟦4⟧；在 ⟦6⟧ 上升得最快。"
+  },
+  {
+   "i": "8.21.2.1.0.2.0",
+   "t": "p",
+   "en": "Acceleration of the bungee jumper in feet per second per second.",
+   "zh": "蹦极者的加速度，单位为英尺每秒每秒。"
+  },
+  {
+   "i": "8.21.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "8.21.3.1.0.0.0",
+   "t": "p",
+   "en": "We will use central differences to estimate the requested derivatives. Thus, ⟦1⟧ The bungee jumper is rising most rapidly at ⟦3⟧, at a rate of about ⟦5⟧ feet per second.",
+   "zh": "我们用中心差商估计所要求的导数，于是 ⟦1⟧ 蹦极者在 ⟦3⟧ 上升得最快，速率约为 ⟦5⟧ 英尺每秒。"
+  },
+  {
+   "i": "8.21.3.1.0.1.0",
+   "t": "p",
+   "en": "We again use a central difference, this time to estimate ⟦1⟧. Observe that ⟦3⟧",
+   "zh": "我们再次使用中心差商，这次用来估计 ⟦1⟧。注意到 ⟦3⟧"
+  },
+  {
+   "i": "8.21.3.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧ measures the acceleration of the bungee jumper at ⟦2⟧. Thus we know that the person's acceleration at ⟦4⟧ is about ⟦6⟧ feet per second per second. This measures the instantaneous rate of change of the jumper's velocity.",
+   "zh": "⟦0⟧ 度量的是蹦极者在 ⟦2⟧ 处的加速度。因此我们知道此人在 ⟦4⟧ 处的加速度约为 ⟦6⟧ 英尺每秒每秒。它衡量的是蹦极者速度的瞬时变化率。"
+  },
+  {
+   "i": "8.21.3.1.0.3.0",
+   "t": "p",
+   "en": "The bungee jumper's position function is concave down on approximately the intervals ⟦1⟧, ⟦3⟧. This is easiest to see if we plot the data using a program like Excel. On these time intervals, the velocity of the jumper is decreasing: either the velocity is positive and getting less positive, or negative and getting more negative.",
+   "zh": "蹦极者的位置函数大致在区间 ⟦1⟧、⟦3⟧ 上下凹。用 Excel 一类的程序把数据描出来最容易看出这一点。在这些时间区间上，蹦极者的速度递减：或者速度为正且正变得不再那么大，或者速度为负且负得越来越多。"
+  },
+  {
+   "i": "8.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "8.22.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "8.22.1.1.3.0.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is increasing on ⟦4⟧, concave up on ⟦6⟧, and concave down on ⟦8⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递增、在 ⟦6⟧ 上上凹、在 ⟦8⟧ 上下凹。"
+  },
+  {
+   "i": "8.22.1.1.3.1.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is increasing on ⟦4⟧, concave down on ⟦6⟧, and concave up on ⟦8⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递增、在 ⟦6⟧ 上下凹、在 ⟦8⟧ 上上凹。"
+  },
+  {
+   "i": "8.22.1.1.3.2.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is decreasing on ⟦4⟧, concave up on ⟦6⟧, neither concave up nor concave down on ⟦8⟧, and concave down on ⟦10⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递减、在 ⟦6⟧ 上上凹、在 ⟦8⟧ 上既不上凹也不下凹、在 ⟦10⟧ 上下凹。"
+  },
+  {
+   "i": "8.22.1.1.3.3.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is decreasing and concave down on ⟦4⟧ and is increasing and concave down on ⟦6⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递减且下凹，并在 ⟦6⟧ 上递增且下凹。"
+  },
+  {
+   "i": "8.22.1.1",
+   "t": "p",
+   "en": "For each prompt that follows, sketch a possible graph of a function on the interval ⟦1⟧ that satisfies the stated properties. ⟦3⟧",
+   "zh": "对下面的每一个要求，请在区间 ⟦1⟧ 上画出一个满足所述性质的函数的可能图像。⟦3⟧"
+  },
+  {
+   "i": "8.22.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "8.22.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "8.22.3.1.0.0.0",
+   "t": "p",
+   "en": "When a function is increasing, its graph rises as ⟦1⟧ increases, and when a function is concave up, that means the graph of the function looks bowl-shaped. A graph of an increasing, concave up function ⟦3⟧ on the interval ⟦5⟧ is shown in the following figure. When a function is concave down, its graph looks like an upside down bowl. The function ⟦7⟧ in the figure is increasing and concave down on the interval ⟦9⟧ Note that ⟦11⟧ is also increasing on the entire interval ⟦13⟧.",
+   "zh": "当函数递增时，其图像随 ⟦1⟧ 增大而上升；当函数上凹时，其图像呈碗形。区间 ⟦5⟧ 上一个递增且上凹的函数 ⟦3⟧ 的图像见下图。当函数下凹时，其图像像一只倒过来的碗。图中的函数 ⟦7⟧ 在区间 ⟦9⟧ 上递增且下凹。请注意 ⟦11⟧ 在整个区间 ⟦13⟧ 上也是递增的。"
+  },
+  {
+   "i": "8.22.3.1.0.1.0",
+   "t": "p",
+   "en": "When a function is increasing, its graph rises as ⟦1⟧increases, and when a function is concave down, that means the graph of the function looks like an upside down bowl. A graph of an increasing, concave down function ⟦3⟧ on the interval ⟦5⟧ is shown in the figure below. When a function is concave up, its graph looks like a bowl. The function ⟦7⟧ in the figure is increasing and concave up on the interval ⟦9⟧. Note that ⟦11⟧ is also increasing on the entire interval ⟦13⟧.",
+   "zh": "当函数递增时，其图像随 ⟦1⟧ 增大而上升；当函数下凹时，其图像像一只倒过来的碗。区间 ⟦5⟧ 上一个递增且下凹的函数 ⟦3⟧ 的图像见下图。当函数上凹时，其图像呈碗形。图中的函数 ⟦7⟧ 在区间 ⟦9⟧ 上递增且上凹。请注意 ⟦11⟧ 在整个区间 ⟦13⟧ 上也是递增的。"
+  },
+  {
+   "i": "8.22.3.1.0.2.0",
+   "t": "p",
+   "en": "When a function is decreasing, its graph falls as ⟦1⟧ increases, and when a function is concave up, that means the graph of the function looks bowl-shaped. A graph of a decreasing, concave up function ⟦3⟧ on the interval ⟦5⟧is shown in the figure below. To be neither concave up or concave down, a graph has to be linear, so the graph of ⟦7⟧ in the following figure is a straight line on ⟦9⟧. When a function is concave down, its graph looks like an upside down bowl. The function ⟦11⟧ in the figure is decreasing and concave down on the interval ⟦13⟧. Note that ⟦15⟧ is decreasing on the entire interval ⟦17⟧.",
+   "zh": "当函数递减时，其图像随 ⟦1⟧ 增大而下降；当函数上凹时，其图像呈碗形。区间 ⟦5⟧ 上一个递减且上凹的函数 ⟦3⟧ 的图像见下图。要使图像既不上凹也不下凹，图像必须是线性的，因此下图中的 ⟦7⟧ 在 ⟦9⟧ 上是一条直线。当函数下凹时，其图像像一只倒过来的碗。图中的函数 ⟦11⟧ 在区间 ⟦13⟧ 上递减且下凹。请注意 ⟦15⟧ 在整个区间 ⟦17⟧ 上是递减的。"
+  },
+  {
+   "i": "8.22.3.1.0.3.0",
+   "t": "p",
+   "en": "When a function is decreasing, its graph falls as ⟦1⟧ increases, and when a function is concave down, that means the graph of the function looks like an upside down bowl. A graph of a decreasing, concave down function ⟦3⟧ on the interval ⟦5⟧ is shown in the figure below. When a function is increasing, its graph rises as ⟦7⟧ increases. The function ⟦9⟧ in the figure is increasing and concave down on the interval ⟦11⟧.",
+   "zh": "当函数递减时，其图像随 ⟦1⟧ 增大而下降；当函数下凹时，其图像像一只倒过来的碗。区间 ⟦5⟧ 上一个递减且下凹的函数 ⟦3⟧ 的图像见下图。当函数递增时，其图像随 ⟦7⟧ 增大而上升。图中的函数 ⟦9⟧ 在区间 ⟦11⟧ 上递增且下凹。"
+  },
+  {
+   "i": "9.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.0.1",
+   "t": "h2",
+   "en": "Interpreting the sign of the second derivative via a graph",
+   "zh": "借助图像解读二阶导数的符号"
+  },
+  {
+   "i": "9.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.1.1",
+   "t": "h2",
+   "en": "Interpreting the sign of the second derivative via a graph",
+   "zh": "借助图像解读二阶导数的符号"
+  },
+  {
+   "i": "9.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.2.1",
+   "t": "h2",
+   "en": "Interpreting signs of three functions and their first two derivatives at different points using a graph",
+   "zh": "借助图像在若干点处解读三个函数及其前两阶导数的符号"
+  },
+  {
+   "i": "9.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.3.1",
+   "t": "h2",
+   "en": "Interpreting signs of two functions and their first two derivatives at different points using a graph",
+   "zh": "借助图像在若干点处解读两个函数及其前两阶导数的符号"
+  },
+  {
+   "i": "9.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.4.1",
+   "t": "h2",
+   "en": "Graphing the first and second derivatives of a cubic function",
+   "zh": "画出三次函数的一阶与二阶导数图像"
+  },
+  {
+   "i": "9.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.5.1",
+   "t": "h2",
+   "en": "Identifying the first and second derivatives of a given graph",
+   "zh": "由给定图像辨认其一阶与二阶导数"
+  },
+  {
+   "i": "9.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.6.1",
+   "t": "h2",
+   "en": "Interpreting information about the value of a car based on function and derivative data",
+   "zh": "依据函数与导数数据解读有关汽车的信息"
+  },
+  {
+   "i": "9.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.7.1",
+   "t": "h2",
+   "en": "Interpreting information about the amount of water in a tank based on function and derivative data",
+   "zh": "依据函数与导数数据解读有关水箱中水量的信息"
+  },
+  {
+   "i": "9.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.8.1",
+   "t": "h2",
+   "en": "Estimating and interpreting first and second derivative values of a temperature function",
+   "zh": "估计并解读温度函数的一阶与二阶导数值"
+  },
+  {
+   "i": "9.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.9.1",
+   "t": "h2",
+   "en": "Studying the second derivative of the position of a falling object",
+   "zh": "研究自由下落物体位置的二阶导数"
+  },
+  {
+   "i": "9.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "9.10.1.1.11.0.0",
+   "t": "p",
+   "en": "Is ⟦1⟧ increasing or decreasing near ⟦3⟧? Is ⟦5⟧ concave up or concave down near ⟦7⟧?",
+   "zh": "⟦1⟧ 在 ⟦3⟧ 附近是递增还是递减？⟦5⟧ 在 ⟦7⟧ 附近是上凹还是下凹？"
+  },
+  {
+   "i": "9.10.1.1.11.1.0",
+   "t": "p",
+   "en": "Do you expect ⟦1⟧ to be greater than ⟦3⟧, equal to ⟦5⟧, or less than ⟦7⟧? Why?",
+   "zh": "你预计 ⟦1⟧ 大于 ⟦3⟧、等于 ⟦5⟧ 还是小于 ⟦7⟧？为什么？"
+  },
+  {
+   "i": "9.10.1.1.11.2.0",
+   "t": "p",
+   "en": "Do you expect ⟦1⟧ to be greater than ⟦3⟧, equal to ⟦5⟧, or less than ⟦7⟧? Why?",
+   "zh": "你预计 ⟦1⟧ 大于 ⟦3⟧、等于 ⟦5⟧ 还是小于 ⟦7⟧？为什么？"
+  },
+  {
+   "i": "9.10.1.1.11.3.0",
+   "t": "p",
+   "en": "Sketch a graph of ⟦1⟧ near ⟦3⟧ and include a graph of the tangent line.",
+   "zh": "在 ⟦3⟧ 附近画出 ⟦1⟧ 的一个图像，并画出切线。"
+  },
+  {
+   "i": "9.10.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is a twice-differentiable function such that ⟦3⟧ is continuous for which the following information is known: ⟦5⟧, ⟦7⟧, ⟦9⟧. ⟦11⟧",
+   "zh": "设 ⟦1⟧ 是二阶可导函数，⟦3⟧ 连续，且已知以下信息：⟦5⟧、⟦7⟧、⟦9⟧。⟦11⟧"
+  },
+  {
+   "i": "9.10.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "9.10.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧ is increasing and concave down near ⟦2⟧.",
+   "zh": "⟦0⟧ 在 ⟦2⟧ 附近递增且下凹。"
+  },
+  {
+   "i": "9.10.2.1.0.1.0",
+   "t": "p",
+   "en": "Greater.",
+   "zh": "更大。"
+  },
+  {
+   "i": "9.10.2.1.0.2.0",
+   "t": "p",
+   "en": "Less.",
+   "zh": "更小。"
+  },
+  {
+   "i": "9.10.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "9.10.3.1.0.0.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is positive, ⟦3⟧ is increasing near ⟦5⟧, and since ⟦7⟧ is negative, ⟦9⟧ is concave down near ⟦11⟧.",
+   "zh": "由于 ⟦1⟧ 取正值，⟦3⟧ 在 ⟦5⟧ 附近递增；由于 ⟦7⟧ 取负值，⟦9⟧ 在 ⟦11⟧ 附近下凹。"
+  },
+  {
+   "i": "9.10.3.1.0.1.0",
+   "t": "p",
+   "en": "We are given that ⟦1⟧. Since ⟦3⟧ is increasing at ⟦5⟧, we expect ⟦7⟧ to be greater than ⟦9⟧.",
+   "zh": "已知 ⟦1⟧。由于 ⟦3⟧ 在 ⟦5⟧ 处递增，我们预计 ⟦7⟧ 大于 ⟦9⟧。"
+  },
+  {
+   "i": "9.10.3.1.0.2.0",
+   "t": "p",
+   "en": "Since ⟦1⟧ is negative, we also know that ⟦3⟧ is decreasing near ⟦5⟧. Thus, we expect that ⟦7⟧ will be less than ⟦9⟧.",
+   "zh": "由于 ⟦1⟧ 取负值，我们也知道 ⟦3⟧ 在 ⟦5⟧ 附近递减。因此我们预计 ⟦7⟧ 小于 ⟦9⟧。"
+  },
+  {
+   "i": "9.10.3.1.0.3.0",
+   "t": "p",
+   "en": "In the following figure, we see a possible graph of a function ⟦1⟧ that passes through the point ⟦3⟧ at an instantaneous rate of ⟦5⟧ and in such a way that its second derivative at ⟦7⟧ is negative.",
+   "zh": "在下面的图中，我们看到了函数 ⟦1⟧ 的一个可能的图像：它经过点 ⟦3⟧，在该处的瞬时变化率为 ⟦5⟧，并且它在 ⟦7⟧ 处的二阶导数为负。"
+  },
+  {
+   "i": "9.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.11.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "9.11.1.1",
+   "t": "p",
+   "en": "For a certain function ⟦1⟧, its derivative is given by the function pictured in ⟨3⟩Figure⟨/3⟩.",
+   "zh": "对某个函数 ⟦1⟧，它的导数由 ⟨3⟩图⟨/3⟩ 中所画的函数给出。"
+  },
+  {
+   "i": "9.11.1.2.0",
+   "t": "figcaption",
+   "en": "The graph of ⟦1⟧.",
+   "zh": "⟦1⟧ 的图像。"
+  },
+  {
+   "i": "9.11.1.3.0.0.0",
+   "t": "p",
+   "en": "What is the approximate slope of the tangent line to ⟦1⟧ at the point ⟦3⟧?",
+   "zh": "在点 ⟦3⟧ 处，⟦1⟧ 的切线斜率大约是多少？"
+  },
+  {
+   "i": "9.11.1.3.0.1.0",
+   "t": "p",
+   "en": "How many real number solutions can there be to the equation ⟦1⟧? Justify your conclusion fully and carefully by explaining what you know about how the graph of ⟦3⟧ must behave based on the given graph of ⟦5⟧.",
+   "zh": "方程 ⟦1⟧ 可能有多少个实数解？请根据 ⟦5⟧ 的图像所揭示的 ⟦3⟧ 的必然性态，充分而严谨地说明你的结论。"
+  },
+  {
+   "i": "9.11.1.3.0.2.0",
+   "t": "p",
+   "en": "On the interval ⟦1⟧, how many times does the concavity of ⟦3⟧ change? Why?",
+   "zh": "在区间 ⟦1⟧ 上，⟦3⟧ 的凹凸性改变了多少次？为什么？"
+  },
+  {
+   "i": "9.11.1.3.0.3.0",
+   "t": "p",
+   "en": "Use the provided graph to estimate the value of ⟦1⟧.",
+   "zh": "利用所给图像估计 ⟦1⟧ 的值。"
+  },
+  {
+   "i": "9.11.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "9.11.2.1.0.1.0",
+   "t": "p",
+   "en": "At most one.",
+   "zh": "至多一个。"
+  },
+  {
+   "i": "9.11.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "9.11.3.1.0.0.0",
+   "t": "p",
+   "en": "From the given graph of ⟦1⟧, we may estimate that ⟦3⟧.",
+   "zh": "由所给的 ⟦1⟧ 图像，我们可以估计 ⟦3⟧。"
+  },
+  {
+   "i": "9.11.3.1.0.1.0",
+   "t": "p",
+   "en": "Observe that ⟦1⟧ is always positive. This tells us that ⟦3⟧ must be always increasing. Therefore, it follows that ⟦5⟧ may cross the ⟦7⟧-axis at most one time, and hence there can be at most one solution to ⟦9⟧.",
+   "zh": "注意到 ⟦1⟧ 恒为正值。这说明 ⟦3⟧ 必定处处递增。因此 ⟦5⟧ 至多与 ⟦7⟧ 轴相交一次，从而方程 ⟦9⟧ 至多有一个解。"
+  },
+  {
+   "i": "9.11.3.1.0.2.0",
+   "t": "p",
+   "en": "On ⟦1⟧, ⟦3⟧ changes concavity ⟦5⟧ times, since ⟦7⟧ changes from increasing to decreasing or from decreasing to increasing ⟦9⟧ times. Whenever ⟦11⟧ is increasing, ⟦13⟧ is positive, and whenever ⟦15⟧ is decreasing, ⟦17⟧ is negative. Hence, whenever ⟦19⟧ changes from increasing to decreasing or vice versa, it follows that ⟦21⟧ changes sign, and this causes a change in the concavity of ⟦23⟧. We therefore see that while ⟦25⟧ is always increasing, ⟦27⟧ changes concavity many times.",
+   "zh": "在 ⟦1⟧ 上，⟦3⟧ 的凹凸性改变 ⟦5⟧ 次，因为 ⟦7⟧ 由递增转为递减或由递减转为递增共 ⟦9⟧ 次。每当 ⟦11⟧ 递增时 ⟦13⟧ 取正值，每当 ⟦15⟧ 递减时 ⟦17⟧ 取负值。因此每当 ⟦19⟧ 由增转减或由减转增时，⟦21⟧ 就改变符号，从而引起 ⟦23⟧ 凹凸性的改变。由此可见，尽管 ⟦25⟧ 始终递增，⟦27⟧ 的凹凸性却改变了许多次。"
+  },
+  {
+   "i": "9.11.3.1.0.3.0",
+   "t": "p",
+   "en": "From the given graph of ⟦1⟧, we can see that ⟦3⟧ and ⟦5⟧. Using a central difference, it follows that ⟦7⟧.",
+   "zh": "由所给的 ⟦1⟧ 图像可见 ⟦3⟧ 且 ⟦5⟧。用中心差商可得 ⟦7⟧。"
+  },
+  {
+   "i": "9.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "9.12.1.1",
+   "t": "p",
+   "en": "A bungee jumper's height ⟦1⟧ (in feet ) at time ⟦3⟧ (in seconds) is given in part by the table:",
+   "zh": "一名蹦极者的身高 ⟦1⟧（单位：英尺）在时刻 ⟦3⟧（单位：秒）部分由下表给出："
+  },
+  {
+   "i": "9.12.1.4.0.0.0",
+   "t": "p",
+   "en": "Use the given data to estimate ⟦1⟧, ⟦3⟧, and ⟦5⟧. At which of these times is the bungee jumper rising most rapidly?",
+   "zh": "利用所给数据估计 ⟦1⟧、⟦3⟧ 与 ⟦5⟧。在这些时刻中，蹦极者在哪个时刻上升得最快？"
+  },
+  {
+   "i": "9.12.1.4.0.1.0",
+   "t": "p",
+   "en": "Use the given data and your work in (a) to estimate ⟦1⟧.",
+   "zh": "利用所给数据与你在 (a) 中的结果估计 ⟦1⟧。"
+  },
+  {
+   "i": "9.12.1.4.0.2.0",
+   "t": "p",
+   "en": "What physical property of the bungee jumper does the value of ⟦1⟧ measure? What are its units?",
+   "zh": "⟦1⟧ 的值度量蹦极者的哪一个物理量？它的单位是什么？"
+  },
+  {
+   "i": "9.12.1.4.0.3.0",
+   "t": "p",
+   "en": "Based on the data, on what approximate time intervals is the function ⟦1⟧ concave down? What is happening to the velocity of the bungee jumper on these time intervals?",
+   "zh": "根据数据，函数 ⟦1⟧ 大致在哪些时间区间上下凹？在这些时间区间上蹦极者的速度发生了什么？"
+  },
+  {
+   "i": "9.12.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "9.12.2.1.0.0.0",
+   "t": "p",
+   "en": "⟦0⟧; ⟦2⟧; ⟦4⟧; rising most rapidly at ⟦6⟧.",
+   "zh": "⟦0⟧；⟦2⟧；⟦4⟧；在 ⟦6⟧ 上升得最快。"
+  },
+  {
+   "i": "9.12.2.1.0.2.0",
+   "t": "p",
+   "en": "Acceleration of the bungee jumper in feet per second per second.",
+   "zh": "蹦极者的加速度，单位为英尺每秒每秒。"
+  },
+  {
+   "i": "9.12.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "9.12.3.1.0.0.0",
+   "t": "p",
+   "en": "We will use central differences to estimate the requested derivatives. Thus, ⟦1⟧ The bungee jumper is rising most rapidly at ⟦3⟧, at a rate of about ⟦5⟧ feet per second.",
+   "zh": "我们用中心差商估计所要求的导数，于是 ⟦1⟧ 蹦极者在 ⟦3⟧ 上升得最快，速率约为 ⟦5⟧ 英尺每秒。"
+  },
+  {
+   "i": "9.12.3.1.0.1.0",
+   "t": "p",
+   "en": "We again use a central difference, this time to estimate ⟦1⟧. Observe that ⟦3⟧",
+   "zh": "我们再次使用中心差商，这次用来估计 ⟦1⟧。注意到 ⟦3⟧"
+  },
+  {
+   "i": "9.12.3.1.0.2.0",
+   "t": "p",
+   "en": "⟦0⟧ measures the acceleration of the bungee jumper at ⟦2⟧. Thus we know that the person's acceleration at ⟦4⟧ is about ⟦6⟧ feet per second per second. This measures the instantaneous rate of change of the jumper's velocity.",
+   "zh": "⟦0⟧ 度量的是蹦极者在 ⟦2⟧ 处的加速度。因此我们知道此人在 ⟦4⟧ 处的加速度约为 ⟦6⟧ 英尺每秒每秒。它衡量的是蹦极者速度的瞬时变化率。"
+  },
+  {
+   "i": "9.12.3.1.0.3.0",
+   "t": "p",
+   "en": "The bungee jumper's position function is concave down on approximately the intervals ⟦1⟧, ⟦3⟧. This is easiest to see if we plot the data using a program like Excel. On these time intervals, the velocity of the jumper is decreasing: either the velocity is positive and getting less positive, or negative and getting more negative.",
+   "zh": "蹦极者的位置函数大致在区间 ⟦1⟧、⟦3⟧ 上下凹。用 Excel 一类的程序把数据描出来最容易看出这一点。在这些时间区间上，蹦极者的速度递减：或者速度为正且正变得不再那么大，或者速度为负且负得越来越多。"
+  },
+  {
+   "i": "9.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": "练习"
+  },
+  {
+   "i": "9.13.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": "题目"
+  },
+  {
+   "i": "9.13.1.1.3.0.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is increasing on ⟦4⟧, concave up on ⟦6⟧, and concave down on ⟦8⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递增、在 ⟦6⟧ 上上凹、在 ⟦8⟧ 上下凹。"
+  },
+  {
+   "i": "9.13.1.1.3.1.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is increasing on ⟦4⟧, concave down on ⟦6⟧, and concave up on ⟦8⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递增、在 ⟦6⟧ 上下凹、在 ⟦8⟧ 上上凹。"
+  },
+  {
+   "i": "9.13.1.1.3.2.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is decreasing on ⟦4⟧, concave up on ⟦6⟧, neither concave up nor concave down on ⟦8⟧, and concave down on ⟦10⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递减、在 ⟦6⟧ 上上凹、在 ⟦8⟧ 上既不上凹也不下凹、在 ⟦10⟧ 上下凹。"
+  },
+  {
+   "i": "9.13.1.1.3.3.0",
+   "t": "p",
+   "en": "⟦0⟧ such that ⟦2⟧ is decreasing and concave down on ⟦4⟧ and is increasing and concave down on ⟦6⟧.",
+   "zh": "⟦0⟧ 使得 ⟦2⟧ 在 ⟦4⟧ 上递减且下凹，并在 ⟦6⟧ 上递增且下凹。"
+  },
+  {
+   "i": "9.13.1.1",
+   "t": "p",
+   "en": "For each prompt that follows, sketch a possible graph of a function on the interval ⟦1⟧ that satisfies the stated properties. ⟦3⟧",
+   "zh": "对下面的每一个要求，请在区间 ⟦1⟧ 上画出一个满足所述性质的函数的可能图像。⟦3⟧"
+  },
+  {
+   "i": "9.13.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": "答案"
+  },
+  {
+   "i": "9.13.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": "解答"
+  },
+  {
+   "i": "9.13.3.1.0.0.0",
+   "t": "p",
+   "en": "When a function is increasing, its graph rises as ⟦1⟧ increases, and when a function is concave up, that means the graph of the function looks bowl-shaped. A graph of an increasing, concave up function ⟦3⟧ on the interval ⟦5⟧ is shown in the following figure. When a function is concave down, its graph looks like an upside down bowl. The function ⟦7⟧ in the figure is increasing and concave down on the interval ⟦9⟧ Note that ⟦11⟧ is also increasing on the entire interval ⟦13⟧.",
+   "zh": "当函数递增时，其图像随 ⟦1⟧ 增大而上升；当函数上凹时，其图像呈碗形。区间 ⟦5⟧ 上一个递增且上凹的函数 ⟦3⟧ 的图像见下图。当函数下凹时，其图像像一只倒过来的碗。图中的函数 ⟦7⟧ 在区间 ⟦9⟧ 上递增且下凹。请注意 ⟦11⟧ 在整个区间 ⟦13⟧ 上也是递增的。"
+  },
+  {
+   "i": "9.13.3.1.0.1.0",
+   "t": "p",
+   "en": "When a function is increasing, its graph rises as ⟦1⟧increases, and when a function is concave down, that means the graph of the function looks like an upside down bowl. A graph of an increasing, concave down function ⟦3⟧ on the interval ⟦5⟧ is shown in the figure below. When a function is concave up, its graph looks like a bowl. The function ⟦7⟧ in the figure is increasing and concave up on the interval ⟦9⟧. Note that ⟦11⟧ is also increasing on the entire interval ⟦13⟧.",
+   "zh": "当函数递增时，其图像随 ⟦1⟧ 增大而上升；当函数下凹时，其图像像一只倒过来的碗。区间 ⟦5⟧ 上一个递增且下凹的函数 ⟦3⟧ 的图像见下图。当函数上凹时，其图像呈碗形。图中的函数 ⟦7⟧ 在区间 ⟦9⟧ 上递增且上凹。请注意 ⟦11⟧ 在整个区间 ⟦13⟧ 上也是递增的。"
+  },
+  {
+   "i": "9.13.3.1.0.2.0",
+   "t": "p",
+   "en": "When a function is decreasing, its graph falls as ⟦1⟧ increases, and when a function is concave up, that means the graph of the function looks bowl-shaped. A graph of a decreasing, concave up function ⟦3⟧ on the interval ⟦5⟧is shown in the figure below. To be neither concave up or concave down, a graph has to be linear, so the graph of ⟦7⟧ in the following figure is a straight line on ⟦9⟧. When a function is concave down, its graph looks like an upside down bowl. The function ⟦11⟧ in the figure is decreasing and concave down on the interval ⟦13⟧. Note that ⟦15⟧ is decreasing on the entire interval ⟦17⟧.",
+   "zh": "当函数递减时，其图像随 ⟦1⟧ 增大而下降；当函数上凹时，其图像呈碗形。区间 ⟦5⟧ 上一个递减且上凹的函数 ⟦3⟧ 的图像见下图。要使图像既不上凹也不下凹，图像必须是线性的，因此下图中的 ⟦7⟧ 在 ⟦9⟧ 上是一条直线。当函数下凹时，其图像像一只倒过来的碗。图中的函数 ⟦11⟧ 在区间 ⟦13⟧ 上递减且下凹。请注意 ⟦15⟧ 在整个区间 ⟦17⟧ 上是递减的。"
+  },
+  {
+   "i": "9.13.3.1.0.3.0",
+   "t": "p",
+   "en": "When a function is decreasing, its graph falls as ⟦1⟧ increases, and when a function is concave down, that means the graph of the function looks like an upside down bowl. A graph of a decreasing, concave down function ⟦3⟧ on the interval ⟦5⟧ is shown in the figure below. When a function is increasing, its graph rises as ⟦7⟧ increases. The function ⟦9⟧ in the figure is increasing and concave down on the interval ⟦11⟧.",
+   "zh": "当函数递减时，其图像随 ⟦1⟧ 增大而下降；当函数下凹时，其图像像一只倒过来的碗。区间 ⟦5⟧ 上一个递减且下凹的函数 ⟦3⟧ 的图像见下图。当函数递增时，其图像随 ⟦7⟧ 增大而上升。图中的函数 ⟦9⟧ 在区间 ⟦11⟧ 上递增且下凹。"
+  }
+ ]
+}

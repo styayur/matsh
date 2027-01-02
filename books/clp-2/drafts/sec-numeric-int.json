@@ -1,0 +1,4429 @@
+{
+ "section": "sec-numeric-int",
+ "source": "57bd17e598abc6bd6f50a009fba1ec3ff820c22b0d3d6972b512a73ebe072ddb",
+ "count": 737,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Numerical Integration",
+   "zh": null
+  },
+  {
+   "i": "1.0.3.1.0",
+   "t": "p",
+   "en": "We apologise for being a little sloppy here but we just want to say that it can be very hard or even impossible to write some integrals as some finite sized expression involving polynomials, exponentials, logarithms and trigonometric functions. We don't want to get into a discussion of computability, though that is a very interesting topic.",
+   "zh": null
+  },
+  {
+   "i": "1.0",
+   "t": "p",
+   "en": "By now the reader will have come to appreciate that integration is generally quite a bit more difficult than differentiation. There are a great many simple-looking integrals, such as ⟦1⟧, that are either very difficult or even impossible to express in terms of standard functions ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩. Such integrals are not merely mathematical curiosities, but arise very naturally in many contexts. For example, the error function ⟦5⟧ is extremely important in many areas of mathematics, and also in many practical applications of statistics.",
+   "zh": null
+  },
+  {
+   "i": "1.1",
+   "t": "p",
+   "en": "In such applications we need to be able to evaluate this integral (and many others) at a given numerical value of ⟦1⟧. In this section we turn to the problem of how to find (approximate) numerical values for integrals, without having to evaluate them algebraically. To develop these methods we return to Riemann sums and our geometric interpretation of the definite integral as the signed area.",
+   "zh": null
+  },
+  {
+   "i": "1.2.3.0",
+   "t": "li",
+   "en": "We first select an integer ⟦1⟧ , called the ⟨4⟩number of steps⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "1.2.3.1",
+   "t": "li",
+   "en": "We then divide the interval of integration, ⟦1⟧ , into ⟦4⟧ equal subintervals, each of length ⟦7⟧ . The first subinterval runs from ⟦10⟧ to ⟦13⟧ . The second runs from ⟦16⟧ to ⟦19⟧ , and so on. The last runs from ⟦22⟧ to ⟦25⟧ .",
+   "zh": null
+  },
+  {
+   "i": "1.2",
+   "t": "p",
+   "en": "We start by describing (and applying) three simple algorithms for generating, numerically, approximate values for the definite integral ⟦1⟧. In each algorithm, we begin in much the same way as we approached Riemann sums. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "1.4",
+   "t": "p",
+   "en": "This splits the original integral into ⟦1⟧ pieces: ⟦3⟧ Each subintegral ⟦5⟧ is approximated by the area of a simple geometric figure. The three algorithms we consider approximate the area by rectangles, trapezoids and parabolas (respectively).",
+   "zh": null
+  },
+  {
+   "i": "1.6.1.0",
+   "t": "li",
+   "en": "The midpoint rule approximates each subintegral by the area of a rectangle of height given by the value of the function at the midpoint of the subinterval ⟦1⟧ This is illustrated in the leftmost figure above.",
+   "zh": null
+  },
+  {
+   "i": "1.6.1.1",
+   "t": "li",
+   "en": "The trapezoidal rule approximates each subintegral by the area of a trapezoid with vertices at ⟦1⟧ : ⟦4⟧ The trapezoid is illustrated in the middle figure above. We shall derive the formula for the area shortly.",
+   "zh": null
+  },
+  {
+   "i": "1.6.1.2",
+   "t": "li",
+   "en": "Simpson's rule approximates two adjacent subintegrals by the area under a parabola that passes through the points ⟦1⟧ , ⟦4⟧ and ⟦7⟧ : ⟦10⟧ The parabola is illustrated in the right hand figure above. We shall derive the formula for the area shortly.",
+   "zh": null
+  },
+  {
+   "i": "1.6",
+   "t": "p",
+   "en": "We will explain these rules in detail below, but we give a brief overview here: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "1.7.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "1.7.1",
+   "t": "h2",
+   "en": "Midpoints",
+   "zh": null
+  },
+  {
+   "i": "1.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "1.7.2.1",
+   "t": "p",
+   "en": "In what follows we need to refer to the midpoint between ⟦1⟧ and ⟦3⟧ very frequently. To save on writing (and typing) we introduce the notation ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0",
+   "t": "h3",
+   "en": "The midpoint rule",
+   "zh": null
+  },
+  {
+   "i": "2.1",
+   "t": "p",
+   "en": "The integral ⟦1⟧ represents the area between the curve ⟦3⟧ and the ⟦5⟧-axis with ⟦7⟧ running from ⟦9⟧ to ⟦11⟧. The width of this region is ⟦13⟧. The height varies over the different values that ⟦15⟧ takes as ⟦17⟧ runs from ⟦19⟧ to ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.2",
+   "t": "p",
+   "en": "The midpoint rule approximates this area by the area of a rectangle of width ⟦1⟧ and height ⟦3⟧ which is the exact height at the midpoint of the range covered by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.4",
+   "t": "p",
+   "en": "The area of the approximating rectangle is ⟦1⟧, and the midpoint rule approximates each subintegral by ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "2.5",
+   "t": "p",
+   "en": "Applying this approximation to each subinterval and summing gives us the following approximation of the full integral: ⟦1⟧ So notice that the approximation is the sum of the function evaluated at the midpoint of each interval and then multiplied by ⟦3⟧. Our other approximations will have similar forms.",
+   "zh": null
+  },
+  {
+   "i": "2.6",
+   "t": "p",
+   "en": "In summary:",
+   "zh": null
+  },
+  {
+   "i": "2.7.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "2.7.1",
+   "t": "h3",
+   "en": "The midpoint rule",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.7.2.1",
+   "t": "p",
+   "en": "The midpoint rule approximation is ⟦1⟧ where ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.8.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.8.2",
+   "t": "p",
+   "en": "We approximate the above integral using the midpoint rule with ⟦1⟧ step.",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.0",
+   "t": "li",
+   "en": "First we set up all the ⟦1⟧ -values that we will need. Note that ⟦4⟧ , ⟦7⟧ , ⟦10⟧ and ⟦13⟧ Consequently ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.1",
+   "t": "li",
+   "en": "We now apply Equation⟨1⟩⟨/1⟩ to the integrand ⟦3⟧ : ⟦6⟧ where we have rounded to four decimal places.",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.2",
+   "t": "li",
+   "en": "In this case we can compute the integral exactly (which is one of the reasons it was chosen as a first example): ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.3",
+   "t": "li",
+   "en": "So the error in the approximation generated by eight steps of the midpoint rule is ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.4",
+   "t": "li",
+   "en": "The relative error is then ⟦1⟧ That is the error is ⟦4⟧ times the actual value of the integral.",
+   "zh": null
+  },
+  {
+   "i": "2.8.3.2.5",
+   "t": "li",
+   "en": "We can write this as a percentage error by multiplying it by 100 ⟦1⟧ That is, the error is about ⟦4⟧ of the exact value.",
+   "zh": null
+  },
+  {
+   "i": "2.9.2.1.0",
+   "t": "p",
+   "en": "Thankfully it is very easy to write a program to apply the midpoint rule.",
+   "zh": null
+  },
+  {
+   "i": "2.9",
+   "t": "p",
+   "en": "The midpoint rule gives us quite good estimates of the integral without too much work though it is perhaps a little tedious to do by hand ⟨2⟩⟨2.0⟩Footnote⟨/2.0⟩⟦2.1⟧⟨/2⟩. Of course, it would be very helpful to quantify what we mean by ⟨4⟩good⟨/4⟩ in this context and that requires us to discuss errors.",
+   "zh": null
+  },
+  {
+   "i": "2.10.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "2.10.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "2.10.1.1.5.0",
+   "t": "li",
+   "en": "absolute error ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.10.1.1.5.1",
+   "t": "li",
+   "en": "relative error ⟦1⟧ and",
+   "zh": null
+  },
+  {
+   "i": "2.10.1.1.5.2",
+   "t": "li",
+   "en": "percentage error ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.10.1.1",
+   "t": "p",
+   "en": "Suppose that ⟦1⟧ is an approximation to ⟦3⟧. This approximation has ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "2.11",
+   "t": "p",
+   "en": "We will discuss errors further in Section⟨1⟩⟨/1⟩ below.",
+   "zh": null
+  },
+  {
+   "i": "2.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "2.12.2",
+   "t": "p",
+   "en": "As a second example, we apply the midpoint rule with ⟦1⟧ steps to the above integral.",
+   "zh": null
+  },
+  {
+   "i": "2.12.3.0.0",
+   "t": "li",
+   "en": "We again start by setting up all the ⟦1⟧ -values that we will need. So ⟦4⟧ , ⟦7⟧ , ⟦10⟧ and ⟦13⟧ Consequently, ⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "2.12.3.0.1",
+   "t": "li",
+   "en": "Now apply Equation⟨1⟩⟨/1⟩ to the integrand ⟦3⟧ : ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "2.12.3.0.2",
+   "t": "li",
+   "en": "Again, we have chosen this example so that we can compare it against the exact value: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.12.3.0.3",
+   "t": "li",
+   "en": "So with eight steps of the midpoint rule we achieved ⟦1⟧ With little work we have managed to estimate the integral to within ⟦4⟧ of its true value.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "The trapezoidal rule",
+   "zh": null
+  },
+  {
+   "i": "3.1.3.1.0",
+   "t": "p",
+   "en": "This method is also called the ⟨1⟩trapezoid rule⟨/1⟩ and ⟨3⟩trapezium rule⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.1.5.1.0",
+   "t": "p",
+   "en": "A trapezoid is a four sided polygon, like a rectangle. But, unlike a rectangle, the top and bottom of a trapezoid need not be parallel.",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Consider again the area represented by the integral ⟦1⟧. The trapezoidal rule ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ (unsurprisingly) approximates this area by a trapezoid ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩ whose vertices lie at ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3",
+   "t": "p",
+   "en": "The trapezoidal approximation of the integral ⟦1⟧ is the shaded region in the figure on the right above. It has width ⟦3⟧. Its left hand side has height ⟦5⟧ and its right hand side has height ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "As the figure below shows, the area of a trapezoid is its width times its average height.",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.0",
+   "t": "li",
+   "en": "we evaluate the function at the ⟦1⟧ 's rather than at the midpoints, and",
+   "zh": null
+  },
+  {
+   "i": "3.6.5.1",
+   "t": "li",
+   "en": "we multiply the value of the function at the endpoints ⟦1⟧ by ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "So the trapezoidal rule approximates each subintegral by ⟦1⟧ Applying this approximation to each subinterval and then summing the result gives us the following approximation of the full integral ⟦3⟧ So notice that the approximation has a very similar form to the midpoint rule, excepting that ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "3.7",
+   "t": "p",
+   "en": "In summary:",
+   "zh": null
+  },
+  {
+   "i": "3.8.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "3.8.1",
+   "t": "h3",
+   "en": "The trapezoidal rule",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.8.2.1",
+   "t": "p",
+   "en": "The trapezoidal rule approximation is ⟦1⟧ where ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.9",
+   "t": "p",
+   "en": "To compare and contrast we apply the trapezoidal rule to the examples we did above with the midpoint rule.",
+   "zh": null
+  },
+  {
+   "i": "3.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.10.1",
+   "t": "h3",
+   "en": "⟦0⟧ using the trapezoidal rule",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.6.0",
+   "t": "li",
+   "en": "We again have ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , ⟦10⟧ and ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.6.1",
+   "t": "li",
+   "en": "Applying the trapezoidal rule, Equation⟨1⟩⟨/1⟩, gives ⟦3⟧ to three decimal places.",
+   "zh": null
+  },
+  {
+   "i": "3.10.2.6.2",
+   "t": "li",
+   "en": "The exact value of the integral is still ⟦1⟧ . So the error in the approximation generated by eight steps of the trapezoidal rule is ⟦4⟧ , which is ⟦7⟧ of the exact answer. Notice that this is roughly twice the error that we achieved using the midpoint rule in Example⟨10⟩⟨/10⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.10.2",
+   "t": "p",
+   "en": "⟦0⟧ We proceed very similarly to Example⟨2⟩⟨/2⟩ and again use ⟦4⟧ steps. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "3.11",
+   "t": "p",
+   "en": "Let us also redo Example⟨1⟩⟨/1⟩ using the trapezoidal rule.",
+   "zh": null
+  },
+  {
+   "i": "3.12.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "3.12.1",
+   "t": "h3",
+   "en": "⟦0⟧ using the trapezoidal rule",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.6.0",
+   "t": "li",
+   "en": "We again have ⟦1⟧ , ⟦4⟧ , ⟦7⟧ and ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.6.1",
+   "t": "li",
+   "en": "Applying the trapezoidal rule, Equation⟨1⟩⟨/1⟩, gives ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "3.12.2.6.2",
+   "t": "li",
+   "en": "The exact answer is ⟦1⟧ . So with eight steps of the trapezoidal rule we achieved ⟦4⟧ accuracy. Again this is approximately twice the error we achieved in Example⟨7⟩⟨/7⟩ using the midpoint rule.",
+   "zh": null
+  },
+  {
+   "i": "3.12.2",
+   "t": "p",
+   "en": "⟦0⟧ We proceed very similarly to Example⟨2⟩⟨/2⟩ and again use ⟦4⟧ steps. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "3.13",
+   "t": "p",
+   "en": "These two examples suggest that the midpoint rule is more accurate than the trapezoidal rule. Indeed, this observation is born out by a rigorous analysis of the error see Section⟨2⟩⟨/2⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Simpson's Rule",
+   "zh": null
+  },
+  {
+   "i": "4.1.14.1.0",
+   "t": "p",
+   "en": "Simpson's rule is named after the 18th century English mathematician Thomas Simpson, despite its use a century earlier by the German mathematician and astronomer Johannes Kepler. In many German texts the rule is often called Kepler's rule.",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "When we use the trapezoidal rule we approximate the area ⟦1⟧ by the area between the ⟦3⟧-axis and a straight line that runs from ⟦5⟧ to ⟦7⟧ that is, we approximate the function ⟦10⟧ on this interval by a linear function that agrees with the function at each endpoint. An obvious way to extend this just as we did when extending linear approximations to quadratic approximations in our differential calculus course is to approximate the function with a quadratic. This is precisely what Simpson's ⟨14⟩⟨14.0⟩Footnote⟨/14.0⟩⟦14.1⟧⟨/14⟩ rule does.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "Simpson's rule approximates the integral over two neighbouring subintervals by the area between a parabola and the ⟦1⟧-axis. In order to describe this parabola we need 3 distinct points (which is why we approximate two subintegrals at a time). That is, we approximate ⟦3⟧ by the area bounded by the parabola that passes through the three points ⟦5⟧, ⟦7⟧ and ⟦9⟧, the ⟦11⟧-axis and the vertical lines ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "We repeat this on the next pair of subintervals and approximate ⟦1⟧ by the area between the ⟦3⟧-axis and the part of a parabola with ⟦5⟧. This parabola passes through the three points ⟦7⟧, ⟦9⟧ and ⟦11⟧. And so on. Because Simpson's rule does the approximation two slices at a time, ⟦13⟧ ⟨15⟩must be even⟨/15⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "To derive Simpson's rule formula, we first find the equation of the parabola that passes through the three points ⟦1⟧, ⟦3⟧ and ⟦5⟧. Then we find the area between the ⟦7⟧-axis and the part of that parabola with ⟦9⟧. To simplify this computation consider a parabola passing through the points ⟦11⟧ and ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.6",
+   "t": "p",
+   "en": "Write the equation of the parabola as ⟦1⟧ Then the area between it and the ⟦3⟧-axis with ⟦5⟧ running from ⟦7⟧ to ⟦9⟧ is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "4.7.13.0",
+   "t": "li",
+   "en": "⟦0⟧ is one half of the length of the ⟦3⟧ -interval under consideration",
+   "zh": null
+  },
+  {
+   "i": "4.7.13.1",
+   "t": "li",
+   "en": "⟦0⟧ is the height of the parabola at the left hand end of the interval under consideration",
+   "zh": null
+  },
+  {
+   "i": "4.7.13.2",
+   "t": "li",
+   "en": "⟦0⟧ is the height of the parabola at the middle point of the interval under consideration",
+   "zh": null
+  },
+  {
+   "i": "4.7.13.3",
+   "t": "li",
+   "en": "⟦0⟧ is the height of the parabola at the right hand end of the interval under consideration",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "Now, the three points ⟦1⟧ and ⟦3⟧ lie on this parabola if and only if ⟦5⟧ Adding the first and third equations together gives us ⟦7⟧ To this we add four times the middle equation ⟦9⟧ This means that ⟦11⟧ Note that here ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "So Simpson's rule approximates ⟦1⟧ and ⟦3⟧ and so on. Summing these all together gives: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "In summary",
+   "zh": null
+  },
+  {
+   "i": "4.10.0",
+   "t": "p",
+   "en": "Fact",
+   "zh": null
+  },
+  {
+   "i": "4.10.1",
+   "t": "h3",
+   "en": "Simpson's rule",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.10.2.1",
+   "t": "p",
+   "en": "The Simpson's rule approximation is ⟦1⟧ where ⟦3⟧ is even and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.11.5.1.0",
+   "t": "p",
+   "en": "There is an easy generalisation of Simpson's rule that uses cubics instead of parabolas. It is known as Simpson's second rule and Simpson's ⟦1⟧ rule. While one can push this approach further (using quartics, quintics etc), it can sometimes lead to larger errors the interested reader should look up Runge's phenomenon.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "Notice that Simpson's rule requires essentially no more work than the trapezoidal rule. In both rules we must evaluate ⟦1⟧ at ⟦3⟧, but we add those terms multiplied by different constants ⟨5⟩⟨5.0⟩Footnote⟨/5.0⟩⟦5.1⟧⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.12",
+   "t": "p",
+   "en": "Let's put it to work on our two running examples.",
+   "zh": null
+  },
+  {
+   "i": "4.13.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.13.1",
+   "t": "h3",
+   "en": "⟦0⟧ using Simpson's rule",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.6.0",
+   "t": "li",
+   "en": "We have the same ⟦1⟧ as Example⟨4⟩⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.6.1",
+   "t": "li",
+   "en": "Applying Equation⟨1⟩⟨/1⟩ gives ⟦3⟧ to eight decimal places.",
+   "zh": null
+  },
+  {
+   "i": "4.13.2.6.2",
+   "t": "li",
+   "en": "This agrees with ⟦1⟧ (the exact value of the integral) to six decimal places. So the error in the approximation generated by eight steps of Simpson's rule is ⟦4⟧ , which is ⟦7⟧ of the exact answer.",
+   "zh": null
+  },
+  {
+   "i": "4.13.2",
+   "t": "p",
+   "en": "⟦0⟧ We proceed almost identically to Example⟨2⟩⟨/2⟩ and again use ⟦4⟧ steps. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "4.14",
+   "t": "p",
+   "en": "It is striking that the absolute error approximating with Simpson's rule is so much smaller than the error from the midpoint and trapezoidal rules. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.15",
+   "t": "p",
+   "en": "Buoyed by this success, we will also redo Example⟨1⟩⟨/1⟩ using Simpson's rule.",
+   "zh": null
+  },
+  {
+   "i": "4.16.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.16.1",
+   "t": "h3",
+   "en": "⟦0⟧ Simpson's rule",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.6.0",
+   "t": "li",
+   "en": "We have the same ⟦1⟧ as Example⟨4⟩⟨/4⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.6.1",
+   "t": "li",
+   "en": "Applying Equation⟨1⟩⟨/1⟩ gives ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.16.2.6.2",
+   "t": "li",
+   "en": "With only eight steps of Simpson's rule we achieved ⟦1⟧ accuracy.",
+   "zh": null
+  },
+  {
+   "i": "4.16.2",
+   "t": "p",
+   "en": "⟦0⟧ We proceed almost identically to Example⟨2⟩⟨/2⟩ and again use ⟦4⟧ steps. ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "4.17",
+   "t": "p",
+   "en": "Again we contrast the error we achieved with the other two rules: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "4.18",
+   "t": "p",
+   "en": "This completes our derivation of the midpoint, trapezoidal and Simpson's rules for approximating the values of definite integrals. So far we have not attempted to see how efficient and how accurate the algorithms are in general. That's our next task.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Three Simple Numerical Integrators Error Behaviour",
+   "zh": null
+  },
+  {
+   "i": "5.1.1.1.0",
+   "t": "p",
+   "en": "Indeed, even beyond the ⟨1⟩real world⟨/1⟩ of many applications in first year calculus texts, some of the methods we have described are used by actual people (such as ship builders, engineers and surveyors) to estimate areas and volumes of actual objects!",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.0",
+   "t": "li",
+   "en": "the amount of computational effort required to execute the algorithm and",
+   "zh": null
+  },
+  {
+   "i": "5.1.3.1",
+   "t": "li",
+   "en": "the accuracy that this computational effort yields.",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "Now we are armed with our three (relatively simple) methods for numerical integration we should give thought to how practical they might be in the real world ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩. Two obvious considerations when deciding whether or not a given algorithm is of any practical value are ⟦3⟧ For algorithms like our simple integrators, the bulk of the computational effort usually goes into evaluating the function ⟦5⟧. The number of evaluations of ⟦7⟧ required for ⟦9⟧ steps of the midpoint rule is ⟦11⟧, while the number required for ⟦13⟧ steps of the trapezoidal and Simpson's rules is ⟦15⟧. So all three of our rules require essentially the same amount of effort one evaluation of ⟦18⟧ per step.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "To get a first impression of the error behaviour of these methods, we apply them to a problem whose answer we know exactly: ⟦1⟧ To be a little more precise, we would like to understand how the errors of the three methods change as we increase the effort we put in (as measured by the number of steps ⟦3⟧). The following table lists the error in the approximate value for this number generated by our three rules applied with three different choices of ⟦5⟧. It also lists the number of evaluations of ⟦7⟧ required to compute the approximation.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.0.1.0.0",
+   "t": "p",
+   "en": "Midpoint",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.0.2.0.0",
+   "t": "p",
+   "en": "Trapezoidal",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.0.3.0.0",
+   "t": "p",
+   "en": "Simpson's",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.0",
+   "t": "td",
+   "en": "n",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.1",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.2",
+   "t": "td",
+   "en": "# evals",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.3",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.4",
+   "t": "td",
+   "en": "# evals",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.5",
+   "t": "td",
+   "en": "error",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.1.6",
+   "t": "td",
+   "en": "# evals",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.2.0",
+   "t": "td",
+   "en": "10",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.2.2",
+   "t": "td",
+   "en": "10",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.2.4",
+   "t": "td",
+   "en": "11",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.2.6",
+   "t": "td",
+   "en": "11",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.3.0",
+   "t": "td",
+   "en": "100",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.3.2",
+   "t": "td",
+   "en": "100",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.3.4",
+   "t": "td",
+   "en": "101",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.3.6",
+   "t": "td",
+   "en": "101",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.4.0",
+   "t": "td",
+   "en": "1000",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.4.2",
+   "t": "td",
+   "en": "1000",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.4.4",
+   "t": "td",
+   "en": "1001",
+   "zh": null
+  },
+  {
+   "i": "5.3.0.0.4.6",
+   "t": "td",
+   "en": "1001",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.0",
+   "t": "li",
+   "en": "Using 101 evaluations of ⟦1⟧ worth of Simpson's rule gives an error 75 times smaller than 1000 evaluations of ⟦4⟧ worth of the midpoint rule.",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.1",
+   "t": "li",
+   "en": "The trapezoidal rule error with ⟦1⟧ steps is about twice the midpoint rule error with ⟦4⟧ steps.",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.2",
+   "t": "li",
+   "en": "With the midpoint rule, increasing the number of steps by a factor of 10 appears to reduce the error by about a factor of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.3",
+   "t": "li",
+   "en": "With the trapezoidal rule, increasing the number of steps by a factor of 10 appears to reduce the error by about a factor of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.4.1.4",
+   "t": "li",
+   "en": "With Simpson's rule, increasing the number of steps by a factor of 10 appears to reduce the error by about a factor of ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Observe that ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "So it looks like ⟦1⟧ with some constants ⟦3⟧ and ⟦5⟧. It also seems that ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.6.0",
+   "t": "figcaption",
+   "en": "A log-log plot of the error in the ⟦1⟧ step approximation to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.7",
+   "t": "p",
+   "en": "To test these conjectures for the behaviour of the errors we apply our three rules with about ten different choices of ⟦1⟧ of the form ⟦3⟧ with ⟦5⟧ integer. Figure ⟨7⟩⟨/7⟩ contains two graphs of the results. The left-hand plot shows the results for the midpoint and trapezoidal rules and the right-hand plot shows the results for Simpson's rule.",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "For each rule we are expecting (based on our conjectures above) that the error ⟦1⟧ with ⟦3⟧ steps is (roughly) of the form ⟦5⟧ for some constants ⟦7⟧ and ⟦9⟧. We would like to test if this is really the case, by graphing ⟦11⟧ against ⟦13⟧ and seeing if the graph ⟨15⟩looks right⟨/15⟩. But it is not easy to tell whether or not a given curve really is ⟦17⟧, for some specific ⟦19⟧, by just looking at it. However, your eye is pretty good at determining whether or not a graph is a straight line. Fortunately, there is a little trick that turns the curve ⟦21⟧ into a straight line no matter what ⟦24⟧ is.",
+   "zh": null
+  },
+  {
+   "i": "5.9.9.1.0",
+   "t": "p",
+   "en": "There is a variant of this trick that works even when you don't know the answer to the integral ahead of time. Suppose that you suspect that the approximation satisfies ⟦1⟧ where ⟦3⟧ is the exact value of the integral and suppose that you don't know the values of ⟦5⟧, ⟦7⟧ and ⟦9⟧. Then ⟦11⟧ so plotting ⟦13⟧ against ⟦15⟧ gives the straight line ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9",
+   "t": "p",
+   "en": "Instead of plotting ⟦1⟧ against ⟦3⟧, we plot ⟦5⟧ against ⟦7⟧. This transformation ⟨9⟩⟨9.0⟩Footnote⟨/9.0⟩⟦9.1⟧⟨/9⟩ works because when ⟦11⟧ ⟦13⟧ So plotting ⟦15⟧ against ⟦17⟧ gives the straight line ⟦19⟧, which has slope ⟦21⟧ and ⟦23⟧-intercept ⟦25⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10.7.1.0",
+   "t": "p",
+   "en": "Now is a good time for a quick revision of logarithms see ⟨2⟩Whirlwind review of logarithms⟨/2⟩ in Section2.7 of the CLP-1 text.",
+   "zh": null
+  },
+  {
+   "i": "5.10",
+   "t": "p",
+   "en": "The three graphs in Figure ⟨1⟩⟨/1⟩ plot ⟦3⟧ against ⟦5⟧ for our three rules. Note that we have chosen to use logarithms ⟨7⟩⟨7.0⟩Footnote⟨/7.0⟩⟦7.1⟧⟨/7⟩ with this ⟨9⟩unusual base⟨/9⟩ because it makes it very clear how much the error is improved if we ⟨11⟩double⟨/11⟩ the number of steps used. To be more precise one unit step along the ⟦14⟧-axis represents changing ⟦16⟧. For example, applying Simpson's rule with ⟦18⟧ steps results in an error of ⟦20⟧, so the point ⟦22⟧ has been included on the graph. Doubling the effort used that is, doubling the number of steps to ⟦25⟧ results in an error of ⟦27⟧. So, the data point ⟦29⟧ lies on the graph. Note that the ⟦31⟧-coordinates of these points differ by 1 unit.",
+   "zh": null
+  },
+  {
+   "i": "5.11.3.1.0",
+   "t": "p",
+   "en": "Linear regression is not part of this course as its derivation requires some multivariable calculus. It is a very standard technique in statistics.",
+   "zh": null
+  },
+  {
+   "i": "5.11",
+   "t": "p",
+   "en": "For each of the three sets of data points, a straight line has also been plotted ⟨1⟩through⟨/1⟩ the data points. A procedure called linear regression ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ has been used to decide precisely which straight line to plot. It provides a formula for the slope and ⟦5⟧-intercept of the straight line which ⟨7⟩best fits⟨/7⟩ any given set of data points. From the three lines, it sure looks like ⟦9⟧ for the midpoint and trapezoidal rules and ⟦11⟧ for Simpson's rule. It also looks like the ratio between the value of ⟦13⟧ for the trapezoidal rule, namely ⟦15⟧, and the value of ⟦17⟧ for the midpoint rule, namely ⟦19⟧, is pretty close to 2: ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "The intuition, about the error behaviour, that we have just developed is in fact correct provided the integrand ⟦2⟧ is reasonably smooth. To be more precise",
+   "zh": null
+  },
+  {
+   "i": "5.13.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "5.13.1",
+   "t": "h3",
+   "en": "Numerical integration errors",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.13.2.1",
+   "t": "p",
+   "en": "Assume that ⟦1⟧ for all ⟦3⟧. Then ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "5.14",
+   "t": "p",
+   "en": "The first of these error bounds in proven in the following (optional) section. Here are some examples which illustrate how they are used. First let us check that the above result is consistent with our data in Figure⟨1⟩⟨/1⟩",
+   "zh": null
+  },
+  {
+   "i": "5.15.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.15.1",
+   "t": "h3",
+   "en": "Midpoint rule error approximating ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.15.2.0.0",
+   "t": "li",
+   "en": "The integral ⟦1⟧ has ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.15.2.0.1",
+   "t": "li",
+   "en": "The second derivative of the integrand satisfies ⟦1⟧ So we take ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.15.2.0.2",
+   "t": "li",
+   "en": "So the error, ⟦1⟧ , introduced when ⟦4⟧ steps are used is bounded by ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.15.2.0.3",
+   "t": "li",
+   "en": "The data in the graph in Figure⟨1⟩⟨/1⟩ gives ⟦3⟧ which is consistent with the bound ⟦6⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.16",
+   "t": "p",
+   "en": "In a typical application we would be asked to evaluate a given integral to some specified accuracy. For example, if you are manufacturer and your machinery can only cut materials to an accuracy of ⟦1⟧ of a millimeter, there is no point in making design specifications more accurate than ⟦3⟧ of a millimeter.",
+   "zh": null
+  },
+  {
+   "i": "5.17.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.17.1",
+   "t": "h3",
+   "en": "How many steps for a given accuracy?",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.1.1.0",
+   "t": "p",
+   "en": "This is our favourite running example of an integral that cannot be evaluated algebraically we need to use numerical methods.",
+   "zh": null
+  },
+  {
+   "i": "5.17.2",
+   "t": "p",
+   "en": "Suppose, for example, that we wish to use the midpoint rule to evaluate ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ ⟦3⟧ to within an accuracy of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.0",
+   "t": "li",
+   "en": "The integral has ⟦1⟧ and ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.1",
+   "t": "li",
+   "en": "The first two derivatives of the integrand are ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.2",
+   "t": "li",
+   "en": "As ⟦1⟧ runs from 0 to 1, ⟦4⟧ increases from ⟦7⟧ to ⟦10⟧ , so that ⟦13⟧ So we take ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.3",
+   "t": "li",
+   "en": "The error introduced by the ⟦1⟧ step midpoint rule is at most ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.4",
+   "t": "li",
+   "en": "We need this error to be smaller than ⟦1⟧ so ⟦4⟧ So ⟦7⟧ steps of the midpoint rule will do the job.",
+   "zh": null
+  },
+  {
+   "i": "5.17.3.2.5",
+   "t": "li",
+   "en": "In fact ⟦1⟧ results in an error of about ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.18",
+   "t": "p",
+   "en": "That seems like far too much work, and the trapezoidal rule will have twice the error. So we should look at Simpson's rule.",
+   "zh": null
+  },
+  {
+   "i": "5.19.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.19.1",
+   "t": "h3",
+   "en": "How many steps using Simpson's rule?",
+   "zh": null
+  },
+  {
+   "i": "5.19.2",
+   "t": "p",
+   "en": "Suppose now that we wish evaluate ⟦1⟧ to within an accuracy of ⟦3⟧ but now using Simpson's rule. How many steps should we use?",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.0.0",
+   "t": "p",
+   "en": "Solution:",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.0",
+   "t": "li",
+   "en": "Again we have ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.1",
+   "t": "li",
+   "en": "We then need to bound ⟦1⟧ on the domain of integration, ⟦4⟧ . ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.2",
+   "t": "li",
+   "en": "Now, for any ⟦1⟧ , ⟦4⟧ . Also, for ⟦7⟧ , ⟦10⟧ Consequently, ⟦13⟧ is bounded by ⟦16⟧ and so ⟦19⟧ So take ⟦22⟧ .",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.3",
+   "t": "li",
+   "en": "The error introduced by the ⟦1⟧ step Simpson's rule is at most ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.4",
+   "t": "li",
+   "en": "In order for this error to be no more than ⟦1⟧ we require ⟦4⟧ to satisfy ⟦7⟧ So ⟦10⟧ steps of Simpson's rule will do the job.",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.5.12.1.0",
+   "t": "p",
+   "en": "The authors tested this empirically.",
+   "zh": null
+  },
+  {
+   "i": "5.19.3.2.5",
+   "t": "li",
+   "en": "⟦0⟧ steps actually results in an error of ⟦3⟧ . The reason that we get an error so much smaller than we need is that we have overestimated the number of steps required. This, in turn, occurred because we made quite a rough bound of ⟦6⟧ . If we are more careful then we will get a slightly smaller ⟦9⟧ . It actually turns out ⟨12⟩⟨12.0⟩Footnote⟨/12.0⟩⟦12.1⟧⟨/12⟩ that you only need ⟦14⟧ to approximate within ⟦17⟧ .",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Optional An error bound for the midpoint rule",
+   "zh": null
+  },
+  {
+   "i": "6.1.3.1.0",
+   "t": "p",
+   "en": "We chose this interval so that we didn't have lots of subscripts floating around in the algebra.",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "We now try develop some understanding as to why we got the above experimental results. We start with the error generated by a single step of the midpoint rule. That is, the error introduced by the approximation ⟦1⟧ To do this we are going to need to apply integration by parts in a sneaky way. Let us start by considering ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ a subinterval ⟦5⟧ and let's call the width of the subinterval ⟦7⟧ so that ⟦9⟧. If we were to now apply the midpoint rule to this subinterval, then we would write ⟦11⟧ since the interval has width ⟦13⟧ and the midpoint is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2",
+   "t": "p",
+   "en": "The sneaky trick we will employ is to write ⟦1⟧ and then examine each of the integrals on the right-hand side (using integration by parts) and show that they are each of the form ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3",
+   "t": "p",
+   "en": "Let us apply integration by parts to ⟦1⟧ with ⟦4⟧ so ⟦6⟧ and we will make the slightly non-standard choice of ⟦8⟧: ⟦10⟧ Notice that the first term on the right-hand side is the term we need, and that our non-standard choice of ⟦12⟧ allowed us to avoid introducing an ⟦14⟧ term.",
+   "zh": null
+  },
+  {
+   "i": "6.4.13.1.0",
+   "t": "p",
+   "en": "The triangle inequality says that for any real numbers ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "Now integrate by parts again using ⟦1⟧, so ⟦3⟧: ⟦5⟧ To obtain a similar expression for the other integral, we repeat the above steps and obtain: ⟦7⟧ Now add together these two expressions ⟦9⟧ Rearrange this expression a little and take absolute values ⟦11⟧ where we have also made use of the triangle inequality ⟨13⟩⟨13.0⟩Footnote⟨/13.0⟩⟦13.1⟧⟨/13⟩. By assumption ⟦15⟧ on the interval ⟦17⟧, so ⟦19⟧ where we have used ⟦21⟧ in the last step.",
+   "zh": null
+  },
+  {
+   "i": "6.5",
+   "t": "p",
+   "en": "Thus on any interval ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "Putting everything together we see that the error using the midpoint rule is bounded by ⟦1⟧ as required.",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.0",
+   "t": "li",
+   "en": "the total error introduced by the trapezoidal rule is bounded by ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "6.7.3.1",
+   "t": "li",
+   "en": "the total error introduced by Simpson's rule is bounded by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "A very similar analysis shows that, as was stated in Theorem⟨1⟩⟨/1⟩ above, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.0",
+   "t": "p",
+   "en": "Recall that we are using ⟦1⟧ to denote the logarithm of ⟦3⟧ with base ⟦5⟧. In other courses it is often denoted ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.1.1",
+   "t": "p",
+   "en": "Suppose we approximate an object to have volume ⟦1⟧, when its exact volume is ⟦3⟧. Give the relative error, absolute error, and percent error of our approximation.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.2.1",
+   "t": "p",
+   "en": "The absolute error is the difference of the two values; the relative error is the absolute error divided by the exact value; the percent error is one hundred times the relative error.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.3.1",
+   "t": "p",
+   "en": "Relative error: ⟦1⟧; absolute error: ⟦3⟧; percent error: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.1",
+   "t": "p",
+   "en": "The absolute error is the difference between the two values: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.2",
+   "t": "p",
+   "en": "The relative error is the absolute error divided by the exact value: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.0.4.3",
+   "t": "p",
+   "en": "The percent error is 100 times the relative error: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.1",
+   "t": "p",
+   "en": "Consider approximating ⟦1⟧, where ⟦3⟧ is the function in the graph below.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.3.0.0",
+   "t": "li",
+   "en": "Draw the rectangles associated with the midpoint rule approximation and ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.3.0.1",
+   "t": "li",
+   "en": "Draw the trapezoids associated with the trapezoidal rule approximation and ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.1.3",
+   "t": "p",
+   "en": "⟦0⟧ You don't have to give an approximation.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.2.1",
+   "t": "p",
+   "en": "You should have four rectangles in one drawing, and four trapezoids in another.",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.1",
+   "t": "p",
+   "en": "Midpoint rule:",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.3.3",
+   "t": "p",
+   "en": "Trapezoidal rule:",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.1",
+   "t": "p",
+   "en": "Midpoint rule:",
+   "zh": null
+  },
+  {
+   "i": "7.1.1.4.3",
+   "t": "p",
+   "en": "Trapezoidal rule:",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.3.0",
+   "t": "li",
+   "en": "Find a reasonable value ⟦1⟧ such that ⟦4⟧ for all ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1.3.1",
+   "t": "li",
+   "en": "Find a reasonable value ⟦1⟧ such that ⟦4⟧ for all ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.2.1",
+   "t": "p",
+   "en": "Sketch the second derivative--it's quadratic.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.0.0.5.0",
+   "t": "li",
+   "en": "It factors as ⟦1⟧ , so its two roots are at ⟦4⟧ and ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.0.0.5.1",
+   "t": "li",
+   "en": "The ⟨1⟩flat part⟨/1⟩ of the parabola is at ⟦3⟧ (since this is exactly half way between ⟦6⟧ and ⟦9⟧ ; alternately, we can check that ⟦12⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.0.0.5.2",
+   "t": "li",
+   "en": "Since the coefficient of ⟦1⟧ is negative, ⟦4⟧ is increasing from ⟦7⟧ to ⟦10⟧ , then decreasing from ⟦13⟧ to ⟦16⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.0.0",
+   "t": "p",
+   "en": "Differentiating, we find ⟦1⟧. Since ⟦3⟧ is quadratic, we have a pretty good idea of what it looks like. ⟦5⟧ Therefore, over the interval ⟦7⟧, the largest positive value of ⟦9⟧ occurs when ⟦11⟧, and this is ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.0.2",
+   "t": "p",
+   "en": "So, we take ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.2.4.1.0.1",
+   "t": "li",
+   "en": "We differentiate further to find ⟦1⟧ . This is constant everywhere, so we take ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Find a reasonable value ⟦3⟧ such that ⟦5⟧ for all ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.2.1",
+   "t": "p",
+   "en": "You don't have to find the actual, exact maximum the second derivative achieves--you only have to give a reasonable ⟨1⟩ceiling⟨/1⟩ that it never breaks through.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.3.1",
+   "t": "p",
+   "en": "One reasonable answer is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.1",
+   "t": "p",
+   "en": "Let's start by differentiating. ⟦1⟧ For any value of ⟦3⟧, ⟦5⟧. When ⟦7⟧, then ⟦9⟧. So, it is true (and not unreasonably sloppy) that ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.2",
+   "t": "p",
+   "en": "whenever ⟦1⟧ is in the interval ⟦3⟧. So, we can take ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.3.4.3",
+   "t": "p",
+   "en": "Note that ⟦1⟧ is actually ⟨3⟩smaller⟨/3⟩ than 3 whenever ⟦5⟧ is in the interval ⟦7⟧, because when ⟦9⟧, ⟦11⟧. In fact, since 3 is pretty close to ⟦13⟧, ⟦15⟧ is pretty small. (The actual maximum value of ⟦17⟧ when ⟦19⟧ is about 1.8.) However, we find parameters like ⟦21⟧ for the purpose of computing error bounds. There is often not much to be gained from taking the time to find the actual maximum of a function, so we content ourselves with reasonable upper bounds. Question⟨23⟩⟨/23⟩ has a further investigation of ⟨25⟩sloppy⟨/25⟩ bounds like this.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.1.3.0",
+   "t": "li",
+   "en": "Find the upper bound on the error using Simpson's rule with ⟦1⟧ to approximate ⟦4⟧ using Theorem⟨7⟩⟨/7⟩ in the text.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.1.3.1",
+   "t": "li",
+   "en": "Find the Simpson's rule approximation of ⟦1⟧ using ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.1.3.2",
+   "t": "li",
+   "en": "What is the (actual) absolute error in the Simpson's rule approximation of ⟦1⟧ with ⟦4⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.1.1",
+   "t": "p",
+   "en": "Consider the quantity ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.1",
+   "t": "p",
+   "en": "To compute the upper bound on the error, find an upper bound on the fourth derivative of cosine, then use Theorem⟨1⟩⟨/1⟩ in the text.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.2.2",
+   "t": "p",
+   "en": "To find the actual error, you need to find the actual value of ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.3.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1.0.0.0",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧, so ⟦5⟧ when ⟦7⟧. So, using ⟦9⟧, we find the upper bound of the error using Simpson's rule with ⟦11⟧ is: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1.0.0.2",
+   "t": "p",
+   "en": "The error bound comes from Theorem⟨1⟩⟨/1⟩ in the text. We used a calculator to find the approximate decimal value.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1.0.1",
+   "t": "li",
+   "en": "We use the general form of Simpson's rule (Equation⟨1⟩⟨/1⟩ in the text) with ⟦3⟧ . ⟦6⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1.0.2",
+   "t": "li",
+   "en": "To find the actual error in our approximation, we compare the approximation from (b) to the exact value of ⟦1⟧ . In fact, ⟦4⟧ : this is a fact you've probably seen before by considering the symmetry of cosine, but it's easy enough to calculate: ⟦7⟧ So, our approximation was exactly the same as our exact value. The absolute error is 0.",
+   "zh": null
+  },
+  {
+   "i": "7.1.4.4.1",
+   "t": "p",
+   "en": "⟦0⟧ Remark: the purpose of this question was to remind you that the error bounds we calculate are not (usually) the same as the actual error. Often our approximations are better than we give them credit for. In normal circumstances, we would be approximating an integral precisely to avoid evaluating it exactly, so we wouldn't find our exact error. The bound is a quick way of ensuring that our approximation is not ⟨2⟩too⟨/2⟩ far off.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.1.3.0",
+   "t": "li",
+   "en": "⟦0⟧ for every ⟦3⟧ in ⟦6⟧ , and",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.1.3.1",
+   "t": "li",
+   "en": "the error using the trapezoidal rule approximating ⟦1⟧ with ⟦4⟧ intervals is exactly ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.1.1",
+   "t": "p",
+   "en": "Give a function ⟦1⟧ such that: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.2.1",
+   "t": "p",
+   "en": "Find a function with ⟦1⟧ for all ⟦3⟧ in ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.3.1",
+   "t": "p",
+   "en": "Possible answers: ⟦1⟧ for any constants ⟦3⟧, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.1",
+   "t": "p",
+   "en": "Using Theorem⟨1⟩⟨/1⟩ in the text, the error using the trapezoidal rule as described is ⟨3⟩at most⟨/3⟩ ⟦5⟧ So, we're really being asked to find a function with the maximum possible error using the trapezoidal rule, given its second derivative.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.2",
+   "t": "p",
+   "en": "With that in mind, our function should have the largest second derivative possible: let's set ⟦1⟧ for every ⟦3⟧. Then: ⟦5⟧ So, the absolute error associated with the trapezoidal approximation is: ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.3",
+   "t": "p",
+   "en": "So, for any constants ⟦1⟧ and ⟦3⟧, ⟦5⟧ has the desired error.",
+   "zh": null
+  },
+  {
+   "i": "7.1.5.4.4",
+   "t": "p",
+   "en": "Remark: contrast this question with Question⟨1⟩⟨/1⟩. In this problem, our absolute error was exactly as bad as the bound predicted, but sometimes it is much better. The thing to remember is that, in general, we ⟨3⟩don't know⟨/3⟩ our absolute error. We only guarantee that it's not any worse than some worst-case-scenario bound.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.1.1.1.1.0",
+   "t": "p",
+   "en": "We're going somewhere with this.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.1.1",
+   "t": "p",
+   "en": "Suppose my mother is under 100 years old, and I am under 200 years old. ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ Who is older?",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.2.1",
+   "t": "p",
+   "en": "You're allowed to use common sense for this one.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.3.1",
+   "t": "p",
+   "en": "my mother",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.4.1.1.1.0",
+   "t": "p",
+   "en": "Anyone caught trying to come up with a scenario in which I am older than my mother will be sent to maximum security grad school.",
+   "zh": null
+  },
+  {
+   "i": "7.1.6.4.1",
+   "t": "p",
+   "en": "Under any reasonable assumptions ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ , my mother is older than I am.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.1.1.0.0",
+   "t": "li",
+   "en": "True or False: for fixed positive constants ⟦1⟧ , ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ , with ⟦13⟧ ,⟦16⟧",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.1.1.0.1",
+   "t": "li",
+   "en": "True or False: for a function ⟦1⟧ and fixed constants ⟦4⟧ , ⟦7⟧ , and ⟦10⟧ , with ⟦13⟧ , the ⟦16⟧ -interval midpoint approximation of ⟦19⟧ is more accurate than the ⟦22⟧ -interval trapezoidal approximation.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.2.1",
+   "t": "p",
+   "en": "For part (b), consider Question⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.3.1",
+   "t": "p",
+   "en": "(a) true",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.3.2",
+   "t": "p",
+   "en": "(b) false",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.1",
+   "t": "p",
+   "en": "(a) Since both expressions are positive, and ⟦1⟧, the inequality is true.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.2",
+   "t": "p",
+   "en": "(b) False. The reasoning is the same as in Question⟨1⟩⟨/1⟩. The ⟨3⟩error bound⟨/3⟩ given by Theorem⟨5⟩⟨/5⟩ is always better for the trapezoid rule, but this doesn't necessarily mean the ⟨7⟩error⟨/7⟩ is better.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.3",
+   "t": "p",
+   "en": "To see how the trapezoid approximation could be better than the corresponding midpoint approximation in some cases, consider the function ⟦1⟧ sketched below.",
+   "zh": null
+  },
+  {
+   "i": "7.1.7.4.5",
+   "t": "p",
+   "en": "The trapezoidal approximation of ⟦1⟧ with ⟦3⟧ misses the thin spike, and gives a mild underapproximation. By contrast, the midpoint approximation with ⟦5⟧ takes the spike as the height of the entire region, giving a vast overapproximation.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.1.0.0",
+   "t": "p",
+   "en": "2015A",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.2.1.0.0",
+   "t": "p",
+   "en": "When ⟦1⟧ is positive and concave up, any trapezoidal rule approximation for ⟦3⟧ will be an upper estimate for ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.2.2",
+   "t": "p",
+   "en": "Decide whether the following statement is true or false. If false, provide a counterexample. If true, provide a brief justification.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.3.1",
+   "t": "p",
+   "en": "Draw a sketch.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.4.1",
+   "t": "p",
+   "en": "True. Because ⟦1⟧ is positive and concave up, the graph of ⟦3⟧ is always below the top edges of the trapezoids used in the trapezoidal rule.",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.8.5.1",
+   "t": "p",
+   "en": "True. Because ⟦1⟧ is positive and concave up, the graph of ⟦3⟧ is always below the top edges of the trapezoids used in the trapezoidal rule.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.1.1",
+   "t": "p",
+   "en": "Give a polynomial ⟦1⟧ with the property that the Simpson's rule approximation of ⟦3⟧ is exact for all ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.2.1",
+   "t": "p",
+   "en": "The error bound for the approximation is given in Theorem⟨1⟩⟨/1⟩ in the text. You want this bound to be zero.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.3.1",
+   "t": "p",
+   "en": "Any polynomial of degree at most 3 will do. For example, ⟦1⟧, or ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.1",
+   "t": "p",
+   "en": "According to Theorem⟨1⟩⟨/1⟩ in the text, the error associated with the Simpson's rule approximation is no more than ⟦3⟧, where ⟦5⟧ is a constant such that ⟦7⟧ for all ⟦9⟧ in ⟦11⟧. If ⟦13⟧, then the error is no more than 0 regardless of ⟦15⟧, ⟦17⟧, or ⟦19⟧--that is, the approximation is exact.",
+   "zh": null
+  },
+  {
+   "i": "7.1.9.4.2",
+   "t": "p",
+   "en": "Any polynomial ⟦1⟧ of degree at most 3 has ⟦3⟧ for all ⟦5⟧. So, any polynomial of degree at most 3 is an acceptable answer. For example, ⟦7⟧, or ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.0.0",
+   "t": "p",
+   "en": "Questions ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ ask you to approximate a given integral using the formulas in Equations⟨5⟩⟨/5⟩, ⟨7⟩⟨/7⟩, and ⟨9⟩⟨/9⟩ in the text.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.1.1",
+   "t": "p",
+   "en": "Write out all three approximations of ⟦1⟧ with ⟦3⟧. (That is: midpoint, trapezoidal, and Simpson's.) You do not need to simplify your answers.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.2.1",
+   "t": "p",
+   "en": "Follow the formulas in Equations⟨1⟩⟨/1⟩, ⟨3⟩⟨/3⟩, and ⟨5⟩⟨/5⟩ in the text.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.1",
+   "t": "p",
+   "en": "Midpoint: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.2",
+   "t": "p",
+   "en": "Trapezoidal: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.3.3",
+   "t": "p",
+   "en": "Simpson's: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.0",
+   "t": "li",
+   "en": "For all three approximations, ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.1.0",
+   "t": "p",
+   "en": "For the trapezoidal rule and Simpson's rule, the ⟦1⟧-values where we evaluate ⟦3⟧ start at ⟦5⟧ and move up by ⟦7⟧: ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧, and ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.2.0",
+   "t": "p",
+   "en": "For the midpoint rule, the ⟦1⟧-values where we evaluate ⟦3⟧ start at ⟦5⟧ and move up by ⟦7⟧: ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.3",
+   "t": "li",
+   "en": "Following Equation⟨1⟩⟨/1⟩, the midpoint rule approximation is: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.4",
+   "t": "li",
+   "en": "Following Equation⟨1⟩⟨/1⟩, the trapezoidal rule approximation is: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.1.4.1.0.5",
+   "t": "li",
+   "en": "Following Equation⟨1⟩⟨/1⟩, the Simpson's rule approximation is: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.1.0.0",
+   "t": "p",
+   "en": "M121 2012A",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.2.1",
+   "t": "p",
+   "en": "Find the midpoint rule approximation to ⟦1⟧ with ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.3.1",
+   "t": "p",
+   "en": "See Section⟨1⟩⟨/1⟩. You should be able to simplify your answer to an exact value (in terms of ⟦3⟧).",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.1",
+   "t": "p",
+   "en": "By Equation⟨1⟩⟨/1⟩, the midpoint rule approximation to ⟦3⟧ with ⟦5⟧ is ⟦7⟧ where ⟦9⟧ and ⟦11⟧ For this problem, ⟦13⟧, ⟦15⟧ and ⟦17⟧, so that ⟦19⟧ and ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.2.5.3",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.3.0",
+   "t": "p",
+   "en": "Questions⟨1⟩⟨/1⟩ though ⟨3⟩⟨/3⟩ ask you to approximate a quantity based on observed data.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.1.0.0",
+   "t": "p",
+   "en": "1997D",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.1",
+   "t": "p",
+   "en": "The solid ⟦1⟧ is 40 cm high and the horizontal cross sections are circular disks. The table below gives the diameters of the cross sections in centimeters at 10 cm intervals. Use the trapezoidal rule to estimate the volume of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.0",
+   "t": "td",
+   "en": "height",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.2",
+   "t": "td",
+   "en": "10",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.3",
+   "t": "td",
+   "en": "20",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.4",
+   "t": "td",
+   "en": "30",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.0.5",
+   "t": "td",
+   "en": "40",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.0",
+   "t": "td",
+   "en": "diameter",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.1",
+   "t": "td",
+   "en": "24",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.2",
+   "t": "td",
+   "en": "16",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.3",
+   "t": "td",
+   "en": "10",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.4",
+   "t": "td",
+   "en": "6",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.2.2.0.0.1.5",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.3.1",
+   "t": "p",
+   "en": "See Section⟨1⟩⟨/1⟩. To set up the volume integral, see Example ⟨3⟩⟨/3⟩. Note the dimensions given for the cross sections are diameters, not radii.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ denote the diameter at height ⟦3⟧. As in Example ⟨5⟩⟨/5⟩, we slice ⟦7⟧ into thin horizontal ⟨9⟩pancakes⟨/9⟩, which in this case are circular.",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.3.0.0",
+   "t": "li",
+   "en": "We are told that the pancake at height ⟦1⟧ is a circular disk of diameter ⟦4⟧ and so",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.3.0.1",
+   "t": "li",
+   "en": "has cross-sectional area ⟦1⟧ and thickness ⟦4⟧ and hence",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.3.0.2",
+   "t": "li",
+   "en": "has volume ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.4.5.4",
+   "t": "p",
+   "en": "Hence the volume of ⟦1⟧ is ⟦3⟧ where we have approximated the integral using the trapezoidal rule with ⟦5⟧, and used a calculator to get a decimal approximation.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.1.0.0",
+   "t": "p",
+   "en": "1996D",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.1",
+   "t": "p",
+   "en": "A ⟦1⟧ metre long cedar log has cross sections that are approximately circular. The diameters of the log, measured at one metre intervals, are given below:",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.0",
+   "t": "td",
+   "en": "metres from left end of log",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.2",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.3",
+   "t": "td",
+   "en": "2",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.4",
+   "t": "td",
+   "en": "3",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.5",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.6",
+   "t": "td",
+   "en": "5",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.0.7",
+   "t": "td",
+   "en": "6",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.0",
+   "t": "td",
+   "en": "diameter in metres",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.1",
+   "t": "td",
+   "en": "1.2",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.2",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.3",
+   "t": "td",
+   "en": "0.8",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.4",
+   "t": "td",
+   "en": "0.8",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.5",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.6",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.2.0.0.1.7",
+   "t": "td",
+   "en": "1.2",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.2.3",
+   "t": "p",
+   "en": "Use Simpson's Rule to estimate the volume of the log.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.3.1",
+   "t": "p",
+   "en": "See Section ⟨1⟩⟨/1⟩ and compare to Question⟨3⟩⟨/3⟩. Note the table gives diameters, not radii.",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.1.7.0",
+   "t": "li",
+   "en": "radius ⟦1⟧ ,",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.1.7.1",
+   "t": "li",
+   "en": "width ⟦1⟧ , and so",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.1.7.2",
+   "t": "li",
+   "en": "volume ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the diameter a distance ⟦3⟧ from the left end of the log. If we slice our log into thin disks, the disks ⟦5⟧ metres from the left end of the log has ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.5.5.3",
+   "t": "p",
+   "en": "Using Simpson's Rule with ⟦1⟧, the volume of the log is: ⟦3⟧ where we used a calculator to approximate the decimal value.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.1.0.0",
+   "t": "p",
+   "en": "1998A",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.1",
+   "t": "p",
+   "en": "The circumference of an 8 metre high tree at different heights above the ground is given in the table below. Assume that all horizontal cross-sections of the tree are circular disks.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.0",
+   "t": "td",
+   "en": "height (metres)",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.2",
+   "t": "td",
+   "en": "2",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.3",
+   "t": "td",
+   "en": "4",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.4",
+   "t": "td",
+   "en": "6",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.0.5",
+   "t": "td",
+   "en": "8",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.0",
+   "t": "td",
+   "en": "circumference (metres)",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.1",
+   "t": "td",
+   "en": "1.2",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.2",
+   "t": "td",
+   "en": "1.1",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.3",
+   "t": "td",
+   "en": "1.3",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.4",
+   "t": "td",
+   "en": "0.9",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.2.0.0.1.5",
+   "t": "td",
+   "en": "0.2",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.2.3",
+   "t": "p",
+   "en": "Use Simpson's rule to approximate the volume of the tree.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.1",
+   "t": "p",
+   "en": "See §⟨1⟩⟨/1⟩. To set up the volume integral, see Example ⟨3⟩⟨/3⟩, or Question⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.3.2",
+   "t": "p",
+   "en": "Note that the table gives the circumference, not radius, of the tree at a given height.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.1",
+   "t": "p",
+   "en": "At height ⟦1⟧ metres, let the circumference of the tree be ⟦3⟧. The corresponding radius is ⟦5⟧, so the corresponding cross-sectional area is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.6.5.3",
+   "t": "p",
+   "en": "The height of a very thin cross-sectional disk is ⟦1⟧, so the volume of a cross-sectional disk is ⟦3⟧. Therefore, total volume of the tree is: ⟦5⟧ where we used Simpson's rule with ⟦7⟧ and ⟦9⟧ to approximate the value of the integral based on the values of ⟦11⟧ given in the table.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.1.0.0",
+   "t": "p",
+   "en": "2001A",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.1",
+   "t": "p",
+   "en": "By measuring the areas enclosed by contours on a topographic map, a geologist determines the cross sectional areas ⟦1⟧ in ⟦3⟧ of a ⟦5⟧ m high hill. The table below gives the cross sectional area ⟦7⟧ at various heights ⟦9⟧. The volume of the hill is ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.2",
+   "t": "td",
+   "en": "10",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.3",
+   "t": "td",
+   "en": "20",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.4",
+   "t": "td",
+   "en": "30",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.5",
+   "t": "td",
+   "en": "40",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.6",
+   "t": "td",
+   "en": "50",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.0.7",
+   "t": "td",
+   "en": "60",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.1",
+   "t": "td",
+   "en": "10,200",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.2",
+   "t": "td",
+   "en": "9,200",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.3",
+   "t": "td",
+   "en": "8,000",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.4",
+   "t": "td",
+   "en": "7,100",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.5",
+   "t": "td",
+   "en": "4,500",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.6",
+   "t": "td",
+   "en": "2,400",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.2.0.0.1.7",
+   "t": "td",
+   "en": "100",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.3.0.0",
+   "t": "li",
+   "en": "If the geologist uses the Trapezoidal Rule to estimate the volume of the hill, what will be their estimate, to the nearest 1,000⟦1⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.2.3.0.1",
+   "t": "li",
+   "en": "What will be the geologist's estimate of the volume of the hill if they use Simpson's Rule instead of the Trapezoidal Rule?",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.3.1",
+   "t": "p",
+   "en": "(a) 363,500",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.3.2",
+   "t": "p",
+   "en": "(b) 367,000",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.1",
+   "t": "p",
+   "en": "For both approximations, ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.2",
+   "t": "p",
+   "en": "(a) The Trapezoidal Rule gives ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.7.4.3",
+   "t": "p",
+   "en": "(b) Simpson's Rule gives ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.1.0.0",
+   "t": "p",
+   "en": "2013A",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.1",
+   "t": "p",
+   "en": "The graph below applies to both parts (a) and (b).",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.3.0.0",
+   "t": "li",
+   "en": "Use the Trapezoidal Rule, with ⟦1⟧ , to estimate the area under the graph between ⟦4⟧ and ⟦7⟧ . Simplify your answer completely.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.2.3.0.1",
+   "t": "li",
+   "en": "Use Simpson's Rule, with ⟦1⟧ , to estimate the area under the graph between ⟦4⟧ and ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.3.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.1",
+   "t": "p",
+   "en": "Call the curve in the graph ⟦1⟧. It looks like ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.2",
+   "t": "p",
+   "en": "We're estimating ⟦1⟧ with ⟦3⟧, so ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.3",
+   "t": "p",
+   "en": "(a) The trapezoidal rule gives ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.8.4.4",
+   "t": "p",
+   "en": "(b) Simpson's rule gives ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.9.0",
+   "t": "p",
+   "en": "In Questions⟨1⟩⟨/1⟩ through ⟨3⟩⟨/3⟩, we practice finding error bounds for our approximations.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.1.0.0",
+   "t": "p",
+   "en": "2016Q4",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.2.1",
+   "t": "p",
+   "en": "The integral ⟦1⟧ is estimated using the Midpoint Rule with ⟦3⟧ intervals. Show that the absolute error in this approximation is at most ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.2.2",
+   "t": "p",
+   "en": "You may use the fact that when approximating ⟦1⟧ with the Midpoint Rule using ⟦3⟧ points, the absolute value of the error is at most ⟦5⟧ when ⟦7⟧ for all ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.3.1",
+   "t": "p",
+   "en": "The main step is to find an appropriate value of ⟦1⟧. It is ⟨3⟩not necessary⟨/3⟩ to find the smallest possible ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.4.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ and ⟦5⟧ Since ⟦7⟧ when ⟦9⟧, and ⟦11⟧ and ⟦13⟧ for all ⟦15⟧, we have ⟦17⟧ We can therefore choose ⟦19⟧, and it follows that the error is at most ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.10.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. Then ⟦3⟧ and ⟦5⟧ Since ⟦7⟧ when ⟦9⟧, and ⟦11⟧ and ⟦13⟧ for all ⟦15⟧, we have ⟦17⟧ We can therefore choose ⟦19⟧, and it follows that the error is at most ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.1.0.0",
+   "t": "p",
+   "en": "2016Q4",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.2.1",
+   "t": "p",
+   "en": "The total error using the midpoint rule with ⟦1⟧ subintervals to approximate the integral of ⟦3⟧ over ⟦5⟧ is bounded by ⟦7⟧, if ⟦9⟧ for all ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.2.2",
+   "t": "p",
+   "en": "Using this bound, if the integral ⟦1⟧ is approximated using the midpoint rule with ⟦3⟧ subintervals, what is the largest possible error between the approximation ⟦5⟧ and the true value of the integral?",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.3.1",
+   "t": "p",
+   "en": "The main step is to find ⟦1⟧. This question is unusual in that its wording requires you to find the smallest possible allowed ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.1",
+   "t": "p",
+   "en": "Setting ⟦1⟧ and ⟦3⟧, we compute ⟦5⟧. The largest value of ⟦7⟧ on the interval ⟦9⟧ occurs at ⟦11⟧, so we can take ⟦13⟧. Thus the total error for the midpoint rule with ⟦15⟧ points is bounded by ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.2.1.1.0",
+   "t": "p",
+   "en": "This is what the error bound always tells us.",
+   "zh": null
+  },
+  {
+   "i": "7.2.11.5.2",
+   "t": "p",
+   "en": "That is: we are guaranteed our absolute error is certainly no more ⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ than ⟦3⟧, and using the bound stated in the problem we cannot give a better guarantee. (The second part of the previous sentence comes from the fact that we used the smallest possible ⟦5⟧: if we had used a larger value of ⟦7⟧, we would still have some true statement about the error, for example ⟨9⟩the error is no more than ⟦9.1⟧ ,⟨/9⟩ but it would not be the ⟨11⟩best⟨/11⟩ true statement we could make.)",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.1.0.0",
+   "t": "p",
+   "en": "2016A",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.1.3.0",
+   "t": "li",
+   "en": "Write down the Simpson's Rule approximation to ⟦1⟧ with ⟦4⟧ . Leave your answer in calculator-ready form.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.1.3.1",
+   "t": "li",
+   "en": "Which method of approximating ⟦1⟧ results in a smaller error bound: the Midpoint Rule with ⟦4⟧ intervals, or Simpson's Rule with ⟦7⟧ intervals? You may use the formulas ⟦10⟧ where ⟦13⟧ is an upper bound for ⟦16⟧ and ⟦19⟧ is an upper bound for ⟦22⟧ , and ⟦25⟧ and ⟦28⟧ are the absolute errors arising from the midpoint rule and Simpson's rule, respectively.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.2.1",
+   "t": "p",
+   "en": "Both parts of this question concern the integral ⟦1⟧. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.3.1",
+   "t": "p",
+   "en": "The main steps in part (b) are to find the smallest possible values of ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.4.2",
+   "t": "p",
+   "en": "(b) Simpson's Rule results in a smaller error bound.",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.5.1",
+   "t": "p",
+   "en": "(a) Since ⟦1⟧, ⟦3⟧ and ⟦5⟧, we have ⟦7⟧, and so ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧, and ⟦21⟧. Since Simpson's Rule with ⟦23⟧ in general is ⟦25⟧ the desired approximation is ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.12.5.2",
+   "t": "p",
+   "en": "(b) Here ⟦1⟧, which has derivatives ⟦3⟧ For ⟦5⟧, ⟦7⟧ runs from ⟦9⟧ to ⟦11⟧, so the maximum absolute values are found at ⟦13⟧, giving ⟦15⟧ and ⟦17⟧. Consequently, for the Midpoint Rule with ⟦19⟧, ⟦21⟧ whereas for Simpson's Rule with ⟦23⟧, ⟦25⟧ Since ⟦27⟧, Simpson's Rule results in a smaller error bound.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.1.0.0",
+   "t": "p",
+   "en": "M105 2013A",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.1",
+   "t": "p",
+   "en": "Find a bound for the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧. Do not write down the Simpson's rule approximation ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.2.2",
+   "t": "p",
+   "en": "In general the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧ steps is bounded by ⟦5⟧ where ⟦7⟧ and ⟦9⟧ for all ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.3.1",
+   "t": "p",
+   "en": "As usual, the biggest part of this problem is finding ⟦1⟧. Don't be thrown off by the error bound being given slightly differently from Theorem⟨3⟩⟨/3⟩ in the text: these expressions are equivalent, since ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.1",
+   "t": "p",
+   "en": "In general the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧ steps is bounded by ⟦5⟧ where ⟦7⟧ and ⟦9⟧ for all ⟦11⟧. In this case, ⟦13⟧, ⟦15⟧, ⟦17⟧ and ⟦19⟧. We need to find ⟦21⟧, so we differentiate.",
+   "zh": null
+  },
+  {
+   "i": "7.2.13.5.2",
+   "t": "p",
+   "en": "⟦0⟧ and ⟦2⟧ So we may take ⟦4⟧ and ⟦6⟧, which leads to ⟦8⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.1.0.0",
+   "t": "p",
+   "en": "M105 2012A",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.1",
+   "t": "p",
+   "en": "Find a bound for the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧. Do not write down the Simpson's rule approximation ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.2.2",
+   "t": "p",
+   "en": "In general, the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧ steps is bounded by ⟦5⟧ where ⟦7⟧ and ⟦9⟧ for all ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.3.1",
+   "t": "p",
+   "en": "The function ⟦1⟧ is positive and decreasing, so its maximum occurs when ⟦3⟧ is as small as possible.",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.14.5.1",
+   "t": "p",
+   "en": "In general, the error in approximating ⟦1⟧ using Simpson's rule with ⟦3⟧ steps is bounded by ⟦5⟧ where ⟦7⟧ and ⟦9⟧ for all ⟦11⟧. In this case, ⟦13⟧, ⟦15⟧, ⟦17⟧ and ⟦19⟧. We need to find ⟦21⟧, so we differentiate. ⟦23⟧ Since ⟦25⟧, we see ⟦27⟧ is a positive, decreasing function. So, its maximum occurs when ⟦29⟧ is as small as possible. In the interval ⟦31⟧, that means ⟦33⟧. ⟦35⟧ So, we take ⟦37⟧ and ⟦39⟧. ⟦41⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.1.0.0",
+   "t": "p",
+   "en": "2012A",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.2.0.0",
+   "t": "li",
+   "en": "Write down the trapezoidal approximation ⟦1⟧ for ⟦4⟧ . ⟨7⟩You do not need to simplify your answer.⟨/7⟩",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.2.0.1",
+   "t": "li",
+   "en": "Write down the Simpson's approximation ⟦1⟧ for ⟦4⟧ . ⟨7⟩You do not need to simplify your answer.⟨/7⟩",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.2.2.0.2",
+   "t": "li",
+   "en": "Without computing ⟦1⟧ , find an upper bound for ⟦4⟧ . You may use the fact that if ⟦7⟧ on the interval ⟦10⟧ , then the error in using ⟦13⟧ to approximate ⟦16⟧ has absolute value less than or equal to ⟦19⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.3.1",
+   "t": "p",
+   "en": "Since ⟦1⟧ is a decreasing function when ⟦3⟧, look for its maximum value when ⟦5⟧ is as small as possible.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧,",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.4.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.1",
+   "t": "p",
+   "en": "For both approximations, ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧ and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.2",
+   "t": "p",
+   "en": "Then ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.4",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.5",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.15.5.6",
+   "t": "p",
+   "en": "(c) In this case, ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧. We need to find ⟦9⟧, so we differentiate. ⟦11⟧ So, ⟦13⟧ We take ⟦15⟧. ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.1.0.0",
+   "t": "p",
+   "en": "M121 2000A",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.1",
+   "t": "p",
+   "en": "A function ⟦1⟧ satisfies ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧. Also, it is known to satisfy ⟦13⟧ for ⟦15⟧ and all positive integers ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.2.0.0",
+   "t": "li",
+   "en": "Find the best Trapezoidal Rule and Simpson's Rule approximations that you can for ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.2.2.0.1",
+   "t": "li",
+   "en": "Determine the maximum possible sizes of errors in the approximations you gave in part (a). Recall that if a function ⟦1⟧ satisfies ⟦4⟧ on ⟦7⟧ , then ⟦10⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.3.1",
+   "t": "p",
+   "en": "The ⟨1⟩best ... approximations that you can⟨/1⟩ means using the maximum number of intervals, given the information available.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.3.2",
+   "t": "p",
+   "en": "The final sentence in part (b) is just a re-statement of the error bounds we're familiar with from Theorem⟨1⟩⟨/1⟩ in the text. The information ⟦3⟧ gives you values of ⟦5⟧ and ⟦7⟧ when you set ⟦9⟧ and ⟦11⟧, respectively.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.1",
+   "t": "p",
+   "en": "Set ⟦1⟧ and ⟦3⟧. Since we have information about ⟦5⟧ when ⟦7⟧ is 0, 2, 4, 6, and 8, we set ⟦9⟧, so ⟦11⟧. (Recall with the trapezoid rule and Simpson's rule, ⟦13⟧ intervals actually uses the value of the function at 5 points.)",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.2.5.1.0",
+   "t": "p",
+   "en": "The information ⟦1⟧, with ⟦3⟧, tells us ⟦5⟧ for all ⟦7⟧ in the interval ⟦9⟧. So, we take ⟦11⟧ (also called ⟦13⟧ in your text) to be ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.2.5.1.2",
+   "t": "p",
+   "en": "Then the absolute error associated with our trapezoid rule approximation is at most ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.2.5.1.4",
+   "t": "p",
+   "en": "For ⟦1⟧, we see ⟦3⟧ for all ⟦5⟧ in the interval ⟦7⟧. So, we take ⟦9⟧ (also called ⟦11⟧ in your text) to be ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.2.5.1.6",
+   "t": "p",
+   "en": "Then the absolute error associated with our Simpson's rule approximation is at most ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.16.5.2",
+   "t": "p",
+   "en": "We could perform the trapezoidal approximations with fewer intervals, for example ⟦1⟧, but this would involve ignoring some of the points we're given. Since the question asks for the best estimation we can give, we use ⟦3⟧ intervals and no fewer. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.1.0.0",
+   "t": "p",
+   "en": "2014A",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.2.1",
+   "t": "p",
+   "en": "Consider the trapezoidal rule for making numerical approximations to ⟦1⟧. The error for the trapezoidal rule satisfies ⟦3⟧ , where ⟦5⟧ for ⟦7⟧. If ⟦9⟧ for ⟦11⟧, find a value of ⟦13⟧ to guarantee the trapezoidal rule will give an approximation for ⟦15⟧ with absolute error, ⟦17⟧, less than ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.3.1",
+   "t": "p",
+   "en": "Set the error bound to be less than ⟦1⟧, then solve for ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.4.1",
+   "t": "p",
+   "en": "Any ⟦1⟧ works.",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.2.17.5.1",
+   "t": "p",
+   "en": "In this case, ⟦1⟧, ⟦3⟧. Since ⟦5⟧ over the relevant interval, we take ⟦7⟧. (Remember ⟦9⟧ is an upper bound on ⟦11⟧, not ⟦13⟧.) So we need ⟦15⟧ to obey ⟦17⟧ One obvious allowed ⟦19⟧ is ⟦21⟧. Since ⟦23⟧, and ⟦25⟧ has to be a whole number, any ⟦27⟧ works.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.1.0.0",
+   "t": "p",
+   "en": "1996A",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.2.1",
+   "t": "p",
+   "en": "A swimming pool has the shape shown in the figure below. The vertical cross-sections of the pool are semi-circular disks. The distances in feet across the pool are given in the figure at 2--foot intervals along the sixteen--foot length of the pool. Use Simpson's Rule to estimate the volume of the pool.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.3.1",
+   "t": "p",
+   "en": "See Section ⟨1⟩⟨/1⟩. To set up the volume integral, see Example ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.3.2",
+   "t": "p",
+   "en": "Since the cross-sections of the pool are semi-circular disks, a section that is ⟦1⟧ metres across will have area ⟦3⟧ square feet. Based on the drawing, you may assume the very ends of the pool have distance 0 feet across.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.5.1",
+   "t": "p",
+   "en": "Denote by ⟦1⟧ the width of the pool ⟦3⟧ feet from the left-hand end. From the sketch, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧, ⟦19⟧ and ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.5.2",
+   "t": "p",
+   "en": "A cross-section of the pool ⟦1⟧ feet from the left end is half of a circular disk with diameter ⟦3⟧ (so, radius ⟦5⟧) and thickness ⟦7⟧. So, the volume of the part of the pool with ⟦9⟧--coordinate running from ⟦11⟧ to ⟦13⟧ is ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.0.5.3",
+   "t": "p",
+   "en": "The total volume is given by the following integral. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.1.0.0",
+   "t": "p",
+   "en": "2002A,M121 2002A",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.1",
+   "t": "p",
+   "en": "A piece of wire 1m long with radius 1mm is made in such a way that the density varies in its cross-section, but is radially symmetric (that is, the local density ⟦1⟧ in ⟦3⟧ depends only on the distance ⟦5⟧ in mm from the centre of the wire). Take as given that the total mass ⟦7⟧ of the wire in kg is given by ⟦9⟧ Data from the manufacturer is given below:",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.0.1",
+   "t": "td",
+   "en": "0",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.0.2",
+   "t": "td",
+   "en": "1/4",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.0.3",
+   "t": "td",
+   "en": "1/2",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.0.4",
+   "t": "td",
+   "en": "3/4",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.0.5",
+   "t": "td",
+   "en": "1",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.1.1",
+   "t": "td",
+   "en": "8051",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.1.2",
+   "t": "td",
+   "en": "8100",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.1.3",
+   "t": "td",
+   "en": "8144",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.1.4",
+   "t": "td",
+   "en": "8170",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.2.0.0.1.5",
+   "t": "td",
+   "en": "8190",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.3.0.0",
+   "t": "li",
+   "en": "Find the best Trapezoidal Rule approximation that you can for ⟦1⟧ based on the data in the table.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.2.3.0.1",
+   "t": "li",
+   "en": "Suppose that it is known that ⟦1⟧ and ⟦4⟧ for all values of ⟦7⟧ . Determine the maximum possible size of the error in the approximation you gave in part (a). Recall that if a function ⟦10⟧ satisfies ⟦13⟧ on ⟦16⟧ , then ⟦19⟧ where ⟦22⟧ and ⟦25⟧ is the Trapezoidal Rule approximation to ⟦28⟧ using ⟦31⟧ subintervals.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.1",
+   "t": "p",
+   "en": "See Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.2",
+   "t": "p",
+   "en": "Don't get caught up in the interpretation of the integral. It's nice to see how integrals can be used, but for this problem, you're still just approximating the integral given, and bounding the error.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.3.3",
+   "t": "p",
+   "en": "When you find the second derivative to bound your error, pay attention to the difference between the integrand and ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.5.1",
+   "t": "p",
+   "en": "(a) The Trapezoidal Rule with ⟦1⟧, ⟦3⟧, ⟦5⟧, and ⟦7⟧ gives: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.1.5.2",
+   "t": "p",
+   "en": "(b) Using the product rule, the integrand ⟦1⟧ obeys ⟦3⟧ and hence, for ⟦5⟧, ⟦7⟧ So, ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.1.0.0",
+   "t": "p",
+   "en": "1997A",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.2.1.5.0",
+   "t": "li",
+   "en": "Use Simpson's rule with 6 subintervals to approximate ⟦1⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.2.1.5.1.0",
+   "t": "p",
+   "en": "How many subintervals are required in order to guarantee that the absolute error is less than ⟦1⟧?",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.2.1.5.1.2",
+   "t": "p",
+   "en": "Note that if ⟦1⟧ is the error using ⟦3⟧ subintervals, then ⟦5⟧ where ⟦7⟧ is the maximum absolute value of the fourth derivative of the function being integrated and ⟦9⟧ and ⟦11⟧ are the end points of the interval.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.2.1",
+   "t": "p",
+   "en": "Simpson's rule can be used to approximate ⟦1⟧, since ⟦3⟧. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.3.1",
+   "t": "p",
+   "en": "See Example ⟨1⟩⟨/1⟩. You'll want to use a calculator for the approximation in (a), and for finding the appropriate number of intervals in (b). Remember that Simpson's rule requires an even number of intervals.",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ with ⟦3⟧ even",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.5.1",
+   "t": "p",
+   "en": "(a) Let ⟦1⟧, ⟦3⟧, ⟦5⟧ and ⟦7⟧. Using Simpson's rule: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.2.5.2",
+   "t": "p",
+   "en": "(b) The integrand is ⟦1⟧. The first four derivatives of ⟦3⟧ are: ⟦5⟧ On the interval ⟦7⟧, the fourth derivative is never bigger in magnitude than ⟦9⟧. ⟦11⟧ So, any even number greater than or equal to 12 will do.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.1.0.0",
+   "t": "p",
+   "en": "1997D",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.2.1.9.0",
+   "t": "li",
+   "en": "Estimate the maximum absolute error in using ⟦1⟧ to approximate ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.2.1.9.1",
+   "t": "li",
+   "en": "How large should ⟦1⟧ be in order to ensure that ⟦4⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.2.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ and let ⟦3⟧ be the Simpson's rule approximation to ⟦5⟧ using ⟦7⟧ subintervals. ⟦9⟧ Note: The graph of ⟦11⟧, where ⟦13⟧, is shown below. The absolute error in the Simpson's rule approximation is bounded by ⟦15⟧ when ⟦17⟧ on the interval ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.3.1",
+   "t": "p",
+   "en": "See Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.3.2",
+   "t": "p",
+   "en": "Rather than calculating the fourth derivative of the integrand, use the graph to find the largest absolute value it attains over our interval.",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.4.1",
+   "t": "p",
+   "en": "(a) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.4.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧ with ⟦3⟧ even",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.5.1",
+   "t": "p",
+   "en": "(a) From the figure, we see that the magnitude of ⟦1⟧ never exceeds 310 for ⟦3⟧. So, the absolute error is bounded by ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.3.5.2",
+   "t": "p",
+   "en": "(b) We want to choose ⟦1⟧ such that: ⟦3⟧ For Simpson's rule, ⟦5⟧ must be even, so any even integer obeying ⟦7⟧ will guarantee us the requisite accuracy.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.1.0.0",
+   "t": "p",
+   "en": "2000D",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.2.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.2.1",
+   "t": "p",
+   "en": "Define a function ⟦1⟧ and an integral ⟦3⟧ by ⟦5⟧ Estimate how many subdivisions are needed to calculate ⟦7⟧ to five decimal places of accuracy using the trapezoidal rule.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.2.2",
+   "t": "p",
+   "en": "Note that if ⟦1⟧ is the error using ⟦3⟧ subintervals, then ⟦5⟧, where ⟦7⟧ is the maximum absolute value of the second derivative of the function being integrated and ⟦9⟧ and ⟦11⟧ are the limits of integration.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.3.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.3.1",
+   "t": "p",
+   "en": "See Example ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.3.2",
+   "t": "p",
+   "en": "You'll have to differentiate ⟦1⟧. To that end, you may also want to review the fundamental theorem of calculus and, in particular, Example ⟨3⟩⟨/3⟩.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.3.3",
+   "t": "p",
+   "en": "You don't have to find the best possible value for ⟦1⟧. A reasonable upper bound on ⟦3⟧ will do.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.3.4",
+   "t": "p",
+   "en": "To have five decimal places of accuracy, your error must be less than 0.000005. This ensures that, if you round your approximation to five decimal places, they will all be correct.",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.4.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.5.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.4.5.1",
+   "t": "p",
+   "en": "Let ⟦1⟧. By the Fundamental Theorem of Calculus Part 1, ⟦3⟧. By its definition, ⟦5⟧, so we use the chain rule to differentiate ⟦7⟧. ⟦9⟧ Since ⟦11⟧, we have ⟦13⟧ and, for ⟦15⟧, ⟦17⟧. When the trapezoidal rule with ⟦19⟧ subintervals is applied, the resulting error ⟦21⟧ obeys ⟦23⟧ Any integer ⟦25⟧ will do.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.1.3.1.0",
+   "t": "p",
+   "en": "For example, ⟦1⟧ will do, but you don't need to know what ⟦3⟧ is for this problem.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.1",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a function ⟨3⟩⟨3.0⟩Footnote⟨/3.0⟩⟦3.1⟧⟨/3⟩ with ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.2.0.0",
+   "t": "li",
+   "en": "Show that ⟦1⟧ whenever ⟦4⟧ is in the interval ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.2.0.1",
+   "t": "li",
+   "en": "Find the maximum value of ⟦1⟧ over the interval ⟦4⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.2.0.2",
+   "t": "li",
+   "en": "Assuming ⟦1⟧ , how many intervals should you use to approximate ⟦4⟧ to within ⟦7⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.1.2.0.3",
+   "t": "li",
+   "en": "Using the value of ⟦1⟧ you found in (b), how many intervals should you use to approximate ⟦4⟧ to within ⟦7⟧ ?",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.2.1",
+   "t": "p",
+   "en": "To find the maximum value of ⟦1⟧, check its critical points and endpoints.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.3.1",
+   "t": "p",
+   "en": "(a) When ⟦1⟧, then ⟦3⟧ and ⟦5⟧, so ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.3.2",
+   "t": "p",
+   "en": "(b) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.3.3",
+   "t": "p",
+   "en": "(c) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.3.4",
+   "t": "p",
+   "en": "(d) ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1.0.0",
+   "t": "li",
+   "en": "When ⟦1⟧ , then ⟦4⟧ and ⟦7⟧ , so ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1.0.1.0",
+   "t": "p",
+   "en": "To find the maximum value of a function over a closed interval, we test the function's values at the endpoints of the interval and at its critical points inside the interval. The critical points are where the function's derivative is zero or does not exist.",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1.0.1.2",
+   "t": "p",
+   "en": "The function we're trying to maximize is ⟦1⟧ (since our interval only contains nonnegative numbers). So, the critical points occur when ⟦3⟧ or does not exist. We find ⟦5⟧ Using the quotient rule. ⟦7⟧ The only critical point in ⟦9⟧ is ⟦11⟧. So, the extrema of ⟦13⟧ over ⟦15⟧ will occur at its endpoints. Indeed, since ⟦17⟧ for all ⟦19⟧ in ⟦21⟧, ⟦23⟧ is increasing over this interval, so its maximum occurs at ⟦25⟧. That is, ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1.0.2",
+   "t": "li",
+   "en": "The absolute error using the midpoint rule is at most ⟦1⟧ . Using ⟦4⟧ , if we want this to be no more than ⟦7⟧ , we find an acceptable value of ⟦10⟧ with the following calculation: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1.0.3",
+   "t": "li",
+   "en": "The absolute error using the midpoint rule is at most ⟦1⟧ . Using ⟦4⟧ , if we want this to be no more than ⟦7⟧ , we find an acceptable value of ⟦10⟧ with the following calculation: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.5.4.1",
+   "t": "p",
+   "en": "⟦0⟧ Remark: how accurate you want to be in these calculations depends a lot on your circumstances. Imagine, for instance, that you were finding ⟦2⟧ by hand, using this to find ⟦4⟧ by hand, then programming a computer to evaluate the approximation. For a simple integral like this, the difference between computing time for 65 intervals versus 46 is likely to be miniscule. So, there's not much to be gained by the extra work in (b). However, if your original sloppy ⟦6⟧ gave you something like ⟦8⟧, you might want to put some time into improving it, to shorten computation time. Moreover, if you were finding the approximation by hand, the difference between adding 46 terms and adding 65 terms would be considerable, and you would probably want to put in the effort up front to find the most accurate ⟦10⟧ possible.",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.1.1",
+   "t": "p",
+   "en": "Approximate the function ⟦1⟧ with a rational function by approximating the integral ⟦3⟧ using Simpson's rule. Your rational function ⟦5⟧ should approximate ⟦7⟧ with an error of not more than 0.1 for any ⟦9⟧ in the interval ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.2.1",
+   "t": "p",
+   "en": "In using Simpson's rule to approximate ⟦1⟧ with ⟦3⟧ intervals, ⟦5⟧, ⟦7⟧, and ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.4.1",
+   "t": "p",
+   "en": "Before we can take our Simpson's rule approximation of ⟦1⟧, we need to know how many intervals to use. That means we need to bound our error, which means we need to bound ⟦3⟧. ⟦5⟧ So, over the interval ⟦7⟧, ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.4.2",
+   "t": "p",
+   "en": "Now, we can find an appropriate ⟦1⟧ to ensure our error will be be less than 0.1 for any ⟦3⟧ in ⟦5⟧: ⟦7⟧ Since ⟦9⟧ must be even, ⟦11⟧ is enough intervals to guarantee our error is not too high for any ⟦13⟧ in ⟦15⟧. Now we find our Simpson's rule approximation with ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧. The points where we evaluate ⟦25⟧ are: ⟦27⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.6.4.5",
+   "t": "p",
+   "en": "Below is a graph of our approximation ⟦1⟧ and natural logarithm on the same axes. The natural logarithm function is shown red and dashed, while our approximating function is solid blue. Our approximation appears to be quite accurate for small, positive values of ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.1.1",
+   "t": "p",
+   "en": "Using an approximation of the area under the curve ⟦1⟧, show that the constant ⟦3⟧ is in the interval ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.1.2",
+   "t": "p",
+   "en": "You may assume use without proof that ⟦1⟧. You may use a calculator, but only to add, subtract, multiply, and divide.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ , so ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.1.0.1",
+   "t": "li",
+   "en": "If an approximation ⟦1⟧ of the integral ⟦4⟧ has error at most ⟦7⟧ , then ⟦10⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.1.0.2",
+   "t": "li",
+   "en": "Looking at our target interval will tell you how small ⟦1⟧ needs to be, which in turn will tell you how many intervals you need to use.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.1.0.3",
+   "t": "li",
+   "en": "You can show, by considering the numerator and denominator separately, that ⟦1⟧ for every ⟦4⟧ in ⟦7⟧ .",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.2.1.0.4",
+   "t": "li",
+   "en": "If you use Simpson's rule to approximate ⟦1⟧ , you won't need very many intervals to get the requisite accuracy.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.1",
+   "t": "p",
+   "en": "Note: for more detail, see the solutions.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.2",
+   "t": "p",
+   "en": "First, we use Simpson's rule with ⟦1⟧ to approximate ⟦3⟧. The choice of this method (what we're approximating, why ⟦5⟧, etc.) is explained in the solutions--here, we only show that it works. ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.3",
+   "t": "p",
+   "en": "For ease of notation, define ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.4",
+   "t": "p",
+   "en": "Now, we bound the error associated with this approximation. Define ⟦1⟧ and ⟦3⟧, so ⟦5⟧ gives the fourth derivative of ⟦7⟧. When ⟦9⟧, ⟦11⟧ (because ⟦13⟧ is increasing over that interval) and ⟦15⟧ (because ⟦17⟧ is also increasing over that interval), so ⟦19⟧. Now we find the error bound for Simpson's rule with ⟦21⟧, ⟦23⟧, ⟦25⟧, and ⟦27⟧. ⟦29⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.3.5",
+   "t": "p",
+   "en": "So, ⟦1⟧ This was the desired bound.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.1",
+   "t": "p",
+   "en": "First, we want a strategy for approximating ⟦1⟧. Our hints are that involves integrating ⟦3⟧, which is the antiderivative of arctangent, and the number ⟦5⟧, which is the same as ⟦7⟧. With that in mind: ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.2",
+   "t": "p",
+   "en": "Which approximation should we use? We're given the fourth derivative of ⟦1⟧, which is the derivative we need for Simpson's rule. Simpson's rule is also usually quite efficient, and we're very interested in not adding up dozens of terms, so we choose Simpson's rule.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.3",
+   "t": "p",
+   "en": "Now that we've chosen Simpson's rule, we should decide how many intervals to use. In order to bound our error, we need to find a bound for the fourth derivative. To that end, define ⟦1⟧. Then ⟦3⟧, which is positive over the interval ⟦5⟧. So, ⟦7⟧ when ⟦9⟧. Furthermore, let ⟦11⟧. If ⟦13⟧, then ⟦15⟧. Now we can find a reasonable value of ⟦17⟧: ⟦19⟧ So, we take ⟦21⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.4",
+   "t": "p",
+   "en": "We want ⟦1⟧ to look something like ⟦3⟧. Note ⟦5⟧ is half the length of the first interval. Half the length of the second interval is ⟦7⟧. So, we want a value of ⟦9⟧ that is no larger than this. Now we can find our ⟦11⟧: ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.5",
+   "t": "p",
+   "en": "So, we choose ⟦1⟧), and are guaranteed that the absolute error in our approximation will be no more than ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.6",
+   "t": "p",
+   "en": "Since ⟦1⟧, then ⟦3⟧, so: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.7",
+   "t": "p",
+   "en": "Now we can find our Simpson's rule approximation ⟦1⟧: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.8",
+   "t": "p",
+   "en": "As we saw before, the error associated with this approximation is at most ⟦1⟧. So, ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "7.3.7.4.9",
+   "t": "p",
+   "en": "This is precisely what we wanted to show.",
+   "zh": null
+  }
+ ]
+}

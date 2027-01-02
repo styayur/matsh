@@ -1,0 +1,1597 @@
+{
+ "section": "s-vvf-curvature",
+ "source": "b03bd4f489891a0a746fa876fbed4c9ae4f7f819088acfaf72b098763d8c84e6",
+ "count": 265,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Curvature",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How can you measure how fast a path is turning (regardless of the parameterization)?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What is the radius of curvature for a path at a given location?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section helps reinforce why having a unit speed parameterization, as was found in ⟨1⟩⟨/1⟩, is useful. The preview activity sets up the measurement of curvature as a measure of how quickly the path turns (regardless of parameterization). We also bring your attention to the classic calculus approach that is used to define curvature, but a separate theorem ⟨3⟩⟨/3⟩ describes the efficient way to calculate curvature.",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "The second half of this section also includes a brief description of the osculating circle and how that relates to the radius of curvature. This section concludes with our follow-up activity on the driver versus the road analogy.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we defined ⟦3⟧ and ⟦5⟧ to measure the direction of travel and the direction of turning for an oriented curve in space. Both ⟦7⟧ and ⟦9⟧ are unit vectors that are used to capture ⟨11⟩direction⟨/11⟩ aspects of motion. In the next couple of sections, we will look at a few different ways to measure the ⟨13⟩magnitude⟨/13⟩ of various aspects of our motion and turning on a curve in space.",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Given a parameterization of a curve in space, the speed will give us an idea about how fast an object moves ⟨1⟩along the curve⟨/1⟩ at any given parameter value. We learned in the previous section that ⟦3⟧ tells us the ⟨5⟩direction of turning⟨/5⟩, but we have not yet developed a way to measure ⟨7⟩how much turning⟨/7⟩ is happening at a given location. For example, consider the three curves shown in ⟨9⟩⟨/9⟩. We would like to be able to measure how much turning is happening at the indicated point on each curve. Right now, you probably intuitively would say there is no turning in the first curve, a small amount in the second, and considerably more in the third. However, how can we assign a number to measure this amount of turning?",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "figcaption",
+   "en": "Three curves demonstrating variation in amount of turning",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "In this section, we focus on measuring how quickly ⟨1⟩a curve⟨/1⟩ is turning. Keeping our running example in mind, we can think of this as measuring a property of ⟨3⟩the road⟨/3⟩. How quickly a curve is turning is a different measurement from how fast ⟨5⟩an object⟨/5⟩ is turning as it moves along a path. That is a property of ⟨7⟩the driver⟨/7⟩ to which we will return in ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.5.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.5.1.0",
+   "t": "p",
+   "en": "As Chief Engineer and CEO at ⟨1⟩Steer Clear⟨/1⟩, you have done great work in transforming information from your location tracking system (LTS) into information on the position, velocity, and distance traveled by your car. In order to make the ⟨3⟩self-driving⟨/3⟩ part of the self-driving car, you will need to compare information from the LTS (which describes how your car is moving) to GPS location data for the network of roads (which describes the paths your car should be taking). Since everyone on the road drives differently, you realize that you need to measure how quickly a stretch of road is turning in different places, which leads you to contact a friend who is a civil engineer for help understanding highway construction specifications.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows a map of a section of road on your testing route for your self-driving car with points labeled ⟦2⟧ and ⟦4⟧ which are 10 meters apart (along the road). Draw a vector in the direction of travel at both ⟦6⟧ and ⟦8⟧. Use these vectors to describe how the direction of travel is changing along the path from ⟦10⟧ to ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.2.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the section of road with points ⟦1⟧ and ⟦3⟧ separated by 10 meters",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.1",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ shows a map of a section of road on your testing route for your self-driving car with points labeled ⟦2⟧ and ⟦4⟧ which are 10 meters apart (along the road). Draw a vector in the direction of travel at both ⟦6⟧ and ⟦8⟧. Use these vectors to describe how the direction of travel is changing along the path from ⟦10⟧ to ⟦12⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.5.3.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of the section of road with points ⟦1⟧ and ⟦3⟧ separated by 10 meters",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.1.1",
+   "t": "p",
+   "en": "Is the direction of travel changing faster over the path from ⟦1⟧ to ⟦3⟧ or over the path from ⟦5⟧ to ⟦7⟧. Write a few sentences to explain your reasoning and connect to your arguments and plots for the first two tasks.",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.5.4.2.1",
+   "t": "p",
+   "en": "Between ⟦1⟧ and ⟦3⟧ there a greater difference between the direction of travel vectors than between ⟦5⟧ and ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.6",
+   "t": "p",
+   "en": "The Preview Activity showed how looking at the change in ⟦1⟧, the direction of travel, for small steps in terms of arc length along our curve will allow us to measure the rate at which a curve is turning. This is different than measuring how quickly an object traveling along the path needs to turn in order to stay on the path. The arguments in the Preview Activity depend only on intrinsic geometric properties of the path (road) rather than how an object (car) moves along that path.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Calculating Curvature",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "Hopefully it is not surprising that the unit speed parameterization of a curve ⟦1⟧ is unique. One way to think about this is that if two drivers follow the same path, each at a speed of exactly 1 meter per second, then for any point on the path, the two drivers both reach that point in the same amount of time. For instance, it will take both drivers exactly 15 seconds to reach the point that is 15 meters down the path. (Remember the most useful property of a unit speed parameterization is that the parameter value for ⟦3⟧ is equal to the numeric value of the distance traveled along the curve, albeit with different units.) Conceptually, you can see how using the unit speed parameterization allows us to measure geometric properties of the curve independent of how an object moves along the path.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "We have already explored how ⟦1⟧ points in the direction of turning. Now, however, we are looking for a ⟨3⟩scalar⟨/3⟩ quantity that measures ⟨5⟩how quickly⟨/5⟩ a curve turns. To measure how quickly a path turns, we examine how quickly the direction of travel changes in terms of the unit speed parameterization. We apply the classic calculus approach to this measurement in order to obtain the exact value of this measurement.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "For step 1 of the CCA, we want approximate how quickly the curve turns by looking at the difference quotient for two nearby direction of travel vectors. Suppose ⟦1⟧ is the unit speed parameterization of a curve ⟦3⟧ and consider a section of ⟦5⟧ from ⟦7⟧ to ⟦9⟧. We first consider how different the direction of travel is over this curve of length ⟦11⟧. (Remember, the change in parameter value here corresponds to the arc length along the curve because ⟦13⟧ is a unit speed parameterization.) ⟨15⟩⟨/15⟩ shows a plot of a sample curve and two points separated by an arc length of ⟦17⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.4.0",
+   "t": "figcaption",
+   "en": "A plot of a curve with ⟦1⟧ shown for two points",
+   "zh": null
+  },
+  {
+   "i": "4.5",
+   "t": "p",
+   "en": "We want to know how fast the direction of travel is changing at the point ⟦1⟧. To do this, we approximate the change in the direction of travel on an interval around this point and take the limit as the size of the interval goes to zero. We compute the difference between the directions of travel at the beginning and end of our interval by putting both ⟦3⟧ and ⟦5⟧ starting at the same location. This allows us to use vector subtraction to find ⟦7⟧, which is the change in the direction of travel over the given interval. This vector subtraction is shown using the triangle of vectors in ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.6.0",
+   "t": "figcaption",
+   "en": "A plot of a curve with ⟦1⟧ shown for two points",
+   "zh": null
+  },
+  {
+   "i": "4.7",
+   "t": "p",
+   "en": "So for a step of size ⟦1⟧ in arc length along our curve, we have a change in direction of ⟦3⟧ in the direction of travel. In order to approximate the rate of change for the direction of travel, we will need to look at the ratio ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.8",
+   "t": "p",
+   "en": "Remember that the unit normal vector ⟦1⟧ points in the direction of turning. We want to measure as a ⟨3⟩scalar⟨/3⟩ how quickly the direction of turning is changing along our path. To do this, we compute the magnitude of this difference quotient as an approximation of rate of change for the direction of travel on the interval ⟦5⟧. This gives ⟦7⟧, which completes the first step of the classic calculus approach measuring how quickly (as a scalar) the path changes direction.",
+   "zh": null
+  },
+  {
+   "i": "4.9",
+   "t": "p",
+   "en": "The CCA step 2 is taken care of easily because we made our earlier approximation in terms of a step in our parameter/arc length along the curve. We now consider smaller step sizes in the parameter, which corresponds to smaller changes in arc length along the curve because we have used the unit speed parameterization. In doing so, we obtain a better approximation of how fast the direction of travel is changing along the path at the point ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.10",
+   "t": "p",
+   "en": "Taking the limit as ⟦1⟧, completes step three of the classic calculus approach to measure how quickly a curve is turning at the point ⟦3⟧. Calculating, we have ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.11",
+   "t": "p",
+   "en": "This leads us to the following definition:",
+   "zh": null
+  },
+  {
+   "i": "4.12.0",
+   "t": "p",
+   "en": "Definition",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.12.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a smooth space curve and ⟦3⟧ is the parameter for the unit speed parameterization of ⟦5⟧, then the ⟨7⟩curvature⟨/7⟩, ⟦9⟧, of ⟦11⟧ is ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "4.13",
+   "t": "p",
+   "en": "Remember that the parameter ⟦1⟧ for the unit speed parameterization ⟦3⟧ is the arc length traveled along the curve. Curvature is denoted by ⟦5⟧, the lowercase Greek letter ⟨7⟩kappa⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.14.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.14.1.0",
+   "t": "p",
+   "en": "In this activity we will use our previous work in finding unit speed parameterizations of lines and circles to make sense of the definition of curvature.",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.1.1",
+   "t": "p",
+   "en": "Recall that in ⟨1⟩⟨/1⟩ we found that the unit speed parameterization of a line through the points ⟦3⟧ and ⟦5⟧ to be ⟦7⟧. Calculate ⟦9⟧, ⟦11⟧, and ⟦13⟧ for the unit speed parameterization of this line. Note that because we are using the unit speed parameterization, our parameter ⟦15⟧ is the same as the arc length traveled ⟦17⟧. In other words, ⟦19⟧ for this parameterization.",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.2.2.1",
+   "t": "p",
+   "en": "We calculate ⟦1⟧ which means that ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.1.1",
+   "t": "p",
+   "en": "Write a few sentences to explain why your result for the calculation of the curvature ⟦1⟧ for this line makes sense. ⟨3⟩⟨/3⟩ asks you to do the calculations to confirm this property of an arbitrary line.",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.3.2.1",
+   "t": "p",
+   "en": "There is zero curvature because along a line there is not turning and no change in the direction of travel.",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.1.1",
+   "t": "p",
+   "en": "Recall from ⟨1⟩⟨/1⟩ have a parameterization of a circle in 2-space of radius ⟦3⟧ centered at the origin as ⟦5⟧. A quick calculation will verify that this parameterization has constant speed and that speed is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.1.2",
+   "t": "p",
+   "en": "Modifying this parameterization by multiplying the parameter by ⟦1⟧ gives the following parameterization: ⟦3⟧ Compute the speed of this parameterization to verify that this has unit speed. This will also show that ⟦5⟧. (Recall that this fact is not true in general!)",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.4.2.1",
+   "t": "p",
+   "en": "We can calculate the velocity as ⟦1⟧ which give the speed as ⟦3⟧. Thus, ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧, ⟦3⟧, and ⟦5⟧ for the unit speed parameterization of a circle of radius ⟦7⟧ centered at the origin.",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.5.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧. Thus, the curvature of a circle of radius ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.14.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.14.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.14.6.1.1",
+   "t": "p",
+   "en": "Write a few sentences to explain why your result for the calculation of ⟦1⟧ of circle will be constant. You should also address why circles with larger radii will have have smaller curvature.",
+   "zh": null
+  },
+  {
+   "i": "4.14.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.14.6.2.1",
+   "t": "p",
+   "en": "The curvature of a circle is one over the radius. If the circle has a larger radius, then the rate of turning (per unit along the curve) is much smaller than if the radius of the circle is smaller.",
+   "zh": null
+  },
+  {
+   "i": "4.15",
+   "t": "p",
+   "en": "Notice that a unit speed parameterization will have the property that ⟦1⟧. While this fact is not true in general, it does make the calculation and interpretation of ⟦3⟧ as simple as possible. It is also helpful to observe that a unit speed parameterization has the property that ⟦5⟧, the acceleration vector of the curve. Thus, when we have a unit speed parameterization for a path, we can think of the curvature of the path at a point as being the magnitude of the acceleration vector.",
+   "zh": null
+  },
+  {
+   "i": "4.16",
+   "t": "p",
+   "en": "The definition of curvature relies on our ability to parameterize curves with unit speed. Since finding unit speed parametrization is frequently difficult to compute directly, the following theorem gives a way of computing the curvature of a curve in terms of ⟨1⟩any⟨/1⟩ parametrization ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.0",
+   "t": "p",
+   "en": "Theorem",
+   "zh": null
+  },
+  {
+   "i": "4.17.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.17.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧ is a parameterization of a curve ⟦3⟧, and if ⟦5⟧ and ⟦7⟧ exists, then the curvature ⟦9⟧ of ⟦11⟧ can be calculated by ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.1.2",
+   "t": "p",
+   "en": "Further, we can efficiently calculate curvature in terms of the velocity and acceleration functions as ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.1",
+   "t": "p",
+   "en": "We will give the outline of a proof of the first result here in order to emphasize that this result comes from a chain rule argument related to ⟨1⟩the change of parameters going to a unit speed parameterization⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.2",
+   "t": "p",
+   "en": "Let ⟦1⟧ be some parameterization of the curve ⟦3⟧. To calculate the curvature, ⟦5⟧ must have an input corresponding to the parameter of the unit speed parameterization. This means that the input of ⟦7⟧ must measure the arc length of ⟦9⟧ to the point of interest. We will use a function ⟦11⟧. The input to this function is the parameter of ⟦13⟧, and the output of ⟦15⟧ is the arc length on ⟦17⟧ to the point ⟦19⟧. Note that ⟦21⟧ is computed using ⟨23⟩⟨/23⟩ and that the derivative ⟦25⟧ will be ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.3",
+   "t": "p",
+   "en": "We can write ⟦1⟧ as a function of the parameter ⟦3⟧ by the composition ⟦5⟧. Taking the derivative of this composition with respect to ⟦7⟧ uses a chain rule argument: ⟦9⟧. Note here that ⟦11⟧ is the same derivative of ⟦13⟧ we have seen a few times.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.4",
+   "t": "p",
+   "en": "Because ⟦1⟧ is a scalar-valued function, we can divide both sides of the equation by it to get ⟦3⟧. Using the idea above from ⟨5⟩⟨/5⟩, we can substitute ⟦7⟧. Computing the magnitude of each side yields ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.5",
+   "t": "p",
+   "en": "There is also a nice conceptual interpretation of the equation above. Specifically, if we want to convert a measurement such as curvature or the derivative of ⟦1⟧ between the unit speed parameterization and any other parameterization, we adjust by the speed. Equation ⟨3⟩⟨/3⟩ shows that the adjustment between the derivative of ⟦5⟧ with respect to the unit speed parameter and another parameter is to divide by the speed, which may vary depending on time (or position).",
+   "zh": null
+  },
+  {
+   "i": "4.17.2.6",
+   "t": "p",
+   "en": "We omit the proof of ⟨1⟩⟨/1⟩ because the argument involves technical algebraic ideas that do not offer geometric insight into what curvature measures. ⟨3⟩⟨/3⟩ guides you through this calculation.",
+   "zh": null
+  },
+  {
+   "i": "4.18",
+   "t": "p",
+   "en": "Soon we will turn to an example of calculating curvature and then some activities for you to practice. First, however, we consider how we can use ⟨1⟩⟨/1⟩ to make sense of when curvature is undefined (or does not make sense). From an algebraic perspective, the curvature cannot be defined when the speed is zero. This should make sense because if you are not moving along the curve, as indicated by having speed equal to zero, then it does not make sense to measure how quickly the curve is turning. In ⟨3⟩⟨/3⟩, we consider why ⟦5⟧ being zero means that there will be zero curvature. This is different than the curvature being undefined!",
+   "zh": null
+  },
+  {
+   "i": "4.19.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "4.19.1",
+   "t": "p",
+   "en": "In this example, we will calculate the curvature of the parabola given by ⟦1⟧ for ⟦3⟧. We would like to use ⟨5⟩⟨/5⟩ to calculate the curvature, so we must parameterize this curve in three dimensions with the ⟦7⟧-component constantly zero. This is because the cross product is only defined for three-dimensional vectors. The vector-valued function ⟦9⟧ with ⟦11⟧ will parameterize the curve given by ⟦13⟧ for ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with points ⟦3⟧ and ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "4.19.3",
+   "t": "p",
+   "en": "Using this parameterization, we compute the following: ⟦1⟧ Using ⟨3⟩⟨/3⟩, the curvature is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.19.4",
+   "t": "p",
+   "en": "Comparing the points ⟦1⟧ and ⟦3⟧ on ⟨5⟩⟨/5⟩, you can see that the path bends more at ⟦7⟧ than at ⟦9⟧, which corresponds to the parabola having larger curvature at ⟦11⟧ than at ⟦13⟧. Using the formula we obtained above, we can see that at ⟦15⟧, when ⟦17⟧, the curvature is ⟦19⟧ while at ⟦21⟧, when ⟦23⟧, the curvature is ⟦25⟧. This calculation of curvature matches with our visual description from above.",
+   "zh": null
+  },
+  {
+   "i": "4.20",
+   "t": "p",
+   "en": "Suppose at the instant ⟦1⟧ you were driving along the path given by ⟦3⟧ at unit speed and your steering wheel locked up preventing you from changing how you were turning. Because the steering wheel is held fixed, you will no longer stay on the path given by ⟦5⟧. Instead, your car will drive in a circle, and we can figure out what the radius of that circle would be using curvature.",
+   "zh": null
+  },
+  {
+   "i": "4.21",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we saw that the curvature of a circle of radius ⟦3⟧ is ⟦5⟧. Hopefully is not too surprising that the radius of the circle in which the car would turn if the curvature was held at that location would match this reciprocal relationship. In fact, the radius of this circle will be ⟦7⟧. In general, the ⟨9⟩radius of curvature⟨/9⟩ is defined to be ⟦11⟧ and the circle that is tangent to the curve at the point where the curvature is measured with radius ⟦13⟧ is called the ⟨15⟩osculating circle⟨/15⟩. The osculating circle can be described as the circle that best approximates the curve at the point since the osculating circle goes through the point and has the same curvature as the original path.",
+   "zh": null
+  },
+  {
+   "i": "4.22",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you can see a plot of the path ⟦3⟧ with the osculating circle drawn at a particular point. Adjust the slider to change the parameter value (and thus point) at which the osculating circle is drawn. Notice how the radius of the circle becomes larger as the point moves farther away from the vertex in either direction.",
+   "zh": null
+  },
+  {
+   "i": "4.23",
+   "t": "p",
+   "en": "Remember that curvature and the radius of curvature have a ⟨1⟩reciprocal relationship⟨/1⟩: large curvature means small radius and small curvature means large radius.",
+   "zh": null
+  },
+  {
+   "i": "4.24.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ with the osculating circle drawn tangent to the curve",
+   "zh": null
+  },
+  {
+   "i": "4.25.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.25.1.0",
+   "t": "p",
+   "en": "In this activity, we calculate the curvature of an ellipse and of a helix and use graphs to help with our understanding.",
+   "zh": null
+  },
+  {
+   "i": "4.25.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.2.1.1",
+   "t": "p",
+   "en": "Consider the ellipse shown below. We have omitted the scale on the axes because we want to think of this as the general ellipse ⟦1⟧, which has parameterization ⟦3⟧. (The ellipse pictured below has ⟦5⟧.)",
+   "zh": null
+  },
+  {
+   "i": "4.25.2.1.2",
+   "t": "p",
+   "en": "On the graph, identify the points at which you believe the curvature to be the largest and the points at which you believe the curvature is smallest.",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.1.1",
+   "t": "p",
+   "en": "For the given parameterization of the ellipse, find ⟦1⟧ and ⟦3⟧. Also identify the parameter values that correspond to the points of the ellipse with the largest and smallest ⟦5⟧ or ⟦7⟧ coordinates.",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.2.1",
+   "t": "p",
+   "en": "Derivatives of ⟦1⟧ will give ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.25.3.2.2",
+   "t": "p",
+   "en": "The parameter values with ⟦1⟧ and ⟦3⟧ have the largest curvature and ⟦5⟧ and ⟦7⟧ have the smallest curvature.",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.1.1",
+   "t": "p",
+   "en": "Use your calculations for ⟦1⟧ and ⟦3⟧ from ⟨5⟩⟨/5⟩ in Equation ⟨7⟩⟨/7⟩ to find a formula for the curvature of the ellipse with the given parameterization. Use your formula to find the curvature of the ellipse at the parameter values you identified in ⟨9⟩⟨/9⟩ as corresponding to the extreme points of the ellipse.",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.2.1",
+   "t": "p",
+   "en": "Remember that to compute the cross product here, you will need to consider ⟦1⟧ and ⟦3⟧ as three-dimensional vectors.",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.25.4.3.1",
+   "t": "p",
+   "en": "We have ⟦1⟧ and ⟦3⟧. So the curvature of the ellipse is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.1.1",
+   "t": "p",
+   "en": "While it is possible to use single-variable calculus techniques to find the parameter values that maximize and minimize ⟦1⟧ on the interval ⟦3⟧, the algebra involved masks much of the insight. Use graphing technology such as Desmos to plot the curvature function you found above, preferably with sliders that allow you to adjust the values of ⟦5⟧ and ⟦7⟧. Write a couple of sentences about what you observe about the parameter values that maximize and minimize curvature and how they depend on ⟦9⟧ and ⟦11⟧. Then use the general form of the curvature function from above to find the curvature at these parameter values, simplifying as much as possible.",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.2.1",
+   "t": "p",
+   "en": "Working in Desmos, it becomes clear that with ⟦1⟧, the curvature is always maximized at the points where ⟦3⟧ (or ⟦5⟧) and ⟦7⟧ and the curvature is minimized at the points where ⟦9⟧ and ⟦11⟧. Simplifying gives ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.25.5.2.2",
+   "t": "p",
+   "en": "To more rigorously verify thse claims, consider the following. If we assume that ⟦1⟧, then we should expect that ellipse to have the largest curvature at the points ⟦3⟧ and the smallest at the points ⟦5⟧ (when ⟦7⟧ for some integer ⟦9⟧). The denominator of our curvature function can be written as ⟦11⟧ The curvature of the ellipse is largest when this denominator is smallest, or when ⟦13⟧ or ⟦15⟧. These ⟦17⟧ values correspond to the points ⟦19⟧. Similarly, the curvature of the ellipse is smallest when the denominator is largest, or when ⟦21⟧ and ⟦23⟧. These ⟦25⟧ values correspond to the points ⟦27⟧ as expected.",
+   "zh": null
+  },
+  {
+   "i": "4.25.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.6.1.1",
+   "t": "p",
+   "en": "The standard helix has parameterization ⟦1⟧. Find the curvature of the helix using this parameterization.",
+   "zh": null
+  },
+  {
+   "i": "4.25.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.25.6.2.1",
+   "t": "p",
+   "en": "Here we have ⟦1⟧ and ⟦3⟧. Then ⟦5⟧ and so ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "4.25.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.25.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.25.7.1.1",
+   "t": "p",
+   "en": "Write a few sentences to describe why the curvature of the helix given above is constant. You may want to include a plot of the curve.",
+   "zh": null
+  },
+  {
+   "i": "4.25.7.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.25.7.2.1",
+   "t": "p",
+   "en": "When looking at a plot of the helix, you can see that the rate of change for the direction of travel is constant. If you view the helix down the z-axis, you see a circle of radius 1. When traveling along the helix, you are actually going in the positive z direction as well as around the z-axis. The rate at which the unit tangent is changing is constant.",
+   "zh": null
+  },
+  {
+   "i": "4.26",
+   "t": "p",
+   "en": "Before concluding this section, it may be helpful to think about what the units are on curvature. To do this, we again consider the formula that is in terms of velocity and acceleration: ⟦1⟧ If we assume that our parameterization has distance with units of meters and input is thought of as time measured in seconds, then the units on ⟦3⟧ are meters per second and the units on ⟦5⟧ are meters per second-squared. This means the numerator of ⟦7⟧ has units meters squared per second-cubed and the denominator is measured in meters-cubed per second-cubed. Simplifying, we find that curvature has units one over meters. ⟦9⟧ This aligns with the idea of the radius of curvature being ⟦11⟧, as it results in the radius of curvature having meters as its unit. That makes sense for something that we call a radius!",
+   "zh": null
+  },
+  {
+   "i": "4.27.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.27.1.0",
+   "t": "p",
+   "en": "In this activity we will look at the measurement of curvature and determine if curvature is a property of the driver or a property of the road. This is a continuation of ⟨1⟩⟨/1⟩. As a reminder, a measurement is a property of the driver if the value(s) of that measurement ⟨3⟩can⟨/3⟩ be different for different drivers (when measured at the same location on the racetrack). A measurement is a property of the road when different drivers ⟨5⟩must⟨/5⟩ have the same value(s) (when measured at the same location on the racetrack).",
+   "zh": null
+  },
+  {
+   "i": "4.27.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.27.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.27.2.1.1",
+   "t": "p",
+   "en": "Is curvature a property of the driver or the road? Write a few sentences about your reasoning and be sure to address why every driver may or may not have the same measurement at the same location on the track.",
+   "zh": null
+  },
+  {
+   "i": "4.27.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.27.2.2.1",
+   "t": "p",
+   "en": "The rate at which the path is changing depends on the unit speed parameterization, regardless of the driver. So the curvature is a property of the road.",
+   "zh": null
+  },
+  {
+   "i": "4.27.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.27.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.27.3.1.1",
+   "t": "p",
+   "en": "What is the curvature on a straightaway (the race track is a line segment)? What would the radius of curvature be for a straightaway? Write a couple of sentences to justify your answers.",
+   "zh": null
+  },
+  {
+   "i": "4.27.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.27.3.2.1",
+   "t": "p",
+   "en": "The curvature of a straightaway is zero and the radius of curvature would be undefined. There is not a radius of curvature because there is no turning happening along the straightaway list.",
+   "zh": null
+  },
+  {
+   "i": "5.0.0.0",
+   "t": "p",
+   "en": "We define the curvature ⟦1⟧ of a curve in 2- or 3-space to be the rate of change of the magnitude of the unit tangent vector with respect to arc length, or ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0.1.0",
+   "t": "p",
+   "en": "Curvature can be efficiently calculated by the following formula for curves in space: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "5.0.2.0",
+   "t": "p",
+   "en": "The radius of curvature is ⟦1⟧ and describes the radius of a circle corresponding to how quickly a path is turning.",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "p",
+   "en": "The WeBWorK problems are written by many different authors. Some authors use parentheses when writing vectors, e.g., ⟦1⟧ instead of angle brackets ⟦3⟧. Additionally, some WeBWork problems denote the magnitude of vectors using single bars, like ⟦5⟧. Please keep this in mind when working WeBWorK exercises.",
+   "zh": null
+  },
+  {
+   "i": "6.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.11.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ define a curve in the plane. We can consider this curve as a curve in three-space with ⟦3⟧-coordinate 0.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.1.1",
+   "t": "p",
+   "en": "Find a parameterization of the form ⟦1⟧ of the curve ⟦3⟧ in three-space.",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.2.2.1",
+   "t": "p",
+   "en": "If we let ⟦1⟧, then ⟦3⟧ and ⟦5⟧. So a parameterization of the curve defined by ⟦7⟧ is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.1.1",
+   "t": "p",
+   "en": "Use the formula ⟦1⟧ to show that ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.11.3.2.1",
+   "t": "p",
+   "en": "Since ⟦1⟧, we have ⟦3⟧. So ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.12.1.0",
+   "t": "p",
+   "en": "Consider the single variable function defined by ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.1",
+   "t": "p",
+   "en": "Find a parameterization of the form ⟦1⟧ that traces the curve ⟦3⟧ on the interval from ⟦5⟧ to ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.2.1",
+   "t": "p",
+   "en": "If we let ⟦1⟧, then ⟦3⟧. So a parameterization of the curve on the interval from ⟦5⟧ to ⟦7⟧ is ⟦9⟧ for ⟦11⟧ in ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.1",
+   "t": "p",
+   "en": "Write a definite integral which, if evaluated, gives the exact length of the given curve from ⟦1⟧ to ⟦3⟧. Why is the integral difficult to evaluate exactly?",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.2.1",
+   "t": "p",
+   "en": "The length of the curve for ⟦1⟧ to ⟦3⟧ is given by the integral ⟦5⟧. The sum under the root makes this integral difficult to evaluate exactly.",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.1",
+   "t": "p",
+   "en": "Determine the curvature, ⟦1⟧, of the parameterized curve. (⟨3⟩Exercise⟨/3⟩ might be useful here.)",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.1",
+   "t": "p",
+   "en": "The curvature ⟦1⟧ can be calculated using the formula from ⟨3⟩Exercise⟨/3⟩. Since ⟦5⟧ and ⟦7⟧, we have ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.1",
+   "t": "p",
+   "en": "Use appropriate technology to approximate the absolute maximum and minimum of ⟦1⟧ on the parameter interval for your parameterization. Compare your results with the graph of ⟦3⟧. How do the absolute maximum and absolute minimum of ⟦5⟧ align with the original curve?",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.2.1",
+   "t": "p",
+   "en": "A plot of ⟦1⟧ on the interval ⟦3⟧ shows relative maxima near 0 and 2.8. A computer algebra system shows that ⟦5⟧ has critical numbers at approximately ⟦7⟧ and ⟦9⟧. Now ⟦11⟧, so the maximum value of ⟦13⟧ on ⟦15⟧ is approximately 8.011664851. The minimum value of ⟦17⟧ must occur at an endpoint. Since ⟦19⟧, the minimum value of ⟦21⟧ on ⟦23⟧ is approximately 0.0001958900647. The graph of ⟦25⟧ is close to linear at ⟦27⟧, which accounts for the low value of ⟦29⟧ there. The largest curvature in the graph is just after the critical point at ⟦31⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.13.1.0",
+   "t": "p",
+   "en": "In this exercise we verify the curvature formula ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.1.1",
+   "t": "p",
+   "en": "Explain why ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.2.2.1",
+   "t": "p",
+   "en": "We showed that ⟦1⟧, so the Chain Rule shows that ⟦3⟧, since ⟦5⟧ is an increasing function.",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.1.1",
+   "t": "p",
+   "en": "Use the fact that ⟦1⟧ and ⟦3⟧ to explain why ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.3.2.1",
+   "t": "p",
+   "en": "Note that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.1.1",
+   "t": "p",
+   "en": "The Product Rule shows that ⟦1⟧ Explain why ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.4.2.1",
+   "t": "p",
+   "en": "Using the previous results we see that ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.5.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩Key Idea⟨/1⟩ on ⟦3⟧ and ⟦5⟧ we showed that ⟦7⟧ implies that ⟦9⟧ is orthogonal to ⟦11⟧ for every value of ⟦13⟧. Explain what this tells us about ⟦15⟧ and conclude that ⟦17⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.5.2.1",
+   "t": "p",
+   "en": "We know that ⟦1⟧ for some unit vector ⟦3⟧ orthogonal to both ⟦5⟧ and ⟦7⟧. So ⟦9⟧. It follows that ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.13.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.13.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.13.6.1.1",
+   "t": "p",
+   "en": "Finally, use the fact that ⟦1⟧ to verify that ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.13.6.2.1",
+   "t": "p",
+   "en": "We have ⟦1⟧ and so ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.14.1.0",
+   "t": "p",
+   "en": "In this exercise we explore how to find the osculating circle for a given curve. As an example, we will use the curve defined by ⟦1⟧. Recall that this curve can be parameterized by ⟦3⟧ and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.2.1.1",
+   "t": "p",
+   "en": "Use ⟨1⟩⟨/1⟩ to find ⟦3⟧ for our function ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.3.1.1",
+   "t": "p",
+   "en": "To find the center of the osculating circle, we will want to find a vector that points from a point on the curve to the center of the circle. Such a vector will be orthogonal to the tangent vector at that point. Recall that ⟦1⟧, where ⟦3⟧ is the angle the tangent vector to the curve makes with a horizontal vector. Use this fact to show that ⟦5⟧ Explain why this tells us that ⟦7⟧ is orthogonal to ⟦9⟧. Let ⟦11⟧ be the unit vector in the direction of ⟦13⟧. The vector ⟦15⟧ is called the ⟨17⟩principal unit normal vector⟨/17⟩ and points in the direction toward which the curve is turning. The vector ⟦19⟧ also points toward the center of the osculating circle.",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.4.1.1",
+   "t": "p",
+   "en": "Find ⟦1⟧ at the point ⟦3⟧ on the graph of ⟦5⟧. Then find ⟦7⟧ at this same point. How do you know you have the correct direction for ⟦9⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.14.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.5.1.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be a point on the curve. Recall that ⟦3⟧ at point ⟦5⟧ is the radius of the osculating circle at point ⟦7⟧. We call ⟦9⟧ the ⟨11⟩radius of curvature⟨/11⟩ at point ⟦13⟧. Let ⟦15⟧ be the center of the osculating circle to the curve at point ⟦17⟧, and let ⟦19⟧ be the origin. Let ⟦21⟧ be the vector ⟦23⟧. See ⟨25⟩Figure⟨/25⟩ for an illustration using an arbitrary function ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.5.1.1.1.0",
+   "t": "figcaption",
+   "en": "An osculating circle.",
+   "zh": null
+  },
+  {
+   "i": "6.14.5.1.2",
+   "t": "p",
+   "en": "Which vector, in terms of ⟦1⟧ and ⟦3⟧ points from the point ⟦5⟧ to the point ⟦7⟧? Use this vector to explain why ⟦9⟧ where ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.14.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.14.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.14.6.1.1",
+   "t": "p",
+   "en": "Finally, use the previous work to find the center of the osculating circle for ⟦1⟧ at the point ⟦3⟧. Draw pictures of the curve and the osculating circle to verify your work.",
+   "zh": null
+  },
+  {
+   "i": "6.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.15.1.0",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you verified for a ⟨3⟩specific⟨/3⟩ line that the curvature is ⟦5⟧. The generalization of this is that the unit speed parameterization of a line through ⟦7⟧ with direction vector ⟦9⟧ can be given by ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.1.1",
+   "t": "p",
+   "en": "Compute the speed of this parameterization to verify that this has unit speed. This will also show that ⟦1⟧ (which is not true in general).",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.2.2.1",
+   "t": "p",
+   "en": "Calculating the derivative of the parameterization gives ⟦1⟧ which has length 1.",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.1.1",
+   "t": "p",
+   "en": "Calculate ⟦1⟧, ⟦3⟧, and ⟦5⟧ for this unit speed parameterization of a line.",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.3.2.1",
+   "t": "p",
+   "en": "⟦0⟧ which has a derivative of the zero vector because ⟦2⟧ does not depend on ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.1.1",
+   "t": "p",
+   "en": "Write a few sentences to explain why your result for the calculation of the curvature of a line makes sense in general.",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.15.4.2.1",
+   "t": "p",
+   "en": "As mentioned eariler, the curvature of a straight line is zero and the radius of curvature would be undefined. There is not a radius of curvature because there is no turning happening along the straightaway list.",
+   "zh": null
+  },
+  {
+   "i": "6.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "6.16.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.16.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.16.1.1.1",
+   "t": "p",
+   "en": "If ⟦1⟧, what does this say about the direction of ⟦3⟧ and ⟦5⟧?",
+   "zh": null
+  },
+  {
+   "i": "6.16.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.16.1.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧, then ⟦3⟧ and ⟦5⟧ will be parallel to each other.",
+   "zh": null
+  },
+  {
+   "i": "6.16.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.16.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.16.2.1.1",
+   "t": "p",
+   "en": "Remember that the vector ⟦1⟧ has magnitude and direction, so the derivative ⟦3⟧ will measure the change in both the magnitude and direction of of ⟦5⟧. Write a few sentences to describe how if ⟦7⟧ and ⟦9⟧ are in parallel directions, then the unit normal vector will be undefined at that point.",
+   "zh": null
+  },
+  {
+   "i": "6.16.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.16.2.2.1",
+   "t": "p",
+   "en": "If ⟦1⟧ and ⟦3⟧ are in parallel directions, then all of the change in ⟦5⟧ is in the direction of motion. This means there cannot be any turning happening at this instant and thus the unit normal vector (which measures the direction of turning) will be undefined.",
+   "zh": null
+  }
+ ]
+}

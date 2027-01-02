@@ -6,7 +6,7 @@ export type Language='zh'|'en';
 export type Node=string|[string,Attributes,...Node[]];
 type Attributes={
  id?:string;kind?:string;page?:string;target?:string;href?:string;src?:string;alt?:string;
- display?:boolean;tex?:string;number?:number;start?:string;colspan?:string;rowspan?:string;type?:string;value?:string;
+ display?:boolean;tex?:string;number?:number;start?:string;colspan?:string;rowspan?:string;type?:string;value?:string;characters?:string;
 };
 export type Content={tree:Node[];macros:Record<string,string>;changes:[string,string][];resources:string[]};
 type Source={id:string;file:string;upstream:string;title:string;digest:string;anchors:number};
@@ -77,8 +77,13 @@ export function alignment(doc:Content){
   if(!a.id)continue;
   if(!/^[\w-]+$/.test(a.id)||seen.has(a.id))throw Error('Duplicate or invalid anchor '+a.id);
   seen.add(a.id);
-  objects.push([a.id,tag,a.kind,a.tex,a.display,a.src,tag==='code'||tag==='pre'?children:undefined]);
+  objects.push(JSON.stringify([a.id,tag,a.kind,a.tex,a.display,a.src,tag==='code'||tag==='pre'?children:undefined]));
  }
+ // A translation may legitimately move one anchored object past another, because
+ // Chinese clause order differs from English. The signature is therefore the
+ // sorted multiset of objects: adding, dropping or editing one still changes it,
+ // reordering does not.
+ objects.sort();
  return digest(JSON.stringify([doc.macros,objects]));
 }
 export function chapter(book:Textbook,index:number,language:Language){

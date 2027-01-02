@@ -1,0 +1,2641 @@
+{
+ "section": "s-mult-ints-general",
+ "source": "191461c701fb26c8e59bd26f07e4ec903f760056972b9dfffa8c071c9f5ea983",
+ "count": 439,
+ "units": [
+  {
+   "i": "0",
+   "t": "h2",
+   "en": "Double Integrals over General Regions",
+   "zh": null
+  },
+  {
+   "i": "1.0.0.0",
+   "t": "p",
+   "en": "How do we define a double integral over a non-rectangular region?",
+   "zh": null
+  },
+  {
+   "i": "1.0.1.0",
+   "t": "p",
+   "en": "What general forms do iterated integrals over non-rectangular regions have?",
+   "zh": null
+  },
+  {
+   "i": "2.0.0",
+   "t": "h2",
+   "en": "Notes to the Instructor and Dependencies",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.0.0",
+   "t": "p",
+   "en": "identification of horizontally or vertically simple regions,",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.1.0",
+   "t": "p",
+   "en": "understanding when double integrals will be positive/negative/zero without any calculations (⟨1⟩⟨/1⟩), and",
+   "zh": null
+  },
+  {
+   "i": "2.0.1.1.2.0",
+   "t": "p",
+   "en": "identifying when the algebra of an iterated integral does not make sense as a double integral (⟨1⟩⟨/1⟩).",
+   "zh": null
+  },
+  {
+   "i": "2.0.1",
+   "t": "p",
+   "en": "This section builds off of the previous two sections and generalizes the horizontal or vertical slicing of the region of integration and demonstrates how this geometric description exactly matches with the algebraic description given by an iterated integral. There are several important conceptual checks that you should pay attention to: ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "2.0.2",
+   "t": "p",
+   "en": "There is a lot for students to practice in this section, so we recommend spending a couple of class periods on this topic. Spending 50 minutes on writing the inequalities that describe a region as vertically simple or horizontally simple (doing the activities through ⟨1⟩⟨/1⟩) is quite reasonable. These ideas will be used throughout every section for this chapter and through most of ⟨3⟩⟨/3⟩, so making sure students understand what a double integral measures and and how to set up appropriate iterated integrals is critical.",
+   "zh": null
+  },
+  {
+   "i": "3.0",
+   "t": "h3",
+   "en": "Introduction",
+   "zh": null
+  },
+  {
+   "i": "3.1",
+   "t": "p",
+   "en": "Recall from ⟨1⟩Section⟨/1⟩ that we defined the double integral of a continuous function ⟦3⟧ to measure the volume of the region beneath the graph of ⟦5⟧ over a region of input points. If we consider the set of points in a rectangle ⟦7⟧ with ⟦9⟧ and ⟦11⟧, then we can calculate the double integral using a Riemann sum ⟦13⟧. Furthermore, we have seen in ⟨15⟩Fubini's Theorem⟨/15⟩ that we can evaluate a double integral ⟦17⟧ over ⟦19⟧ as an iterated integral of either of the forms ⟦21⟧",
+   "zh": null
+  },
+  {
+   "i": "3.2",
+   "t": "p",
+   "en": "Most applied or theoretical problems involve regions of inputs that are ⟨1⟩not⟨/1⟩ rectangles. Therefore, we want to extend the idea of using iterated integrals to allow us to evaluate double integrals over nonrectangular regions. We explore one such example in the following preview activity.",
+   "zh": null
+  },
+  {
+   "i": "3.3.0",
+   "t": "p",
+   "en": "Exploration",
+   "zh": null
+  },
+  {
+   "i": "3.3.1.0",
+   "t": "p",
+   "en": "A tetrahedron is a three-dimensional figure with four faces, each of which is a triangle. A picture of the tetrahedron ⟦1⟧ with vertices ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ is shown in ⟨11⟩Figure⟨/11⟩. By using techniques from ⟨13⟩⟨/13⟩, we can find that an equation for this plane is ⟦15⟧. However, we cannot directly use the methods we have developed so far involving double integrals to find the volume of a solid above the ⟦17⟧-plane and below a surface ⟦19⟧, as the base of the tetrahedron is not rectangular. This Preview Activity generalizes the work we have done so far with double integrals to understand how we can use a double integral to compute the volume of this tetrahedron. To do this, we will apply the ⟨21⟩⟨/21⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3.1.1.0",
+   "t": "figcaption",
+   "en": "The tetrahedron ⟦1⟧ with vertices ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.1",
+   "t": "p",
+   "en": "As our first step in applying the Classic Calculus Approach, we approximate the tetrahedron by using three triangular prisms with bases parallel to the ⟦1⟧-plane. Specifically, the bases lie in the planes ⟦3⟧, ⟦5⟧, and ⟦7⟧. We show these three triangular prisms in ⟨9⟩⟨/9⟩.",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.2.0",
+   "t": "figcaption",
+   "en": "A decomposition of the tetrahedron into three triangular prisms with base parallel to the ⟦1⟧-plane",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.1.3",
+   "t": "p",
+   "en": "The volume of each triangular prism is the cross sectional area of the prism's base times the thickness of the prism. Find the cross sectional area for the three prisms shown in the figure.",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.2.1",
+   "t": "p",
+   "en": "⟦0⟧, ⟦2⟧, and ⟦4⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.2.3.1",
+   "t": "p",
+   "en": "Using the equation of the plane as ⟦1⟧ and substituting ⟦3⟧, ⟦5⟧, and ⟦7⟧ gives us the equation of the hypotenuse of the triangle. Substituting ⟦9⟧ gives us the height of the triangle, which is also the base. We then apply the area formula for triangles to obtain cross sectional areas of ⟦11⟧, ⟦13⟧, and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.1.1",
+   "t": "p",
+   "en": "Write a sum in the form below that completes Step 1 of the Classic Calculus Approach. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.1.1",
+   "t": "p",
+   "en": "For Step 2 of the Classic Calculus Approach, we generalize the approximation above to work for ⟦1⟧ triangular prisms of equal width. To do this, we must find the cross sectional area at an arbitrary location ⟦3⟧. Create a carefully-labeled two-dimensional drawing of the highlighted cross section in ⟨5⟩⟨/5⟩ that can be interpreted for any value of ⟦7⟧ where the plane ⟦9⟧ intersects the tetrahedron. Your drawing should be in the ⟦11⟧-plane, and you should label components of your diagram in terms of the parameter ⟦13⟧. Make sure to write an equation for the line that forms the hypotenuse of the triangle, which should be expressed in terms of ⟦15⟧, ⟦17⟧, and ⟦19⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.4.1.2.0",
+   "t": "figcaption",
+   "en": "The tetrahedron ⟦1⟧ with cross section along ⟦3⟧ shown",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.1.1",
+   "t": "p",
+   "en": "Write a ⟦1⟧ integral for the area of the cross section you drew in the previous part. Your integral will include ⟦3⟧ in multiple ways. Verify that your integral gives the same value you found earlier for the ⟦5⟧ cross sectional area.",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.5.3.1",
+   "t": "p",
+   "en": "The line that forms the upper bound of the region is given by ⟦1⟧. The values of ⟦3⟧ that determine the region are ⟦5⟧. Therefore, the area of the region is found using the integral ⟦7⟧. When ⟦9⟧, we have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.1",
+   "t": "p",
+   "en": "To complete Step 2 of the Classic Calculus Approach, we approximate the volume by a sum. Specifically, if we denote the cross sectional area of the ⟦1⟧th triangular prism by ⟦3⟧, then the volume is approximated by ⟦5⟧. By the Classic Calculus approach, the volume of the tetrahedron is ⟦7⟧, where ⟦9⟧ denotes the cross sectional area for position ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.1.2",
+   "t": "p",
+   "en": "In the previous part of the preview activity, you wrote a ⟦1⟧-integral for the cross sectional area at position ⟦3⟧. Replace all occurrences of ⟦5⟧ in that integral by ⟦7⟧ and substitute the result integral into the integral in ⟨9⟩⟨/9⟩. This produces an iterated integral that can be used to evaluate ⟦11⟧, where ⟦13⟧ is the base of the tetrahedron.",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.1.1",
+   "t": "p",
+   "en": "Compute ⟦1⟧. Remember that to do this, you treat ⟦3⟧ as a constant, much like you would when computing a partial derivative, to find an antiderivative of ⟦5⟧ ⟨7⟩with respect to⟨/7⟩ ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.7.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.1.1",
+   "t": "p",
+   "en": "Write your answer from the previous part in the blank in in the following integral and then evaluate the integral. Your answer will be a constant. ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "3.3.8.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "3.4",
+   "t": "p",
+   "en": "In this section, we will explore the ideas introduced by the Preview Activity in greater generality. We begin by understanding how to describe regions in the plane, as this will be essential to writing iterated integrals that can be used to evaluate double integrals.",
+   "zh": null
+  },
+  {
+   "i": "4.0",
+   "t": "h3",
+   "en": "Double Integrals over General Regions",
+   "zh": null
+  },
+  {
+   "i": "4.1",
+   "t": "p",
+   "en": "So far, we have learned that a double integral over a rectangular region may be interpreted in three ways detailed in ⟨1⟩⟨/1⟩: net signed volume, mass, and when divided by the area of the base region, average value.",
+   "zh": null
+  },
+  {
+   "i": "4.2",
+   "t": "p",
+   "en": "As we saw in ⟨1⟩Preview Activity⟨/1⟩, a function ⟦3⟧ may be considered over regions other than rectangular ones, and thus we want to understand how to set up double integrals as iterated integrals over non-rectangular regions. Note that if we can set up double integrals over non-rectangular regions as iterated integrals, then the three interpretations of the double integral noted above will extend to solid regions with non-rectangular bases.",
+   "zh": null
+  },
+  {
+   "i": "4.3",
+   "t": "p",
+   "en": "Remember that the double integral over a a region can be thought of as the signed volume of the solid bounded by the graph of ⟦1⟧ and the ⟦3⟧-plane. The volume above the ⟦5⟧-plane is counted as positive and the volume below the ⟦7⟧-plane is counted as negative. As shown in ⟨9⟩⟨/9⟩, the total volume above the ⟦11⟧-plane is greater than the total volume below the ⟦13⟧-plane, so the double integral of ⟦15⟧ over the region ⟦17⟧ is positive. This argument comes from both the heights of the rectangular prisms used in the Riemann sum (determined by output values of ⟦19⟧) ⟨21⟩and⟨/21⟩ the area of the regions where the output of ⟦23⟧ is positive versus negative.",
+   "zh": null
+  },
+  {
+   "i": "4.4",
+   "t": "p",
+   "en": "In the next activity, you are asked to assess and justify your thoughts about whether the double integrals over non-rectangular regions are positive, negative, or zero. Your justifications should consider both the area of the given region of integration, as well as the output values of the function being integrated on these regions.",
+   "zh": null
+  },
+  {
+   "i": "4.5.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "4.5.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the region inside the unit circle centered at the origin, let ⟦3⟧ be the right half of ⟦5⟧, and let ⟦7⟧ be the bottom half of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.1.1",
+   "t": "p",
+   "en": "On three separate plots, graph and label the regions ⟦1⟧, ⟦3⟧, and ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.2.2.1",
+   "t": "p",
+   "en": "As stated, the plot of D should be the interior of the unit circle centered at the origin, R should be the half of D that to the right of the vertical axis, and B should be the half of D that is below the horizontal axis.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.1.1",
+   "t": "p",
+   "en": "For each double integral below, decide ⟨1⟩without calculation⟨/1⟩ whether the double integral is positive, negative, or zero. Write a sentence or two to explain your answer for each part. ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.0",
+   "t": "li",
+   "en": "⟦0⟧ is positive because this double integral would measure the area of the unit disk (which is ⟦3⟧ ).",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.1",
+   "t": "li",
+   "en": "⟦0⟧ is zero, because there will be exactly as much volume over the ⟦3⟧ -plane as under. The function ⟦6⟧ will be symmetric over the left and right halves of the region with the left half being negative.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.2",
+   "t": "li",
+   "en": "⟦0⟧ is zero, because there will be exactly as much volume over the ⟦3⟧ -plane as under. The function ⟦6⟧ will be symmetric over the left and right halves of the region with the left half being negative. You can think of the point/region around ⟦9⟧ in the fourth quadrant being cancelled out by the point ⟦12⟧ in the third quadrant.",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.3",
+   "t": "li",
+   "en": "⟦0⟧ is positive, because there will be only volume over the ⟦3⟧ -plane. The function ⟦6⟧ will be positive over the entire region ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.4",
+   "t": "li",
+   "en": "⟦0⟧ is positive, because there will be only volume over the ⟦3⟧ -plane. The function ⟦6⟧ will be positive over the entire region ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.5",
+   "t": "li",
+   "en": "⟦0⟧ is positive, because there will be only volume over the ⟦3⟧ -plane. The function ⟦6⟧ will be positive over the entire region ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.6",
+   "t": "li",
+   "en": "⟦0⟧ is negative, because there will be only volume under the ⟦3⟧ -plane. The function ⟦6⟧ will be negative over the entire region ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.7",
+   "t": "li",
+   "en": "⟦0⟧ is positive, because there will be only volume over the ⟦3⟧ -plane. The function ⟦6⟧ will be positive over the entire region ⟦9⟧ .",
+   "zh": null
+  },
+  {
+   "i": "4.5.3.2.1.0.8",
+   "t": "li",
+   "en": "⟦0⟧ is zero, because there will be exactly as much volume over the ⟦3⟧ -plane as under. The function ⟦6⟧ will be symmetric over the four different quadrants with the first and third quadrants have positive values and the second and fourth quadrants having negative values. You can think of the point/region around ⟦9⟧ in the first quadrant being cancelled out by the point ⟦12⟧ in the second quadrant. Similarly, you can exactly cancel out the third and fourth quadrant portions.",
+   "zh": null
+  },
+  {
+   "i": "5.0",
+   "t": "h3",
+   "en": "Horizontally and Vertically Simple Regions",
+   "zh": null
+  },
+  {
+   "i": "5.1",
+   "t": "p",
+   "en": "The key idea to calculating double integrals using iterated integrals as shown in ⟨1⟩⟨/1⟩ and ⟨3⟩⟨/3⟩ is to slice the region of integration along a trace where one of the coordinates is held constant. We then express the range of the other coordinate in terms of an inequality. In this subsection, we will step away from double integrals for a short while to practice slicing two dimensional regions and stating corresponding inequalities in terms of each coordinate.",
+   "zh": null
+  },
+  {
+   "i": "5.2",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, we considered a tetrahedron, which had as its base a triangular region ⟦3⟧ in the ⟦5⟧-plane. This region is shown in ⟨7⟩⟨/7⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.3.0",
+   "t": "figcaption",
+   "en": "The projection of ⟦1⟧ onto the ⟦3⟧-plane",
+   "zh": null
+  },
+  {
+   "i": "5.4",
+   "t": "p",
+   "en": "Notice how different values of ⟦1⟧ provide different ranges of ⟦3⟧-values for the portion of the ⟦5⟧ line segment that lies inside ⟦7⟧. This is intrinsically linked with the fact that ⟦9⟧ is not a rectangular region, in contrast to the regions of integration from ⟨11⟩⟨/11⟩ which were all of the form ⟦13⟧ and ⟦15⟧ (with ⟦17⟧ constants).",
+   "zh": null
+  },
+  {
+   "i": "5.5",
+   "t": "p",
+   "en": "These forms for the inequalities lead to a nice way to write the corresponding double integral as an iterated integral by considering the inner integral to evaluate the cross section area and the outer integral to sum the corresponding cross section volumes as the thickness of the slabs goes to zero.",
+   "zh": null
+  },
+  {
+   "i": "5.6",
+   "t": "p",
+   "en": "Not all two-dimensional regions can be immediately expressed using this idea of converting geometric slices to inequalities. The key characteristic that allows us to do this is a region must have the same upper and lower bound expressions for each slice.",
+   "zh": null
+  },
+  {
+   "i": "5.7.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.1",
+   "t": "p",
+   "en": "A region is called ⟨1⟩vertically simple⟨/1⟩ if it can be described by a set of inequalities of the form ⟦3⟧. These inequalities correspond geometrically to the region in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.2.0",
+   "t": "figcaption",
+   "en": "A vertically simple region",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.3",
+   "t": "p",
+   "en": "A region is called ⟨1⟩horizontally simple⟨/1⟩ if it can be described by a set of inequalities of the form ⟦3⟧ which corresponds geometrically to the region in ⟨5⟩⟨/5⟩.",
+   "zh": null
+  },
+  {
+   "i": "5.7.1.4.0",
+   "t": "figcaption",
+   "en": "A horizontally simple region",
+   "zh": null
+  },
+  {
+   "i": "5.8",
+   "t": "p",
+   "en": "A vertically simple region is one that can be split into vertical slices of the form ⟦1⟧ for ⟦3⟧ in the interval ⟦5⟧ where every vertical slice has the same upper and lower bound function: ⟦7⟧. A horizontally simple region is one that can be split into horizontal slices of the form ⟦9⟧ for ⟦11⟧ in the interval ⟦13⟧ where every horizontal slice has the same upper (right) and lower (left) bound functions: ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0.15.0.0",
+   "t": "p",
+   "en": "the horizontal side from ⟦1⟧ to ⟦3⟧,",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0.15.1.0",
+   "t": "p",
+   "en": "the vertical side from ⟦1⟧ to ⟦3⟧, and",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0.15.2.0",
+   "t": "p",
+   "en": "the diagonal side from ⟦1⟧ to ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the triangular region in the ⟦3⟧-plane with vertices ⟦5⟧, ⟦7⟧, and ⟦9⟧, shown in ⟨11⟩⟨/11⟩. We will determine if ⟦13⟧ is horizontally simple, vertically simple, or both. For simplicity, we refer to the three sides as follows: ⟦15⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.1.1.0",
+   "t": "figcaption",
+   "en": "The triangular region ⟦1⟧ with vertices ⟦3⟧, ⟦5⟧, and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.1",
+   "t": "p",
+   "en": "A vertical line has equation ⟦1⟧. We must determine if every vertical slice in the region ⟦3⟧ has the same upper and lower bounds, which may depend on the value of ⟦5⟧. Geometrically, we are asking if the region ⟦7⟧ has the same functions as the top and bottom of the region for each value of ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.2",
+   "t": "p",
+   "en": "Several vertical slices in the region ⟦1⟧ are shown in ⟨3⟩⟨/3⟩ where you can see that the lower bound of the ⟦5⟧-value for every vertical slice is given by ⟦7⟧. The upper bound of the ⟦9⟧-value for every vertical slice is given by ⟦11⟧. Algebraically, for any constant value ⟦13⟧ in the interval ⟦15⟧, the following statement describes the vertical slices of the region ⟦17⟧: ⟦19⟧ which corresponds to the inequalities ⟦21⟧ as a description for ⟦23⟧. Thus, the region ⟦25⟧ is vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "5.9.2.3.0",
+   "t": "figcaption",
+   "en": "The triangular region ⟦1⟧ with vertical slices shown",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.1",
+   "t": "p",
+   "en": "A horizontal line has equation ⟦1⟧ where ⟦3⟧ is a constant. We must determine if every horizontal slice in the region ⟦5⟧ has the same upper and lower bounds, which may depend on the value of ⟦7⟧. Geometrically, this corresponds to having the same functions of ⟦9⟧ as the right and left boundaries of the region.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.2",
+   "t": "p",
+   "en": "Several horizontal slices in the region ⟦1⟧ are shown in ⟨3⟩⟨/3⟩ where you can see that the lower bound of the ⟦5⟧-value for every horizontal slice is given by ⟦7⟧. The upper bound of the ⟦9⟧-value for every horizontal slice is given by ⟦11⟧. Algebraically, for any constant value ⟦13⟧ in the interval ⟦15⟧, the following statement describes the horizontal slices of the region ⟦17⟧: ⟦19⟧ which corresponds to the inequalities ⟦21⟧ as a description for ⟦23⟧. Thus, the region ⟦25⟧ is horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "5.9.3.1.3.0",
+   "t": "figcaption",
+   "en": "The triangular region ⟦1⟧ with horizontal slices shown",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0.3.0",
+   "t": "li",
+   "en": "horizontally simple (but not vertically simple),",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0.3.1",
+   "t": "li",
+   "en": "vertically simple (but not horizontally simple),",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0.3.2",
+   "t": "li",
+   "en": "both horizontally simple and vertically simple, or",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0.3.3",
+   "t": "li",
+   "en": "neither horizontally simple or vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "5.9.4.0",
+   "t": "p",
+   "en": "This example shows that just because a region is vertically simple does not mean that it is ⟨1⟩not⟨/1⟩ horizontally simple as well. In general, a two-dimensional region can be any of the following ⟦3⟧ As we will see later, switching the description of a region that is both horizontally simple and vertically simple can make the algebra of evaluating an iterated integral easier.",
+   "zh": null
+  },
+  {
+   "i": "5.10.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.0",
+   "t": "p",
+   "en": "In this example, we will look at region that is neither horizontally or vertically simple. Let ⟦1⟧ be the parallelogram with vertices ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧ as shown in ⟨11⟩⟨/11⟩. You should take a moment to verify each of the equations for the lines that bound ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.10.1.1.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ with vertices ⟦3⟧, ⟦5⟧, ⟦7⟧, and ⟦9⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.1",
+   "t": "p",
+   "en": "If we try to look at ⟦1⟧ along vertical slices of the form ⟦3⟧, different values of ⟦5⟧ will have different upper and lower bounds. For instance, the default ⟦7⟧ value of 0.5 shown in ⟨9⟩⟨/9⟩ is a vertical segment with lower bound at the point ⟦11⟧ and upper bound at the point ⟦13⟧. Use the slider at the top of ⟨15⟩⟨/15⟩ to change the value of ⟦17⟧ to a number greater than 2. For such values, the vertical slice of ⟦19⟧ along ⟦21⟧ will have lower bound ⟦23⟧ and upper bound ⟦25⟧. Because the upper or lower bound ⟨27⟩functions⟨/27⟩ depend on the location of a vertical slice, ⟦29⟧ is not vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "5.10.2.2.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ with vertical slices that change upper and lower bounds depending on the value of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.1.1",
+   "t": "p",
+   "en": "If we try to look at ⟦1⟧ along horizontal slices of the form ⟦3⟧, different values of ⟦5⟧ will have different upper and lower bounds. For instance, the default ⟦7⟧ value of 0.5 shown in ⟨9⟩⟨/9⟩ is a vertical segment with lower bound at the point ⟦11⟧ and upper bound at the point ⟦13⟧. Use the slider at the top of ⟨15⟩⟨/15⟩ to change the value of ⟦17⟧ to a number greater than 1. You can see that for ⟦19⟧ values between 1 and 2, the upper bound on the horizontal segment becomes ⟦21⟧ and for ⟦23⟧ values above 2, the lower bound also changes to ⟦25⟧. Because the upper or lower bound ⟨27⟩functions⟨/27⟩ depend on the location of the horizontal slice, ⟦29⟧ is not horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "5.10.3.1.2.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ with horizontal slices that change upper and lower bounds depending on the value of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.11.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.11.1.0",
+   "t": "p",
+   "en": "In this activity, we will break the region ⟦1⟧ from ⟨3⟩⟨/3⟩ into smaller regions which are horizontally or vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "5.11.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.11.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.11.2.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, the region ⟦3⟧ is broken into two regions, ⟦5⟧ and ⟦7⟧. Give inequalities for each of ⟦9⟧ and ⟦11⟧ that shows each region is vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "5.11.2.1.2.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ split into two regions, ⟦3⟧ and ⟦5⟧, which are individually vertically simple",
+   "zh": null
+  },
+  {
+   "i": "5.11.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.11.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.11.3.1.1",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, the region ⟦3⟧ is broken into three regions ⟦5⟧, ⟦7⟧, and ⟦9⟧. Give inequalities for each of ⟦11⟧, ⟦13⟧, and ⟦15⟧ that shows that each region is horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "5.11.3.1.2.0",
+   "t": "figcaption",
+   "en": "The region ⟦1⟧ split into three regions, ⟦3⟧, ⟦5⟧, and ⟦7⟧, which are individually horizontally simple",
+   "zh": null
+  },
+  {
+   "i": "5.12",
+   "t": "p",
+   "en": "In single variable calculus, we were able to split integrals into multiple parts. The integral of ⟦1⟧ over ⟦3⟧ could be split to subintervals separately: ⟦5⟧. Similarly, we can split a region of integration for a double integral into subregions. If a region ⟦7⟧ can be split into two nonoverlapping regions ⟦9⟧ and ⟦11⟧, then ⟦13⟧. This property is useful for a region similar to ⟨15⟩⟨/15⟩ where ⟦17⟧ is split into parts ⟦19⟧, ⟦21⟧, and ⟦23⟧ because ⟦25⟧, where each of the double integrals on the right can be written as an iterated integral using a horizontally simple description.",
+   "zh": null
+  },
+  {
+   "i": "5.13",
+   "t": "p",
+   "en": "The process for describing a two-dimensional region as horizontally or vertically simple is exactly the procedure needed to set up an iterated integral to evaluate a double integral.",
+   "zh": null
+  },
+  {
+   "i": "5.14.0",
+   "t": "p",
+   "en": "Proposition",
+   "zh": null
+  },
+  {
+   "i": "5.14.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.14.1.1",
+   "t": "p",
+   "en": "If a vertically simple region ⟦1⟧ can be described by the inequalities ⟦3⟧ and ⟦5⟧, where ⟦7⟧ and ⟦9⟧ are functions of only ⟦11⟧, then the double integral can be written as an iterated integral in the following way ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.14.1.2",
+   "t": "p",
+   "en": "Alternatively, if a horizontally simple region ⟦1⟧ is described by the inequalities ⟦3⟧ and ⟦5⟧, where ⟦7⟧ and ⟦9⟧ are functions of only ⟦11⟧, then the double integral can be written as an iterated integral in the following way ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.0",
+   "t": "p",
+   "en": "Proof",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.1",
+   "t": "p",
+   "en": "We will make a brief argument using the Classic Calculus Approach to give an outline for a proof of this result. We will visualize the double integral with a region similar to the one used in the Preview Activity, as shown in ⟨1⟩⟨/1⟩. Remember that we will have a region of integration given by the inequalities ⟦3⟧ and ⟦5⟧, where ⟦7⟧ and ⟦9⟧ are functions of only ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.2.0",
+   "t": "figcaption",
+   "en": "The double integral ⟦1⟧ visualized as the volume between the ⟦3⟧-plane and the surface given by ⟦5⟧, shown in pink, over the region ⟦7⟧, shown in red",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.3",
+   "t": "p",
+   "en": "For Step 1 of the Classic Calculus Approach, we approximate this double integral with ⟦1⟧ prisms of equal width along constant values of ⟦3⟧ as shown in ⟨5⟩⟨/5⟩. The width of these ⟦7⟧ equal width prisms will be ⟦9⟧. These prisms will involve the cross sectional area of our volume at the following values of ⟦11⟧: ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.4.0",
+   "t": "figcaption",
+   "en": "The double integral ⟦1⟧ approximated by prisms along constant values of ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.5",
+   "t": "p",
+   "en": "The cross sectional area of the volume at ⟦1⟧ is given by ⟦3⟧. Note that this takes the height of the surface on this slice and integrates over only the relevant range of ⟦5⟧-values. Our approximation for Step 1 of the Classic Calculus Approach is given by ⟦7⟧ Note that this approximation already accomplishes Step 2 of the Classic Calculus Approach since a smaller scale means that we have an increase in ⟦9⟧, the number of cross section prisms, which decreases ⟦11⟧, the width of the prisms.",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.6",
+   "t": "p",
+   "en": "Applying a limit in Step 3 of our approximation yields ⟦1⟧, which you may recognize as a definite integral. In particular, ⟦3⟧. We can substitute this in our expression for ⟦5⟧ to get ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.14.2.7",
+   "t": "p",
+   "en": "Note that when we substituted in our expression for the cross sectional area integral, we used the variable ⟦1⟧ since that corresponds to the value/variable used in the larger expression. The other result with prisms along constant values of ⟦3⟧ has a very analogous argument but does not offer any additional illumination, so we omit this discussion.",
+   "zh": null
+  },
+  {
+   "i": "5.15.3.0.0",
+   "t": "p",
+   "en": "The limits on the inner integral must be constants or expressed only in terms of the outer variablethat is, if the inner integral is with respect to ⟦2⟧, then its limits may only involve ⟦4⟧ and constants.",
+   "zh": null
+  },
+  {
+   "i": "5.15.3.1.0",
+   "t": "p",
+   "en": "The limits on the outer integral must be constants.",
+   "zh": null
+  },
+  {
+   "i": "5.15",
+   "t": "p",
+   "en": "The structure of an iterated integral that will be used to evaluate a double integral ⟨1⟩must⟨/1⟩ satisfy the following: ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "5.16",
+   "t": "p",
+   "en": "The next activity gives you the opportunity to practice describing regions as horizontally simple, vertically simple, both, or neither. It then presents some iterated integrals and asks you to determine if they meet the requirements above to correspond to a double integral.",
+   "zh": null
+  },
+  {
+   "i": "5.17.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.1.1",
+   "t": "p",
+   "en": "For each region shown below, state whether the region is vertically simple, horizontally simple, both, or neither. State the appropriate inequalities to justify when a region is vertically simple or horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.1.2.0",
+   "t": "figcaption",
+   "en": "Four Regions of the ⟦1⟧-plane",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.2.1",
+   "t": "p",
+   "en": "For the region given in the top left plot, the region can be described as either vertically and horizontally simple. A horizontally simple description would be ⟦1⟧. A vertically simple description would be ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.2.2",
+   "t": "p",
+   "en": "For the region given in the top right plot, the region can be described as either vertically and horizontally simple. A horizontally simple description would be ⟦1⟧. A vertically simple description would be ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.2.3",
+   "t": "p",
+   "en": "For the region given in the bottom left plot, the region can be described as horizontally simple, but not vertically simple. A horizontally simple description would be ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.1.2.4",
+   "t": "p",
+   "en": "For the region given in the bottom right plot, the region can be described as horizontally simple but not vertically simple. A horizontally simple description would be ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.1.0",
+   "t": "p",
+   "en": "For each of the interated integrals below, write out the bounds of the integral as a set of inequalities. Use these inequalities to decide if the bounds of the iterated integrals make sense to compute a double integral. For any iterated integral with bounds that do not make sense as a double integral, explain your reasoning in a couple of sentences. For any bounds of an iterated integral that does make sense as a double integral, sketch a plot of the associated region of integration.",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.2.2.1",
+   "t": "p",
+   "en": "These bounds of integration do not make sense as the bounds for a region to give a double integral over. For values of ⟦1⟧ between 0 and 1, ⟦3⟧ will be less than 1, which contradicts the inner integrals' bounds as given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.3.2.1",
+   "t": "p",
+   "en": "The bound on the inner integral where ⟦1⟧ does not make sense as a geometric bound on the ⟦3⟧ coordinate (for any choice of ⟦5⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.4.2.1",
+   "t": "p",
+   "en": "The bound on the inner integral where ⟦1⟧ does not make sense as a geometric bound on the ⟦3⟧ coordinate (for any choice of ⟦5⟧).",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "5.17.2.5.2.1",
+   "t": "p",
+   "en": "These bounds do make sense and correspond to the region inscribed by a triangle with vertices (0,0), (0,1), and (1,1).",
+   "zh": null
+  },
+  {
+   "i": "6.0",
+   "t": "h3",
+   "en": "Double Integrals Evaluated as Iterated Integrals",
+   "zh": null
+  },
+  {
+   "i": "6.1",
+   "t": "p",
+   "en": "We now turn our attention to using iterated integrals to evaluate double integrals. This is a powerful algebraic tool that we will use throughout the remainder of this chapter, but as the second part of ⟨1⟩⟨/1⟩ showed, not every iterated integral that can be written down is meaningful in the sense of evaluating double integrals. As you read the rest of this section, pay careful attention to understanding the meaning behind the computations.",
+   "zh": null
+  },
+  {
+   "i": "6.2.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be defined on the triangle ⟦3⟧ with vertices ⟦5⟧, ⟦7⟧, and ⟦9⟧ as shown in ⟨11⟩Figure⟨/11⟩. This is the same region we described in ⟨13⟩⟨/13⟩. In this example, we will use the inequalities from that example that described the region as vertically simple to set up and evaluate an iterated integral that gives the value of the double integral.",
+   "zh": null
+  },
+  {
+   "i": "6.2.1.1.0",
+   "t": "figcaption",
+   "en": "The triangular region ⟦1⟧ with vertices ⟦3⟧, ⟦5⟧, and ⟦7⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.1",
+   "t": "p",
+   "en": "We use the inequalities from ⟨1⟩⟨/1⟩ that correspond to our vertically simple description: ⟦3⟧, which corresponds to the inequalities ⟦5⟧. Using these inequalities corresponds to integrating with respect to ⟦7⟧ first. That is, the variable in the inner integral is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.2",
+   "t": "p",
+   "en": "Therefore, ⟦1⟧. We evaluate the iterated integral by applying the Fundamental Theorem of Calculus first to the inner integral followed by the outer one. To do this, let's go carefully step-by-step and first evaluate the inner integral on its own. To do this, remember that, much like with computing partial derivatives, we treat ⟦3⟧ as a constant since we are integrating with respect to ⟦5⟧. Therefore, we find an antiderivative ⟨7⟩with respect to ⟦7.1⟧⟨/7⟩ for the integrand proceed using the Fundamental Theorem of Calculus as follows: ⟦9⟧ Using this to complete the evaluation of the interated integral, we now have ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.2.0.0",
+   "t": "p",
+   "en": "The double integral of ⟦1⟧ over the region ⟦3⟧ can be seen as the volume of the solid below the surface ⟦5⟧ and above the ⟦7⟧-plane on the region ⟦9⟧. This is shown as the pink volume in ⟨11⟩⟨/11⟩. We can also use each of the iterated integrals to visualize the result.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3.2.1.0",
+   "t": "p",
+   "en": "The inner integral, which we evaluated in ⟨1⟩⟨/1⟩ to have value ⟦3⟧, corresponds to the area of a cross section along a slice with a fixed ⟦5⟧-value, as shown by the blue cross section in ⟨7⟩⟨/7⟩. The result of the inner integral changes depending on which ⟦9⟧-value is used. Move the slider at the top of ⟨11⟩⟨/11⟩ to change the ⟦13⟧-value at which the slice of the solid is taken and observe that the area of the cross section increases as ⟦15⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.3",
+   "t": "p",
+   "en": "⟨0⟩⟨/0⟩ provides an opportunity to visualize both the double integral and the iterated integral. ⟦2⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.2.4.0",
+   "t": "figcaption",
+   "en": "A plot of the volume below ⟦1⟧ over the region ⟦3⟧ with a highlighted cross section for ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.1",
+   "t": "p",
+   "en": "We conclude this example by discussing what the function obtained by evaluating the ⟨1⟩inner⟨/1⟩ integral in the iterated integrals tells us geometrically. Evaluating the inner integral gave us the function ⟦3⟧. ⟨5⟩⟨/5⟩ shows a plot of this function on the interval ⟦7⟧. The value of this function for a specific value of ⟦9⟧ gives the ⟨11⟩area⟨/11⟩ of the cross section of the original solid at that location. Move the slider in the figure to see the value of this area function at different values of ⟦13⟧. As you noticed when examining ⟨15⟩⟨/15⟩, the cross sections with ⟦17⟧ close to zero are very small, and the areas of the cross sections increase as ⟦19⟧ increases.",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ on the interval ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.2.3.1.3",
+   "t": "p",
+   "en": "We know from single-variable calculus that evaluating the ⟨1⟩outer integral⟨/1⟩ in the iterated integral must give the area under the graph in ⟨3⟩⟨/3⟩. One of the interpretations we have been considering of a double integral tells us that this ultimately yields the ⟨5⟩volume⟨/5⟩ of the three-dimensional solid. This makes sense because the values of the function being integrated in the outer integral are areas of cross sections.",
+   "zh": null
+  },
+  {
+   "i": "6.3.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.3.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the triangular region with vertices ⟦3⟧, ⟦5⟧, and ⟦7⟧. Consider the double integral ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.1.1",
+   "t": "p",
+   "en": "Draw and label a plot of ⟦1⟧ with relevant cross sections for a vertically simple description. Give the inequalities that show ⟦3⟧ is vertically simple.",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.2.3.2",
+   "t": "p",
+   "en": "Integrating with respect to ⟦1⟧ first means we take cross sections of ⟦3⟧ parallel to the ⟦5⟧-axis. As the figure below illustrates, the lower end of any cross section is always on the ⟦7⟧-axis (with ⟦9⟧) and the upper limit is on the line joining ⟦11⟧ and ⟦13⟧. The limits on ⟦15⟧ need to written in terms of ⟦17⟧, so the upper limit is ⟦19⟧. These cross sections run from ⟦21⟧ to ⟦23⟧, so as an iterated integral we have ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.1.1",
+   "t": "p",
+   "en": "Write the double integral as an iterated integral of the form ⟦1⟧, including correct bounds on the integral.",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.3.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.1.1",
+   "t": "p",
+   "en": "Evaluate the iterated integrals from the previous part. Write a sentence describing at least one interpretation of the meaning of the value of the double integral.",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.2.1",
+   "t": "p",
+   "en": "⟦0⟧; the volume of the solid bounded above by the graph of ⟦2⟧ and below by the triangular region ⟦4⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.3.4.3.1",
+   "t": "p",
+   "en": "Evaluating the iterated integral with respect to ⟦1⟧ then ⟦3⟧ gives us ⟦5⟧ Since ⟦7⟧ is non-negative on the domain ⟦9⟧, this iterated integral tell us the volume of the solid bounded above by the graph of ⟦11⟧ and below by the triangular region ⟦13⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.4",
+   "t": "p",
+   "en": "The region we considered as vertically simple in ⟨1⟩⟨/1⟩ was shown in ⟨3⟩⟨/3⟩ to be ⟨5⟩both⟨/5⟩ vertically simple and horizontally simple. We will now see that it is also possible to set up an iterated integral for the double integral using the horizontally simple description of the region.",
+   "zh": null
+  },
+  {
+   "i": "6.5.0",
+   "t": "p",
+   "en": "Example",
+   "zh": null
+  },
+  {
+   "i": "6.5.1.0",
+   "t": "p",
+   "en": "Consider again the function ⟦1⟧ on the triangle ⟦3⟧ with vertices ⟦5⟧, ⟦7⟧, and ⟦9⟧ as shown in ⟨11⟩Figure⟨/11⟩. This is the same region we described as both vertically simple and horizontally simple in ⟨13⟩⟨/13⟩. In ⟨15⟩⟨/15⟩, we set up an iterated integral for ⟦17⟧ using the vertically simple description of ⟦19⟧. In this example, we will use the horizontally simple description of ⟦21⟧ to write another iterated integral that computes thd double integral.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.1",
+   "t": "p",
+   "en": "We will use the inequalities from ⟨1⟩⟨/1⟩ that correspond to the horizontally simple description of ⟦3⟧: ⟦5⟧ This description corresponds to the inequalities ⟦7⟧. Using these inequalities corresponds to integrating with respect to ⟦9⟧ in the inner integral of the iterated integral. That is, the variable in the inner integral is ⟦11⟧ and we treat ⟦13⟧ as a constant when antidifferentiating.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.2",
+   "t": "p",
+   "en": "Therefore we can write the double integral as a ⟦1⟧ iterated integral in the form ⟦3⟧. We can now evaluate the resulting iterated integral as before by twice applying the Fundamental Theorem of Calculus. In the inner integral, we treat ⟦5⟧ as a constant and integrate with respect to ⟦7⟧. When we do so, we find that ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.3",
+   "t": "p",
+   "en": "In ⟨1⟩⟨/1⟩, you can see the same solid as before in pink. The volume of this solid is the value of the double integral. In this example, we used a horizontally simple description which means the slices correspond to constant values of ⟦3⟧. A cross section along a constant ⟦5⟧-value is shown in blue in the figure. Use the slider at the top of ⟨7⟩⟨/7⟩ to see how the size of cross section changes with respect to ⟦9⟧. Notice how as ⟦11⟧ increases, the area of the cross section first increases and then decreases.",
+   "zh": null
+  },
+  {
+   "i": "6.5.2.4.0",
+   "t": "figcaption",
+   "en": "A plot of the solid below ⟦1⟧ over the region ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.5.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.5.3.1.1",
+   "t": "p",
+   "en": "As with our previous consideration of this double integral, we conclude this example by examining what the function obtained by evaluating the ⟨1⟩inner⟨/1⟩ integral in the iterated integrals tells us geometrically. In ⟨3⟩⟨/3⟩, the inner integral evaluated to ⟦5⟧. The relevant ⟦7⟧-values satisfy ⟦9⟧. In ⟨11⟩⟨/11⟩, we show a plot of this function on the interval ⟦13⟧ along with a slider. We also have copied this 2 dimensional plot to be projected on the side of ⟨15⟩⟨/15⟩ so you can see the correspondence between the cross sectional area and the height of the region in orange. Moving the slider in ⟨17⟩⟨/17⟩ corresponds to changing the location of the cross section in ⟨19⟩⟨/19⟩. In ⟨21⟩⟨/21⟩, it helps illustrate the value of the inner integral at that value of ⟦23⟧. The value of this function for a particular value of ⟦25⟧ is the ⟨27⟩area⟨/27⟩ of the cross section of the solid at that ⟦29⟧-position. Therefore, just as you visually observed by moving the slider in ⟨31⟩⟨/31⟩, the cross section is small for ⟦33⟧ values near ⟦35⟧ or ⟦37⟧. The area of the cross section is largest when the ⟦39⟧-value is slightly larger than ⟦41⟧. This figure demonstrates how the function obtained by evaluating the inner integral is the function giving the area of a cross section for a constant value of ⟦43⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.5.3.1.2.0",
+   "t": "figcaption",
+   "en": "A plot of ⟦1⟧ on the interval ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "6.5.3.1.3",
+   "t": "p",
+   "en": "Recall that evaluating the ⟨1⟩outer⟨/1⟩ integral in ⟨3⟩⟨/3⟩ finds the area of the shaded region in ⟨5⟩⟨/5⟩. Remembering that the height of the function's graph in that plot is the area of a cross section tells us that the outer integral corresponds to accumulating area. This leads to the value of the ⟨7⟩double⟨/7⟩ integral measuring the ⟨9⟩volume⟨/9⟩ of the solid.",
+   "zh": null
+  },
+  {
+   "i": "6.6",
+   "t": "p",
+   "en": "We have now seen that in a situation where ⟦1⟧ can be described as both horizontally simple and vertically simple, we can set up an iterated integral in either order. If we can reasonably evaluate the iterated integral in either order, then the iterated integrals yield the same value in each case. However, there are times where finding an antiderivative to evaluate the inner integral may be easier in one order than the other.",
+   "zh": null
+  },
+  {
+   "i": "6.7",
+   "t": "p",
+   "en": "The process of switching between a vertically simple description and a horizontally simple description for the region of integration is often called ⟨1⟩switching the order of integation⟨/1⟩ because the corresponding iterated integrals used to calculate a double integral will have the order in which you integrate these variables switched.",
+   "zh": null
+  },
+  {
+   "i": "6.8.5.0.0",
+   "t": "p",
+   "en": "The volume of the solids the graph of ⟦1⟧ bounds above the ⟦3⟧-plane over the region ⟦5⟧ minus the volume of the solids the graph of ⟦7⟧ bounds below the ⟦9⟧-plane under the region ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8.5.1.0",
+   "t": "p",
+   "en": "If ⟦1⟧ is the density of a substance over a region ⟦3⟧, then the double integral of ⟦5⟧ over ⟦7⟧ will measure the total amount of the substance in ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8.5.2.0",
+   "t": "p",
+   "en": "Dividing the double integral by the area of ⟦1⟧ gives the average value of ⟦3⟧ over the region ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.8",
+   "t": "p",
+   "en": "The possible meanings of a double integral ⟦1⟧ over a non-rectangular region ⟦3⟧ are the same as those we stated for a double integral over a rectangular region: ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "6.9",
+   "t": "p",
+   "en": "The next activity asks you to return to the function and triangular region considered in ⟨1⟩⟨/1⟩ but to set up an iterated integral from the perspective of the region being horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "6.10.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.10.1.0",
+   "t": "p",
+   "en": "Let ⟦1⟧ be the triangular region with vertices ⟦3⟧, ⟦5⟧, and ⟦7⟧. Consider the double integral ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.1.1",
+   "t": "p",
+   "en": "Draw and label a plot of ⟦1⟧ with relevant cross sections for a horizontally simple description. Give the inequalities that show ⟦3⟧ is horizontally simple.",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.10.2.3.2",
+   "t": "p",
+   "en": "Integrating with respect to ⟦1⟧ first means we take cross sections of ⟦3⟧ parallel to the ⟦5⟧-axis. As the figure below illustrates, the lower end of any cross section is always on the ⟦7⟧-axis (with ⟦9⟧) and the upper limit is on the line joining ⟦11⟧ and ⟦13⟧. The limits on ⟦15⟧ need to written in terms of ⟦17⟧, so the upper limit is ⟦19⟧. These cross sections run from ⟦21⟧ to ⟦23⟧, so as an iterated integral we have ⟦25⟧",
+   "zh": null
+  },
+  {
+   "i": "6.10.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.10.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.10.3.1.1",
+   "t": "p",
+   "en": "Write the double integral as an iterated integral of the form ⟦1⟧, include correct bounds on the integral.",
+   "zh": null
+  },
+  {
+   "i": "6.10.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.10.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.1.1",
+   "t": "p",
+   "en": "Evaluate the iterated integral above, and verify that you get the same value as in ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.10.4.3.1",
+   "t": "p",
+   "en": "Evaluating the iterated integral with respect to ⟦1⟧ then ⟦3⟧ gives us ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.11",
+   "t": "p",
+   "en": "The next activity explores a region of integration with non-linear sides, given as bounds in an iterated integral. You will also switch the order of integration, evaluate whichever order is most convinient, and finally interpret the result as the average value.",
+   "zh": null
+  },
+  {
+   "i": "6.12.0",
+   "t": "p",
+   "en": "Activity",
+   "zh": null
+  },
+  {
+   "i": "6.12.1.0",
+   "t": "p",
+   "en": "Consider the iterated integral ⟦1⟧. Remember that not every iterated integral makes sense as a double integral, so as you proceed through this activity, pause to think about ⟨3⟩why⟨/3⟩ this iterated integral does correspond to a double integral.",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.2.1.1",
+   "t": "p",
+   "en": "Sketch the region of integration ⟦1⟧ for which ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.1.1",
+   "t": "p",
+   "en": "Determine the equivalent iterated integral that results from integrating in the opposite order (⟦1⟧, instead of ⟦3⟧). That is, determine limits of integration for which ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.1.1",
+   "t": "p",
+   "en": "Evaluate whichever one of the two iterated integrals above you find easier to compute. Explain what the value means in at least one of the interpretations of ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.4.2.1",
+   "t": "p",
+   "en": "The indefinite integral with respect to x of ⟦1⟧ is ⟦3⟧ and evaluating this from ⟦5⟧ to ⟦7⟧ gives ⟦9⟧. Integrating this expression from 0 to 1 gives ⟦11⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.1.1",
+   "t": "p",
+   "en": "Set up and evaluate a ⟨1⟩single⟨/1⟩ definite integral to determine the exact area ⟦3⟧ of ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "6.12.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "6.12.6.1.1",
+   "t": "p",
+   "en": "Determine the exact average value of ⟦1⟧ over ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "6.12.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "6.12.6.2.1",
+   "t": "p",
+   "en": "The average value of ⟦1⟧ over ⟦3⟧ is computed by the double integral of ⟦5⟧ over ⟦7⟧ divided by the area of ⟦9⟧, so the average value is ⟦11⟧",
+   "zh": null
+  },
+  {
+   "i": "6.13",
+   "t": "p",
+   "en": "We mentioned earlier that sometimes antidifferentiating in an iterated integral is difficult. To illustrate this, ⟨1⟩⟨/1⟩ asks you to consider ⟦3⟧ and explores how how switching the order of integration can sometimes yield a significantly easier iterated integral to evaluate algebraically.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0.5.0.0",
+   "t": "p",
+   "en": "A horizontally simple region is described by the inequalities ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0.5.1.0",
+   "t": "p",
+   "en": "A vertically simple region is described by ⟦1⟧ and ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "7.0.0.0",
+   "t": "p",
+   "en": "For a double integral ⟦1⟧, we can write appropriate iterated integrals if the region ⟦3⟧ is either horizontally or vertically simple. ⟦5⟧",
+   "zh": null
+  },
+  {
+   "i": "7.0.1.0",
+   "t": "p",
+   "en": "In an iterated double integral, the limits on the outer integral must be constants while the limits on the inner integral must be constants or in terms of only the remaining variable. In other words, an iterated integral corresponding to a double integral has one of the following forms (which result in the same value): ⟦1⟧ where ⟦3⟧ and ⟦5⟧ are functions of ⟦7⟧ only and the region ⟦9⟧ is described by the inequalities ⟦11⟧ and ⟦13⟧ or ⟦15⟧ where ⟦17⟧ and ⟦19⟧ are functions of ⟦21⟧ only and the region ⟦23⟧ is described by the inequalities ⟦25⟧ and ⟦27⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.0.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.1.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.2.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.3.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.4.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.5.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.6.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.7.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.8.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.9.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.10.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.11.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.12.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.13.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.14.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.15.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.16.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.17.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.18.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.18.1.0.1.0.0",
+   "t": "p",
+   "en": "sketch the region of integration,",
+   "zh": null
+  },
+  {
+   "i": "8.18.1.0.1.1.0",
+   "t": "p",
+   "en": "write an equivalent iterated integral expression in the opposite order of integration,",
+   "zh": null
+  },
+  {
+   "i": "8.18.1.0.1.2.0",
+   "t": "p",
+   "en": "choose one of the two orders and evaluate the integral.",
+   "zh": null
+  },
+  {
+   "i": "8.18.1.0",
+   "t": "p",
+   "en": "For each of the following iterated integrals, ⟦1⟧",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.2.3.1",
+   "t": "p",
+   "en": "Integrating in the reverse order gives us ⟦1⟧. We integrate first with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.3.3.1",
+   "t": "p",
+   "en": "Integrating in the reverse order gives us ⟦1⟧. We integrate first with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.4.3.1",
+   "t": "p",
+   "en": "Integrating in the reverse order gives us ⟦1⟧. We integrate first with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.18.5.3.1",
+   "t": "p",
+   "en": "To integrate in the reverse order we need two integrals: ⟦1⟧. We integrate first with respect to ⟦3⟧: ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.19.1.0",
+   "t": "p",
+   "en": "The temperature at any point on a metal plate in the ⟦1⟧-plane is given by ⟦3⟧, where ⟦5⟧ and ⟦7⟧ are measured in inches and ⟦9⟧ in degrees Celsius. Consider the portion of the plate that lies on the region ⟦11⟧ that is the finite region that lies between the parabolas ⟦13⟧ and ⟦15⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.19.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.19.2.1.1",
+   "t": "p",
+   "en": "Construct a labeled sketch of the region ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.1.1",
+   "t": "p",
+   "en": "Set up an iterated integral whose value is ⟦1⟧, using ⟦3⟧",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.2.1",
+   "t": "p",
+   "en": "It is possible that more than one integral is needed.",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.19.3.4.1",
+   "t": "p",
+   "en": "An integrated integral whose value is ⟦1⟧ is ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.1.1",
+   "t": "p",
+   "en": "Set up an integrated integral whose value is ⟦1⟧, using ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.2.1",
+   "t": "p",
+   "en": "It is possible that more than one integral is needed.",
+   "zh": null
+  },
+  {
+   "i": "8.19.4.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.19.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.19.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.19.5.1.1",
+   "t": "p",
+   "en": "Use the Fundamental Theorem of Calculus to evaluate the integrals you determined in (b) and (c).",
+   "zh": null
+  },
+  {
+   "i": "8.19.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.19.5.2.1",
+   "t": "p",
+   "en": "The area of ⟦1⟧ is ⟦3⟧. The value of ⟦5⟧ is ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.19.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.19.6.1.1",
+   "t": "p",
+   "en": "Determine the exact average temperature, ⟦1⟧, over the region ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.19.6.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.19.6.2.1",
+   "t": "p",
+   "en": "The exact average temperature, ⟦1⟧, over the region ⟦3⟧ is ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.20.1.0",
+   "t": "p",
+   "en": "Consider the solid that is given by the following description: the base is the given region ⟦1⟧, while the top is given by the surface ⟦3⟧. In each setting below, set up, but do not evaluate, an iterated integral whose value is the exact volume of the solid. Include a labeled sketch of ⟦5⟧ in each case.",
+   "zh": null
+  },
+  {
+   "i": "8.20.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.20.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.20.2.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is the interior of the quarter circle of radius 2, centered at the origin, that lies in the second quadrant of the plane; ⟦2⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.2.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.20.2.2.1",
+   "t": "p",
+   "en": "The volume of the solid bounded above by the graph of ⟦1⟧ and below by the region ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.20.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.20.3.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is the finite region between the line ⟦2⟧ and the parabola ⟦4⟧; ⟦6⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.20.3.2.1",
+   "t": "p",
+   "en": "The volume of the solid bounded above by the graph of ⟦1⟧ and below by the region ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.20.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.20.4.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is the triangular region with vertices ⟦2⟧, ⟦4⟧, and ⟦6⟧; ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.20.4.2.1",
+   "t": "p",
+   "en": "The volume of the solid bounded above by the graph of ⟦1⟧ and below by the region ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.20.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.20.5.1.1",
+   "t": "p",
+   "en": "⟦0⟧ is the region bounded by the ⟦2⟧-axis, ⟦4⟧ and ⟦6⟧; ⟦8⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.20.5.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.20.5.2.1",
+   "t": "p",
+   "en": "The volume of the solid bounded above by the graph of ⟦1⟧ and below by the region ⟦3⟧ is given by ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.21.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.21.1.0",
+   "t": "p",
+   "en": "Consider the iterated integral ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.21.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.21.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.21.2.1.1",
+   "t": "p",
+   "en": "Sketch the region of integration.",
+   "zh": null
+  },
+  {
+   "i": "8.21.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.21.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.21.3.1.1",
+   "t": "p",
+   "en": "Write an equivalent iterated integral with the order of integration reversed.",
+   "zh": null
+  },
+  {
+   "i": "8.21.3.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.21.3.2.1",
+   "t": "p",
+   "en": "An equivalent iterated integral with the order of integration reversed is ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.21.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.21.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.21.4.1.1",
+   "t": "p",
+   "en": "Choose one of the two orders of integration and evaluate the iterated integral you chose by hand. Explain the reasoning behind your choice.",
+   "zh": null
+  },
+  {
+   "i": "8.21.4.2.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.21.4.2.1",
+   "t": "p",
+   "en": "Since we do not know how to integrate ⟦1⟧ with respect to ⟦3⟧, we choose to integrate first with respect to ⟦5⟧: ⟦7⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.1.1",
+   "t": "p",
+   "en": "Determine the exact average value of ⟦1⟧ over the region ⟦3⟧ that is determined by the iterated integral ⟦5⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.21.5.3.1",
+   "t": "p",
+   "en": "The area of the region ⟦1⟧ is ⟦3⟧. So the exact average value of ⟦5⟧ over the region ⟦7⟧ is ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.0",
+   "t": "p",
+   "en": "Exercise",
+   "zh": null
+  },
+  {
+   "i": "8.22.1.0",
+   "t": "p",
+   "en": "Consider the iterated integral ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.1.1",
+   "t": "p",
+   "en": "Explain why we cannot find a simple antiderivative for ⟦1⟧ with respect to ⟦3⟧, and thus are unable to evaluate ⟦5⟧ in the indicated order using the Fundamental Theorem of Calculus.",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.2.1",
+   "t": "p",
+   "en": "No substitution will work to integrate ⟦1⟧ because of the square in the exponent. Using integration by parts only makes the integral more complicated, and we have no other techniques to apply to this integrand.",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.2.3.1",
+   "t": "p",
+   "en": "No substitution will work to integrate ⟦1⟧ because of the square in the exponent. Using integration by parts only makes the integral more complicated, and we have no other techniques to apply to this integrand.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.1.1",
+   "t": "p",
+   "en": "Given that ⟦1⟧, sketch the region of integration, ⟦3⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.2.2",
+   "t": "p",
+   "en": "The domain ⟦1⟧ of integration is shown below.",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.3.3.2",
+   "t": "p",
+   "en": "The domain ⟦1⟧ of integration is shown below.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.1.1",
+   "t": "p",
+   "en": "Rewrite the given iterated integral in the opposite order using ⟦1⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.2.0",
+   "t": "summary",
+   "en": "Hint",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.2.1",
+   "t": "p",
+   "en": "You may need more than one integral.",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.3.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.4.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.4.4.1",
+   "t": "p",
+   "en": "When we first integrate with respect to ⟦1⟧, we can see that the cross sections go from ⟦3⟧ to ⟦5⟧. The limits on ⟦7⟧ are then ⟦9⟧ to ⟦11⟧, giving us ⟦13⟧",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.1.1",
+   "t": "p",
+   "en": "Use the Fundamental Theorem of Calculus to evaluate the iterated integral you wrote in the previous part. Write one sentence to explain the meaning of the value you found in terms of an interpretation from ⟨1⟩⟨/1⟩.",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.2.1",
+   "t": "p",
+   "en": "Evaluating the iterated integral yields ⟦1⟧. Since ⟦3⟧ on ⟦5⟧, this integral tells us the volume of the solid bounded above by the surface ⟦7⟧ and below by the region ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.5.3.1",
+   "t": "p",
+   "en": "Evaluating the iterated integral yields ⟦1⟧. Since ⟦3⟧ on ⟦5⟧, this integral tells us the volume of the solid bounded above by the surface ⟦7⟧ and below by the region ⟦9⟧.",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.0",
+   "t": "p",
+   "en": "Task",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.1.0",
+   "t": "p",
+   "en": "Statement",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.1.1",
+   "t": "p",
+   "en": "Write a sentence or two to describe what you have learned in this activity regarding the order in which you set up an iterated integral.",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.2.0",
+   "t": "summary",
+   "en": "Answer",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.2.1",
+   "t": "p",
+   "en": "We need to be flexible when setting up iterated integrals sometimes one order of integration is very difficult (or impossible) while the other order is easier. So it is important to practice changing the order of integration in iterated integrals.",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.3.0",
+   "t": "summary",
+   "en": "Solution",
+   "zh": null
+  },
+  {
+   "i": "8.22.6.3.1",
+   "t": "p",
+   "en": "We need to be flexible when setting up iterated integrals sometimes one order of integration is very difficult (or impossible) while the other order is easier. So it is important to practice changing the order of integration in iterated integrals.",
+   "zh": null
+  }
+ ]
+}
