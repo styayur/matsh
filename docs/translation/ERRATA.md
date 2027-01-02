@@ -217,6 +217,32 @@ python3 -B scripts/book/status-report.py                                  # 重�
   两个重复单元 `8.22.3.1.0.2.0`、`9.12.3.1.0.2.0` 同译；全部 TeX 逐字节保持不变，
   不静默修正原书，也不把上游单位错误包装成译文正确性。新增回归用例验证原单位仍在英文树中、
   两处译者注均可见，且中英文公式多重集完全相同。此为 AI 辅助核对，不声称人类专家审校。
+- `source/sec-2-6-inverse.xml:376`（§2.6 内）：
+  `and by applying the chain rule applied to the left side` — 上游把 `applied` 重复一次，句子冗余。
+  语义即「对左端应用链式法则」，译文作「对左端应用链式法则得 ⟦5⟧」，只说一次，不复制冗余；
+  不改英文树。回归用例断言中文页出现「对左端应用链式法则」且不再出现该英文串。
+- `source/activities/act-2-6-2.xml:122-126`（§2.6 内）：
+  `with legs <m>1</m> and <m>x</m> (so that … the triangle's hypotenuse is <m>\sqrt{1+x^2}</m>, as shown below.` —
+  上游左括号 `(so that` 之后没有配对的右括号。译文在括注末尾补足右括号（「…三角形的斜边为 ⟦11⟧），如下图所示。」），
+  只补标点，不增删语义与 `⟦⟧` 标记。
+- `source/activities/act-2-6-3.xml:127`（§2.6 内）：
+  `By two applications of the chain rule (noting particularly that <m>\sin^2(v) = (\sin(v))^2</m>, we have` —
+  同一类未闭合括号缺陷。译文作「两次应用链式法则（特别注意 ⟦1⟧），我们得到 ⟦3⟧」，补足右括号。
+- `source/activities/act-2-6-2.xml:139`（§2.6 内）：
+  `the length of the adjacent leg over the length of they hypotenuse` — 上游把 `the` 误作 `they`。
+  语义为「邻边长度比斜边长度」，译文作「一个角的余弦等于该角的邻边长度与斜边长度之比」，
+  按语义处理，不复制拼写错误。回归用例断言中文页不再出现 `they hypotenuse`。
+- `source/sec-2-6-inverse.xml:538` 与 `:576`（§2.6 内）：
+  「for any `x` in the domain of `<m>g'</m>`」与「for any point `x` in the domain of `<m>g'</m>`」——
+  反函数求导法则的适用条件通常应指 `g` 的定义域（且要求 `f'(g(x))` 存在且不为零），上游此处写作 `g'`。
+  **译文按原样作「对 ⟦3⟧ 定义域内的任意 ⟦1⟧」/「对 ⟦7⟧ 定义域内的任意点 ⟦5⟧」，不擅自改成 `g`**，
+  在此登记以免读者误认为译误；`⟦⟧` 标记与 TeX 逐字节保留。
+- §2.6 的 `Statement` 标签在本节重复 31 次、`Exercise` 27 次、`Answer` 25 次、`Solution` 25 次、
+  `Task` 22 次、`Hint` 17 次，`Activity`/`Exploration` 各 3 次，全部同译
+  （题目 / 练习 / 答案 / 解答 / 任务 / 提示 / 活动 / 探究），与既有小节的既有译名一致。
+  `PROTEUS exercises` 保留平台名 `PROTEUS`；`⟨…⟩` 强调标记不改。
+- §2.6 含 `x-cardsort` 1 个与 `x-match` 7 个静态呈现组件（§2.6 单元 `3.1.1.0` 的拖拽配对）。
+  译文保留原文的活动指令（「把它拖到右边与之等价的更简表达式上」），**不声称中文页面可交互判分**。
 - **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
   转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
   迁移审计（2027-01-02，命令见 `NEXT_TASK.md` T3）重新测得：全部草稿中该形态共 **4,468** 个单元

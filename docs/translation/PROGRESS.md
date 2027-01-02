@@ -95,6 +95,68 @@
 修复只给新增用例添加实际点击 `<summary>`、断言 `open` 与注释可见，再保留两注计数及其余断言；
 既有用例、超时与判定标准未削弱。WebKit 仍 unavailable；干净复建、PDF、全面人工审校与发行后复验均未执行。
 
+### §2.6 反函数的导数（本次增量）
+
+- 权威 id 表 `/tmp/t26-byid.json`（由 158 个唯一英文串 `/tmp/t26-unique.json` 展开为 347 键）经
+  `python3 -B scripts/book/fill-from-table.py active-calculus-single sec-2-6-inverse /tmp/t26-byid.json /tmp/t26-out.tsv`
+  覆盖 **347/347** 单元，无标记不匹配；重复串全部同译。
+  `fill` 报 set 347 / unknown 0 / remaining 0；`apply` 报 `347/347 ready` / still blank 0。
+  `zh/index.json` 实查 `review=approved`、`units=filled=347`、`blank=skipped=residual=0`、
+  `zhTitle=反函数的导数`、`upstream=9e17bd73…db371`（与英文树一致，故不需 `--pin`）。
+  `sync active-calculus-single` 报 52 sections / 16,234 units / carried 4,965 / needs retranslation 0 / vanished 0；
+  `status` 报 ready 14 / filled 4,965；`npm run gen:coverage` exit 0。
+- 标记核对（`re.findall(r'⟦\d+⟧|⟨[^⟩]*⟩', …)` 逐单元比对 `Counter`）：
+  347 单元全部多重集相同，`⟦…⟧` 513 处、`⟨…⟩` 64 处，中英各半，合计 577 处，未增删。
+  顺序变化在以下 **18** 个单元，均为中文定语或条件前置，所指对象与数学含义不变，已逐项核对：
+  `1.0.2.0`、`4.1`、`4.4.1.3.2.0`、`4.6`、`5.11`、`6.2.0`、`6.10.1`、`7.1`、`7.2`、`7.8`、
+  `8.1.0.1.0`、`8.1.0.2.0`、`9.12.3.1.0.1.0`、`10.6.3.1.0.1.0`（仅 `⟦…⟧` 次序）；
+  `6.8.0`、`7.4`、`9.12.1.1`、`10.6.1.1` 是把 `⟨…⟩Figure⟨/…⟩` 引用连同其修饰语一起前置，
+  `⟨…⟩` 成对标记的相对次序变化 **0**。TeX 一律不改写。
+- 术语括注按「英文串在全库唯一」实查（`/tmp/en-index.json`：280 份草稿 / 79,715 单元 / 38,730 唯一串）决定，
+  `codomain`、`inverse`、`one-to-one`、`injection`、`onto`、`surjection`、`arcsine`、`arctangent`
+  各括注 1 次（成品 `str.count('（<term>')`）；`horizontal line test` 所在单元全库计数为 2 与 4，不括注；
+  重复标题 `Derivatives of inverse functions` 不在 `zhTitle` 括注。
+  法则名与 §2.1 / §2.5 统一：`sum rule`→和法则（成品 4 次）、`constant multiple rule`→常数倍数法则（2 次），
+  弃用「加法法则」（0 次）；`rise` / `run` 沿用 §1.1 / §1.3 的「升高量 / 前进量」，不新增括注。
+  `GLOSSARY.tsv` 新增 14 条，现 248 行（`len(Path(...).read_text().splitlines())`，含表头）。
+- 上游缺陷与处置登记在 `ERRATA.md`：`sec-2-6-inverse.xml:376` 重复 `applied`、
+  `sec-2-6-inverse.xml:538/576` 的「domain of g'」按原文译而不擅改、
+  `activities/act-2-6-2.xml:122-126` 与 `act-2-6-3.xml:127` 未闭合括号（只补中文标点）、
+  `activities/act-2-6-2.xml:139` `they hypotenuse` 按语义译。标签一律沿用既有同译表。
+- 本地成品 `dist/zh-CN/texts/active-calculus-single/sec-2-6-inverse/index.html`：372,941 字节（`Path.stat().st_size`）；
+  `<article>` 内 `math` 576、`img` 11、`details` 69、`summary` 69、`h2` 14、`h3` 9、`figcaption` 7、`p` 329，
+  与 `dist/en/…/sec-2-6-inverse/index.html` 逐项相等；
+  标记泄漏 0、`mjx-merror` 0、`katex-parse-error` 0、节点内「标点前空格」0、
+  去括注后 ≥3 词连续英文串 0；正文中文字符 5,563。
+  口径：剥离 `<math>` 后按 `>([^<>]+)<` 取文本节点再 `html.unescape` 计数。
+  书架成品实查 `简体中文 (14/52)`。
+  本节 zh 树节点 `kind` 计数：exercise 27 / statement 31 / task 22 / hint 17 / answer 25 / solution 25 /
+  activity 3 / exploration 3 / note 1 / math 576 / image 11 / details 69；
+  这是本地构建与结构对等，不等于上线或数学正确率。
+- 检索成品解析 `dist/active-calculus-single-search.json`：条目 48,325（§2.5 后 48,068）/
+  正文（`kind='text'` 的第 5 字段）含中文 3,007（原 2,805）/ 标题（第 2 字段）含中文 3,336（原 3,079）。
+  本节占 1,090 条（`tex` 576 + `text` 514，其中正文含中文 202）。口径见 `NEXT_TASK.md` T1。
+
+本节门禁日志 `/tmp/matsh-section-26-build.log`、首轮 `/tmp/matsh-section-26-e2e.log`、
+修复后复跑 `/tmp/matsh-section-26-e2e-rerun.log`；因默认 `node` 为 v22.23.2 不满足 Astro 要求，
+全部 node 门禁在 `export PATH=/root/.npm/_npx/361c55be1121897e/node_modules/node/bin:$PATH`（v22.23.4）下复跑。
+
+| 命令 | 本节实际结果 |
+| --- | --- |
+| `python3 -B scripts/book/link-audit.py` | exit 0；9 册 / 5,951 链接 / 0 断链 / 0 缺页 |
+| `node --experimental-strip-types scripts/book/formula-check.mjs` | exit 0；9 册 failures=0，all formulas typeset cleanly |
+| `npm run check` / `npm run validate:content` | 均 exit 0；257 files / 0 errors / 0 warnings / 0 hints；registry is consistent |
+| `npm run test` | exit 0；40 文件 / **555 passed**（基线 554，+1 为本节回归）新增结构对等、标记、同串同译、术语括注、法则名统一与上游笔误处置断言 |
+| `npm run build` | exit 0；1,976 页 / Book pages 222 / assets 3,412 / largest gzip 104538 / 0 断链 |
+| `npm run verify:editions`（build 后，不带 --pin） | exit 0；assets 3,412 / links **44,939**；未改英文树或版本锁 |
+| `npm run test:e2e -- tests/e2e/calculus.spec.ts --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --grep 'inverse-function' --workers=3` | exit 0；3 passed |
+| `npm run test:e2e -- --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | 修复后完整复跑 exit 0；**228 passed / 6 skipped / 0 failed**（5.2m，`grep -c failed` = 0） |
+
+首轮三浏览器同样 **228 passed / 6 skipped / 0 failed**，其后的修复只在译文单元 `6.2.0` 补上
+「具有定义域 ⟦5⟧ 与陪域 ⟦7⟧」的定义措辞（成品中该标记已渲染为公式，故按 `⟦⟧` 在草稿层断言）
+并统一法则名，再重新 `npm run build` 并复跑，未削弱任何既有用例。WebKit 仍 unavailable（沙箱缺系统库），不计为通过；
+干净环境复建、PDF、离线、人工全面审校与发行后复验均未执行。
+
 ## 1. 总览（全部数值来自仓库命令，非人工填写）
 
 | 项 | 值 |
@@ -108,14 +170,14 @@
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
 | 应译单元 | 79,715 |
-| 已译单元 | **4,617（5.79%）** |
+| 已译单元 | **4,964（6.23%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
-| 已整节译毕并通过闸门的小节 | **13**（`active-calculus-single` §1.1–§1.8、§2.1–§2.5） |
+| 已整节译毕并通过闸门的小节 | **14**（`active-calculus-single` §1.1–§1.8、§2.1–§2.6） |
 | 保留的“填空”空格 | 正文 `fillin` 节点 50（`active-calculus-single` 27、`active-prelude` 23）；公式内空格 207 处（`active-calculus-single` 158、`active-calculus-multi` 49） |
 
 「已译单元」取 `scripts/book/status-report.py` 的保守判据（译文须含中日韩字符）。
-`node scripts/book/translate.mjs status active-calculus-single` 报 4,618，差 1 个单元：
+`node scripts/book/translate.mjs status active-calculus-single` 报 4,965，差 1 个单元：
 `sec-1-5-units` 的 `2.3.1` 单元原文即专有名词 `WeBWorK`，中英同形，无中文字符。
 「应译单元」较上一版增加 1,792：本阶段修复了容器裸文本不成为翻译单元的缺陷（见 3.2 第 11 条），
 原先被静默留在英文的语句现在进入工作清单。
@@ -128,7 +190,7 @@
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,683 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **4,618** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **4,965** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,364 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,743 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 13,533 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
@@ -456,8 +518,8 @@ assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
 4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，已整节译毕并通过 `apply` 写回中文树的是
-   `active-calculus-single` 的前 13 节（§1.1–§1.8、§2.1–§2.5），合计 4,618 个登记单元（占全库 5.79%；
-   `status-report.py` 的保守口径为 4,617 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
+   `active-calculus-single` 的前 14 节（§1.1–§1.8、§2.1–§2.6），合计 4,965 个登记单元（占全库 6.23%；
+   `status-report.py` 的保守口径为 4,964 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
    该册其余 39 个单元段（含 `frontmatter` 105 单元）共 11,616 个单元仍为空白，
    按保守口径计作 `PENDING` 11,617；其余六册 63,481 个单元全部 `PENDING`。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。

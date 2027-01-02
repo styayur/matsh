@@ -523,3 +523,66 @@ it('publishes the chain rule with complete structure, unique glosses and disclos
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the inverse-function edition with complete structure, unique glosses and repaired upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-2-6-inverse');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('反函数的导数');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Every English original is glossed exactly once, in the unit that defines the term.
+ for(const gloss of ['（codomain）','（inverse）','（one-to-one）','（injection）','（onto）',
+  '（surjection）','（arcsine）','（arctangent）']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['反函数','陪域','定义域','一对一','反正弦','反正切','水平线检验','勾股定理']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ expect(runs.some(t=>/[ \t\u00a0\u3000][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[A-Za-z][A-Za-z ,.\/-]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-2-6-inverse.json','utf8'));
+ const translations=new Map<string,string>();
+ const markers=(text:string)=>(text.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(347);
+ // Upstream writes "by applying the chain rule applied to the left side" and
+ // "the length of they hypotenuse"; the translation states the intended meaning once
+ // and must not carry either slip over, nor double the verb in Chinese.
+ const byId=new Map(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('6.5')).toContain('对左端应用链式法则');
+ expect(byId.get('6.5')).not.toMatch(/应用链式法则应用|法则法则/);
+ expect(byId.get('6.11.0.6.2.1')).toContain('斜边长度之比');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Derivatives of inverse functions','Basic facts about inverse functions',
+  'chain rule applied to the left side','they hypotenuse','Inverse trigonometric functions']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

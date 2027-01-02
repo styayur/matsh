@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-2-6-inverse';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-2-7-implicit';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
@@ -143,6 +143,51 @@ test('the chain rule edition keeps formulas, figures, solutions and its searchab
   await page.locator('#vc-search-scope').selectOption('text');
   await page.locator('#vc-volume').selectOption(book);
   await page.locator('#vc-search-input').fill('函数链可以包含两个以上的函数');
+  const result = page.locator('#vc-search-results a').first();
+  await expect(result).toBeVisible();
+  await expect(result).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
+  await page.goto('en/texts/' + book + '/' + section + '/');
+  const en = page.locator('article[data-edition=en]');
+  for (const [index, tag] of ['math', 'img', 'details'].entries()) {
+    expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the inverse-function edition keeps its formulas, glosses each term once and reads as Chinese', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const section = 'sec-2-6-inverse';
+  await page.goto('zh-CN/texts/' + book + '/' + section + '/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('反函数的导数');
+  await expect(zh.locator('.katex-parse-error, mjx-merror')).toHaveCount(0);
+  // The term glosses live inside footnotes and activity tasks, so expand them before reading.
+  await zh.evaluate((el: HTMLElement) => el.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const text = await zh.innerText();
+  expect(text).not.toMatch(/[⟦⟧⟨⟩]/);
+  for (const gloss of ['（codomain）', '（inverse）', '（one-to-one）', '（injection）', '（onto）',
+    '（surjection）', '（arcsine）', '（arctangent）']) {
+    expect(text.split(gloss).length - 1, gloss).toBe(1);
+  }
+  for (const leaked of ['Basic facts about inverse functions', 'chain rule applied to the left side',
+    'they hypotenuse', 'Inverse trigonometric functions and their derivatives']) {
+    expect(text, leaked).not.toContain(leaked);
+  }
+  expect(text).toContain('对左端应用链式法则');
+  expect(text).toContain('水平线检验');
+  const counts = [];
+  for (const tag of ['math', 'img', 'details']) {
+    const count = await zh.locator(tag).count();
+    expect(count, tag + ' survives in Chinese').toBeGreaterThan(0);
+    counts.push(count);
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#vc-search')).toHaveClass(/is-open/);
+  await page.locator('#vc-search-scope').selectOption('text');
+  await page.locator('#vc-volume').selectOption(book);
+  await page.locator('#vc-search-input').fill('把升高量与前进量互换');
   const result = page.locator('#vc-search-results a').first();
   await expect(result).toBeVisible();
   await expect(result).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
