@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-2-7-implicit';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-3-1-rel-rates';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
@@ -188,6 +188,51 @@ test('the inverse-function edition keeps its formulas, glosses each term once an
   await page.locator('#vc-search-scope').selectOption('text');
   await page.locator('#vc-volume').selectOption(book);
   await page.locator('#vc-search-input').fill('把升高量与前进量互换');
+  const result = page.locator('#vc-search-results a').first();
+  await expect(result).toBeVisible();
+  await expect(result).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
+  await page.goto('en/texts/' + book + '/' + section + '/');
+  const en = page.locator('article[data-edition=en]');
+  for (const [index, tag] of ['math', 'img', 'details'].entries()) {
+    expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the implicit-differentiation edition keeps its formulas, glosses each term once and reads as Chinese', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const section = 'sec-2-7-implicit';
+  await page.goto('zh-CN/texts/' + book + '/' + section + '/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('隐函数的导数');
+  await expect(zh.locator('.katex-parse-error, mjx-merror')).toHaveCount(0);
+  // The glosses sit inside activity tasks and footnotes, so open every details element first.
+  await zh.evaluate((el: HTMLElement) => el.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const text = await zh.innerText();
+  expect(text).not.toMatch(/[⟦⟧⟨⟩]/);
+  for (const gloss of ['（explicit function）', '（vertical line test）', '（implicit function）',
+    '（folium of Descartes）', '（implicit differentiation）']) {
+    expect(text.split(gloss).length - 1, gloss).toBe(1);
+  }
+  for (const leaked of ['Derivatives of functions given implicitly', 'Implicit Differentiation',
+    'fails the vertical line test', 'a quartic equation', 'Is is apparent']) {
+    expect(text, leaked).not.toContain(leaked);
+  }
+  expect(text).toContain('我们说方程');
+  expect(text).toContain('展开并合并同类项');
+  const counts = [];
+  for (const tag of ['math', 'img', 'details']) {
+    const count = await zh.locator(tag).count();
+    expect(count, tag + ' survives in Chinese').toBeGreaterThan(0);
+    counts.push(count);
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#vc-search')).toHaveClass(/is-open/);
+  await page.locator('#vc-search-scope').selectOption('text');
+  await page.locator('#vc-volume').selectOption(book);
+  await page.locator('#vc-search-input').fill('这条隐曲线及其切线的图像');
   const result = page.locator('#vc-search-results a').first();
   await expect(result).toBeVisible();
   await expect(result).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));

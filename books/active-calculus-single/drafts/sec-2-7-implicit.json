@@ -7,1561 +7,1561 @@
    "i": "0",
    "t": "h2",
    "en": "Derivatives of functions given implicitly",
-   "zh": null
+   "zh": "隐函数的导数"
   },
   {
    "i": "1.0.0.0",
    "t": "p",
    "en": "What does it mean to say that a curve is an implicit function of ⟦1⟧, rather than an explicit function of ⟦3⟧?",
-   "zh": null
+   "zh": "说一条曲线是 ⟦1⟧ 的隐函数，而不是 ⟦3⟧ 的显函数（explicit function），究竟意味着什么？"
   },
   {
    "i": "1.0.1.0",
    "t": "p",
    "en": "How does implicit differentiation enable us to find a formula for ⟦1⟧ when ⟦3⟧ is an implicit function of ⟦5⟧?",
-   "zh": null
+   "zh": "当 ⟦3⟧ 是 ⟦5⟧ 的隐函数时，隐函数求导怎样帮助我们求出 ⟦1⟧ 的公式？"
   },
   {
    "i": "1.0.2.0",
    "t": "p",
    "en": "In the context of an implicit curve, how can we use ⟦1⟧ to answer important questions about the tangent line to the curve?",
-   "zh": null
+   "zh": "在隐曲线的背景中，我们如何用 ⟦1⟧ 回答关于曲线切线的重要问题？"
   },
   {
    "i": "2.0",
    "t": "h3",
    "en": "Introduction",
-   "zh": null
+   "zh": "引言"
   },
   {
    "i": "2.1",
    "t": "p",
    "en": "In all of our studies with derivatives so far, we have worked with functions whose formula is given explicitly in terms of ⟦1⟧. But there are many interesting curves whose equations involving ⟦3⟧ and ⟦5⟧ are impossible to solve for ⟦7⟧ in terms of ⟦9⟧.",
-   "zh": null
+   "zh": "在此前关于导数的全部学习中，我们处理的都是公式由 ⟦1⟧ 显式给出的函数。但许有趣味曲线的方程含有 ⟦3⟧ 与 ⟦5⟧，无法把 ⟦7⟧ 用 ⟦9⟧ 解出。"
   },
   {
    "i": "2.2.0",
    "t": "figcaption",
    "en": "At left, the circle given by ⟦1⟧. In the middle, the portion of the circle ⟦3⟧ that has been highlighted in the box at left. And at right, the curve given by ⟦5⟧.",
-   "zh": null
+   "zh": "左图是 ⟦1⟧ 给出的圆；中图是左图中被高亮框出的那部分圆 ⟦3⟧；右图是 ⟦5⟧ 给出的曲线。"
   },
   {
    "i": "2.3",
    "t": "p",
    "en": "Perhaps the simplest and most natural of all such curves are circles. Because of the circle's symmetry, for each ⟦1⟧ value strictly between the endpoints of the horizontal diameter, there are two corresponding ⟦3⟧-values. For instance, in ⟨5⟩Figure⟨/5⟩, we have labeled ⟦7⟧ and ⟦9⟧, and these points demonstrate that the circle fails the vertical line test. Hence, it is impossible to represent the circle through a single function of the form ⟦11⟧. But portions of the circle can be represented explicitly as a function of ⟦13⟧, such as the highlighted arc that is magnified in the center of ⟨15⟩Figure⟨/15⟩. Moreover, it is evident that the circle is locally linear, so we ought to be able to find a tangent line to the curve at every point. Thus, it makes sense to wonder if we can compute ⟦17⟧ at any point on the circle, even though we cannot write ⟦19⟧ explicitly as a function of ⟦21⟧.",
-   "zh": null
+   "zh": "在这类曲线中，最简单也最自然的也许就是圆。由于圆的对称性，对严格位于水平直径两个端点之间的每个 ⟦1⟧ 值，都有两个对应的 ⟦3⟧ 值。例如，在 ⟨5⟩图⟨/5⟩中我们标出了 ⟦7⟧ 与 ⟦9⟧，这两点表明圆不满足垂直线检验（vertical line test）。因此，无法用形如 ⟦11⟧ 的单个函数来表示整个圆。但圆的各部分可以显式地表示为 ⟦13⟧ 的函数，例如 ⟨15⟩图⟨/15⟩中部放大显示的那段高亮圆弧。此外，圆显然是局部线性的，所以我们应当能在每一点求出曲线的切线。于是，尽管我们不能把 ⟦19⟧ 显式地写成 ⟦21⟧ 的函数，仍然会想知道：能否在圆上任一点计算 ⟦17⟧。"
   },
   {
    "i": "2.4",
    "t": "p",
    "en": "We say that the equation ⟦1⟧ defines ⟦3⟧ ⟨5⟩implicitly⟨/5⟩ as a function of ⟦7⟧. The graph of the equation can be broken into pieces where each piece can be defined by an explicit function of ⟦9⟧. For the circle, we could choose to take the top half as one explicit function of ⟦11⟧, namely ⟦13⟧ and the bottom half as the explicit function ⟦15⟧. The equation for the circle defines an ⟨17⟩implicit function⟨/17⟩ of ⟦19⟧.",
-   "zh": null
+   "zh": "我们说方程 ⟦1⟧ ⟨5⟩隐式地⟨/5⟩定义了 ⟦3⟧ 作为 ⟦7⟧ 的函数。该方程的图像可以分成若干部，每一部都可以由 ⟦9⟧ 的显式函数给出。对圆而言，我们可以把上半部分取作 ⟦11⟧ 的一个显式函数，即 ⟦13⟧，把下半部分取作显式函数 ⟦15⟧。圆的方程定义了一个 ⟦19⟧ 的⟨17⟩隐函数（implicit function）⟨/17⟩。"
   },
   {
    "i": "2.5",
    "t": "p",
    "en": "The righthand curve in ⟨1⟩Figure⟨/1⟩ is called the ⟨3⟩folium of Descartes⟨/3⟩ and is just one of many fascinating possibilities for implicitly given curves.",
-   "zh": null
+   "zh": "⟨1⟩图⟨/1⟩右侧的曲线称为⟨3⟩笛卡尔叶形线（folium of Descartes）⟨/3⟩，它只是隐式给出的曲线众多奇妙可能之一。"
   },
   {
    "i": "2.6",
    "t": "p",
    "en": "How can we find an equation for ⟦1⟧ without an explicit formula for ⟦3⟧ in terms of ⟦5⟧? To begin answering this question, the following preview activity reminds us of some ways we can compute derivatives of functions in settings where the function's formula is not known.",
-   "zh": null
+   "zh": "在没有 ⟦3⟧ 关于 ⟦5⟧ 的显式公式时，我们如何求出 ⟦1⟧ 的方程？为了开始回答这个问题，下面的预习活动将提醒我们：在函数的公式未知的情形下，有哪些计算函数导数的方法。"
   },
   {
    "i": "2.7.0",
    "t": "p",
    "en": "Exploration",
-   "zh": null
+   "zh": "探究"
   },
   {
    "i": "2.8.0",
    "t": "p",
    "en": "Exploration",
-   "zh": null
+   "zh": "探究"
   },
   {
    "i": "2.9.0.0",
    "t": "p",
    "en": "Exploration",
-   "zh": null
+   "zh": "探究"
   },
   {
    "i": "2.9.0.1.0",
    "t": "p",
    "en": "Let ⟦1⟧ be a differentiable function of ⟦3⟧ (whose formula is not known) and recall that ⟦5⟧ and ⟦7⟧ are interchangeable notations. Determine each of the following derivatives of combinations of explicit functions of ⟦9⟧, the unknown function ⟦11⟧, and an arbitrary constant ⟦13⟧.",
-   "zh": null
+   "zh": "设 ⟦1⟧ 是 ⟦3⟧ 的可微函数（其公式未知），并回顾 ⟦5⟧ 与 ⟦7⟧ 是可以互换的两种记号。求下面各个由 ⟦9⟧ 的显式函数、未知函数 ⟦11⟧ 与任意常数 ⟦13⟧ 组合而成的函数的导数。"
   },
   {
    "i": "2.9.0.2.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "2.9.0.2.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "2.9.0.3.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "2.9.0.3.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "2.9.0.4.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "2.9.0.4.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "2.9.0.5.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "2.9.0.5.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "2.9.0.6.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "2.9.0.6.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "3.0",
    "t": "h2",
    "en": "PROTEUS exercises",
-   "zh": null
+   "zh": "PROTEUS 练习"
   },
   {
    "i": "3.1.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "3.1.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "3.1.1.1",
    "t": "p",
    "en": "In the ⟨1⟩Desmos⟨/1⟩ window below, there is a plot of the circle ⟦3⟧ along with a tangent line to the circle at a moveable point. You can drag the point around the circle and observe the corresponding slope of the tangent line.",
-   "zh": null
+   "zh": "在下面的 ⟨1⟩Desmos⟨/1⟩ 窗口中，画出了圆 ⟦3⟧ 以及圆在某个可动点处的切线。你可以把该点沿圆拖动，并观察对应的切线斜率。"
   },
   {
    "i": "3.1.1.2.0.0",
    "t": "p",
    "en": "Estimate the coordinates of a point at which the slope of the tangent line is ⟦1⟧.",
-   "zh": null
+   "zh": "估计切线斜率为 ⟦1⟧ 的某一点的坐标。"
   },
   {
    "i": "3.1.1.2.1.0",
    "t": "p",
    "en": "Estimate the coordinates of a point at which the slope of the tangent line is ⟦1⟧.",
-   "zh": null
+   "zh": "估计切线斜率为 ⟦1⟧ 的某一点的坐标。"
   },
   {
    "i": "3.1.1.2.2.0",
    "t": "p",
    "en": "Estimate the coordinates of a point at which the slope of the tangent line is ⟦1⟧.",
-   "zh": null
+   "zh": "估计切线斜率为 ⟦1⟧ 的某一点的坐标。"
   },
   {
    "i": "3.1.1.2.3.0",
    "t": "p",
    "en": "Is there any numerical slope that is not achieved at some point on the circle? If yes, state that slope; if not, explain why not.",
-   "zh": null
+   "zh": "是否存在某个数值斜率，圆上没有任何一点的切线斜率等于它？若有，写出该斜率；若没有，说明理由。"
   },
   {
    "i": "4.0",
    "t": "h3",
    "en": "Implicit Differentiation",
-   "zh": null
+   "zh": "隐函数求导"
   },
   {
    "i": "4.1",
    "t": "p",
    "en": "We begin our exploration of implicit differentiation with the example of the circle given by ⟦1⟧. How can we find a formula for ⟦3⟧?",
-   "zh": null
+   "zh": "我们从 ⟦1⟧ 给出的圆这一例子开始探索隐函数求导（implicit differentiation）。如何求出 ⟦3⟧ 的公式？"
   },
   {
    "i": "4.2",
    "t": "p",
    "en": "By viewing ⟦1⟧ as an ⟨3⟩implicit⟨/3⟩ function of ⟦5⟧, we think of ⟦7⟧ as some function whose formula ⟦9⟧ is unknown, but which we can differentiate. Just as ⟦11⟧ represents an unknown formula, so too its derivative with respect to ⟦13⟧, ⟦15⟧, will be (at least temporarily) unknown.",
-   "zh": null
+   "zh": "把 ⟦1⟧ 看作 ⟦5⟧ 的⟨3⟩隐⟨/3⟩函数，我们便把 ⟦7⟧ 想成一个公式 ⟦9⟧ 未知、但我们可以求导的函数。正如 ⟦11⟧ 表示一个未知的公式，它对 ⟦13⟧ 的导数 ⟦15⟧ 也（至少暂时地）未知。"
   },
   {
    "i": "4.3",
    "t": "p",
    "en": "So we view ⟦1⟧ as an unknown differentiable function of ⟦3⟧ and differentiate both sides of the equation with respect to ⟦5⟧. ⟦7⟧.",
-   "zh": null
+   "zh": "于是我们把 ⟦1⟧ 看作 ⟦3⟧ 的一个未知的可微函数，并对方程两边关于 ⟦5⟧ 求导。⟦7⟧。"
   },
   {
    "i": "4.4",
    "t": "p",
    "en": "On the right, the derivative of the constant ⟦1⟧ is ⟦3⟧, and on the left we can apply the sum rule, so it follows that ⟦5⟧.",
-   "zh": null
+   "zh": "右端常数 ⟦1⟧ 的导数是 ⟦3⟧，左端可以应用和法则，因此得到 ⟦5⟧。"
   },
   {
    "i": "4.5",
    "t": "p",
    "en": "Note carefully the different roles being played by ⟦1⟧ and ⟦3⟧. Because ⟦5⟧ is the independent variable, ⟦7⟧. But ⟦9⟧ is the dependent variable and ⟦11⟧ is an implicit function of ⟦13⟧. Recall ⟨15⟩Preview Activity⟨/15⟩, where we computed ⟦17⟧. Computing ⟦19⟧ is the same, and requires the chain rule, by which we find that ⟦21⟧. We now have that ⟦23⟧.",
-   "zh": null
+   "zh": "请特别注意 ⟦1⟧ 与 ⟦3⟧ 所扮演的不同角色。因为 ⟦5⟧ 是自变量，所以 ⟦7⟧。但 ⟦9⟧ 是因变量，而 ⟦11⟧ 是 ⟦13⟧ 的隐函数。回想 ⟨15⟩预习活动⟨/15⟩，我们在那里计算了 ⟦17⟧。计算 ⟦19⟧ 与此相同，需要用到链式法则，由此得到 ⟦21⟧。于是我们现在有 ⟦23⟧。"
   },
   {
    "i": "4.6",
    "t": "p",
    "en": "We solve this equation for ⟦1⟧ by subtracting ⟦3⟧ from both sides and dividing by ⟦5⟧. ⟦7⟧.",
-   "zh": null
+   "zh": "我们对方程两边减去 ⟦3⟧ 再除以 ⟦5⟧，从而解出 ⟦1⟧。⟦7⟧。"
   },
   {
    "i": "4.7.0",
    "t": "p",
    "en": "Let's think further about the result that ⟦1⟧. First, notice that this expression for the derivative involves both ⟦3⟧ and ⟦5⟧. This makes sense because there are two corresponding points on the circle for each value of ⟦7⟧ between ⟦9⟧ and ⟦11⟧, and the slope of the tangent line is different at each of these points. Second, this formula is entirely consistent with our understanding of circles. The slope of the radius from the origin to the point ⟦13⟧ is ⟦15⟧. The tangent line to the circle at ⟦17⟧ is perpendicular to the radius, and thus has slope ⟦19⟧, as shown in ⟨21⟩Figure⟨/21⟩. In particular, the slope of the tangent line is zero at ⟦23⟧ and ⟦25⟧, and is undefined at ⟦27⟧ and ⟦29⟧.",
-   "zh": null
+   "zh": "让我们进一步思考 ⟦1⟧ 这一结果。首先注意，这个导数的表达式同时含有 ⟦3⟧ 与 ⟦5⟧。这是合理的，因为对 ⟦9⟧ 与 ⟦11⟧ 之间的每个 ⟦7⟧ 值，圆上都有两个对应的点，而这两点处的切线斜率并不相同。其次，这个公式与我们对圆的理解完全一致。从原点到点 ⟦13⟧ 的半径的斜率是 ⟦15⟧；圆在 ⟦17⟧ 处的切线与该半径垂直，因而斜率为 ⟦19⟧，如 ⟨21⟩图⟨/21⟩所示。特别地，切线的斜率在 ⟦23⟧ 与 ⟦25⟧ 处为零，在 ⟦27⟧ 与 ⟦29⟧ 处无定义。"
   },
   {
    "i": "4.7.1.0",
    "t": "figcaption",
    "en": "The circle given by ⟦1⟧ with point ⟦3⟧ on the circle and the tangent line at that point, with labeled slopes of the radial line, ⟦5⟧, and tangent line, ⟦7⟧.",
-   "zh": null
+   "zh": "⟦1⟧ 给出的圆及其上的点 ⟦3⟧，以及该点处的切线；图中标出半径所在直线的斜率 ⟦5⟧ 与切线的斜率 ⟦7⟧。"
   },
   {
    "i": "4.8",
    "t": "p",
    "en": "All of these observations about the circle are consistent with the formula ⟦1⟧.",
-   "zh": null
+   "zh": "关于圆的这些观察都与公式 ⟦1⟧ 相吻合。"
   },
   {
    "i": "4.9.0",
    "t": "p",
    "en": "Example",
-   "zh": null
+   "zh": "例题"
   },
   {
    "i": "4.9.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.9.1.1",
    "t": "p",
    "en": "For the curve given implicitly by ⟦1⟧, find the slope of the tangent line at ⟦3⟧.",
-   "zh": null
+   "zh": "对由 ⟦1⟧ 隐式给出的曲线，求它在 ⟦3⟧ 处的切线斜率。"
   },
   {
    "i": "4.9.2.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.9.2.1",
    "t": "p",
    "en": "We begin by differentiating the curve's equation implicitly. Taking the derivative of each side with respect to ⟦1⟧, ⟦3⟧, by the sum rule and the fact that the derivative of a constant is zero, we have ⟦5⟧.",
-   "zh": null
+   "zh": "我们首先对曲线的方程隐式求导。对两边关于 ⟦1⟧ 取导数，⟦3⟧，由和法则以及常数的导数为零这一事实，我们得到 ⟦5⟧。"
   },
   {
    "i": "4.9.2.2",
    "t": "p",
    "en": "For the three derivatives we now must execute, the first uses the simple power rule, the second requires the chain rule (since ⟦1⟧ is an implicit function of ⟦3⟧), and the third necessitates the product rule (again since ⟦5⟧ is a function of ⟦7⟧). Applying these rules, we now find that ⟦9⟧.",
-   "zh": null
+   "zh": "接下来必须计算的三个导数中，第一个只用到简单的幂函数法则，第二个需要链式法则（因为 ⟦1⟧ 是 ⟦3⟧ 的隐函数），第三个需要乘积法则（同样因为 ⟦5⟧ 是 ⟦7⟧ 的函数）。应用这些法则，我们现在得到 ⟦9⟧。"
   },
   {
    "i": "4.9.2.3",
    "t": "p",
    "en": "We want to solve this equation for ⟦1⟧. To do so, we first collect all of the terms involving ⟦3⟧ on one side of the equation. ⟦5⟧.",
-   "zh": null
+   "zh": "我们要从这个方程中解出 ⟦1⟧。为此，先把所有含 ⟦3⟧ 的项集中到方程的一边。⟦5⟧。"
   },
   {
    "i": "4.9.2.4",
    "t": "p",
    "en": "Then we factor the left side to isolate ⟦1⟧. ⟦3⟧.",
-   "zh": null
+   "zh": "然后对左端因式分解，把 ⟦1⟧ 单独分离出来。⟦3⟧。"
   },
   {
    "i": "4.9.2.5",
    "t": "p",
    "en": "Finally, we divide both sides by ⟦1⟧ and conclude that ⟦3⟧.",
-   "zh": null
+   "zh": "最后，两边除以 ⟦1⟧，于是得到 ⟦3⟧。"
   },
   {
    "i": "4.9.2.6",
    "t": "p",
    "en": "Note that the expression for ⟦1⟧ depends on both ⟦3⟧ and ⟦5⟧. To find the slope of the tangent line at ⟦7⟧, we substitute the coordinates into the formula for ⟦9⟧, using the notation ⟦11⟧.",
-   "zh": null
+   "zh": "注意，⟦1⟧ 的表达式依赖于 ⟦3⟧ 与 ⟦5⟧ 两者。要求 ⟦7⟧ 处的切线斜率，就把坐标代入 ⟦9⟧ 的公式，并使用记号 ⟦11⟧。"
   },
   {
    "i": "4.9.2.7.1.1.0",
    "t": "p",
    "en": "In ⟨1⟩Desmos⟨/1⟩, entering the equation ⟦3⟧ will automatically graph the corresponding curve.",
-   "zh": null
+   "zh": "在 ⟨1⟩Desmos⟨/1⟩ 中输入方程 ⟦3⟧，就会自动画出对应的曲线。"
   },
   {
    "i": "4.9.2.7",
    "t": "p",
    "en": "If we plot⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩⟦1.1⟧⟨/1⟩ the implicit curve and its tangent line, as shown in ⟨3⟩Figure⟨/3⟩, we see that the slope we have found matches the graph and confirms the local linearity of this curve at ⟦5⟧.",
-   "zh": null
+   "zh": "若我们作出⟨1⟩⟨1.0⟩脚注⟨/1.0⟩⟦1.1⟧⟨/1⟩这条隐曲线及其切线的图像，如 ⟨3⟩图⟨/3⟩所示，就可以看到所求得的斜率与图像相符，并证实这条曲线在 ⟦5⟧ 处的局部线性。"
   },
   {
    "i": "4.9.2.8.0",
    "t": "figcaption",
    "en": "The curve ⟦1⟧ and its tangent line at ⟦3⟧.",
-   "zh": null
+   "zh": "曲线 ⟦1⟧ 及其在 ⟦3⟧ 处的切线。"
   },
   {
    "i": "4.10",
    "t": "p",
    "en": "⟨0⟩Example⟨/0⟩ shows that it is possible when differentiating implicitly to have multiple terms involving ⟦2⟧. We use addition and subtraction to collect all terms involving ⟦4⟧ on one side of the equation, then factor to get a single term of ⟦6⟧. Finally, we divide to solve for ⟦8⟧.",
-   "zh": null
+   "zh": "⟨0⟩例题⟨/0⟩表明，隐式求导时可能出现多个含 ⟦2⟧ 的项。我们用加法与减法把所有含 ⟦4⟧ 的项集中到方程的一边，再因式分解得到单一的 ⟦6⟧ 项。最后两边相除，解出 ⟦8⟧。"
   },
   {
    "i": "4.11",
    "t": "p",
    "en": "We use the notation ⟦1⟧ to denote the evaluation of ⟦3⟧ at the point ⟦5⟧. This is analogous to writing ⟦7⟧ when ⟦9⟧ depends on a single variable.",
-   "zh": null
+   "zh": "我们用记号 ⟦1⟧ 表示 ⟦3⟧ 在点 ⟦5⟧ 处的取值。这与 ⟦9⟧ 只依赖单个变量时写作 ⟦7⟧ 相类似。"
   },
   {
    "i": "4.12",
    "t": "p",
    "en": "There is a big difference between writing ⟦1⟧ and ⟦3⟧. For example, ⟦5⟧ gives an instruction to take the derivative with respect to ⟦7⟧ of the quantity ⟦9⟧, presumably where ⟦11⟧ is a function of ⟦13⟧. On the other hand, ⟦15⟧ means the product of the derivative of ⟦17⟧ with respect to ⟦19⟧ with the quantity ⟦21⟧. Understanding this notational subtlety is essential.",
-   "zh": null
+   "zh": "写作 ⟦1⟧ 与写作 ⟦3⟧ 有很大区别。例如，⟦5⟧ 给出一个指令：对量 ⟦9⟧ 关于 ⟦7⟧ 求导，其中 ⟦11⟧ 通常是 ⟦13⟧ 的函数。另一方面，⟦15⟧ 表示 ⟦17⟧ 关于 ⟦19⟧ 的导数与量 ⟦21⟧ 的乘积。理解这一记号上的细微差别至关重要。"
   },
   {
    "i": "4.13.0.0",
    "t": "p",
    "en": "Activity",
-   "zh": null
+   "zh": "活动"
   },
   {
    "i": "4.13.0.1.0",
    "t": "p",
    "en": "Consider the curve defined by the equation ⟦1⟧, whose graph is pictured in the following figure",
-   "zh": null
+   "zh": "考虑由方程 ⟦1⟧ 定义的曲线，其图像见下图"
   },
   {
    "i": "4.13.0.2.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.13.0.2.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.13.0.2.1.1",
    "t": "p",
    "en": "Explain why it is not possible to express ⟦1⟧ as an explicit function of ⟦3⟧.",
-   "zh": null
+   "zh": "说明为什么不能把 ⟦1⟧ 表示为 ⟦3⟧ 的显函数。"
   },
   {
    "i": "4.13.0.2.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.13.0.2.2.1",
    "t": "p",
    "en": "Does the graph pass the vertical line test?",
-   "zh": null
+   "zh": "该图像能通过垂直线检验吗？"
   },
   {
    "i": "4.13.0.2.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.13.0.2.3.1",
    "t": "p",
    "en": "The graph of the curve fails the vertical line test.",
-   "zh": null
+   "zh": "该曲线的图像不满足垂直线检验。"
   },
   {
    "i": "4.13.0.2.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.13.0.2.4.1",
    "t": "p",
    "en": "Because the graph of the curve fails the vertical line test, ⟦1⟧ cannot be a function of ⟦3⟧. This also confirms our intuition that there is not an algebraic means by which we can rearrange the equation ⟦5⟧ to write ⟦7⟧ in terms of ⟦9⟧.",
-   "zh": null
+   "zh": "由于曲线的图像不满足垂直线检验，⟦1⟧ 不能是 ⟦3⟧ 的函数。这也印证了我们的直觉：没有代数方法可以把方程 ⟦5⟧ 重新整理成用 ⟦9⟧ 表示 ⟦7⟧ 的形式。"
   },
   {
    "i": "4.13.0.3.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.13.0.3.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.13.0.3.1.1",
    "t": "p",
    "en": "Use implicit differentiation to find a formula for ⟦1⟧.",
-   "zh": null
+   "zh": "用隐函数求导求出 ⟦1⟧ 的公式。"
   },
   {
    "i": "4.13.0.3.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.13.0.3.2.1",
    "t": "p",
    "en": "Note, for instance, that ⟦1⟧.",
-   "zh": null
+   "zh": "例如，请注意 ⟦1⟧。"
   },
   {
    "i": "4.13.0.3.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.13.0.3.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.13.0.3.4.1",
    "t": "p",
    "en": "We differentiate implicitly, taking the derivative of each side with respect to ⟦1⟧, ⟦3⟧, and evaluate the elementary derivative on the left and use the sum rule on the right to find that ⟦5⟧. By the chain and constant multiple rules, viewing ⟦7⟧ as a function of ⟦9⟧, we now have ⟦11⟧. Factoring, ⟦13⟧, and therefore ⟦15⟧.",
-   "zh": null
+   "zh": "我们隐式求导，对两边关于 ⟦1⟧ 取导数，⟦3⟧，计算左端的基本导数并在右端应用和法则，从而得到 ⟦5⟧。把 ⟦7⟧ 看作 ⟦9⟧ 的函数，由链式法则与常数倍数法则，我们现在有 ⟦11⟧。因式分解，⟦13⟧，因此 ⟦15⟧。"
   },
   {
    "i": "4.13.0.4.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.13.0.4.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.13.0.4.1.1",
    "t": "p",
    "en": "Use your result from part (b) to find an equation of the line tangent to the graph of ⟦1⟧ at the point ⟦3⟧.",
-   "zh": null
+   "zh": "利用你在 (b) 中得到结果，求曲线 ⟦1⟧ 的图像在点 ⟦3⟧ 处的切线方程。"
   },
   {
    "i": "4.13.0.4.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.13.0.4.2.1",
    "t": "p",
    "en": "Remember the meaning of ⟦1⟧.",
-   "zh": null
+   "zh": "记住 ⟦1⟧ 的含义。"
   },
   {
    "i": "4.13.0.4.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.13.0.4.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.13.0.4.4.1",
    "t": "p",
    "en": "To find an equation of the line tangent to the graph of ⟦1⟧ at the point ⟦3⟧, we only need the slope of the tangent line. Hence we compute ⟦5⟧. Therefore, the equation of the tangent line is ⟦7⟧ or ⟦9⟧.",
-   "zh": null
+   "zh": "要求曲线 ⟦1⟧ 的图像在点 ⟦3⟧ 处的切线方程，只需知道切线的斜率。因此我们计算 ⟦5⟧。于是切线的方程为 ⟦7⟧，即 ⟦9⟧。"
   },
   {
    "i": "4.13.0.5.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.13.0.5.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.13.0.5.1.1",
    "t": "p",
    "en": "Use your result from part (b) to determine all of the points at which the graph of ⟦1⟧ has a vertical tangent line.",
-   "zh": null
+   "zh": "利用你在 (b) 中得到的结果，确定曲线 ⟦1⟧ 的图像上所有切线为垂直线的点。"
   },
   {
    "i": "4.13.0.5.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.13.0.5.2.1",
    "t": "p",
    "en": "What is the slope of a vertical line?",
-   "zh": null
+   "zh": "垂直线的斜率是什么？"
   },
   {
    "i": "4.13.0.5.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.13.0.5.3.1",
    "t": "p",
    "en": "⟦0⟧, ⟦2⟧, ⟦4⟧, and ⟦6⟧.",
-   "zh": null
+   "zh": "⟦0⟧、⟦2⟧、⟦4⟧ 与 ⟦6⟧。"
   },
   {
    "i": "4.13.0.5.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.13.0.5.4.1",
    "t": "p",
    "en": "Since a line is vertical whenever its slope is undefined, we seek all points ⟦1⟧ that make ⟦3⟧ undefined. This will occur precisely when the denominator, ⟦5⟧, is zero. Using a graphing utility or computer algebra system to solve the equation ⟦7⟧, we find that this happens at the four approximate ⟦9⟧-values ⟦11⟧. For each such value, we use the original equation ⟦13⟧ to find the ⟦15⟧-value of the point. Doing so, we have established that there are four points at which the tangent line is vertical, and they are approximately ⟦17⟧, ⟦19⟧, ⟦21⟧, and ⟦23⟧.",
-   "zh": null
+   "zh": "由于直线的斜率无定义时该直线便是垂直的，我们要找所有使 ⟦3⟧ 无定义的点 ⟦1⟧。这恰好发生在分母 ⟦5⟧ 为零之处。用绘图工具或计算机代数系统解方程 ⟦7⟧，我们发现这种情况出现在大约四个 ⟦9⟧ 值 ⟦11⟧ 处。对每个这样的值，都用原方程 ⟦13⟧ 求出该点的 ⟦15⟧ 值。如此便确定切线为垂直线的四个点，它们约为 ⟦17⟧、⟦19⟧、⟦21⟧ 与 ⟦23⟧。"
   },
   {
    "i": "4.14",
    "t": "p",
    "en": "It is natural to ask where the tangent line to a curve is vertical or horizontal. The slope of a horizontal tangent line must be zero, while the slope of a vertical tangent line is undefined. Often the formula for ⟦1⟧ is expressed as a quotient of functions of ⟦3⟧ and ⟦5⟧, say ⟦7⟧.",
-   "zh": null
+   "zh": "人们自然会问曲线在哪些点处的切线是垂直或水平的。水平切线的斜率必为零，而垂直切线的斜率无定义。⟦1⟧ 的公式常常写成 ⟦3⟧ 与 ⟦5⟧ 的函数的商，记为 ⟦7⟧。"
   },
   {
    "i": "4.15",
    "t": "p",
    "en": "The tangent line is horizontal precisely when the numerator is zero and the denominator is nonzero, making the slope of the tangent line zero. If we can solve the equation ⟦1⟧ for either ⟦3⟧ and ⟦5⟧ in terms of the other, we can substitute that expression into the original equation for the curve. This gives an equation in a single variable, and if we can solve that equation we can find the point(s) on the curve where ⟦7⟧. At those points, the tangent line is horizontal.",
-   "zh": null
+   "zh": "当分子为零而分母不为零时，切线的斜率为零，切线便是水平的。如果我们能把方程 ⟦1⟧ 解出 ⟦3⟧ 与 ⟦5⟧ 中的某一个、用另一个表示，就可以把该表达式代入曲线的原方程。这样得到一个单变量方程，若能解出它，就能找出曲线上满足 ⟦7⟧ 的那些点。在这些点处，切线是水平的。"
   },
   {
    "i": "4.16",
    "t": "p",
    "en": "Similarly, the tangent line is vertical whenever ⟦1⟧ and ⟦3⟧, making the slope undefined.",
-   "zh": null
+   "zh": "类似地，只要 ⟦1⟧ 且 ⟦3⟧，斜率便无定义，切线就是垂直的。"
   },
   {
    "i": "4.17.0.0",
    "t": "p",
    "en": "Activity",
-   "zh": null
+   "zh": "活动"
   },
   {
    "i": "4.17.0.1.0",
    "t": "p",
    "en": "Consider the curve defined by the equation ⟦1⟧, whose graph is pictured in the following figure.",
-   "zh": null
+   "zh": "考虑由方程 ⟦1⟧ 定义的曲线，其图像见下图。"
   },
   {
    "i": "4.17.0.1.2",
    "t": "p",
    "en": "Through implicit differentiation, it can be shown that ⟦1⟧. Use this fact to answer each of the following questions.",
-   "zh": null
+   "zh": "通过隐函数求导可以证明 ⟦1⟧。利用这一事实回答下面的各个问题。"
   },
   {
    "i": "4.17.0.2.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.17.0.2.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.17.0.2.1.1",
    "t": "p",
    "en": "Determine all points ⟦1⟧ at which the tangent line to the curve is horizontal. (Use technology appropriately to find the needed zeros of the relevant polynomial function.)",
-   "zh": null
+   "zh": "确定曲线上所有切线为水平线的点 ⟦1⟧。（恰当地使用计算工具求出相应多项式函数所需的零点。）"
   },
   {
    "i": "4.17.0.2.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.17.0.2.2.1",
    "t": "p",
    "en": "Note that the numerator of ⟦1⟧ is a quadratic function of ⟦3⟧.",
-   "zh": null
+   "zh": "注意，⟦1⟧ 的分子是 ⟦3⟧ 的二次函数。"
   },
   {
    "i": "4.17.0.2.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.17.0.2.3.1",
    "t": "p",
    "en": "Horizontal at ⟦1⟧, thus ⟦3⟧. There are four more points where ⟦5⟧.",
-   "zh": null
+   "zh": "在 ⟦1⟧ 处水平，因此 ⟦3⟧。还有四个点满足 ⟦5⟧。"
   },
   {
    "i": "4.17.0.2.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.17.0.2.4.1",
    "t": "p",
    "en": "To find where the tangent line to the curve is horizontal, we set ⟦1⟧, which requires that the numerator be zero, or in other words that ⟦3⟧. Expanding and combining like terms, we find that ⟦5⟧, which occurs where ⟦7⟧. From the provided graph, we observe that at each such ⟦9⟧-value, there are several corresponding ⟦11⟧-values for which the tangent line will be horizontal. For instance, when ⟦13⟧, then ⟦15⟧ must satisfy the equation ⟦17⟧. Because this is a quartic equation (degree 4) equation in ⟦19⟧, we use computational technology to help us find the solutions. Doing so, we find four approximate values for ⟦21⟧, ⟦23⟧, and thus our estimates for four points at which the tangent line is horizontal are ⟦25⟧. Similar work can be done to find the four points at which the tangent line is horizontal when ⟦27⟧.",
-   "zh": null
+   "zh": "要求曲线的切线在何处水平，我们令 ⟦1⟧，这要求分子为零，亦即 ⟦3⟧。展开并合并同类项，我们得到 ⟦5⟧，它在 ⟦7⟧ 处成立。从所给图像可以看出，对每个这样的 ⟦9⟧ 值，都有若干个对应的 ⟦11⟧ 值使切线为水平。例如，当 ⟦13⟧ 时，⟦15⟧ 必须满足方程 ⟦17⟧。由于这是关于 ⟦19⟧ 的四次方程（最高次数为 4），我们借助计算工具求出其解。这样求得 ⟦21⟧ 的四个近似值 ⟦23⟧，于是切线水平的四个点的估计为 ⟦25⟧。用同样的办法可以求出 ⟦27⟧ 时切线水平的四个点。"
   },
   {
    "i": "4.17.0.3.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.17.0.3.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.17.0.3.1.1",
    "t": "p",
    "en": "Determine all points ⟦1⟧ at which the tangent line is vertical. (Use technology appropriately to find the needed zeros of the relevant polynomial function.)",
-   "zh": null
+   "zh": "确定所有切线为垂直线的点 ⟦1⟧。（恰当地使用计算工具求出相应多项式函数所需的零点。）"
   },
   {
    "i": "4.17.0.3.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.17.0.3.2.1",
    "t": "p",
    "en": "The denominator of ⟦1⟧ is a cubic function of ⟦3⟧.",
-   "zh": null
+   "zh": "⟦1⟧ 的分母是 ⟦3⟧ 的三次函数。"
   },
   {
    "i": "4.17.0.3.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.17.0.3.3.1",
    "t": "p",
    "en": "When ⟦1⟧, so one point is ⟦3⟧.",
-   "zh": null
+   "zh": "当 ⟦1⟧，于是其中一个点是 ⟦3⟧。"
   },
   {
    "i": "4.17.0.3.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.17.0.3.4.1",
    "t": "p",
    "en": "The tangent line to the curve is vertical wherever ⟦1⟧ is undefined, which occurs precisely where ⟦3⟧. Expanding and combining like terms, we see that we need to solve the cubic equation ⟦5⟧; using a computer algebra system, we find that this occurs when ⟦7⟧. It now remains to find the ⟦9⟧-coordinate that corresponds to each such ⟦11⟧-value. For instance, when ⟦13⟧, ⟦15⟧ must satisfy ⟦17⟧, or in other words, ⟦19⟧. Here, too, we use technology to determine that there is only one such ⟦21⟧, and ⟦23⟧. Similar work can be done to find the ⟦25⟧-values that correspond to ⟦27⟧.",
-   "zh": null
+   "zh": "曲线在 ⟦1⟧ 无定义处的切线为垂直，而这恰好发生在 ⟦3⟧ 处。展开并合并同类项后，我们看到需要解三次方程 ⟦5⟧；用计算机代数系统求得这发生在 ⟦7⟧。现在只要求出每个这样的 ⟦11⟧ 值所对应的 ⟦9⟧ 坐标。例如，当 ⟦13⟧ 时，⟦15⟧ 必须满足 ⟦17⟧，亦即 ⟦19⟧。这里同样借助计算工具确定满足条件的 ⟦21⟧ 只有一个，即 ⟦23⟧。用同样的办法可以求出与 ⟦27⟧ 对应的 ⟦25⟧ 值。"
   },
   {
    "i": "4.17.0.4.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.17.0.4.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.17.0.4.1.1",
    "t": "p",
    "en": "Find the equation of the tangent line to the curve at one of the points where ⟦1⟧.",
-   "zh": null
+   "zh": "在满足 ⟦1⟧ 的点中任取一点，求曲线在该点处的切线方程。"
   },
   {
    "i": "4.17.0.4.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.17.0.4.2.1",
    "t": "p",
    "en": "When ⟦1⟧, then ⟦3⟧ must satisfy the equation ⟦5⟧.",
-   "zh": null
+   "zh": "当 ⟦1⟧ 时，⟦3⟧ 必须满足方程 ⟦5⟧。"
   },
   {
    "i": "4.17.0.4.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.17.0.4.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.17.0.4.4.1",
    "t": "p",
    "en": "There are four points on the curve where ⟦1⟧, which correspond to the ⟦3⟧-values that satisfy ⟦5⟧: ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧. We choose the point ⟦15⟧ and evaluate ⟦17⟧ at this point. Doing so, ⟦19⟧. Thus, the equation of the tangent line to the curve at ⟦21⟧ is ⟦23⟧.",
-   "zh": null
+   "zh": "曲线上满足 ⟦1⟧ 的点有四个，它们对应于满足 ⟦5⟧ 的 ⟦3⟧ 值：⟦7⟧、⟦9⟧、⟦11⟧、⟦13⟧。我们选取点 ⟦15⟧ 并在此点求值 ⟦17⟧，得 ⟦19⟧。因此，曲线在 ⟦21⟧ 处的切线方程为 ⟦23⟧。"
   },
   {
    "i": "4.18.0.0",
    "t": "p",
    "en": "Activity",
-   "zh": null
+   "zh": "活动"
   },
   {
    "i": "4.18.0.1.0",
    "t": "p",
    "en": "For each of the following curves, use implicit differentiation to find ⟦1⟧ and determine the equation of the tangent line at the given point.",
-   "zh": null
+   "zh": "对下面每条曲线，用隐函数求导求出 ⟦1⟧，并确定在给定点处的切线方程。"
   },
   {
    "i": "4.18.0.2.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.18.0.2.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.18.0.2.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.18.0.2.2.1",
    "t": "p",
    "en": "Note that ⟦1⟧ requires the product rule.",
-   "zh": null
+   "zh": "注意，⟦1⟧ 需要用到乘积法则。"
   },
   {
    "i": "4.18.0.2.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.18.0.2.3.1",
    "t": "p",
    "en": "⟦0⟧ and the tangent line has equation ⟦2⟧.",
-   "zh": null
+   "zh": "⟦0⟧，切线的方程为 ⟦2⟧。"
   },
   {
    "i": "4.18.0.2.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.18.0.2.4.1",
    "t": "p",
    "en": "Differentiating with respect to ⟦1⟧, ⟦3⟧, so that by the chain and product rules we have ⟦5⟧. Rearranging to get all terms with ⟦7⟧ on the same side, it follows that ⟦9⟧, and thus ⟦11⟧. Finally, we have established that ⟦13⟧, so evaluating at ⟦15⟧, we have ⟦17⟧. Thus, the tangent line has equation ⟦19⟧.",
-   "zh": null
+   "zh": "关于 ⟦1⟧ 求导，⟦3⟧，由链式法则与乘积法则得 ⟦5⟧。移项使所有含 ⟦7⟧ 的项位于同一边，于是 ⟦9⟧，从而 ⟦11⟧。最后我们已得出 ⟦13⟧，在 ⟦15⟧ 处求值得 ⟦17⟧。因此切线的方程为 ⟦19⟧。"
   },
   {
    "i": "4.18.0.3.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.18.0.3.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.18.0.3.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.18.0.3.2.1",
    "t": "p",
    "en": "With ⟦1⟧ being a function of ⟦3⟧, ⟦5⟧ requires the chain rule.",
-   "zh": null
+   "zh": "由于 ⟦1⟧ 是 ⟦3⟧ 的函数，⟦5⟧ 需要用到链式法则。"
   },
   {
    "i": "4.18.0.3.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.18.0.3.3.1",
    "t": "p",
    "en": "⟦0⟧ and the tangent line has equation ⟦2⟧.",
-   "zh": null
+   "zh": "⟦0⟧，切线的方程为 ⟦2⟧。"
   },
   {
    "i": "4.18.0.3.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.18.0.3.4.1",
    "t": "p",
    "en": "After differentiating with respect to ⟦1⟧, we have ⟦3⟧. Taking the usual steps to solve for ⟦5⟧, we find that ⟦7⟧. Evaluating the slope of the tangent line at ⟦9⟧, we have ⟦11⟧, and thus the tangent line at ⟦13⟧ has equation ⟦15⟧.",
-   "zh": null
+   "zh": "关于 ⟦1⟧ 求导后我们得到 ⟦3⟧。按常规步骤解出 ⟦5⟧，求得 ⟦7⟧。在 ⟦9⟧ 处计算切线的斜率，得 ⟦11⟧，因此 ⟦13⟧ 处的切线方程为 ⟦15⟧。"
   },
   {
    "i": "4.18.0.4.0",
    "t": "p",
    "en": "Task",
-   "zh": null
+   "zh": "任务"
   },
   {
    "i": "4.18.0.4.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "4.18.0.4.2.0",
    "t": "summary",
    "en": "Hint",
-   "zh": null
+   "zh": "提示"
   },
   {
    "i": "4.18.0.4.2.1",
    "t": "p",
    "en": "To calculate ⟦1⟧, first use the product rule and temporarily defer computing ⟦3⟧.",
-   "zh": null
+   "zh": "要计算 ⟦1⟧，先使用乘积法则，并暂时把 ⟦3⟧ 的计算放到后面。"
   },
   {
    "i": "4.18.0.4.3.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "4.18.0.4.3.1",
    "t": "p",
    "en": "⟦0⟧ and the tangent line is ⟦2⟧.",
-   "zh": null
+   "zh": "⟦0⟧，切线为 ⟦2⟧。"
   },
   {
    "i": "4.18.0.4.4.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "4.18.0.4.4.1",
    "t": "p",
    "en": "When we differentiate both sides with respect to ⟦1⟧, ⟦3⟧, we first observe that the product rule is needed on the left and the chain rule on the right. Applying those rules, we have ⟦5⟧. Next, we apply the chain rule to differentiate ⟦7⟧, which yields ⟦9⟧. Finally, to complete the process of differentiation, we use the product rule and get ⟦11⟧. To solve for ⟦13⟧, we first expand to have ⟦15⟧, and then the usual algebraic work may be done to deduce that ⟦17⟧. Evaluating at the point ⟦19⟧, it follows that the slope of the tangent line is ⟦21⟧. Thus, the tangent line is given by ⟦23⟧.",
-   "zh": null
+   "zh": "当我们对两边关于 ⟦1⟧ 求导时，⟦3⟧，首先注意到左端需要乘积法则、右端需要链式法则。应用这两个法则得 ⟦5⟧。接着对 ⟦7⟧ 应用链式法则求导，得到 ⟦9⟧。最后，为完成求导过程，再用乘积法则得到 ⟦11⟧。为解出 ⟦13⟧，先展开得 ⟦15⟧，然后按通常的代数运算推出 ⟦17⟧。在点 ⟦19⟧ 处求值，可知切线的斜率为 ⟦21⟧。因此切线方程为 ⟦23⟧。"
   },
   {
    "i": "5.0",
    "t": "h3",
    "en": "Summary",
-   "zh": null
+   "zh": "小结"
   },
   {
    "i": "5.1.0.0.0",
    "t": "p",
    "en": "In an equation involving ⟦1⟧ and ⟦3⟧ where portions of the graph can be defined by explicit functions of ⟦5⟧, we say that ⟦7⟧ is an implicit function of ⟦9⟧. A good example of such a curve is the unit circle.",
-   "zh": null
+   "zh": "在一个含有 ⟦1⟧ 与 ⟦3⟧、且其图像的各部分可由 ⟦5⟧ 的显式函数定义的方程中，我们说 ⟦7⟧ 是 ⟦9⟧ 的隐函数。这类曲线的一个好例子就是单位圆。"
   },
   {
    "i": "5.1.0.1.0",
    "t": "p",
    "en": "We use implicit differentiation to differentiate an implicitly defined function. We differentiate both sides of the equation with respect to ⟦1⟧, treating ⟦3⟧ as a function of ⟦5⟧ by applying the chain rule. If possible, we subsequently solve for ⟦7⟧ using algebra.",
-   "zh": null
+   "zh": "我们用隐函数求导对隐式定义的函数求导。对方程两边关于 ⟦1⟧ 求导，把 ⟦3⟧ 看作 ⟦5⟧ 的函数并应用链式法则。若可能，随后再用代数方法解出 ⟦7⟧。"
   },
   {
    "i": "5.1.0.2.0",
    "t": "p",
    "en": "While ⟦1⟧ may now involve both the variables ⟦3⟧ and ⟦5⟧, ⟦7⟧ still gives the slope of the tangent line to the curve. It may be used to decide where the tangent line is horizontal (⟦9⟧) or vertical (⟦11⟧ is undefined), or to find the equation of the tangent line at a particular point on the curve.",
-   "zh": null
+   "zh": "尽管 ⟦1⟧ 现在可能同时含有 ⟦3⟧ 与 ⟦5⟧ 两个变量，⟦7⟧ 仍然给出曲线切线的斜率。它可用于判断切线在何处水平（⟦9⟧）或在何处垂直（⟦11⟧ 无定义），也可用于求曲线上某一点处的切线方程。"
   },
   {
    "i": "6.0.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.1.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.2.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.3.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.4.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.5.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.6.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.7.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.8.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.9.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.10.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.11.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.11.1",
    "t": "h2",
    "en": "Exploring the slope of the tangent line to an implicit curve graphically",
-   "zh": null
+   "zh": "用图形探究隐曲线的切线斜率"
   },
   {
    "i": "6.12.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.12.1",
    "t": "h2",
    "en": "Implicitly differentiating algebraic expressions involving ⟦1⟧ and ⟦3⟧",
-   "zh": null
+   "zh": "对含 ⟦1⟧ 与 ⟦3⟧ 的代数式隐式求导"
   },
   {
    "i": "6.13.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.13.1",
    "t": "h2",
    "en": "Practicing the algebraic structure of using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "练习用隐函数求导求 ⟦1⟧ 时的代数结构"
   },
   {
    "i": "6.14.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.14.1",
    "t": "h2",
    "en": "More practice with the algebraic structure of using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "进一步练习用隐函数求导求 ⟦1⟧ 时的代数结构"
   },
   {
    "i": "6.15.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.15.1",
    "t": "h2",
    "en": "Using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "用隐函数求导求 ⟦1⟧"
   },
   {
    "i": "6.16.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.16.1",
    "t": "h2",
    "en": "Finding a tangent line to an implicitly defined curve",
-   "zh": null
+   "zh": "求隐式定义曲线的切线"
   },
   {
    "i": "6.17.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.17.1",
    "t": "h2",
    "en": "Finding where a tangent line to an ellipse is horizontal or vertical",
-   "zh": null
+   "zh": "求椭圆的切线在何处水平或垂直"
   },
   {
    "i": "6.18.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.18.1",
    "t": "h2",
    "en": "Finding a tangent line to another implicitly defined curve",
-   "zh": null
+   "zh": "求另一条隐式定义曲线的切线"
   },
   {
    "i": "6.19.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.19.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "6.19.1.1",
    "t": "p",
    "en": "Consider the curve given by the equation ⟦1⟧. Find all points at which the tangent line to the curve is horizontal or vertical. Be sure to use a graphing utility to plot this implicit curve and to visually check the results of algebraic reasoning that you use to determine where the tangent lines are horizontal and vertical.",
-   "zh": null
+   "zh": "考虑由方程 ⟦1⟧ 给出的曲线。求出曲线切线为水平或垂直的所有点。务必用绘图工具画出这条隐曲线，并从图形上检验你用以判定水平切线与垂直切线位置的代数推理结果。"
   },
   {
    "i": "6.19.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "6.19.2.1",
    "t": "p",
    "en": "Horizontal tangent lines: ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧. Vertical tangent lines: ⟦19⟧, ⟦21⟧, ⟦23⟧, ⟦25⟧, ⟦27⟧, and ⟦29⟧.",
-   "zh": null
+   "zh": "水平切线：⟦1⟧、⟦3⟧、⟦5⟧、⟦7⟧、⟦9⟧、⟦11⟧、⟦13⟧、⟦15⟧、⟦17⟧。垂直切线：⟦19⟧、⟦21⟧、⟦23⟧、⟦25⟧、⟦27⟧ 与 ⟦29⟧。"
   },
   {
    "i": "6.19.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "6.19.3.1",
    "t": "p",
    "en": "First, we compute ⟦1⟧ by implicit differentiation. Differentiating both sides of the given equation with respect to ⟦3⟧ while treating ⟦5⟧ as a function of ⟦7⟧, we see that ⟦9⟧. Removing a factor of ⟦11⟧ from the lefthand side and dividing to solve for ⟦13⟧, we have ⟦15⟧. The tangent line is potentially horizontal where the numerator of ⟦17⟧ is zero and potentially vertical where ⟦19⟧ is zero. Solving ⟦21⟧, we see that ⟦23⟧ so the numerator is zero at ⟦25⟧. The denominator is zero where ⟦27⟧. Using technology to estimate where ⟦29⟧, we see the denominator is zero at ⟦31⟧ and ⟦33⟧.",
-   "zh": null
+   "zh": "首先，我们用隐函数求导计算 ⟦1⟧。对给定方程两边关于 ⟦3⟧ 求导，同时把 ⟦5⟧ 看作 ⟦7⟧ 的函数，我们看到 ⟦9⟧。从左端去掉一个因子 ⟦11⟧ 并相除解出 ⟦13⟧，得 ⟦15⟧。在 ⟦17⟧ 的分子为零处切线可能水平，在 ⟦19⟧ 为零处切线可能垂直。解 ⟦21⟧，我们看到 ⟦23⟧，因此分子在 ⟦25⟧ 处为零。分母在 ⟦27⟧ 处为零。用计算工具估计 ⟦29⟧ 的位置，我们看到分母在 ⟦31⟧ 与 ⟦33⟧ 处为零。"
   },
   {
    "i": "6.19.3.2",
    "t": "p",
    "en": "Next, we need to find the coordinates of these points where potential horizontal or vertical tangent lines occur. First, we consider the potential horizontal tangent line locations. When ⟦1⟧, ⟦3⟧, and thus we know ⟦5⟧, from which it follows that ⟦7⟧, ⟦9⟧ or ⟦11⟧. This leads to four points to consider: ⟦13⟧, ⟦15⟧, ⟦17⟧, and ⟦19⟧. It is apparent from the graph shown below that the tangent line at ⟦21⟧ is not horizontal (here both the numerator and denominator of ⟦23⟧ are zero), but at each of the other three points, the tangent line is horizontal.",
-   "zh": null
+   "zh": "接下来需要求出这些可能出现水平或垂直切线的点的坐标。先考虑切线可能水平之处。当 ⟦1⟧ 时，⟦3⟧，于是我们知道 ⟦5⟧，从而 ⟦7⟧、⟦9⟧ 或 ⟦11⟧。这就得到四个需要考虑的点：⟦13⟧、⟦15⟧、⟦17⟧ 与 ⟦19⟧。从下面的图形可以清楚看出，⟦21⟧ 处的切线并不水平（此处 ⟦23⟧ 的分子与分母都为零），而其余三个点处的切线都是水平的。"
   },
   {
    "i": "6.19.3.3",
    "t": "p",
    "en": "We now reason similarly for the other ⟦1⟧-values where the numerator is zero. At ⟦3⟧, ⟦5⟧, and here again ⟦7⟧, ⟦9⟧ or ⟦11⟧. This leads to four potential points where the tangent line is horizontal: ⟦13⟧, ⟦15⟧, ⟦17⟧, and ⟦19⟧. At ⟦21⟧, there's not a horizontal tangent line, but at each of the others there is, as seen in the figure. Similar reasoning when ⟦23⟧ shows that ⟦25⟧, from which we find that ⟦27⟧, and thus the three points ⟦29⟧, ⟦31⟧, ⟦33⟧.",
-   "zh": null
+   "zh": "对分子为零的其它 ⟦1⟧ 值，我们用类似的推理。在 ⟦3⟧ 处，⟦5⟧，这里同样是 ⟦7⟧、⟦9⟧ 或 ⟦11⟧。于是得到四个可能使切线水平的点：⟦13⟧、⟦15⟧、⟦17⟧ 与 ⟦19⟧。在 ⟦21⟧ 处没有水平切线，但其余各点都有，如图所示。当 ⟦23⟧ 时用类似的推理可知 ⟦25⟧，由此求得 ⟦27⟧，从而得到三个点 ⟦29⟧、⟦31⟧、⟦33⟧。"
   },
   {
    "i": "6.19.3.4",
    "t": "p",
    "en": "Returning to where the denominator is zero (⟦1⟧ and ⟦3⟧), we now determine points where the tangent line is vertical. Is is apparent from the figure below that there are no vertical tangent lines when ⟦5⟧ or ⟦7⟧, so there are two values to pursue: ⟦9⟧.",
-   "zh": null
+   "zh": "回到分母为零（⟦1⟧ 与 ⟦3⟧）的情形，现在确定切线为垂直的点。从下面的图形可以清楚看出，当 ⟦5⟧ 或 ⟦7⟧ 时没有垂直切线，因此需要追查的只有两个值：⟦9⟧。"
   },
   {
    "i": "6.19.3.5",
    "t": "p",
    "en": "When ⟦1⟧, it follows that ⟦3⟧, so ⟦5⟧ from which we find that ⟦7⟧. The figure confirms that there are vertical tangent lines at ⟦9⟧, ⟦11⟧, ⟦13⟧, and ⟦15⟧",
-   "zh": null
+   "zh": "当 ⟦1⟧ 时，可知 ⟦3⟧，于是 ⟦5⟧，由此求得 ⟦7⟧。图形证实 ⟦9⟧、⟦11⟧、⟦13⟧ 与 ⟦15⟧ 处确有垂直切线。"
   },
   {
    "i": "6.19.3.6",
    "t": "p",
    "en": "Lastly, when ⟦1⟧, it follows ⟦3⟧, so ⟦5⟧ and thus via technology, ⟦7⟧. This leads to two additional points at which the tangent line is vertical: ⟦9⟧ and ⟦11⟧.",
-   "zh": null
+   "zh": "最后，当 ⟦1⟧ 时可知 ⟦3⟧，于是 ⟦5⟧，从而借助计算工具得 ⟦7⟧。这又给出两个切线为垂直的点：⟦9⟧ 与 ⟦11⟧。"
   },
   {
    "i": "6.19.3.7",
    "t": "p",
    "en": "All of our above work is summarized in the following figure.",
-   "zh": null
+   "zh": "我们上面的全部工作小结于下图。"
   },
   {
    "i": "6.20.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.20.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "6.20.1.1",
    "t": "p",
    "en": "For the curve given by the equation ⟦1⟧, find the equation of the tangent line to the curve at the point ⟦3⟧.",
-   "zh": null
+   "zh": "对方程 ⟦1⟧ 给出的曲线，求它在点 ⟦3⟧ 处的切线方程。"
   },
   {
    "i": "6.20.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "6.20.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "6.20.3.1",
    "t": "p",
    "en": "First we need to find the slope of the line tangent to the curve, or ⟦1⟧. To do so, we differentiate both sides of the equation with respect to ⟦3⟧, treating ⟦5⟧ as a function of ⟦7⟧ to obtain ⟦9⟧. Distributing on the left side of the equation, ⟦11⟧. Removing a factor of ⟦13⟧ from two terms on the right and moving the other two terms to the righthand side, ⟦15⟧. Therefore, ⟦17⟧. At the point ⟦19⟧ we have that ⟦21⟧. Therefore, the equation of the line tangent to the curve at the point ⟦23⟧ is ⟦25⟧. A portion of the graph of the curve defined by ⟦27⟧ and the tangent line to the curve at the point ⟦29⟧ are shown in the following figure.",
-   "zh": null
+   "zh": "首先需要求出曲线切线的斜率，即 ⟦1⟧。为此，对方程两边关于 ⟦3⟧ 求导，把 ⟦5⟧ 看作 ⟦7⟧ 的函数，得到 ⟦9⟧。在方程左端展开，⟦11⟧。从右端两项中提出一个因子 ⟦13⟧，并把另外两项移到右端，⟦15⟧。因此 ⟦17⟧。在点 ⟦19⟧ 处有 ⟦21⟧。因此，曲线在点 ⟦23⟧ 处的切线方程为 ⟦25⟧。由 ⟦27⟧ 定义的曲线的部分图像，以及曲线在点 ⟦29⟧ 处的切线，见下图。"
   },
   {
    "i": "6.21.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "6.21.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "6.21.1.1.5.0.0",
    "t": "p",
    "en": "Let ⟦1⟧. Rewrite this equation using the natural logarithm function to write ⟦3⟧ in terms of ⟦5⟧ (and the constant ⟦7⟧).",
-   "zh": null
+   "zh": "设 ⟦1⟧。利用自然对数函数改写这个方程，把 ⟦3⟧ 用 ⟦5⟧（以及常数 ⟦7⟧）表示出来。"
   },
   {
    "i": "6.21.1.1.5.1.0",
    "t": "p",
    "en": "Differentiate both sides of the equation you found in (a) with respect to ⟦1⟧, keeping in mind that ⟦3⟧ is implicitly a function of ⟦5⟧.",
-   "zh": null
+   "zh": "对 (a) 中所得方程两边关于 ⟦1⟧ 求导，注意 ⟦3⟧ 隐式地是 ⟦5⟧ 的函数。"
   },
   {
    "i": "6.21.1.1.5.2.0",
    "t": "p",
    "en": "Solve the equation you found in (b) for ⟦1⟧, and then use the definition of ⟦3⟧ to write ⟦5⟧ solely in terms of ⟦7⟧. What have you found?",
-   "zh": null
+   "zh": "从 (b) 中所得方程解出 ⟦1⟧，然后用 ⟦3⟧ 的定义把 ⟦5⟧ 只用 ⟦7⟧ 表示。你求得了什么？"
   },
   {
    "i": "6.21.1.1",
    "t": "p",
    "en": "Implicit differentiation enables us a different perspective from which to see why the rule ⟦1⟧ holds, if we assume that ⟦3⟧. This exercise leads you through the key steps to do so. ⟦5⟧",
-   "zh": null
+   "zh": "隐函数求导提供了另一个视角，让我们理解在假设 ⟦3⟧ 的前提下法则 ⟦1⟧ 为何成立。本练习引导你完成其中的关键步骤。⟦5⟧"
   },
   {
    "i": "6.21.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "6.21.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "6.21.3.1.0.0.0",
    "t": "p",
    "en": "Taking the natural log of both sides, ⟦1⟧. Thus, it follows that ⟦3⟧.",
-   "zh": null
+   "zh": "两边取自然对数，⟦1⟧。因此可得 ⟦3⟧。"
   },
   {
    "i": "6.21.3.1.0.1.0",
    "t": "p",
    "en": "Remembering that ⟦1⟧ is constant with respect to ⟦3⟧, we can also write ⟦5⟧. Differentiating both sides with respect to ⟦7⟧ while treating ⟦9⟧ as a function of ⟦11⟧ (and again remembering that ⟦13⟧ is constant), we have ⟦15⟧.",
-   "zh": null
+   "zh": "记住 ⟦1⟧ 关于 ⟦3⟧ 是常数，我们也可以写成 ⟦5⟧。对两边关于 ⟦7⟧ 求导，同时把 ⟦9⟧ 看作 ⟦11⟧ 的函数（并再次记住 ⟦13⟧ 是常数），我们得到 ⟦15⟧。"
   },
   {
    "i": "6.21.3.1.0.2.0",
    "t": "p",
    "en": "Solving for ⟦1⟧, we see that ⟦3⟧. But recall from the outset that ⟦5⟧, and thus ⟦7⟧ which shows that ⟦9⟧.",
-   "zh": null
+   "zh": "解出 ⟦1⟧，我们看到 ⟦3⟧。但回顾最初的设定 ⟦5⟧，于是 ⟦7⟧，这说明 ⟦9⟧。"
   },
   {
    "i": "7.0.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.0.1",
    "t": "h2",
    "en": "Exploring the slope of the tangent line to an implicit curve graphically",
-   "zh": null
+   "zh": "用图形探究隐曲线的切线斜率"
   },
   {
    "i": "7.1.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.1.1",
    "t": "h2",
    "en": "Implicitly differentiating algebraic expressions involving ⟦1⟧ and ⟦3⟧",
-   "zh": null
+   "zh": "对含 ⟦1⟧ 与 ⟦3⟧ 的代数式隐式求导"
   },
   {
    "i": "7.2.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.2.1",
    "t": "h2",
    "en": "Practicing the algebraic structure of using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "练习用隐函数求导求 ⟦1⟧ 时的代数结构"
   },
   {
    "i": "7.3.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.3.1",
    "t": "h2",
    "en": "More practice with the algebraic structure of using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "进一步练习用隐函数求导求 ⟦1⟧ 时的代数结构"
   },
   {
    "i": "7.4.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.4.1",
    "t": "h2",
    "en": "Using implicit differentiation to find ⟦1⟧",
-   "zh": null
+   "zh": "用隐函数求导求 ⟦1⟧"
   },
   {
    "i": "7.5.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.5.1",
    "t": "h2",
    "en": "Finding a tangent line to an implicitly defined curve",
-   "zh": null
+   "zh": "求隐式定义曲线的切线"
   },
   {
    "i": "7.6.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.6.1",
    "t": "h2",
    "en": "Finding where a tangent line to an ellipse is horizontal or vertical",
-   "zh": null
+   "zh": "求椭圆的切线在何处水平或垂直"
   },
   {
    "i": "7.7.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.7.1",
    "t": "h2",
    "en": "Finding a tangent line to another implicitly defined curve",
-   "zh": null
+   "zh": "求另一条隐式定义曲线的切线"
   },
   {
    "i": "7.8.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.8.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "7.8.1.1",
    "t": "p",
    "en": "Consider the curve given by the equation ⟦1⟧. Find all points at which the tangent line to the curve is horizontal or vertical. Be sure to use a graphing utility to plot this implicit curve and to visually check the results of algebraic reasoning that you use to determine where the tangent lines are horizontal and vertical.",
-   "zh": null
+   "zh": "考虑由方程 ⟦1⟧ 给出的曲线。求出曲线切线为水平或垂直的所有点。务必用绘图工具画出这条隐曲线，并从图形上检验你用以判定水平切线与垂直切线位置的代数推理结果。"
   },
   {
    "i": "7.8.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "7.8.2.1",
    "t": "p",
    "en": "Horizontal tangent lines: ⟦1⟧, ⟦3⟧, ⟦5⟧, ⟦7⟧, ⟦9⟧, ⟦11⟧, ⟦13⟧, ⟦15⟧, ⟦17⟧. Vertical tangent lines: ⟦19⟧, ⟦21⟧, ⟦23⟧, ⟦25⟧, ⟦27⟧, and ⟦29⟧.",
-   "zh": null
+   "zh": "水平切线：⟦1⟧、⟦3⟧、⟦5⟧、⟦7⟧、⟦9⟧、⟦11⟧、⟦13⟧、⟦15⟧、⟦17⟧。垂直切线：⟦19⟧、⟦21⟧、⟦23⟧、⟦25⟧、⟦27⟧ 与 ⟦29⟧。"
   },
   {
    "i": "7.8.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "7.8.3.1",
    "t": "p",
    "en": "First, we compute ⟦1⟧ by implicit differentiation. Differentiating both sides of the given equation with respect to ⟦3⟧ while treating ⟦5⟧ as a function of ⟦7⟧, we see that ⟦9⟧. Removing a factor of ⟦11⟧ from the lefthand side and dividing to solve for ⟦13⟧, we have ⟦15⟧. The tangent line is potentially horizontal where the numerator of ⟦17⟧ is zero and potentially vertical where ⟦19⟧ is zero. Solving ⟦21⟧, we see that ⟦23⟧ so the numerator is zero at ⟦25⟧. The denominator is zero where ⟦27⟧. Using technology to estimate where ⟦29⟧, we see the denominator is zero at ⟦31⟧ and ⟦33⟧.",
-   "zh": null
+   "zh": "首先，我们用隐函数求导计算 ⟦1⟧。对给定方程两边关于 ⟦3⟧ 求导，同时把 ⟦5⟧ 看作 ⟦7⟧ 的函数，我们看到 ⟦9⟧。从左端去掉一个因子 ⟦11⟧ 并相除解出 ⟦13⟧，得 ⟦15⟧。在 ⟦17⟧ 的分子为零处切线可能水平，在 ⟦19⟧ 为零处切线可能垂直。解 ⟦21⟧，我们看到 ⟦23⟧，因此分子在 ⟦25⟧ 处为零。分母在 ⟦27⟧ 处为零。用计算工具估计 ⟦29⟧ 的位置，我们看到分母在 ⟦31⟧ 与 ⟦33⟧ 处为零。"
   },
   {
    "i": "7.8.3.2",
    "t": "p",
    "en": "Next, we need to find the coordinates of these points where potential horizontal or vertical tangent lines occur. First, we consider the potential horizontal tangent line locations. When ⟦1⟧, ⟦3⟧, and thus we know ⟦5⟧, from which it follows that ⟦7⟧, ⟦9⟧ or ⟦11⟧. This leads to four points to consider: ⟦13⟧, ⟦15⟧, ⟦17⟧, and ⟦19⟧. It is apparent from the graph shown below that the tangent line at ⟦21⟧ is not horizontal (here both the numerator and denominator of ⟦23⟧ are zero), but at each of the other three points, the tangent line is horizontal.",
-   "zh": null
+   "zh": "接下来需要求出这些可能出现水平或垂直切线的点的坐标。先考虑切线可能水平之处。当 ⟦1⟧ 时，⟦3⟧，于是我们知道 ⟦5⟧，从而 ⟦7⟧、⟦9⟧ 或 ⟦11⟧。这就得到四个需要考虑的点：⟦13⟧、⟦15⟧、⟦17⟧ 与 ⟦19⟧。从下面的图形可以清楚看出，⟦21⟧ 处的切线并不水平（此处 ⟦23⟧ 的分子与分母都为零），而其余三个点处的切线都是水平的。"
   },
   {
    "i": "7.8.3.3",
    "t": "p",
    "en": "We now reason similarly for the other ⟦1⟧-values where the numerator is zero. At ⟦3⟧, ⟦5⟧, and here again ⟦7⟧, ⟦9⟧ or ⟦11⟧. This leads to four potential points where the tangent line is horizontal: ⟦13⟧, ⟦15⟧, ⟦17⟧, and ⟦19⟧. At ⟦21⟧, there's not a horizontal tangent line, but at each of the others there is, as seen in the figure. Similar reasoning when ⟦23⟧ shows that ⟦25⟧, from which we find that ⟦27⟧, and thus the three points ⟦29⟧, ⟦31⟧, ⟦33⟧.",
-   "zh": null
+   "zh": "对分子为零的其它 ⟦1⟧ 值，我们用类似的推理。在 ⟦3⟧ 处，⟦5⟧，这里同样是 ⟦7⟧、⟦9⟧ 或 ⟦11⟧。于是得到四个可能使切线水平的点：⟦13⟧、⟦15⟧、⟦17⟧ 与 ⟦19⟧。在 ⟦21⟧ 处没有水平切线，但其余各点都有，如图所示。当 ⟦23⟧ 时用类似的推理可知 ⟦25⟧，由此求得 ⟦27⟧，从而得到三个点 ⟦29⟧、⟦31⟧、⟦33⟧。"
   },
   {
    "i": "7.8.3.4",
    "t": "p",
    "en": "Returning to where the denominator is zero (⟦1⟧ and ⟦3⟧), we now determine points where the tangent line is vertical. Is is apparent from the figure below that there are no vertical tangent lines when ⟦5⟧ or ⟦7⟧, so there are two values to pursue: ⟦9⟧.",
-   "zh": null
+   "zh": "回到分母为零（⟦1⟧ 与 ⟦3⟧）的情形，现在确定切线为垂直的点。从下面的图形可以清楚看出，当 ⟦5⟧ 或 ⟦7⟧ 时没有垂直切线，因此需要追查的只有两个值：⟦9⟧。"
   },
   {
    "i": "7.8.3.5",
    "t": "p",
    "en": "When ⟦1⟧, it follows that ⟦3⟧, so ⟦5⟧ from which we find that ⟦7⟧. The figure confirms that there are vertical tangent lines at ⟦9⟧, ⟦11⟧, ⟦13⟧, and ⟦15⟧",
-   "zh": null
+   "zh": "当 ⟦1⟧ 时，可知 ⟦3⟧，于是 ⟦5⟧，由此求得 ⟦7⟧。图形证实 ⟦9⟧、⟦11⟧、⟦13⟧ 与 ⟦15⟧ 处确有垂直切线。"
   },
   {
    "i": "7.8.3.6",
    "t": "p",
    "en": "Lastly, when ⟦1⟧, it follows ⟦3⟧, so ⟦5⟧ and thus via technology, ⟦7⟧. This leads to two additional points at which the tangent line is vertical: ⟦9⟧ and ⟦11⟧.",
-   "zh": null
+   "zh": "最后，当 ⟦1⟧ 时可知 ⟦3⟧，于是 ⟦5⟧，从而借助计算工具得 ⟦7⟧。这又给出两个切线为垂直的点：⟦9⟧ 与 ⟦11⟧。"
   },
   {
    "i": "7.8.3.7",
    "t": "p",
    "en": "All of our above work is summarized in the following figure.",
-   "zh": null
+   "zh": "我们上面的全部工作小结于下图。"
   },
   {
    "i": "7.9.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.9.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "7.9.1.1",
    "t": "p",
    "en": "For the curve given by the equation ⟦1⟧, find the equation of the tangent line to the curve at the point ⟦3⟧.",
-   "zh": null
+   "zh": "对方程 ⟦1⟧ 给出的曲线，求它在点 ⟦3⟧ 处的切线方程。"
   },
   {
    "i": "7.9.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "7.9.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "7.9.3.1",
    "t": "p",
    "en": "First we need to find the slope of the line tangent to the curve, or ⟦1⟧. To do so, we differentiate both sides of the equation with respect to ⟦3⟧, treating ⟦5⟧ as a function of ⟦7⟧ to obtain ⟦9⟧. Distributing on the left side of the equation, ⟦11⟧. Removing a factor of ⟦13⟧ from two terms on the right and moving the other two terms to the righthand side, ⟦15⟧. Therefore, ⟦17⟧. At the point ⟦19⟧ we have that ⟦21⟧. Therefore, the equation of the line tangent to the curve at the point ⟦23⟧ is ⟦25⟧. A portion of the graph of the curve defined by ⟦27⟧ and the tangent line to the curve at the point ⟦29⟧ are shown in the following figure.",
-   "zh": null
+   "zh": "首先需要求出曲线切线的斜率，即 ⟦1⟧。为此，对方程两边关于 ⟦3⟧ 求导，把 ⟦5⟧ 看作 ⟦7⟧ 的函数，得到 ⟦9⟧。在方程左端展开，⟦11⟧。从右端两项中提出一个因子 ⟦13⟧，并把另外两项移到右端，⟦15⟧。因此 ⟦17⟧。在点 ⟦19⟧ 处有 ⟦21⟧。因此，曲线在点 ⟦23⟧ 处的切线方程为 ⟦25⟧。由 ⟦27⟧ 定义的曲线的部分图像，以及曲线在点 ⟦29⟧ 处的切线，见下图。"
   },
   {
    "i": "7.10.0",
    "t": "p",
    "en": "Exercise",
-   "zh": null
+   "zh": "练习"
   },
   {
    "i": "7.10.1.0",
    "t": "p",
    "en": "Statement",
-   "zh": null
+   "zh": "题目"
   },
   {
    "i": "7.10.1.1.5.0.0",
    "t": "p",
    "en": "Let ⟦1⟧. Rewrite this equation using the natural logarithm function to write ⟦3⟧ in terms of ⟦5⟧ (and the constant ⟦7⟧).",
-   "zh": null
+   "zh": "设 ⟦1⟧。利用自然对数函数改写这个方程，把 ⟦3⟧ 用 ⟦5⟧（以及常数 ⟦7⟧）表示出来。"
   },
   {
    "i": "7.10.1.1.5.1.0",
    "t": "p",
    "en": "Differentiate both sides of the equation you found in (a) with respect to ⟦1⟧, keeping in mind that ⟦3⟧ is implicitly a function of ⟦5⟧.",
-   "zh": null
+   "zh": "对 (a) 中所得方程两边关于 ⟦1⟧ 求导，注意 ⟦3⟧ 隐式地是 ⟦5⟧ 的函数。"
   },
   {
    "i": "7.10.1.1.5.2.0",
    "t": "p",
    "en": "Solve the equation you found in (b) for ⟦1⟧, and then use the definition of ⟦3⟧ to write ⟦5⟧ solely in terms of ⟦7⟧. What have you found?",
-   "zh": null
+   "zh": "从 (b) 中所得方程解出 ⟦1⟧，然后用 ⟦3⟧ 的定义把 ⟦5⟧ 只用 ⟦7⟧ 表示。你求得了什么？"
   },
   {
    "i": "7.10.1.1",
    "t": "p",
    "en": "Implicit differentiation enables us a different perspective from which to see why the rule ⟦1⟧ holds, if we assume that ⟦3⟧. This exercise leads you through the key steps to do so. ⟦5⟧",
-   "zh": null
+   "zh": "隐函数求导提供了另一个视角，让我们理解在假设 ⟦3⟧ 的前提下法则 ⟦1⟧ 为何成立。本练习引导你完成其中的关键步骤。⟦5⟧"
   },
   {
    "i": "7.10.2.0",
    "t": "summary",
    "en": "Answer",
-   "zh": null
+   "zh": "答案"
   },
   {
    "i": "7.10.3.0",
    "t": "summary",
    "en": "Solution",
-   "zh": null
+   "zh": "解答"
   },
   {
    "i": "7.10.3.1.0.0.0",
    "t": "p",
    "en": "Taking the natural log of both sides, ⟦1⟧. Thus, it follows that ⟦3⟧.",
-   "zh": null
+   "zh": "两边取自然对数，⟦1⟧。因此可得 ⟦3⟧。"
   },
   {
    "i": "7.10.3.1.0.1.0",
    "t": "p",
    "en": "Remembering that ⟦1⟧ is constant with respect to ⟦3⟧, we can also write ⟦5⟧. Differentiating both sides with respect to ⟦7⟧ while treating ⟦9⟧ as a function of ⟦11⟧ (and again remembering that ⟦13⟧ is constant), we have ⟦15⟧.",
-   "zh": null
+   "zh": "记住 ⟦1⟧ 关于 ⟦3⟧ 是常数，我们也可以写成 ⟦5⟧。对两边关于 ⟦7⟧ 求导，同时把 ⟦9⟧ 看作 ⟦11⟧ 的函数（并再次记住 ⟦13⟧ 是常数），我们得到 ⟦15⟧。"
   },
   {
    "i": "7.10.3.1.0.2.0",
    "t": "p",
    "en": "Solving for ⟦1⟧, we see that ⟦3⟧. But recall from the outset that ⟦5⟧, and thus ⟦7⟧ which shows that ⟦9⟧.",
-   "zh": null
+   "zh": "解出 ⟦1⟧，我们看到 ⟦3⟧。但回顾最初的设定 ⟦5⟧，于是 ⟦7⟧，这说明 ⟦9⟧。"
   }
  ]
 }

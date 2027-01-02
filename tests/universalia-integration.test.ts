@@ -586,3 +586,67 @@ it('publishes the inverse-function edition with complete structure, unique gloss
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the implicit-differentiation edition with complete structure, unique glosses and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-2-7-implicit');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('隐函数的导数');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Each glossed English term appears once, in the unit that introduces it.
+ for(const gloss of ['（explicit function）','（vertical line test）','（implicit function）',
+  '（folium of Descartes）','（implicit differentiation）']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['隐函数','显函数','垂直线检验','切线','斜率','链式法则','和法则','乘积法则','自然对数']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ expect(text.split('单位圆').length-1,'单位圆').toBe(1);
+ expect(runs.some(t=>/[ \t\u00a0\u3000][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[A-Za-z][A-Za-z ,.\-\/]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-2-7-implicit.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(260);
+ // Upstream writes "a quartic equation (degree 4) equation" and "Is is apparent", and one
+ // sentence closes without a full stop; the Chinese states each once and does not copy the slips.
+ const byId=new Map(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('4.17.0.2.4.1')).toContain('四次方程（最高次数为 4）');
+ expect(byId.get('4.17.0.2.4.1')).not.toMatch(/方程方程/);
+ expect(byId.get('6.19.3.4')).toContain('从下面的图形可以清楚看出');
+ expect(String(byId.get('6.19.3.5')).endsWith('。')).toBe(true);
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Derivatives of functions given implicitly','Implicit Differentiation',
+  'fails the vertical line test','a quartic equation','Is is apparent','Implicit differentiation enables us']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

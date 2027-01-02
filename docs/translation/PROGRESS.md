@@ -157,6 +157,62 @@
 并统一法则名，再重新 `npm run build` 并复跑，未削弱任何既有用例。WebKit 仍 unavailable（沙箱缺系统库），不计为通过；
 干净环境复建、PDF、离线、人工全面审校与发行后复验均未执行。
 
+### §2.7 隐函数的导数（本次增量）
+
+- 权威 id 表 `/tmp/t27-byid.json`（260 键，由 118 个唯一英文串 `/tmp/t27-unique.json` 按英文串展开）经
+  `python3 -B scripts/book/fill-from-table.py active-calculus-single sec-2-7-implicit /tmp/t27-byid.json /tmp/t27-out.tsv`
+  覆盖 **260/260** 单元；`fill` 报 set 260 / unknown 0 / remaining 0；`apply` 报 `260/260 ready` / still blank 0。
+  `zh/index.json` 实查 `review=approved`、`units=filled=260`、`blank=skipped=residual=0`、
+  `zhTitle=隐函数的导数`、`upstream=f6053243…4de380`（与英文树一致，故不需 `--pin`）。
+  `sync active-calculus-single` 报 52 sections / 16,234 units / carried 5,225 / needs retranslation 0 / vanished 0；
+  `status` 报 ready 15 / filled 5,225；`npm run gen:coverage` exit 0。
+- 标记核对：`⟦…⟧` 575 处、`⟨…⟩` 30 处（合计 605 处）中英逐项相等，260/260 单元的标记多重集相同，未增删。
+  顺序变化在以下 **15** 个单元，均为条件从句或定语前置，所指对象与数学含义不变，已逐个核对（EN/ZH 次序均已打印比对）：
+  `1.0.1.0`、`2.3`、`2.4`、`2.6`、`4.2`、`4.6`、`4.7.0`、`4.11`、`4.12`、`4.13.0.2.4.1`、
+  `4.13.0.5.4.1`、`4.17.0.3.4.1`、`4.17.0.4.4.1`、`6.21.1.1`、`7.10.1.1`；
+  `⟨…⟩` 成对标记的相对次序变化 **0**（`⟨5⟩implicitly⟨/5⟩`、`⟨17⟩implicit function⟨/17⟩`、
+  `⟨3⟩implicit⟨/3⟩`、`⟨1⟩⟨1.0⟩Footnote⟨/1.0⟩` 等均整对随其修饰语移动）。TeX 一律不改写。
+  `6.21.1.1` 与 `7.10.1.1` 的英文串完全相同（上游同一句出现两处），译文亦逐字相同。
+- 术语括注按「所在英文单元在全库唯一」实查（`/tmp/en-index.json`：38,730 个唯一英文串；本节 118 个唯一串中
+  75 个全库计数为 1）决定，`explicit function`、`vertical line test`、`implicit function`、
+  `folium of Descartes`、`implicit differentiation` 各括注 1 次；
+  小节标题 `Implicit Differentiation`（全库重复）与 `unit circle`（154 次）、`power rule`（§2.1 已出现）均不括注，
+  `zhTitle` 不括注。`GLOSSARY.tsv` 新增 17 条，现 265 行（`len(Path(...).read_text().splitlines())`，含表头）。
+- 上游缺陷登记于 `ERRATA.md`：`activities/act-2-7-2.xml:76` 重复 `equation`、
+  `exercises/ez-2-7.xml:263`（及 `ez-2-7-D.xml:224`）`Is is apparent`、
+  `exercises/ez-2-7.xml:369`（及 `ez-2-7-D.xml:312`）漏介词 `with`、
+  `exercises/ez-2-7.xml:276-277` 与 `activities/act-2-7-1.xml:19` 句末缺句点（后者按原样不加标点，前者只补「。」）。
+  一律不改英文树；标签沿用既有同译表（练习 34 / 题目 23 / 解答 17 / 答案 16 / 任务 15 / 提示 10 /
+  活动 3 / 探究 3 / 例题 1）。
+- 本地成品 `dist/zh-CN/texts/active-calculus-single/sec-2-7-implicit/index.html`：321,295 字节（`Path.stat().st_size`）；
+  `<article>` 内 `math` 594、`img` 13、`details` 44、`summary` 44、`h2` 18、`h3` 3、`figcaption` 3、`p` 230，
+  与 `dist/en/…/sec-2-7-implicit/index.html` 逐项相等；标记泄漏 0、`mjx-merror` 0、`katex-parse-error` 0、
+  节点内「标点前空格」0、去括注后 ≥3 词连续英文串 0；正文中文字符 5,802。
+  本节 zh 树节点 `kind` 计数：exercise 34 / statement 23 / solution 17 / answer 16 / task 15 / hint 10 /
+  activity 3 / exploration 3 / example 1 / math(formula) 594 / image 13 / details(summary) 44 / server-only 13，
+  节点合计 1,106；这是本地构建与结构对等，不等于上线或数学正确率。
+  书架成品实查 `简体中文 (15/52)`。
+- 检索成品解析 `dist/active-calculus-single-search.json`：条目 48,484（§2.6 后 48,325）/
+  正文含中文 3,145（原 3,007）/ 标题含中文 3,495（原 3,336）。
+  本节占 912 条（`tex` 594 + `text` 318，其中正文含中文 138）。口径见 `NEXT_TASK.md` T1。
+
+| 命令 | 本节实际结果 |
+| --- | --- |
+| `node scripts/book/translate.mjs worklist active-calculus-single sec-2-7-implicit` | exit 0；260 units、carried 0（命令带 section） |
+| `python3 -B scripts/book/fill-from-table.py … /tmp/t27-byid.json /tmp/t27-out.tsv` | exit 0；260 of 260 units |
+| `node scripts/book/translate.mjs apply active-calculus-single sec-2-7-implicit` | exit 0；`260/260 ready` / still blank 0 |
+| `python3 -B scripts/book/link-audit.py` | exit 0；9 册 / 5,951 链接 / 0 断链 / 0 缺页 |
+| `node --experimental-strip-types scripts/book/formula-check.mjs` | exit 0；9 册 failures=0，all formulas typeset cleanly |
+| `npm run check` / `npm run validate:content` | 均 exit 0；257 files / 0 errors / 0 warnings / 0 hints；registry is consistent |
+| `npm run test` | exit 0；40 文件 / **556 passed**（基线 555，+1 为本节回归） |
+| `npm run build` | exit 0；1,976 页 / Book pages 222 / assets 3,412 / largest gzip 104538 / 0 断链 |
+| `npm run verify:editions`（build 后，不带 `--pin`） | exit 0；assets 3,412 / links **44,946**；未改英文树或版本锁 |
+| `npm run test:e2e -- tests/e2e/calculus.spec.ts --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --grep 'implicit-differentiation' --workers=3` | exit 0；3 passed |
+| `npm run test:e2e -- --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | exit 0；**231 passed / 6 skipped / 0 failed**（5.2m，日志 `/tmp/matsh-section-27-e2e.log`，`grep -c '✘\|failed'` = 0） |
+
+首轮即通过，无需复跑；新增用例只添加断言，既有用例、超时与判定标准未削弱。WebKit 仍 unavailable
+（沙箱缺系统库），不计为通过；干净环境复建、PDF、离线与人工全面审校仍未执行。
+
 ## 1. 总览（全部数值来自仓库命令，非人工填写）
 
 | 项 | 值 |
@@ -170,14 +226,14 @@
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
 | 应译单元 | 79,715 |
-| 已译单元 | **4,964（6.23%）** |
+| 已译单元 | **5,224（6.55%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
-| 已整节译毕并通过闸门的小节 | **14**（`active-calculus-single` §1.1–§1.8、§2.1–§2.6） |
+| 已整节译毕并通过闸门的小节 | **15**（`active-calculus-single` §1.1–§1.8、§2.1–§2.7） |
 | 保留的“填空”空格 | 正文 `fillin` 节点 50（`active-calculus-single` 27、`active-prelude` 23）；公式内空格 207 处（`active-calculus-single` 158、`active-calculus-multi` 49） |
 
 「已译单元」取 `scripts/book/status-report.py` 的保守判据（译文须含中日韩字符）。
-`node scripts/book/translate.mjs status active-calculus-single` 报 4,965，差 1 个单元：
+`node scripts/book/translate.mjs status active-calculus-single` 报 5,225，差 1 个单元：
 `sec-1-5-units` 的 `2.3.1` 单元原文即专有名词 `WeBWorK`，中英同形，无中文字符。
 「应译单元」较上一版增加 1,792：本阶段修复了容器裸文本不成为翻译单元的缺陷（见 3.2 第 11 条），
 原先被静默留在英文的语句现在进入工作清单。
@@ -190,7 +246,7 @@
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,683 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **4,965** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **5,225** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,364 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,743 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 13,533 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
@@ -518,8 +574,8 @@ assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
 4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，已整节译毕并通过 `apply` 写回中文树的是
-   `active-calculus-single` 的前 14 节（§1.1–§1.8、§2.1–§2.6），合计 4,965 个登记单元（占全库 6.23%；
-   `status-report.py` 的保守口径为 4,964 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
+   `active-calculus-single` 的前 15 节（§1.1–§1.8、§2.1–§2.7），合计 5,225 个登记单元（占全库 6.55%；
+   `status-report.py` 的保守口径为 5,224 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
    该册其余 39 个单元段（含 `frontmatter` 105 单元）共 11,616 个单元仍为空白，
    按保守口径计作 `PENDING` 11,617；其余六册 63,481 个单元全部 `PENDING`。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。

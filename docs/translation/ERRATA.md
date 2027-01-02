@@ -243,6 +243,31 @@ python3 -B scripts/book/status-report.py                                  # 重�
   `PROTEUS exercises` 保留平台名 `PROTEUS`；`⟨…⟩` 强调标记不改。
 - §2.6 含 `x-cardsort` 1 个与 `x-match` 7 个静态呈现组件（§2.6 单元 `3.1.1.0` 的拖拽配对）。
   译文保留原文的活动指令（「把它拖到右边与之等价的更简表达式上」），**不声称中文页面可交互判分**。
+- `source/activities/act-2-7-2.xml:76`（§2.7 内，另见 `exercises/ez-2-7.xml` 同句）：
+  `Because this is a quartic equation (degree 4) equation in <m>y</m>` — 上游把 `equation` 重复一次。
+  译文作「由于这是关于 ⟦19⟧ 的四次方程（最高次数为 4）」，只说一次，不复制冗余；括号内的说明保留其释义功能。
+  回归用例断言中文不再出现 `a quartic equation`，且 `方程方程` 形态不存在。
+- `source/exercises/ez-2-7.xml:263` 与 `source/exercises/ez-2-7-D.xml:224`（§2.7 内两处同句）：
+  `Is is apparent from the figure below …` — 系动词 `Is` 重复（应为 `It is`）。
+  译文两处同译作「从下面的图形可以清楚看出」，不复制笔误；`⟦⟧` 标记与 TeX 逐字节保留。
+- `source/exercises/ez-2-7.xml:369` 与 `source/exercises/ez-2-7-D.xml:312`（§2.7 内两处同句）：
+  `Implicit differentiation enables us a different perspective from which to see why the rule … holds` —
+  上游漏掉介词 `with`（`enable us a perspective` 不成句）。按语义译「隐函数求导提供了另一个视角，让我们理解……为何成立」，
+  两个单元 `6.21.1.1` 与 `7.10.1.1` 英文串完全相同，译文亦相同。
+- `source/exercises/ez-2-7.xml:276-277` 与 `ez-2-7-D.xml:235-236`（§2.7 内）：
+  `The figure confirms that there are vertical tangent lines at … and <m>(1.1756,-0.379)</m>` 句末缺少句点。
+  译文按中文书写补「。」（单元 `6.19.3.5`），只补标点，不增删语义与标记；不改动英文树。
+- `source/activities/act-2-7-1.xml:19`（§2.7 内）：
+  `Consider the curve defined by the equation …, whose graph is pictured in the following figure` 同样缺少句点，
+  而 `act-2-7-2.xml:20` 的同句带句点。译文对 `4.13.0.1.0` 不加句末标点、对 `4.17.0.1.0` 保留「。」，
+  即按上游原样差异处理，不统一、不擅改英文树。
+- §2.7 的 `Exercise` 标签在本节重复 34 次、`Statement` 23 次、`Solution` 17 次、`Answer` 16 次、
+  `Task` 15 次、`Hint` 10 次，`Activity`/`Exploration` 各 3 次、`Example` 1 次，全部同译
+  （练习 / 题目 / 解答 / 答案 / 任务 / 提示 / 活动 / 探究 / 例题），与既有小节译名一致；`Summary`→小结、
+  `Introduction`→引言、`Footnote`→脚注、`Figure`→图、`Desmos`、`PROTEUS` 保留专名。
+- §2.7 引用 `Desmos` 交互窗口 2 处、`server-only`（WeBWorK / PROTEUS）节点 13 个，
+  本节不含 `x-cardsort` / `x-match`。中文页面仅静态呈现这些指令与题目文本，
+  **不声称拖拽、作图或判分功能可用**；`⟨…⟩` 强调标记与 `⟦n⟧` 换位标记一律原样保留。
 - **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
   转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
   迁移审计（2027-01-02，命令见 `NEXT_TASK.md` T3）重新测得：全部草稿中该形态共 **4,468** 个单元
