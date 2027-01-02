@@ -516,6 +516,10 @@
   句末赘词 `number`、`L'Hopital` 缺抑扬符 2 处、函数名排成 `mq` 2 处、`More over` 2 处、
   行内公式后缺标点 2 处、`ez-3-4.xml` 与 `ez-3-4-D.xml` 两组习题并入导致 55 条英文串节内重复、
   以及「本节无转换器产生的 `⟦27.0⟧ .`」一条负向结论）。
+- 术语表：`wc -l docs/translation/GLOSSARY.tsv` = **308**（表头 1 + 术语 307；上一轮为 299 行，
+  `git diff b97b71a 71ceadf --numstat -- docs/translation/GLOSSARY.tsv` 为 14 增 / 4 删 = 回写 4 条备注（删 4 增 4）+ 新增 9 条 + 1 个误插入的空行）。
+  本轮追加条目时误在第 300 行留了一个空行，已删除（`grep -c '^$' docs/translation/GLOSSARY.tsv` → `0`），
+  删除前后术语条数不变；详见 `ERRATA.md` 第 6 节。
 - 回归用例：新增 `tests/e2e/calculus.spec.ts:403`
   「the families-of-functions edition keeps its formulas, glosses each term once and reads as Chinese」
   与 `tests/universalia-integration.test.ts` 末条
