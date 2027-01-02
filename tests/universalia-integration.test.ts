@@ -719,3 +719,75 @@ it('publishes the related-rates edition with complete structure, unique glosses 
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the lhopital edition with complete structure, unique glosses and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-3-2-lhr');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('用导数求极限');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Each glossed English term appears once, in the unit that introduces it.
+ for(const gloss of ['（indeterminate form）',"（L'Hôpital's Rule）",'（infinity）',
+  '（vertical asymptote）','（horizontal asymptote）','（end behavior）','（dominates）']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['洛必达法则','未定式','支配','竖直渐近线','水平渐近线','空洞','切线近似','有理函数','无穷']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ // GLOSSARY fixes "hole" as 空洞 (§1.7 uses it nine times), so the edition must not drift
+ // to a bare 洞 for the same English word.
+ expect(/(?<!空)洞/.test(text),'hole keeps the standard term 空洞').toBe(false);
+ expect(text.split('上凹').length-1,'上凹').toBe(1);
+ expect(text.split('下凹').length-1,'下凹').toBe(1);
+ expect(runs.some(t=>/[ \t\u00a0\u3000][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[^（）]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-3-2-lhr.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(314);
+ // Upstream writes "functions whose for which", leaves four sentences running on after a
+ // displayed formula, and spells the rule "L'Hopital" in four exercise titles; the Chinese
+ // states each case once, punctuated, and with a single rendered name for the rule.
+ const byId=new Map<string,string>(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('4.15.0.4.1.1')).toContain('设 ⟦1⟧ 与 ⟦3⟧ 是满足 ⟦5⟧ 且 ⟦7⟧ 的函数。利用右图计算');
+ expect(byId.get('7.18.3.1.0.2.0')).toContain('如此得 ⟦11⟧ 代数化简后得 ⟦13⟧ 于是可知 ⟦15⟧');
+ expect(byId.get('7.19.3.1.0.2.0')).toContain('我们看到 ⟦5⟧ 反复使用洛必达法则后');
+ const ruleTitles=draft.units.filter((unit:{i:string;en:string})=>/L'Hopital/.test(unit.en));
+ expect(ruleTitles.length).toBeGreaterThan(0);
+ for(const unit of ruleTitles)expect(unit.zh).toContain('洛必达法则');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Applying L',"Limits involving",
+  'are functions whose for which','By repeated application of LHR',
+  'The formal name of the result is']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

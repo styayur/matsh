@@ -2,10 +2,10 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，74,143 单元待译）
+## T1 全量自然语言翻译（7 册，73,829 单元待译）
 
-已完成 5,572 单元（保守口径；册内登记 5,573，含 1 个专有名词单元 `WeBWorK`），
-即 `active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1 共十六节整节译毕并 `review: approved`。
+已完成 5,886 单元（保守口径；册内登记 5,887，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1–§3.2 共十七节整节译毕并 `review: approved`。
 以节为批次推进，每批后跑完整门禁，立即提交、快进推送并更新 Draft PR `styayur/matsh#44`。
 本次直接从远端检查点恢复，不再导入 bundle；基线复测见 `PROGRESS.md` 顶部。
 
@@ -28,12 +28,14 @@ LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3
 同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）；
 术语的英文原名括注只写在**定义处且英文全库唯一**的单元，避免同一英文句出现两种中文（见 `ERRATA.md` 第 6 节）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §3.2 `sec-3-2-lhr`（314 单元）起的剩余章节（`sec-3-3-tests` 433、`sec-3-4-families` 324、`sec-3-5-optimization` 399、`sec-3-6-applied-opt` 246、`sec-4-1-velocity-distance` 392、`sec-4-2-riemann` 375，均取自 `books/active-calculus-single/drafts/*.json` 的单元计数）→
+建议起始：`active-calculus-single` §3.3 `sec-3-3-tests`（433 单元）起的剩余章节（`sec-3-3-tests` 433、`sec-3-4-families` 324、`sec-3-5-optimization` 399、`sec-3-6-applied-opt` 246、`sec-4-1-velocity-distance` 392、`sec-4-2-riemann` 375，均取自 `books/active-calculus-single/drafts/*.json` 的单元计数）→
 `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
 索引口径须分写：`entries`、正文（`text` 字段）含中文的行、标题（`title` 字段）含中文的行——
 已整节译毕的小节同时索引中英两版正文行，未译小节只有英文行，故“条目净增”远小于该节行数。
+§3.2 后实测：条目 **48,883**（§3.1 后 48,674）、正文含中文 **3,502**（3,326）、标题含中文 **3,894**（3,685）；
+§3.2 自身占 1,182 行（`tex` 764 + `text` 418，其中含中文 176），净增条目 209、正文含中文净增 176、标题含中文净增 209；
 §3.1 后实测：条目 **48,674**（§2.7 后 48,484）、正文含中文 **3,326**（3,145）、标题含中文 **3,685**（3,495）；
 §3.1 自身占 941 行（`tex` 561 + `text` 380，其中含中文 181），净增条目 190、正文含中文净增 181、标题含中文净增 190；
 §2.7 后实测：条目 48,484（§2.6 后 48,325）、正文含中文 3,145（3,007）、标题含中文 3,495（3,336）；
