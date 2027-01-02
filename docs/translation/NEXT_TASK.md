@@ -2,14 +2,15 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，75,479 单元待译）
+## T1 全量自然语言翻译（7 册，75,098 单元待译）
 
-已完成 4,236 单元（保守口径；册内登记 4,237，含 1 个专有名词单元 `WeBWorK`），
-即 `active-calculus-single` §1.1–§1.8、§2.1–§2.4 共十二节整节译毕并 `review: approved`。
-以节为批次推进，每批后跑门禁并提交一次进度。
+已完成 4,617 单元（保守口径；册内登记 4,618，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.8、§2.1–§2.5 共十三节整节译毕并 `review: approved`。
+以节为批次推进，每批后跑完整门禁，立即提交、快进推送并更新 Draft PR `styayur/matsh#44`。
+本次直接从远端检查点恢复，不再导入 bundle；基线复测见 `PROGRESS.md` 顶部。
 
 ```sh
-export PATH=/opt/node/node-v22.23.4-linux-x64/bin:$PATH
+export PATH=/root/.npm/_npx/361c55be1121897e/node_modules/node/bin:$PATH   # 本次环境 Node 22.23.4
 node scripts/book/translate.mjs dump <book> <section> > /tmp/w.tsv     # 待译单元（id<TAB>英文）
 # 逐单元翻译写成 TABLE.json（键为单元 id；块标签按 GLOSSARY.tsv 取值）
 python3 -B scripts/book/fill-from-table.py <book> <section> TABLE.json /tmp/f.tsv
@@ -27,14 +28,17 @@ LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3
 同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）；
 术语的英文原名括注只写在**定义处且英文全库唯一**的单元，避免同一英文句出现两种中文（见 `ERRATA.md` 第 6 节）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §2.5 `sec-2-5-chain` 起的剩余章节 →
+建议起始：`active-calculus-single` §2.6 `sec-2-6-inverse`（347 单元）起的剩余章节 →
 `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
 索引口径须分写：`entries`、正文（`text` 字段）含中文的行、标题（`title` 字段）含中文的行——
 已整节译毕的小节同时索引中英两版正文行，未译小节只有英文行，故“条目净增”远小于该节行数。
-本轮 §2.4 后实测：条目 47,790（§2.3 后 47,619）、正文含中文 2,583（2,426）、标题含中文 2,801（2,630）。
-§2.4 自身占 705 行（`tex` 363 + `text` 342，其中含中文 157），本轮净增条目 171、正文含中文净增 157。
+本轮 §2.5 后实测：条目 48,068（§2.4 后 47,790）、正文含中文 2,805（2,583）、标题含中文 3,079（2,801）。
+§2.5 自身占 1,207 行（`tex` 651 + `text` 556，其中含中文 222），净增条目 278、正文含中文净增 222。
+产生命令：解析 `dist/active-calculus-single-search.json` 为数组，计 `len(rows)`、
+`sum(bool(re.search(r'[\u4e00-\u9fff]', r[4])) for r in rows)` 与对 `r[1]` 的同类计数；
+节内筛选 `sec-2-5-chain in r[0]`，`Counter(r[3] for r in section)` 分别计 `tex` / `text`。
 发布新节后须同步改 `tests/e2e/calculus.spec.ts` 的 `untranslated` 哨兵常量，
 否则“未整节译毕的小节仍以英文呈现”用例会因该节已有中文版而失败（断言本身不要放宽）。
 
@@ -121,27 +125,22 @@ PDF/EPUB 受阻不得阻塞已合格的在线 HTML 与离线 ZIP。
   单元状态推进至 `LANGUAGE_REVIEWED`/`MATH_REVIEWED` 仅在有真实审校证据时。
 - 干净环境复建：把 TeX Live 组件清单与 Node ≥ 22.23.4 写入仓库文档/CI，从空目录复跑 `pretext-import → build → verify-editions`。
 
-## T7 发行与部署（M6/P7）— `RELEASE_BLOCKED`（用户已授权以 push-ready 分支交付）
+## T7 发行与部署（M6/P7）— `RELEASE_BLOCKED`（整册验收未完成）
 
-用户决定：**不向本环境提供凭据**，以 push-ready 分支 `calc-zh-editions` 交付；各册最终状态保持 `RELEASE_BLOCKED`，
-翻译状态保持 `TRANSLATION_IN_PROGRESS`。已两次 `git merge --no-ff origin/main`
-（`5768307` → 合并提交 `f2587eb`；`079db88` → 合并提交 `cfbc02e`，零冲突），分支现可快进推送
-（本阶段末 `git fetch origin main` 仍为 `079db88`，`git rev-list --left-right --count origin/main...HEAD` 左值为 0）。
-本环境实测无凭据：`gh auth status` 报未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
-因此**未执行** push / PR / 合并 / Pages / Actions / Release / 匿名下载复验。
+本次用户已授权施工提交、快进推送与真实 Draft PR；已直接从
+`origin/calc-zh-editions@92ed8a6dc906b678db6725be5b5bb1a8b4c6b4db` 恢复。
+`gh auth status` 与分支 dry-run 均 exit 0，真实 Draft PR `styayur/matsh#44` 已创建并核验 `OPEN / isDraft=true`。
+不再导入 bundle，不输出任何凭据，不推送 main、不 force/rebase、不绕过保护。
+后续每节完整门禁通过后提交、快进推送并更新该 PR；不得把推送成功当成整册发行完成。
 
-由用户本人执行（本环境无法代跑）。取回分支（bundle 已随交付提供，无需本环境凭据）：
+当前未合并、未部署、未创建正式 Release；各册仍为 `RELEASE_BLOCKED`，翻译状态为
+`TRANSLATION_IN_PROGRESS`。完成整册验收、合规与独立复建后再进行合并、发行与生产部署，
+涉及共享状态的动作须在用户授权范围内执行。
 
 ```sh
-git clone https://github.com/styayur/matsh && cd matsh
-git bundle verify ../calc-zh-editions-<head>.bundle     # 须 is okay，且要求已含 origin/main@079db88
-git fetch ../calc-zh-editions-<head>.bundle calc-zh-editions:calc-zh-editions
-git rev-parse calc-zh-editions                          # 与交付说明中的 HEAD 一致
 git push origin calc-zh-editions
-gh pr create --base main --head calc-zh-editions --fill
-gh pr checks --watch                       # CI 须含 webkit-desktop（本沙箱缺系统库未能实跑）
-# 合并后：
-gh release create zh-calc-<book>-<rev> dist/... --title ... --notes "非官方简体中文译本…"
+gh pr edit 44 --repo styayur/matsh --body-file /tmp/matsh-pr-body.md
+gh pr view 44 --repo styayur/matsh --json number,isDraft,state,baseRefName,headRefName,headRefOid
 ```
 
 发行时的硬性标注（每册、每附件）：

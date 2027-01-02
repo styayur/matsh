@@ -5,6 +5,13 @@
 可执行提示词见 `CONTINUATION_PROMPT.md`。本文件中每一个数字都在生成当天由仓库内命令实测得到，
 未复核的历史数值一律标注为「旧值/已废弃」。
 
+> 新环境恢复说明（2027-01-02）：用户已推送 `calc-zh-editions`；本次直接从
+> `origin/calc-zh-editions` 恢复，并实查远端及本地检查点均为
+> `92ed8a6dc906b678db6725be5b5bb1a8b4c6b4db`。不再导入 bundle。
+> 当前认证、门禁、PR 与续作结果以 `PROGRESS.md` 的“本次续作”节为准；
+> 本快照有关无凭据、远端分支不存在的描述仅适用于旧环境。
+> 第 8 节保留原始基线用于对照，不用新结果改写旧基线。
+
 ## 1. 交付形态与状态口径
 
 - 唯一正式阅读平台：`https://styayur.github.io/matsh/zh-CN/library/`。不新建仓库、不建独立教材站、不重设计 Matsh。

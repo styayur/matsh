@@ -8,27 +8,114 @@
 统一声明：**非官方简体中文译本，采用人工智能辅助翻译及校勘，未经原作者或独立人类数学专家全面审定。**
 结构指标（覆盖率、映射率、完整率）不等于数学正确率。
 
+## 本次续作（2027-01-02）
+
+以下是新环境实测；后文有关“无凭据、未推送”的记录只描述迁移前环境，不代表当前状态。
+
+- 直接 `git fetch origin && git switch --track origin/calc-zh-editions` 恢复，未导入 bundle。
+  `git rev-parse HEAD` 与用户指定检查点 `92ed8a6dc906b678db6725be5b5bb1a8b4c6b4db` 完全一致；
+  `git rev-list --left-right --count origin/main...HEAD` = **0 / 22**，`git fsck --full --no-dangling` exit 0。
+- `gh auth status`、`git ls-remote origin`、`GIT_TERMINAL_PROMPT=0 git push --dry-run origin calc-zh-editions`
+  均 exit 0，认证有效，远端分支已存在且哈希一致。未输出任何凭据。
+- 原环境的 Node 路径不存在，新环境默认 Node 22.23.2 不满足要求；
+  `npm exec --yes --package=node@22.23.4 -- node -p 'process.execPath'` 恢复 Node 22.23.4，
+  `npm ci --silent` 按锁文件安装，均 exit 0，未改锁文件或应用版本。
+- `.cache/upstream` 缺失，按 `SOURCE_MANIFEST.json` 的七个完整提交 SHA 从 GitHub 提交归档恢复；
+  逐册确认 `sourceDir/mainFile` 存在。不是下载当前主线，不重导入英文树、不重新盖章。
+  这些是完整提交归档，不是迁移包的裁剪缓存，文件数和压缩包哈希不能与旧迁移 tar 混用。
+  Corral 尚无仓库内锁定源版本，本次未恢复其未导入的缓存。
+- 检查点基线复测（日志 `/tmp/matsh-baseline.log`、`/tmp/matsh-baseline-e2e.log`）：
+
+  | 命令 | 本次结果 | 与 MIGRATION §8 基线对照 |
+  | --- | --- | --- |
+  | `python3 -B scripts/book/link-audit.py` | exit 0；9 册 / 5,951 链接 / 0 断链 / 0 缺页 | 一致 |
+  | `node --experimental-strip-types scripts/book/formula-check.mjs` | exit 0；9 册 failures=0 | 一致 |
+  | `npm run check` | exit 0；257 files / 0 errors | 一致 |
+  | `npm run validate:content` | exit 0；registry is consistent | 一致 |
+  | `npm run test` | exit 0；40 文件 / 553 passed | 一致 |
+  | `npm run build` | exit 0；1,976 页 / Book pages 222 / assets 3,412 / largest gzip 104538 / 0 断链 | 一致 |
+  | `node scripts/book/verify-editions.mjs`（build 后，不带 --pin） | exit 0；assets 3,412 / links 44,924 | 一致 |
+  | `npm run test:e2e -- --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | exit 0；222 passed / 6 skipped / 0 failed | 一致，未改基线迁就现状 |
+  | `node --input-type=module -e 'import {webkit} from "@playwright/test"; await webkit.launch()'`（等价捕获异常并退出 1） | exit 1；缺 GTK/Graphene 等系统库，unavailable | 与旧环境限制一致，未计为通过 |
+  | 干净环境复建 / 人工全面审校 | null / null，未执行 | 不冒充通过 |
+
+`git push origin calc-zh-editions` exit 0（Everything up-to-date），随后
+`gh pr create --draft --base main --head calc-zh-editions --body-file /tmp/matsh-pr-body.md` exit 0：
+真实 Draft PR **styayur/matsh#44** — <https://github.com/styayur/matsh/pull/44>。
+`gh pr view 44 --json number,url,isDraft,state,baseRefName,headRefName,headRefOid` exit 0，
+实查 `OPEN`、`isDraft=true`、base=`main`、head=`calc-zh-editions`、创建时 head SHA 为指定检查点。
+因此 PR 创建写入权限已实证，不再是 UNVERIFIED。未推送 main，未合并、部署或创建 Release。
+
+### §2.5 链式法则（本次增量）
+
+- 权威 id 表 `/tmp/t25-byid.json` 经 `python3 -B scripts/book/fill-from-table.py active-calculus-single sec-2-5-chain /tmp/t25-byid.json /tmp/t25-out.tsv`
+  覆盖 **381/381** 单元；151 个唯一英文串（`len({u['en'] for u in draft['units']})`），重复串全部同译。
+  `fill` 报 set 381 / unknown 0 / remaining 0；`apply` 报 `381/381 ready` / still blank 0。
+  `zh/index.json` 实查 `review=approved`、`filled=units=381`、`blank=skipped=residual=0`、`zhTitle=链式法则`。
+  `sync active-calculus-single` 报 52 sections / 16,234 units / carried 4,618 / needs retranslation 0 / vanished 0；
+  `status` 报 ready 13 / filled 4,618；`npm run gen:coverage` exit 0。
+- 每单元用 `Counter(re.findall(r'⟦\d+⟧|⟨[^⟩]*⟩', text))` 对比中英文，381/381 标记多重集相同。
+  顺序变化仅在以下 12 单元，经逐项语义核对：
+  `1.0.1.0`、`2.4`、`2.5`、`4.9.1`（中文定语前置，所指函数、参数与求导条件不变）；
+  `8.19.3.1.0.2.0` / `9.9.3.1.0.2.0`（“当自变量增大时”的条件前置）；
+  `8.22.1.1.5.0.0` / `9.12.1.1.5.0.0`、`8.22.1.1.5.2.0` / `9.12.1.1.5.2.0`（时点前置）；
+  `8.22.3.1.0.2.0` / `9.12.3.1.0.2.0`（表示函数的方法前置）。TeX 不改，未增删标记。
+- 定义处四个括注 `composition` / `inner function` / `outer function` / `chain rule` 各一次；
+  所在英文单元 `2.4`、`2.5` 全库唯一，重复五次的标题 `The Chain Rule` 不加括注。
+  `GLOSSARY.tsv` 新增 9 条，现 234 行（`len(Path(...).read_text().splitlines())`，含表头）。
+  上游 `differention` 拼错按求导语义译；水箱解答原文的体积变化率单位误写 `feet per hour`，
+  保留原单位并在两处同译单元添加明确译者注，应为立方英尺每小时。来源与处置见 `ERRATA.md` §3.1。
+- 本地成品 `dist/zh-CN/texts/active-calculus-single/sec-2-5-chain/index.html`：415,706 字节；
+  `<article>` 内 `<math>` 651、`<img>` 2、`<details>` 66，与英文版逐项相等；
+  `mjx-merror` / `katex-parse-error` / 标记泄漏均 0，四个术语括注各 1、单位译者注 2。
+  产生命令：`Path.stat().st_size`、正则 `<article\b[\s\S]*?</article>` 内计各标签与错误串，
+  并对四个括注及完整译者注逐串 `str.count()`。书架成品实查 `简体中文 (13/52)`。
+  中文树按节点 `kind` 计：exercise 39 / statement 38 / task 20 / hint 14 / answer 22 / solution 29；
+  这是本地构建与结构对等，不等于上线或数学正确率。
+- 检索成品解析 `dist/active-calculus-single-search.json`：48,068 条 / 正文含中文 2,805 / 标题含中文 3,079。
+  相对检查点净增 278 / 222 / 278；本节占 1,207 条（tex 651 + text 556，正文含中文 222）。
+  口径与复现表达式见 `NEXT_TASK.md` T1。
+
+本节门禁日志 `/tmp/matsh-section-25.log`；三浏览器首轮及修复后日志分别为
+`/tmp/matsh-section-25-e2e.log`、`/tmp/matsh-section-25-e2e-rerun.log`。
+
+| 命令 | 本节实际结果 |
+| --- | --- |
+| `python3 -B scripts/book/link-audit.py` | exit 0；9 册 / 5,951 链接 / 0 断链 / 0 缺页 |
+| `node --experimental-strip-types scripts/book/formula-check.mjs` | exit 0；9 册 failures=0，ac-single nodes=67,396 / checked=19,200 |
+| `npm run check` / `npm run validate:content` | 均 exit 0；257 files / 0 errors；registry is consistent |
+| `npm run test` | exit 0；40 文件 / 554 passed，新增本节结构、标记、同串同译、术语、HTML 与单位注回归 |
+| `npm run build` | exit 0；1,976 页 / Book pages 222 / assets 3,412 / largest gzip 104538 / 0 断链 |
+| `npm run verify:editions`（build 后，不带 --pin） | exit 0；assets 3,412 / links 44,929；未改英文树或版本锁 |
+| `npm run test:e2e -- tests/e2e/calculus.spec.ts --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --grep 'the chain rule' --workers=3` | 修复后单跑 exit 0；3 passed，实际展开两处含译者注的解答并验证可见 |
+| `npm run test:e2e -- --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | 修复后完整复跑 exit 0；225 passed / 6 skipped / 0 failed（含 calculus 15 条） |
+
+三浏览器首轮实际 **222 passed / 3 failed / 6 skipped**（exit 1）：新增用例直接取 `innerText()`，
+原生 `<details>` 尚未展开，因此未读取到解答中的译者注；不是正文或构建缺失。
+修复只给新增用例添加实际点击 `<summary>`、断言 `open` 与注释可见，再保留两注计数及其余断言；
+既有用例、超时与判定标准未削弱。WebKit 仍 unavailable；干净复建、PDF、全面人工审校与发行后复验均未执行。
+
 ## 1. 总览（全部数值来自仓库命令，非人工填写）
 
 | 项 | 值 |
 | --- | ---: |
 | 计划教材 | 8 套（`vector-calculus` 尚未导入） |
 | 已导入并进入构建管线 | 7 册 |
-| 已发布章节页 | 280 |
+| 本地构建章节页（不代表上线） | 280 |
 | 原文英文词 | 1,128,993 |
 | 数学环境 | 157,280 |
 | 锚点 | 240,868 |
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
 | 应译单元 | 79,715 |
-| 已译单元 | **4,236（5.31%）** |
+| 已译单元 | **4,617（5.79%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
-| 已整节译毕并通过闸门的小节 | **12**（`active-calculus-single` §1.1–§1.8、§2.1–§2.4） |
+| 已整节译毕并通过闸门的小节 | **13**（`active-calculus-single` §1.1–§1.8、§2.1–§2.5） |
 | 保留的“填空”空格 | 正文 `fillin` 节点 50（`active-calculus-single` 27、`active-prelude` 23）；公式内空格 207 处（`active-calculus-single` 158、`active-calculus-multi` 49） |
 
 「已译单元」取 `scripts/book/status-report.py` 的保守判据（译文须含中日韩字符）。
-`node scripts/book/translate.mjs status active-calculus-single` 报 4,237，差 1 个单元：
+`node scripts/book/translate.mjs status active-calculus-single` 报 4,618，差 1 个单元：
 `sec-1-5-units` 的 `2.3.1` 单元原文即专有名词 `WeBWorK`，中英同形，无中文字符。
 「应译单元」较上一版增加 1,792：本阶段修复了容器裸文本不成为翻译单元的缺陷（见 3.2 第 11 条），
 原先被静默留在英文的语句现在进入工作清单。
@@ -41,7 +128,7 @@
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,683 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **4,237** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **4,618** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,364 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,743 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 13,533 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
@@ -69,11 +156,12 @@ CLP-3/CLP-4 的正文是 `.ptx` 而非 `.xml`（只遍历 `.xml` 会误得 0）�
 CLP 四册各仅 3 条纯标题页。上述项逐条登记于 `docs/translation/QA_REPORT.json` 的 `books[].pending`，
 处置见 `NEXT_TASK.md` T3。
 
-源码地址：`https://github.com/styayur/matsh/tree/main/books/<id>`（尚未推送，见第 5 节）。
+源码地址：`https://github.com/styayur/matsh/tree/calc-zh-editions/books/<id>`（施工分支，不代表 main 或生产部署）。
+机器报告生成器的 `urls.source` 仍为 main 路径，只是目标地址，不能据此认定正文已上主线。
 在线阅读地址 / PDF 下载地址 / Release 地址：尚未发行，留空。
 发行后复验结果：`not released`。
 
-## 3. 本阶段完成
+## 3. 迁移前阶段完成（历史记录；本次结果见顶部）
 
 ### 3.1 整节翻译（首个可阅读成果）
 
@@ -326,7 +414,7 @@ title is the section heading」。
   bundle 文件名与 SHA-256 随该次交付单独记录（`BUNDLE-SHA256.txt`），不写入分支内文档，避免自指。
   推送与后续发行需用户本人执行（见 `NEXT_TASK.md` T7）。
 
-## 4. 门禁实测（同一环境，Node `/opt/node/node-v22.23.4-linux-x64/bin`）
+## 4. 迁移前门禁实测（历史环境，Node `/opt/node/node-v22.23.4-linux-x64/bin`）
 
 | 命令 | 结果 |
 | --- | --- |
@@ -361,19 +449,17 @@ assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；
 
 ## 5. 阻断（不掩饰）
 
-1. **发行授权已确定为 push-ready 分支交付，但推送本身仍未执行**：用户授权不使用凭据，
-   分支 `calc-zh-editions`（已含 `origin/main@079db88`，可快进推送；本阶段最终 HEAD 记在交付的
-   bundle 文件名 `calc-zh-editions-<head>.bundle` 中，其 SHA-256 随该次交付单独记录，不写入分支）即为交付物。
-   本沙箱内 `gh` 未登录、无 `GH_TOKEN`、无 `~/.config/gh/hosts.yml`、`/run/secrets` 不存在，
-   因此推送、PR、合并、Pages/Actions 部署、Release 附件与匿名下载 SHA-256 复验**均无法由本环境执行**。
-   各册最终状态相应为 `RELEASE_BLOCKED`（不是 `RELEASED_*`），翻译状态 `TRANSLATION_IN_PROGRESS`。
+1. **整册发行条件未满足**：本次已从远端恢复分支，并创建真实 Draft PR `styayur/matsh#44`，
+   认证与 PR 写入不再阻断；每节通过完整门禁后按用户授权提交、快进推送并更新该 PR。
+   各册仍为 `RELEASE_BLOCKED`，翻译状态为 `TRANSLATION_IN_PROGRESS`。
+   分支推送与 Draft PR 不等同于合并、生产部署或 Release；后三项尚未执行。
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
-4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，整节译毕并通过 `apply` 写回中文树的仅
-   `active-calculus-single` 的前 12 节（§1.1–§1.8、§2.1–§2.4），合计 4,237 个单元（占全库 5.32%；
-   `status-report.py` 的保守口径为 4,236 个 `TRANSLATED`，差额是 §2.4 中只含 `WeBWorK` 一词、
-   无需译文的那个单元）。该册其余 40 个单元段（含 `frontmatter` 105 单元）共 11,997 个单元仍为空白，
-   按状态计数记作 `PENDING` 11,998；其余六册 63,481 个单元全部 `PENDING`。
+4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，已整节译毕并通过 `apply` 写回中文树的是
+   `active-calculus-single` 的前 13 节（§1.1–§1.8、§2.1–§2.5），合计 4,618 个登记单元（占全库 5.79%；
+   `status-report.py` 的保守口径为 4,617 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
+   该册其余 39 个单元段（含 `frontmatter` 105 单元）共 11,616 个单元仍为空白，
+   按保守口径计作 `PENDING` 11,617；其余六册 63,481 个单元全部 `PENDING`。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。
 6. **填空空位是静态排版，不是交互判分**：正文 `class="fillin"` 空位与公式内
    `\underline{\hspace{Nex}}` 只还原原题的作答位置，不接收输入、不判分；上游对应的
@@ -382,7 +468,7 @@ assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；
 ## 6. 续作入口
 
 ```sh
-export PATH=/opt/node/node-v22.23.4-linux-x64/bin:$PATH
+export PATH=/root/.npm/_npx/361c55be1121897e/node_modules/node/bin:$PATH   # 本次环境 Node 22.23.4
 node scripts/book/translate.mjs status <book>                 # 单元进度
 node scripts/book/translate.mjs worklist <book> <section>     # 取某节待译单元
 node scripts/book/translate.mjs fill <book> <section> && \

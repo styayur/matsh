@@ -206,6 +206,17 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - `source/sec-2-4-other-trig.xml:103`（§2.4 内）：
   `Because we know the derivatives of the sine and cosine function` — 应为复数 `functions`。
   译文作「由于我们已知正弦函数与余弦函数的导数」，按语义处理。
+- `source/sec-2-5-chain.xml:469`（§2.5 内）：
+  `As we gain more experience with differention` — 上游将 `differentiation` 误写为 `differention`。
+  译文作「随着求导经验的积累」，不复制拼写错误，不改英文树。
+- `source/exercises/ez-2-5.xml:618`、`ez-2-5-D.xml:582`（§2.5 内）：
+  水箱习题 (c) 的解答在体积对时间的导数之后写作 `with units <q> feet per hour</q>`；
+  体积以立方英尺计、时间以小时计，单位应为立方英尺每小时，而非英尺每小时。
+  保留原文单位的译文「英尺每小时」，并在原引用之后加明确的
+  「译者注：原文单位如此；此处体积对时间的导数应以立方英尺每小时计。」
+  两个重复单元 `8.22.3.1.0.2.0`、`9.12.3.1.0.2.0` 同译；全部 TeX 逐字节保持不变，
+  不静默修正原书，也不把上游单位错误包装成译文正确性。新增回归用例验证原单位仍在英文树中、
+  两处译者注均可见，且中英文公式多重集完全相同。此为 AI 辅助核对，不声称人类专家审校。
 - **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
   转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
   迁移审计（2027-01-02，命令见 `NEXT_TASK.md` T3）重新测得：全部草稿中该形态共 **4,468** 个单元
