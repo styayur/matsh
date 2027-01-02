@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-3-5-optimization';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-3-6-applied-opt';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
@@ -466,6 +466,81 @@ test('the families-of-functions edition keeps its formulas, glosses each term on
   const labelPairs: [string, string][] = [['题目', 'Statement'], ['练习', 'Exercise'],
     ['解答', 'Solution'], ['答案', 'Answer'], ['提示', 'Hint'], ['例题', 'Example'],
     ['任务', 'Task'], ['探究', 'Exploration'], ['活动', 'Activity']];
+  for (const [zhLabel, enLabel] of labelPairs) {
+    const zhCount = zhLabels.filter(t => t.trim() === zhLabel).length;
+    expect(zhCount, zhLabel + ' printed').toBeGreaterThan(0);
+    expect(enLabels.filter(t => t.trim() === enLabel).length, enLabel + ' parity').toBe(zhCount);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the global-optimization edition keeps its formulas, holds every term untranslated-once and reads as Chinese', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const section = 'sec-3-5-optimization';
+  await page.goto('zh-CN/texts/' + book + '/' + section + '/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('全局最优化');
+  await expect(zh.locator('.katex-parse-error, mjx-merror')).toHaveCount(0);
+  await zh.evaluate((el: HTMLElement) => el.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const text = await zh.innerText();
+  expect(text).not.toMatch(/[⟦⟧⟨⟩]/);
+  // §3.5 adds no new gloss: "The Extreme Value Theorem" also heads a unit in
+  // active-calculus-multi, so the English name stays out of the Chinese body.
+  expect(text.split('（Extreme Value Theorem）').length - 1).toBe(0);
+  for (const leaked of ['Finding the absolute max and min', 'Not enough information is given.',
+    'The Extreme Value Theorem', 'Recall the difference between a relative maximum']) {
+    expect(text, leaked).not.toContain(leaked);
+  }
+  expect(text).toContain('最值定理告诉我们');
+  expect(text).toContain('把一段长 20 厘米的铁丝剪成两段');
+  expect(text).toContain('尖峰函数');
+  // The upstream answer list mixes "Absolute max" with "Absolute maximum"; the Chinese
+  // keeps that difference as 绝对极大 versus 绝对极大值 instead of merging them.
+  expect(text).toContain('绝对极大');
+  expect(text).toContain('绝对极大值');
+  // Identical English keeps one rendering across sections: block label "Statement" reads
+  // 题目 here exactly as in §3.3 and §3.4.
+  const zhLabels = await zh.locator('p[data-kind="label"], summary').allInnerTexts();
+  expect(zhLabels.filter(t => t.trim() === '题目').length).toBe(33);
+  expect(zhLabels.filter(t => t.trim() === 'Statement').length).toBe(0);
+  // The Doenet and card-sort activities reach the reader as static prose only.
+  expect(await zh.locator('[data-kind="x-assemblage"]').count()).toBeGreaterThan(0);
+  expect(await zh.locator('input[type=radio], input[type=checkbox], [aria-checked]').count(),
+    'no answer-checking controls are invented').toBe(0);
+  const counts = [];
+  for (const tag of ['math', 'img', 'details']) {
+    const count = await zh.locator(tag).count();
+    expect(count, tag + ' survives in Chinese').toBeGreaterThan(0);
+    counts.push(count);
+  }
+  const kinds = [];
+  for (const kind of ['exercise', 'solution', 'answer', 'hint', 'task', 'statement', 'note']) {
+    const count = await zh.locator('[data-kind=' + kind + ']').count();
+    expect(count, kind + ' present in Chinese').toBeGreaterThan(0);
+    kinds.push(count);
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#vc-search')).toHaveClass(/is-open/);
+  await page.locator('#vc-search-scope').selectOption('text');
+  await page.locator('#vc-volume').selectOption(book);
+  await page.locator('#vc-search-input').fill('最值定理告诉我们');
+  const hit = page.locator('#vc-search-results a').first();
+  await expect(hit).toBeVisible();
+  await expect(hit).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
+  await page.goto('en/texts/' + book + '/' + section + '/');
+  const en = page.locator('article[data-edition=en]');
+  for (const [index, tag] of ['math', 'img', 'details'].entries()) {
+    expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  for (const [index, kind] of ['exercise', 'solution', 'answer', 'hint', 'task', 'statement', 'note'].entries()) {
+    expect(await en.locator('[data-kind=' + kind + ']').count(), kind + ' parity').toBe(kinds[index]);
+  }
+  const enLabels = await en.locator('p[data-kind="label"], summary').allInnerTexts();
+  const labelPairs: [string, string][] = [['题目', 'Statement'], ['练习', 'Exercise'],
+    ['解答', 'Solution'], ['答案', 'Answer'], ['提示', 'Hint'], ['例题', 'Example'],
+    ['任务', 'Task'], ['探究', 'Exploration'], ['活动', 'Activity'], ['注记', 'Note']];
   for (const [zhLabel, enLabel] of labelPairs) {
     const zhCount = zhLabels.filter(t => t.trim() === zhLabel).length;
     expect(zhCount, zhLabel + ' printed').toBeGreaterThan(0);

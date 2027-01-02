@@ -2,12 +2,12 @@
 
 按优先级排列；每条给出验收命令。凡因环境或授权无法执行的，如实标注 `BLOCKED` 并写明所需输入。
 
-## T1 全量自然语言翻译（7 册，73,072 单元待译）
+## T1 全量自然语言翻译（7 册，72,673 单元待译）
 
-已完成 6,643 单元（保守口径；册内登记 6,644，含 1 个专有名词单元 `WeBWorK`），
-即 `active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1–§3.4 共十九节整节译毕并 `review: approved`。
+已完成 7,042 单元（保守口径；册内登记 7,043，含 1 个专有名词单元 `WeBWorK`），
+即 `active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1–§3.5 共二十节整节译毕并 `review: approved`。
 待译数由 `python3 -B -c "import json;d=json.load(open('docs/translation/TRANSLATION_STATUS.json'));print(d['totals']['translationUnits']-d['totals']['translatedUnits'])"`
-得出（`79715 - 6643 = 73072`）。
+得出（`79715 - 7042 = 72673`）。
 以节为批次推进，每批后跑完整门禁，立即提交、快进推送并更新 Draft PR `styayur/matsh#44`。
 本次直接从远端检查点恢复，不再导入 bundle；基线复测见 `PROGRESS.md` 顶部。
 
@@ -30,12 +30,14 @@ LINKS=... FORMULAS=... CHECK=... VALIDATE=... UNIT=... BUILD=... E2E=... python3
 同节内英文完全相同的单元允许复用同一译文，跨节/跨册复用禁止（曾引入 128 条恒等占位）；
 术语的英文原名括注只写在**定义处且英文全库唯一**的单元，避免同一英文句出现两种中文（见 `ERRATA.md` 第 6 节）。
 禁止：`worklist <book>`（不带 section，会重建全部草稿）；以样章、英文原文或占位符充数；删章提高覆盖率。
-建议起始：`active-calculus-single` §3.5 `sec-3-5-optimization`（399 单元，`node scripts/book/translate.mjs worklist active-calculus-single sec-3-5-optimization` 实跑 → `worklist 1 sections, 399 units; carried 0`）起的剩余章节（`sec-3-5-optimization` 399、`sec-3-6-applied-opt` 246、`sec-4-1-velocity-distance` 392、`sec-4-2-riemann` 375、`sec-4-3-definite-integral` 401，均取自 `books/active-calculus-single/drafts/*.json` 的单元计数）→
+建议起始：`active-calculus-single` §3.6 `sec-3-6-applied-opt`（246 单元，`node scripts/book/translate.mjs worklist active-calculus-single sec-3-6-applied-opt` 实跑 → `worklist 1 sections, 246 units; carried 0`）起的剩余章节（`sec-3-6-applied-opt` 246、`sec-4-1-velocity-distance` 392、`sec-4-2-riemann` 375、`sec-4-3-definite-integral` 401、`sec-4-4-ftc` 405，均取自 `books/active-calculus-single/drafts/*.json` 的单元计数；本册待译单元段 32 个、共 9,191 单元，产生命令 `python3 -B -c "import json;d=json.load(open('books/active-calculus-single/TRANSLATION_STATUS.json'));s=d['sections'];print(len(s),d['pendingSections'],sum(x['units'] for x in s if x['review']!='approved'))"`（→ `52 32 9191`））→
 `clp-1`…`clp-4` → `active-calculus-multi` → `active-prelude`。
 每节译毕后须重建检索索引（`npm run build`）以确认 `dist/<book>-search.json` 中文行随之增加，
 并在 e2e 中补一条中文全文检索命中的用例（见 T4）。
 索引口径须分写：`entries`、正文（`text` 字段）含中文的行、标题（`title` 字段）含中文的行——
 已整节译毕的小节同时索引中英两版正文行，未译小节只有英文行，故“条目净增”远小于该节行数。
+§3.5 后实测：条目 **49,701**（§3.4 后 49,382）、正文含中文 **4,239**（3,989）、标题含中文 **4,712**（4,393）；
+§3.5 自身占 1,581 行（`tex` 943 + `text` 638，其中含中文 250），净增条目 319、正文含中文净增 250、标题含中文净增 319；
 §3.4 后实测：条目 **49,382**（§3.3 后 49,175）、正文含中文 **3,989**（3,790）、标题含中文 **4,393**（4,186）；
 §3.4 自身占 1,211 行（`tex` 797 + `text` 414，其中含中文 199），净增条目 207、正文含中文净增 199、标题含中文净增 207；
 §3.3 后实测：条目 **49,175**（§3.2 后 48,883）、正文含中文 **3,790**（3,502）、标题含中文 **4,186**（3,894）；

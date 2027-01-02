@@ -948,3 +948,123 @@ it('publishes the families-of-functions edition with complete structure, unique 
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+
+it('publishes the global-optimization edition with complete structure, reused terms and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-3-5-optimization');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('全局最优化');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details','summary'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ // Every block kind survives in the same quantity, so no statement or solution is dropped.
+ const kinds=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [,a] of elements(doc.tree))if(a.kind)result[a.kind]=(result[a.kind]||0)+1;
+  return result;
+ };
+ expect(kinds(zh)).toEqual(kinds(en));
+ for(const kind of ['statement','exercise','solution','answer','task','hint']){
+  expect(kinds(zh)[kind],kind).toBeGreaterThan(0);
+ }
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ // The upstream "h(x) to 0" is missing its backslash; TeX is never rewritten, so the broken
+ // source must still be present verbatim in both editions rather than silently fixed here.
+ const broken=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([,a])=>/to 0/.test(a.tex||'')).map(([,a])=>a.id).sort();
+ expect(broken(zh),JSON.stringify(broken(en))).toEqual(broken(en));
+ expect(broken(en)).toHaveLength(2);
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Nothing is glossed in English on this page: 最值定理 and 尖峰函数 both name terms that the
+ // library already carries elsewhere, and the gloss rule allows the English original only
+ // where it is the single defining unit in the whole corpus.
+ expect(text.match(/（[A-Za-z]/g),'no English gloss on this page').toBe(null);
+ for(const term of ['全局最优化','绝对极大值','绝对极小值','全局极大值','全局极小值','局部极大值',
+  '相对极大值','最值定理','尖峰函数','闭区间','临界数','一阶导数符号表','全局极值','上凹','下凹',
+  '一阶导数','符号表']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ expect(runs.some(t=>/[ \t 　][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[^（）]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-3-5-optimization.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(399);
+ // The section includes both ez-3-5.xml and its mirror ez-3-5-D.xml, so 63 English strings
+ // arrive twice; the shared table must give each of them one Chinese rendering.
+ const surges=draft.units.filter((unit:{en:string})=>/surge function/.test(unit.en));
+ expect(surges).toHaveLength(2);
+ expect(surges[0].zh).toBe('求尖峰函数在闭区间上的绝对极大值与绝对极小值');
+ expect(surges[1].zh).toBe(surges[0].zh);
+ const headings=draft.units.filter((unit:{en:string})=>/^Global Optimization?$/i.test(unit.en));
+ expect(headings).toHaveLength(2);
+ expect(new Set(headings.map((unit:{zh:string})=>unit.zh))).toEqual(new Set(['全局最优化']));
+ const byId=new Map<string,string>(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ // Upstream drops the verb in "we see that the 3 cm of wire that is used to form the
+ // equilateral triangle"; the Chinese states the sentence once and closes it.
+ expect(byId.get('5.2.2.2')).toContain('厘米的铁丝用来围成等边三角形');
+ expect(byId.get('5.2.2.2')!.endsWith('。')).toBe(true);
+ expect(byId.get('5.2.2.2')).not.toContain('的铁丝用来围成等边三角形的');
+ // A relative maximum is a local one, so the emphasis pairs may move with the Chinese clause
+ // order but must wrap the same words the English emphasises.
+ expect(byId.get('2.2.0')).toContain('⟨11⟩位于 ⟦13⟧ 附近⟨/11⟩的所有 ⟦9⟧');
+ expect(byId.get('2.2.0')).toContain('⟨1⟩相对⟨/1⟩极大值');
+ expect(byId.get('2.2.0')).toContain('⟨15⟩全局⟨/15⟩极大值');
+ expect(byId.get('2.2.0')).toContain('⟨21⟩所有⟨/21⟩');
+ // The theorem keeps the GLOSSARY name 最值定理 without an English echo, and the mirrored
+ // answer lists keep the two different English wordings apart.
+ expect(byId.get('4.5.0')).toBe('最值定理');
+ expect(byId.get('7.13.2.1.0.0.0')).toBe('所给信息不足。');
+ expect(byId.get('7.13.2.1.0.3.0')).toBe('未提供足够信息。');
+ expect(byId.get('8.7.2.1.0.0.0')).toBe(byId.get('7.13.2.1.0.0.0'));
+ expect(byId.get('8.7.2.1.0.3.0')).toBe(byId.get('7.13.2.1.0.3.0'));
+ // Upstream alternates "Absolute max" and "Absolute maximum"; the short answer form keeps the
+ // short Chinese form so the two are still told apart on the page.
+ const short=draft.units.filter((unit:{en:string})=>/^Absolute max /.test(unit.en));
+ expect(short.length).toBeGreaterThan(0);
+ for(const unit of short)expect(unit.zh,unit.i).toMatch(/绝对极大 |绝对极小 /);
+ const long=draft.units.filter((unit:{en:string})=>/^Absolute maximum/.test(unit.en));
+ expect(long.length).toBeGreaterThan(0);
+ for(const unit of long)expect(unit.zh,unit.i).toContain('绝对极大值');
+ // The converter emits "⟦1⟧ ," with a stray space before the comma in three answers; the
+ // Chinese attaches its punctuation to the text instead.
+ const stray=(unit:{en:string})=>(unit.en.match(/⟦[\d.]+⟧ ,/g)||[]).length;
+ expect(draft.units.reduce((n:number,unit:{en:string})=>n+stray(unit),0)).toBe(3);
+ expect(draft.units.some((unit:{zh:string})=>/⟦[\d.]+⟧\s+[，。；]/.test(unit.zh))).toBe(false);
+ expect(byId.get('4.10.7.0')).toContain('在区间 ⟦1⟧ 上，有两个临界数');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Finding the absolute max and min','Not enough information is given',
+  'The Extreme Value Theorem','Recall the difference between a relative maximum',
+  'Global Optimization','we see that the','Always concave up','is always decreasing for']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).toContain('全局最优化');
+ expect(html).toContain('最值定理告诉我们');
+ expect(html).toContain('把一段长 20 厘米的铁丝剪成两段');
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

@@ -452,6 +452,76 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - §3.4 的术语偏差：`fill` 之前的批次自查把「Sketch a plot of a typical member…」由「示意图」
   统一为「图像」（与 §1.6 起 `graph → 图像` 的既有译名一致），未进入成品，无需重跑；
   成品实测中文页「函数家族」0 处、「示意图」0 处。
+- §3.5 上游的文字与标记缺陷（照实译出，只在不修正就会误导阅读处补出缺失成分，不改英文树、不改 TeX）：
+  - 单元 `5.2.2.2`（`source/sec-3-5-optimization.xml:254`）：
+    `we see that the <m>x</m> cm of wire that is used to form the equilateral triangle with three
+    sides of length <m>\frac{x}{3}</m>.` 是 `that` 从句，主句**缺谓语**，照字面译会得到半句话。
+    译文依上下文（铁丝被围成三角形）补出「长 ⟦3⟧ 厘米的铁丝**用来围成**等边三角形」，并另起一分句
+    「它的三条边长都是 ⟦5⟧」；不改动英文树，也不增加原文没有的数值。
+  - 单元 `7.13.3.1.0.2.0`、`8.7.3.1.0.2.0`（`source/exercises/ez-3-5.xml:240`、
+    `source/exercises/ez-3-5-D.xml:223`）：行内公式写作 **`<m>h(x) to 0</m>`**，`to` 缺反斜杠，
+    KaTeX 只能把 `to` 排成三个变量的乘积。本仓库一律**不改写 TeX**（`formula-check` 与
+    `verify:editions` 逐项比对 `data-tex`），故中英两树的 `data-tex` 里同样保留 2 处 `to 0`，
+    实测 `books/active-calculus-single/zh/sec-3-5-optimization.json` 含 `to 0` 2 处、
+    英文侧同 2 处，二者由 `formulas(zh)==formulas(en)` 断言锁死；中文正文不出现该英文残句。
+  - 单元 `7.13.3.1.0.0.0`、`8.7.3.1.0.0.0`（`source/exercises/ez-3-5.xml:212-214`、
+    `source/exercises/ez-3-5-D.xml:195-197`）：举例的三个函数排为 **`f(x) = e^{-x}`、
+    `f(x) = e^{-x}`、`f(x) = x^2`**，第一项重复两次，使「其中只有一个有全局极小值」无法核对
+    （照原样应至少两个有全局极小值）。译文照录三项 `⟦1⟧、⟦3⟧ 与 ⟦5⟧`，**不替上游猜测第三个函数**，
+    数学结论仍为「始终上凹则不可能有全局极大值」。
+  - 答案列表同义异词：`Not enough information is given.`（单元 `7.13.2.1.0.0.0`、
+    `8.7.2.1.0.0.0`）与 `Not enough information is provided.`（单元 `7.13.2.1.0.3.0`、
+    `8.7.2.1.0.3.0`）指同一结论但英文串不同。译文分别作「所给信息不足。」与「未提供足够信息。」，
+    与上游措辞差异一一对应；「重复英文必须同译」只约束逐字相同的串，故此处不构成偏差，
+    四处译文已由 `tests/universalia-integration.test.ts` 锁定。
+  - `Absolute max` 与 `Absolute maximum` 在本节混用：12 个单元取简式
+    （`7.14.2.1.0.1.0`、`7.16.2.1.0.0.0` 等）译「绝对极大 ⟦1⟧；绝对极小 ⟦3⟧」，
+    6 个单元取全称（`4.8.0.2.3.1`、`5.3.0.7.3.1`、`7.14.2.1.0.0.0` 等）译「绝对极大值：…」。
+    两种排式**保持区分**而不统一，以免中文把上游不一致的记法抹平；译名见 GLOSSARY 第 309–313 行。
+  - 转换器产生的 `⟦n⟧` 后多余空格再接逗号：本节 **3** 个单元（`4.10.7.0`、`4.10.7.1`、`4.10.7.2`，
+    形如 `On the interval ⟦1⟧ , there are …`）。中文侧一律「在区间 ⟦1⟧ 上，…」不带空格；
+    实测 `drafts/sec-3-5-optimization.json` 英文侧该模式 3 处、中文侧 0 处。
+  - 本节把 `source/exercises/ez-3-5.xml` 与 `source/exercises/ez-3-5-D.xml` **两组 ProTEUS 习题
+    同时并入**（`source/sec-3-5-optimization.xml:414-415`），多数语句逐字相同：174 条唯一英文串里
+    63 条在本节内出现两次（共 288 个实例），其中 7.x 与 8.x 两组镜像重复 56 串 234 实例，
+    习题 `h2` 标题也逐字重复（`7.11.1` 与 `8.5.1`）。译文**不合并条目、不改写标题**，
+    仅按「重复英文必须同译」保证同一英文串在两处得到完全相同的中文。
+  - `surge function`（译「尖峰函数」）**在本节乃至本册正文从未定义**，只在两处习题标题
+    （`source/exercises/ez-3-5.xml:106`、`ez-3-5-D.xml:89`）出现。译文照字面作
+    「求尖峰函数在闭区间上的绝对极大值与绝对极小值」，译名已写入 GLOSSARY 供后续各册沿用，
+    不改写标题、不补定义（补定义会替作者添加内容）。
+  - 本节 **0 处英文括注**，理由（实测 `/tmp/en-index.json`，38,730 条英文串）：
+    `The Extreme Value Theorem` 全库出现 2 次（本册单元 `4.5.0` 与 `active-calculus-multi` 的
+    `s-mv-deriv-optimization` 单元 `6.3.0`）、`Finding the absolute max and min of a surge function
+    on a closed interval` 全库 2 次（两处 `<title>`），均非「全库唯一的定义单元」；
+    `Global optimization` 与 `Global Optimization` 各全库 1 次，但两者都是**标题**（`zhTitle` 与
+    `h2`/`h3` 一律不括注）。实测中文页以 `（` 起头接拉丁字母的括注 0 处。
+- §3.5 的**打印标签**（实测 `dist/en/texts/active-calculus-single/sec-3-5-optimization/index.html`
+  与中文版 `<p data-kind="label">` 加 `<summary>` 的逐项计数，中英完全对等）：`Statement` 33 → 题目、
+  `Exercise` 29 → 练习、`Solution` 26 → 解答、`Answer` 25 → 答案、`Task` 23 → 任务、
+  `Hint` 15 → 提示、`Exploration` 3 → 探究、`Activity` 3 → 活动、`Note` 1 → 注记、
+  `Example` 1 → 例题，共 **159 对**（`data-kind="label"` 93 个 + `<summary>` 66 个）。
+  容器节点 `data-kind` 共 602 项逐项相等（`statement` 33、`exercise` 29、`solution` 26、
+  `answer` 25、`task` 23、`hint` 15、`label` 93、`heading` 21、`paragraph` 302、`layout` 2、
+  `worksheet` 4、`exercises` 3、`introduction` 4、`figure` 4、`image` 8、`objectives` 1、
+  `note` 1、`x-assemblage` 1），树级 `kind` 计数 1,553 项逐项相等。
+- §3.5 的标记守恒（口径同 §3.2–§3.4：`⟦n⟧` 逐个计，`⟨…⟩` 的开合记号各计一个）：
+  `⟦n⟧` **876** 个、`⟨…⟩` **38** 个记号（即 19 对），合计 **914** 处，逐单元与原文多重集全等，
+  bad 0；`⟨…⟩` 成对标记相对次序变化 **1** 处——单元 `2.2.0` 把 `⟨11⟩near⟨/11⟩` 随「位于 ⟦13⟧ 附近」
+  前置于 `⟨1⟩relative⟨/1⟩`，强调对象仍是 *near*，语义不变；`⟦n⟧` 出现顺序与原文不同的单元
+  **42** 个（完整 id 列于 `PROGRESS.md` 的 §3.5 台账），逐条为「条件从句前置」「`as x→…` 状语前置」
+  「定语后置」三类中文语序调整，所指对象不变，已逐项语义核对并留痕。
+- §3.5 的静态呈现披露：本节 `source/exercises/ez-3-5.xml` 与 `source/exercises/ez-3-5-D.xml`
+  各有 **7** 处 `<interactive platform="doenetml">`（合计 14 处，指向
+  `source/exercises/doenet/ez-3-5-D-{0,0a,1,2,3,4,10}.doenetml` 共 7 个文件）。本仓库不实现
+  DoenetML 求值，这些组件在**中英两树里都不落地**（实测
+  `books/active-calculus-single/{en,zh}/sec-3-5-optimization.json` 与两个成品页 `doenet` 字样各
+  0 处），其 `<answer><label>` 文字（如 `The exact critical numbers of …`）两版页面均不出现，
+  属**结构对等**而非中文漏译。本册第 4 节的 `dropped-interactive` 登记为 3，与本节实测的
+  14 处引用**不一致**：`scripts/book/pretext.py:1150-1157` 只在元素缺 https URL 时才追加
+  `dropped-*` 记号，故该计数器不是 DoenetML 引用总数的可靠口径，披露时以本节实测为准。
+  页面其余部分为静态呈现，实测中文页 `input[type=radio]`、`input[type=checkbox]`、`aria-checked`
+  共 0 个，页面不声称可交互作图或自动判分。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -497,10 +567,13 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（**308 行**，`wc -l docs/translation/GLOSSARY.tsv`；表头 1 行 +
-  术语 307 条；§1.7 一轮新增 17 条、§1.8 一轮新增 7 条、
-  §2.1 一轮新增 11 条；§3.3 一轮新增 13 条并回写 3 条备注，§3.4 一轮新增 9 条并回写 4 条备注；
-  §3.4 一轮另删除该文件第 300 行的一个空行——它是在追加条目时误插入的，不改变术语条数）
+- 术语表 `docs/translation/GLOSSARY.tsv`（**313 行**，`wc -l docs/translation/GLOSSARY.tsv`；表头 1 行 +
+  术语 312 条；§1.7 一轮新增 17 条、§1.8 一轮新增 7 条、
+  §2.1 一轮新增 11 条；§3.3 一轮新增 13 条并回写 3 条备注，§3.4 一轮新增 9 条并回写 4 条备注，
+  §3.5 一轮新增 5 条（全局最优化、最值定理、尖峰函数、绝对极大/绝对极小（简式）、全局极值）且无回写，
+  `git diff --numstat HEAD -- docs/translation/GLOSSARY.tsv` = `5 0`；
+  §3.4 一轮另删除该文件第 300 行的一个空行——它是在追加条目时误插入的，不改变术语条数，
+  本轮追加后 `grep -c '^$' docs/translation/GLOSSARY.tsv` 仍为 `0`）
   优先采用全国科学技术名词审定委员会
   公布词与大陆主流教材通行译法，重要术语保留英文原名。
   **括注位置规则**：英文原名只在**给出该术语定义的单元**括注一次，不在字面首次出现处括注。
