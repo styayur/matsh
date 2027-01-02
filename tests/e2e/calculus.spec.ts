@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-3-3-tests';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-3-4-families';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
@@ -333,6 +333,69 @@ test('the lhopital edition keeps its formulas, glosses each term once and reads 
   const en = page.locator('article[data-edition=en]');
   for (const [index, tag] of ['math', 'img', 'details'].entries()) {
     expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the extreme-value tests edition keeps its formulas, glosses each term once and reads as Chinese', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const section = 'sec-3-3-tests';
+  await page.goto('zh-CN/texts/' + book + '/' + section + '/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('用导数识别极值');
+  await expect(zh.locator('.katex-parse-error, mjx-merror')).toHaveCount(0);
+  // The glosses sit inside tasks, hints and solutions, so open every details element first.
+  await zh.evaluate((el: HTMLElement) => el.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const text = await zh.innerText();
+  expect(text).not.toMatch(/[⟦⟧⟨⟩]/);
+  for (const gloss of ['（critical number）', '（critical point）', '（critical value）',
+    '（first derivative test）', '（sign chart）', '（second derivative test）',
+    '（local maximum）', '（relative maximum）', '（relative minimum）',
+    '（global 或 absolute maximum）', '（inflection point']) {
+    expect(text.split(gloss).length - 1, gloss).toBe(1);
+  }
+  for (const leaked of ['Drag each of the statements', 'Identify all values of',
+    'True or false: every relative maximum', 'The first derivative sign chart shows that']) {
+    expect(text, leaked).not.toContain(leaked);
+  }
+  expect(text).toContain('把左侧的每个命题拖到右侧与它等价的命题上');
+  expect(text).toContain('可能取得相对极值的唯一位置');
+  // "corner point" keeps the term 角点 used in §1.7 rather than 尖点.
+  expect(text).toContain('水平切线或角点');
+  expect(text, 'corner point keeps 角点').not.toContain('尖点');
+  // The drag-to-match and card-sort items reach the reader as static lists: the Chinese
+  // edition shows the same nodes as the English one and claims no interactive scoring.
+  const kinds = [];
+  for (const kind of ['x-cardsort', 'x-match', 'x-premise', 'x-response']) {
+    const count = await zh.locator('[data-kind=' + kind + ']').count();
+    expect(count, kind + ' present in Chinese').toBeGreaterThan(0);
+    kinds.push(count);
+  }
+  expect(await zh.locator('input[type=radio], input[type=checkbox], [aria-checked]').count(),
+    'no answer-checking controls are invented').toBe(0);
+  const counts = [];
+  for (const tag of ['math', 'img', 'details']) {
+    const count = await zh.locator(tag).count();
+    expect(count, tag + ' survives in Chinese').toBeGreaterThan(0);
+    counts.push(count);
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#vc-search')).toHaveClass(/is-open/);
+  await page.locator('#vc-search-scope').selectOption('text');
+  await page.locator('#vc-volume').selectOption(book);
+  await page.locator('#vc-search-input').fill('可能取得相对极值的唯一位置');
+  const hit = page.locator('#vc-search-results a').first();
+  await expect(hit).toBeVisible();
+  await expect(hit).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
+  await page.goto('en/texts/' + book + '/' + section + '/');
+  const en = page.locator('article[data-edition=en]');
+  for (const [index, tag] of ['math', 'img', 'details'].entries()) {
+    expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  for (const [index, kind] of ['x-cardsort', 'x-match', 'x-premise', 'x-response'].entries()) {
+    expect(await en.locator('[data-kind=' + kind + ']').count(), kind + ' parity').toBe(kinds[index]);
   }
   expect(errors).toEqual([]);
 });

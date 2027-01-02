@@ -791,3 +791,85 @@ it('publishes the lhopital edition with complete structure, unique glosses and n
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the extreme-value tests edition with complete structure, unique glosses and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-3-3-tests');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('用导数识别极值');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ // The source ships a card-sort and match items; the reader keeps them as static lists.
+ for(const kind of ['x-cardsort','x-match','x-premise','x-response']){
+  const nodes=(doc:typeof en)=>[...elements(doc.tree)].filter(([,a])=>a.kind===kind).length;
+  expect(nodes(zh),kind).toBeGreaterThan(0);
+  expect(nodes(zh),kind+' parity').toBe(nodes(en));
+ }
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Each glossed English term appears once, in the unit that introduces it.
+ for(const gloss of ['（critical number）','（critical point）','（critical value）',
+  '（first derivative test）','（sign chart）','（second derivative test）',
+  '（local maximum）','（relative maximum）','（relative minimum）',
+  '（global 或 absolute maximum）','（inflection point']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['临界数','临界点','拐点','上凹','下凹','符号表','一阶导数检验',
+  '二阶导数检验','局部极大值','相对极小值','全局极大值','极值','无界增大']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ // GLOSSARY fixes "corner point" as 角点 (§1.7 uses it), so the edition must not drift
+ // to 尖点, which §1.4 reserves for a cusp.
+ expect(text,'corner point keeps 角点').toContain('水平切线或角点');
+ expect(text.split('尖点').length-1,'corner point never renders as 尖点').toBe(0);
+ expect(runs.some(t=>/[ \t\u00a0\u3000][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[^（）]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-3-3-tests.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(433);
+ // Upstream writes "has as a local maximum" and "Is there is", leaves "(solutions to"
+ // unclosed, spells "second dervitive", and drops the verb in "then the second derivative
+ // of … as … increases"; the Chinese states each case once, closed and punctuated.
+ const byId=new Map<string,string>(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('4.10.0.3.1.1')).toContain('在每个临界数处取得局部极大值、局部极小值还是两者皆无');
+ expect(byId.get('5.12.0.4.1.1')).toContain('函数 ⟦3⟧ 是有局部极大值、有局部极小值、两者皆无，还是无法判断');
+ expect(byId.get('2.11.0.8.1.1')).toContain('都出现在使 ⟦7⟧ 为零或不存在的点 ⟦5⟧ 处');
+ expect(byId.get('7.18.3.1.0.0.0')).toContain('（即 ⟦17⟧ 的解）');
+ expect(byId.get('7.18.3.1.0.3.0')).toContain('⟦17⟧ 的二阶导数在 ⟦19⟧ 处最大');
+ expect(String(byId.get('7.19.3.1.0.3.0')).startsWith('我们观察到 ⟦1⟧。')).toBe(true);
+ // The converter emits "⟦27.0⟧ ." with a stray space before the period; the edition drops it.
+ expect(byId.get('4.9.2.3')).toContain('⟨27⟩⟦27.0⟧。⟨/27⟩');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Drag each of the statements','Identify all values of',
+  'True or false: every relative maximum','the only possible locations where the function',
+  'has its largest second dervitive']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

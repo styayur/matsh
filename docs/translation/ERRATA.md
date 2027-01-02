@@ -325,7 +325,8 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - §3.2 的 `Statement` 标签在本节重复 30 次、`Exercise` 33 次、`Solution` 21 次、`Answer` 20 次、
   `Task` 18 次、`Hint` 12 次，`Activity`/`Exploration`/`Exercises` 各 3 次、`Worksheet` 4 次、
   `Example` 1 次、`Footnote` 1 次，全部同译（题目 / 练习 / 解答 / 答案 / 任务 / 提示 / 活动 / 探究 /
-  工作表 / 例题 / 脚注）；`Summary`→小结、`Introduction`→引言、`Figure`→图、`PROTEUS`、`Desmos` 保留专名。
+  工作表 / 例题 / 脚注）；`Summary`→小结、`Introduction`→引言、`Figure`→图；
+  `PROTEUS` 保留专名（§3.2 实测不含 `Desmos`，此前一行误载，已就地更正）。
 - §3.2 本节 `x-cardsort` 0、`x-match` 0，另有 `x-assemblage` 2 个（WeBWorK/PROTEUS 作业装配）与
   `server-only` 节点 12 个；中文页仅静态呈现这些指令与题目文本，**不声称可交互判分或提交**。
 - §3.2 的 `⟦n⟧` 标记 738 对、`⟨…⟩` 标记 46 对（合计 784 处）逐单元与原文多重集全等；
@@ -349,6 +350,55 @@ python3 -B scripts/book/status-report.py                                  # 重�
   （英文树作 `⟦2⟧ ;`、`⟦1⟧ .`，上游 `sec-2-4-other-trig.xml:78-96` 行内公式与标点之间并无空格）。
   修根须改英文树，届时须重新 `apply` 全部已发布节并
   `verify-editions.mjs --pin` 重新盖章，故列入 `NEXT_TASK.md` T3 单独处理，不在本轮夹带。
+- §3.3 上游正文的文字缺陷（照实译出，不作推断性修正，仅调整中文标点）：
+  - 单元 `4.10.0.3.1.1`、`7.19.1.1.11.1.0`、`8.11.1.1.11.1.0`：
+    `decide whether ⟦1⟧ has as a local maximum, local minimum, or neither` —
+    上游多写一个介词 `as`。译文作「判断 ⟦1⟧ 在每个临界数处取得局部极大值、局部极小值还是两者皆无」，
+    不复制这层赘词。
+  - 单元 `5.12.0.4.1.1`：`Is there is a local maximum, local minimum, or neither …` —
+    上游把 `is` 写了两遍。译文作「函数 ⟦3⟧ 是有局部极大值、有局部极小值、两者皆无，还是无法判断」。
+  - 单元 `2.11.0.8.1.1`：`occurs at a point ⟦5⟧ such that where ⟦7⟧ is either zero or does not exist` —
+    `such that` 与 `where` 重复。译文只说一次：「都出现在使 ⟦7⟧ 为零或不存在的点 ⟦5⟧ 处」。
+  - 单元 `7.18.3.1.0.3.0`、`8.10.3.1.0.3.0`：
+    `⟦17⟧ has its largest second dervitive when ⟦19⟧` 拼写错误（`dervitive`），
+    同一单元末段 `then the second derivative of ⟦33⟧ as ⟦35⟧ increases` 缺少谓语。
+    译文分别作「⟦17⟧ 的二阶导数在 ⟦19⟧ 处最大」与「随着 ⟦35⟧ 增大，⟦33⟧ 的二阶导数随之改变」，
+    补出中文所需的谓语而不改动英文树，也不虚构新的数学内容。
+  - 单元 `7.19.3.1.0.3.0`、`8.11.3.1.0.3.0`：`We observe that ⟦1⟧ Since ⟦3⟧ as ⟦5⟧ …` —
+    `⟦1⟧` 之后缺少句点，两句粘连。译文在 ⟦1⟧ 之后补足中文句点。
+  - 单元 `7.18.3.1.0.0.0`、`8.10.3.1.0.0.0`：`So ⟦13⟧ can have at most ⟦15⟧ real roots (solutions to ⟦17⟧.` —
+    左括号未闭合。译文作「（即 ⟦17⟧ 的解）」，补全括号。
+  - 单元 `4.9.2.3`：本仓库转换器在行内公式与句末标点之间插入空格，英文树作
+    `⟨27⟩⟦27.0⟧ .⟨/27⟩`。译文去掉该空格（`⟨27⟩⟦27.0⟧。⟨/27⟩`），根修仍列入 T3。
+  - 单元 `4.9.2.3`：上游在正文里引用符号表图内的英文标签，写作 `<q>INC</q>`
+    （`source/sec-3-3-tests.xml:306`，标记为 `⟨39⟩INC⟨/39⟩`）。
+    译文把它按含义译作「递增」，因此中文正文与该图（沿用上游图像、未改图、不伪造中文图版）
+    里印着的 `INC` 字样不再逐字对应；实测英文页含 `INC` 1 处、中文页 0 处。
+    此项属图内文字的既有局限，登记备查，不在中文页补入英文原文。
+- §3.3 的**打印标签**（实测 `dist/en/…/sec-3-3-tests/index.html` 与中文版
+  `<p data-kind="label">` 与 `<summary>` 的逐项计数，中英完全对等）：`Statement` 36 → 题目、
+  `Exercise` 35 → 练习、`Task` 19 → 任务、`Solution` 23 → 解答、`Answer` 21 → 答案、
+  `Hint` 11 → 提示、`Definition` 4 → 定义、`Exploration` 3 → 探究、`Activity` 3 → 活动、
+  `Example` 2 → 例题（另有 2 处图注里的 `Example` 交叉引用同样译作「例题」）、`Footnote` 1 → 脚注；
+  `Summary`→小结、`Introduction`→引言、`Figure`→图；`PROTEUS` 保留专名（本节不含 `Desmos`、`WeBWorK`）。
+  容器节点 `kind` 计数中另有 `worksheet` 4、`exercises` 3、`server-only` 10、`layout` 14，
+  这些不打印标签，仅与英文树逐项相等。
+- §3.3 本节 `x-cardsort` 1、`x-match` 4、`x-premise` 6、`x-response` 4、`x-assemblage` 2、
+  `x-alert` 2（实测 `dist/zh-CN/…/sec-3-3-tests/index.html` 的 `data-kind` 计数，与英文页全等）；
+  上游的「把左侧的每个命题拖到右侧」配对指令在页面里只是静态列表，
+  中文页**不声称可拖拽、可判分或可提交**，回归用例断言中文页不出现 `input[type=radio]`、
+  `input[type=checkbox]`、`[aria-checked]` 一类的判分控件。
+- §3.3 的 `⟦n⟧` 标记 1,195 对、`⟨…⟩` 标记 96 对（合计 1,291 处）逐单元与原文多重集全等，
+  `⟨…⟩` 成对标记相对次序变化 0；`⟦n⟧` 出现顺序与原文不同的单元 **62** 个
+  （完整 id 列于 `PROGRESS.md` 的 §3.3 台账），已按中文语序逐项语义核对并留痕。
+- §3.3 的术语偏差（译者侧，本次修正，不改英文树）：初稿把 `corner points` 译作「尖点」
+  （单元 `6.1.0.0.0`），而 `GLOSSARY.tsv` 依 §1.7 早已定名「角点」、
+  「尖点」保留给 §1.4 的 `cusp`。按「重复英文必须同译」在权威表 `/tmp/t33-byid.json`
+  改该串后重新 `fill`（433 of 433）与 `apply`（`433/433 ready` / still blank 0 / residual 0），
+  成品页实测「角点」1 处、「尖点」0 处；检索索引 `角点` 命中 13 行，
+  全部落在 `sec-1-7-lim-cont-diff`（11 行）与 `sec-3-3-tests`（2 行）。
+  `tests/universalia-integration.test.ts` 与 `tests/e2e/calculus.spec.ts` 各加断言
+  （中文页须含「水平切线或角点」、`text.split('尖点')` 长度为 1），既有用例与判定标准未削弱。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
