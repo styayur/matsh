@@ -383,7 +383,9 @@ python3 -B scripts/book/status-report.py                                  # 重�
   `Summary`→小结、`Introduction`→引言、`Figure`→图；`PROTEUS` 保留专名（本节不含 `Desmos`、`WeBWorK`）。
   容器节点 `kind` 计数中另有 `worksheet` 4、`exercises` 3、`server-only` 10、`layout` 14，
   这些不打印标签，仅与英文树逐项相等。
-- §3.3 本节 `x-cardsort` 1、`x-match` 4、`x-premise` 6、`x-response` 4、`x-assemblage` 2、
+- §3.3 的拖拽配对指令位于单元 `3.1.2.2`
+  （`Drag each of the statements on the left onto the equivalent statement on the right. …`），
+  本节 `x-cardsort` 1、`x-match` 4、`x-premise` 6、`x-response` 4、`x-assemblage` 2、
   `x-alert` 2（实测 `dist/zh-CN/…/sec-3-3-tests/index.html` 的 `data-kind` 计数，与英文页全等）；
   上游的「把左侧的每个命题拖到右侧」配对指令在页面里只是静态列表，
   中文页**不声称可拖拽、可判分或可提交**，回归用例断言中文页不出现 `input[type=radio]`、
