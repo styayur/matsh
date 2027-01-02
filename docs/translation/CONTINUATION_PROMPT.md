@@ -24,11 +24,14 @@
    `GIT_TERMINAL_PROMPT=0 git push --dry-run origin calc-zh-editions`。任一失败即如实报告为凭据缺失并停止推送相关步骤。
 2. 恢复分支与全部检查点（迁移包见 `docs/translation/MIGRATION.md` 第 3–4 节）：
    ```sh
+   # H = 交付消息给出的本阶段最终 HEAD 短哈希，也等于 bundle 文件名中的 <head>
+   H=<见交付消息>
    sha256sum -c SHA256SUMS.txt
-   git bundle verify bundle/calc-zh-editions-876f4e1.bundle
-   git fetch bundle/calc-zh-editions-876f4e1.bundle refs/heads/calc-zh-editions:refs/heads/calc-zh-editions
+   git bundle verify bundle/calc-zh-editions-$H.bundle
+   git fetch bundle/calc-zh-editions-$H.bundle refs/heads/calc-zh-editions:refs/heads/calc-zh-editions
    git checkout calc-zh-editions
-   git rev-list --left-right --count origin/main...HEAD    # 期望 0 20
+   git rev-parse HEAD                                 # 期望等于 $H
+   git rev-list --left-right --count origin/main...HEAD   # 期望左值为 0
    ```
    若新 Session 已直接持有该分支（远端已有 `calc-zh-editions`），以 `origin/calc-zh-editions` 为准，
    并用 bundle 校验历史一致；不得凭历史报告宣称“已推送”而不查远端。

@@ -27,11 +27,11 @@
 | --- | --- |
 | 仓库 | `https://github.com/styayur/matsh`（沙箱路径 `/data/matsh`） |
 | 工作分支 | `calc-zh-editions` |
-| 本阶段最终 HEAD | `876f4e1`（上一节点 `15fcf79` = §2.4 译毕提交） |
+| 本阶段最终 HEAD | 交接文档所在提交（仓库约定不把分支前沿写进文档，见提交 `d1881dc`；实际值 = 交付的 bundle 文件名 `calc-zh-editions-<head>.bundle` 中的 `<head>`）。最近的翻译提交是 `15fcf79`（§2.4 译毕），其后是 `876f4e1`（审计数值更正） |
 | 远端基线 | `origin/main` = `079db88` |
-| 领先 / 落后 | `git rev-list --left-right --count origin/main...HEAD` = **0 / 20**（可快进推送，无冲突） |
+| 领先 / 落后 | `git rev-list --left-right --count origin/main...HEAD` 左值恒为 **0**（可快进推送、无冲突）；右值 = 分支上的提交数 |
 | 历史中的合并 | `f2587eb`（并入 `5768307`）、`cfbc02e`（并入 `079db88`） |
-| 提交数 | 20（最早 `bb434b4` 导入八册 → `65864d2` TeX 图 → `2fd3678` 内部引用 → `f1ee9ff` → `df2e989` 四节发布 → `09f6410` 填空 → `e635208` 容器裸文本 → `37aa76c` §1.8 → `f2ee893` §1.7 → `d1881dc`/`f08c779` 文档 → `df948fe` §2.1 → `21ff131` §2.2 → `86dab8b` §2.3 → `15fcf79` §2.4 → `876f4e1` 文档更正） |
+| 提交数 | 20 到 `876f4e1` 为止（最早 `bb434b4` 导入八册 → `65864d2` TeX 图 → `2fd3678` 内部引用 → `f1ee9ff` → `df2e989` 四节发布 → `09f6410` 填空 → `e635208` 容器裸文本 → `37aa76c` §1.8 → `f2ee893` §1.7 → `d1881dc`/`f08c779` 文档 → `df948fe` §2.1 → `21ff131` §2.2 → `86dab8b` §2.3 → `15fcf79` §2.4 → `876f4e1` 审计数值更正）；本文件与 `CONTINUATION_PROMPT.md` 的交接提交再 +1，准确值以 `git rev-list --count origin/main..HEAD` 为准 |
 | 工作树 | 提交后干净（`git status --porcelain` 空） |
 
 ## 3. 迁移包内容与校验
@@ -75,8 +75,10 @@ SHA256SUMS.txt                              # 逐文件 SHA-256（含 upstream �
 ## 4. 在新 Session 恢复工程的准确命令
 
 ```sh
-# 0) 解压（zip 交付件按下载后的实际路径替换）
-unzip -q matsh-calc-zh-876f4e1.zip -d matsh-zh && cd matsh-zh/repo
+# H = 本阶段最终 HEAD 的短哈希，等于交付的 bundle 文件名 calc-zh-editions-<H>.bundle 中的 <H>
+# （仓库约定不把分支前沿写进文档，见提交 d1881dc；此处以交付消息给出的值为准）
+H=<见交付消息>
+unzip -q matsh-calc-zh-$H.zip -d matsh-zh && cd matsh-zh/repo
 
 # 1) 校验包内容未被改动
 sha256sum -c SHA256SUMS.txt
@@ -84,14 +86,14 @@ sha256sum -c SHA256SUMS.txt
 # 2) 用 bundle 建分支：先克隆已有 main 的仓库，再取 bundle 内的历史
 #    （若新 Session 已 clone 了 styayur/matsh，直接跳到步骤 3）
 git clone https://github.com/styayur/matsh.git ../matsh-git && cd ../matsh-git
-git fetch ../matsh-zh/bundle/calc-zh-editions-876f4e1.bundle \
+git fetch ../matsh-zh/bundle/calc-zh-editions-$H.bundle \
   refs/heads/calc-zh-editions:refs/heads/calc-zh-editions
-git bundle verify ../matsh-zh/bundle/calc-zh-editions-876f4e1.bundle   # 必须打印 "is okay"
+git bundle verify ../matsh-zh/bundle/calc-zh-editions-$H.bundle   # 必须打印 "is okay"
 
 # 3) 切到交接分支并核对状态
 git checkout calc-zh-editions
-git rev-parse HEAD                                   # 期望 876f4e1（完整值见交付消息）
-git rev-list --left-right --count origin/main...HEAD # 期望 0   20
+git rev-parse HEAD                                   # 期望等于 $H
+git rev-list --left-right --count origin/main...HEAD # 期望 0   <本文档 §2 的提交数>
 git status --porcelain                               # 期望为空
 
 # 4) 还原上游缓存（重导入 / 重新盖章时需要；.cache 不在 Git 内）
