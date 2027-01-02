@@ -650,3 +650,72 @@ it('publishes the implicit-differentiation edition with complete structure, uniq
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the related-rates edition with complete structure, unique glosses and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-3-1-rel-rates');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('相关变化率');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Each glossed English term appears once, in the unit that introduces it.
+ for(const gloss of ['（related rates）','（right circular cone）','（instantaneous rate of change）',
+  '（inverted circular cone，尖端朝下）','（similar triangles）','（angle of elevation）']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['相关变化率','相似三角形','仰角','瞬时变化率','链式法则','勾股定理','隐函数']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ expect(text.split('直圆锥').length-1,'直圆锥').toBe(1);
+ expect(runs.some(t=>/[ \t\u00a0\u3000][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[^（）]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-3-1-rel-rates.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(348);
+ // Upstream writes "that that the ratio", points at a cross reference whose only visible
+ // text is "Section" and leaves three sentences without a full stop; the Chinese does not
+ // copy any of those slips.
+ const byId=new Map<string,string>(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('4.13')).toContain('两个相似直角三角形');
+ expect(byId.get('4.13')).not.toMatch(/的的|了了/);
+ expect(byId.get('4.2.2.5')).toContain('关于隐函数求导的那一节');
+ expect(byId.get('6.17.3.4')).toContain('，从而 ⟦11⟧。');
+ expect(String(byId.get('6.17.3.4')).endsWith('。')).toBe(true);
+ expect(byId.get('6.18.3.2')).toContain('于是 ⟦11⟧。');
+ expect(byId.get('6.18.3.2')).toContain('求导，⟦15⟧。');
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Related Rates Problems','Think about similar triangles',
+  'A water tank has the shape of an inverted circular cone',
+  'We begin by identifying which variables are changing','that that the ratio']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

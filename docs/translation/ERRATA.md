@@ -268,6 +268,39 @@ python3 -B scripts/book/status-report.py                                  # 重�
 - §2.7 引用 `Desmos` 交互窗口 2 处、`server-only`（WeBWorK / PROTEUS）节点 13 个，
   本节不含 `x-cardsort` / `x-match`。中文页面仅静态呈现这些指令与题目文本，
   **不声称拖拽、作图或判分功能可用**；`⟨…⟩` 强调标记与 `⟦n⟧` 换位标记一律原样保留。
+- `source/exercises/ez-3-1.xml:360-363` 与 `source/exercises/ez-3-1-D.xml:310-313`（§3.1 内两处同句，
+  单元 `6.17.3.4`、`7.9.3.4`）：`…and thus <md>…</md> At the instant <m>x = 30</m>,` —
+  块级公式之后直接以大写 `At` 开新句，缺少句点。译文按中文断句作「…从而 ⟦11⟧。在 ⟦13⟧ 的那一刻…」，
+  只补标点，不增删语义与 `⟦⟧` 标记，也不改动英文树。
+- `source/exercises/ez-3-1.xml:409` 与 `source/exercises/ez-3-1-D.xml:360`（§3.1 内，单元 `6.18.3.2`、`7.10.3.2`）：
+  `Thus, <md>V = …</md> Differentiating both sides of this equation with respect to <m>t</m> <md>…</md>.` —
+  同一单元内两处「块级公式后缺句点」，且第二个句点落在公式之后而非「with respect to t」之后。
+  译文作「于是 ⟦11⟧。将此方程两边关于 ⟦13⟧ 求导，⟦15⟧。」，同样只补标点。
+  回归用例断言这两个单元的中文均以「。」收句且标记数与原文一致。
+- `source/sec-3-1-rel-rates.xml:138`（§3.1 内，单元 `4.2.2.5`）：
+  `<xref ref="sec-2-7-implicit">Section</xref> on implicit differentiation` — 交叉引用的可见文本只有
+  `Section`，不含节号，读者无从得知指向何处。译文按语义作「⟨1⟩关于隐函数求导的那一节⟨/1⟩ 中的思想」，
+  保留链接标记、不臆造节号（该书的 §2.7 在本站点内没有面向读者的编号）。
+- `source/sec-3-1-rel-rates.xml:192`（§3.1 内，单元 `4.4.2.2`）：
+  `…into Equation<nbsp/><xref ref="E-ConeRR"/>, to find <md>…</md>` — 被指向的公式没有可显示的编号，
+  渲染后是一个**空的行内链接**，中英文页面均如此（实测 `dist/en/…` 与 `dist/zh-CN/…` 各 1 个空锚点，完全对等）。
+  译文作「代入式 ⟨14⟩⟨/14⟩，求得 ⟦16⟧」，逐字节保留该标记，不擅自补写编号；在此登记以免误认为译误。
+- `source/sec-3-1-rel-rates.xml:345`（§3.1 内，单元 `4.13`）：
+  `the fact that the water fills the tank in such a way that that the ratio of radius to depth is constant` —
+  上游把 `that` 重复一次。译文作「水填满水箱的方式使半径与深度之比保持恒定」，只说一次，不复制冗余。
+  回归用例断言中文不出现「的的」「了了」一类的叠字痕迹。
+- §3.1 的 `Exercise` 标签在本节重复 31 次、`Statement` 34 次、`Solution` 28 次、`Answer` 26 次、
+  `Task` 22 次、`Hint` 16 次，`Activity` 4 次、`Exploration` 3 次、`Example` 2 次、`Note` 1 次、
+  `Worksheet` 5 次（`server-only` 10 个），全部同译（练习 / 题目 / 解答 / 答案 / 任务 / 提示 / 活动 /
+  探究 / 例题 / 注记 / 工作表），与既有小节译名一致；`Summary`→小结、`Introduction`→引言、
+  `Footnote`→脚注、`Figure`→图，`Desmos`、`PROTEUS`、`Geogebra`、`Marc Renault` 与
+  `gvsu.edu/s/…` 短链保留专名。活动标题「Water tower…」「Gravel pile…」「Rocket tracked by a laser
+  rangefinder…」等一律意译（「水塔：体积与水位变化的快慢之间的关系」等）。
+- §3.1 本节不含 `x-cardsort` / `x-match`（实测 `dist/zh-CN/…/sec-3-1-rel-rates/index.html` 中两者均为 0）；
+  `⟨…⟩` 强调标记 52 对、`⟦n⟧` 换位标记 554 对，逐单元与原文多重集全等，`⟨…⟩` 相对次序变化 0，
+  `⟦n⟧` 出现顺序与原文不同的单元 10 个（`2.5.0.3.1.1`、`4.4.2.3`、`4.12.0.3.1.1`、`4.14.0.6.4.1`、
+  `4.17.0.5.4.1`、`4.17.0.7.4.1`、`6.16.3.3`、`6.17.1.1`、`7.8.3.3`、`7.9.1.1`），
+  均已按中文语序逐项语义核对并留痕。
 - **本仓库转换器的空格缺陷（未修英文树，仅在译文侧规避）**：`<q>`、`<m>` 等行内元素之后若紧跟句末标点，
   转换器的空白归一化会在两者之间插入一个空格，英文树因此出现 `⟦n⟧ .` 形态。
   迁移审计（2027-01-02，命令见 `NEXT_TASK.md` T3）重新测得：全部草稿中该形态共 **4,468** 个单元
