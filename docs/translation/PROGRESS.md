@@ -51,6 +51,15 @@
 
 CLP 四册配套 Problem Book 的 Questions / Hints / Answers / Solutions 随正文内联导入（附录页已折叠），
 计入上表习题/答案/解答/提示列，不另占书架条目。
+迁移审计（2027-01-02）复核该结论：CLP 各册 `pretext/text/` 内不含 `<exercise>`（四册均为 0），习题实际全部
+位于 `pretext/problems/`（文件数 48 / 23 / 24 / 41）。源侧标签数与导入后 `books/clp-*/en/*.json` 的
+`div/@kind="exercise"` 数已**逐册对平**：695 / 737 / 497 / 410，与上表习题列完全一致，此前记为「待核」的差异
+已定位——源文件里有三处被 XML 注释掉的 `<exercise>`，朴素正则会把注释内的标签计入：
+`CLP1 problems/prob_s1.4.xml:903`（`<!-- <exercise xml:id="s1_4lastlimit"> ... -->`）、
+`CLP2 problems/prob_s1.6.xml:1852`、`CLP2 problems/prob_s1.10.xml:148`，去掉注释后为 696→695、739→737。
+统计注意事项：匹配须用 `<exercise[ >/]`（只匹配 `<exercise>` 会漏掉带属性的标签，曾据此误测 CLP-1 为 368）；
+CLP-3/CLP-4 的正文是 `.ptx` 而非 `.xml`（只遍历 `.xml` 会误得 0）；计数前必须先剥离 `<!--...-->` 注释；
+上游仓库的缓存路径为 `.cache/upstream/CLP<n>/CLP<n>-master/pretext/`（多一层 `<n>-master`）。
 
 各册未解决转换项（`source-report.json` 的 `conversionNoteCounts`，出现次数，非样例条数）：
 `active-calculus-single` 丢弃动态内容 693 / 静态备选 693 / 交互 3、仅服务器端 提示 372、答案 1、解答 2、
@@ -336,6 +345,20 @@ title is the section heading」。
 | `npx playwright test --project=webkit-desktop` | **未能运行**：沙箱缺 GTK/Graphene/libevent/libopus/gstreamer/libavif/libmanette 等系统库（见 `ERRATA.md` 第 5 节） |
 | 干净环境复建 | 未执行（须先固定 TeX Live 组件与 Node ≥ 22.23.4，见 `NEXT_TASK.md`） |
 
+### 4.1 迁移审计复跑（2027-01-02，HEAD `15fcf79`，仅中文树与文档变动）
+
+上表数值在同一天为封装迁移包而整体复跑一次，逐项一致：`link-audit.py` 9 册 / 5,951 链接 / 断链 0 /
+缺页 0；`formula-check.mjs` 9 册 `failures=0`；`npm run check` 257 files / 0 errors；
+`npm run validate:content` OK；`npm run test` 40 文件 / 553 passed；`npm run build` exit 0 / 1,976 页 /
+assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；`npx playwright test`
+三 project **222 passed / 6 skipped / 0 failed**（4.3 m，76 条 × 3）；`gen:coverage` 无内容变化。
+本轮唯一的提交前改动是下列文档更正：第 3.1 节空格缺陷数值 3,125 / 67 → **4,468 单元 / 3,670 去重串 /
+已写中文并去空格 74 单元**（`ERRATA.md`、`NEXT_TASK.md` T3 附复测命令）、CLP Problem Book 习题数与源侧
+对平并定位三处被注释的 `<exercise>`（第 2 节）、第 5 节第 4 条的已译单元数由旧快照 3,961 更正为
+**4,237 / 79,715**。`gh` 未登录与无凭据的状态亦于本轮重新实测：读 `git ls-remote origin` exit 0，
+写 `GIT_TERMINAL_PROMPT=0 git push --dry-run origin calc-zh-editions` exit 128（`could not read Username`），
+远端不存在 `calc-zh-editions` 分支，因此**无 PR、无 Pages 部署、无 Release**，各册仍为 `RELEASE_BLOCKED`。
+
 ## 5. 阻断（不掩饰）
 
 1. **发行授权已确定为 push-ready 分支交付，但推送本身仍未执行**：用户授权不使用凭据，
@@ -346,8 +369,11 @@ title is the section heading」。
    各册最终状态相应为 `RELEASE_BLOCKED`（不是 `RELEASED_*`），翻译状态 `TRANSLATION_IN_PROGRESS`。
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
-4. **全量自然语言翻译未完成**：79,715 单元中已译 3,961（4.97%），其余 75,754 单元为 `PENDING`；
-   整节译毕仅 `active-calculus-single` 的前 12 节（§1.1–§1.8、§2.1–§2.4）。
+4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，整节译毕并通过 `apply` 写回中文树的仅
+   `active-calculus-single` 的前 12 节（§1.1–§1.8、§2.1–§2.4），合计 4,237 个单元（占全库 5.32%；
+   `status-report.py` 的保守口径为 4,236 个 `TRANSLATED`，差额是 §2.4 中只含 `WeBWorK` 一词、
+   无需译文的那个单元）。该册其余 40 个单元段（含 `frontmatter` 105 单元）共 11,997 个单元仍为空白，
+   按状态计数记作 `PENDING` 11,998；其余六册 63,481 个单元全部 `PENDING`。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。
 6. **填空空位是静态排版，不是交互判分**：正文 `class="fillin"` 空位与公式内
    `\underline{\hspace{Nex}}` 只还原原题的作答位置，不接收输入、不判分；上游对应的

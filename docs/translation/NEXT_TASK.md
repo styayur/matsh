@@ -68,7 +68,23 @@ GFDL 1.2 声明位于 `\lowertitleback`，参考 PDF `/data/upstream/vc.pdf`。
   后续各册翻译须覆盖这些新增单元（全库应译单元 77,923 → 79,715）；
   卡片排序、配对一类的上游活动在本译本仍为**静态呈现**，不得声称为可交互判分组件。
 - **行内元素后多出一个空格**（`ERRATA.md` 第 3.1 节）：`<q>`/`<m>` 之后紧跟句末标点时，转换器在英文树里写成
-  `⟦n⟧ .`，全部草稿共 3,125 个单元（`active-calculus-single` 67 个）。现仅在中文译文里删除该空格（已修
+  `⟦n⟧ .`，全部草稿共 **4,468** 个单元 / 去重 **3,670** 个英文串（迁移审计 2027-01-02 重测：
+  `active-calculus-single` 83、`active-calculus-multi` 94、`active-prelude` 2、`clp-1` 850、
+  `clp-2` 1,323、`clp-3` 1,277、`clp-4` 839；旧记录 3,125 / 67 为按旧草稿快照与去重口径所得）。
+  复测命令：
+  ```sh
+  python3 -B -c "
+  import json,glob,re,collections
+  pat=re.compile(r'\u27e6\d+\u27e7\s+[.,;:!?]'); u=collections.Counter(); q=collections.defaultdict(set)
+  for f in glob.glob('books/*/drafts/*.json'):
+      b=f.split('/')[1]
+      for it in json.load(open(f,encoding='utf-8')).get('units',[]):
+          e=it.get('en') or ''
+          if pat.search(e): u[b]+=1; q[b].add(e)
+  print(dict(u), sum(u.values())); print({k:len(v) for k,v in q.items()}, len(set().union(*q.values())))
+  "
+  ```
+  现仅在中文译文里删除该空格（已修
   `sec-1-5-units` 的 `5.13.0.3.1.1`、`sec-2-3-prod-quot` 的 `4.3.7.0`，以及 §2.4 的
   `sec-2-4-other-trig` `2.4.1.0`–`2.4.1.3` 四个单元——§2.4 写入译文时即按该规则处理，
   回归用例断言中文树任何文本节点都不出现「空格 + 。／；／，」）。修根须改英文树：改后须重新 `apply`
