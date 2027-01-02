@@ -8,7 +8,7 @@ import {expect, test} from '@playwright/test';
 
 const book = 'active-calculus-single';
 const translated = 'sec-1-1-vel';      // §1.1 - 我们如何度量速度？
-const untranslated = 'sec-3-4-families';   // the next section still waiting for its Chinese edition
+const untranslated = 'sec-3-5-optimization';   // the next section still waiting for its Chinese edition
 
 test.describe.configure({timeout: 60000});
 
@@ -396,6 +396,80 @@ test('the extreme-value tests edition keeps its formulas, glosses each term once
   }
   for (const [index, kind] of ['x-cardsort', 'x-match', 'x-premise', 'x-response'].entries()) {
     expect(await en.locator('[data-kind=' + kind + ']').count(), kind + ' parity').toBe(kinds[index]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the families-of-functions edition keeps its formulas, glosses each term once and reads as Chinese', async ({page, baseURL}) => {
+  await page.route('**/*', r => r.request().url().startsWith(baseURL!) ? r.continue() : r.abort());
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const section = 'sec-3-4-families';
+  await page.goto('zh-CN/texts/' + book + '/' + section + '/');
+  const zh = page.locator('article[data-edition=zh]');
+  await expect(zh.locator('h2').first()).toContainText('用导数描述函数族');
+  await expect(zh.locator('.katex-parse-error, mjx-merror')).toHaveCount(0);
+  // The glosses sit in the introduction, tasks and solutions, so open every details element first.
+  await zh.evaluate((el: HTMLElement) => el.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const text = await zh.innerText();
+  expect(text).not.toMatch(/[⟦⟧⟨⟩]/);
+  for (const gloss of ['（parameters）', '（phase shift）']) {
+    expect(text.split(gloss).length - 1, gloss).toBe(1);
+  }
+  for (const leaked of ['Describing families of functions in terms of parameters',
+    'Without using a graphing utility', 'Construct a first derivative sign chart',
+    'Consider the two-parameter family of functions']) {
+    expect(text, leaked).not.toContain(leaked);
+  }
+  expect(text).toContain('这些常量称为');
+  expect(text).toContain('用参数描述函数族');
+  expect(text).toContain('二重零点');
+  // Identical English keeps one rendering across sections: the block label "Statement" reads
+  // 题目 here exactly as in §3.3, and the repeated answer sentence reads as in §2.3.
+  const zhLabels = await zh.locator('p[data-kind="label"], summary').allInnerTexts();
+  expect(zhLabels.filter(t => t.trim() === '题目').length).toBeGreaterThan(20);
+  expect(zhLabels.filter(t => t.trim() === 'Statement').length).toBe(0);
+  // The Desmos window and slider instructions reach the reader as static prose: the Chinese
+  // edition shows the same figures and formulas and invents no interactive controls.
+  expect(text).toContain('窗口中，可以调节参数');
+  expect(await zh.locator('input[type=radio], input[type=checkbox], [aria-checked]').count(),
+    'no answer-checking controls are invented').toBe(0);
+  const counts = [];
+  for (const tag of ['math', 'img', 'details']) {
+    const count = await zh.locator(tag).count();
+    expect(count, tag + ' survives in Chinese').toBeGreaterThan(0);
+    counts.push(count);
+  }
+  const kinds = [];
+  for (const kind of ['exercise', 'solution', 'answer', 'hint', 'task', 'statement']) {
+    const count = await zh.locator('[data-kind=' + kind + ']').count();
+    expect(count, kind + ' present in Chinese').toBeGreaterThan(0);
+    kinds.push(count);
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('#vc-search')).toHaveClass(/is-open/);
+  await page.locator('#vc-search-scope').selectOption('text');
+  await page.locator('#vc-volume').selectOption(book);
+  await page.locator('#vc-search-input').fill('刻画了所有可能的不竖直直线');
+  const hit = page.locator('#vc-search-results a').first();
+  await expect(hit).toBeVisible();
+  await expect(hit).toHaveAttribute('href', new RegExp(book + '/' + section + '/#'));
+  await page.goto('en/texts/' + book + '/' + section + '/');
+  const en = page.locator('article[data-edition=en]');
+  for (const [index, tag] of ['math', 'img', 'details'].entries()) {
+    expect(await en.locator(tag).count(), tag + ' parity').toBe(counts[index]);
+  }
+  for (const [index, kind] of ['exercise', 'solution', 'answer', 'hint', 'task', 'statement'].entries()) {
+    expect(await en.locator('[data-kind=' + kind + ']').count(), kind + ' parity').toBe(kinds[index]);
+  }
+  const enLabels = await en.locator('p[data-kind="label"], summary').allInnerTexts();
+  const labelPairs: [string, string][] = [['题目', 'Statement'], ['练习', 'Exercise'],
+    ['解答', 'Solution'], ['答案', 'Answer'], ['提示', 'Hint'], ['例题', 'Example'],
+    ['任务', 'Task'], ['探究', 'Exploration'], ['活动', 'Activity']];
+  for (const [zhLabel, enLabel] of labelPairs) {
+    const zhCount = zhLabels.filter(t => t.trim() === zhLabel).length;
+    expect(zhCount, zhLabel + ' printed').toBeGreaterThan(0);
+    expect(enLabels.filter(t => t.trim() === enLabel).length, enLabel + ' parity').toBe(zhCount);
   }
   expect(errors).toEqual([]);
 });

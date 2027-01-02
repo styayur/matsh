@@ -873,3 +873,78 @@ it('publishes the extreme-value tests edition with complete structure, unique gl
  parseFragment(html,{onParseError:error=>errors.push(error.code)});
  expect(errors).toEqual([]);
 });
+
+it('publishes the families-of-functions edition with complete structure, unique glosses and no copied upstream slips',async()=>{
+ const book=textbooks.find(b=>b.manifest.id==='active-calculus-single')!;
+ const index=book.sections.findIndex(s=>s.id==='sec-3-4-families');
+ expect(book.sections[index].editions.zh).toBeDefined();
+ expect(book.sections[index].title.zh).toBe('用导数描述函数族');
+ const en=chapter(book,index,'en'),zh=chapter(book,index,'zh');
+ const counts=(doc:typeof en)=>{
+  const result:Record<string,number>={};
+  for(const [tag] of elements(doc.tree))result[tag]=(result[tag]||0)+1;
+  return result;
+ };
+ expect(counts(zh)).toEqual(counts(en));
+ for(const tag of ['math','img','details','figcaption'])expect(counts(zh)[tag],tag).toBeGreaterThan(0);
+ const formulas=(doc:typeof en)=>[...elements(doc.tree)]
+  .filter(([tag])=>tag==='math').map(([,a])=>JSON.stringify([a.id,a.tex,a.display])).sort();
+ expect(formulas(zh)).toEqual(formulas(en));
+ const runs:string[]=[];
+ for(const node of elements(zh.tree)){
+  for(const child of node.slice(2))if(typeof child==='string')runs.push(child);
+ }
+ const text=runs.join(' ');
+ // Each glossed English term appears once, in the unit that introduces it.
+ for(const gloss of ['（parameters）','（phase shift）']){
+  expect(text.split(gloss).length-1,gloss).toBe(1);
+ }
+ for(const term of ['参数','函数族','临界数','拐点','符号表','上凹','下凹','竖直渐近线',
+  '水平渐近线','洛必达法则','局部极大值','相对极小值','无界增大','无界减小','未定式','开口']){
+  expect(text.split(term).length-1,term).toBeGreaterThan(1);
+ }
+ // "family of functions" is already 函数族 from §3.1 and "sign chart" 符号表 from §3.3:
+ // this edition must reuse them rather than coin a second rendering.
+ expect(text).toContain('函数族');
+ expect(text.split('函数家族').length-1,'no second rendering of family of functions').toBe(0);
+ expect(runs.some(t=>/[ \t 　][。；，！？：]/.test(t))).toBe(false);
+ expect(runs.some(t=>/[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}/
+  .test(t.replace(/（[^（）]*）/g,'')))).toBe(false);
+ const {readFileSync}=await import('node:fs');
+ const draft=JSON.parse(readFileSync('books/active-calculus-single/drafts/sec-3-4-families.json','utf8'));
+ const markers=(s:string)=>(s.match(/⟦[\d.]+⟧|⟨\/?[\d.]+⟩/g)||[]).sort();
+ const translations=new Map<string,string>();
+ for(const unit of draft.units){
+  expect(unit.zh,unit.i).toBeTruthy();
+  expect(markers(unit.zh),unit.i).toEqual(markers(unit.en));
+  if(translations.has(unit.en))expect(unit.zh,unit.i).toBe(translations.get(unit.en));
+  else translations.set(unit.en,unit.zh);
+ }
+ expect(draft.units).toHaveLength(324);
+ // Upstream abbreviates concavity as CCU/CCD without defining either, writes "concave up"
+ // twice in one answer, leaves a stray "number", types the function name as "mq", drops the
+ // circumflex in "L'Hopital" and splits "Moreover"; the edition spells each out once.
+ const byId=new Map<string,string>(draft.units.map((unit:{i:string;zh:string})=>[unit.i,unit.zh]));
+ expect(byId.get('4.4.0.4.3.1')).toContain('上凹');
+ expect(byId.get('4.4.0.4.4.1')).toContain('下凹');
+ expect(byId.get('4.6.0.3.3.1')).toContain('（译者注：原文两处均作 concave up');
+ expect(byId.get('4.6.0.6.1.1')!.endsWith('⟦7⟧。')).toBe(true);
+ expect(byId.get('6.13.3.1.0.2.0')).toContain('不在函数 q 的定义域内');
+ expect(byId.get('6.13.3.1.0.1.0')).toContain('洛必达法则');
+ expect(byId.get('6.14.3.1.0.1.0')).toContain('此外');
+ for(const bad of ['CCU','CCD',"L'Hopital",'More over','domain of mq']){
+  expect(text,'upstream slip '+bad).not.toContain(bad);
+ }
+ const {html}=renderEdition(book,index,'zh','zh-CN','/');
+ expect(html).not.toMatch(/[⟦⟧⟨⟩]/);
+ for(const leaked of ['Describing families of functions in terms of parameters',
+  'Without using a graphing utility','Construct a first derivative sign chart',
+  'Consider the two-parameter family of functions','How does changing the value of']){
+  expect(html,leaked).not.toContain(leaked);
+ }
+ expect(html).not.toMatch(/katex-parse-error|mjx-merror/);
+ const {parseFragment}=await import('parse5');
+ const errors:string[]=[];
+ parseFragment(html,{onParseError:error=>errors.push(error.code)});
+ expect(errors).toEqual([]);
+});

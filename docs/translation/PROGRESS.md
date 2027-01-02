@@ -442,6 +442,107 @@
 新增用例只添加断言，既有用例、超时与判定标准未削弱。`untranslated` 哨兵已移至 `sec-3-4-families`。
 干净环境复建、PDF、离线与人工全面审校仍未执行。
 
+### §3.4 用导数描述函数族（本次增量）
+
+- `node scripts/book/translate.mjs worklist active-calculus-single sec-3-4-families` 报 324 units / carried 0；
+  `dump` 得 `/tmp/s34-dump.tsv`（324 行），去重得 `/tmp/s34-list.tsv` 与 `/tmp/s34-reps.tsv`
+  （**150** 个唯一英文串，其中 **89** 个在全库索引 `/tmp/en-index.json`（38,730 串）中计数为 1）。
+  权威 id 表 `/tmp/t34-byid.json`（324 键，由 150 条按英文串展开；**150 条译文互不相同**，
+  不存在「不同英文串得到同一中文」的合并）。
+- 与既有小节的「重复英文必须同译」逐条比对：150 条里有 **16** 条在全库已有译文，全部沿用既有中文
+  （`Introduction`→引言、`Exploration`→探究、`Task`→任务、`Statement`→题目、
+  `PROTEUS exercises`→PROTEUS 练习、`Exercise`→练习、`Example`→例题、`Solution`→解答、
+  `Activity`→活动、`Hint`→提示、`Answer`→答案、`Summary`→小结、`The graph of ⟦1⟧.`→⟦1⟧ 的图像。、
+  `Don't forget that ⟦1⟧.`→别忘了 ⟦1⟧。、`⟦0⟧ and ⟦2⟧.`→⟦0⟧ 与 ⟦2⟧。、
+  `Determine ⟦1⟧ and ⟦3⟧.`→求 ⟦1⟧ 与 ⟦3⟧。）；`Statement`、`Example`、`The graph of ⟦1⟧.`
+  在 §1.3/§1.8、§1.1–§2.5、§3.2 曾出现「命题 / 题干」「例」「图形」的早期写法，
+  本章第三节起（§3.1–§3.4）一律用「题目」「例题」「图像」，本节按后者执行。
+- 译文分 6 批写入 `/tmp/t34-b1.json`…`/tmp/t34-b6.json`，每批 `python3 -B /tmp/check34.py` 校验
+  （标记多重集、`⟦⟧`/`⟨⟩` 成对、≥3 词英文残留、标点前空格、必含中文），合计 150 条、0 problems。
+- `python3 -B scripts/book/fill-from-table.py active-calculus-single sec-3-4-families /tmp/t34-byid.json /tmp/t34-fill.tsv`
+  → `fill 324 of 324 units`；`translate.mjs fill` → `set 324 unknown 0 remaining 0`；
+  `translate.mjs apply` → **`apply sec-3-4-families 324/324 ready`**、`applied units: 324 still blank: 0`、
+  无 `residual=` 输出（**residual 0**）。
+- `translate.mjs sync` → `carried **6644** needs retranslation 0 vanished 0`；
+  `translate.mjs status` → `sections=52 units=6644/16234 ready=**19**`。
+  `npm run gen:coverage` 重跑后 `git status` 只显示上述四个中文产物与本册 `TRANSLATION_STATUS.json`
+  （由 `sync` 改写），覆盖表无变动。
+- `books/active-calculus-single/zh/index.json` 的 `sec-3-4-families` 条目现为
+  `review=approved`、`units=filled=324`、`blank=skipped=residual=0`、
+  `upstream=ed70518c6da6800507c52e66d2d3329267e8441ba2854e514dd80eda9e8ad460`、
+  `zhTitle=用导数描述函数族`（此前的 `review=draft / filled=0 / blank=324 / residual=173` 已覆盖）。
+- 标记核对（脚本实测 `books/active-calculus-single/drafts/sec-3-4-families.json`）：
+  `⟦n⟧` **793 对**、`⟨…⟩` **16 对**（合计 809 处）逐单元与原文多重集全等；`⟨…⟩` 相对次序变化 **0**；
+  `⟦n⟧` 出现顺序与原文不同的单元 **34** 个，已逐条语义核对（条件/让步从句前置、`as x→…` 状语前置、
+  定语后置三类，所指对象不变）：
+  `2.2.0`、`4.2.2.3`、`4.2.2.12`、`4.4.0.2.3.1`、`4.4.0.2.4.1`、`4.4.0.3.1.1`、`4.4.0.4.4.1`、
+  `4.5.0.2.4.1`、`4.5.0.3.2.1`、`4.5.0.3.4.1`、`4.5.0.4.2.1`、`4.5.0.5.4.1`、`4.6.0.2.4.1`、
+  `4.6.0.3.1.1`、`4.6.0.3.4.1`、`4.6.0.4.2.1`、`4.6.0.4.4.1`、`4.6.0.5.2.1`、`6.12.1.1.5.3.0`、
+  `6.12.3.1.0.0.0`、`6.13.3.1.0.0.0`、`6.13.3.1.0.1.0`、`6.13.3.1.0.2.0`、`6.14.1.1.7.2.0`、
+  `6.14.3.1.0.3.0`、`6.14.3.1.0.4.0`，以及与之逐字重复的另一组
+  `7.7.1.1.5.3.0`、`7.7.3.1.0.0.0`、`7.8.3.1.0.0.0`、`7.8.3.1.0.1.0`、`7.8.3.1.0.2.0`、
+  `7.9.1.1.7.2.0`、`7.9.3.1.0.3.0`、`7.9.3.1.0.4.0`。
+- 括注实测（成品中文页）：`（parameters）` 1 处（单元 `2.1`，参数的定义句）、`（phase shift）` 1 处
+  （单元 `2.3`）；`family of functions`、`sign chart`、`critical number`、`inflection point`、
+  `vertical/horizontal asymptote`、`indeterminate form`、`L'Hôpital's Rule`、`rational function`、
+  `Pythagorean Theorem` 等均已在 §3.1–§3.3 或全库重复出现，按规则不再括注；
+  `zhTitle` 与 `h2`/`h3` 标题不带括注。
+- 成品实测：中文页 371,652 字节 / 英文页 375,505 字节；中文树 JSON 141,145 字节（gzip 47,137）。
+  `<article>` 内元素计数中英逐项全等（合计 3,055 个元素）：`math` 797、`img` 22、`details` 55、
+  `summary` 55、`p` 280、`span` 1,594、`div` 103、`li` 93、`ol` 19、`ul` 2、`a` 5、`h2` 16、
+  `h3` 3、`figure` 4、`figcaption` 4、`section` 3；`data-kind` 全等
+  （`statement` 27、`exercise` 26、`solution` 21、`answer` 20、`task` 19、`hint` 14、
+  `activity` 3、`exploration` 3、`example` 1、`worksheet` 4、`exercises` 3、`label` 79、
+  `heading` 19、`paragraph` 194、`layout` 12、`introduction` 4、`figure` 4、`image` 22、
+  `objectives` 1、`server-only` 7、`formula` 797）。
+- 打印标签实测（`<p data-kind="label">` + `<summary>`）中英对等：题目 27、练习 26、解答 21、
+  答案 20、任务 19、提示 14、探究 3、活动 3、例题 1；`引言`、`小结` 在本节是 `h3` 标题而非打印标签。
+- 残留与排版：标记泄漏 0、`katex-parse-error`/`mjx-merror` 0、`href="#"` 0、片段锚点 0、
+  节点内标点前空格 0、≥3 词英文串 0（`（…）` 括注内除外）；中文页 `CCU` 0、`CCD` 0、
+  `L'Hopital` 0、`More over` 0、`尖点` 0、`函数家族` 0、`示意图` 0；`mq` 2 处，全在披露上游排印错误的括注内。
+- 字数：中文页正文中文字符 6,952（英文页 0）；中文树文本节点 1,114 个，含中文字符 6,531；
+  草稿译文 + 中文树合计 13,161 个中文字符。
+- 书架与检索：`dist/zh-CN/library/index.html` 中 `active-calculus-single` 的 `availability`
+  实读为「英文 · **简体中文 (19/52)**」（上一节为 18/52）。
+  `dist/active-calculus-single-search.json` 条目 **49,382**（+207）、正文含中文 **3,989**（+199）、
+  标题含中文 **4,393**（+207）；`sec-3-4-families` 占 1,211 条（`tex` 797 + `text` 414），
+  其中正文含中文 199 条。检索短语「刻画了所有可能的不竖直直线」全库命中 1 条，落在本节
+  （`texts/active-calculus-single/sec-3-4-families/`，锚点 `p-b591876fafb58299`）。
+  术语检索实测（`dist/` 搜索索引内出现该词的行数，括注不计入英文残留统计）：
+  `函数族` 212（本节 207）、`参数` 31（29）、`符号表` 68（26）、`拐点` 84（33）、
+  `临界数` 128（60）、`上凹` 118（16）、`下凹` 132（18）、`未定式` 32（5）、
+  `洛必达法则` 64（5）、`二重零点` 4（4，全部在本节）。
+- 上游缺陷共 9 项登记于 `ERRATA.md`（未定义的 `CCU`/`CCD`、同一句两次 `concave up`、
+  句末赘词 `number`、`L'Hopital` 缺抑扬符 2 处、函数名排成 `mq` 2 处、`More over` 2 处、
+  行内公式后缺标点 2 处、`ez-3-4.xml` 与 `ez-3-4-D.xml` 两组习题并入导致 55 条英文串节内重复、
+  以及「本节无转换器产生的 `⟦27.0⟧ .`」一条负向结论）。
+- 回归用例：新增 `tests/e2e/calculus.spec.ts:403`
+  「the families-of-functions edition keeps its formulas, glosses each term once and reads as Chinese」
+  与 `tests/universalia-integration.test.ts` 末条
+  「publishes the families-of-functions edition with complete structure, unique glosses and no copied upstream slips」；
+  `tests/e2e/calculus.spec.ts:11` 的 `untranslated` 哨兵移至 `sec-3-5-optimization`。
+  用例只添加断言，既有用例、超时与判定标准未削弱。
+
+| 门禁 | 结果 |
+| --- | --- |
+| `python3 -B scripts/book/link-audit.py` | `{"books": 9, "links": 5951, "brokenTargets": 0, "missingPages": 0}`（日志 `/tmp/matsh-section-34-cov.log`） |
+| `node scripts/book/formula-check.mjs` | exit 0，9 册 `failures=0`（`active-calculus-single nodes=67396 checked=19200`；日志 `/tmp/matsh-section-34-formula.log`） |
+| `npm run check` | exit 0；Result (257 files)：0 errors / 0 warnings / 0 hints（日志 `/tmp/matsh-section-34-check.log`） |
+| `npm run validate:content` | exit 0；`OK: registry is consistent.`（日志 `/tmp/matsh-section-34-validate.log`） |
+| `npm run test` | exit 0；40 files / **560 passed**（基线 559，+1 为本节 universalia 用例；日志 `/tmp/matsh-section-34-test.log`） |
+| `npm run build` | exit 0；**1,976 page(s)**、book pages **222**、largest gzip 104,538、broken local links **0**、assets 3,412（日志 `/tmp/matsh-section-34-build.log`） |
+| `npm run verify:editions`（build 后，不带 `--pin`） | exit 0；assets 3,412 / links **44,998**（日志 `/tmp/matsh-section-34-verify.log`） |
+| `npx playwright test --grep 'families-of-functions edition' --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium` | exit 0；3 passed（5.2s，日志 `/tmp/matsh-section-34-e2e-grep.log`） |
+| `npx playwright test --project=chromium-desktop --project=firefox-desktop --project=mobile-chromium --workers=3` | exit 0；**243 passed / 6 skipped / 0 failed**（5.9m，基线 240 passed，+3 为本节三浏览器用例；日志 `/tmp/matsh-section-34-e2e-3b.log`） |
+| `npx playwright test --project=webkit-desktop …` | webkit-desktop 因沙箱缺系统库（GTK/Graphene/`libx264.so`/`libmanette`/`libenchant-2`/`libsecret-1`/`libGLESv2`/`libx264.so`）启动失败，记为 **unavailable**，不计为通过（日志 `/tmp/matsh-section-34-webkit.log`） |
+
+译文与门禁首轮即通过：`npm run test` 560 passed、三浏览器全量 243 passed / 6 skipped、
+`link-audit` / `formula-check` / `check` / `validate:content` / `build` / `verify:editions` 全绿。
+两处返工都在测试侧而非译文侧：新用例里 `[[…]].entries()` 的解构被 `npm run check` 判为 2 个 TS 错误
+（改为显式 `[string, string][]`），以及按实测页面把 `Summary`→小结 从「打印标签对等」断言里移除
+（本节它是 `h3` 标题，不是打印标签）。
+`webkit-desktop` 在本沙箱不可用，未记为通过。干净环境复建、PDF、离线与人工全面审校仍未执行。
+
 ## 1. 总览（全部数值来自仓库命令，非人工填写）
 
 | 项 | 值 |
@@ -455,14 +556,14 @@
 | 图片资源 | 2,961 |
 | 习题 / 答案 / 解答 / 提示（块计数） | 4,949 / 4,665 / 5,539 / 2,387 |
 | 应译单元 | 79,715 |
-| 已译单元 | **6,319（7.93%）** |
+| 已译单元 | **6,643（8.33%）** |
 | 源文件校改 | 1,781 |
 | 内部失效引用 | **0** |
-| 已整节译毕并通过闸门的小节 | **18**（`active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1–§3.3；`status-report.py` 因 §1.5 的 `WeBWorK` 同形单元报 `sectionsTranslatedWhole=17` 加 `partly=1`） |
+| 已整节译毕并通过闸门的小节 | **19**（`active-calculus-single` §1.1–§1.8、§2.1–§2.7、§3.1–§3.4；`status-report.py` 因 §1.5 的 `WeBWorK` 同形单元报 `sectionsTranslatedWhole=18` 加 `partly=1`） |
 | 保留的“填空”空格 | 正文 `fillin` 节点 50（`active-calculus-single` 27、`active-prelude` 23）；公式内空格 207 处（`active-calculus-single` 158、`active-calculus-multi` 49） |
 
 「已译单元」取 `scripts/book/status-report.py` 的保守判据（译文须含中日韩字符）。
-`node scripts/book/translate.mjs status active-calculus-single` 报 6,320，差 1 个单元：
+`node scripts/book/translate.mjs status active-calculus-single` 报 6,644，差 1 个单元：
 `sec-1-5-units` 的 `2.3.1` 单元原文即专有名词 `WeBWorK`，中英同形，无中文字符。
 「应译单元」较上一版增加 1,792：本阶段修复了容器裸文本不成为翻译单元的缺陷（见 3.2 第 11 条），
 原先被静默留在英文的语句现在进入工作清单。
@@ -475,7 +576,7 @@
 | 册 | 原书及版次 | 中文书名 | 许可证 | 章节（原/发布） | 翻译单元 | 数学环境 | 图片 | 习题/解答 | 状态 |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `active-prelude` | Active Prelude to Calculus（2026-12-24 源码） | 微积分先行活动 | CC BY-SA 4.0 | 31 / 31 | 0 / 6,683 | 13,644 | 213（节点 265） | 232 / 答案 489、解答 650 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
-| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **6,320** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
+| `active-calculus-single` | Active Calculus – Single Variable, 2e | 活性微积分：一元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | **6,644** / 16,234 | 33,698 | 328（节点 610） | 1,374 / 答案 964、解答 1,022、提示 471 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `active-calculus-multi` | Active Calculus – Multivariable, 2e | 活性微积分：多元函数（第二版） | CC BY-SA 4.0 | 52 / 52 | 0 / 14,364 | 22,599 | 81（节点 111） | 1,004 / 答案 873、解答 1,414、提示 80 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-1` | CLP-1 Differential Calculus, 2026 | CLP-1 微分学 | CC BY-NC-SA 4.0 | 47 / 47 | 0 / 11,743 | 20,299 | 506（节点 574） | 695 / 答案 695、解答 695、提示 620 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
 | `clp-2` | CLP-2 Integral Calculus, 2026 | CLP-2 积分学 | CC BY-NC-SA 4.0 | 32 / 32 | 0 / 13,533 | 23,632 | 538（节点 579） | 737 / 答案 737、解答 737、提示 721 | `TRANSLATION_IN_PROGRESS` · 发行 `RELEASE_BLOCKED` |
@@ -803,10 +904,16 @@ assets 3,412；`verify-editions.mjs`（不带 `--pin`）exit 0 / links 44,924；
 2. **`webkit-desktop` 无法运行**（系统库缺失）。
 3. **`vector-calculus` 未导入**：需新增 LaTeX→节点树转换器与 GFDL 合规处理。
 4. **全量自然语言翻译未完成**：全库 79,715 个应译单元中，已整节译毕并通过 `apply` 写回中文树的是
-   `active-calculus-single` 的前 18 节（§1.1–§1.8、§2.1–§2.7、§3.1–§3.3），合计 6,320 个登记单元（占全库 7.93%；
-   `status-report.py` 的保守口径为 6,319 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
-   该册其余 39 个单元段（含 `frontmatter` 105 单元）共 11,616 个单元仍为空白，
-   按保守口径计作 `PENDING` 11,617；其余六册 63,481 个单元全部 `PENDING`。
+   `active-calculus-single` 的前 19 节（§1.1–§1.8、§2.1–§2.7、§3.1–§3.4），合计 6,644 个登记单元（占全库 8.33%；
+   `status-report.py` 的保守口径为 6,643 个 `TRANSLATED`，差额为 §1.5 的 `WeBWorK` 同形专有名词）。
+   该册其余 33 个单元段（含 `frontmatter` 105 单元）共 9,590 个单元仍为空白，
+   按保守口径计作 `PENDING` 9,591；其余六册 63,481 个单元全部 `PENDING`。
+   上一轮此处写作「39 个单元段 / 11,616 个单元 / `PENDING` 11,617」，是滞留快照：该组数值出自提交
+   `d8007b4`（§2.5 一轮，`readySections=13 / pendingSections=39 / 未译单元=11,616`），
+   与同段已更新的 6,320（来自 `b4c4b16`）不同期；本次按实跑数据更正，产生命令：
+   `node scripts/book/translate.mjs status active-calculus-single`（→ `sections=52 units=6644/16234 ready=19`）、
+   `python3 -B -c "import json;d=json.load(open('books/active-calculus-single/TRANSLATION_STATUS.json'));s=d['sections'];print(len(s),d['pendingSections'],sum(x['units'] for x in s if x['review']!='approved'))"`
+   （→ `52 33 9590`）、`python3 -B -c "import json;d=json.load(open('docs/translation/TRANSLATION_STATUS.json'));print(d['totals']['translationUnits'],d['totals']['translatedUnits'])"`（→ `79715 6643`）。
 5. **人工审校未开始**：`LANGUAGE_REVIEWED` 与 `MATH_REVIEWED` 均为 0；不宣称等同人类专家校勘。
 6. **填空空位是静态排版，不是交互判分**：正文 `class="fillin"` 空位与公式内
    `\underline{\hspace{Nex}}` 只还原原题的作答位置，不接收输入、不判分；上游对应的

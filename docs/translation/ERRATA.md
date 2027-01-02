@@ -401,6 +401,57 @@ python3 -B scripts/book/status-report.py                                  # 重�
   全部落在 `sec-1-7-lim-cont-diff`（11 行）与 `sec-3-3-tests`（2 行）。
   `tests/universalia-integration.test.ts` 与 `tests/e2e/calculus.spec.ts` 各加断言
   （中文页须含「水平切线或角点」、`text.split('尖点')` 长度为 1），既有用例与判定标准未削弱。
+- §3.4 上游的文字与标记缺陷（照实译出，只在不修正就会误导阅读处加简短译者注，不改英文树）：
+  - 单元 `4.4.0.4.3.1`、`4.4.0.4.4.1`：解答正文直接用 **`CCU` / `CCD`** 缩写而不定义，
+    图注（`source/sec-3-4-families.xml:198`）也只写 "The corresponding CCU/CCD behavior"。
+    译文一律展开为「上凹」「下凹」，中文页 `CCU`、`CCD` 各 0 处。
+  - 单元 `4.6.0.3.3.1`（`source/sec-3-4-families.xml:213`）：同一句两次写作 `concave up`
+    （「…is concave up for all … and concave up for all other values of …」），
+    与本节解答 `4.6.0.3.4.1`「拐点左侧上凹、此后下凹」自相矛盾。译文照录「也上凹」，
+    并以括号译者注披露原句与解答不一致，不擅自改写数学结论。
+  - 单元 `4.6.0.6.1.1`：句末赘词 `number`（「…depends on ⟦3⟧, ⟦5⟧, and ⟦7⟧ number.」），
+    与本节同句式的干净单元 `4.5.0.6.1.1` 对照可断定为排印多余。译文不复制该词，与 `4.5.0.6.1.1` 同译。
+  - 单元 `6.13.3.1.0.1.0`、`7.8.3.1.0.1.0`：上游写作 **`L'Hopital's Rule`**（缺抑扬符，
+    `source/exercises/ez-3-4.xml:364`、`ez-3-4-D.xml:323`），§3.2 已定名「洛必达法则」，
+    此处依「重复英文同译」沿用，中文页不出现 `L'Hopital` 字样。
+  - 单元 `6.13.3.1.0.2.0`、`7.8.3.1.0.2.0`：上游把函数名排成 **`mq`**
+    （`source/exercises/ez-3-4.xml:380`、`ez-3-4-D.xml:339`，该函数名为 `q`）。
+    译文作「不在函数 q 的定义域内」并括注「原文此处排作 mq，应为 q」；实测中文页 `mq` 2 处，全部落在这一披露括注内。
+  - 单元 `6.14.3.1.0.1.0`、`7.9.3.1.0.1.0`：上游把 **`Moreover`** 排成两词 `More over`
+    （`source/exercises/ez-3-4.xml:522`、`ez-3-4-D.xml:469`），译文作「此外」。
+  - 单元 `6.14.3.1.0.0.0`、`7.9.3.1.0.0.0`：行内公式 `⟦5⟧` 之后缺标点，直接接
+    `Note that …`（「by the chain rule, ⟦5⟧ Note that…」）。译文保留原文断句，不补句号。
+  - 本节把 `source/exercises/ez-3-4.xml` 与 `source/exercises/ez-3-4-D.xml` **两组 ProTEUS 习题
+    同时并入**（`source/sec-3-4-families.xml:314-315`），两组多数语句逐字相同：150 条唯一英文串里
+    55 条在本节内出现两次（共 229 个实例），七个习题 `h2` 标题也逐字重复
+    （`6.5.1`–`6.11.1` 与 `7.0.1`–`7.5.1`）。译文**不合并条目、不改写标题**，
+    仅按「重复英文必须同译」保证同一英文串在两处得到完全相同的中文。
+  - 本节不含 §3.3 那类转换器产生的 `⟦27.0⟧ .`（标记后多余空格再接句号）：实测
+    `⟦…⟧` 后紧跟空白再接 `.` / `,` 的单元 0 个。
+- §3.4 的**打印标签**（实测 `dist/en/…/sec-3-4-families/index.html` 与中文版
+  `<p data-kind="label">` 与 `<summary>` 的逐项计数，中英完全对等）：`Statement` 27 → 题目、
+  `Exercise` 26 → 练习、`Solution` 21 → 解答、`Answer` 20 → 答案、`Task` 19 → 任务、
+  `Hint` 14 → 提示、`Exploration` 3 → 探究、`Activity` 3 → 活动、`Example` 1 → 例题；
+  本节没有 `Definition`、`Footnote`、`Summary` 型打印标签——`Introduction`→引言与
+  `Summary`→小结在本节是 `h3` 标题（单元 `2.0`、`5.0`），`Figure`→图只出现在 `⟨…⟩` 交叉引用里；
+  `PROTEUS`、`Desmos` 保留专名（`PROTEUS 练习` 沿用 §1.1 起的译法，本节 1 处）。
+  容器节点 `kind` 计数中另有 `worksheet` 4、`exercises` 3、`layout` 12、`heading` 19、
+  `paragraph` 194、`introduction` 4、`objectives` 1、`figure` 4、`image` 22、`server-only` 7，
+  这些不打印标签，仅与英文树逐项相等。
+- §3.4 的 `⟦n⟧` 标记 **793 对**、`⟨…⟩` 标记 **16 对**（合计 809 处）逐单元与原文多重集全等，
+  `⟨…⟩` 成对标记相对次序变化 0；`⟦n⟧` 出现顺序与原文不同的单元 **34** 个
+  （完整 id 列于 `PROGRESS.md` 的 §3.4 台账），逐条为「条件从句前置」「`as x→…` 状语前置」
+  「定语后置」三类中文语序调整，所指对象不变，已逐项语义核对并留痕。
+- §3.4 的静态呈现披露：单元 `3.1.1.1` 原文为
+  `In the ⟨1⟩Desmos⟨/1⟩ window below, you can experiment with the graph … by adjusting the slider …`，
+  另有 `Play with the slider for ⟦1⟧.`（单元 `3.1.1.2.2.0`）一类的作图指令。译文照原意译出
+  （「在下面的⟨1⟩Desmos⟨/1⟩窗口中，可以调节参数…的滑块…」），但中文页**只是静态呈现**，
+  不声称可拖动滑块、可动态作图或可判分；实测中文页 `input[type=radio]`、`input[type=checkbox]`、
+  `[aria-checked]` 共 0 个，且本节英文树不含 `x-cardsort` / `x-match` 一类的交互组件
+  （`data-kind` 计数与英文页全等）。
+- §3.4 的术语偏差：`fill` 之前的批次自查把「Sketch a plot of a typical member…」由「示意图」
+  统一为「图像」（与 §1.6 起 `graph → 图像` 的既有译名一致），未进入成品，无需重跑；
+  成品实测中文页「函数家族」0 处、「示意图」0 处。
 
 ## 4. 未解决项（须如实披露，不计为完成）
 
@@ -446,8 +497,9 @@ python3 -B scripts/book/status-report.py                                  # 重�
 
 ## 6. 术语与译文质检
 
-- 术语表 `docs/translation/GLOSSARY.tsv`（**190 行**，§1.7 一轮新增 17 条、§1.8 一轮新增 7 条、
-  §2.1 一轮新增 11 条）优先采用全国科学技术名词审定委员会
+- 术语表 `docs/translation/GLOSSARY.tsv`（**309 行**，§1.7 一轮新增 17 条、§1.8 一轮新增 7 条、
+  §2.1 一轮新增 11 条；§3.3 一轮新增 13 条并回写 3 条备注，§3.4 一轮新增 9 条并回写 4 条备注）
+  优先采用全国科学技术名词审定委员会
   公布词与大陆主流教材通行译法，重要术语保留英文原名。
   **括注位置规则**：英文原名只在**给出该术语定义的单元**括注一次，不在字面首次出现处括注。
   原因：同一英文句子在书内会重复出现（§1.7 有 30 余个单元的英文完全相同，
